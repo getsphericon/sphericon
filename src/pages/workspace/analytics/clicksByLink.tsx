@@ -1,4 +1,4 @@
-import { Alert, Group, Stack, Table, Text } from '@mantine/core'
+import { Group, Stack, Table, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -9,10 +9,7 @@ import {
   siteAnalyticsClicksByLinkOptions,
   siteAnalyticsClicksByLinkQueryKey,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type {
-  SiteAnalyticsLinkOwner,
-  SiteAnalyticsRange,
-} from '../../../generated/site/types.gen.ts'
+import type { SiteAnalyticsLinkOwner } from '../../../generated/site/types.gen.ts'
 import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelNames.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
@@ -20,11 +17,6 @@ import { Route as clicksByLinkRoute } from '../../../routes/workspaces/$workspac
 import { Route as automationReportRoute } from '../../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { ReportBoundary } from './ReportBoundary.tsx'
-
-// The window is `<days>d`; the retention note compares its days with the instance's retention.
-function windowDays(range: SiteAnalyticsRange): number {
-  return Number.parseInt(range, 10)
-}
 
 // Owner is one Broadcast or Automation that carried a link, linked to its report, with its clicks.
 // A Broadcast opens on its Channel's report and names its Channel; an Automation spans Channels and
@@ -84,16 +76,9 @@ function ClicksByLinkReport() {
   const report = useSuspenseQuery(
     siteAnalyticsClicksByLinkOptions({ path: { workspaceId }, query: { range } }),
   ).data
-  const retentionDays = report.eventsRetentionDays
 
   return (
     <Stack flex={1}>
-      {retentionDays > 0 && retentionDays < windowDays(range) && (
-        <Alert color="yellow">
-          {t(($) => $.analytics.clicksByLink.retentionNote, { days: retentionDays })}
-        </Alert>
-      )}
-
       {report.links.length === 0 ? (
         <CenteredEmptyState title={t(($) => $.analytics.clicksByLink.empty)} />
       ) : (

@@ -476,7 +476,6 @@ type Converter interface {
 	// goverter:map Figures.Failed FailedCount
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
-	// goverter:map MachineOpens.EventsRetentionDays EventsRetentionDays
 	// goverter:map Figures.Opened OpenedCount
 	// goverter:map Figures.Clicked ClickedCount
 	// goverter:map Figures.Unsubscribed UnsubscribedCount

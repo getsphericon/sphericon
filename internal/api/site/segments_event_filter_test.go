@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -168,19 +169,39 @@ func TestSiteCustomFieldRetypeRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {"Changed plan"}}, usedBy(refused))
 }
 
-// An event test with no window, or one longer than the Events kept, counts only the Events kept,
-// and the preview says how far back that is; a window inside it says nothing.
-func TestSiteSegmentPreviewReportsTheRetentionHorizon(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+// A Segment condition on an Event reads every Event the Contact ever recorded (ADR 0215): with the
+// clock 500 days past Erin's only open, "opened an email at least once" still matches her, and the
+// preview carries the counts alone, no kept days.
+func TestSiteSegmentMatchesAnOpen500DaysOld(t *testing.T) {
+	opened := time.Date(2026, 1, 2, 1, 0, 0, 0, time.UTC) // EventErasableOpened, Erin's only open
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return opened.AddDate(0, 0, 500) }))
+	c := env.SiteActor(t, fixtures.InitechCoOwnerOwenEmail)
+	ctx := t.Context()
+	cond := oneLeaf(t, `{"kind":"event","action":"email.opened","operator":"atLeast","times":1}`)
 
-	ever := previewOne(t, c, `{"kind":"event","action":"signed_up","operator":"atLeast","times":1}`)
-	longer := previewOne(t, c, `{"kind":"event","action":"signed_up","operator":"atLeast","times":1,"withinDays":1000}`)
-	inside := previewOne(t, c, `{"kind":"event","action":"signed_up","operator":"atLeast","times":1,"withinDays":30}`)
+	seg, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Opened ever", Condition: cond},
+		siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.InitechID})
+	require.NoError(t, err)
+	page, err := c.SiteSegmentContactsList(ctx, siteapi.SiteSegmentContactsListParams{WorkspaceId: fixtures.InitechID, SegmentId: seg.ID})
+	require.NoError(t, err)
+	preview, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(cond)},
+		siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.InitechID})
+	require.NoError(t, err)
+	within := func(days int) int32 {
+		leaf := oneLeaf(t, `{"kind":"event","action":"email.opened","operator":"atLeast","times":1,"withinDays":`+strconv.Itoa(days)+`}`)
+		res, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(leaf)},
+			siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.InitechID})
+		require.NoError(t, err)
+		return res.Count
+	}
+	inside, outside := within(600), within(400)
 
-	assert.Equal(t, siteapi.NewOptInt32(400), ever.EventsKeptDays, "the default SPHERICON_EVENTS_RETENTION, in days")
-	assert.Equal(t, siteapi.NewOptInt32(400), longer.EventsKeptDays)
-	assert.False(t, inside.EventsKeptDays.IsSet())
+	members := lo.Map(page.Items, func(ct siteapi.SiteContactResource, _ int) string { return ct.Email })
+	assert.Equal(t, []string{fixtures.ContactErasableEmail}, members)
+	keys := jsonKeys(t, preview)
+	assert.Equal(t, []string{"count", "unknownEngagement"}, keys)
+	assert.Equal(t, int32(1), inside, "a window of 600 days reaches the open")
+	assert.Equal(t, int32(0), outside, "a window of 400 days does not: the open is 500 days old")
 }
 
 // A Rule's Condition and an Automation's Event filter take a sent-by test as a Segment's does: one

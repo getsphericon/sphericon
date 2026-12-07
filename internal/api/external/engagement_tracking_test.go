@@ -63,8 +63,8 @@ func activity(t *testing.T, env *testhelper.TestEnv, contactID int64, action str
 
 var trackingAt = time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
 
-// A refusal recorded through /api is the Contact's consent, imported, and its evidentiary Event is
-// in the Contact's history (ADR 0120).
+// A refusal recorded through /api is the Contact's consent, imported, and its Event is in
+// the Contact's history (ADR 0120).
 func TestARefusalOfTrackingRecordedThroughTheAPIIsTheContactsConsent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)

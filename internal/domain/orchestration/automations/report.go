@@ -9,7 +9,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -18,8 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
-	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -29,14 +26,12 @@ import (
 )
 
 // Report is an Automation's engagement figures and its Results over a period. Every open and
-// click is an Event (ADR 0053), so these are repeat counts, and they cover the Event retention
-// window; the engagement figures are not cut to the period.
+// click is an Event (ADR 0053), so these are repeat counts over the Automation's whole history
+// (ADR 0215); the engagement figures are not cut to the period.
 type Report struct {
 	Opens, MachineOpens, Clicks int
-	EventsRetentionDays         int
 	// Delivered, Bounced and Complained count the Automation's Outbound messages by their
-	// delivery result stamp (ADR 0053), so they do not shrink when Events expire, and add what its
-	// pruned messages counted (ADR 0143).
+	// delivery result stamp (ADR 0053), never by Events.
 	Delivered, Bounced, Complained int
 	// Captured counts the messages that went through a sender delivering nowhere outside (a Test
 	// inbox): captured, not delivered.
@@ -46,8 +41,8 @@ type Report struct {
 	// Revenue is the Orders credited to the Automation and their net revenue in the Reporting
 	// currency (ADR 0064), nil Currency until it is chosen.
 	Revenue orders.Revenue
-	// RevenuePerRecipient is Revenue over the Automation's tracked messages on every Channel, live
-	// and pruned (ADR 0191).
+	// RevenuePerRecipient is Revenue over the Automation's tracked messages on every Channel (ADR
+	// 0191).
 	RevenuePerRecipient orders.PerRecipient
 	// Links counts the clicks by link, most clicked first.
 	Links []linkclick.Clicks
@@ -88,8 +83,7 @@ type PathFigures struct {
 // Skipped reason, and the active Enrollments whose send there waits now, by the cause of its latest
 // Deferral (ADR 0178). Both name every reason and cause of the closed lists. SingleZone counts the
 // sent messages a Sending window judged by a single zone (ADR 0134). RevenuePerRecipient is the
-// revenue credited to clicks of the Step's messages over its tracked messages, live and pruned (ADR
-// 0191).
+// revenue credited to clicks of the Step's messages over its tracked messages (ADR 0191).
 type StepFigures struct {
 	StepID              automationstep.ID
 	Sent, Skipped       int
@@ -152,9 +146,8 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		Machine bool `json:"machine"`
 		Count   int  `json:"count"`
 	}
-	horizon := events.HorizonAt(m.eventsRetention, m.now())
 	err := s.Event().Query().
-		Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id), horizon.Kept()).
+		Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id)).
 		GroupBy(event.FieldMachine).Aggregate(ent.Count()).Scan(ctx, &opens)
 	if err != nil {
 		return Report{}, err
@@ -205,8 +198,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		return Report{}, err
 	}
 	report := Report{
-		EventsRetentionDays: events.RetentionDays(m.eventsRetention),
-		Clicks:              linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
+		Clicks: linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
 		Unsubscribed:        unsubscribed,
 		RevenuePerRecipient: revenue.PerRecipient(tracked.Where(sentBy(id)), id),
 	}
@@ -220,9 +212,6 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if len(delivery) > 0 {
 		report.Delivered, report.Bounced, report.Complained = delivery[0].Delivered, delivery[0].Bounced, delivery[0].Complained
 		report.Captured = delivery[0].Captured
-	}
-	if err := addPruned(ctx, s, id, &report, sent); err != nil {
-		return Report{}, err
 	}
 	stepAmounts, err := m.revenues.CreditedToAutomationSteps(ctx, s, id)
 	if err != nil {
@@ -343,25 +332,6 @@ func (c *sentSkipped) wait(cause deferralcause.Cause, n int) {
 	c.waiting[cause] += n
 }
 
-// addPruned adds to the report what the Automation's pruned messages counted (ADR 0143): their
-// delivery stamps and, into sent, their sent and skipped, by reason too, by version and Step id.
-func addPruned(ctx context.Context, s *ent.Scoped, id int64, report *Report, sent map[automationstep.VersionStep]*sentSkipped) error {
-	pruned, err := s.AutomationFigure().Query().Where(automationfigure.AutomationID(id)).WithSkips().All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, f := range pruned {
-		report.Delivered += f.Delivered
-		report.Bounced += f.Bounced
-		report.Complained += f.Complained
-		report.Captured += f.Captured
-		c := countsOf(sent, automationstep.VersionStep{VersionID: f.VersionID, StepID: f.StepID})
-		skippedBy := lo.SliceToMap(f.Edges.Skips, func(k *ent.AutomationFigureSkip) (skipreason.Reason, int) { return k.Reason, k.Count })
-		c.add(&sentSkipped{sent: f.Sent, skipped: f.Skipped, singleZone: f.SingleZone, skippedBy: skippedBy})
-	}
-	return nil
-}
-
 // countsOf is the counts of the Step in sent, added at zero when it has none yet.
 func countsOf(sent map[automationstep.VersionStep]*sentSkipped, k automationstep.VersionStep) *sentSkipped {
 	c := sent[k]
@@ -445,7 +415,7 @@ func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 //
 // A Step's Revenue per recipient (ADR 0191) is keyed as its figures are (ADR 0122): what the Orders
 // module counts of the credits that name the Step's version and id (amounts), over the tracked
-// messages the Step sent in that version, live and pruned (tracked). A Step's figure by its id is
+// messages the Step sent in that version (tracked). A Step's figure by its id is
 // that of every version that had it together.
 func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automationstep.VersionStep]*sentSkipped,
 	tracked trackedSends, amounts orders.Amounts[automationstep.VersionStep], report *Report,
@@ -508,15 +478,6 @@ func placeOf(place map[automationstep.ID]int, stepID automationstep.ID) int {
 	}
 	return len(place)
 }
-
-// The unique constraints of an Automation's pruned figures and their skips (ADR 0106): no client
-// can break them.
-var _ = db.Declare(
-	db.Fault("automation_figures_workspace_automation_version_step",
-		"automationsunchecked.Module.AddPruned upserts ON CONFLICT on the version and the Step, adding a batch's counts to the row"),
-	db.Fault("automation_figure_skips_workspace_figure_reason",
-		"automationsunchecked.Module.AddPruned upserts ON CONFLICT on the figure and the reason, adding a batch's count to the row"),
-)
 
 // versionPath names a path of a fork of one version: the version's row id, the fork's Step id and
 // the path's id.

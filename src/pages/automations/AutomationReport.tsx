@@ -712,10 +712,7 @@ function Engagement({
       </Text>
       <SimpleGrid cols={{ base: 2, sm: 3 }}>
         <StatCard label={t(($) => $.automations.opens)} value={report.opens}>
-          <MachineOpensLine
-            figure={report.machineOpens}
-            eventsRetentionDays={report.eventsRetentionDays}
-          />
+          <MachineOpensLine figure={report.machineOpens} />
         </StatCard>
         <StatCard label={t(($) => $.automations.clicks)} value={report.clicks} />
         <StatCard label={t(($) => $.automations.delivered)} value={report.delivered} />

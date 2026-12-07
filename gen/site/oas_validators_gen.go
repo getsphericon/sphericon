@@ -14548,15 +14548,8 @@ func (s *SiteAnalyticsEmailPeriod) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.MachineOpened.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := s.MachineOpened.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {
@@ -18363,15 +18356,8 @@ func (s *SiteEmailBroadcastFigures) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.MachineOpenedCount.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := s.MachineOpenedCount.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {
@@ -18414,6 +18400,9 @@ func (s *SiteEmailBroadcastFigures) Validate() error {
 		})
 	}
 	if err := func() error {
+		if s.MailboxProviders == nil {
+			return errors.New("nil is invalid value")
+		}
 		var failures []validate.FieldError
 		for i, elem := range s.MailboxProviders {
 			if err := func() error {
@@ -18736,17 +18725,6 @@ func (s *SiteEventActionsResult) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "messageActions",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.KeptActions == nil {
-			return errors.New("nil is invalid value")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "keptActions",
 			Error: err,
 		})
 	}

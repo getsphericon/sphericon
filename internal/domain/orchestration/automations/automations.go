@@ -499,8 +499,6 @@ type Module struct {
 	// now is the Instance clock a report's period ends by, an activation is dated by and an
 	// Enrollment's exit is.
 	now func() time.Time
-	// eventsRetention is the history covered by the report's open and click counts.
-	eventsRetention time.Duration
 }
 
 // New builds the automations module. It holds no client: every call takes the
@@ -512,8 +510,8 @@ type Module struct {
 // the Rules that enroll Contacts in an Automation, which hold it against its Archive; people is the
 // contacts module, whose Custom field catalogue an Event filter names; hosts is the Known hosts a
 // Publish confirms and a review reads (ADR 0132); now is the Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, hosts *knownhosts.Module, now func() time.Time, eventsRetention time.Duration) *Module {
-	m := &Module{cipher: cipher, bus: bus, renderer: renderer, out: out, clicks: clicks, rules: enrollers, people: people, now: now, eventsRetention: eventsRetention,
+func New(cipher *secrets.Cipher, bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, hosts *knownhosts.Module, now func() time.Time) *Module {
+	m := &Module{cipher: cipher, bus: bus, renderer: renderer, out: out, clicks: clicks, rules: enrollers, people: people, now: now,
 		revenues: orders.NewRevenues(), tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: hosts}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{

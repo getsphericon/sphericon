@@ -16,7 +16,7 @@ import { worker } from '../test/worker.ts'
 test.each([
   ['/forgot-password', 'Reset your password'],
   ['/no-such-page', 'Page not found'],
-  ['/link-expired', 'This link is no longer available'],
+  ['/unsubscribed', 'Unsubscribed'],
   ['/console/login', 'Staff sign in'],
   ['/account', 'Profile'],
   ['/workspaces/1/brand-kit', 'Brand kit · Acme'],
@@ -49,11 +49,9 @@ test('the first Tab skips navigation and a page change focuses the new heading',
   await expect.element(page.getByRole('main')).toHaveFocus()
   await userEvent.tab()
   await expect.element(page.getByRole('textbox', { name: 'Email' })).toHaveFocus()
-  await router.navigate({ to: '/link-expired' })
-  await expect.poll(() => document.title).toBe('This link is no longer available · sphericon')
-  await expect
-    .element(page.getByRole('heading', { name: 'This link is no longer available' }))
-    .toHaveFocus()
+  await router.navigate({ to: '/unsubscribed' })
+  await expect.poll(() => document.title).toBe('Unsubscribed · sphericon')
+  await expect.element(page.getByRole('heading', { name: 'Unsubscribed' })).toHaveFocus()
 })
 
 test('the main landmark keeps focus while an invitation finishes loading', async () => {

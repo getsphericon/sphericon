@@ -45,15 +45,13 @@ const (
 	ConfirmedTestSend
 )
 
-// MatchTestSend resolves provider ids exactly. A retained receipt for the same recipient
-// and Integration with a different or missing id can rule out run evidence only.
+// MatchTestSend resolves provider ids exactly, however old the receipt is: a receipt is kept as
+// the send it identifies is (ADR 0215). A receipt for the same recipient and Integration with a
+// different or missing id can rule out run evidence only.
 func (m *Module) MatchTestSend(ctx context.Context, s *ent.Scoped, ref EmailCallbackReference) (TestSendMatch, error) {
 	receipts := s.TestSendReceipt().Query().Where(testsendreceipt.IntegrationID(ref.IntegrationID),
 		testsendreceipt.DestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), ref.Address)))
 	now := m.now()
-	if m.receiptRetention > 0 {
-		receipts.Where(testsendreceipt.CreatedAtGTE(now.Add(-m.receiptRetention)))
-	}
 	digest := testsendreceipts.Message(ref.MessageID)
 	if ref.MessageID != "" {
 		// Prefer an exact match, then the latest pending receipt, then any accepted send.

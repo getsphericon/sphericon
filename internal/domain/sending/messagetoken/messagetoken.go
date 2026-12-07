@@ -82,8 +82,8 @@ type messageClaims struct {
 }
 
 // Message is the Outbound message an open or a click token names, with its Workspace: a Tracking
-// host refuses another Workspace's token by the claim alone, so a link still answers once message
-// retention has deleted its message (ADR 0038, ADR 0143).
+// host refuses another Workspace's token by the claim alone, without reading the message (ADR
+// 0038).
 type Message struct {
 	WorkspaceID, ID int64
 }

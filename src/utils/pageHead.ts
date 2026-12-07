@@ -34,7 +34,6 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/forgot-password': i18n.t(($) => $.forgotPassword.title),
   '/invitations/$token': i18n.t(($) => $.acceptInvitation.title),
   '/legal/$key': i18n.t(($) => $.pageTitles.legal),
-  '/link-expired': i18n.t(($) => $.linkExpired.title),
   '/login': i18n.t(($) => $.login.title),
   '/oauth/consent': i18n.t(($) => $.pageTitles.oauth),
   '/reset-password': i18n.t(($) => $.resetPassword.title),

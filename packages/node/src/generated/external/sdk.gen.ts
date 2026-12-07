@@ -857,9 +857,8 @@ export const exportContacts = <ThrowOnError extends boolean = false>(options?: O
 
 /**
  * Read the Workspace's Erasures, oldest first (Enterprise; needs the `export:read` scope).
- * Each line of the body is an `ExportErasureRow`; every key is always present. Rows live for
- * the instance's Event retention window and are kept for good when retention is off: a
- * consumer absent for longer re-seeds from an empty cursor.
+ * Each line of the body is an `ExportErasureRow`; every key is always present. A row is never
+ * deleted for its age, so a consumer resumes from its cursor however long it was away.
  */
 export const exportErasures = <ThrowOnError extends boolean = false>(options?: Options<ExportErasuresData, ThrowOnError>): RequestResult<ExportErasuresResponses, ExportErasuresErrors, ThrowOnError> => (options?.client ?? client).get<ExportErasuresResponses, ExportErasuresErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

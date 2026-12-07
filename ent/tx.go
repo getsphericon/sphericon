@@ -28,10 +28,6 @@ type Tx struct {
 	Automation *AutomationClient
 	// AutomationAuthor is the client for interacting with the AutomationAuthor builders.
 	AutomationAuthor *AutomationAuthorClient
-	// AutomationFigure is the client for interacting with the AutomationFigure builders.
-	AutomationFigure *AutomationFigureClient
-	// AutomationFigureSkip is the client for interacting with the AutomationFigureSkip builders.
-	AutomationFigureSkip *AutomationFigureSkipClient
 	// AutomationOccurrenceCursor is the client for interacting with the AutomationOccurrenceCursor builders.
 	AutomationOccurrenceCursor *AutomationOccurrenceCursorClient
 	// AutomationRun is the client for interacting with the AutomationRun builders.
@@ -50,10 +46,6 @@ type Tx struct {
 	Broadcast *BroadcastClient
 	// BroadcastAuthor is the client for interacting with the BroadcastAuthor builders.
 	BroadcastAuthor *BroadcastAuthorClient
-	// BroadcastFigure is the client for interacting with the BroadcastFigure builders.
-	BroadcastFigure *BroadcastFigureClient
-	// BroadcastFigureSkip is the client for interacting with the BroadcastFigureSkip builders.
-	BroadcastFigureSkip *BroadcastFigureSkipClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
 	// CapturedMessage is the client for interacting with the CapturedMessage builders.
@@ -228,8 +220,6 @@ type Tx struct {
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
-	// WithdrawalTombstone is the client for interacting with the WithdrawalTombstone builders.
-	WithdrawalTombstone *WithdrawalTombstoneClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
 	// WorkspaceStanding is the client for interacting with the WorkspaceStanding builders.
@@ -372,8 +362,6 @@ func (tx *Tx) init() {
 	tx.AuthAttempt = NewAuthAttemptClient(tx.config)
 	tx.Automation = NewAutomationClient(tx.config)
 	tx.AutomationAuthor = NewAutomationAuthorClient(tx.config)
-	tx.AutomationFigure = NewAutomationFigureClient(tx.config)
-	tx.AutomationFigureSkip = NewAutomationFigureSkipClient(tx.config)
 	tx.AutomationOccurrenceCursor = NewAutomationOccurrenceCursorClient(tx.config)
 	tx.AutomationRun = NewAutomationRunClient(tx.config)
 	tx.AutomationSkippedEntry = NewAutomationSkippedEntryClient(tx.config)
@@ -383,8 +371,6 @@ func (tx *Tx) init() {
 	tx.BrandKit = NewBrandKitClient(tx.config)
 	tx.Broadcast = NewBroadcastClient(tx.config)
 	tx.BroadcastAuthor = NewBroadcastAuthorClient(tx.config)
-	tx.BroadcastFigure = NewBroadcastFigureClient(tx.config)
-	tx.BroadcastFigureSkip = NewBroadcastFigureSkipClient(tx.config)
 	tx.BroadcastRecipient = NewBroadcastRecipientClient(tx.config)
 	tx.CapturedMessage = NewCapturedMessageClient(tx.config)
 	tx.Confirmation = NewConfirmationClient(tx.config)
@@ -472,7 +458,6 @@ func (tx *Tx) init() {
 	tx.WebhookAttempt = NewWebhookAttemptClient(tx.config)
 	tx.WebhookEndpoint = NewWebhookEndpointClient(tx.config)
 	tx.WebhookEndpointHealth = NewWebhookEndpointHealthClient(tx.config)
-	tx.WithdrawalTombstone = NewWithdrawalTombstoneClient(tx.config)
 	tx.Workspace = NewWorkspaceClient(tx.config)
 	tx.WorkspaceStanding = NewWorkspaceStandingClient(tx.config)
 }

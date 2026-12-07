@@ -324,8 +324,8 @@ enum EventCountOperator {
 /** A count of how many times a Contact performed an Event action, over all time or within the
  * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
  * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
- * (machine opens and clicks) are not counted. A window longer than Event retention is capped by it:
- * expired Events are no longer counted. */
+ * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
+ * (ADR 0215). */
 model EventLeafOf<Filter> {
   kind: "event";
 

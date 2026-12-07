@@ -200,20 +200,6 @@ func (_c *EventCreate) SetNillableMachine(v *bool) *EventCreate {
 	return _c
 }
 
-// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
-func (_c *EventCreate) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventCreate {
-	_c.mutation.SetPrunedMessageTracking(v)
-	return _c
-}
-
-// SetNillablePrunedMessageTracking sets the "pruned_message_tracking" field if the given value is not nil.
-func (_c *EventCreate) SetNillablePrunedMessageTracking(v *event.PrunedMessageTracking) *EventCreate {
-	if v != nil {
-		_c.SetPrunedMessageTracking(*v)
-	}
-	return _c
-}
-
 // SetCaptured sets the "captured" field.
 func (_c *EventCreate) SetCaptured(v bool) *EventCreate {
 	_c.mutation.SetCaptured(v)
@@ -447,11 +433,6 @@ func (_c *EventCreate) check() error {
 	if _, ok := _c.mutation.Machine(); !ok {
 		return &ValidationError{Name: "machine", err: errors.New(`ent: missing required field "Event.machine"`)}
 	}
-	if v, ok := _c.mutation.PrunedMessageTracking(); ok {
-		if err := event.PrunedMessageTrackingValidator(v); err != nil {
-			return &ValidationError{Name: "pruned_message_tracking", err: fmt.Errorf(`ent: validator failed for field "Event.pruned_message_tracking": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.Captured(); !ok {
 		return &ValidationError{Name: "captured", err: errors.New(`ent: missing required field "Event.captured"`)}
 	}
@@ -544,10 +525,6 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Machine(); ok {
 		_spec.SetField(event.FieldMachine, field.TypeBool, value)
 		_node.Machine = value
-	}
-	if value, ok := _c.mutation.PrunedMessageTracking(); ok {
-		_spec.SetField(event.FieldPrunedMessageTracking, field.TypeEnum, value)
-		_node.PrunedMessageTracking = &value
 	}
 	if value, ok := _c.mutation.Captured(); ok {
 		_spec.SetField(event.FieldCaptured, field.TypeBool, value)
@@ -853,24 +830,6 @@ func (u *EventUpsert) UpdateProperties() *EventUpsert {
 // ClearProperties clears the value of the "properties" field.
 func (u *EventUpsert) ClearProperties() *EventUpsert {
 	u.SetNull(event.FieldProperties)
-	return u
-}
-
-// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
-func (u *EventUpsert) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventUpsert {
-	u.Set(event.FieldPrunedMessageTracking, v)
-	return u
-}
-
-// UpdatePrunedMessageTracking sets the "pruned_message_tracking" field to the value that was provided on create.
-func (u *EventUpsert) UpdatePrunedMessageTracking() *EventUpsert {
-	u.SetExcluded(event.FieldPrunedMessageTracking)
-	return u
-}
-
-// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
-func (u *EventUpsert) ClearPrunedMessageTracking() *EventUpsert {
-	u.SetNull(event.FieldPrunedMessageTracking)
 	return u
 }
 
@@ -1208,27 +1167,6 @@ func (u *EventUpsertOne) UpdateProperties() *EventUpsertOne {
 func (u *EventUpsertOne) ClearProperties() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearProperties()
-	})
-}
-
-// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
-func (u *EventUpsertOne) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventUpsertOne {
-	return u.Update(func(s *EventUpsert) {
-		s.SetPrunedMessageTracking(v)
-	})
-}
-
-// UpdatePrunedMessageTracking sets the "pruned_message_tracking" field to the value that was provided on create.
-func (u *EventUpsertOne) UpdatePrunedMessageTracking() *EventUpsertOne {
-	return u.Update(func(s *EventUpsert) {
-		s.UpdatePrunedMessageTracking()
-	})
-}
-
-// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
-func (u *EventUpsertOne) ClearPrunedMessageTracking() *EventUpsertOne {
-	return u.Update(func(s *EventUpsert) {
-		s.ClearPrunedMessageTracking()
 	})
 }
 
@@ -1747,27 +1685,6 @@ func (u *EventUpsertBulk) UpdateProperties() *EventUpsertBulk {
 func (u *EventUpsertBulk) ClearProperties() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearProperties()
-	})
-}
-
-// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
-func (u *EventUpsertBulk) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventUpsertBulk {
-	return u.Update(func(s *EventUpsert) {
-		s.SetPrunedMessageTracking(v)
-	})
-}
-
-// UpdatePrunedMessageTracking sets the "pruned_message_tracking" field to the value that was provided on create.
-func (u *EventUpsertBulk) UpdatePrunedMessageTracking() *EventUpsertBulk {
-	return u.Update(func(s *EventUpsert) {
-		s.UpdatePrunedMessageTracking()
-	})
-}
-
-// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
-func (u *EventUpsertBulk) ClearPrunedMessageTracking() *EventUpsertBulk {
-	return u.Update(func(s *EventUpsert) {
-		s.ClearPrunedMessageTracking()
 	})
 }
 

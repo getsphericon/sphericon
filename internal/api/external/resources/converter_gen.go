@@ -387,7 +387,6 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 	var externalapiAutomationReport external.AutomationReport
 	externalapiAutomationReport.Opens = openCount(source.Opens)
 	externalapiAutomationReport.MachineOpens = openCount(source.MachineOpens)
-	externalapiAutomationReport.EventsRetentionDays = count(source.EventsRetentionDays)
 	externalapiAutomationReport.Clicks = count(source.Clicks)
 	externalapiAutomationReport.Delivered = count(source.Delivered)
 	externalapiAutomationReport.Bounced = count(source.Bounced)
@@ -711,7 +710,6 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.CancelledCount = count(source.Figures.Cancelled)
 	externalapiBroadcastReport.OpenedCount = nilOpenCount(source.Figures.Opened)
 	externalapiBroadcastReport.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
-	externalapiBroadcastReport.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
 	externalapiBroadcastReport.ClickedCount = count(source.Figures.Clicked)
 	externalapiBroadcastReport.UntrackedCount = count(source.Figures.Untracked)
 	externalapiBroadcastReport.UnsubscribedCount = count(source.Figures.Unsubscribed)

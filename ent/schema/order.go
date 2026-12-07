@@ -73,14 +73,12 @@ func (Order) Fields() []ent.Field {
 			Nillable().
 			Annotations(ScopedRef{
 				Unchecked: true,
-				Reason: "a snapshot of the clicked message, as the click Event keeps it: message retention deletes " +
-					"the message while the credit stays (ADR 0143), and a Backfilled Order is credited by a click " +
-					"still kept whose message may already be gone (ADR 0064)",
+				Reason: "a snapshot of the clicked message, as the click Event names it in its properties, " +
+					"which hold no key (ADR 0064)",
 			}),
 		// The version and the Step id of the clicked Automation message (ADR 0122), copied from the
-		// click Event when the credit is set, so a Step's revenue outlives the message's retention
-		// (ADR 0191), a Backfilled Order credited by a kept click of a pruned message included. Set
-		// on every Automation's credit, null on a Broadcast's.
+		// click Event when the credit is set, so a Step's revenue is read from the Order alone
+		// (ADR 0191). Set on every Automation's credit, null on a Broadcast's.
 		field.Int64("credited_version_id").
 			Optional().
 			Nillable(),
@@ -88,7 +86,7 @@ func (Order) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		// The Channel of the clicked message (ADR 0211), taken from the click Event's action when the
-		// credit is set, so the revenue split by Channel outlives the message's retention (ADR 0143).
+		// credit is set, so the revenue split by Channel is read from the Order alone.
 		field.Enum("credited_channel").
 			GoType(channels.Channel("")).
 			Optional().
@@ -96,10 +94,10 @@ func (Order) Fields() []ent.Field {
 		// When the Workspace's default turned to `dont_track` withdrew the tracking of the clicked
 		// message (ADR 0120): the credit stays, so the attributed revenue keeps the Order, but a
 		// Revenue per recipient counts it no more, as its message counts in no rate (ADR 0191).
-		// Recorded once in the transaction that withdraws the message, and never cleared, so it
-		// outlives the message's retention; a refusal that clears the credit afterwards leaves it on an
-		// Order that is credited no more, where nothing reads it. Read only through the Orders
-		// module's predicate of the credits a per-recipient amount counts.
+		// Recorded once in the transaction that withdraws the message, and never cleared: a refusal
+		// that clears the credit afterwards leaves it on an Order that is credited no more, where
+		// nothing reads it. Read only through the Orders module's predicate of the credits a
+		// per-recipient amount counts.
 		field.Time("credited_tracking_withdrawn_at").
 			Optional().
 			Nillable().
@@ -124,7 +122,7 @@ func (Order) Edges() []ent.Edge {
 			Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		// A version that sent a message is never deleted (only a draft is), so the credit's version
-		// always resolves; RESTRICT, like an Automation figure's.
+		// always resolves; RESTRICT.
 		edge.To("credited_version", AutomationVersion.Type).
 			Field("credited_version_id").
 			Unique().

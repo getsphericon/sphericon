@@ -108,8 +108,8 @@ func subscriptionActions(ch channels.Channel) (subscribed []string, unsubscribed
 }
 
 // subscriptionSeries buckets a Channel's subscription Events by the Report day they happened on
-// (occurred_at, ADR 0044), zero-filled over the window. The Events are kept whatever the Event
-// retention (systemevent.KeptActions), so the flow is as long as the window.
+// (occurred_at, ADR 0044), zero-filled over the window. No Event is deleted by age (ADR 0215), so
+// the flow is as long as the window.
 // No machine filter applies: only opens and clicks are made by software (ADR 0053).
 func subscriptionSeries(ctx context.Context, s *ent.Scoped, days reportday.Window, subscribed []string, unsubscribed string) ([]SubscribedPoint, error) {
 	var rows []struct {

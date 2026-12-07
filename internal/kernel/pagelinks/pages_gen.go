@@ -84,11 +84,6 @@ func LegalKey(key string) applink.Link {
 	return applink.NewEndpoint("/legal/{key}").Link(key)
 }
 
-// LinkExpired is the link of the app's page /link-expired.
-func LinkExpired() applink.Link {
-	return applink.NewEndpoint("/link-expired").Link()
-}
-
 // Login is the link of the app's page /login.
 func Login() applink.Link {
 	return applink.NewEndpoint("/login").Link()

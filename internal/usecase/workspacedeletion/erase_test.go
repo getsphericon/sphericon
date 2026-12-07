@@ -307,7 +307,7 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 		env.EnqueueScheduledJob(t, broadcasts.SendArgs{WorkspaceID: ws, BroadcastID: 1}, later)
 	}
 	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.UmbrellaID, RunID: 1})
-	env.EnqueueJob(t, jobs.PruneEventsArgs{})
+	env.EnqueueJob(t, jobs.PruneReceiptsArgs{})
 	queuedFanOuts := workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind())
 	require.Equal(t, []int64{fixtures.UmbrellaID, fixtures.AcmeID}, queuedFanOuts, "the publish queued the webhooks fan-out")
 
@@ -317,7 +317,7 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
 	sends := workspacesOfJobs(t, env, broadcasts.SendArgs{}.Kind())
 	steps := workspacesOfJobs(t, env, automations.RunStepArgs{}.Kind())
-	prunes := lo.Map(env.JobRowsOf(t, jobs.PruneEventsArgs{}.Kind()), func(j *rivertype.JobRow, _ int) rivertype.JobState { return j.State })
+	prunes := lo.Map(env.JobRowsOf(t, jobs.PruneReceiptsArgs{}.Kind()), func(j *rivertype.JobRow, _ int) rivertype.JobState { return j.State })
 	assert.Equal(t, []int64{fixtures.AcmeID}, fanOuts)
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries, "a discarded delivery goes")
 	assert.Equal(t, []int64{fixtures.AcmeID}, sends, "a scheduled send goes")

@@ -4,7 +4,7 @@
 // stamps, every copy a Wait for event kept of one of those Events (ADR 0136) and the credit of
 // every Order credited through one of their clicks are deleted. What they did stays: an Automation
 // the Events triggered, its Enrollment, the path a Wait for event took on one, a send, a Rule's
-// action, a picked Winner, a Broadcast's frozen figures.
+// action, a picked Winner.
 //
 // It writes the rows of four owners, each through the owner's function: the Outbound messages
 // (outboundmessages), the Events (eventsunchecked), the Step records that keep a copy (automations)

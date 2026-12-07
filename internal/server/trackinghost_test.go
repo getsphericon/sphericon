@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"entgo.io/ent"
 	"github.com/stretchr/testify/assert"
@@ -233,12 +234,10 @@ func TestTrackingHostHeaderIsTrustedFromTheConfiguredRanges(t *testing.T) {
 }
 
 // A short link names its Workspace through its token: it redirects on the Instance's own host and on
-// its own Workspace's Tracking host, and leads to the neutral page on another Workspace's (ADR
-// 0038, 0083), as a link that is not there does (ADR 0143).
+// its own Workspace's Tracking host, and is not found on another Workspace's (ADR 0038, 0083), as a
+// link that is not there is.
 func TestAShortLinkIsServedOnlyToItsOwnWorkspacesHosts(t *testing.T) {
 	env := testhelper.Setup(t)
-	cfg, err := config.Load(config.EnvTest)
-	require.NoError(t, err)
 	path := "/c/" + env.DB.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
 
 	own := hostReq(env, http.MethodGet, "", path)
@@ -246,18 +245,28 @@ func TestAShortLinkIsServedOnlyToItsOwnWorkspacesHosts(t *testing.T) {
 	assert.Equal(t, fixtures.TrackedLinkAcmeURL, own.Header().Get("Location"))
 
 	foreign := hostReq(env, http.MethodGet, fixtures.TrackingDomainServingHost, path)
-	assert.Equal(t, http.StatusFound, foreign.Code)
-	assert.Equal(t, cfg.AppURL.String()+"/link-expired", foreign.Header().Get("Location"), "Umbrella's Tracking host does not serve Acme's link")
+	assert.Equal(t, http.StatusNotFound, foreign.Code, "Umbrella's Tracking host does not serve Acme's link")
 
-	gone := hostReq(env, http.MethodGet, "", "/c/no-such-token")
-	assert.Equal(t, http.StatusFound, gone.Code)
-	assert.Equal(t, cfg.AppURL.String()+"/link-expired", gone.Header().Get("Location"))
+	unknown := hostReq(env, http.MethodGet, "", "/c/no-such-token")
+	assert.Equal(t, http.StatusNotFound, unknown.Code)
 }
 
-// An email's click link carries its destination and its Workspace, so it still redirects on its own
-// Workspace's Tracking host once message retention has deleted its message (ADR 0143), recording
-// nothing.
-func TestAnEmailLinkOfADeletedMessageStillRedirects(t *testing.T) {
+// A short link keeps working whatever its message's age (ADR 0215): a thousand days on, it still
+// redirects to its destination.
+func TestAShortLinkOfAnOldMessageRedirects(t *testing.T) {
+	later := time.Now().Add(1000 * 24 * time.Hour)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return later }))
+	path := "/c/" + env.DB.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
+
+	resp := hostReq(env, http.MethodGet, "", path)
+
+	assert.Equal(t, http.StatusFound, resp.Code)
+	assert.Equal(t, fixtures.TrackedLinkAcmeURL, resp.Header().Get("Location"))
+}
+
+// An email's click link carries its destination and its Workspace, so it redirects on its own
+// Workspace's Tracking host even when it names no message there, recording nothing.
+func TestAnEmailLinkOfNoMessageStillRedirects(t *testing.T) {
 	env := testhelper.Setup(t)
 	tr := env.Tracker
 	link, err := tr.ClickURL(messagetoken.Message{WorkspaceID: fixtures.UmbrellaID, ID: 999999}, "https://example.com/old")
@@ -268,5 +277,5 @@ func TestAnEmailLinkOfADeletedMessageStillRedirects(t *testing.T) {
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, "https://example.com/old", resp.Header().Get("Location"))
 	queued := env.QueuedEnvelopes(t)
-	assert.Empty(t, queued, "a click on a deleted message records nothing")
+	assert.Empty(t, queued, "a click on no message records nothing")
 }

@@ -2682,8 +2682,7 @@ export const zSiteAnalyticsLink = z.object({
  * The Clicks by link report
  */
 export const zSiteAnalyticsClicksByLink = z.object({
-  links: z.array(zSiteAnalyticsLink),
-  eventsRetentionDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+  links: z.array(zSiteAnalyticsLink)
 });
 
 /**
@@ -2790,7 +2789,7 @@ export const zSiteAnalyticsEmailPeriod = z.object({
   surfaces: zSiteAnalyticsSurfaces,
   cohort: zSiteAnalyticsClickCohort,
   opened: zOpenCount,
-  machineOpened: zOpenCount.nullable(),
+  machineOpened: zOpenCount,
   openRate: zOpenRate,
   clickToOpenRate: zOpenRate,
   bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -2803,8 +2802,7 @@ export const zSiteAnalyticsEmailPeriod = z.object({
 export const zSiteAnalyticsEmailReport = z.object({
   current: zSiteAnalyticsEmailPeriod,
   previous: zSiteAnalyticsEmailPeriod,
-  timeseries: z.array(zSiteAnalyticsEmailPoint),
-  eventsRetentionDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+  timeseries: z.array(zSiteAnalyticsEmailPoint)
 });
 
 /**
@@ -3253,9 +3251,7 @@ export const zSiteEmailChangeInput = z.strictObject({
  */
 export const zSiteEventActionsResult = z.object({
   actions: z.array(z.string()),
-  eventsKeptDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  messageActions: z.array(z.string()),
-  keptActions: z.array(z.string())
+  messageActions: z.array(z.string())
 });
 
 /**
@@ -3700,8 +3696,7 @@ export const zSitePostalAddress = z.object({
 export const zSitePreviewSegmentResult = z.object({
   count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   unknownEngagement: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  recipients: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  eventsKeptDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
+  recipients: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
 });
 
 /**
@@ -6126,7 +6121,6 @@ export const zAutomationVersionStepFigures = z.object({
 export const zAutomationReport = z.object({
   opens: zOpenCount,
   machineOpens: zOpenCount,
-  eventsRetentionDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   delivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -6609,8 +6603,7 @@ export const zSiteEmailBroadcastFigures = z.object({
   revenue: zMessageRevenue,
   revenuePerRecipient: zRevenuePerRecipient,
   openedCount: zOpenCount,
-  machineOpenedCount: zOpenCount.nullable(),
-  eventsRetentionDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  machineOpenedCount: zOpenCount,
   deliveredCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   bouncedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   complainedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -6618,7 +6611,7 @@ export const zSiteEmailBroadcastFigures = z.object({
   deliveryRate: z.number(),
   openRate: zOpenRate,
   clickToOpenRate: zOpenRate,
-  mailboxProviders: z.array(zMailboxProviderFigures).nullable()
+  mailboxProviders: z.array(zMailboxProviderFigures)
 });
 
 /**
@@ -7133,7 +7126,7 @@ export const zSiteWorkspaceUpdateResult = z.object({
 
 /**
  * An entry of a contact into an automation that its entry checks refused. Erased with the contact,
- * and kept for the Event retention window.
+ * and never deleted for its age.
  */
 export const zSkippedEntryResource = z.object({
   id: zEntityId,
@@ -8468,8 +8461,8 @@ export const zEventFilterNodeInput = z.discriminatedUnion('kind', [
  * A count of how many times a Contact performed an Event action, over all time or within the
  * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
  * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
- * (machine opens and clicks) are not counted. A window longer than Event retention is capped by it:
- * expired Events are no longer counted.
+ * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
+ * (ADR 0215).
  */
 export const zEventLeaf = z.object({
   kind: z.enum(['event']),
@@ -8484,8 +8477,8 @@ export const zEventLeaf = z.object({
  * A count of how many times a Contact performed an Event action, over all time or within the
  * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
  * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
- * (machine opens and clicks) are not counted. A window longer than Event retention is capped by it:
- * expired Events are no longer counted.
+ * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
+ * (ADR 0215).
  */
 export const zEventLeafInput = z.strictObject({
   kind: z.enum(['event']),

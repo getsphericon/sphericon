@@ -10,12 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
-	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -58,7 +53,7 @@ func TestTheEmailReportCountsOnlyTheWorkspacesEmails(t *testing.T) {
 		Surfaces:        analyticsreport.Surfaces{Broadcast: 1, Automation: 5, Transactional: 1},
 		Cohort:          analyticsreport.ClickCohort{Tracked: 6, Clicked: 1, ClickRate: float32(1) / 6},
 		Opened:          1,
-		MachineOpened:   new(0),
+		MachineOpened:   0,
 		OpenRate:        float32(1) / 6,
 		ClickToOpenRate: 1,
 	}, withoutDays(report.Current))
@@ -89,7 +84,7 @@ func TestTheEmailRatesCountTrackedEmailsAndTheUntrackedOnesBeside(t *testing.T) 
 		Surfaces:        analyticsreport.Surfaces{Broadcast: 3},
 		Cohort:          analyticsreport.ClickCohort{Tracked: 1, Clicked: 1, Untracked: 2, ClickRate: 1},
 		Opened:          1,
-		MachineOpened:   new(1),
+		MachineOpened:   1,
 		OpenRate:        1,
 		ClickToOpenRate: 1,
 	}, withoutDays(report.Current))
@@ -103,7 +98,7 @@ func TestAConfirmationEmailCountsOnlyInTheEmailReportsBouncedAndComplained(t *te
 
 	report := emailAt(t, env, fixtures.LumonID, analyticsreport.Window7Days, env.FixturesNow())
 
-	assert.Equal(t, analyticsreport.EmailPeriod{MachineOpened: new(0), Bounced: 1, Complained: 1}, withoutDays(report.Current))
+	assert.Equal(t, analyticsreport.EmailPeriod{Bounced: 1, Complained: 1}, withoutDays(report.Current))
 }
 
 // Read on 14 March over 7 days, Gotham's current period is 8-14 March in New York and the previous
@@ -120,7 +115,7 @@ func TestTheEmailReportReadsThePeriodJustBeforeTheWindowToo(t *testing.T) {
 		Surfaces:        analyticsreport.Surfaces{Broadcast: 3},
 		Cohort:          analyticsreport.ClickCohort{Tracked: 3, Clicked: 1, ClickRate: float32(1) / 3},
 		Opened:          1,
-		MachineOpened:   new(0),
+		MachineOpened:   0,
 		OpenRate:        float32(1) / 3,
 		ClickToOpenRate: 1,
 	}, report.Current)
@@ -129,7 +124,7 @@ func TestTheEmailReportReadsThePeriodJustBeforeTheWindowToo(t *testing.T) {
 		Sent:          1,
 		Surfaces:      analyticsreport.Surfaces{Broadcast: 1},
 		Cohort:        analyticsreport.ClickCohort{Tracked: 1},
-		MachineOpened: new(0),
+		MachineOpened: 0,
 	}, report.Previous)
 }
 
@@ -171,24 +166,6 @@ func TestTheEmailSeriesReconcilesWithItsCards(t *testing.T) {
 	assert.Equal(t, analyticsreport.EmailPoint{Sent: 7, Opened: 1, Clicked: 1}, sum)
 	days := reportDays(t, now.UTC().Format(time.DateOnly), 7)
 	assert.Equal(t, days, dates, "one point per Report day, zero-filled")
-}
-
-// Machine opens are Events: with Events kept for a day, the week began before the retention
-// cutoff, so the machine opens of the period are unknown rather than undercounted, and the report
-// says how long Events are kept.
-func TestTheEmailReportLeavesMachineOpensUnknownPastTheEventRetention(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := analyticsreport.New(analyticsreport.Modules{
-		Clicks: linkclick.New(), Rates: testhelper.Module[*reputation.Module](env), Split: testhelper.Module[*mailboxproviders.Split](env),
-		Broadcasts: testhelper.Module[*broadcasts.Module](env), Automations: testhelper.Module[*automations.Module](env),
-	}, env.FixturesNow, 24*time.Hour)
-
-	report, err := m.Email(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), analyticsreport.Window7Days)
-	require.NoError(t, err)
-
-	assert.Nil(t, report.Current.MachineOpened)
-	assert.Nil(t, report.Previous.MachineOpened)
-	assert.Equal(t, 1, report.EventsRetentionDays)
 }
 
 // emailIn is the Workspace's email report over env on the clock the fixtures count from.

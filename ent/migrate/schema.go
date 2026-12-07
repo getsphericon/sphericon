@@ -345,100 +345,6 @@ var (
 			},
 		},
 	}
-	// AutomationFiguresColumns holds the columns for the "automation_figures" table.
-	AutomationFiguresColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "step_id", Type: field.TypeUUID},
-		{Name: "sent", Type: field.TypeInt, Default: 0},
-		{Name: "skipped", Type: field.TypeInt, Default: 0},
-		{Name: "single_zone", Type: field.TypeInt, Default: 0},
-		{Name: "delivered", Type: field.TypeInt, Default: 0},
-		{Name: "bounced", Type: field.TypeInt, Default: 0},
-		{Name: "complained", Type: field.TypeInt, Default: 0},
-		{Name: "captured", Type: field.TypeInt, Default: 0},
-		{Name: "untracked", Type: field.TypeInt, Default: 0},
-		{Name: "last_tracked_sent_at", Type: field.TypeTime, Nullable: true},
-		{Name: "automation_id", Type: field.TypeInt64},
-		{Name: "version_id", Type: field.TypeInt64},
-		{Name: "workspace_id", Type: field.TypeInt64},
-	}
-	// AutomationFiguresTable holds the schema information for the "automation_figures" table.
-	AutomationFiguresTable = &schema.Table{
-		Name:       "automation_figures",
-		Columns:    AutomationFiguresColumns,
-		PrimaryKey: []*schema.Column{AutomationFiguresColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "automation_figures_automations_automation",
-				Columns:    []*schema.Column{AutomationFiguresColumns[13]},
-				RefColumns: []*schema.Column{AutomationsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "automation_figures_automation_versions_version",
-				Columns:    []*schema.Column{AutomationFiguresColumns[14]},
-				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
-				OnDelete:   schema.Restrict,
-			},
-			{
-				Symbol:     "automation_figures_workspaces_automation_figures",
-				Columns:    []*schema.Column{AutomationFiguresColumns[15]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "automation_figures_workspace_automation_version_step",
-				Unique:  true,
-				Columns: []*schema.Column{AutomationFiguresColumns[15], AutomationFiguresColumns[13], AutomationFiguresColumns[14], AutomationFiguresColumns[3]},
-			},
-			{
-				Name:    "automation_figures_workspace_id_version_id",
-				Unique:  false,
-				Columns: []*schema.Column{AutomationFiguresColumns[15], AutomationFiguresColumns[14]},
-			},
-		},
-	}
-	// AutomationFigureSkipsColumns holds the columns for the "automation_figure_skips" table.
-	AutomationFigureSkipsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "reason", Type: field.TypeEnum, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
-		{Name: "count", Type: field.TypeInt},
-		{Name: "figure_id", Type: field.TypeInt64},
-		{Name: "workspace_id", Type: field.TypeInt64},
-	}
-	// AutomationFigureSkipsTable holds the schema information for the "automation_figure_skips" table.
-	AutomationFigureSkipsTable = &schema.Table{
-		Name:       "automation_figure_skips",
-		Columns:    AutomationFigureSkipsColumns,
-		PrimaryKey: []*schema.Column{AutomationFigureSkipsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "automation_figure_skips_automation_figures_skips",
-				Columns:    []*schema.Column{AutomationFigureSkipsColumns[5]},
-				RefColumns: []*schema.Column{AutomationFiguresColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-			{
-				Symbol:     "automation_figure_skips_workspaces_automation_figure_skips",
-				Columns:    []*schema.Column{AutomationFigureSkipsColumns[6]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "automation_figure_skips_workspace_figure_reason",
-				Unique:  true,
-				Columns: []*schema.Column{AutomationFigureSkipsColumns[6], AutomationFigureSkipsColumns[5], AutomationFigureSkipsColumns[3]},
-			},
-		},
-	}
 	// AutomationOccurrenceCursorsColumns holds the columns for the "automation_occurrence_cursors" table.
 	AutomationOccurrenceCursorsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -688,11 +594,6 @@ var (
 				Name:    "automationskippedentry_workspace_id_firing_id",
 				Unique:  false,
 				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[9]},
-			},
-			{
-				Name:    "automationskippedentry_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{AutomationSkippedEntriesColumns[1]},
 			},
 		},
 	}
@@ -1063,96 +964,6 @@ var (
 				Name:    "broadcastauthor_user_id",
 				Unique:  false,
 				Columns: []*schema.Column{BroadcastAuthorsColumns[10]},
-			},
-		},
-	}
-	// BroadcastFiguresColumns holds the columns for the "broadcast_figures" table.
-	BroadcastFiguresColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "recipients", Type: field.TypeInt},
-		{Name: "unsubscribed", Type: field.TypeInt},
-		{Name: "sent", Type: field.TypeInt},
-		{Name: "skipped", Type: field.TypeInt},
-		{Name: "failed", Type: field.TypeInt},
-		{Name: "pending", Type: field.TypeInt},
-		{Name: "cancelled", Type: field.TypeInt},
-		{Name: "delivered", Type: field.TypeInt},
-		{Name: "undelivered", Type: field.TypeInt},
-		{Name: "bounced", Type: field.TypeInt},
-		{Name: "complained", Type: field.TypeInt},
-		{Name: "opened", Type: field.TypeInt},
-		{Name: "clicked", Type: field.TypeInt},
-		{Name: "captured", Type: field.TypeInt},
-		{Name: "untracked", Type: field.TypeInt, Default: 0},
-		{Name: "last_tracked_sent_at", Type: field.TypeTime, Nullable: true},
-		{Name: "single_zone", Type: field.TypeInt, Default: 0},
-		{Name: "pruned_at", Type: field.TypeTime, Nullable: true},
-		{Name: "broadcast_id", Type: field.TypeInt64},
-		{Name: "workspace_id", Type: field.TypeInt64},
-	}
-	// BroadcastFiguresTable holds the schema information for the "broadcast_figures" table.
-	BroadcastFiguresTable = &schema.Table{
-		Name:       "broadcast_figures",
-		Columns:    BroadcastFiguresColumns,
-		PrimaryKey: []*schema.Column{BroadcastFiguresColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "broadcast_figures_broadcasts_figures",
-				Columns:    []*schema.Column{BroadcastFiguresColumns[21]},
-				RefColumns: []*schema.Column{BroadcastsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "broadcast_figures_workspaces_broadcast_figures",
-				Columns:    []*schema.Column{BroadcastFiguresColumns[22]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "broadcast_figures_workspace_id_broadcast_id",
-				Unique:  true,
-				Columns: []*schema.Column{BroadcastFiguresColumns[22], BroadcastFiguresColumns[21]},
-			},
-		},
-	}
-	// BroadcastFigureSkipsColumns holds the columns for the "broadcast_figure_skips" table.
-	BroadcastFigureSkipsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "reason", Type: field.TypeEnum, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
-		{Name: "count", Type: field.TypeInt},
-		{Name: "figure_id", Type: field.TypeInt64},
-		{Name: "workspace_id", Type: field.TypeInt64},
-	}
-	// BroadcastFigureSkipsTable holds the schema information for the "broadcast_figure_skips" table.
-	BroadcastFigureSkipsTable = &schema.Table{
-		Name:       "broadcast_figure_skips",
-		Columns:    BroadcastFigureSkipsColumns,
-		PrimaryKey: []*schema.Column{BroadcastFigureSkipsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "broadcast_figure_skips_broadcast_figures_skips",
-				Columns:    []*schema.Column{BroadcastFigureSkipsColumns[5]},
-				RefColumns: []*schema.Column{BroadcastFiguresColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-			{
-				Symbol:     "broadcast_figure_skips_workspaces_broadcast_figure_skips",
-				Columns:    []*schema.Column{BroadcastFigureSkipsColumns[6]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "broadcast_figure_skips_workspace_figure_reason",
-				Unique:  true,
-				Columns: []*schema.Column{BroadcastFigureSkipsColumns[6], BroadcastFigureSkipsColumns[5], BroadcastFigureSkipsColumns[3]},
 			},
 		},
 	}
@@ -2101,11 +1912,6 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{ErasuresColumns[10], ErasuresColumns[2], ErasuresColumns[0]},
 			},
-			{
-				Name:    "erasure_erased_at",
-				Unique:  false,
-				Columns: []*schema.Column{ErasuresColumns[9]},
-			},
 		},
 	}
 	// EventsColumns holds the columns for the "events" table.
@@ -2123,7 +1929,6 @@ var (
 		{Name: "occurred_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "email_run_at", Type: field.TypeTime, Nullable: true},
 		{Name: "machine", Type: field.TypeBool, Default: false},
-		{Name: "pruned_message_tracking", Type: field.TypeEnum, Nullable: true, Enums: []string{"tracked", "untracked"}},
 		{Name: "captured", Type: field.TypeBool, Default: false},
 		{Name: "automation_step_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "url", Type: field.TypeString, Nullable: true},
@@ -2143,31 +1948,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "events_contacts_events",
-				Columns:    []*schema.Column{EventsColumns[19]},
+				Columns:    []*schema.Column{EventsColumns[18]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_broadcasts_broadcast",
-				Columns:    []*schema.Column{EventsColumns[20]},
+				Columns:    []*schema.Column{EventsColumns[19]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_automations_automation",
-				Columns:    []*schema.Column{EventsColumns[21]},
+				Columns:    []*schema.Column{EventsColumns[20]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_automation_versions_automation_version",
-				Columns:    []*schema.Column{EventsColumns[22]},
+				Columns:    []*schema.Column{EventsColumns[21]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_workspaces_events",
-				Columns:    []*schema.Column{EventsColumns[23]},
+				Columns:    []*schema.Column{EventsColumns[22]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2176,22 +1981,22 @@ var (
 			{
 				Name:    "event_workspace_id_source_id",
 				Unique:  true,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[3]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[3]},
 			},
 			{
 				Name:    "event_workspace_id_contact_id_action",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[19], EventsColumns[8]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[18], EventsColumns[8]},
 			},
 			{
 				Name:    "event_workspace_id_action_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[8], EventsColumns[10]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[8], EventsColumns[10]},
 			},
 			{
 				Name:    "event_workspace_id_email_action_email_run_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email_run_at IS NOT NULL",
 				},
@@ -2199,7 +2004,7 @@ var (
 			{
 				Name:    "event_workspace_id_email",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[6]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "action IN ('marketing.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
 				},
@@ -2207,7 +2012,7 @@ var (
 			{
 				Name:    "event_workspace_id_phone",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[7]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[7]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "action IN ('marketing.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
 				},
@@ -2215,12 +2020,12 @@ var (
 			{
 				Name:    "event_workspace_id_visitor_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[4]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[4]},
 			},
 			{
 				Name:    "event_workspace_id_broadcast_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[20]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[19]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_id IS NOT NULL",
 				},
@@ -2228,7 +2033,7 @@ var (
 			{
 				Name:    "event_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[21]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[20]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_id IS NOT NULL",
 				},
@@ -2236,7 +2041,7 @@ var (
 			{
 				Name:    "event_workspace_id_automation_version_id_automation_step_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[22], EventsColumns[15]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[21], EventsColumns[14]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_version_id IS NOT NULL",
 				},
@@ -2244,15 +2049,12 @@ var (
 			{
 				Name:    "event_workspace_id_updated_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[23], EventsColumns[2], EventsColumns[0]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[2], EventsColumns[0]},
 			},
 			{
-				Name:    "events_created_at_analytical_idx",
+				Name:    "event_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[1]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "action NOT IN ('marketing.confirmed', 'sms.confirmed', 'email.complained', 'email.unsubscribed', 'email.resubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'telegram.bound', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied') AND NOT (action = 'email.bounced' AND COALESCE(properties->>'bounceKind', '') = 'hard')",
-				},
 			},
 		},
 	}
@@ -3301,11 +3103,6 @@ var (
 				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[3], OutboundMessagesColumns[1]},
 			},
 			{
-				Name:    "outbound_messages_kind_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[3], OutboundMessagesColumns[1]},
-			},
-			{
 				Name:    "outboundmessage_workspace_id_integration_id_sent_at",
 				Unique:  false,
 				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[38], OutboundMessagesColumns[18]},
@@ -3760,11 +3557,6 @@ var (
 				Name:    "rule_firings_workspace_id_contact_id",
 				Unique:  false,
 				Columns: []*schema.Column{RuleFiringsColumns[11], RuleFiringsColumns[9]},
-			},
-			{
-				Name:    "rulefiring_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{RuleFiringsColumns[1]},
 			},
 			{
 				Name:    "rulefiring_workspace_id_version_id",
@@ -4453,11 +4245,6 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{TestSendReceiptsColumns[6], TestSendReceiptsColumns[3]},
 			},
-			{
-				Name:    "testsendreceipt_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{TestSendReceiptsColumns[1]},
-			},
 		},
 	}
 	// TrackedLinksColumns holds the columns for the "tracked_links" table.
@@ -4964,40 +4751,6 @@ var (
 			},
 		},
 	}
-	// WithdrawalTombstonesColumns holds the columns for the "withdrawal_tombstones" table.
-	WithdrawalTombstonesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "outbound_message_id", Type: field.TypeInt64},
-		{Name: "workspace_id", Type: field.TypeInt64},
-	}
-	// WithdrawalTombstonesTable holds the schema information for the "withdrawal_tombstones" table.
-	WithdrawalTombstonesTable = &schema.Table{
-		Name:       "withdrawal_tombstones",
-		Columns:    WithdrawalTombstonesColumns,
-		PrimaryKey: []*schema.Column{WithdrawalTombstonesColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "withdrawal_tombstones_workspaces_withdrawal_tombstones",
-				Columns:    []*schema.Column{WithdrawalTombstonesColumns[4]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "withdrawal_tombstones_workspace_id_outbound_message_id",
-				Unique:  true,
-				Columns: []*schema.Column{WithdrawalTombstonesColumns[4], WithdrawalTombstonesColumns[3]},
-			},
-			{
-				Name:    "withdrawaltombstone_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{WithdrawalTombstonesColumns[1]},
-			},
-		},
-	}
 	// WorkspacesColumns holds the columns for the "workspaces" table.
 	WorkspacesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -5085,8 +4838,6 @@ var (
 		AuthAttemptsTable,
 		AutomationsTable,
 		AutomationAuthorsTable,
-		AutomationFiguresTable,
-		AutomationFigureSkipsTable,
 		AutomationOccurrenceCursorsTable,
 		AutomationRunsTable,
 		AutomationSkippedEntriesTable,
@@ -5096,8 +4847,6 @@ var (
 		BrandKitsTable,
 		BroadcastsTable,
 		BroadcastAuthorsTable,
-		BroadcastFiguresTable,
-		BroadcastFigureSkipsTable,
 		BroadcastRecipientsTable,
 		CapturedMessagesTable,
 		ConfirmationsTable,
@@ -5185,7 +4934,6 @@ var (
 		WebhookAttemptTable,
 		WebhookEndpointsTable,
 		WebhookEndpointHealthTable,
-		WithdrawalTombstonesTable,
 		WorkspacesTable,
 		WorkspaceStandingTable,
 	}
@@ -5219,17 +4967,6 @@ func init() {
 	AutomationAuthorsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	AutomationAuthorsTable.Annotation = &entsql.Annotation{
 		Table: "automation_authors",
-	}
-	AutomationFiguresTable.ForeignKeys[0].RefTable = AutomationsTable
-	AutomationFiguresTable.ForeignKeys[1].RefTable = AutomationVersionsTable
-	AutomationFiguresTable.ForeignKeys[2].RefTable = WorkspacesTable
-	AutomationFiguresTable.Annotation = &entsql.Annotation{
-		Table: "automation_figures",
-	}
-	AutomationFigureSkipsTable.ForeignKeys[0].RefTable = AutomationFiguresTable
-	AutomationFigureSkipsTable.ForeignKeys[1].RefTable = WorkspacesTable
-	AutomationFigureSkipsTable.Annotation = &entsql.Annotation{
-		Table: "automation_figure_skips",
 	}
 	AutomationOccurrenceCursorsTable.ForeignKeys[0].RefTable = AutomationsTable
 	AutomationOccurrenceCursorsTable.ForeignKeys[1].RefTable = WorkspacesTable
@@ -5284,16 +5021,6 @@ func init() {
 	BroadcastAuthorsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	BroadcastAuthorsTable.Annotation = &entsql.Annotation{
 		Table: "broadcast_authors",
-	}
-	BroadcastFiguresTable.ForeignKeys[0].RefTable = BroadcastsTable
-	BroadcastFiguresTable.ForeignKeys[1].RefTable = WorkspacesTable
-	BroadcastFiguresTable.Annotation = &entsql.Annotation{
-		Table: "broadcast_figures",
-	}
-	BroadcastFigureSkipsTable.ForeignKeys[0].RefTable = BroadcastFiguresTable
-	BroadcastFigureSkipsTable.ForeignKeys[1].RefTable = WorkspacesTable
-	BroadcastFigureSkipsTable.Annotation = &entsql.Annotation{
-		Table: "broadcast_figure_skips",
 	}
 	BroadcastRecipientsTable.ForeignKeys[0].RefTable = BroadcastsTable
 	BroadcastRecipientsTable.ForeignKeys[1].RefTable = ContactsTable
@@ -5696,7 +5423,6 @@ func init() {
 	WebhookEndpointHealthTable.Annotation = &entsql.Annotation{
 		Table: "webhook_endpoint_health",
 	}
-	WithdrawalTombstonesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WorkspacesTable.Annotation = &entsql.Annotation{
 		Table: "workspaces",
 	}

@@ -23,8 +23,8 @@ import (
 // each send and never stored (ADR 0056). Its Segment is the one named by
 // segment_id, or all contacts in the workspace when it is unset; leaving draft takes a copy of the
 // Segment's Condition, which the plan resolves (ADR 0065).
-// Its figures are read from its recipients and their Outbound messages (ADR 0015) until message
-// retention freezes them into a BroadcastFigure (ADR 0143). Its content, name, Segment and
+// Its figures are read from its recipients and their Outbound messages (ADR 0015), at any age (ADR
+// 0215). Its content, name, Segment and
 // Integration are Authored: who changes them is kept in BroadcastAuthor until a Schedule or Send
 // approves it (ADR 0132); its lifecycle fields (status, schedule, the copied Condition, archive) are
 // not.
@@ -139,8 +139,8 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Attribute("the planned send time, written with its status by its machine")).
 			Optional().
 			Nillable(),
-		// When the Broadcast began sending, set in the write that moves it to sending: the start of
-		// its Event horizon (ADR 0189), which no machine open of it can predate.
+		// When the Broadcast began sending, set in the write that moves it to sending: one without it
+		// has no machine open yet (ADR 0189).
 		field.Time("sending_started_at").
 			Annotations(Attribute(reasonWithStatus)).
 			Optional().
@@ -187,8 +187,6 @@ func (Broadcast) Fields() []ent.Field {
 func (Broadcast) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("recipients", BroadcastRecipient.Type),
-		// Its frozen figures, once message retention prunes it (ADR 0143).
-		edge.To("figures", BroadcastFigure.Type),
 		// A Segment is archived and an Integration discarded, never deleted (ADR 0100), so a
 		// Broadcast's reference to one always resolves, as history too. Only Workspace erasure purges them,
 		// after the Broadcasts.

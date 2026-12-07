@@ -22,8 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
-	"github.com/getsphericon/sphericon/ent/automationfigure"
-	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -33,8 +31,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
-	"github.com/getsphericon/sphericon/ent/broadcastfigure"
-	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -122,7 +118,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 
@@ -148,10 +143,6 @@ type Client struct {
 	Automation *AutomationClient
 	// AutomationAuthor is the client for interacting with the AutomationAuthor builders.
 	AutomationAuthor *AutomationAuthorClient
-	// AutomationFigure is the client for interacting with the AutomationFigure builders.
-	AutomationFigure *AutomationFigureClient
-	// AutomationFigureSkip is the client for interacting with the AutomationFigureSkip builders.
-	AutomationFigureSkip *AutomationFigureSkipClient
 	// AutomationOccurrenceCursor is the client for interacting with the AutomationOccurrenceCursor builders.
 	AutomationOccurrenceCursor *AutomationOccurrenceCursorClient
 	// AutomationRun is the client for interacting with the AutomationRun builders.
@@ -170,10 +161,6 @@ type Client struct {
 	Broadcast *BroadcastClient
 	// BroadcastAuthor is the client for interacting with the BroadcastAuthor builders.
 	BroadcastAuthor *BroadcastAuthorClient
-	// BroadcastFigure is the client for interacting with the BroadcastFigure builders.
-	BroadcastFigure *BroadcastFigureClient
-	// BroadcastFigureSkip is the client for interacting with the BroadcastFigureSkip builders.
-	BroadcastFigureSkip *BroadcastFigureSkipClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
 	// CapturedMessage is the client for interacting with the CapturedMessage builders.
@@ -348,8 +335,6 @@ type Client struct {
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
-	// WithdrawalTombstone is the client for interacting with the WithdrawalTombstone builders.
-	WithdrawalTombstone *WithdrawalTombstoneClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
 	// WorkspaceStanding is the client for interacting with the WorkspaceStanding builders.
@@ -372,8 +357,6 @@ func (c *Client) init() {
 	c.AuthAttempt = NewAuthAttemptClient(c.config)
 	c.Automation = NewAutomationClient(c.config)
 	c.AutomationAuthor = NewAutomationAuthorClient(c.config)
-	c.AutomationFigure = NewAutomationFigureClient(c.config)
-	c.AutomationFigureSkip = NewAutomationFigureSkipClient(c.config)
 	c.AutomationOccurrenceCursor = NewAutomationOccurrenceCursorClient(c.config)
 	c.AutomationRun = NewAutomationRunClient(c.config)
 	c.AutomationSkippedEntry = NewAutomationSkippedEntryClient(c.config)
@@ -383,8 +366,6 @@ func (c *Client) init() {
 	c.BrandKit = NewBrandKitClient(c.config)
 	c.Broadcast = NewBroadcastClient(c.config)
 	c.BroadcastAuthor = NewBroadcastAuthorClient(c.config)
-	c.BroadcastFigure = NewBroadcastFigureClient(c.config)
-	c.BroadcastFigureSkip = NewBroadcastFigureSkipClient(c.config)
 	c.BroadcastRecipient = NewBroadcastRecipientClient(c.config)
 	c.CapturedMessage = NewCapturedMessageClient(c.config)
 	c.Confirmation = NewConfirmationClient(c.config)
@@ -472,7 +453,6 @@ func (c *Client) init() {
 	c.WebhookAttempt = NewWebhookAttemptClient(c.config)
 	c.WebhookEndpoint = NewWebhookEndpointClient(c.config)
 	c.WebhookEndpointHealth = NewWebhookEndpointHealthClient(c.config)
-	c.WithdrawalTombstone = NewWithdrawalTombstoneClient(c.config)
 	c.Workspace = NewWorkspaceClient(c.config)
 	c.WorkspaceStanding = NewWorkspaceStandingClient(c.config)
 }
@@ -574,8 +554,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AuthAttempt:                   NewAuthAttemptClient(cfg),
 		Automation:                    NewAutomationClient(cfg),
 		AutomationAuthor:              NewAutomationAuthorClient(cfg),
-		AutomationFigure:              NewAutomationFigureClient(cfg),
-		AutomationFigureSkip:          NewAutomationFigureSkipClient(cfg),
 		AutomationOccurrenceCursor:    NewAutomationOccurrenceCursorClient(cfg),
 		AutomationRun:                 NewAutomationRunClient(cfg),
 		AutomationSkippedEntry:        NewAutomationSkippedEntryClient(cfg),
@@ -585,8 +563,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		BrandKit:                      NewBrandKitClient(cfg),
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
-		BroadcastFigure:               NewBroadcastFigureClient(cfg),
-		BroadcastFigureSkip:           NewBroadcastFigureSkipClient(cfg),
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
@@ -674,7 +650,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		WebhookAttempt:                NewWebhookAttemptClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
-		WithdrawalTombstone:           NewWithdrawalTombstoneClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
 		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
 	}, nil
@@ -703,8 +678,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AuthAttempt:                   NewAuthAttemptClient(cfg),
 		Automation:                    NewAutomationClient(cfg),
 		AutomationAuthor:              NewAutomationAuthorClient(cfg),
-		AutomationFigure:              NewAutomationFigureClient(cfg),
-		AutomationFigureSkip:          NewAutomationFigureSkipClient(cfg),
 		AutomationOccurrenceCursor:    NewAutomationOccurrenceCursorClient(cfg),
 		AutomationRun:                 NewAutomationRunClient(cfg),
 		AutomationSkippedEntry:        NewAutomationSkippedEntryClient(cfg),
@@ -714,8 +687,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		BrandKit:                      NewBrandKitClient(cfg),
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
-		BroadcastFigure:               NewBroadcastFigureClient(cfg),
-		BroadcastFigureSkip:           NewBroadcastFigureSkipClient(cfg),
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
@@ -803,7 +774,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		WebhookAttempt:                NewWebhookAttemptClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
-		WithdrawalTombstone:           NewWithdrawalTombstoneClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
 		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
 	}, nil
@@ -836,10 +806,9 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.ApiToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
-		c.Automation, c.AutomationAuthor, c.AutomationFigure, c.AutomationFigureSkip,
-		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
-		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastFigure, c.BroadcastFigureSkip,
+		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
+		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
+		c.AutomationVersion, c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor,
 		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.ConsentRecord,
 		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
@@ -860,8 +829,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
 		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
 		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth,
-		c.WithdrawalTombstone, c.Workspace, c.WorkspaceStanding,
+		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
+		c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -872,10 +841,9 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.ApiToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
-		c.Automation, c.AutomationAuthor, c.AutomationFigure, c.AutomationFigureSkip,
-		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
-		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastFigure, c.BroadcastFigureSkip,
+		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
+		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
+		c.AutomationVersion, c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor,
 		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.ConsentRecord,
 		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
@@ -896,8 +864,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
 		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
 		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth,
-		c.WithdrawalTombstone, c.Workspace, c.WorkspaceStanding,
+		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
+		c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -920,10 +888,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Automation.mutate(ctx, m)
 	case *AutomationAuthorMutation:
 		return c.AutomationAuthor.mutate(ctx, m)
-	case *AutomationFigureMutation:
-		return c.AutomationFigure.mutate(ctx, m)
-	case *AutomationFigureSkipMutation:
-		return c.AutomationFigureSkip.mutate(ctx, m)
 	case *AutomationOccurrenceCursorMutation:
 		return c.AutomationOccurrenceCursor.mutate(ctx, m)
 	case *AutomationRunMutation:
@@ -942,10 +906,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Broadcast.mutate(ctx, m)
 	case *BroadcastAuthorMutation:
 		return c.BroadcastAuthor.mutate(ctx, m)
-	case *BroadcastFigureMutation:
-		return c.BroadcastFigure.mutate(ctx, m)
-	case *BroadcastFigureSkipMutation:
-		return c.BroadcastFigureSkip.mutate(ctx, m)
 	case *BroadcastRecipientMutation:
 		return c.BroadcastRecipient.mutate(ctx, m)
 	case *CapturedMessageMutation:
@@ -1120,8 +1080,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.WebhookEndpoint.mutate(ctx, m)
 	case *WebhookEndpointHealthMutation:
 		return c.WebhookEndpointHealth.mutate(ctx, m)
-	case *WithdrawalTombstoneMutation:
-		return c.WithdrawalTombstone.mutate(ctx, m)
 	case *WorkspaceMutation:
 		return c.Workspace.mutate(ctx, m)
 	case *WorkspaceStandingMutation:
@@ -2315,368 +2273,6 @@ func (c *AutomationAuthorClient) mutate(ctx context.Context, m *AutomationAuthor
 		return (&AutomationAuthorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AutomationAuthor mutation op: %q", m.Op())
-	}
-}
-
-// AutomationFigureClient is a client for the AutomationFigure schema.
-type AutomationFigureClient struct {
-	config
-}
-
-// NewAutomationFigureClient returns a client for the AutomationFigure from the given config.
-func NewAutomationFigureClient(c config) *AutomationFigureClient {
-	return &AutomationFigureClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `automationfigure.Hooks(f(g(h())))`.
-func (c *AutomationFigureClient) Use(hooks ...Hook) {
-	c.hooks.AutomationFigure = append(c.hooks.AutomationFigure, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `automationfigure.Intercept(f(g(h())))`.
-func (c *AutomationFigureClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AutomationFigure = append(c.inters.AutomationFigure, interceptors...)
-}
-
-// Create returns a builder for creating a AutomationFigure entity.
-func (c *AutomationFigureClient) Create() *AutomationFigureCreate {
-	mutation := newAutomationFigureMutation(c.config, OpCreate)
-	return &AutomationFigureCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of AutomationFigure entities.
-func (c *AutomationFigureClient) CreateBulk(builders ...*AutomationFigureCreate) *AutomationFigureCreateBulk {
-	return &AutomationFigureCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AutomationFigureClient) MapCreateBulk(slice any, setFunc func(*AutomationFigureCreate, int)) *AutomationFigureCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AutomationFigureCreateBulk{err: fmt.Errorf("calling to AutomationFigureClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AutomationFigureCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AutomationFigureCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for AutomationFigure.
-func (c *AutomationFigureClient) Update() *AutomationFigureUpdate {
-	mutation := newAutomationFigureMutation(c.config, OpUpdate)
-	return &AutomationFigureUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AutomationFigureClient) UpdateOne(_m *AutomationFigure) *AutomationFigureUpdateOne {
-	mutation := newAutomationFigureMutation(c.config, OpUpdateOne, withAutomationFigure(_m))
-	return &AutomationFigureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AutomationFigureClient) UpdateOneID(id int64) *AutomationFigureUpdateOne {
-	mutation := newAutomationFigureMutation(c.config, OpUpdateOne, withAutomationFigureID(id))
-	return &AutomationFigureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for AutomationFigure.
-func (c *AutomationFigureClient) Delete() *AutomationFigureDelete {
-	mutation := newAutomationFigureMutation(c.config, OpDelete)
-	return &AutomationFigureDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AutomationFigureClient) DeleteOne(_m *AutomationFigure) *AutomationFigureDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AutomationFigureClient) DeleteOneID(id int64) *AutomationFigureDeleteOne {
-	builder := c.Delete().Where(automationfigure.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &AutomationFigureDeleteOne{builder}
-}
-
-// Query returns a query builder for AutomationFigure.
-func (c *AutomationFigureClient) Query() *AutomationFigureQuery {
-	return &AutomationFigureQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAutomationFigure},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a AutomationFigure entity by its id.
-func (c *AutomationFigureClient) Get(ctx context.Context, id int64) (*AutomationFigure, error) {
-	return c.Query().Where(automationfigure.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AutomationFigureClient) GetX(ctx context.Context, id int64) *AutomationFigure {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a AutomationFigure.
-func (c *AutomationFigureClient) QueryWorkspace(_m *AutomationFigure) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automationfigure.Table, automationfigure.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, automationfigure.WorkspaceTable, automationfigure.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QuerySkips queries the skips edge of a AutomationFigure.
-func (c *AutomationFigureClient) QuerySkips(_m *AutomationFigure) *AutomationFigureSkipQuery {
-	query := (&AutomationFigureSkipClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automationfigure.Table, automationfigure.FieldID, id),
-			sqlgraph.To(automationfigureskip.Table, automationfigureskip.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, automationfigure.SkipsTable, automationfigure.SkipsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryAutomation queries the automation edge of a AutomationFigure.
-func (c *AutomationFigureClient) QueryAutomation(_m *AutomationFigure) *AutomationQuery {
-	query := (&AutomationClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automationfigure.Table, automationfigure.FieldID, id),
-			sqlgraph.To(automation.Table, automation.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, automationfigure.AutomationTable, automationfigure.AutomationColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryVersion queries the version edge of a AutomationFigure.
-func (c *AutomationFigureClient) QueryVersion(_m *AutomationFigure) *AutomationVersionQuery {
-	query := (&AutomationVersionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automationfigure.Table, automationfigure.FieldID, id),
-			sqlgraph.To(automationversion.Table, automationversion.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, automationfigure.VersionTable, automationfigure.VersionColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *AutomationFigureClient) Hooks() []Hook {
-	return c.hooks.AutomationFigure
-}
-
-// Interceptors returns the client interceptors.
-func (c *AutomationFigureClient) Interceptors() []Interceptor {
-	return c.inters.AutomationFigure
-}
-
-func (c *AutomationFigureClient) mutate(ctx context.Context, m *AutomationFigureMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AutomationFigureCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AutomationFigureUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AutomationFigureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AutomationFigureDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown AutomationFigure mutation op: %q", m.Op())
-	}
-}
-
-// AutomationFigureSkipClient is a client for the AutomationFigureSkip schema.
-type AutomationFigureSkipClient struct {
-	config
-}
-
-// NewAutomationFigureSkipClient returns a client for the AutomationFigureSkip from the given config.
-func NewAutomationFigureSkipClient(c config) *AutomationFigureSkipClient {
-	return &AutomationFigureSkipClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `automationfigureskip.Hooks(f(g(h())))`.
-func (c *AutomationFigureSkipClient) Use(hooks ...Hook) {
-	c.hooks.AutomationFigureSkip = append(c.hooks.AutomationFigureSkip, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `automationfigureskip.Intercept(f(g(h())))`.
-func (c *AutomationFigureSkipClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AutomationFigureSkip = append(c.inters.AutomationFigureSkip, interceptors...)
-}
-
-// Create returns a builder for creating a AutomationFigureSkip entity.
-func (c *AutomationFigureSkipClient) Create() *AutomationFigureSkipCreate {
-	mutation := newAutomationFigureSkipMutation(c.config, OpCreate)
-	return &AutomationFigureSkipCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of AutomationFigureSkip entities.
-func (c *AutomationFigureSkipClient) CreateBulk(builders ...*AutomationFigureSkipCreate) *AutomationFigureSkipCreateBulk {
-	return &AutomationFigureSkipCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AutomationFigureSkipClient) MapCreateBulk(slice any, setFunc func(*AutomationFigureSkipCreate, int)) *AutomationFigureSkipCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AutomationFigureSkipCreateBulk{err: fmt.Errorf("calling to AutomationFigureSkipClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AutomationFigureSkipCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AutomationFigureSkipCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for AutomationFigureSkip.
-func (c *AutomationFigureSkipClient) Update() *AutomationFigureSkipUpdate {
-	mutation := newAutomationFigureSkipMutation(c.config, OpUpdate)
-	return &AutomationFigureSkipUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AutomationFigureSkipClient) UpdateOne(_m *AutomationFigureSkip) *AutomationFigureSkipUpdateOne {
-	mutation := newAutomationFigureSkipMutation(c.config, OpUpdateOne, withAutomationFigureSkip(_m))
-	return &AutomationFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AutomationFigureSkipClient) UpdateOneID(id int64) *AutomationFigureSkipUpdateOne {
-	mutation := newAutomationFigureSkipMutation(c.config, OpUpdateOne, withAutomationFigureSkipID(id))
-	return &AutomationFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for AutomationFigureSkip.
-func (c *AutomationFigureSkipClient) Delete() *AutomationFigureSkipDelete {
-	mutation := newAutomationFigureSkipMutation(c.config, OpDelete)
-	return &AutomationFigureSkipDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AutomationFigureSkipClient) DeleteOne(_m *AutomationFigureSkip) *AutomationFigureSkipDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AutomationFigureSkipClient) DeleteOneID(id int64) *AutomationFigureSkipDeleteOne {
-	builder := c.Delete().Where(automationfigureskip.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &AutomationFigureSkipDeleteOne{builder}
-}
-
-// Query returns a query builder for AutomationFigureSkip.
-func (c *AutomationFigureSkipClient) Query() *AutomationFigureSkipQuery {
-	return &AutomationFigureSkipQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAutomationFigureSkip},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a AutomationFigureSkip entity by its id.
-func (c *AutomationFigureSkipClient) Get(ctx context.Context, id int64) (*AutomationFigureSkip, error) {
-	return c.Query().Where(automationfigureskip.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AutomationFigureSkipClient) GetX(ctx context.Context, id int64) *AutomationFigureSkip {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a AutomationFigureSkip.
-func (c *AutomationFigureSkipClient) QueryWorkspace(_m *AutomationFigureSkip) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automationfigureskip.Table, automationfigureskip.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, automationfigureskip.WorkspaceTable, automationfigureskip.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryFigure queries the figure edge of a AutomationFigureSkip.
-func (c *AutomationFigureSkipClient) QueryFigure(_m *AutomationFigureSkip) *AutomationFigureQuery {
-	query := (&AutomationFigureClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automationfigureskip.Table, automationfigureskip.FieldID, id),
-			sqlgraph.To(automationfigure.Table, automationfigure.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, automationfigureskip.FigureTable, automationfigureskip.FigureColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *AutomationFigureSkipClient) Hooks() []Hook {
-	return c.hooks.AutomationFigureSkip
-}
-
-// Interceptors returns the client interceptors.
-func (c *AutomationFigureSkipClient) Interceptors() []Interceptor {
-	return c.inters.AutomationFigureSkip
-}
-
-func (c *AutomationFigureSkipClient) mutate(ctx context.Context, m *AutomationFigureSkipMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AutomationFigureSkipCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AutomationFigureSkipUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AutomationFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AutomationFigureSkipDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown AutomationFigureSkip mutation op: %q", m.Op())
 	}
 }
 
@@ -4103,22 +3699,6 @@ func (c *BroadcastClient) QueryRecipients(_m *Broadcast) *BroadcastRecipientQuer
 	return query
 }
 
-// QueryFigures queries the figures edge of a Broadcast.
-func (c *BroadcastClient) QueryFigures(_m *Broadcast) *BroadcastFigureQuery {
-	query := (&BroadcastFigureClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(broadcast.Table, broadcast.FieldID, id),
-			sqlgraph.To(broadcastfigure.Table, broadcastfigure.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, broadcast.FiguresTable, broadcast.FiguresColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QuerySegment queries the segment edge of a Broadcast.
 func (c *BroadcastClient) QuerySegment(_m *Broadcast) *SegmentQuery {
 	query := (&SegmentClient{config: c.config}).Query()
@@ -4370,352 +3950,6 @@ func (c *BroadcastAuthorClient) mutate(ctx context.Context, m *BroadcastAuthorMu
 		return (&BroadcastAuthorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown BroadcastAuthor mutation op: %q", m.Op())
-	}
-}
-
-// BroadcastFigureClient is a client for the BroadcastFigure schema.
-type BroadcastFigureClient struct {
-	config
-}
-
-// NewBroadcastFigureClient returns a client for the BroadcastFigure from the given config.
-func NewBroadcastFigureClient(c config) *BroadcastFigureClient {
-	return &BroadcastFigureClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `broadcastfigure.Hooks(f(g(h())))`.
-func (c *BroadcastFigureClient) Use(hooks ...Hook) {
-	c.hooks.BroadcastFigure = append(c.hooks.BroadcastFigure, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `broadcastfigure.Intercept(f(g(h())))`.
-func (c *BroadcastFigureClient) Intercept(interceptors ...Interceptor) {
-	c.inters.BroadcastFigure = append(c.inters.BroadcastFigure, interceptors...)
-}
-
-// Create returns a builder for creating a BroadcastFigure entity.
-func (c *BroadcastFigureClient) Create() *BroadcastFigureCreate {
-	mutation := newBroadcastFigureMutation(c.config, OpCreate)
-	return &BroadcastFigureCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of BroadcastFigure entities.
-func (c *BroadcastFigureClient) CreateBulk(builders ...*BroadcastFigureCreate) *BroadcastFigureCreateBulk {
-	return &BroadcastFigureCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *BroadcastFigureClient) MapCreateBulk(slice any, setFunc func(*BroadcastFigureCreate, int)) *BroadcastFigureCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &BroadcastFigureCreateBulk{err: fmt.Errorf("calling to BroadcastFigureClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*BroadcastFigureCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &BroadcastFigureCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for BroadcastFigure.
-func (c *BroadcastFigureClient) Update() *BroadcastFigureUpdate {
-	mutation := newBroadcastFigureMutation(c.config, OpUpdate)
-	return &BroadcastFigureUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *BroadcastFigureClient) UpdateOne(_m *BroadcastFigure) *BroadcastFigureUpdateOne {
-	mutation := newBroadcastFigureMutation(c.config, OpUpdateOne, withBroadcastFigure(_m))
-	return &BroadcastFigureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *BroadcastFigureClient) UpdateOneID(id int64) *BroadcastFigureUpdateOne {
-	mutation := newBroadcastFigureMutation(c.config, OpUpdateOne, withBroadcastFigureID(id))
-	return &BroadcastFigureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for BroadcastFigure.
-func (c *BroadcastFigureClient) Delete() *BroadcastFigureDelete {
-	mutation := newBroadcastFigureMutation(c.config, OpDelete)
-	return &BroadcastFigureDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *BroadcastFigureClient) DeleteOne(_m *BroadcastFigure) *BroadcastFigureDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *BroadcastFigureClient) DeleteOneID(id int64) *BroadcastFigureDeleteOne {
-	builder := c.Delete().Where(broadcastfigure.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &BroadcastFigureDeleteOne{builder}
-}
-
-// Query returns a query builder for BroadcastFigure.
-func (c *BroadcastFigureClient) Query() *BroadcastFigureQuery {
-	return &BroadcastFigureQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeBroadcastFigure},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a BroadcastFigure entity by its id.
-func (c *BroadcastFigureClient) Get(ctx context.Context, id int64) (*BroadcastFigure, error) {
-	return c.Query().Where(broadcastfigure.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *BroadcastFigureClient) GetX(ctx context.Context, id int64) *BroadcastFigure {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a BroadcastFigure.
-func (c *BroadcastFigureClient) QueryWorkspace(_m *BroadcastFigure) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(broadcastfigure.Table, broadcastfigure.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, broadcastfigure.WorkspaceTable, broadcastfigure.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QuerySkips queries the skips edge of a BroadcastFigure.
-func (c *BroadcastFigureClient) QuerySkips(_m *BroadcastFigure) *BroadcastFigureSkipQuery {
-	query := (&BroadcastFigureSkipClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(broadcastfigure.Table, broadcastfigure.FieldID, id),
-			sqlgraph.To(broadcastfigureskip.Table, broadcastfigureskip.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, broadcastfigure.SkipsTable, broadcastfigure.SkipsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryBroadcast queries the broadcast edge of a BroadcastFigure.
-func (c *BroadcastFigureClient) QueryBroadcast(_m *BroadcastFigure) *BroadcastQuery {
-	query := (&BroadcastClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(broadcastfigure.Table, broadcastfigure.FieldID, id),
-			sqlgraph.To(broadcast.Table, broadcast.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, broadcastfigure.BroadcastTable, broadcastfigure.BroadcastColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *BroadcastFigureClient) Hooks() []Hook {
-	return c.hooks.BroadcastFigure
-}
-
-// Interceptors returns the client interceptors.
-func (c *BroadcastFigureClient) Interceptors() []Interceptor {
-	return c.inters.BroadcastFigure
-}
-
-func (c *BroadcastFigureClient) mutate(ctx context.Context, m *BroadcastFigureMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&BroadcastFigureCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&BroadcastFigureUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&BroadcastFigureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&BroadcastFigureDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown BroadcastFigure mutation op: %q", m.Op())
-	}
-}
-
-// BroadcastFigureSkipClient is a client for the BroadcastFigureSkip schema.
-type BroadcastFigureSkipClient struct {
-	config
-}
-
-// NewBroadcastFigureSkipClient returns a client for the BroadcastFigureSkip from the given config.
-func NewBroadcastFigureSkipClient(c config) *BroadcastFigureSkipClient {
-	return &BroadcastFigureSkipClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `broadcastfigureskip.Hooks(f(g(h())))`.
-func (c *BroadcastFigureSkipClient) Use(hooks ...Hook) {
-	c.hooks.BroadcastFigureSkip = append(c.hooks.BroadcastFigureSkip, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `broadcastfigureskip.Intercept(f(g(h())))`.
-func (c *BroadcastFigureSkipClient) Intercept(interceptors ...Interceptor) {
-	c.inters.BroadcastFigureSkip = append(c.inters.BroadcastFigureSkip, interceptors...)
-}
-
-// Create returns a builder for creating a BroadcastFigureSkip entity.
-func (c *BroadcastFigureSkipClient) Create() *BroadcastFigureSkipCreate {
-	mutation := newBroadcastFigureSkipMutation(c.config, OpCreate)
-	return &BroadcastFigureSkipCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of BroadcastFigureSkip entities.
-func (c *BroadcastFigureSkipClient) CreateBulk(builders ...*BroadcastFigureSkipCreate) *BroadcastFigureSkipCreateBulk {
-	return &BroadcastFigureSkipCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *BroadcastFigureSkipClient) MapCreateBulk(slice any, setFunc func(*BroadcastFigureSkipCreate, int)) *BroadcastFigureSkipCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &BroadcastFigureSkipCreateBulk{err: fmt.Errorf("calling to BroadcastFigureSkipClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*BroadcastFigureSkipCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &BroadcastFigureSkipCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for BroadcastFigureSkip.
-func (c *BroadcastFigureSkipClient) Update() *BroadcastFigureSkipUpdate {
-	mutation := newBroadcastFigureSkipMutation(c.config, OpUpdate)
-	return &BroadcastFigureSkipUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *BroadcastFigureSkipClient) UpdateOne(_m *BroadcastFigureSkip) *BroadcastFigureSkipUpdateOne {
-	mutation := newBroadcastFigureSkipMutation(c.config, OpUpdateOne, withBroadcastFigureSkip(_m))
-	return &BroadcastFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *BroadcastFigureSkipClient) UpdateOneID(id int64) *BroadcastFigureSkipUpdateOne {
-	mutation := newBroadcastFigureSkipMutation(c.config, OpUpdateOne, withBroadcastFigureSkipID(id))
-	return &BroadcastFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for BroadcastFigureSkip.
-func (c *BroadcastFigureSkipClient) Delete() *BroadcastFigureSkipDelete {
-	mutation := newBroadcastFigureSkipMutation(c.config, OpDelete)
-	return &BroadcastFigureSkipDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *BroadcastFigureSkipClient) DeleteOne(_m *BroadcastFigureSkip) *BroadcastFigureSkipDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *BroadcastFigureSkipClient) DeleteOneID(id int64) *BroadcastFigureSkipDeleteOne {
-	builder := c.Delete().Where(broadcastfigureskip.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &BroadcastFigureSkipDeleteOne{builder}
-}
-
-// Query returns a query builder for BroadcastFigureSkip.
-func (c *BroadcastFigureSkipClient) Query() *BroadcastFigureSkipQuery {
-	return &BroadcastFigureSkipQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeBroadcastFigureSkip},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a BroadcastFigureSkip entity by its id.
-func (c *BroadcastFigureSkipClient) Get(ctx context.Context, id int64) (*BroadcastFigureSkip, error) {
-	return c.Query().Where(broadcastfigureskip.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *BroadcastFigureSkipClient) GetX(ctx context.Context, id int64) *BroadcastFigureSkip {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a BroadcastFigureSkip.
-func (c *BroadcastFigureSkipClient) QueryWorkspace(_m *BroadcastFigureSkip) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(broadcastfigureskip.Table, broadcastfigureskip.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, broadcastfigureskip.WorkspaceTable, broadcastfigureskip.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryFigure queries the figure edge of a BroadcastFigureSkip.
-func (c *BroadcastFigureSkipClient) QueryFigure(_m *BroadcastFigureSkip) *BroadcastFigureQuery {
-	query := (&BroadcastFigureClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(broadcastfigureskip.Table, broadcastfigureskip.FieldID, id),
-			sqlgraph.To(broadcastfigure.Table, broadcastfigure.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, broadcastfigureskip.FigureTable, broadcastfigureskip.FigureColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *BroadcastFigureSkipClient) Hooks() []Hook {
-	return c.hooks.BroadcastFigureSkip
-}
-
-// Interceptors returns the client interceptors.
-func (c *BroadcastFigureSkipClient) Interceptors() []Interceptor {
-	return c.inters.BroadcastFigureSkip
-}
-
-func (c *BroadcastFigureSkipClient) mutate(ctx context.Context, m *BroadcastFigureSkipMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&BroadcastFigureSkipCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&BroadcastFigureSkipUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&BroadcastFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&BroadcastFigureSkipDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown BroadcastFigureSkip mutation op: %q", m.Op())
 	}
 }
 
@@ -19432,155 +18666,6 @@ func (c *WebhookEndpointHealthClient) mutate(ctx context.Context, m *WebhookEndp
 	}
 }
 
-// WithdrawalTombstoneClient is a client for the WithdrawalTombstone schema.
-type WithdrawalTombstoneClient struct {
-	config
-}
-
-// NewWithdrawalTombstoneClient returns a client for the WithdrawalTombstone from the given config.
-func NewWithdrawalTombstoneClient(c config) *WithdrawalTombstoneClient {
-	return &WithdrawalTombstoneClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `withdrawaltombstone.Hooks(f(g(h())))`.
-func (c *WithdrawalTombstoneClient) Use(hooks ...Hook) {
-	c.hooks.WithdrawalTombstone = append(c.hooks.WithdrawalTombstone, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `withdrawaltombstone.Intercept(f(g(h())))`.
-func (c *WithdrawalTombstoneClient) Intercept(interceptors ...Interceptor) {
-	c.inters.WithdrawalTombstone = append(c.inters.WithdrawalTombstone, interceptors...)
-}
-
-// Create returns a builder for creating a WithdrawalTombstone entity.
-func (c *WithdrawalTombstoneClient) Create() *WithdrawalTombstoneCreate {
-	mutation := newWithdrawalTombstoneMutation(c.config, OpCreate)
-	return &WithdrawalTombstoneCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of WithdrawalTombstone entities.
-func (c *WithdrawalTombstoneClient) CreateBulk(builders ...*WithdrawalTombstoneCreate) *WithdrawalTombstoneCreateBulk {
-	return &WithdrawalTombstoneCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *WithdrawalTombstoneClient) MapCreateBulk(slice any, setFunc func(*WithdrawalTombstoneCreate, int)) *WithdrawalTombstoneCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &WithdrawalTombstoneCreateBulk{err: fmt.Errorf("calling to WithdrawalTombstoneClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*WithdrawalTombstoneCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &WithdrawalTombstoneCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for WithdrawalTombstone.
-func (c *WithdrawalTombstoneClient) Update() *WithdrawalTombstoneUpdate {
-	mutation := newWithdrawalTombstoneMutation(c.config, OpUpdate)
-	return &WithdrawalTombstoneUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *WithdrawalTombstoneClient) UpdateOne(_m *WithdrawalTombstone) *WithdrawalTombstoneUpdateOne {
-	mutation := newWithdrawalTombstoneMutation(c.config, OpUpdateOne, withWithdrawalTombstone(_m))
-	return &WithdrawalTombstoneUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *WithdrawalTombstoneClient) UpdateOneID(id int64) *WithdrawalTombstoneUpdateOne {
-	mutation := newWithdrawalTombstoneMutation(c.config, OpUpdateOne, withWithdrawalTombstoneID(id))
-	return &WithdrawalTombstoneUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for WithdrawalTombstone.
-func (c *WithdrawalTombstoneClient) Delete() *WithdrawalTombstoneDelete {
-	mutation := newWithdrawalTombstoneMutation(c.config, OpDelete)
-	return &WithdrawalTombstoneDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *WithdrawalTombstoneClient) DeleteOne(_m *WithdrawalTombstone) *WithdrawalTombstoneDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *WithdrawalTombstoneClient) DeleteOneID(id int64) *WithdrawalTombstoneDeleteOne {
-	builder := c.Delete().Where(withdrawaltombstone.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &WithdrawalTombstoneDeleteOne{builder}
-}
-
-// Query returns a query builder for WithdrawalTombstone.
-func (c *WithdrawalTombstoneClient) Query() *WithdrawalTombstoneQuery {
-	return &WithdrawalTombstoneQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeWithdrawalTombstone},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a WithdrawalTombstone entity by its id.
-func (c *WithdrawalTombstoneClient) Get(ctx context.Context, id int64) (*WithdrawalTombstone, error) {
-	return c.Query().Where(withdrawaltombstone.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *WithdrawalTombstoneClient) GetX(ctx context.Context, id int64) *WithdrawalTombstone {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a WithdrawalTombstone.
-func (c *WithdrawalTombstoneClient) QueryWorkspace(_m *WithdrawalTombstone) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(withdrawaltombstone.Table, withdrawaltombstone.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, withdrawaltombstone.WorkspaceTable, withdrawaltombstone.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *WithdrawalTombstoneClient) Hooks() []Hook {
-	return c.hooks.WithdrawalTombstone
-}
-
-// Interceptors returns the client interceptors.
-func (c *WithdrawalTombstoneClient) Interceptors() []Interceptor {
-	return c.inters.WithdrawalTombstone
-}
-
-func (c *WithdrawalTombstoneClient) mutate(ctx context.Context, m *WithdrawalTombstoneMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&WithdrawalTombstoneCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&WithdrawalTombstoneUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&WithdrawalTombstoneUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&WithdrawalTombstoneDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown WithdrawalTombstone mutation op: %q", m.Op())
-	}
-}
-
 // WorkspaceClient is a client for the Workspace schema.
 type WorkspaceClient struct {
 	config
@@ -20345,70 +19430,6 @@ func (c *WorkspaceClient) QueryBroadcastRecipients(_m *Workspace) *BroadcastReci
 	return query
 }
 
-// QueryBroadcastFigures queries the broadcast_figures edge of a Workspace.
-func (c *WorkspaceClient) QueryBroadcastFigures(_m *Workspace) *BroadcastFigureQuery {
-	query := (&BroadcastFigureClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(broadcastfigure.Table, broadcastfigure.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastFiguresTable, workspace.BroadcastFiguresColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryAutomationFigures queries the automation_figures edge of a Workspace.
-func (c *WorkspaceClient) QueryAutomationFigures(_m *Workspace) *AutomationFigureQuery {
-	query := (&AutomationFigureClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(automationfigure.Table, automationfigure.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AutomationFiguresTable, workspace.AutomationFiguresColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryBroadcastFigureSkips queries the broadcast_figure_skips edge of a Workspace.
-func (c *WorkspaceClient) QueryBroadcastFigureSkips(_m *Workspace) *BroadcastFigureSkipQuery {
-	query := (&BroadcastFigureSkipClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(broadcastfigureskip.Table, broadcastfigureskip.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastFigureSkipsTable, workspace.BroadcastFigureSkipsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryAutomationFigureSkips queries the automation_figure_skips edge of a Workspace.
-func (c *WorkspaceClient) QueryAutomationFigureSkips(_m *Workspace) *AutomationFigureSkipQuery {
-	query := (&AutomationFigureSkipClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(automationfigureskip.Table, automationfigureskip.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AutomationFigureSkipsTable, workspace.AutomationFigureSkipsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryAutomationSkippedEntries queries the automation_skipped_entries edge of a Workspace.
 func (c *WorkspaceClient) QueryAutomationSkippedEntries(_m *Workspace) *AutomationSkippedEntryQuery {
 	query := (&AutomationSkippedEntryClient{config: c.config}).Query()
@@ -20809,22 +19830,6 @@ func (c *WorkspaceClient) QueryTrackedLinks(_m *Workspace) *TrackedLinkQuery {
 	return query
 }
 
-// QueryWithdrawalTombstones queries the withdrawal_tombstones edge of a Workspace.
-func (c *WorkspaceClient) QueryWithdrawalTombstones(_m *Workspace) *WithdrawalTombstoneQuery {
-	query := (&WithdrawalTombstoneClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(withdrawaltombstone.Table, withdrawaltombstone.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WithdrawalTombstonesTable, workspace.WithdrawalTombstonesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryCapturedMessages queries the captured_messages edge of a Workspace.
 func (c *WorkspaceClient) QueryCapturedMessages(_m *Workspace) *CapturedMessageQuery {
 	query := (&CapturedMessageClient{config: c.config}).Query()
@@ -21179,18 +20184,16 @@ func (c *WorkspaceStandingClient) mutate(ctx context.Context, m *WorkspaceStandi
 type (
 	hooks struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
-		AutomationAuthor, AutomationFigure, AutomationFigureSkip,
-		AutomationOccurrenceCursor, AutomationRun, AutomationSkippedEntry,
-		AutomationStepRecord, AutomationVersion, Binding, BrandKit, Broadcast,
-		BroadcastAuthor, BroadcastFigure, BroadcastFigureSkip, BroadcastRecipient,
-		CapturedMessage, Confirmation, ConsentRecord, ConsentStamp, Contact,
-		ContactDate, ContactImport, ContactImportChunk, ContactImportReportRow,
-		ContactTag, ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
-		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
-		EmailTemplateTransactionalUse, EngagementTrackingConsent, Erasure, Event,
-		EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount, HeldOrderEvent,
-		Hold, IdentitySecret, Image, InstanceAuditEntry, InstanceState, Integration,
-		IntegrationProviderState, Invitation, JoinDomain, KnownHost,
+		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
+		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
+		BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient, CapturedMessage,
+		Confirmation, ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
+		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
+		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
+		Erasure, Event, EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount,
+		HeldOrderEvent, Hold, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
+		Integration, IntegrationProviderState, Invitation, JoinDomain, KnownHost,
 		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
 		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
 		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
@@ -21201,22 +20204,20 @@ type (
 		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
 		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
 		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
-		WithdrawalTombstone, Workspace, WorkspaceStanding []ent.Hook
+		Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
-		AutomationAuthor, AutomationFigure, AutomationFigureSkip,
-		AutomationOccurrenceCursor, AutomationRun, AutomationSkippedEntry,
-		AutomationStepRecord, AutomationVersion, Binding, BrandKit, Broadcast,
-		BroadcastAuthor, BroadcastFigure, BroadcastFigureSkip, BroadcastRecipient,
-		CapturedMessage, Confirmation, ConsentRecord, ConsentStamp, Contact,
-		ContactDate, ContactImport, ContactImportChunk, ContactImportReportRow,
-		ContactTag, ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
-		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
-		EmailTemplateTransactionalUse, EngagementTrackingConsent, Erasure, Event,
-		EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount, HeldOrderEvent,
-		Hold, IdentitySecret, Image, InstanceAuditEntry, InstanceState, Integration,
-		IntegrationProviderState, Invitation, JoinDomain, KnownHost,
+		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
+		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
+		BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient, CapturedMessage,
+		Confirmation, ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
+		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
+		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
+		Erasure, Event, EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount,
+		HeldOrderEvent, Hold, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
+		Integration, IntegrationProviderState, Invitation, JoinDomain, KnownHost,
 		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
 		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
 		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
@@ -21227,7 +20228,7 @@ type (
 		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
 		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
 		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
-		WithdrawalTombstone, Workspace, WorkspaceStanding []ent.Interceptor
+		Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

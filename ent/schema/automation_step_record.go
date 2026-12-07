@@ -116,7 +116,7 @@ func (AutomationStepRecord) Fields() []ent.Field {
 			Annotations(ScopedRef{
 				Unchecked: true,
 				Reason: "a snapshot of the Event the copy was taken from, as the Enrollment's own triggering " +
-					"Event's source id is: Retention may delete the Event during the wait while the copy stays",
+					"Event's source id is: an Erasure may delete the Event during the wait while the copy stays",
 			}),
 		field.String("awaited_action").
 			Optional().

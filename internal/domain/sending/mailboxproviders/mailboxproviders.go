@@ -1,16 +1,15 @@
 // Package mailboxproviders owns the Mailbox providers of the recipient domains (GLOSSARY "Mailbox
 // provider", ADR 0185): who runs a domain's mail, read from its MX hosts against a fixed table
 // (table.go), and whether that provider reports complaints. The provider is kept in an
-// Instance-wide record per recipient domain, which two jobs keep: the sweep (Sweep) records every
-// domain that the delivery Events of the Event retention window or the retained sent email
-// messages name, and deletes the records of the others, and the lookup (LookUp) reads the MX of
-// the domains due one through the host's resolver. No send and no Ingest hook call waits on DNS:
-// only these jobs look a domain up, and a read joins an Event or a message to its domain's record
-// when it is made (reads.go), so a domain not yet looked up is at no provider until the job has
-// run.
+// Instance-wide record per recipient domain, which is never deleted (ADR 0215): the hourly lookup
+// (LookUp) records every domain that the delivery Events recorded in its last hours name, and
+// reads the MX of the domains due one through the host's resolver. No send and no Ingest hook call
+// waits on DNS: only this job looks a domain up, and a read joins an Event or a message to its
+// domain's record when it is made (reads.go), so a domain not yet looked up is at no provider until
+// the job has run.
 //
-// The records belong to no Workspace and hold no person, and the sweep reads the delivery Events
-// and the sent email messages of every Workspace, so the package holds the raw ent client.
+// The records belong to no Workspace and hold no person, and the lookup reads the delivery Events
+// of every Workspace, so the package holds the raw ent client.
 package mailboxproviders
 
 import (
@@ -26,7 +25,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -41,9 +39,10 @@ const (
 	// retryAfter is how long after a lookup that got no answer a domain never answered for is
 	// tried again: after the next hourly run, behind the domains not tried yet.
 	retryAfter = 30 * time.Minute
-	// recentWindow is how far back the lookup looks for domains new delivery Events name, so a
-	// new domain is looked up within the hour; the daily sweep finds any it missed (a late
-	// notice, an import of history).
+	// recentWindow is how far back, by when they were recorded, the lookup looks for the domains
+	// new delivery Events name, so a new domain is looked up within the hour, a delivery recorded
+	// with an old time (a backfill) included. It spans a few runs, so a run that failed or was
+	// late by less than that misses none.
 	recentWindow = 3 * time.Hour
 	// lookupBatch bounds the domains one lookup run resolves; the next run takes the rest.
 	lookupBatch = 500
@@ -52,7 +51,7 @@ const (
 	// lookupTimeout bounds one domain's MX query, so a batch of queries that all time out
 	// (lookupBatch / lookupConcurrency * lookupTimeout) still fits the job's timeout.
 	lookupTimeout = 5 * time.Second
-	// writeBatch bounds the rows one statement inserts or deletes.
+	// writeBatch bounds the rows one statement inserts.
 	writeBatch = 1000
 )
 
@@ -62,18 +61,14 @@ type MXLookup func(ctx context.Context, domain string) ([]*net.MX, error)
 
 // Module keeps the recipient domains' records.
 type Module struct {
-	client    *ent.Client
-	lookup    MXLookup
-	retention time.Duration
-	now       func() time.Time
+	client *ent.Client
+	lookup MXLookup
+	now    func() time.Time
 }
 
-// New builds the module over the raw client and the host's resolver; retention is the Event
-// retention window (0: Events never expire, so a record lasts while any delivery Event names its
-// domain), now the Instance clock. The Outbound messages follow a retention of their own: the
-// sweep keeps the domain of every sent email message still kept, whatever its age.
-func New(client *ent.Client, lookup MXLookup, retention time.Duration, now func() time.Time) *Module {
-	return &Module{client: client, lookup: lookup, retention: retention, now: now}
+// New builds the module over the raw client and the host's resolver; now is the Instance clock.
+func New(client *ent.Client, lookup MXLookup, now func() time.Time) *Module {
+	return &Module{client: client, lookup: lookup, now: now}
 }
 
 // The unique constraint of the records (ADR 0106): no client can break it.
@@ -81,41 +76,6 @@ var _ = db.Declare(
 	db.Fault("recipient_domains_domain_key",
 		"a domain is inserted only ON CONFLICT (domain) DO NOTHING, and a lookup updates rows by id"),
 )
-
-// Swept is what one sweep did.
-type Swept struct {
-	// Named is the domains the delivery Events of the window or the retained messages name.
-	Named int
-	// Deleted is the records of the domains neither names.
-	Deleted int
-}
-
-// Sweep records every domain that a delivery Event of the Event retention window or a retained
-// sent email message names, to be looked up, and deletes the records of the domains none of them
-// names (ADR 0185): the records then never outlive the Events and the messages that make them
-// matter. The messages count because they follow a retention of their own, which can outlast the
-// Events', and the split by Mailbox provider (Split) reads them: a domain only they name keeps its
-// provider while they last.
-func (m *Module) Sweep(ctx context.Context) (Swept, error) {
-	now := m.now()
-	byEvents, err := m.named(ctx, m.windowStart(now))
-	if err != nil {
-		return Swept{}, err
-	}
-	byMessages, err := m.sentTo(ctx)
-	if err != nil {
-		return Swept{}, err
-	}
-	named := slices.Compact(slices.Sorted(slices.Values(slices.Concat(byEvents, byMessages))))
-	if err := m.add(ctx, named); err != nil {
-		return Swept{}, err
-	}
-	deleted, err := m.deleteUnnamed(ctx, named)
-	if err != nil {
-		return Swept{}, err
-	}
-	return Swept{Named: len(named), Deleted: deleted}, nil
-}
 
 // Looked is what one lookup run did.
 type Looked struct {
@@ -125,18 +85,15 @@ type Looked struct {
 	Unanswered int
 }
 
-// LookUp records the domains delivery Events named in the last hours, then reads the MX of the
-// domains due a lookup, at most a batch of them: those never looked up first, then those whose
-// lookup got no answer, then those looked up longer than RefreshAfter ago. A definite answer,
-// "no such domain" or "no exchanger" included, records the provider; a lookup that gets none (a
-// server failure, a timeout) records nothing of the domain but the try, so a known provider stays.
+// LookUp records the domains the delivery Events recorded in the last hours name, then reads the
+// MX of the domains due a lookup, at most a batch of them: those never looked up first, then those
+// whose lookup got no answer, then those looked up longer than RefreshAfter ago. A definite
+// answer, "no such domain" or "no exchanger" included, records the provider; a lookup that gets
+// none (a server failure, a timeout) records nothing of the domain but the try, so a known
+// provider stays.
 func (m *Module) LookUp(ctx context.Context) (Looked, error) {
 	now := m.now()
-	since := now.Add(-recentWindow)
-	if start := m.windowStart(now); start.After(since) {
-		since = start
-	}
-	recent, err := m.named(ctx, since)
+	recent, err := m.named(ctx, now.Add(-recentWindow))
 	if err != nil {
 		return Looked{}, err
 	}
@@ -157,24 +114,15 @@ func (m *Module) LookUp(ctx context.Context) (Looked, error) {
 	return Looked{Answered: len(due) - len(answers.unanswered), Unanswered: len(answers.unanswered)}, nil
 }
 
-// windowStart is where the Event retention window starts at now; the zero time when Events never
-// expire.
-func (m *Module) windowStart(now time.Time) time.Time {
-	if m.retention <= 0 {
-		return time.Time{}
-	}
-	return now.Add(-m.retention)
-}
-
-// named is the recipient domains of the delivery Events of every Workspace that happened since
-// since, as the reads join them (recipientDomain): the mail kept in a Test inbox reached no
-// mailbox, so it names none.
+// named is the recipient domains of the delivery Events of every Workspace recorded since since,
+// whenever they happened, as the reads join them (recipientDomain): the mail kept in a Test inbox
+// reached no mailbox, so it names none.
 func (m *Module) named(ctx context.Context, since time.Time) ([]string, error) {
 	var rows []namedDomain
 	err := m.client.Event.Query().
 		Where(
 			event.ActionIn(systemevent.EmailDeliveryActions...),
-			event.OccurredAtGTE(since),
+			event.CreatedAtGTE(since),
 			event.EmailNotNil(),
 			events.NotCaptured(),
 		).
@@ -184,22 +132,6 @@ func (m *Module) named(ctx context.Context, since time.Time) ([]string, error) {
 		Scan(ctx, &rows)
 	if err != nil {
 		return nil, fmt.Errorf("mailbox providers: read the named domains: %w", err)
-	}
-	return domainsOf(rows), nil
-}
-
-// sentTo is the recipient domains of the sent email messages of every Workspace still kept, as
-// the split reads them (Split): captured messages included, since the split counts them.
-func (m *Module) sentTo(ctx context.Context) ([]string, error) {
-	var rows []namedDomain
-	err := m.client.OutboundMessage.Query().
-		Where(sentEmail(), outboundmessage.DestinationNotNil()).
-		Modify(func(s *sql.Selector) {
-			s.Select(sql.As(recipientDomain(s.C(outboundmessage.FieldDestination)), "domain")).Distinct()
-		}).
-		Scan(ctx, &rows)
-	if err != nil {
-		return nil, fmt.Errorf("mailbox providers: read the domains of the sent messages: %w", err)
 	}
 	return domainsOf(rows), nil
 }
@@ -235,35 +167,6 @@ func (m *Module) add(ctx context.Context, domains []string) error {
 		}
 	}
 	return nil
-}
-
-// deleteUnnamed deletes the records of the domains not in named, and returns how many.
-func (m *Module) deleteUnnamed(ctx context.Context, named []string) (int, error) {
-	keep := make(map[string]struct{}, len(named))
-	for _, d := range named {
-		keep[d] = struct{}{}
-	}
-	records, err := m.client.RecipientDomain.Query().
-		Select(recipientdomain.FieldID, recipientdomain.FieldDomain).
-		All(ctx)
-	if err != nil {
-		return 0, fmt.Errorf("mailbox providers: read the records: %w", err)
-	}
-	var gone []int64
-	for _, r := range records {
-		if _, ok := keep[r.Domain]; !ok {
-			gone = append(gone, r.ID)
-		}
-	}
-	deleted := 0
-	for batch := range slices.Chunk(gone, writeBatch) {
-		n, err := m.client.RecipientDomain.Delete().Where(recipientdomain.IDIn(batch...)).Exec(ctx)
-		if err != nil {
-			return deleted, fmt.Errorf("mailbox providers: delete domains: %w", err)
-		}
-		deleted += n
-	}
-	return deleted, nil
 }
 
 // due is the records due a lookup at now, at most a batch, in the order LookUp gives.

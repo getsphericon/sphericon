@@ -42,6 +42,5 @@ func (TestSendReceipt) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "integration_id", "destination_digest", "provider_id_digest"),
 		index.Fields("workspace_id", "destination_digest"),
-		index.Fields("created_at"),
 	}
 }

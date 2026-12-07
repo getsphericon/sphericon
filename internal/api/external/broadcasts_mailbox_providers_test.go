@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -97,18 +98,47 @@ func TestExternalBroadcastReportSplitsByMailboxProvider(t *testing.T) {
 	assert.Equal(t, []int32{4, 3, 1, 1, 1}, totals, "sent, delivered, bounced, complained and clicked: what the rows add up to")
 }
 
-// Off email there is no domain to split by, and once message retention has frozen a Broadcast's
-// figures its messages are gone: neither report has provider rows.
-func TestExternalBroadcastReportHasNoProviderRowsOffEmailOrOnceFrozen(t *testing.T) {
+// A Broadcast's split is read from its messages, which are kept at any age (ADR 0215): a thousand
+// days on, its rows are the ones it had.
+func TestExternalBroadcastReportSplitsByMailboxProviderAtAnyAge(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithMailResolver(postboxExchangers()), testhelper.WithClock(clock.Now))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeBroadcastsRead))
+	env.LookUpMailboxProviders(t)
+
+	fresh := postboxReport(t, c)
+	clock.Advance(1000 * 24 * time.Hour)
+	old := postboxReport(t, c)
+
+	require.NotEmpty(t, fresh.MailboxProviders)
+	assert.Equal(t, fresh.MailboxProviders, old.MailboxProviders)
+}
+
+// Off email there is no domain to split by: the report has no provider rows. An email Broadcast
+// that sent nothing has a row per provider and one for the domains not yet looked up, each over
+// nothing.
+func TestExternalBroadcastReportHasNoProviderRowsOffEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
 	acme := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
 
 	text, err := sms.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastLacunaSmsHelloID)})
 	require.NoError(t, err)
-	frozen, err := acme.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastSentViaArchivedIntegrationID)})
+	nothing, err := acme.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastSentViaArchivedIntegrationID)})
 	require.NoError(t, err)
 
 	assert.Nil(t, text.MailboxProviders)
-	assert.Nil(t, frozen.MailboxProviders)
+	reporting := externalapi.NewNilRateTriple(undefined)
+	assert.Equal(t, []externalapi.MailboxProviderFigures{
+		emptyRow(externalapi.MailboxProviderGmail, silent),
+		emptyRow(externalapi.MailboxProviderMicrosoftConsumer, reporting),
+		emptyRow(externalapi.MailboxProviderMicrosoft365, silent),
+		emptyRow(externalapi.MailboxProviderYahoo, reporting),
+		emptyRow(externalapi.MailboxProviderIcloud, silent),
+		emptyRow(externalapi.MailboxProviderOther, silent),
+		{
+			Provider:  externalapi.NilMailboxProvider{Null: true},
+			Delivered: undefined, Bounced: undefined, Clicked: undefined, ComplaintRate: silent,
+		},
+	}, nothing.MailboxProviders)
 }

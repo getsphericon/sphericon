@@ -86,12 +86,12 @@ func follow(t *testing.T, env *testhelper.TestEnv, path, userAgent string) *http
 	return env.Serve(req)
 }
 
-// leadsNowhere asserts a short link's answer is the neutral page of a link that is not there (ADR
-// 0143).
+// leadsNowhere asserts a short link's answer is that of a link that is not there: not found, and
+// no redirect.
 func leadsNowhere(t *testing.T, resp *httptest.ResponseRecorder, msg string) {
 	t.Helper()
-	assert.Equal(t, http.StatusFound, resp.Code, msg)
-	assert.True(t, strings.HasSuffix(resp.Header().Get("Location"), "/link-expired"), msg)
+	assert.Equal(t, http.StatusNotFound, resp.Code, msg)
+	assert.Empty(t, resp.Header().Get("Location"), msg)
 }
 
 func TestALinkAndAButtonOfASentTelegramMessageAreShortLinksThatRedirectAndRecordAClick(t *testing.T) {

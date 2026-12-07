@@ -88,3 +88,20 @@ func TestSiteAnalyticsOfAnUnknownChannelIsNotFound(t *testing.T) {
 
 	assert.Equal(t, http.StatusNotFound, rec.Code)
 }
+
+// Every Event is kept (ADR 0215), so a text received 500 days ago counts for a period that covers
+// it: on a clock 497 days back, the 7-day window holds Acme's old inbound text and none of today's.
+func TestSiteAnalyticsSmsCountsATextReceived500DaysAgo(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow().AddDate(0, 0, -497))
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+
+	report, err := c.SiteAnalyticsSmsReport(t.Context(), siteapi.SiteAnalyticsSmsReportParams{
+		WorkspaceId: fixtures.AcmeID,
+		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	})
+	require.NoError(t, err)
+
+	assert.Equal(t, int32(1), report.Current.Received)
+}

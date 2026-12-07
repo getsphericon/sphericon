@@ -37,7 +37,6 @@ const STATS = {
   cancelledCount: 0,
   openedCount: openFigure(80),
   machineOpenedCount: openFigure(17),
-  eventsRetentionDays: 15,
   clickedCount: 20,
   untrackedCount: 12,
   unsubscribedCount: 3,
@@ -60,7 +59,7 @@ const STATS = {
     value: 1137.5,
     creditClosesAt: '2026-01-06T00:00:00Z',
   },
-  mailboxProviders: null,
+  mailboxProviders: [],
 }
 
 const BROADCAST = {
@@ -112,7 +111,7 @@ test('renders the key figures above a table of every figure', async () => {
   await expect
     .element(row('Opened'))
     .toHaveTextContent(
-      'OpenedMachine opens 17 Low confidence Events retained for 15 days.' +
+      'OpenedMachine opens 17 Low confidence' +
         '80 Low confidence50% Low confidenceof tracked sent',
     )
   await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
@@ -406,18 +405,6 @@ test('names the segment a scheduled broadcast took its audience from, archived s
   await expect
     .element(screen.getByText(/editing the segment since changes nothing/))
     .toBeInTheDocument()
-})
-
-test('explains the unavailable machine count past Event retention', async () => {
-  worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({ ...BROADCAST, stats: { ...STATS, machineOpenedCount: null } }),
-    ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
-  await expect.element(screen.getByText(/Unavailable\./)).toBeVisible()
-  await expect.element(screen.getByText('Events retained for 15 days.')).toBeVisible()
 })
 
 test('splits the messages by mailbox provider, a dash where the provider reports no complaints', async () => {

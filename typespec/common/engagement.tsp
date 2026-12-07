@@ -46,6 +46,6 @@ model LinkClicks {
   /** The link's destination URL */
   url: string;
 
-  /** Clicks recorded on it, every click counted (not unique per contact); bounded by Event retention */
+  /** Clicks recorded on it, every click counted (not unique per contact) */
   clicks: int32;
 }

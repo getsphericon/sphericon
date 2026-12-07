@@ -143,8 +143,7 @@ func (OutboundMessage) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		// The delivery result (ADR 0053): each kind keeps the earliest Delivery notice that names
-		// this message (ADR 0113), and a stamp is never cleared, so a report of an old send does
-		// not shrink when its analytical Events expire (ADR 0019). An SMS final report sets
+		// this message (ADR 0113), and a stamp is never cleared. An SMS final report sets
 		// delivered_at once, through the latch of undelivered_at below.
 		field.Time("delivered_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
 		field.Time("bounced_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
@@ -258,9 +257,6 @@ func (OutboundMessage) Indexes() []ent.Index {
 			StorageKey("outbound_messages_workspace_id_idempotency_key"),
 		// Send-history listing, newest first, per surface.
 		index.Fields("workspace_id", "kind", "created_at"),
-		// Message retention: each kind's oldest messages across every Workspace (ADR 0143).
-		index.Fields("kind", "created_at").
-			StorageKey("outbound_messages_kind_created_at"),
 		// Usage of an Integration over a trailing window (ADR 0023).
 		index.Fields("workspace_id", "integration_id", "sent_at"),
 		// Deliverability windows per Sending domain (ADR 0011).

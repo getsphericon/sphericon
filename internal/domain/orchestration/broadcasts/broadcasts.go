@@ -99,11 +99,10 @@ func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{Queue: Q
 // call receives the Workspace-scoped client (ADR 0017) built by the entry point, so
 // the module writes no Workspace predicate and cannot name another Workspace.
 type Module struct {
-	eventsRetention time.Duration
-	bus             *events.Bus
-	renderer        *emaildoc.Renderer
-	out             *outboundmessages.Module
-	clicks          *linkclick.Module
+	bus      *events.Bus
+	renderer *emaildoc.Renderer
+	out      *outboundmessages.Module
+	clicks   *linkclick.Module
 	// limits reads the Send cap bucket the scheduled Broadcasts draw from (ScheduledOverSendCap).
 	limits *providerlimit.Module
 	// audiences resolves the Contacts a plan takes; revenues reads what a Broadcast earned.
@@ -122,8 +121,8 @@ type Module struct {
 // Broadcast can send and the progress estimate paces by; clicks counts its Link clicks; limits
 // reads the Send cap bucket the scheduled Broadcasts are judged against; hosts marks the hosts a
 // review lists new (ADR 0132).
-func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module, eventsRetention time.Duration) *Module {
-	return &Module{eventsRetention: eventsRetention, bus: bus, renderer: renderer, out: out, clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit()}
+func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module) *Module {
+	return &Module{bus: bus, renderer: renderer, out: out, clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit()}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
@@ -764,7 +763,7 @@ type Report struct {
 	Status     broadcast.Status
 	HoldReason *holdreason.Reason
 	// MailboxProviders is the messages sent, split by the Mailbox provider of their recipient
-	// domain (ADR 0185); nil off email and once the figures are frozen (MailboxProviders).
+	// domain (ADR 0185); nil off email (mailboxProviders).
 	MailboxProviders []mailboxproviders.Figures
 }
 

@@ -613,9 +613,7 @@ test('the preview counts the Contacts the Condition being edited matches, once i
   worker.use(
     handleSiteEventsActions({ body: eventActions(['purchase']) }),
     handleSiteSegmentsGet({ body: BUYERS }),
-    handleSiteSegmentsPreview(
-      recording(previews, { count: 3, unknownEngagement: 2, eventsKeptDays: 30 }),
-    ),
+    handleSiteSegmentsPreview(recording(previews, { count: 3, unknownEngagement: 2 })),
   )
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
   const preview = screen.getByRole('button', { name: 'Preview segment' })
@@ -639,7 +637,6 @@ test('the preview counts the Contacts the Condition being edited matches, once i
   await expect
     .element(screen.getByText('2 contacts left out: their opens and clicks are not tracked'))
     .toBeInTheDocument()
-  await expect.element(screen.getByText('Events of the last 30 days are kept')).toBeInTheDocument()
 })
 
 test('a preview the server refuses says so', async () => {

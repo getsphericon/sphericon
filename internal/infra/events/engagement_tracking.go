@@ -8,9 +8,9 @@ import (
 )
 
 // EngagementTracking is an observation of a Destination's Engagement tracking consent (ADR 0120)
-// that set the consent: the evidentiary System event its derived row is projected from, never
-// deleted by age (ADR 0019). Channel is the Destination's (email, sms, telegram), and the action
-// is the Channel's own (EngagementTrackingGranted, EngagementTrackingDenied). Destination is the
+// that set the consent: the System event its derived row is projected from. Channel is the
+// Destination's (email, sms, telegram), and the action is the Channel's own
+// (EngagementTrackingGranted, EngagementTrackingDenied). Destination is the
 // email address on email and the number in E.164 on sms, which the Event row holds as its email or
 // its phone; ContactID is the Contact holding the Destination, 0 when none does. Provenance is who
 // recorded it (page, manual, imported, onsite_form), OccurredAt when the observation occurred.

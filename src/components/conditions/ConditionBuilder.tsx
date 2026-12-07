@@ -375,25 +375,14 @@ export function ConditionBuilder({
     ]
   }, [actionsQuery.data, customFieldsQuery.data, labelOf, t, place, extraFields])
   // What the value editors read: the values and keys a property test is offered, and, where an
-  // event test is edited, the Workspace, the editor of its filter and how far back Events are kept.
+  // event test is edited, the Workspace and the editor of its filter.
   const context = useMemo<ValueEditorContext>(
     () => ({
       ...(propertyValues === undefined ? {} : { propertyValues }),
       ...(propertyKeys === undefined ? {} : { propertyKeys }),
-      ...(testsContact(place)
-        ? {
-            workspaceId,
-            eventFilterEditor: EventFilterBuilder,
-            ...(actionsQuery.data
-              ? {
-                  eventsKeptDays: actionsQuery.data.eventsKeptDays,
-                  keptActions: actionsQuery.data.keptActions,
-                }
-              : {}),
-          }
-        : {}),
+      ...(testsContact(place) ? { workspaceId, eventFilterEditor: EventFilterBuilder } : {}),
     }),
-    [propertyValues, propertyKeys, place, workspaceId, actionsQuery.data],
+    [propertyValues, propertyKeys, place, workspaceId],
   )
   const operators = useMemo(() => attributeOperators(t), [t])
 

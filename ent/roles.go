@@ -527,142 +527,6 @@ const (
 	RoleOf_AutomationAuthorCreateBulk_OnConflictColumns = RoleStart
 )
 
-// The types ent generates for AutomationFigure.
-const (
-	TypeOf_AutomationFigure             = TypeEntity
-	TypeOf_AutomationFigures            = TypeOther
-	TypeOf_AutomationFigureEdges        = TypeOther
-	EntityOf_AutomationFigureEdges      = "AutomationFigure"
-	TypeOf_AutomationFigureMutation     = TypeOther
-	TypeOf_AutomationFigureClient       = TypeClient
-	TypeOf_AutomationFigureQuery        = TypeQuery
-	TypeOf_AutomationFigureSelect       = TypeQuery
-	TypeOf_AutomationFigureGroupBy      = TypeQuery
-	TypeOf_AutomationFigureCreate       = TypeCreate
-	TypeOf_AutomationFigureCreateBulk   = TypeCreate
-	TypeOf_AutomationFigureUpdate       = TypeUpdate
-	TypeOf_AutomationFigureUpdateOne    = TypeUpdate
-	TypeOf_AutomationFigureDelete       = TypeDelete
-	TypeOf_AutomationFigureDeleteOne    = TypeDelete
-	TypeOf_AutomationFigureUpsert       = TypeUpsert
-	TypeOf_AutomationFigureUpsertOne    = TypeUpsert
-	TypeOf_AutomationFigureUpsertBulk   = TypeUpsert
-	EntityOf_AutomationFigures          = "AutomationFigure"
-	EntityOf_AutomationFigure           = "AutomationFigure"
-	EntityOf_AutomationFigureMutation   = "AutomationFigure"
-	EntityOf_AutomationFigureClient     = "AutomationFigure"
-	EntityOf_AutomationFigureQuery      = "AutomationFigure"
-	EntityOf_AutomationFigureSelect     = "AutomationFigure"
-	EntityOf_AutomationFigureGroupBy    = "AutomationFigure"
-	EntityOf_AutomationFigureCreate     = "AutomationFigure"
-	EntityOf_AutomationFigureCreateBulk = "AutomationFigure"
-	EntityOf_AutomationFigureUpdate     = "AutomationFigure"
-	EntityOf_AutomationFigureUpdateOne  = "AutomationFigure"
-	EntityOf_AutomationFigureDelete     = "AutomationFigure"
-	EntityOf_AutomationFigureDeleteOne  = "AutomationFigure"
-	EntityOf_AutomationFigureUpsert     = "AutomationFigure"
-	EntityOf_AutomationFigureUpsertOne  = "AutomationFigure"
-	EntityOf_AutomationFigureUpsertBulk = "AutomationFigure"
-)
-
-// The reads and the writes ent's methods for AutomationFigure start.
-const (
-	RoleOf_AutomationFigureClient_Create                = RoleStart
-	RoleOf_AutomationFigureClient_CreateBulk            = RoleStart
-	RoleOf_AutomationFigureClient_MapCreateBulk         = RoleStart
-	RoleOf_AutomationFigureClient_Update                = RoleStart
-	RoleOf_AutomationFigureClient_UpdateOne             = RoleStart
-	RoleOf_AutomationFigureClient_Delete                = RoleStart
-	RoleOf_AutomationFigureClient_Query                 = RoleRead
-	RoleOf_AutomationFigureClient_UpdateOneID           = RoleStart
-	RoleOf_AutomationFigureClient_DeleteOne             = RoleStart
-	RoleOf_AutomationFigureClient_DeleteOneID           = RoleStart
-	RoleOf_AutomationFigureClient_Get                   = RoleRead
-	RoleOf_AutomationFigureClient_GetX                  = RoleRead
-	RoleOf_AutomationFigureClient_QueryWorkspace        = RoleRead
-	RoleOf_AutomationFigure_QueryWorkspace              = RoleRead
-	RoleOf_AutomationFigureQuery_QueryWorkspace         = RoleRead
-	RoleOf_AutomationFigureClient_QuerySkips            = RoleRead
-	RoleOf_AutomationFigure_QuerySkips                  = RoleRead
-	RoleOf_AutomationFigureQuery_QuerySkips             = RoleRead
-	RoleOf_AutomationFigureClient_QueryAutomation       = RoleRead
-	RoleOf_AutomationFigure_QueryAutomation             = RoleRead
-	RoleOf_AutomationFigureQuery_QueryAutomation        = RoleRead
-	RoleOf_AutomationFigureClient_QueryVersion          = RoleRead
-	RoleOf_AutomationFigure_QueryVersion                = RoleRead
-	RoleOf_AutomationFigureQuery_QueryVersion           = RoleRead
-	RoleOf_AutomationFigure_Update                      = RoleStart
-	RoleOf_AutomationFigureCreate_OnConflict            = RoleStart
-	RoleOf_AutomationFigureCreate_OnConflictColumns     = RoleStart
-	RoleOf_AutomationFigureCreateBulk_OnConflict        = RoleStart
-	RoleOf_AutomationFigureCreateBulk_OnConflictColumns = RoleStart
-)
-
-// The types ent generates for AutomationFigureSkip.
-const (
-	TypeOf_AutomationFigureSkip             = TypeEntity
-	TypeOf_AutomationFigureSkips            = TypeOther
-	TypeOf_AutomationFigureSkipEdges        = TypeOther
-	EntityOf_AutomationFigureSkipEdges      = "AutomationFigureSkip"
-	TypeOf_AutomationFigureSkipMutation     = TypeOther
-	TypeOf_AutomationFigureSkipClient       = TypeClient
-	TypeOf_AutomationFigureSkipQuery        = TypeQuery
-	TypeOf_AutomationFigureSkipSelect       = TypeQuery
-	TypeOf_AutomationFigureSkipGroupBy      = TypeQuery
-	TypeOf_AutomationFigureSkipCreate       = TypeCreate
-	TypeOf_AutomationFigureSkipCreateBulk   = TypeCreate
-	TypeOf_AutomationFigureSkipUpdate       = TypeUpdate
-	TypeOf_AutomationFigureSkipUpdateOne    = TypeUpdate
-	TypeOf_AutomationFigureSkipDelete       = TypeDelete
-	TypeOf_AutomationFigureSkipDeleteOne    = TypeDelete
-	TypeOf_AutomationFigureSkipUpsert       = TypeUpsert
-	TypeOf_AutomationFigureSkipUpsertOne    = TypeUpsert
-	TypeOf_AutomationFigureSkipUpsertBulk   = TypeUpsert
-	EntityOf_AutomationFigureSkips          = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkip           = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipMutation   = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipClient     = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipQuery      = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipSelect     = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipGroupBy    = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipCreate     = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipCreateBulk = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipUpdate     = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipUpdateOne  = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipDelete     = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipDeleteOne  = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipUpsert     = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipUpsertOne  = "AutomationFigureSkip"
-	EntityOf_AutomationFigureSkipUpsertBulk = "AutomationFigureSkip"
-)
-
-// The reads and the writes ent's methods for AutomationFigureSkip start.
-const (
-	RoleOf_AutomationFigureSkipClient_Create                = RoleStart
-	RoleOf_AutomationFigureSkipClient_CreateBulk            = RoleStart
-	RoleOf_AutomationFigureSkipClient_MapCreateBulk         = RoleStart
-	RoleOf_AutomationFigureSkipClient_Update                = RoleStart
-	RoleOf_AutomationFigureSkipClient_UpdateOne             = RoleStart
-	RoleOf_AutomationFigureSkipClient_Delete                = RoleStart
-	RoleOf_AutomationFigureSkipClient_Query                 = RoleRead
-	RoleOf_AutomationFigureSkipClient_UpdateOneID           = RoleStart
-	RoleOf_AutomationFigureSkipClient_DeleteOne             = RoleStart
-	RoleOf_AutomationFigureSkipClient_DeleteOneID           = RoleStart
-	RoleOf_AutomationFigureSkipClient_Get                   = RoleRead
-	RoleOf_AutomationFigureSkipClient_GetX                  = RoleRead
-	RoleOf_AutomationFigureSkipClient_QueryWorkspace        = RoleRead
-	RoleOf_AutomationFigureSkip_QueryWorkspace              = RoleRead
-	RoleOf_AutomationFigureSkipQuery_QueryWorkspace         = RoleRead
-	RoleOf_AutomationFigureSkipClient_QueryFigure           = RoleRead
-	RoleOf_AutomationFigureSkip_QueryFigure                 = RoleRead
-	RoleOf_AutomationFigureSkipQuery_QueryFigure            = RoleRead
-	RoleOf_AutomationFigureSkip_Update                      = RoleStart
-	RoleOf_AutomationFigureSkipCreate_OnConflict            = RoleStart
-	RoleOf_AutomationFigureSkipCreate_OnConflictColumns     = RoleStart
-	RoleOf_AutomationFigureSkipCreateBulk_OnConflict        = RoleStart
-	RoleOf_AutomationFigureSkipCreateBulk_OnConflictColumns = RoleStart
-)
-
 // The types ent generates for AutomationOccurrenceCursor.
 const (
 	TypeOf_AutomationOccurrenceCursor             = TypeEntity
@@ -1200,9 +1064,6 @@ const (
 	RoleOf_BroadcastClient_QueryRecipients       = RoleRead
 	RoleOf_Broadcast_QueryRecipients             = RoleRead
 	RoleOf_BroadcastQuery_QueryRecipients        = RoleRead
-	RoleOf_BroadcastClient_QueryFigures          = RoleRead
-	RoleOf_Broadcast_QueryFigures                = RoleRead
-	RoleOf_BroadcastQuery_QueryFigures           = RoleRead
 	RoleOf_BroadcastClient_QuerySegment          = RoleRead
 	RoleOf_Broadcast_QuerySegment                = RoleRead
 	RoleOf_BroadcastQuery_QuerySegment           = RoleRead
@@ -1285,139 +1146,6 @@ const (
 	RoleOf_BroadcastAuthorCreate_OnConflictColumns     = RoleStart
 	RoleOf_BroadcastAuthorCreateBulk_OnConflict        = RoleStart
 	RoleOf_BroadcastAuthorCreateBulk_OnConflictColumns = RoleStart
-)
-
-// The types ent generates for BroadcastFigure.
-const (
-	TypeOf_BroadcastFigure             = TypeEntity
-	TypeOf_BroadcastFigures            = TypeOther
-	TypeOf_BroadcastFigureEdges        = TypeOther
-	EntityOf_BroadcastFigureEdges      = "BroadcastFigure"
-	TypeOf_BroadcastFigureMutation     = TypeOther
-	TypeOf_BroadcastFigureClient       = TypeClient
-	TypeOf_BroadcastFigureQuery        = TypeQuery
-	TypeOf_BroadcastFigureSelect       = TypeQuery
-	TypeOf_BroadcastFigureGroupBy      = TypeQuery
-	TypeOf_BroadcastFigureCreate       = TypeCreate
-	TypeOf_BroadcastFigureCreateBulk   = TypeCreate
-	TypeOf_BroadcastFigureUpdate       = TypeUpdate
-	TypeOf_BroadcastFigureUpdateOne    = TypeUpdate
-	TypeOf_BroadcastFigureDelete       = TypeDelete
-	TypeOf_BroadcastFigureDeleteOne    = TypeDelete
-	TypeOf_BroadcastFigureUpsert       = TypeUpsert
-	TypeOf_BroadcastFigureUpsertOne    = TypeUpsert
-	TypeOf_BroadcastFigureUpsertBulk   = TypeUpsert
-	EntityOf_BroadcastFigures          = "BroadcastFigure"
-	EntityOf_BroadcastFigure           = "BroadcastFigure"
-	EntityOf_BroadcastFigureMutation   = "BroadcastFigure"
-	EntityOf_BroadcastFigureClient     = "BroadcastFigure"
-	EntityOf_BroadcastFigureQuery      = "BroadcastFigure"
-	EntityOf_BroadcastFigureSelect     = "BroadcastFigure"
-	EntityOf_BroadcastFigureGroupBy    = "BroadcastFigure"
-	EntityOf_BroadcastFigureCreate     = "BroadcastFigure"
-	EntityOf_BroadcastFigureCreateBulk = "BroadcastFigure"
-	EntityOf_BroadcastFigureUpdate     = "BroadcastFigure"
-	EntityOf_BroadcastFigureUpdateOne  = "BroadcastFigure"
-	EntityOf_BroadcastFigureDelete     = "BroadcastFigure"
-	EntityOf_BroadcastFigureDeleteOne  = "BroadcastFigure"
-	EntityOf_BroadcastFigureUpsert     = "BroadcastFigure"
-	EntityOf_BroadcastFigureUpsertOne  = "BroadcastFigure"
-	EntityOf_BroadcastFigureUpsertBulk = "BroadcastFigure"
-)
-
-// The reads and the writes ent's methods for BroadcastFigure start.
-const (
-	RoleOf_BroadcastFigureClient_Create                = RoleStart
-	RoleOf_BroadcastFigureClient_CreateBulk            = RoleStart
-	RoleOf_BroadcastFigureClient_MapCreateBulk         = RoleStart
-	RoleOf_BroadcastFigureClient_Update                = RoleStart
-	RoleOf_BroadcastFigureClient_UpdateOne             = RoleStart
-	RoleOf_BroadcastFigureClient_Delete                = RoleStart
-	RoleOf_BroadcastFigureClient_Query                 = RoleRead
-	RoleOf_BroadcastFigureClient_UpdateOneID           = RoleStart
-	RoleOf_BroadcastFigureClient_DeleteOne             = RoleStart
-	RoleOf_BroadcastFigureClient_DeleteOneID           = RoleStart
-	RoleOf_BroadcastFigureClient_Get                   = RoleRead
-	RoleOf_BroadcastFigureClient_GetX                  = RoleRead
-	RoleOf_BroadcastFigureClient_QueryWorkspace        = RoleRead
-	RoleOf_BroadcastFigure_QueryWorkspace              = RoleRead
-	RoleOf_BroadcastFigureQuery_QueryWorkspace         = RoleRead
-	RoleOf_BroadcastFigureClient_QuerySkips            = RoleRead
-	RoleOf_BroadcastFigure_QuerySkips                  = RoleRead
-	RoleOf_BroadcastFigureQuery_QuerySkips             = RoleRead
-	RoleOf_BroadcastFigureClient_QueryBroadcast        = RoleRead
-	RoleOf_BroadcastFigure_QueryBroadcast              = RoleRead
-	RoleOf_BroadcastFigureQuery_QueryBroadcast         = RoleRead
-	RoleOf_BroadcastFigure_Update                      = RoleStart
-	RoleOf_BroadcastFigureCreate_OnConflict            = RoleStart
-	RoleOf_BroadcastFigureCreate_OnConflictColumns     = RoleStart
-	RoleOf_BroadcastFigureCreateBulk_OnConflict        = RoleStart
-	RoleOf_BroadcastFigureCreateBulk_OnConflictColumns = RoleStart
-)
-
-// The types ent generates for BroadcastFigureSkip.
-const (
-	TypeOf_BroadcastFigureSkip             = TypeEntity
-	TypeOf_BroadcastFigureSkips            = TypeOther
-	TypeOf_BroadcastFigureSkipEdges        = TypeOther
-	EntityOf_BroadcastFigureSkipEdges      = "BroadcastFigureSkip"
-	TypeOf_BroadcastFigureSkipMutation     = TypeOther
-	TypeOf_BroadcastFigureSkipClient       = TypeClient
-	TypeOf_BroadcastFigureSkipQuery        = TypeQuery
-	TypeOf_BroadcastFigureSkipSelect       = TypeQuery
-	TypeOf_BroadcastFigureSkipGroupBy      = TypeQuery
-	TypeOf_BroadcastFigureSkipCreate       = TypeCreate
-	TypeOf_BroadcastFigureSkipCreateBulk   = TypeCreate
-	TypeOf_BroadcastFigureSkipUpdate       = TypeUpdate
-	TypeOf_BroadcastFigureSkipUpdateOne    = TypeUpdate
-	TypeOf_BroadcastFigureSkipDelete       = TypeDelete
-	TypeOf_BroadcastFigureSkipDeleteOne    = TypeDelete
-	TypeOf_BroadcastFigureSkipUpsert       = TypeUpsert
-	TypeOf_BroadcastFigureSkipUpsertOne    = TypeUpsert
-	TypeOf_BroadcastFigureSkipUpsertBulk   = TypeUpsert
-	EntityOf_BroadcastFigureSkips          = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkip           = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipMutation   = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipClient     = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipQuery      = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipSelect     = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipGroupBy    = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipCreate     = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipCreateBulk = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipUpdate     = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipUpdateOne  = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipDelete     = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipDeleteOne  = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipUpsert     = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipUpsertOne  = "BroadcastFigureSkip"
-	EntityOf_BroadcastFigureSkipUpsertBulk = "BroadcastFigureSkip"
-)
-
-// The reads and the writes ent's methods for BroadcastFigureSkip start.
-const (
-	RoleOf_BroadcastFigureSkipClient_Create                = RoleStart
-	RoleOf_BroadcastFigureSkipClient_CreateBulk            = RoleStart
-	RoleOf_BroadcastFigureSkipClient_MapCreateBulk         = RoleStart
-	RoleOf_BroadcastFigureSkipClient_Update                = RoleStart
-	RoleOf_BroadcastFigureSkipClient_UpdateOne             = RoleStart
-	RoleOf_BroadcastFigureSkipClient_Delete                = RoleStart
-	RoleOf_BroadcastFigureSkipClient_Query                 = RoleRead
-	RoleOf_BroadcastFigureSkipClient_UpdateOneID           = RoleStart
-	RoleOf_BroadcastFigureSkipClient_DeleteOne             = RoleStart
-	RoleOf_BroadcastFigureSkipClient_DeleteOneID           = RoleStart
-	RoleOf_BroadcastFigureSkipClient_Get                   = RoleRead
-	RoleOf_BroadcastFigureSkipClient_GetX                  = RoleRead
-	RoleOf_BroadcastFigureSkipClient_QueryWorkspace        = RoleRead
-	RoleOf_BroadcastFigureSkip_QueryWorkspace              = RoleRead
-	RoleOf_BroadcastFigureSkipQuery_QueryWorkspace         = RoleRead
-	RoleOf_BroadcastFigureSkipClient_QueryFigure           = RoleRead
-	RoleOf_BroadcastFigureSkip_QueryFigure                 = RoleRead
-	RoleOf_BroadcastFigureSkipQuery_QueryFigure            = RoleRead
-	RoleOf_BroadcastFigureSkip_Update                      = RoleStart
-	RoleOf_BroadcastFigureSkipCreate_OnConflict            = RoleStart
-	RoleOf_BroadcastFigureSkipCreate_OnConflictColumns     = RoleStart
-	RoleOf_BroadcastFigureSkipCreateBulk_OnConflict        = RoleStart
-	RoleOf_BroadcastFigureSkipCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for BroadcastRecipient.
@@ -7126,68 +6854,6 @@ const (
 	RoleOf_WebhookEndpointHealthCreateBulk_OnConflictColumns = RoleStart
 )
 
-// The types ent generates for WithdrawalTombstone.
-const (
-	TypeOf_WithdrawalTombstone             = TypeEntity
-	TypeOf_WithdrawalTombstones            = TypeOther
-	TypeOf_WithdrawalTombstoneEdges        = TypeOther
-	EntityOf_WithdrawalTombstoneEdges      = "WithdrawalTombstone"
-	TypeOf_WithdrawalTombstoneMutation     = TypeOther
-	TypeOf_WithdrawalTombstoneClient       = TypeClient
-	TypeOf_WithdrawalTombstoneQuery        = TypeQuery
-	TypeOf_WithdrawalTombstoneSelect       = TypeQuery
-	TypeOf_WithdrawalTombstoneGroupBy      = TypeQuery
-	TypeOf_WithdrawalTombstoneCreate       = TypeCreate
-	TypeOf_WithdrawalTombstoneCreateBulk   = TypeCreate
-	TypeOf_WithdrawalTombstoneUpdate       = TypeUpdate
-	TypeOf_WithdrawalTombstoneUpdateOne    = TypeUpdate
-	TypeOf_WithdrawalTombstoneDelete       = TypeDelete
-	TypeOf_WithdrawalTombstoneDeleteOne    = TypeDelete
-	TypeOf_WithdrawalTombstoneUpsert       = TypeUpsert
-	TypeOf_WithdrawalTombstoneUpsertOne    = TypeUpsert
-	TypeOf_WithdrawalTombstoneUpsertBulk   = TypeUpsert
-	EntityOf_WithdrawalTombstones          = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstone           = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneMutation   = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneClient     = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneQuery      = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneSelect     = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneGroupBy    = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneCreate     = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneCreateBulk = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneUpdate     = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneUpdateOne  = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneDelete     = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneDeleteOne  = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneUpsert     = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneUpsertOne  = "WithdrawalTombstone"
-	EntityOf_WithdrawalTombstoneUpsertBulk = "WithdrawalTombstone"
-)
-
-// The reads and the writes ent's methods for WithdrawalTombstone start.
-const (
-	RoleOf_WithdrawalTombstoneClient_Create                = RoleStart
-	RoleOf_WithdrawalTombstoneClient_CreateBulk            = RoleStart
-	RoleOf_WithdrawalTombstoneClient_MapCreateBulk         = RoleStart
-	RoleOf_WithdrawalTombstoneClient_Update                = RoleStart
-	RoleOf_WithdrawalTombstoneClient_UpdateOne             = RoleStart
-	RoleOf_WithdrawalTombstoneClient_Delete                = RoleStart
-	RoleOf_WithdrawalTombstoneClient_Query                 = RoleRead
-	RoleOf_WithdrawalTombstoneClient_UpdateOneID           = RoleStart
-	RoleOf_WithdrawalTombstoneClient_DeleteOne             = RoleStart
-	RoleOf_WithdrawalTombstoneClient_DeleteOneID           = RoleStart
-	RoleOf_WithdrawalTombstoneClient_Get                   = RoleRead
-	RoleOf_WithdrawalTombstoneClient_GetX                  = RoleRead
-	RoleOf_WithdrawalTombstoneClient_QueryWorkspace        = RoleRead
-	RoleOf_WithdrawalTombstone_QueryWorkspace              = RoleRead
-	RoleOf_WithdrawalTombstoneQuery_QueryWorkspace         = RoleRead
-	RoleOf_WithdrawalTombstone_Update                      = RoleStart
-	RoleOf_WithdrawalTombstoneCreate_OnConflict            = RoleStart
-	RoleOf_WithdrawalTombstoneCreate_OnConflictColumns     = RoleStart
-	RoleOf_WithdrawalTombstoneCreateBulk_OnConflict        = RoleStart
-	RoleOf_WithdrawalTombstoneCreateBulk_OnConflictColumns = RoleStart
-)
-
 // The types ent generates for Workspace.
 const (
 	TypeOf_Workspace             = TypeEntity
@@ -7363,18 +7029,6 @@ const (
 	RoleOf_WorkspaceClient_QueryBroadcastRecipients            = RoleRead
 	RoleOf_Workspace_QueryBroadcastRecipients                  = RoleRead
 	RoleOf_WorkspaceQuery_QueryBroadcastRecipients             = RoleRead
-	RoleOf_WorkspaceClient_QueryBroadcastFigures               = RoleRead
-	RoleOf_Workspace_QueryBroadcastFigures                     = RoleRead
-	RoleOf_WorkspaceQuery_QueryBroadcastFigures                = RoleRead
-	RoleOf_WorkspaceClient_QueryAutomationFigures              = RoleRead
-	RoleOf_Workspace_QueryAutomationFigures                    = RoleRead
-	RoleOf_WorkspaceQuery_QueryAutomationFigures               = RoleRead
-	RoleOf_WorkspaceClient_QueryBroadcastFigureSkips           = RoleRead
-	RoleOf_Workspace_QueryBroadcastFigureSkips                 = RoleRead
-	RoleOf_WorkspaceQuery_QueryBroadcastFigureSkips            = RoleRead
-	RoleOf_WorkspaceClient_QueryAutomationFigureSkips          = RoleRead
-	RoleOf_Workspace_QueryAutomationFigureSkips                = RoleRead
-	RoleOf_WorkspaceQuery_QueryAutomationFigureSkips           = RoleRead
 	RoleOf_WorkspaceClient_QueryAutomationSkippedEntries       = RoleRead
 	RoleOf_Workspace_QueryAutomationSkippedEntries             = RoleRead
 	RoleOf_WorkspaceQuery_QueryAutomationSkippedEntries        = RoleRead
@@ -7450,9 +7104,6 @@ const (
 	RoleOf_WorkspaceClient_QueryTrackedLinks                   = RoleRead
 	RoleOf_Workspace_QueryTrackedLinks                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryTrackedLinks                    = RoleRead
-	RoleOf_WorkspaceClient_QueryWithdrawalTombstones           = RoleRead
-	RoleOf_Workspace_QueryWithdrawalTombstones                 = RoleRead
-	RoleOf_WorkspaceQuery_QueryWithdrawalTombstones            = RoleRead
 	RoleOf_WorkspaceClient_QueryCapturedMessages               = RoleRead
 	RoleOf_Workspace_QueryCapturedMessages                     = RoleRead
 	RoleOf_WorkspaceQuery_QueryCapturedMessages                = RoleRead

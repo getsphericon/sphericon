@@ -18,8 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
-	"github.com/getsphericon/sphericon/ent/automationfigure"
-	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -29,8 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
-	"github.com/getsphericon/sphericon/ent/broadcastfigure"
-	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -92,7 +88,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
@@ -1363,66 +1358,6 @@ func (_u *WorkspaceUpdate) AddBroadcastRecipients(v ...*BroadcastRecipient) *Wor
 	return _u.AddBroadcastRecipientIDs(ids...)
 }
 
-// AddBroadcastFigureIDs adds the "broadcast_figures" edge to the BroadcastFigure entity by IDs.
-func (_u *WorkspaceUpdate) AddBroadcastFigureIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.AddBroadcastFigureIDs(ids...)
-	return _u
-}
-
-// AddBroadcastFigures adds the "broadcast_figures" edges to the BroadcastFigure entity.
-func (_u *WorkspaceUpdate) AddBroadcastFigures(v ...*BroadcastFigure) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddBroadcastFigureIDs(ids...)
-}
-
-// AddAutomationFigureIDs adds the "automation_figures" edge to the AutomationFigure entity by IDs.
-func (_u *WorkspaceUpdate) AddAutomationFigureIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.AddAutomationFigureIDs(ids...)
-	return _u
-}
-
-// AddAutomationFigures adds the "automation_figures" edges to the AutomationFigure entity.
-func (_u *WorkspaceUpdate) AddAutomationFigures(v ...*AutomationFigure) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAutomationFigureIDs(ids...)
-}
-
-// AddBroadcastFigureSkipIDs adds the "broadcast_figure_skips" edge to the BroadcastFigureSkip entity by IDs.
-func (_u *WorkspaceUpdate) AddBroadcastFigureSkipIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.AddBroadcastFigureSkipIDs(ids...)
-	return _u
-}
-
-// AddBroadcastFigureSkips adds the "broadcast_figure_skips" edges to the BroadcastFigureSkip entity.
-func (_u *WorkspaceUpdate) AddBroadcastFigureSkips(v ...*BroadcastFigureSkip) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddBroadcastFigureSkipIDs(ids...)
-}
-
-// AddAutomationFigureSkipIDs adds the "automation_figure_skips" edge to the AutomationFigureSkip entity by IDs.
-func (_u *WorkspaceUpdate) AddAutomationFigureSkipIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.AddAutomationFigureSkipIDs(ids...)
-	return _u
-}
-
-// AddAutomationFigureSkips adds the "automation_figure_skips" edges to the AutomationFigureSkip entity.
-func (_u *WorkspaceUpdate) AddAutomationFigureSkips(v ...*AutomationFigureSkip) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAutomationFigureSkipIDs(ids...)
-}
-
 // AddAutomationSkippedEntryIDs adds the "automation_skipped_entries" edge to the AutomationSkippedEntry entity by IDs.
 func (_u *WorkspaceUpdate) AddAutomationSkippedEntryIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddAutomationSkippedEntryIDs(ids...)
@@ -1796,21 +1731,6 @@ func (_u *WorkspaceUpdate) AddTrackedLinks(v ...*TrackedLink) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddTrackedLinkIDs(ids...)
-}
-
-// AddWithdrawalTombstoneIDs adds the "withdrawal_tombstones" edge to the WithdrawalTombstone entity by IDs.
-func (_u *WorkspaceUpdate) AddWithdrawalTombstoneIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.AddWithdrawalTombstoneIDs(ids...)
-	return _u
-}
-
-// AddWithdrawalTombstones adds the "withdrawal_tombstones" edges to the WithdrawalTombstone entity.
-func (_u *WorkspaceUpdate) AddWithdrawalTombstones(v ...*WithdrawalTombstone) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddWithdrawalTombstoneIDs(ids...)
 }
 
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
@@ -2827,90 +2747,6 @@ func (_u *WorkspaceUpdate) RemoveBroadcastRecipients(v ...*BroadcastRecipient) *
 	return _u.RemoveBroadcastRecipientIDs(ids...)
 }
 
-// ClearBroadcastFigures clears all "broadcast_figures" edges to the BroadcastFigure entity.
-func (_u *WorkspaceUpdate) ClearBroadcastFigures() *WorkspaceUpdate {
-	_u.mutation.ClearBroadcastFigures()
-	return _u
-}
-
-// RemoveBroadcastFigureIDs removes the "broadcast_figures" edge to BroadcastFigure entities by IDs.
-func (_u *WorkspaceUpdate) RemoveBroadcastFigureIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.RemoveBroadcastFigureIDs(ids...)
-	return _u
-}
-
-// RemoveBroadcastFigures removes "broadcast_figures" edges to BroadcastFigure entities.
-func (_u *WorkspaceUpdate) RemoveBroadcastFigures(v ...*BroadcastFigure) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveBroadcastFigureIDs(ids...)
-}
-
-// ClearAutomationFigures clears all "automation_figures" edges to the AutomationFigure entity.
-func (_u *WorkspaceUpdate) ClearAutomationFigures() *WorkspaceUpdate {
-	_u.mutation.ClearAutomationFigures()
-	return _u
-}
-
-// RemoveAutomationFigureIDs removes the "automation_figures" edge to AutomationFigure entities by IDs.
-func (_u *WorkspaceUpdate) RemoveAutomationFigureIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.RemoveAutomationFigureIDs(ids...)
-	return _u
-}
-
-// RemoveAutomationFigures removes "automation_figures" edges to AutomationFigure entities.
-func (_u *WorkspaceUpdate) RemoveAutomationFigures(v ...*AutomationFigure) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAutomationFigureIDs(ids...)
-}
-
-// ClearBroadcastFigureSkips clears all "broadcast_figure_skips" edges to the BroadcastFigureSkip entity.
-func (_u *WorkspaceUpdate) ClearBroadcastFigureSkips() *WorkspaceUpdate {
-	_u.mutation.ClearBroadcastFigureSkips()
-	return _u
-}
-
-// RemoveBroadcastFigureSkipIDs removes the "broadcast_figure_skips" edge to BroadcastFigureSkip entities by IDs.
-func (_u *WorkspaceUpdate) RemoveBroadcastFigureSkipIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.RemoveBroadcastFigureSkipIDs(ids...)
-	return _u
-}
-
-// RemoveBroadcastFigureSkips removes "broadcast_figure_skips" edges to BroadcastFigureSkip entities.
-func (_u *WorkspaceUpdate) RemoveBroadcastFigureSkips(v ...*BroadcastFigureSkip) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveBroadcastFigureSkipIDs(ids...)
-}
-
-// ClearAutomationFigureSkips clears all "automation_figure_skips" edges to the AutomationFigureSkip entity.
-func (_u *WorkspaceUpdate) ClearAutomationFigureSkips() *WorkspaceUpdate {
-	_u.mutation.ClearAutomationFigureSkips()
-	return _u
-}
-
-// RemoveAutomationFigureSkipIDs removes the "automation_figure_skips" edge to AutomationFigureSkip entities by IDs.
-func (_u *WorkspaceUpdate) RemoveAutomationFigureSkipIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.RemoveAutomationFigureSkipIDs(ids...)
-	return _u
-}
-
-// RemoveAutomationFigureSkips removes "automation_figure_skips" edges to AutomationFigureSkip entities.
-func (_u *WorkspaceUpdate) RemoveAutomationFigureSkips(v ...*AutomationFigureSkip) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAutomationFigureSkipIDs(ids...)
-}
-
 // ClearAutomationSkippedEntries clears all "automation_skipped_entries" edges to the AutomationSkippedEntry entity.
 func (_u *WorkspaceUpdate) ClearAutomationSkippedEntries() *WorkspaceUpdate {
 	_u.mutation.ClearAutomationSkippedEntries()
@@ -3434,27 +3270,6 @@ func (_u *WorkspaceUpdate) RemoveTrackedLinks(v ...*TrackedLink) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTrackedLinkIDs(ids...)
-}
-
-// ClearWithdrawalTombstones clears all "withdrawal_tombstones" edges to the WithdrawalTombstone entity.
-func (_u *WorkspaceUpdate) ClearWithdrawalTombstones() *WorkspaceUpdate {
-	_u.mutation.ClearWithdrawalTombstones()
-	return _u
-}
-
-// RemoveWithdrawalTombstoneIDs removes the "withdrawal_tombstones" edge to WithdrawalTombstone entities by IDs.
-func (_u *WorkspaceUpdate) RemoveWithdrawalTombstoneIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.RemoveWithdrawalTombstoneIDs(ids...)
-	return _u
-}
-
-// RemoveWithdrawalTombstones removes "withdrawal_tombstones" edges to WithdrawalTombstone entities.
-func (_u *WorkspaceUpdate) RemoveWithdrawalTombstones(v ...*WithdrawalTombstone) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveWithdrawalTombstoneIDs(ids...)
 }
 
 // ClearCapturedMessages clears all "captured_messages" edges to the CapturedMessage entity.
@@ -5831,186 +5646,6 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.BroadcastFiguresCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFiguresTable,
-			Columns: []string{workspace.BroadcastFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigure.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedBroadcastFiguresIDs(); len(nodes) > 0 && !_u.mutation.BroadcastFiguresCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFiguresTable,
-			Columns: []string{workspace.BroadcastFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.BroadcastFiguresIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFiguresTable,
-			Columns: []string{workspace.BroadcastFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AutomationFiguresCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFiguresTable,
-			Columns: []string{workspace.AutomationFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigure.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAutomationFiguresIDs(); len(nodes) > 0 && !_u.mutation.AutomationFiguresCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFiguresTable,
-			Columns: []string{workspace.AutomationFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AutomationFiguresIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFiguresTable,
-			Columns: []string{workspace.AutomationFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.BroadcastFigureSkipsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFigureSkipsTable,
-			Columns: []string{workspace.BroadcastFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedBroadcastFigureSkipsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastFigureSkipsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFigureSkipsTable,
-			Columns: []string{workspace.BroadcastFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.BroadcastFigureSkipsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFigureSkipsTable,
-			Columns: []string{workspace.BroadcastFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AutomationFigureSkipsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFigureSkipsTable,
-			Columns: []string{workspace.AutomationFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAutomationFigureSkipsIDs(); len(nodes) > 0 && !_u.mutation.AutomationFigureSkipsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFigureSkipsTable,
-			Columns: []string{workspace.AutomationFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AutomationFigureSkipsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFigureSkipsTable,
-			Columns: []string{workspace.AutomationFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.AutomationSkippedEntriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -7129,51 +6764,6 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trackedlink.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.WithdrawalTombstonesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.WithdrawalTombstonesTable,
-			Columns: []string{workspace.WithdrawalTombstonesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedWithdrawalTombstonesIDs(); len(nodes) > 0 && !_u.mutation.WithdrawalTombstonesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.WithdrawalTombstonesTable,
-			Columns: []string{workspace.WithdrawalTombstonesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WithdrawalTombstonesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.WithdrawalTombstonesTable,
-			Columns: []string{workspace.WithdrawalTombstonesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -8934,66 +8524,6 @@ func (_u *WorkspaceUpdateOne) AddBroadcastRecipients(v ...*BroadcastRecipient) *
 	return _u.AddBroadcastRecipientIDs(ids...)
 }
 
-// AddBroadcastFigureIDs adds the "broadcast_figures" edge to the BroadcastFigure entity by IDs.
-func (_u *WorkspaceUpdateOne) AddBroadcastFigureIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.AddBroadcastFigureIDs(ids...)
-	return _u
-}
-
-// AddBroadcastFigures adds the "broadcast_figures" edges to the BroadcastFigure entity.
-func (_u *WorkspaceUpdateOne) AddBroadcastFigures(v ...*BroadcastFigure) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddBroadcastFigureIDs(ids...)
-}
-
-// AddAutomationFigureIDs adds the "automation_figures" edge to the AutomationFigure entity by IDs.
-func (_u *WorkspaceUpdateOne) AddAutomationFigureIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.AddAutomationFigureIDs(ids...)
-	return _u
-}
-
-// AddAutomationFigures adds the "automation_figures" edges to the AutomationFigure entity.
-func (_u *WorkspaceUpdateOne) AddAutomationFigures(v ...*AutomationFigure) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAutomationFigureIDs(ids...)
-}
-
-// AddBroadcastFigureSkipIDs adds the "broadcast_figure_skips" edge to the BroadcastFigureSkip entity by IDs.
-func (_u *WorkspaceUpdateOne) AddBroadcastFigureSkipIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.AddBroadcastFigureSkipIDs(ids...)
-	return _u
-}
-
-// AddBroadcastFigureSkips adds the "broadcast_figure_skips" edges to the BroadcastFigureSkip entity.
-func (_u *WorkspaceUpdateOne) AddBroadcastFigureSkips(v ...*BroadcastFigureSkip) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddBroadcastFigureSkipIDs(ids...)
-}
-
-// AddAutomationFigureSkipIDs adds the "automation_figure_skips" edge to the AutomationFigureSkip entity by IDs.
-func (_u *WorkspaceUpdateOne) AddAutomationFigureSkipIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.AddAutomationFigureSkipIDs(ids...)
-	return _u
-}
-
-// AddAutomationFigureSkips adds the "automation_figure_skips" edges to the AutomationFigureSkip entity.
-func (_u *WorkspaceUpdateOne) AddAutomationFigureSkips(v ...*AutomationFigureSkip) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAutomationFigureSkipIDs(ids...)
-}
-
 // AddAutomationSkippedEntryIDs adds the "automation_skipped_entries" edge to the AutomationSkippedEntry entity by IDs.
 func (_u *WorkspaceUpdateOne) AddAutomationSkippedEntryIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddAutomationSkippedEntryIDs(ids...)
@@ -9367,21 +8897,6 @@ func (_u *WorkspaceUpdateOne) AddTrackedLinks(v ...*TrackedLink) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.AddTrackedLinkIDs(ids...)
-}
-
-// AddWithdrawalTombstoneIDs adds the "withdrawal_tombstones" edge to the WithdrawalTombstone entity by IDs.
-func (_u *WorkspaceUpdateOne) AddWithdrawalTombstoneIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.AddWithdrawalTombstoneIDs(ids...)
-	return _u
-}
-
-// AddWithdrawalTombstones adds the "withdrawal_tombstones" edges to the WithdrawalTombstone entity.
-func (_u *WorkspaceUpdateOne) AddWithdrawalTombstones(v ...*WithdrawalTombstone) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddWithdrawalTombstoneIDs(ids...)
 }
 
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
@@ -10398,90 +9913,6 @@ func (_u *WorkspaceUpdateOne) RemoveBroadcastRecipients(v ...*BroadcastRecipient
 	return _u.RemoveBroadcastRecipientIDs(ids...)
 }
 
-// ClearBroadcastFigures clears all "broadcast_figures" edges to the BroadcastFigure entity.
-func (_u *WorkspaceUpdateOne) ClearBroadcastFigures() *WorkspaceUpdateOne {
-	_u.mutation.ClearBroadcastFigures()
-	return _u
-}
-
-// RemoveBroadcastFigureIDs removes the "broadcast_figures" edge to BroadcastFigure entities by IDs.
-func (_u *WorkspaceUpdateOne) RemoveBroadcastFigureIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.RemoveBroadcastFigureIDs(ids...)
-	return _u
-}
-
-// RemoveBroadcastFigures removes "broadcast_figures" edges to BroadcastFigure entities.
-func (_u *WorkspaceUpdateOne) RemoveBroadcastFigures(v ...*BroadcastFigure) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveBroadcastFigureIDs(ids...)
-}
-
-// ClearAutomationFigures clears all "automation_figures" edges to the AutomationFigure entity.
-func (_u *WorkspaceUpdateOne) ClearAutomationFigures() *WorkspaceUpdateOne {
-	_u.mutation.ClearAutomationFigures()
-	return _u
-}
-
-// RemoveAutomationFigureIDs removes the "automation_figures" edge to AutomationFigure entities by IDs.
-func (_u *WorkspaceUpdateOne) RemoveAutomationFigureIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.RemoveAutomationFigureIDs(ids...)
-	return _u
-}
-
-// RemoveAutomationFigures removes "automation_figures" edges to AutomationFigure entities.
-func (_u *WorkspaceUpdateOne) RemoveAutomationFigures(v ...*AutomationFigure) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAutomationFigureIDs(ids...)
-}
-
-// ClearBroadcastFigureSkips clears all "broadcast_figure_skips" edges to the BroadcastFigureSkip entity.
-func (_u *WorkspaceUpdateOne) ClearBroadcastFigureSkips() *WorkspaceUpdateOne {
-	_u.mutation.ClearBroadcastFigureSkips()
-	return _u
-}
-
-// RemoveBroadcastFigureSkipIDs removes the "broadcast_figure_skips" edge to BroadcastFigureSkip entities by IDs.
-func (_u *WorkspaceUpdateOne) RemoveBroadcastFigureSkipIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.RemoveBroadcastFigureSkipIDs(ids...)
-	return _u
-}
-
-// RemoveBroadcastFigureSkips removes "broadcast_figure_skips" edges to BroadcastFigureSkip entities.
-func (_u *WorkspaceUpdateOne) RemoveBroadcastFigureSkips(v ...*BroadcastFigureSkip) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveBroadcastFigureSkipIDs(ids...)
-}
-
-// ClearAutomationFigureSkips clears all "automation_figure_skips" edges to the AutomationFigureSkip entity.
-func (_u *WorkspaceUpdateOne) ClearAutomationFigureSkips() *WorkspaceUpdateOne {
-	_u.mutation.ClearAutomationFigureSkips()
-	return _u
-}
-
-// RemoveAutomationFigureSkipIDs removes the "automation_figure_skips" edge to AutomationFigureSkip entities by IDs.
-func (_u *WorkspaceUpdateOne) RemoveAutomationFigureSkipIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.RemoveAutomationFigureSkipIDs(ids...)
-	return _u
-}
-
-// RemoveAutomationFigureSkips removes "automation_figure_skips" edges to AutomationFigureSkip entities.
-func (_u *WorkspaceUpdateOne) RemoveAutomationFigureSkips(v ...*AutomationFigureSkip) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAutomationFigureSkipIDs(ids...)
-}
-
 // ClearAutomationSkippedEntries clears all "automation_skipped_entries" edges to the AutomationSkippedEntry entity.
 func (_u *WorkspaceUpdateOne) ClearAutomationSkippedEntries() *WorkspaceUpdateOne {
 	_u.mutation.ClearAutomationSkippedEntries()
@@ -11005,27 +10436,6 @@ func (_u *WorkspaceUpdateOne) RemoveTrackedLinks(v ...*TrackedLink) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTrackedLinkIDs(ids...)
-}
-
-// ClearWithdrawalTombstones clears all "withdrawal_tombstones" edges to the WithdrawalTombstone entity.
-func (_u *WorkspaceUpdateOne) ClearWithdrawalTombstones() *WorkspaceUpdateOne {
-	_u.mutation.ClearWithdrawalTombstones()
-	return _u
-}
-
-// RemoveWithdrawalTombstoneIDs removes the "withdrawal_tombstones" edge to WithdrawalTombstone entities by IDs.
-func (_u *WorkspaceUpdateOne) RemoveWithdrawalTombstoneIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.RemoveWithdrawalTombstoneIDs(ids...)
-	return _u
-}
-
-// RemoveWithdrawalTombstones removes "withdrawal_tombstones" edges to WithdrawalTombstone entities.
-func (_u *WorkspaceUpdateOne) RemoveWithdrawalTombstones(v ...*WithdrawalTombstone) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveWithdrawalTombstoneIDs(ids...)
 }
 
 // ClearCapturedMessages clears all "captured_messages" edges to the CapturedMessage entity.
@@ -13432,186 +12842,6 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.BroadcastFiguresCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFiguresTable,
-			Columns: []string{workspace.BroadcastFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigure.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedBroadcastFiguresIDs(); len(nodes) > 0 && !_u.mutation.BroadcastFiguresCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFiguresTable,
-			Columns: []string{workspace.BroadcastFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.BroadcastFiguresIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFiguresTable,
-			Columns: []string{workspace.BroadcastFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AutomationFiguresCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFiguresTable,
-			Columns: []string{workspace.AutomationFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigure.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAutomationFiguresIDs(); len(nodes) > 0 && !_u.mutation.AutomationFiguresCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFiguresTable,
-			Columns: []string{workspace.AutomationFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AutomationFiguresIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFiguresTable,
-			Columns: []string{workspace.AutomationFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.BroadcastFigureSkipsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFigureSkipsTable,
-			Columns: []string{workspace.BroadcastFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedBroadcastFigureSkipsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastFigureSkipsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFigureSkipsTable,
-			Columns: []string{workspace.BroadcastFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.BroadcastFigureSkipsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFigureSkipsTable,
-			Columns: []string{workspace.BroadcastFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AutomationFigureSkipsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFigureSkipsTable,
-			Columns: []string{workspace.AutomationFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAutomationFigureSkipsIDs(); len(nodes) > 0 && !_u.mutation.AutomationFigureSkipsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFigureSkipsTable,
-			Columns: []string{workspace.AutomationFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AutomationFigureSkipsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFigureSkipsTable,
-			Columns: []string{workspace.AutomationFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.AutomationSkippedEntriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -14730,51 +13960,6 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trackedlink.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.WithdrawalTombstonesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.WithdrawalTombstonesTable,
-			Columns: []string{workspace.WithdrawalTombstonesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedWithdrawalTombstonesIDs(); len(nodes) > 0 && !_u.mutation.WithdrawalTombstonesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.WithdrawalTombstonesTable,
-			Columns: []string{workspace.WithdrawalTombstonesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WithdrawalTombstonesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.WithdrawalTombstonesTable,
-			Columns: []string{workspace.WithdrawalTombstonesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
