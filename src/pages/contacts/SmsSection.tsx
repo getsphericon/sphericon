@@ -84,7 +84,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
           >
             {t(($) => $.contacts.smsRecordConsent)}
           </Button>
-          <RecordOptOut workspaceId={workspaceId} contactId={contactId} channel="sms" />
+          <RecordOptOut workspaceId={workspaceId} contactId={contactId} entry={sms} />
         </Button.Group>
       </PageHeader>
       {stop ? (

@@ -71,7 +71,7 @@ function EmailConsent({ workspaceId, contactId }: Props) {
       <PageHeader order={5} title={t(($) => $.contacts.emailTitle)}>
         <Button.Group>
           <ConfirmationRequestButton workspaceId={workspaceId} contactId={contactId} />
-          <RecordOptOut workspaceId={workspaceId} contactId={contactId} channel="email" />
+          <RecordOptOut workspaceId={workspaceId} contactId={contactId} entry={email} />
         </Button.Group>
       </PageHeader>
       <EmailState email={email} />
