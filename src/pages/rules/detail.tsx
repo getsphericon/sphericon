@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
-import { EventActionBadge, EventActionName } from '../../components/EventActionName.tsx'
+import { EventActionBadge, EventActionCell } from '../../components/EventActionName.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -164,7 +164,7 @@ function RuleDetail() {
           {
             accessor: 'action',
             title: t(($) => $.rules.firingAction),
-            render: (record) => <EventActionName action={record.action} />,
+            render: (record) => <EventActionCell action={record.action} />,
           },
           {
             accessor: 'contactId',
