@@ -32,6 +32,7 @@ import type {
 } from '@mantine/core'
 import { DateInput, TimeInput } from '@mantine/dates'
 import type { DateInputProps, TimeInputProps } from '@mantine/dates'
+import { useState } from 'react'
 import type { ComponentProps } from 'react'
 
 import { OneTimeCodeInput } from '../components/OneTimeCodeInput.tsx'
@@ -250,14 +251,22 @@ export function TimeField(props: Bound<TimeInputProps>) {
 }
 
 // A number, or null while the input is blank (numberOrNull); Mantine shows null as ''.
+// Mantine's NumberInput shows the value it is given, and hands a number not yet finished ('-', '1.')
+// as text, which the form holds as null. The field keeps the text typed while the form holds the
+// number it reads as, and shows the form's value once that is another (a reset, a value set).
 export function NumberField(props: Bound<NumberInputProps>) {
   const { field, error } = useBoundField<number | null>()
+  const [typed, setTyped] = useState<number | string>(field.state.value ?? '')
+  const shown = numberOrNull(typed) === field.state.value ? typed : (field.state.value ?? '')
   return (
     <NumberInput
       {...props}
       name={field.name}
-      value={field.state.value ?? ''}
-      onChange={(value) => field.handleChange(numberOrNull(value))}
+      value={shown}
+      onChange={(value) => {
+        setTyped(value)
+        field.handleChange(numberOrNull(value))
+      }}
       onBlur={field.handleBlur}
       error={error}
     />
