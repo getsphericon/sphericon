@@ -130,7 +130,7 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 		workspaces: deps.Workspaces,
 		now:        now,
 		Audit:      auditLog,
-		Erasures:   erasures.New(deps.Client, lic, deps.Cipher, now),
+		Erasures:   erasures.New(deps.Client, lic, deps.Cipher),
 		Usage:      usage,
 		Export:     &ExportStreams{lic: lic},
 

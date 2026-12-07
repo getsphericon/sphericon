@@ -6,13 +6,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -166,7 +164,7 @@ func TestADisplayProxyOpenIsThePersonsAndItsClickIsMachine(t *testing.T) {
 }
 
 func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = 45*24*time.Hour + time.Hour }))
+	env := testhelper.Setup(t)
 	const id = fixtures.OutboundMessageAutomationTrackedID
 	const automationID = fixtures.AutomationWelcomeSeriesID
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
@@ -175,12 +173,12 @@ func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing
 		site := automationReport(t, env, automationID)
 		assert.Equal(t, siteapi.OpenCount{Value: human, Confidence: siteapi.FigureConfidenceLow}, site.Opens)
 		assert.Equal(t, siteapi.OpenCount{Value: machine, Confidence: siteapi.FigureConfidenceLow}, site.MachineOpens)
-		assert.EqualValues(t, 46, site.EventsRetentionDays)
+		assert.Zero(t, site.EventsRetentionDays)
 		external, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(automationID)})
 		require.NoError(t, err)
 		assert.Equal(t, externalapi.OpenCount{Value: human, Confidence: externalapi.FigureConfidenceLow}, external.Opens)
 		assert.Equal(t, externalapi.OpenCount{Value: machine, Confidence: externalapi.FigureConfidenceLow}, external.MachineOpens)
-		assert.EqualValues(t, 46, external.EventsRetentionDays)
+		assert.Zero(t, external.EventsRetentionDays)
 	}
 	path := openPath(t, env, id)
 	hit(t, env, path, scannerUA, personAddr)

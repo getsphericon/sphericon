@@ -11,8 +11,7 @@ import (
 const ResubscribedViaConfirmation = "confirmation"
 
 // EmailResubscribed is the person's return to a Sending source of email they had left
-// (email.resubscribed): the opt-out of Source is lifted, Via says how. It is evidentiary, kept as
-// email.unsubscribed is (systemevent.KeptActions), and occurred at ObservedAt.
+// (email.resubscribed): the opt-out of Source is lifted, Via says how. It occurred at ObservedAt.
 type EmailResubscribed struct {
 	WorkspaceID int64     `json:"workspaceId"`
 	ContactID   int64     `json:"contactId"`
@@ -36,9 +35,8 @@ func (e *EmailResubscribed) Project() Projection {
 // TelegramResubscribed is a Contact's return to the Workspace's Telegram marketing
 // (telegram.resubscribed): a `/start` that made no new Binding, or an unblock, lifted the
 // Channel-wide opt-out of a Telegram user it is Bound to (ADR 0211). IntegrationID names the bot asked, as
-// telegram.unsubscribed names the bot stopped. It is evidentiary, kept as telegram.unsubscribed is
-// (systemevent.KeptActions), and occurred at ObservedAt. DedupID is unique per Contact, so a
-// redelivery records nothing twice.
+// telegram.unsubscribed names the bot stopped. It occurred at ObservedAt. DedupID is unique per
+// Contact, so a redelivery records nothing twice.
 type TelegramResubscribed struct {
 	WorkspaceID   int64     `json:"workspaceId"`
 	ContactID     int64     `json:"contactId"`

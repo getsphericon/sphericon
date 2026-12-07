@@ -168,9 +168,9 @@ func TestSiteCustomFieldRetypeRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {"Changed plan"}}, usedBy(refused))
 }
 
-// An event test with no window, or one longer than the Events kept, counts only the Events kept,
-// and the preview says how far back that is; a window inside it says nothing.
-func TestSiteSegmentPreviewReportsTheRetentionHorizon(t *testing.T) {
+// Every Event is kept (ADR 0215), so an event test with no window, or a long one, counts every Event
+// and the preview names no horizon.
+func TestSiteSegmentPreviewReportsNoRetentionHorizon(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 
@@ -178,8 +178,8 @@ func TestSiteSegmentPreviewReportsTheRetentionHorizon(t *testing.T) {
 	longer := previewOne(t, c, `{"kind":"event","action":"signed_up","operator":"atLeast","times":1,"withinDays":1000}`)
 	inside := previewOne(t, c, `{"kind":"event","action":"signed_up","operator":"atLeast","times":1,"withinDays":30}`)
 
-	assert.Equal(t, siteapi.NewOptInt32(400), ever.EventsKeptDays, "the default SPHERICON_EVENTS_RETENTION, in days")
-	assert.Equal(t, siteapi.NewOptInt32(400), longer.EventsKeptDays)
+	assert.False(t, ever.EventsKeptDays.IsSet())
+	assert.False(t, longer.EventsKeptDays.IsSet())
 	assert.False(t, inside.EventsKeptDays.IsSet())
 }
 

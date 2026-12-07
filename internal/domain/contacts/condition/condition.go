@@ -53,7 +53,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -804,16 +803,16 @@ func filterNames(n node) Definitions {
 }
 
 // ReachesPastKept reports whether an event leaf of the group, at any depth, counts Events older than
-// the keptDays days of analytical Events the Instance keeps (ADR 0019, ADR 0153): one with no window,
-// or a window longer than that, of an action whose Events expire, so it counts only the Events kept.
-// keptDays 0 keeps every Event, and nothing reaches past it. A malformed entry counts nothing.
+// the keptDays days of Events the Instance keeps (ADR 0153): one with no window, or a window longer
+// than that. keptDays 0 keeps every Event, and nothing reaches past it. A malformed entry counts
+// nothing.
 func ReachesPastKept(g conditiontree.Group, keptDays int) bool {
 	if keptDays <= 0 {
 		return false
 	}
 	for n := range decodeSkipping(g).leaves() {
 		l, ok := n.(eventCountLeaf)
-		if ok && !slices.Contains(systemevent.KeptActions, l.action) && (l.withinDays == nil || *l.withinDays > keptDays) {
+		if ok && (l.withinDays == nil || *l.withinDays > keptDays) {
 			return true
 		}
 	}

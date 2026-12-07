@@ -2,12 +2,10 @@ package tracking_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -17,9 +15,7 @@ import (
 )
 
 func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
-		c.EventsRetention = 0
-	}))
+	env := testhelper.Setup(t)
 	ctx := t.Context()
 	api := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -48,38 +44,4 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 	hit(t, env, path, personUA, personAddr)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	check(1, 1, 1)
-}
-
-// The Broadcast began sending two days ago (fixtures/broadcasts.yml), so with Events kept three days
-// its machine count is complete for one more day, and unknown after it.
-func TestBroadcastMachineCountIsUnknownPastTheEventRetention(t *testing.T) {
-	const retention = 3 * 24 * time.Hour
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) {
-		c.EventsRetention = retention
-	}))
-	ctx := t.Context()
-	api := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
-	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := func() (externalapi.NilOpenCount, siteapi.NilOpenCount) {
-		t.Helper()
-		report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: fixtures.BroadcastSentUntrackedID})
-		require.NoError(t, err)
-		assert.Equal(t, int32(3), report.EventsRetentionDays)
-		detail, err := site.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastSentUntrackedID})
-		require.NoError(t, err)
-		assert.Equal(t, int32(3), detail.Stats.EventsRetentionDays)
-		return report.MachineOpenedCount, detail.Stats.MachineOpenedCount
-	}
-	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), scannerUA, personAddr)
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-
-	insideReport, insideDetail := read()
-	clock.Advance(2 * 24 * time.Hour)
-	pastReport, pastDetail := read()
-
-	assert.Equal(t, int32(1), insideReport.Value.Value)
-	assert.Equal(t, int32(1), insideDetail.Value.Value)
-	assert.True(t, pastReport.Null, "past the horizon while the message rows still exist")
-	assert.True(t, pastDetail.Null)
 }

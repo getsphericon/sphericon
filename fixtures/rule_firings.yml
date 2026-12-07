@@ -127,8 +127,8 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
 
-# A Firing past the 400-day analytical window (ADR 0019), of RuleVipOnly: the retention prune
-# removes it. Its recent counterpart is RuleFiringDone.
+# A Firing 500 days old, of RuleVipOnly, kept whatever its age (ADR 0215). Its recent counterpart
+# is RuleFiringDone.
 - id: 102 # fixture: RuleFiringExpired
   rule_id: 101
   version_id: 101

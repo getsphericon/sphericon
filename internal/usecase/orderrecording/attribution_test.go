@@ -254,26 +254,3 @@ func TestAnEarlyRefundMovesTheRevenueOfTheMessageTheOrderIsCreditedTo(t *testing
 	require.NoError(t, err)
 	assert.Equal(t, orders.Credited{Orders: 1, Amount: 1500}, got.ByID[fixtures.BroadcastEmporiumID])
 }
-
-// Retention counts from when an Event is stored (ADR 0019, ADR 0064): once the winning click
-// has been pruned a Backfilled Order has nothing to be credited to. The click was stored 31 days
-// ago, a day past the window, so the prune takes it.
-func TestABackfilledOrderWhoseClickWasPrunedIsUnattributed(t *testing.T) {
-	const retention = 30 * day
-	env := testhelper.Setup(t)
-	first := record(t, env, completed("R-1", fixtures.ContactClickerPrunedID, ago(retention)))
-	b, _ := creditedTo(first)
-	require.EqualValues(t, fixtures.BroadcastEmporiumID, b, "while the click is kept it credits a Backfilled Order")
-	require.EqualValues(t, fixtures.OutboundEmporiumPrunedID, creditedMessage(first))
-
-	pruned, err := events.PruneEvents(t.Context(), env.DB, retention, 100, time.Now())
-	require.NoError(t, err)
-	require.NotZero(t, pruned)
-	second := record(t, env, completed("R-2", fixtures.ContactClickerPrunedID, ago(retention)))
-
-	b, a := creditedTo(second)
-	assert.Zero(t, b)
-	assert.Zero(t, a)
-	assert.Zero(t, creditedMessage(second))
-	assert.Nil(t, second.CreditedClickAt)
-}

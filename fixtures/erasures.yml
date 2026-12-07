@@ -1,6 +1,6 @@
 # Erasures stream (Enterprise, ADR 0045): the keys past Erasures matched on. Acme has one
-# far past the 400-day Event retention window and one recent, so the prune tests show
-# which goes; Globex has one so tenant-isolation tests can show Acme never reads it.
+# 500 days old and one recent, both kept whatever their age (ADR 0215); Globex has one so
+# tenant-isolation tests can show Acme never reads it.
 - id: 1 # fixture: AcmeOldErasure
   workspace_id: 1
   erasure_key: fixture-acme-old-erasure

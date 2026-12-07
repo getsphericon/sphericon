@@ -141,7 +141,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
-	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -500,7 +499,6 @@ var infraPackage = do.Package(
 			Workspaces:           do.MustInvoke[*workspaces.Module](i),
 			Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
 			Endpoints:            do.MustInvoke[*webhookendpoints.Module](i),
-			EventRetention:       do.MustInvoke[*eventretention.UseCase](i),
 			TrackingWithdrawal:   do.MustInvoke[*trackingwithdrawal.UseCase](i),
 			SendingDomains:       do.MustInvoke[*sendingdomains.Module](i),
 			StepExecution:        do.MustInvoke[*automations.StepExecution](i),
@@ -516,12 +514,11 @@ var infraPackage = do.Package(
 			Retention:            jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
 			Webhooks:             edition.Webhooks,
 		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Module](i)), eejobs.Extension(eejobs.Deps{
-			Retention:       do.MustInvoke[*auditlogretention.UseCase](i),
-			Detector:        do.MustInvoke[*abusedetector.Detector](i),
-			Audit:           edition.Audit,
-			Erasures:        edition.Erasures,
-			Usage:           edition.Usage,
-			EventsRetention: cfg.EventsRetention,
+			Retention: do.MustInvoke[*auditlogretention.UseCase](i),
+			Detector:  do.MustInvoke[*abusedetector.Detector](i),
+			Audit:     edition.Audit,
+			Erasures:  edition.Erasures,
+			Usage:     edition.Usage,
 		}))
 		if err != nil {
 			return nil, err
@@ -803,7 +800,8 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(do.Injector) (*orders.Revenues, error) { return orders.NewRevenues(), nil }),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
-		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		// An Event retention of 0 keeps every Event (ADR 0215).
+		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), 0), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contactsexport.Module, error) {
 		return contactsexport.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i), eligibility.New(),
@@ -971,8 +969,9 @@ var sendingPackage = do.Package(
 	// The Mailbox providers of the recipient domains (ADR 0185), looked up by their jobs through the
 	// host's resolver, the one the Contact intake's address check reads.
 	do.Lazy(func(i do.Injector) (*mailboxproviders.Module, error) {
+		// An Event retention of 0 keeps every Event (ADR 0215).
 		return mailboxproviders.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[addresscheck.Resolver](i).LookupMX,
-			do.MustInvoke[*config.Config](i).EventsRetention, do.MustInvoke[Clock](i)), nil
+			0, do.MustInvoke[Clock](i)), nil
 	}),
 	// The split of the email messages by the Mailbox provider of their recipient domain (ADR 0185),
 	// which the Deliverability report reads.
@@ -1072,7 +1071,8 @@ var orchestrationPackage = do.Package(
 	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {
-		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		// An Event retention of 0 keeps every Event (ADR 0215).
+		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i), 0), nil
 	}),
 	// The views answer with the lint of an Automation's email steps, for the surfaces whose contract
 	// shows it; they lint through the Templates' lint of a message without a save.
@@ -1092,7 +1092,8 @@ var orchestrationPackage = do.Package(
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		// An Event retention of 0 keeps every Event (ADR 0215).
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), 0), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
@@ -1156,12 +1157,6 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
 		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
 			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i)), nil
-	}),
-	// The use case of Event retention (ADR 0019), over the raw client: the Events, their receipts,
-	// the Rule Firings and the withdrawal tombstones past the window.
-	do.Lazy(func(i do.Injector) (*eventretention.UseCase, error) {
-		return eventretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*rules.Module](i),
-			do.MustInvoke[*config.Config](i).EventsRetention, do.MustInvoke[Clock](i)), nil
 	}),
 	// The use case of the Workspace deletion cycle's erase (ADR 0043, ADR 0102), over the raw
 	// client; it removes every Workspace-owned table's rows itself, the Enterprise Edition's too
@@ -1239,10 +1234,11 @@ var usecasePackage = do.Package(
 		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*analyticsreport.UseCase, error) {
+		// An Event retention of 0 keeps every Event (ADR 0215).
 		return analyticsreport.New(analyticsreport.Modules{
 			Clicks: do.MustInvoke[*linkclick.Module](i), Rates: do.MustInvoke[*reputation.Module](i), Split: do.MustInvoke[*mailboxproviders.Split](i),
 			Broadcasts: do.MustInvoke[*broadcasts.Module](i), Automations: do.MustInvoke[*automations.Module](i),
-		}, do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		}, do.MustInvoke[Clock](i), 0), nil
 	}),
 )
 

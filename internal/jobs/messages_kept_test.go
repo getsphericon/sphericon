@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/riverqueue/river"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -67,13 +68,11 @@ func sendRows(t *testing.T, env *testhelper.TestEnv) keptSends {
 	}
 }
 
-// sentBroadcastReport is the sent Broadcast's report on /api, but its machine count, which is
-// known only while Event retention keeps the Events of its send (ADR 0019).
+// sentBroadcastReport is the sent Broadcast's report on /api.
 func sentBroadcastReport(t *testing.T, api *externalapi.Client) *externalapi.BroadcastReport {
 	t.Helper()
 	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastSentID)})
 	require.NoError(t, err)
-	report.MachineOpenedCount = externalapi.NilOpenCount{}
 	return report
 }
 
@@ -119,4 +118,9 @@ func runDailyPrunes(t *testing.T, env *testhelper.TestEnv) {
 	require.NoError(t, jobs.NewPruneWorker[jobs.PrunePasskeyChallengesArgs](deps).Work(ctx, job(jobs.PrunePasskeyChallengesArgs{})))
 	require.NoError(t, jobs.NewPruneWorker[jobs.PruneStartTokensArgs](deps).Work(ctx, job(jobs.PruneStartTokensArgs{})))
 	require.NoError(t, jobs.NewPruneWorker[jobs.EraseWorkspacesArgs](deps).Work(ctx, job(jobs.EraseWorkspacesArgs{})))
+	scheduled := []river.JobArgs{jobs.PruneReceiptsArgs{}, jobs.PruneTrackingAttemptsArgs{}}
+	for _, args := range scheduled {
+		env.EnqueueJob(t, args)
+	}
+	env.PerformEnqueuedJobs(t, scheduled...)
 }

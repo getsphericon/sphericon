@@ -113,25 +113,3 @@ func TestEveryClickIsAnEventWithItsURLAndTheReportListsTheLinks(t *testing.T) {
 	perLink := linkClicks(t, env)
 	assert.Equal(t, map[string]int32{linkA: 2, linkB: 1}, perLink)
 }
-
-func TestUniqueFiguresSurviveTheExpiryOfTheEvents(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	link, err := env.Tracker.ClickURL(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID), linkA)
-	require.NoError(t, err)
-	trackingGet(t, env, "/e/c/"+link[len(env.Tracker.Origin()+"/e/c/"):])
-	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID))
-	perLink := linkClicks(t, env)
-	require.Equal(t, map[string]int32{linkA: 1}, perLink)
-
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	n, err := events.PruneEvents(ctx, env.DB, time.Nanosecond, 100, time.Now())
-	require.NoError(t, err)
-	require.Positive(t, n, "the engagement Events are analytical and expire")
-
-	expired := linkClicks(t, env)
-	assert.Empty(t, expired, "the per-link counts cover the retention window")
-	got := figures(t, env, fixtures.BroadcastSentUntrackedID)
-	assert.Equal(t, 1, got.Opened)
-	assert.Equal(t, 1, got.Clicked)
-}
