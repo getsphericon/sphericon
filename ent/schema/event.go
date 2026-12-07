@@ -25,6 +25,13 @@ var ExpirableEventPredicate = "action NOT IN ('" + strings.Join(systemevent.Kept
 	systemevent.EmailBounced + "' AND COALESCE(properties->>'" + systemevent.BounceKindProperty + "', '') = '" +
 	systemevent.BounceKindHard + "')"
 
+// ConsentFactEventPredicate selects the consent Events (systemevent.ConsentFactActions) a
+// Destination's Consent history is read from (ADR 0141). It is the single source of truth for the
+// partial indexes on their email and phone below and for the history's read
+// (internal/infra/events.IsConsentFact), so the read can always use them.
+var ConsentFactEventPredicate = "action IN ('" +
+	strings.Join(systemevent.ConsentFactActions, "', '") + "')"
+
 type Event struct {
 	ent.Schema
 }
@@ -198,6 +205,13 @@ func (Event) Indexes() []ent.Index {
 		// Counts a Destination's qualifying soft bounces after its latest delivery or lift.
 		index.Fields("workspace_id", "email", "action", "email_run_at").
 			Annotations(entsql.IndexWhere("email_run_at IS NOT NULL")),
+		// Back the Consent history of a Contact's Destinations (ADR 0141): every consent Event that
+		// names one of its addresses or phones, whoever's it was, read on each load of its page.
+		// Partial: the consent Events are few beside the opens and clicks that carry an email too.
+		index.Fields("workspace_id", "email").
+			Annotations(entsql.IndexWhere(ConsentFactEventPredicate)),
+		index.Fields("workspace_id", "phone").
+			Annotations(entsql.IndexWhere(ConsentFactEventPredicate)),
 		// Backs stitching anonymous events onto a Contact at Identify time.
 		index.Fields("workspace_id", "visitor_id"),
 		// Back the reports of a Broadcast's and an Automation's email (its opens, its clicks by

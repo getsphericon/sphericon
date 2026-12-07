@@ -187,7 +187,7 @@ func readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*en
 	}
 	// The Destinations the Contact's consent Events name.
 	ownEvents, err := s.Event().Query().
-		Where(event.ContactID(c.ID), event.ActionIn(events.ConsentFactActions...)).
+		Where(event.ContactID(c.ID), events.IsConsentFact()).
 		All(ctx)
 	if err != nil {
 		return r, fmt.Errorf("read the contact's consent events: %w", err)
@@ -201,7 +201,7 @@ func readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*en
 	// Telegram ones, which name no Telegram user.
 	keys := r.keys()
 	all, err := s.Event().Query().
-		Where(event.ActionIn(events.ConsentFactActions...), event.Or(
+		Where(events.IsConsentFact(), event.Or(
 			event.ContactID(c.ID),
 			event.EmailIn(destinationsOf(r.destinations[channels.Email])...),
 			event.PhoneIn(destinationsOf(r.destinations[channels.SMS])...),
