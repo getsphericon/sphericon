@@ -2043,6 +2043,12 @@ const (
 	EventGlobexAction = "globex_only"
 	// EventGlobexID is from fixtures/events.
 	EventGlobexID = 900
+	// EventGothamDeliveredNotLookedUpAction is from fixtures/events.
+	EventGothamDeliveredNotLookedUpAction = "email.delivered"
+	// EventGothamDeliveredNotLookedUpEmail is from fixtures/events.
+	EventGothamDeliveredNotLookedUpEmail = "dan@not-looked-up.test"
+	// EventGothamDeliveredNotLookedUpID is from fixtures/events.
+	EventGothamDeliveredNotLookedUpID = 60107
 	// EventGothamSignupAction is from fixtures/events.
 	EventGothamSignupAction = "signup"
 	// EventGothamSignupEmail is from fixtures/events.

@@ -782,10 +782,8 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{Ent: client, FrequencyCaps: do.MustInvoke[*frequencycap.Module](injector)}))
-	// The Mailbox providers' sweep and lookup (ADR 0185), which LookUpMailboxProviders runs.
-	mailbox := do.MustInvoke[*mailboxproviders.Module](injector)
-	add(tb, p, sqlDB, ws, jobs.NewSweepRecipientDomainsWorker(mailbox))
-	add(tb, p, sqlDB, ws, jobs.NewLookUpRecipientDomainsWorker(mailbox))
+	// The Mailbox providers' lookup (ADR 0185), which LookUpMailboxProviders runs.
+	add(tb, p, sqlDB, ws, jobs.NewLookUpRecipientDomainsWorker(do.MustInvoke[*mailboxproviders.Module](injector)))
 	// The Edition's ticks over every Workspace and the job each fans out into (ADR 0144).
 	edition := do.MustInvoke[*ee.Edition](injector)
 	auditRetention := do.MustInvoke[*auditlogretention.UseCase](injector)

@@ -123,8 +123,7 @@ func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.Outbound
 	return append(out, notLookedUp.figures(nil)), nil
 }
 
-// sentEmail selects the sent email messages: those the split counts, and those whose domains the
-// sweep keeps (Sweep).
+// sentEmail selects the sent email messages: those the split counts.
 func sentEmail() predicate.OutboundMessage {
 	return outboundmessage.And(
 		outboundmessage.ChannelEQ(channels.Email),

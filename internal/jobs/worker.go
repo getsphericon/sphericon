@@ -373,10 +373,9 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[RemindSecondFactorArgs](every(secondFactorReminderInterval), NewRemindSecondFactorWorker(deps.SecondFactor)),
 		// Refresh the iCloud Private Relay egress ranges machine detection reads (ADR 0053).
 		scheduled[RefreshPrivateRelayArgs](every(privateRelayRefreshInterval), NewRefreshPrivateRelayWorker(deps.Machine)),
-		// Look up the Mailbox providers of the recipient domains due one, and sweep the domains
-		// the delivery Events of the retention window or the retained messages name (ADR 0185).
+		// Look up the Mailbox providers of the recipient domains new delivery Events name and of
+		// those due a refresh (ADR 0185); no record is ever deleted (ADR 0215).
 		scheduled[LookUpRecipientDomainsArgs](every(recipientDomainsLookupInterval), NewLookUpRecipientDomainsWorker(deps.MailboxProviders)),
-		scheduled[SweepRecipientDomainsArgs](every(recipientDomainsSweepInterval), NewSweepRecipientDomainsWorker(deps.MailboxProviders)),
 		// Delete the receipts of external facts past their 30 days (ADR 0215).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneReceiptsArgs](deps)),
 		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),
