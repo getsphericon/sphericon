@@ -1,7 +1,9 @@
 import { Skeleton } from '@mantine/core'
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import {
   siteAutomationsGetOptions,
@@ -32,7 +34,7 @@ export function SendingSourceName({ workspaceId, source }: Named & { source: Sen
   }
   // The contract sets the id exactly on an Automation's source; without one there is nothing to name.
   return source.automationId === undefined ? (
-    '—'
+    '-'
   ) : (
     <AutomationLink workspaceId={workspaceId} id={source.automationId} />
   )
@@ -47,40 +49,61 @@ export function OptOutMessageLink({ workspaceId, message }: Named & { message: O
   if (message.automationId !== null) {
     return <AutomationLink workspaceId={workspaceId} id={message.automationId} />
   }
-  return '—'
+  return '-'
 }
 
 const pendingName = <Skeleton height={12} width={96} radius="sm" display="inline-block" />
+const noName = <span>{'-'}</span>
 
-function AutomationLink({ workspaceId, id }: Named & { id: EntityId }) {
-  const automation = useQuery(siteAutomationsGetOptions({ path: { workspaceId, id } }))
-  if (automation.isPending) {
-    return pendingName
-  }
-  if (automation.isError) {
-    return '—'
-  }
+// NameBoundary holds the load states of one name: a short skeleton while it loads, and a dash in
+// place of the alert when it fails, so the failure stays in its cell: the alert's title is never
+// shown.
+function NameBoundary({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={pendingName}
+      errorTitle={t(($) => $.alerts.loadErrorTitle)}
+      renderError={() => noName}
+    >
+      {children}
+    </QueryBoundary>
+  )
+}
+
+function AutomationLink(props: Named & { id: EntityId }) {
+  return (
+    <NameBoundary>
+      <AutomationName {...props} />
+    </NameBoundary>
+  )
+}
+
+function AutomationName({ workspaceId, id }: Named & { id: EntityId }) {
+  const automation = useSuspenseQuery(siteAutomationsGetOptions({ path: { workspaceId, id } })).data
   return (
     <AnchorLink to={automationReportRoute.to} params={{ workspaceId, automationId: id }}>
-      {automation.data.name}
+      {automation.name}
     </AnchorLink>
   )
 }
 
-function BroadcastLink({ workspaceId, id }: Named & { id: EntityId }) {
-  const broadcast = useQuery(siteBroadcastsGetOptions({ path: { workspaceId, id } }))
-  if (broadcast.isPending) {
-    return pendingName
-  }
-  if (broadcast.isError) {
-    return '—'
-  }
+function BroadcastLink(props: Named & { id: EntityId }) {
+  return (
+    <NameBoundary>
+      <BroadcastName {...props} />
+    </NameBoundary>
+  )
+}
+
+function BroadcastName({ workspaceId, id }: Named & { id: EntityId }) {
+  const broadcast = useSuspenseQuery(siteBroadcastsGetOptions({ path: { workspaceId, id } })).data
   return (
     <AnchorLink
-      to={broadcastRoutes[broadcast.data.channel].report}
+      to={broadcastRoutes[broadcast.channel].report}
       params={{ workspaceId, broadcastId: id }}
     >
-      {broadcast.data.name}
+      {broadcast.name}
     </AnchorLink>
   )
 }

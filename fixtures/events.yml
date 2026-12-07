@@ -7095,3 +7095,21 @@
   workspace_id: 2232
   occurred_at: '2025-07-01 00:00:00'
   created_at: '2025-07-01 00:00:00'
+# Lacuna: Dee's two Telegram stops. A telegram.unsubscribed names the Contact and the bot, not the
+# Telegram user: the one by hand names no bot, the later one by the button names the third bot and
+# the Broadcast whose message it was pressed on.
+- id: 7760
+  contact_id: 7756
+  action: telegram.unsubscribed
+  properties: '{"via":"manual"}'
+  workspace_id: 96
+  occurred_at: '2026-02-01 00:00:00'
+  created_at: '2026-02-01 00:00:00'
+- id: 7761
+  contact_id: 7756
+  action: telegram.unsubscribed
+  broadcast_id: 7910
+  properties: '{"via":"button","integrationId":7743,"broadcastId":7910}'
+  workspace_id: 96
+  occurred_at: '2026-02-02 00:00:00'
+  created_at: '2026-02-02 00:00:00'

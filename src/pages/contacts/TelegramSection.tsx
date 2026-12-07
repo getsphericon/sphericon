@@ -38,8 +38,8 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
   const bots = (integrations.data ?? []).filter((i) => i.channel === 'telegram' && i.enabled)
   const chats = bindings.data ?? []
   const consent = useQuery(siteContactConsentsGetOptions({ path: { workspaceId, contactId } }))
-  const history =
-    consent.data?.channels.find((entry) => entry.channel === 'telegram')?.history ?? []
+  const telegram = consent.data?.channels.find((entry) => entry.channel === 'telegram')
+  const history = telegram?.history ?? []
 
   const issue = useResourceMutation({
     mutation: siteTelegramIssueStartLinkMutation(),
@@ -91,7 +91,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
               </Menu.Dropdown>
             </Menu>
           ) : null}
-          <RecordOptOut workspaceId={workspaceId} contactId={contactId} channel="telegram" />
+          <RecordOptOut workspaceId={workspaceId} contactId={contactId} entry={telegram} />
         </Group>
       </PageHeader>
       <TableRefresh

@@ -4,12 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/DataTable.tsx'
 import type {
   ChannelStateChannel,
-  EngagementTrackingProvenance,
-  OptOutVia,
   SendingSourceKind,
   SiteContactHoldings,
   SiteHeldOptOut,
 } from '../../generated/site/types.gen.ts'
+import { useOptOutVias, useTrackingProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
@@ -36,22 +35,8 @@ export function StandingRefusals({ held }: { held: SiteContactHoldings }) {
     sms: t(($) => $.settings.privacy.channels.sms),
     telegram: t(($) => $.settings.privacy.channels.telegram),
   }
-  const vias: Record<OptOutVia, string> = {
-    keyword: t(($) => $.settings.privacy.vias.keyword),
-    button: t(($) => $.settings.privacy.vias.button),
-    block: t(($) => $.settings.privacy.vias.block),
-    link: t(($) => $.settings.privacy.vias.link),
-    one_click: t(($) => $.settings.privacy.vias.one_click),
-    refused_send: t(($) => $.settings.privacy.vias.refused_send),
-    manual: t(($) => $.settings.privacy.vias.manual),
-    imported: t(($) => $.settings.privacy.vias.imported),
-  }
-  const provenances: Record<EngagementTrackingProvenance, string> = {
-    page: t(($) => $.settings.privacy.trackingProvenances.page),
-    manual: t(($) => $.settings.privacy.trackingProvenances.manual),
-    imported: t(($) => $.settings.privacy.trackingProvenances.imported),
-    onsite_form: t(($) => $.settings.privacy.trackingProvenances.onsite_form),
-  }
+  const vias = useOptOutVias()
+  const provenances = useTrackingProvenances()
   // What an opt-out is of, by the Workspace's name for its Sending source.
   const sources: Record<SendingSourceKind, (optOut: SiteHeldOptOut) => string> = {
     everything: () => t(($) => $.settings.privacy.optedOutOfEverything),

@@ -1615,6 +1615,8 @@ const (
 	ContactLacunaSuppressedID = 7745
 	// ContactLacunaSuppressedPhone is from fixtures/contacts.
 	ContactLacunaSuppressedPhone = "+16175557745"
+	// ContactLacunaTwoBotsID is from fixtures/contacts.
+	ContactLacunaTwoBotsID = 7756
 	// ContactLacunaTwoChatsID is from fixtures/contacts.
 	ContactLacunaTwoChatsID = 7750
 	// ContactLacunaUnconfirmedID is from fixtures/contacts.

@@ -137,7 +137,9 @@ test('a Contact whose only email facts are of a past address shows the history w
   await expect.element(screen.getByRole('heading', { name: 'Email' })).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Consent history' }).click()
   await expect.element(screen.getByText('ada.before@example.com')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'No address' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'No destination' }))
+    .not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Send confirmation request' }))
     .not.toBeInTheDocument()

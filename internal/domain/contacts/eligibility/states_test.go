@@ -280,7 +280,7 @@ func TestChannelStatesReadInAFixedNumberOfQueries(t *testing.T) {
 		fixtures.ContactLacunaAdaID, fixtures.ContactLacunaBeaID, fixtures.ContactLacunaCydID, fixtures.ContactLacunaDotID,
 		fixtures.ContactLacunaUnconfirmedID, fixtures.ContactLacunaSuppressedID, fixtures.ContactLacunaTwoChatsID,
 		fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID, fixtures.ContactLacunaOtherBotID,
-		fixtures.ContactLacunaStoppedID,
+		fixtures.ContactLacunaStoppedID, fixtures.ContactLacunaTwoBotsID,
 	}, contactIDs, "a page of many Contacts")
 	n := countQueries(env)
 

@@ -94,10 +94,12 @@ func newestMessage(ctx context.Context, q *ent.OutboundMessageQuery, what string
 	return msg, nil
 }
 
-// Origin is the Broadcast or the Automation an Outbound message came from, 0 for none.
+// Origin is the Broadcast or the Automation an Outbound message came from, and the Integration it
+// went out through, 0 for none.
 type Origin struct {
-	BroadcastID  int64
-	AutomationID int64
+	BroadcastID   int64
+	AutomationID  int64
+	IntegrationID int64
 }
 
 // FindOrigin is the Origin of the Outbound message id, the zero Origin when the message is not the
@@ -105,7 +107,7 @@ type Origin struct {
 // 0077).
 func (m *Module) FindOrigin(ctx context.Context, s *ent.Scoped, id int64) (Origin, error) {
 	msg, err := s.OutboundMessage().Query().Where(outboundmessage.ID(id)).
-		Select(outboundmessage.FieldBroadcastID, outboundmessage.FieldAutomationID).
+		Select(outboundmessage.FieldBroadcastID, outboundmessage.FieldAutomationID, outboundmessage.FieldIntegrationID).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return Origin{}, nil
@@ -113,7 +115,9 @@ func (m *Module) FindOrigin(ctx context.Context, s *ent.Scoped, id int64) (Origi
 	if err != nil {
 		return Origin{}, fmt.Errorf("find the message's origin: %w", err)
 	}
-	return Origin{BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID)}, nil
+	return Origin{
+		BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID), IntegrationID: lo.FromPtr(msg.IntegrationID),
+	}, nil
 }
 
 // StampFinal sets a message's final delivery state, delivered or undelivered (ADR 0079). Only a

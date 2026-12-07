@@ -394,7 +394,12 @@ test('the lookup lists the refusals that stand, each by what it refuses, how and
       ['Opted out of Retired drip', 'Email', 'Unsubscribe link', expect.any(String)],
       ['Opted out of everything', 'Email', '-', expect.any(String)],
       ['Suppressed: Complaint', 'Email', '-', expect.any(String)],
-      ['Refused engagement tracking', 'Email', 'By the person', '-'],
+      [
+        'Refused engagement tracking',
+        'Email',
+        'Recorded by the person on the preference page',
+        '-',
+      ],
     ])
   await expectAccessible()
 })
@@ -449,7 +454,7 @@ test('a phone number shows its refusals without the counts and actions of an add
 
   await expect
     .poll(() => tableCells(screen))
-    .toEqual([[], ['Opted out of everything', 'SMS', 'Stop keyword', expect.any(String)]])
+    .toEqual([[], ['Opted out of everything', 'SMS', 'Texted STOP', expect.any(String)]])
   await expect.element(screen.getByText(/Export and erasure find a person/)).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Erase' })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Contact: none')).not.toBeInTheDocument()

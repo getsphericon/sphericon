@@ -55,6 +55,20 @@ var EmailDeliveryActions = []string{
 // message names the version and the Step that sent it (ADR 0191).
 var ClickActions = []string{EmailClicked, TelegramClicked, SmsClicked}
 
+// ConsentFactActions are the actions of the evidentiary consent Events a Destination's Consent
+// history is read from (ADR 0141): its Confirmations, opt-outs, returns, Engagement tracking
+// decisions, and the observations that changed nothing (ADR 0154). The partial indexes that find
+// them by Destination are declared over this list (ent/schema.ConsentFactEventPredicate).
+var ConsentFactActions = []string{
+	MarketingConfirmed, SmsConfirmed,
+	EmailUnsubscribed, SmsUnsubscribed, TelegramUnsubscribed,
+	EmailResubscribed, TelegramResubscribed,
+	EmailEngagementTrackingGranted, EmailEngagementTrackingDenied,
+	SmsEngagementTrackingGranted, SmsEngagementTrackingDenied,
+	TelegramEngagementTrackingGranted, TelegramEngagementTrackingDenied,
+	ContactConsentSuperseded,
+}
+
 // KeptActions are the evidentiary System events Event retention never deletes by age (ADR 0019):
 // consent proof, Engagement tracking consent, complaints, unsubscribes and the returns that lift them,
 // on every Channel, with the Telegram Bindings: the flow of Subscribed people is read from them

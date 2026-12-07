@@ -1,6 +1,7 @@
 package sendingsource_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -66,4 +67,19 @@ func TestTheZeroSourceIsNone(t *testing.T) {
 	assert.False(t, sendingsource.Everything().IsZero())
 	require.ErrorIs(t, sendingsource.Required(sendingsource.Source{}), sendingsource.ErrInvalid)
 	require.NoError(t, sendingsource.Required(sendingsource.Broadcasts()))
+}
+
+// The text form comes from outside, in a signed link and a CSV file: Parse never panics, refuses a
+// text with ErrInvalid and no source, and writes back every text it accepts exactly as it read it.
+func FuzzATextReadsBackOrIsRefused(f *testing.F) {
+	for _, seed := range []string{"everything", "broadcasts", "automation:42", "automation:007", "automation:+7", "automation:-1", "automation:", ""} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, text string) {
+		src, err := sendingsource.Parse(text)
+		accepted := err == nil && src.String() == text
+		refused := errors.Is(err, sendingsource.ErrInvalid) && src.IsZero()
+
+		assert.True(t, accepted || refused, "%q reads as %v, %v", text, src, err)
+	})
 }

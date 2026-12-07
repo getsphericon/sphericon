@@ -2197,6 +2197,22 @@ var (
 				},
 			},
 			{
+				Name:    "event_workspace_id_email",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[6]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "action IN ('marketing.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
+				},
+			},
+			{
+				Name:    "event_workspace_id_phone",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "action IN ('marketing.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
+				},
+			},
+			{
 				Name:    "event_workspace_id_visitor_id",
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[23], EventsColumns[4]},

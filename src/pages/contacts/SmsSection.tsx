@@ -12,12 +12,9 @@ import {
   siteContactConsentsGetOptions,
   siteSmsConsentsConfirmMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type {
-  ConfirmationProvenance,
-  ConsentEvidence,
-  OptOutVia,
-} from '../../generated/site/types.gen.ts'
+import type { ConsentEvidence, OptOutVia } from '../../generated/site/types.gen.ts'
 import { zConsentEvidence } from '../../generated/site/zod.gen.ts'
+import { useConfirmationProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
@@ -57,12 +54,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
     imported: t(($) => $.contacts.smsOptOutViaImported),
   }
 
-  const provenances: Record<ConfirmationProvenance, string> = {
-    double_opt_in: t(($) => $.contacts.smsProvenanceDoubleOptIn),
-    keyword: t(($) => $.contacts.smsProvenanceKeyword),
-    imported: t(($) => $.contacts.smsProvenanceImported),
-    grandfathered: t(($) => $.contacts.smsProvenanceGrandfathered),
-  }
+  const provenances = useConfirmationProvenances()
 
   const sms = consent.data?.channels.find((entry) => entry.channel === 'sms')
   if (!sms) {
@@ -92,7 +84,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
           >
             {t(($) => $.contacts.smsRecordConsent)}
           </Button>
-          <RecordOptOut workspaceId={workspaceId} contactId={contactId} channel="sms" />
+          <RecordOptOut workspaceId={workspaceId} contactId={contactId} entry={sms} />
         </Button.Group>
       </PageHeader>
       {stop ? (

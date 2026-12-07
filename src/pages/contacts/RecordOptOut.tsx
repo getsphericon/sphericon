@@ -8,10 +8,10 @@ import { useTranslation } from 'react-i18next'
 import { headerControl } from '../../components/headerControl.ts'
 import {
   siteAutomationsListOptions,
-  siteContactConsentsGetOptions,
   siteContactOptOutsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  ChannelConsent,
   ChannelStateChannel,
   SendingSourceInput,
   StandingOptOut,
@@ -24,7 +24,8 @@ import { maxPageSize } from '../../utils/bounds.ts'
 interface Props {
   workspaceId: string
   contactId: string
-  channel: ChannelStateChannel
+  // The section's entry of the Contact's consent read, undefined while that read loads.
+  entry: ChannelConsent | undefined
 }
 
 const banIcon = <IconBan size={14} aria-hidden />
@@ -34,23 +35,22 @@ const banIcon = <IconBan size={14} aria-hidden />
 // nothing here lifts one. On email it offers a scope: all Broadcasts, everything, or one of the
 // Workspace's unarchived Automations that send email, those the list keeps with `sendsEmail`; a
 // scope already left is not offered. SMS and Telegram take an opt-out of everything alone. The
-// control reads the Contact's consent read, which its section reads too, and is absent while the
+// control is given its section's entry of the Contact's consent read and is absent while the
 // Contact has no Destination on the Channel now (an entry of history only) or has opted out of
 // everything there.
-export function RecordOptOut({ workspaceId, contactId, channel }: Props) {
+export function RecordOptOut({ workspaceId, contactId, entry }: Props) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const path = { workspaceId, contactId }
-  const consent = useQuery(siteContactConsentsGetOptions({ path }))
   const optOut = useResourceMutation({
     mutation: siteContactOptOutsCreateMutation(),
     successMessage: t(($) => $.contacts.optOutRecorded),
     errorTitle: t(($) => $.contacts.optOutError),
   })
-  const entry = consent.data?.channels.find((c) => c.channel === channel)
   if (!entry || entry.destination === null || stands(entry.optOuts, { kind: 'everything' })) {
     return null
   }
+  const { channel } = entry
 
   const record = (sendingSource: SendingSourceInput, description: string) =>
     confirm({

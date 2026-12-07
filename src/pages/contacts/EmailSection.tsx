@@ -16,17 +16,16 @@ import {
 import type {
   ChannelConsent,
   ChannelState,
-  ConfirmationProvenance,
   DestinationConfirmation,
   StandingOptOut,
 } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useConfirmationProvenances, useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
-import { useOptOutVias } from './optOutVias.ts'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
 interface Props {
@@ -72,7 +71,7 @@ function EmailConsent({ workspaceId, contactId }: Props) {
       <PageHeader order={5} title={t(($) => $.contacts.emailTitle)}>
         <Button.Group>
           <ConfirmationRequestButton workspaceId={workspaceId} contactId={contactId} />
-          <RecordOptOut workspaceId={workspaceId} contactId={contactId} channel="email" />
+          <RecordOptOut workspaceId={workspaceId} contactId={contactId} entry={email} />
         </Button.Group>
       </PageHeader>
       <EmailState email={email} />
@@ -137,13 +136,6 @@ function EmailState({ email }: { email: ChannelConsent }) {
     email.optOuts.find((entry) => entry.sendingSource.kind === 'everything') ??
     email.optOuts.find((entry) => entry.sendingSource.kind === 'broadcasts')
   const { suppression } = email
-  const labels: Record<ChannelState, string> = {
-    none: t(($) => $.contacts.emailStateNone),
-    may_receive: t(($) => $.contacts.emailStateMayReceive),
-    needs_confirmation: t(($) => $.contacts.emailStateNeedsConfirmation),
-    opted_out: t(($) => $.contacts.emailStateOptedOut),
-    suppressed: t(($) => $.contacts.emailStateSuppressed),
-  }
   const details: Record<ChannelState, string[]> = {
     none: [t(($) => $.contacts.emailStateNoneDetails)],
     may_receive: [t(($) => $.contacts.emailStateMayReceiveDetails)],
@@ -168,7 +160,7 @@ function EmailState({ email }: { email: ChannelConsent }) {
   return (
     <Group>
       <DetailsBadge variant="light" color={stateColors[email.state]} details={details[email.state]}>
-        {labels[email.state]}
+        {t(($) => $.channelStates[email.state])}
       </DetailsBadge>
     </Group>
   )
@@ -179,13 +171,7 @@ function EmailState({ email }: { email: ChannelConsent }) {
 function EmailConfirmation({ confirmation }: { confirmation: DestinationConfirmation | null }) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
-  const provenances: Record<ConfirmationProvenance, string> = {
-    double_opt_in: t(($) => $.contacts.emailProvenanceDoubleOptIn),
-    // An SMS-only way; the type covers every Channel, so the email section names it too.
-    keyword: t(($) => $.contacts.emailProvenanceKeyword),
-    imported: t(($) => $.contacts.emailProvenanceImported),
-    grandfathered: t(($) => $.contacts.emailProvenanceGrandfathered),
-  }
+  const provenances = useConfirmationProvenances()
   if (!confirmation) {
     return (
       <Text c="dimmed" size="sm">
@@ -251,7 +237,7 @@ function OptOutTable({ workspaceId, optOuts }: { workspaceId: string; optOuts: S
           {
             accessor: 'via',
             title: t(($) => $.contacts.emailOptOutVia),
-            render: (record) => (record.via ? vias[record.via] : '—'),
+            render: (record) => (record.via ? vias[record.via] : '-'),
           },
           {
             accessor: 'message',
@@ -260,7 +246,7 @@ function OptOutTable({ workspaceId, optOuts }: { workspaceId: string; optOuts: S
               record.message ? (
                 <OptOutMessageLink workspaceId={workspaceId} message={record.message} />
               ) : (
-                '—'
+                '-'
               ),
           },
         ]}

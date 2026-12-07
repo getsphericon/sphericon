@@ -1,9 +1,12 @@
 package events
 
 import (
+	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -27,17 +30,15 @@ const (
 	ConsentTrackingDenied  ConsentFactKind = "tracking_denied"
 )
 
-// ConsentFactActions are the actions of the evidentiary consent Events a Destination's Consent
-// history is read from (ADR 0141): its Confirmations, opt-outs, returns, Engagement tracking
-// decisions, and the observations that changed nothing (ADR 0154).
-var ConsentFactActions = []string{
-	systemevent.MarketingConfirmed, systemevent.SmsConfirmed,
-	systemevent.EmailUnsubscribed, systemevent.SmsUnsubscribed, systemevent.TelegramUnsubscribed,
-	systemevent.EmailResubscribed, systemevent.TelegramResubscribed,
-	systemevent.EmailEngagementTrackingGranted, systemevent.EmailEngagementTrackingDenied,
-	systemevent.SmsEngagementTrackingGranted, systemevent.SmsEngagementTrackingDenied,
-	systemevent.TelegramEngagementTrackingGranted, systemevent.TelegramEngagementTrackingDenied,
-	systemevent.ContactConsentSuperseded,
+// IsConsentFact selects the consent Events (systemevent.ConsentFactActions) by the text of
+// schema.ConsentFactEventPredicate, the one the partial indexes on their email and phone are
+// declared with, so a read of a Destination's consent Events can always use them.
+func IsConsentFact() predicate.Event {
+	return predicate.Event(func(s *sql.Selector) {
+		// raw sql: the text of the partial indexes' WHERE, so the planner can use them; an ent
+		// predicate binds the actions as parameters, which a cached generic plan cannot match to it.
+		s.Where(sql.P(func(b *sql.Builder) { b.WriteString(schema.ConsentFactEventPredicate) }))
+	})
 }
 
 // ConsentFact is a consent Event read back: its Channel, what it says, and the Destination it names
@@ -65,8 +66,9 @@ type ConsentFact struct {
 	IntegrationID                  int64
 }
 
-// ConsentFactOf reads the consent Event e (one of ConsentFactActions); false for any other Event and
-// for an observation that changed nothing whose Channel or observation it cannot read.
+// ConsentFactOf reads the consent Event e (one of systemevent.ConsentFactActions); false for any
+// other Event and for an observation that changed nothing whose Channel or observation it cannot
+// read.
 func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 	text := func(key string) string {
 		v, _ := textOf(e, key)
@@ -93,9 +95,14 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 	case systemevent.EmailResubscribed:
 		// The return's way is a vocabulary of its own (ResubscribedViaConfirmation), not an opt-out's.
 		f.Channel, f.Kind, f.Via = channels.Email, ConsentReturned, ""
-		if src, err := sendingsource.Of(sendingsource.Kind(text("source")), e.AutomationID); err == nil {
-			f.SendingSource = &src
+		src, err := sendingsource.Of(sendingsource.Kind(text("source")), e.AutomationID)
+		if err != nil {
+			// email.resubscribed carries the kind alone and names no Automation (a return to
+			// everything is the one recorded, ADR 0013): a source it does not say in full is none,
+			// as SendingSource allows, rather than a failed read of the whole history.
+			break
 		}
+		f.SendingSource = &src
 	case systemevent.TelegramResubscribed:
 		f.Channel, f.Kind, f.SendingSource = channels.Telegram, ConsentReturned, &everything
 	case systemevent.ContactConsentSuperseded:

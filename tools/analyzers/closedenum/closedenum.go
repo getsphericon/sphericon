@@ -42,13 +42,14 @@ var enums = []struct{ path, name string }{
 	{path: tier.Module + "internal/kernel/providers", name: "Provider"},
 	{path: tier.Module + "internal/kernel/skipreason", name: "Reason"},
 	{path: tier.Module + "internal/kernel/authorkind", name: "Kind"},
+	{path: tier.Module + "internal/kernel/sendingsource", name: "Kind"},
 }
 
 // Analyzer reports a switch over a closed enum with a default clause or a member left out, and a
 // map literal keyed by one that leaves a member out.
 var Analyzer = &analysis.Analyzer{
 	Name:      "closedenum",
-	Doc:       "refuses a switch over a closed enum (authorkind.Kind, channels.Channel, deferralcause.Cause, holdreason.Reason, mailboxprovider.Provider, providers.Provider, skipreason.Reason) with a default or a member left out, and a map literal keyed by one that misses a member, or an if deciding by a Channel member",
+	Doc:       "refuses a switch over a closed enum (authorkind.Kind, channels.Channel, deferralcause.Cause, holdreason.Reason, mailboxprovider.Provider, providers.Provider, sendingsource.Kind, skipreason.Reason) with a default or a member left out, and a map literal keyed by one that misses a member, or an if deciding by a Channel member",
 	Requires:  []*analysis.Analyzer{inspect.Analyzer},
 	Run:       run,
 	FactTypes: []analysis.Fact{new(Derived)},

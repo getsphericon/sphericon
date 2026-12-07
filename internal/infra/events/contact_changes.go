@@ -349,8 +349,9 @@ const (
 )
 
 // TelegramUnsubscribed is a Contact's Channel-wide Telegram opt-out (telegram.unsubscribed), recorded
-// with the opt-out in one transaction. Via says how, IntegrationID names the bot it came through,
-// and the Broadcast or Automation of the message a button was pressed on is named when it resolves.
+// with the opt-out in one transaction. Via says how, IntegrationID names the bot it came through (a
+// link's, the bot its message went out through), and the Broadcast or Automation of the message a
+// button was pressed on is named when it resolves.
 // DedupID is unique per Contact, so a redelivery records nothing twice.
 type TelegramUnsubscribed struct {
 	WorkspaceID   int64  `json:"workspaceId"`

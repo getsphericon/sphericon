@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -80,6 +81,9 @@ type Message struct {
 	AutomationID *int64
 }
 
+// pageOrder is every Channel in the order the Contact's page shows them: email, sms, Telegram.
+var pageOrder = closedset.Order[channels.Channel]{channels.Email: 0, channels.SMS: 1, channels.Telegram: 2}
+
 // unsubscribedActions are the consent Events of an opt-out on each Channel.
 var unsubscribedActions = []string{systemevent.EmailUnsubscribed, systemevent.SmsUnsubscribed, systemevent.TelegramUnsubscribed}
 
@@ -111,17 +115,16 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 		return Consent{}, fmt.Errorf("read the contact's opt-out events: %w", err)
 	}
 	cs := states[c.ID]
-	chats, err := s.Binding().Query().Where(binding.ContactID(c.ID)).Order(ent.Asc(binding.FieldID)).All(ctx)
+	chats, err := chatsOf(ctx, s, c.ID)
 	if err != nil {
-		return Consent{}, fmt.Errorf("read the contact's chats: %w", err)
+		return Consent{}, err
 	}
 	history, err := historyOf(ctx, s, c, chats, currentDestinations(c, cs, chats))
 	if err != nil {
 		return Consent{}, err
 	}
 	out := Consent{Channels: []Channel{}}
-	// The Channels in the order the Contact's page shows them.
-	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
+	for _, ch := range pageOrder.Members() {
 		st := cs.On(ch)
 		if st.State == eligibility.StateNone {
 			// A Channel the Contact has no Destination on now shows the history of those it had.
@@ -133,17 +136,54 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 			}
 			continue
 		}
-		entry := channelOf(ch, st, tracking, unsubscribed)
+		entry := channelOf(ch, st, tracking, unsubscribed, chats)
 		entry.History = lo.CoalesceSliceOrEmpty(history[ch], []DestinationHistory{})
 		out.Channels = append(out.Channels, entry)
 	}
 	return out, nil
 }
 
-// currentDestinations is each Channel's Destinations the Contact holds now: its address, its number,
-// and the Telegram user of each of its chats, the one that fares best first.
+// Destinations is the Destinations the Contact holds now on ch: its address, its number, or the
+// Telegram user of each of its own chats, in the order the chats were made; ErrContactNotFound for a
+// Contact the Workspace does not have.
+func (m *Module) Destinations(ctx context.Context, s *ent.Scoped, contactID int64, ch channels.Channel) ([]string, error) {
+	c, err := s.Contact().Get(ctx, contactID)
+	if ent.IsNotFound(err) {
+		return nil, ErrContactNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read contact: %w", err)
+	}
+	chats, err := chatsOf(ctx, s, contactID)
+	if err != nil {
+		return nil, err
+	}
+	held := destinationsOn(c, chats, nil)
+	return held[ch], nil
+}
+
+// chatsOf is the Contact's own Telegram chats, in the order they were made.
+func chatsOf(ctx context.Context, s *ent.Scoped, contactID int64) ([]*ent.Binding, error) {
+	chats, err := s.Binding().Query().
+		Where(binding.ChannelEQ(binding.ChannelTelegram), binding.ContactID(contactID)).
+		Order(ent.Asc(binding.FieldID)).
+		All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("read the contact's chats: %w", err)
+	}
+	return chats, nil
+}
+
+// currentDestinations is each Channel's Destinations the Contact holds now, the Telegram user that
+// fares best first.
 func currentDestinations(c *ent.Contact, cs eligibility.ContactStates, chats []*ent.Binding) map[channels.Channel][]string {
-	telegram := lo.Compact([]string{cs.Telegram.Destination})
+	return destinationsOn(c, chats, lo.Compact([]string{cs.Telegram.Destination}))
+}
+
+// destinationsOn is each Channel's Destinations the Contact holds now: its address, its number, and
+// the Telegram user of each of its chats, once each, after the Telegram users first lists.
+func destinationsOn(c *ent.Contact, chats []*ent.Binding, first []string) map[channels.Channel][]string {
+	telegram := first
 	for _, b := range chats {
 		if !slices.Contains(telegram, b.Destination) {
 			telegram = append(telegram, b.Destination)
@@ -157,8 +197,8 @@ func currentDestinations(c *ent.Contact, cs eligibility.ContactStates, chats []*
 }
 
 // channelOf is the consent of the Channel whose state st is, with the tracking consent of its
-// Destinations and the message each opt-out answered.
-func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engagementtracking.ContactConsents, unsubscribed []*ent.Event) Channel {
+// Destinations and the message each opt-out answered; chats are the Contact's Telegram chats.
+func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engagementtracking.ContactConsents, unsubscribed []*ent.Event, chats []*ent.Binding) Channel {
 	out := Channel{
 		Channel: ch, Destination: new(st.Destination), State: st.State,
 		Confirmation: st.Confirmation, Suppression: st.Suppression,
@@ -166,7 +206,7 @@ func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engage
 	}
 	for _, o := range st.OptOuts {
 		opt := OptOut{Source: o.Scope, At: o.At, Via: o.Via}
-		if e := eventOf(ch, st.Destination, o.Scope, unsubscribed); e != nil {
+		if e := eventOf(ch, st.Destination, o.Scope, unsubscribed, chats); e != nil {
 			opt.Message = messageOf(ch, e)
 		}
 		out.OptOuts = append(out.OptOuts, opt)
@@ -182,10 +222,10 @@ func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engage
 // eventOf is the latest Event of an opt-out of destination from src on ch, nil when none is kept.
 // An email.unsubscribed names its address and the source it left; sms.unsubscribed names its
 // number, and both it and telegram.unsubscribed carry no source, so the latest of the Channel's is
-// taken.
-func eventOf(ch channels.Channel, destination string, src sendingsource.Source, unsubscribed []*ent.Event) *ent.Event {
+// taken. chats are the Contact's Telegram chats, which tie a telegram.unsubscribed to a user.
+func eventOf(ch channels.Channel, destination string, src sendingsource.Source, unsubscribed []*ent.Event, chats []*ent.Binding) *ent.Event {
 	for _, e := range unsubscribed {
-		if e.Action == unsubscribedAction(ch) && names(ch, destination, src, e) {
+		if e.Action == unsubscribedAction(ch) && names(ch, destination, src, e, chats) {
 			return e
 		}
 	}
@@ -193,7 +233,10 @@ func eventOf(ch channels.Channel, destination string, src sendingsource.Source, 
 }
 
 // names reports whether e, an opt-out Event of ch, is about destination's opt-out from src.
-func names(ch channels.Channel, destination string, src sendingsource.Source, e *ent.Event) bool {
+// telegram.unsubscribed names the Contact and the bot it came through, not the Telegram user: it is
+// destination's when the Contact's chats with that bot are destination's alone, and an Event that
+// names no bot, or a bot the Contact has no chat or several users' chats with, is no one user's.
+func names(ch channels.Channel, destination string, src sendingsource.Source, e *ent.Event, chats []*ent.Binding) bool {
 	switch ch {
 	case channels.Email:
 		left, ok := events.UnsubscribedSource(e)
@@ -201,8 +244,16 @@ func names(ch channels.Channel, destination string, src sendingsource.Source, e 
 	case channels.SMS:
 		return e.Phone != nil && *e.Phone == destination
 	case channels.Telegram:
-		// telegram.unsubscribed names the Contact, not the Telegram user.
-		return true
+		fact, ok := events.ConsentFactOf(e)
+		if !ok || fact.IntegrationID == 0 {
+			return false
+		}
+		// The users of the Contact's chats with the bot: one of destination's alone, or the Event is
+		// no one user's.
+		users := lo.Uniq(lo.FilterMap(chats, func(b *ent.Binding, _ int) (string, bool) {
+			return b.Destination, b.IntegrationID == fact.IntegrationID
+		}))
+		return slices.Equal(users, []string{destination})
 	}
 	return false
 }

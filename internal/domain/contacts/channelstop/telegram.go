@@ -68,8 +68,9 @@ func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 
 // TelegramLinkStop is an opt-out of a Telegram user by the unsubscribe link of a message: of the
 // link's sending source, which may be narrower than `everything`, with the ids of the link for
-// telegram.unsubscribed to carry, the Contact, the Broadcast and the Outbound message it names.
-// The Automation the Event names is the source's.
+// telegram.unsubscribed to carry, the Contact, the Broadcast and the Outbound message it names, and
+// the bot the message went out through (0 when it is not known). The Automation the Event names is
+// the source's.
 type TelegramLinkStop struct {
 	// Destination is the Telegram user id.
 	Destination string
@@ -77,6 +78,7 @@ type TelegramLinkStop struct {
 	// At is when the person followed the link (ADR 0154).
 	At                                        time.Time
 	ContactID, BroadcastID, OutboundMessageID int64
+	IntegrationID                             int64
 }
 
 // StopTelegramByLink records the opt-out of a Telegram link with the contacts effects StopTelegram
@@ -90,7 +92,7 @@ type TelegramLinkStop struct {
 func (m *Module) StopTelegramByLink(ctx context.Context, s *ent.Scoped, in TelegramLinkStop) (TelegramStopped, error) {
 	automationID, _ := in.Source.AutomationID()
 	return m.stopTelegram(ctx, s, TelegramStop{
-		Destination: in.Destination, Source: in.Source, Via: events.UnsubscribedByLink, At: in.At,
+		Destination: in.Destination, Source: in.Source, Via: events.UnsubscribedByLink, At: in.At, IntegrationID: in.IntegrationID,
 		ContactID: in.ContactID, BroadcastID: in.BroadcastID, AutomationID: automationID, OutboundMessageID: in.OutboundMessageID,
 	}, func(optOutID int64) string { return fmt.Sprintf("opt-out:%d", optOutID) })
 }

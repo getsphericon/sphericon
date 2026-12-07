@@ -88,12 +88,12 @@ export const capturedMessagesListQuery = (workspaceId: string, search: TextSearc
     query: { ...paging(search, 20), ...(search.search && { search: search.search }) },
   })
 
-// The Contacts list's search: its text, Tag and country filters, a Channel state per Channel and
-// the Sending source an email address opted out of with its Automation.
+// The Contacts list's search: its text, Tag and country filters, the Channel states per Channel
+// (any of them) and the Sending source an email address opted out of with its Automation.
 type ContactsSearch = Filters<Pick<Query<SiteContactsListData>, 'email' | 'tag' | 'country'>> & {
-  emailState?: ChannelState | undefined
-  smsState?: ChannelState | undefined
-  telegramState?: ChannelState | undefined
+  emailState?: ChannelState[] | undefined
+  smsState?: ChannelState[] | undefined
+  telegramState?: ChannelState[] | undefined
   emailOptedOutOf?: SendingSourceKind | undefined
   emailOptedOutOfAutomationId?: string | undefined
 }
@@ -106,9 +106,9 @@ export const contactsListQuery = (workspaceId: string, search: Paged & ContactsS
       ...(search.email && { email: search.email }),
       ...(search.tag && { tag: search.tag }),
       ...(search.country && { country: search.country }),
-      ...(search.emailState && { emailState: [search.emailState] }),
-      ...(search.smsState && { smsState: [search.smsState] }),
-      ...(search.telegramState && { telegramState: [search.telegramState] }),
+      ...(search.emailState && { emailState: search.emailState }),
+      ...(search.smsState && { smsState: search.smsState }),
+      ...(search.telegramState && { telegramState: search.telegramState }),
       ...(search.emailOptedOutOf && { emailOptedOutOf: search.emailOptedOutOf }),
       ...(search.emailOptedOutOfAutomationId && {
         emailOptedOutOfAutomationId: search.emailOptedOutOfAutomationId,
@@ -122,9 +122,9 @@ export const contactsExportFilter = (search: ContactsSearch): SiteContactsFilter
   ...(search.email && { email: search.email }),
   ...(search.tag && { tag: search.tag }),
   ...(search.country && { country: search.country }),
-  ...(search.emailState && { emailState: [search.emailState] }),
-  ...(search.smsState && { smsState: [search.smsState] }),
-  ...(search.telegramState && { telegramState: [search.telegramState] }),
+  ...(search.emailState && { emailState: search.emailState }),
+  ...(search.smsState && { smsState: search.smsState }),
+  ...(search.telegramState && { telegramState: search.telegramState }),
   ...(search.emailOptedOutOf && {
     emailOptedOutOf: {
       kind: search.emailOptedOutOf,

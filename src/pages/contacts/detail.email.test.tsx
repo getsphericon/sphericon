@@ -296,7 +296,7 @@ test('each opt-out row names its source, how, and its message, a dash where ther
   const { screen } = await renderChannels()
 
   await expect
-    .element(screen.getByRole('row', { name: /^Everything .* Recorded by hand —$/ }))
+    .element(screen.getByRole('row', { name: /^Everything .* Recorded by hand -$/ }))
     .toBeVisible()
   const broadcasts = screen.getByRole('row', {
     name: /^All broadcasts .* One-click unsubscribe Spring sale$/,
@@ -320,7 +320,7 @@ test('an opt-out recorded before the way was kept shows a dash for how', async (
 
   const { screen } = await renderChannels()
 
-  await expect.element(screen.getByRole('row', { name: /^Everything .* — —$/ })).toBeVisible()
+  await expect.element(screen.getByRole('row', { name: /^Everything .* - -$/ })).toBeVisible()
 })
 
 test('with no opt-out standing there is no opt-out table and no line on undoing one', async () => {
@@ -403,7 +403,7 @@ test('a name that fails to load shows a dash and leaves the rest of the section'
 
   const { screen } = await renderChannels()
 
-  await expect.element(screen.getByRole('row', { name: /^— .* Unsubscribe link —$/ })).toBeVisible()
+  await expect.element(screen.getByRole('row', { name: /^- .* Unsubscribe link -$/ })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Can receive' })).toBeVisible()
   await expect.element(screen.getByText(ONLY_THE_PERSON)).toBeVisible()
 })
@@ -455,7 +455,7 @@ test('Record opt-out offers each scope, asks first, and the new row appears in t
 
   await expect.element(screen.getByText('Opt-out recorded')).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('row', { name: /^Welcome series .* Recorded by hand —$/ }))
+    .element(screen.getByRole('row', { name: /^Welcome series .* Recorded by hand -$/ }))
     .toBeVisible()
   expect(bodies).toEqual([
     { channel: 'email', sendingSource: { kind: 'automation', automationId: AUTOMATION_ID } },
@@ -481,7 +481,7 @@ test('an opt-out of all broadcasts is recorded as one, after its confirmation', 
   await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
 
   await expect
-    .element(screen.getByRole('row', { name: /^All broadcasts .* Recorded by hand —$/ }))
+    .element(screen.getByRole('row', { name: /^All broadcasts .* Recorded by hand -$/ }))
     .toBeVisible()
   expect(bodies).toEqual([{ channel: 'email', sendingSource: { kind: 'broadcasts' } }])
 })

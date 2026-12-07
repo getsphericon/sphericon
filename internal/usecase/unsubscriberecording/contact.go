@@ -2,10 +2,8 @@ package unsubscriberecording
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -19,8 +17,6 @@ import (
 // of a source the page offers. It never lifts one: only the person does (ADR 0121).
 
 var (
-	// ErrContactNotFound is the refusal of a Contact the Workspace does not have.
-	ErrContactNotFound = validation.NotFound("consent: contact not found", i18n.ErrorsContactNotFound)
 	// ErrNoDestination refuses an opt-out on a Channel the Contact has no Destination on.
 	ErrNoDestination = validation.RefuseField(fieldname.Channel, "consent: the contact has no destination on the channel", i18n.ErrorsContactDestinationMissing)
 	// ErrAutomationSendsNoEmail refuses, on the Contact's page, an Automation of the Workspace that
@@ -43,9 +39,12 @@ type ContactOptOutInput struct {
 // send email (automations.KeptEmailSender); sms and telegram take `everything` alone, which their
 // Channel stops hold to before they write. Idempotent. It answers the Contact's consent after it.
 func (u *UseCase) OptOutContact(ctx context.Context, s *ent.Scoped, in ContactOptOutInput) (contactconsent.Consent, error) {
-	destinations, err := contactDestinations(ctx, s, in.ContactID, in.Channel)
+	destinations, err := u.consent.Destinations(ctx, s, in.ContactID, in.Channel)
 	if err != nil {
 		return contactconsent.Consent{}, err
+	}
+	if len(destinations) == 0 {
+		return contactconsent.Consent{}, ErrNoDestination
 	}
 	if err := u.checkOffered(ctx, s, in.Channel, in.Source); err != nil {
 		return contactconsent.Consent{}, err
@@ -58,37 +57,6 @@ func (u *UseCase) OptOutContact(ctx context.Context, s *ent.Scoped, in ContactOp
 		}
 	}
 	return u.consent.Read(ctx, s, in.ContactID)
-}
-
-// contactDestinations are the Contact's Destinations on the Channel; ErrNoDestination when it has
-// none, ErrContactNotFound for a Contact the Workspace does not have.
-func contactDestinations(ctx context.Context, s *ent.Scoped, contactID int64, ch channels.Channel) ([]string, error) {
-	c, err := s.Contact().Get(ctx, contactID)
-	if ent.IsNotFound(err) {
-		return nil, ErrContactNotFound
-	}
-	if err != nil {
-		return nil, fmt.Errorf("read contact: %w", err)
-	}
-	var out []string
-	switch ch {
-	case channels.Email:
-		if c.Email != nil {
-			out = []string{*c.Email}
-		}
-	case channels.SMS:
-		if c.Phone != nil {
-			out = []string{*c.Phone}
-		}
-	case channels.Telegram:
-		if out, err = bindings.NewReads().OwnTelegramUsers(ctx, s, contactID); err != nil {
-			return nil, err
-		}
-	}
-	if len(out) == 0 {
-		return nil, ErrNoDestination
-	}
-	return out, nil
 }
 
 // checkOffered holds an email source to what the Contact's page offers: an Automation must be one
