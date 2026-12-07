@@ -1178,6 +1178,30 @@ export default interface Resources {
       "deleteTitle": "Are you sure?",
       "typeToConfirm": "Type {{name}} to confirm"
     },
+    "consentLabels": {
+      "provenances": {
+        "double_opt_in": "Double opt-in",
+        "grandfathered": "Grandfathered",
+        "imported": "Recorded with evidence",
+        "keyword": "Texted START"
+      },
+      "trackingProvenances": {
+        "imported": "Imported through the API",
+        "manual": "Recorded by a member of the workspace",
+        "onsite_form": "Recorded by the person on an on-site form",
+        "page": "Recorded by the person on the preference page"
+      },
+      "vias": {
+        "block": "Blocked the bot",
+        "button": "Unsubscribe button",
+        "imported": "Imported",
+        "keyword": "Texted STOP",
+        "link": "Unsubscribe link",
+        "manual": "Recorded by hand",
+        "one_click": "One-click unsubscribe",
+        "refused_send": "Refused by Twilio"
+      }
+    },
     "console": {
       "home": {
         "title": "Staff console"
@@ -1701,10 +1725,6 @@ export default interface Resources {
       "emailOptedOutOfBroadcasts": "Opted out of all broadcasts",
       "emailOptedOutOfEverything": "Opted out of everything",
       "emailProvenance": "How",
-      "emailProvenanceDoubleOptIn": "Double opt-in",
-      "emailProvenanceGrandfathered": "Grandfathered",
-      "emailProvenanceImported": "Recorded with evidence",
-      "emailProvenanceKeyword": "Texted START",
       "emailSource": "Source",
       "emailStateMayReceive": "Can receive",
       "emailStateMayReceiveDetails": "Broadcasts reach this address",
@@ -1749,14 +1769,6 @@ export default interface Resources {
       "optOutConfirmTitle": "Record an opt-out?",
       "optOutError": "Could not record the opt-out",
       "optOutRecorded": "Opt-out recorded",
-      "optOutViaBlock": "Blocked the bot",
-      "optOutViaButton": "Unsubscribe button",
-      "optOutViaImported": "Imported",
-      "optOutViaKeyword": "Texted STOP",
-      "optOutViaLink": "Unsubscribe link",
-      "optOutViaManual": "Recorded by hand",
-      "optOutViaOneClick": "One-click unsubscribe",
-      "optOutViaRefusedSend": "Refused by Twilio",
       "optedOutOfFilter": "Opted out of",
       "recordOptOut": "Record opt-out",
       "searchPlaceholder": "Search by email",
@@ -1781,10 +1793,6 @@ export default interface Resources {
       "smsOptOutViaRefusedSend": "Twilio refused a text, because the number had texted STOP to your Twilio sender",
       "smsOptedOut": "Opted out of SMS on {{at}}. Texts do not go to this number.",
       "smsProvenance": "How",
-      "smsProvenanceDoubleOptIn": "Double opt-in",
-      "smsProvenanceGrandfathered": "Grandfathered",
-      "smsProvenanceImported": "Recorded with evidence",
-      "smsProvenanceKeyword": "Texted START",
       "smsRecordConsent": "Record consent",
       "smsSource": "Source",
       "smsSourceHint": "Where the consent was collected, such as a checkout form or a phone call",
@@ -1814,10 +1822,6 @@ export default interface Resources {
       "trackingHint": "Whether the opens and clicks of the contact's messages are tracked, for its email address, its phone and each of its Telegram chats. A refusal the person made to you by phone or by reply is recorded here; only the person can lift it.",
       "trackingLoadError": "Failed to load the engagement tracking consent",
       "trackingOnlyThePerson": "Only the person can lift a refusal",
-      "trackingProvenanceImported": "Imported through the API",
-      "trackingProvenanceManual": "Recorded by a member of the workspace",
-      "trackingProvenanceOnsiteForm": "Recorded by the person on an on-site form",
-      "trackingProvenancePage": "Recorded by the person on the preference page",
       "trackingRefuse": "Refuse tracking",
       "trackingRefuseConfirmDescription": "Opens and clicks of messages to {{destination}} will no longer be tracked, and the opens, clicks and order credits already recorded of its earlier messages are deleted. Only the person can lift a refusal: no member can undo it.",
       "trackingRefuseConfirmTitle": "Refuse tracking?",
@@ -3086,24 +3090,8 @@ export default interface Resources {
         "standingTitle": "Refusals that stand",
         "suppressed": "Suppressed: {{reason}}",
         "suppressions": "Suppressions: {{n, number}}",
-        "trackingProvenances": {
-          "imported": "Imported",
-          "manual": "Recorded by hand",
-          "onsite_form": "On-site form",
-          "page": "By the person"
-        },
         "trackingRefused": "Refused engagement tracking",
-        "unsubscribes": "Unsubscribes: {{n, number}}",
-        "vias": {
-          "block": "Blocked the bot",
-          "button": "Unsubscribe button",
-          "imported": "Imported",
-          "keyword": "Stop keyword",
-          "link": "Unsubscribe link",
-          "manual": "Recorded by hand",
-          "one_click": "One-click unsubscribe",
-          "refused_send": "Stopped at the provider"
-        }
+        "unsubscribes": "Unsubscribes: {{n, number}}"
       },
       "revenue": {
         "currencyDescription": "Every revenue figure is shown in this currency. The first order your shop sends sets it; an order in another currency is kept but counted in no sum.",

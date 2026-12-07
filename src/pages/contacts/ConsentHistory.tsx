@@ -6,15 +6,17 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import type {
-  ConfirmationProvenance,
   ConsentHistoryEntry,
   ConsentHistoryKind,
   DestinationConsentHistory,
-  EngagementTrackingProvenance,
 } from '../../generated/site/types.gen.ts'
+import {
+  useConfirmationProvenances,
+  useOptOutVias,
+  useTrackingProvenances,
+} from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
-import { useOptOutVias } from './optOutVias.ts'
 
 interface Props {
   workspaceId: string
@@ -122,18 +124,8 @@ function EntryDetails({ workspaceId, entry }: { workspaceId: string; entry: Cons
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const vias = useOptOutVias()
-  const provenances: Record<ConfirmationProvenance, string> = {
-    double_opt_in: t(($) => $.contacts.emailProvenanceDoubleOptIn),
-    keyword: t(($) => $.contacts.emailProvenanceKeyword),
-    imported: t(($) => $.contacts.emailProvenanceImported),
-    grandfathered: t(($) => $.contacts.emailProvenanceGrandfathered),
-  }
-  const trackingProvenances: Record<EngagementTrackingProvenance, string> = {
-    page: t(($) => $.contacts.trackingProvenancePage),
-    manual: t(($) => $.contacts.trackingProvenanceManual),
-    imported: t(($) => $.contacts.trackingProvenanceImported),
-    onsite_form: t(($) => $.contacts.trackingProvenanceOnsiteForm),
-  }
+  const provenances = useConfirmationProvenances()
+  const trackingProvenances = useTrackingProvenances()
   const reason = entry.suppressionReason
   const lines: { id: string; label: string; value: ReactNode }[] = [
     {

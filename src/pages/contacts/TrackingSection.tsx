@@ -13,10 +13,10 @@ import {
 import type {
   EngagementTrackingChannel,
   EngagementTrackingConsent,
-  EngagementTrackingProvenance,
   EngagementTrackingState,
 } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useTrackingProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 
@@ -106,12 +106,7 @@ function TrackingRow({
     sms: t(($) => $.contacts.trackingChannelSms),
     telegram: t(($) => $.contacts.trackingChannelTelegram),
   }
-  const provenances: Record<EngagementTrackingProvenance, string> = {
-    page: t(($) => $.contacts.trackingProvenancePage),
-    manual: t(($) => $.contacts.trackingProvenanceManual),
-    imported: t(($) => $.contacts.trackingProvenanceImported),
-    onsite_form: t(($) => $.contacts.trackingProvenanceOnsiteForm),
-  }
+  const provenances = useTrackingProvenances()
 
   // A refused observation, the grant's or the refusal's (a grant over a refusal recorded meanwhile),
   // says why; the QueryClient reads the consent again, so the row shows what stands.
