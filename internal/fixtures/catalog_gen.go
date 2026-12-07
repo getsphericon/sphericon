@@ -425,6 +425,10 @@ const (
 	AutomationLedgerName = "Ledger welcome"
 	// AutomationLedgerVersionID is from fixtures/automation_versions.
 	AutomationLedgerVersionID = 15560
+	// AutomationLumonMatrixID is from fixtures/automations.
+	AutomationLumonMatrixID = 5550
+	// AutomationLumonMatrixName is from fixtures/automations.
+	AutomationLumonMatrixName = "Matrix welcome"
 	// AutomationMeridianArchivedDraftVersionID is from fixtures/automation_versions.
 	AutomationMeridianArchivedDraftVersionID = 7409
 	// AutomationMeridianArchivedID is from fixtures/automations.
@@ -809,6 +813,10 @@ const (
 	AutomationTagOnEngagementName = "Tag on engagement"
 	// AutomationTagOnEngagementVersionID is from fixtures/automation_versions.
 	AutomationTagOnEngagementVersionID = 104
+	// AutomationTyrellMatrixID is from fixtures/automations.
+	AutomationTyrellMatrixID = 5551
+	// AutomationTyrellMatrixName is from fixtures/automations.
+	AutomationTyrellMatrixName = "Matrix welcome"
 	// AutomationVantageWelcomeID is from fixtures/automations.
 	AutomationVantageWelcomeID = 2232
 	// AutomationVantageWelcomeName is from fixtures/automations.
@@ -2461,6 +2469,12 @@ const (
 	EventUmbrellaMachineOpenWithdrawnEmail = "withdrawn@umbrella.test"
 	// EventUmbrellaMachineOpenWithdrawnID is from fixtures/events.
 	EventUmbrellaMachineOpenWithdrawnID = 60036
+	// EventUnsubscribedArchivedAutomationAction is from fixtures/events.
+	EventUnsubscribedArchivedAutomationAction = "email.unsubscribed"
+	// EventUnsubscribedArchivedAutomationEmail is from fixtures/events.
+	EventUnsubscribedArchivedAutomationEmail = "feed.names@example.com"
+	// EventUnsubscribedArchivedAutomationID is from fixtures/events.
+	EventUnsubscribedArchivedAutomationID = 20445
 	// EventVantageUnsubscribedByHandAction is from fixtures/events.
 	EventVantageUnsubscribedByHandAction = "email.unsubscribed"
 	// EventVantageUnsubscribedByHandEmail is from fixtures/events.

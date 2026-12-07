@@ -181,6 +181,41 @@ test('lists the contact events and filters them by contact id', async () => {
   await expect.element(screen.getByText('"/pricing"', { exact: true })).toBeVisible()
 })
 
+test("the contact's events say what an unsubscribe left and by which email", async () => {
+  worker.use(
+    handleSiteContactsGet({ body: { ...ADA, customFields: null } }),
+    handleSiteEventsList({
+      body: page([
+        {
+          id: 'e1',
+          subjectId: 's1',
+          contactId: testId(9),
+          email: 'ada@example.com',
+          action: 'email.unsubscribed',
+          properties: { sendingSource: 'automation', automationId: testId(7) },
+          emailSubject: 'Day 2: your first lesson',
+          tag: null,
+          customField: null,
+          automation: { id: testId(7), name: 'Onboarding' },
+          broadcast: null,
+          occurredAt: NOW,
+          createdAt: NOW,
+        },
+      ]),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<ContactEventsPage />, EVENTS_ROUTE)
+
+  await expect
+    .element(
+      screen.getByRole('row', {
+        name: /Unsubscribed from "Onboarding" by "Day 2: your first lesson"/,
+      }),
+    )
+    .toBeVisible()
+})
+
 const eventsBySwitch = (requested: (string | null)[]) =>
   handleSiteEventsList(({ request }) => {
     const includeMachine = new URL(request.url).searchParams.get('includeMachine')
