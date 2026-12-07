@@ -270,6 +270,16 @@
   workspace_id: 96
   created_at: '2026-02-02 00:00:00'
   updated_at: '2026-02-02 00:00:00'
+# Bo's stop by a Broadcast's button, whose telegram.unsubscribed names no bot (fixtures/events).
+- id: 7744
+  channel: telegram
+  destination: '77411'
+  sending_source: everything
+  via: button
+  contact_id: 7757
+  workspace_id: 96
+  created_at: '2026-02-03 00:00:00'
+  updated_at: '2026-02-03 00:00:00'
 - id: 7741 # fixture: UnsubscribeLacunaParked
   channel: sms
   destination: '+16175557799'

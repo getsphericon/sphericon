@@ -2131,6 +2131,15 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bo, one Telegram user who stopped by a Broadcast's button; its telegram.unsubscribed names no bot
+# (fixtures/bindings.yml, unsubscribes.yml, events.yml).
+- id: 7757 # fixture: ContactLacunaBotlessStop
+  source: manual
+  revision: 1
+  first_name: Bo
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 
 # Halcyon (workspace 99): the Contact the send-lock tests write about, enrolled in the course.
 - id: 9900 # fixture: ContactHalcyonIda

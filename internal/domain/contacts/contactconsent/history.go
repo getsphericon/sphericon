@@ -289,16 +289,29 @@ func (r *historyRead) readRows(ctx context.Context, states *eligibility.Module, 
 }
 
 // optOutEvent is the latest of the Contact's own Events that opted destination out of src on ch;
-// nil when none is kept. An observation that changed nothing opted nothing out.
+// nil when none is kept. An observation that changed nothing opted nothing out, and one that names
+// its Destination only by the Contact (namesDestination) is no opt-out's.
 func (r *historyRead) optOutEvent(ch channels.Channel, destination string, src sendingsource.Source) *ent.Event {
 	for i := range slices.Backward(r.own) {
 		f := r.own[i].fact
 		if f.Channel == ch && f.Kind == events.ConsentOptedOut && !f.ChangedNothing && f.Destination == destination &&
-			f.SendingSource != nil && *f.SendingSource == src {
+			f.SendingSource != nil && *f.SendingSource == src && namesDestination(f) {
 			return r.own[i].event
 		}
 	}
 	return nil
+}
+
+// namesDestination reports whether the consent fact f names its own Destination. A Telegram Event
+// that names no bot does not: the history places it with the Contact's one user, but the message an
+// opt-out answered is only ever its own chat's.
+func namesDestination(f events.ConsentFact) bool {
+	switch f.Channel {
+	case channels.Telegram:
+		return f.IntegrationID != 0
+	case channels.Email, channels.SMS:
+	}
+	return true
 }
 
 // telegramUser is the Telegram user a Telegram consent Event of the Contact's is about: the one
