@@ -2,27 +2,20 @@ package tracking_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
 
 func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
-	// Messages are kept an hour: the sample message, sent a day ago, is past the window.
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
-		c.MessagesRetention = time.Hour
-	}))
+	env := testhelper.Setup(t)
 	ctx := t.Context()
 	api := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -50,12 +43,5 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 	check(1, 0, 0)
 	hit(t, env, path, personUA, personAddr)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	check(1, 1, 1)
-
-	// Message retention freezes the human figures and deletes the message. Its Events survive.
-	_, err := testhelper.Module[*messageretention.UseCase](env).Prune(ctx, fixtures.AcmeID, messageretention.Budget)
-	require.NoError(t, err)
-	gone := env.DB.OutboundMessage.Query().Where(outboundmessage.ID(fixtures.OutboundMessageTrackingSampleID)).ExistX(ctx)
-	require.False(t, gone, "the sample message is gone")
 	check(1, 1, 1)
 }

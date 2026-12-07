@@ -151,10 +151,6 @@ exponentially growing delay, even for a correct password (no lockout).
 email-change request (ADR 0031). Over it the request is still answered `202` and nothing is
 sent, so the answer never tells whether the address has an account.
    - `SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR` (default: `10`) - Forgot-password requests per client IP per hour; over it `429`.
- - `SPHERICON_MESSAGES_RETENTION` (default: `9600h`) - The age past which a daily job deletes Outbound messages, Broadcast recipients and tracked
-links, keeping the Broadcast and Automation figures they made (ADR 0143), a Go duration; `0`
-disables it. A finished Broadcast goes whole once it has been finished that long. The
-analytics overview reads 180 days (`4320h`) back, so keep at least that.
  - `SPHERICON_UNVERIFIED_USER_RETENTION` (default: `168h`) - The age past which an Unverified User with no Membership is deleted by a daily job, freeing
 the address, a Go duration; `0` disables it (ADR 0030).
  - `SPHERICON_EVENT_LIVE_WINDOW` (default: `72h`) - The age past which the external API refuses a live Event as history that belongs in a

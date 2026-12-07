@@ -27,12 +27,6 @@ type Automation func(*sql.Selector)
 // AutomationAuthor is the predicate function for automationauthor builders.
 type AutomationAuthor func(*sql.Selector)
 
-// AutomationFigure is the predicate function for automationfigure builders.
-type AutomationFigure func(*sql.Selector)
-
-// AutomationFigureSkip is the predicate function for automationfigureskip builders.
-type AutomationFigureSkip func(*sql.Selector)
-
 // AutomationOccurrenceCursor is the predicate function for automationoccurrencecursor builders.
 type AutomationOccurrenceCursor func(*sql.Selector)
 
@@ -59,12 +53,6 @@ type Broadcast func(*sql.Selector)
 
 // BroadcastAuthor is the predicate function for broadcastauthor builders.
 type BroadcastAuthor func(*sql.Selector)
-
-// BroadcastFigure is the predicate function for broadcastfigure builders.
-type BroadcastFigure func(*sql.Selector)
-
-// BroadcastFigureSkip is the predicate function for broadcastfigureskip builders.
-type BroadcastFigureSkip func(*sql.Selector)
 
 // BroadcastRecipient is the predicate function for broadcastrecipient builders.
 type BroadcastRecipient func(*sql.Selector)

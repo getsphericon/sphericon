@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
-	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -21,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
-	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -278,11 +276,9 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).OutboundMessage, outboundmessage.IDIn),
 		stepOf((*ent.Scoped).WithdrawalTombstone, withdrawaltombstone.IDIn),
 		stepOf((*ent.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
-		stepOf((*ent.Scoped).BroadcastFigure, broadcastfigure.IDIn),
 		stepOf((*ent.Scoped).BroadcastAuthor, broadcastauthor.IDIn),
 		stepOf((*ent.Scoped).SegmentAuthor, segmentauthor.IDIn),
 		stepOf((*ent.Scoped).EmailTemplateAuthor, emailtemplateauthor.IDIn),
-		stepOf((*ent.Scoped).AutomationFigure, automationfigure.IDIn),
 		stepOf((*ent.Scoped).AutomationAuthor, automationauthor.IDIn),
 		stepOf((*ent.Scoped).AutomationSkippedEntry, automationskippedentry.IDIn),
 		stepOf((*ent.Scoped).AutomationOccurrenceCursor, automationoccurrencecursor.IDIn),

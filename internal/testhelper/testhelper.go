@@ -65,7 +65,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
-	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 
@@ -765,9 +764,8 @@ var testPresets = sync.OnceValues(func() (*preset.Registry, error) {
 })
 
 // addScheduled registers the workers of the scheduled work a test runs: the Integration quota
-// refresh, the release of a deleted Telegram bot's webhook, the Sending domain check, message
-// retention's daily tick with the prune of one Workspace it queues (ADR 0143), and the CSV
-// import's run with its hourly sweep and the check of a run's job it queues (ADR 0138), the daily
+// refresh, the release of a deleted Telegram bot's webhook, the Sending domain check, the
+// prune of the tracking attempts, the CSV import's run with its hourly sweep and the check of a run's job it queues (ADR 0138), the daily
 // prunes of the receipts of external facts (ADR 0215) and of the Frequency cap's count rows (ADR
 // 0178), and the Mailbox providers' sweep and lookup (ADR 0185).
 func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client, injector do.Injector) {
@@ -781,12 +779,9 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, ws, jobs.NewRecoverContactImportWorker(do.MustInvoke[*contactimports.Module](injector), client))
 	add(tb, p, sqlDB, ws, jobs.NewAttentionTickWorker(client, do.MustInvoke[*webhookendpoints.Module](injector)))
 	add(tb, p, sqlDB, ws, jobs.NewObserveAttentionWorker(client, do.MustInvoke[*needsattentionreport.UseCase](injector)))
-	retention := do.MustInvoke[*messageretention.UseCase](injector)
 	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{Ent: client, FrequencyCaps: do.MustInvoke[*frequencycap.Module](injector)}))
-	add(tb, p, sqlDB, ws, jobs.NewPruneMessagesWorker(retention))
-	add(tb, p, sqlDB, ws, jobs.NewPruneWorkspaceMessagesWorker(retention))
 	// The Mailbox providers' sweep and lookup (ADR 0185), which LookUpMailboxProviders runs.
 	mailbox := do.MustInvoke[*mailboxproviders.Module](injector)
 	add(tb, p, sqlDB, ws, jobs.NewSweepRecipientDomainsWorker(mailbox))

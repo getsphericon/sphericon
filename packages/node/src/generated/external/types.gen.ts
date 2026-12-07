@@ -887,8 +887,7 @@ export type AutomationPeriodResults = {
    * The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's
    * messages sent in the period, whenever its Movements are dated, refunds included, over the
    * tracked messages sent in it; untracked messages excluded, not revenue per Contact. It differs
-   * from `revenue`, which is dated by Movements. Both sides read the messages message retention
-   * still keeps.
+   * from `revenue`, which is dated by Movements.
    */
   revenuePerRecipient: RevenuePerRecipient;
 };
@@ -934,7 +933,7 @@ export type AutomationReport = {
    */
   revenue: MessageRevenue;
   /**
-   * The automation's attributed revenue over its tracked messages on every channel, over its whole history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per Contact
+   * The automation's attributed revenue over its tracked messages on every channel, over its whole history (ADR 0191); untracked messages excluded, not revenue per Contact
    */
   revenuePerRecipient: RevenuePerRecipient;
   /**
@@ -1229,9 +1228,8 @@ export type AutomationStepFigures = {
   singleZone: number;
   /**
    * The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,
-   * over every version that had the Step, its pruned messages included (ADR 0191): every
-   * Automation credit names its Step, so the Steps' amounts and tracked messages add up to the
-   * automation's `revenuePerRecipient`
+   * over every version that had the Step (ADR 0191): every Automation credit names its Step, so the
+   * Steps' amounts and tracked messages add up to the automation's `revenuePerRecipient`
    */
   revenuePerRecipient: RevenuePerRecipient;
 };
@@ -2085,7 +2083,7 @@ export type BroadcastReport = {
    */
   revenuePerRecipient: RevenuePerRecipient;
   /**
-   * The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
+   * The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215); null off email.
    */
   mailboxProviders: Array<MailboxProviderFigures> | null;
 };

@@ -7,7 +7,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -35,22 +34,10 @@ func sendersOf(automationID int64, steps ...automationstep.VersionStep) []automa
 	})
 }
 
-// trackedOf is the tracked messages of the given Automations over their whole history: their live
-// messages and what message retention kept of the pruned ones (ADR 0143).
-func trackedOf(ctx context.Context, s *ent.Scoped, ids []int64) (trackedSends, error) {
-	ts, err := liveTracked(ctx, s, ids)
-	if err != nil {
-		return nil, err
-	}
-	if err := addPrunedTracked(ctx, s, ids, ts); err != nil {
-		return nil, err
-	}
-	return ts, nil
-}
-
-// liveTracked counts the given Automations' live tracked messages (outboundmessages.SentTracked), those of them that match where
-// (a window of sends) when it is given, and when the last of them was sent.
-func liveTracked(ctx context.Context, s *ent.Scoped, ids []int64, where ...predicate.OutboundMessage) (trackedSends, error) {
+// trackedOf counts the given Automations' tracked messages (outboundmessages.SentTracked) over
+// their whole history (ADR 0215), those of them that match where (a window of sends) when it is
+// given, and when the last of them was sent.
+func trackedOf(ctx context.Context, s *ent.Scoped, ids []int64, where ...predicate.OutboundMessage) (trackedSends, error) {
 	var rows []struct {
 		AutomationID int64             `json:"automation_id"`
 		VersionID    int64             `json:"automation_version_id"`
@@ -72,17 +59,4 @@ func liveTracked(ctx context.Context, s *ent.Scoped, ids []int64, where ...predi
 		ts.Add(automationstep.Sender{AutomationID: r.AutomationID, VersionID: r.VersionID, StepID: r.StepID}, orders.Tracked{Messages: r.Count, LastSentAt: r.SentAt})
 	}
 	return ts, nil
-}
-
-// addPrunedTracked adds to ts the tracked messages the given Automations' pruned messages counted:
-// what each Step sent less its untracked, and when the last tracked one was sent.
-func addPrunedTracked(ctx context.Context, s *ent.Scoped, ids []int64, ts trackedSends) error {
-	pruned, err := s.AutomationFigure().Query().Where(automationfigure.AutomationIDIn(ids...)).All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, f := range pruned {
-		ts.Add(automationstep.Sender{AutomationID: f.AutomationID, VersionID: f.VersionID, StepID: f.StepID}, orders.Tracked{Messages: f.Sent - f.Untracked, LastSentAt: f.LastTrackedSentAt})
-	}
-	return nil
 }

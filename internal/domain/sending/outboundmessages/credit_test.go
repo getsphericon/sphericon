@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -169,41 +168,4 @@ func withdrawTracking(t *testing.T, env *testhelper.TestEnv, messageID int64) {
 		outboundmessages.WithdrawalBatch{Messages: outboundmessage.ID(messageID), Limit: 1})
 	require.NoError(t, err)
 	require.Equal(t, []int64{messageID}, lo.Map(taken, func(m *ent.OutboundMessage, _ int) int64 { return m.ID }))
-}
-
-// pruneAutomationMessages deletes Emporium's Automation messages as message retention does (ADR
-// 0143), long after the fixtures' load.
-func pruneAutomationMessages(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	gone, err := outboundmessagesunchecked.New().TakeExpired(t.Context(), env.DB.Scoped(fixtures.EmporiumID), outboundmessagesunchecked.TakeExpiredInput{
-		Kind: outboundmessage.KindAutomation, Cutoff: env.FixturesNow().Add(1000 * 24 * time.Hour), Limit: 1000,
-	})
-	require.NoError(t, err)
-	require.Contains(t, lo.Map(gone, func(m *ent.OutboundMessage, _ int) int64 { return m.ID }), int64(fixtures.OutboundEmporiumAutomationClickID),
-		"the clicked Automation message is gone")
-}
-
-// The clicked message is gone, its click is kept, and the click names its version and Step: the
-// credit is the Step's.
-func TestAClickOfAMessageThatIsGoneStillCreditsItsStep(t *testing.T) {
-	env := testhelper.Setup(t)
-	pruneAutomationMessages(t, env)
-
-	credit := lastClick(t, env, fixtures.ContactClickerAutomationID)
-
-	require.NotNil(t, credit)
-	assert.Equal(t, clicksStep, credit.Source)
-	assert.EqualValues(t, fixtures.OutboundEmporiumAutomationClickID, credit.MessageID, "the message the kept click names")
-}
-
-// The clicked message's tracking was withdrawn before it went: the tombstone message retention kept
-// says so, and its click credits nothing.
-func TestAClickOfAMessageWithdrawnBeforeItWentCreditsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	withdrawTracking(t, env, fixtures.OutboundEmporiumAutomationClickID)
-	pruneAutomationMessages(t, env)
-
-	credit := lastClick(t, env, fixtures.ContactClickerAutomationID)
-
-	assert.Nil(t, credit)
 }

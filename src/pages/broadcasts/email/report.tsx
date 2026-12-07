@@ -24,13 +24,12 @@ function subjectLine(broadcast: SiteEmailBroadcastResource): string | null {
   return subject.toLowerCase().startsWith(broadcast.name.trim().toLowerCase()) ? null : subject
 }
 
-// The split by Mailbox provider as a tab of its own: none once message retention froze the figures
-// (null), or while no message is sent to any provider, as MailboxProviderTable has no table for it:
-// a row of zeros says nothing.
+// The split by Mailbox provider as a tab of its own: none while no message is sent to any provider,
+// as MailboxProviderTable has no table for it: a row of zeros says nothing.
 function useProviderTabs(stats: SiteEmailBroadcastFigures): ReportTab[] {
   const { t } = useTranslation()
   const rows = stats.mailboxProviders
-  if (rows === null || !rows.some((row) => row.delivered.denominator > 0)) {
+  if (!rows.some((row) => row.delivered.denominator > 0)) {
     return []
   }
   return [

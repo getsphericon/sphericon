@@ -1,14 +1,12 @@
 // Package broadcastsunchecked holds the cancellation of a Contact's pending Broadcast work. It is a
 // step of a Contact's Erasure (ADR 0021), which harms a live Contact when it runs alone: the use
 // case internal/usecase/contacterasure runs each owner's step in its order, in the one transaction
-// of the Erasure. It also holds the steps of message retention's prune of a finished Broadcast (ADR
-// 0143), which internal/usecase/messageretention runs. Only a use case may import this one (ADR
-// 0110), and each that does builds its Module. The broadcasts module does not import it.
+// of the Erasure. Only a use case may import this one (ADR 0110), and each that does builds its
+// Module. The broadcasts module does not import it.
 package broadcastsunchecked
 
 import (
 	"context"
-	"time"
 
 	"github.com/samber/lo"
 
@@ -20,18 +18,16 @@ import (
 )
 
 // Module is the broadcasts module's unchecked operations (docs/architecture/modules.md): the
-// cancellation of a Contact's pending work and the steps of a finished Broadcast's prune.
+// cancellation of a Contact's pending work.
 type Module struct {
 	catalogue *broadcasts.Module
 	bus       *events.Bus
-	now       func() time.Time
 }
 
-// New builds the unchecked operations over the Broadcasts they settle and read the figures of, the
-// bus whose Erasure transaction purges a cancelled recipient's send job, and the clock a prune is
-// marked by.
-func New(catalogue *broadcasts.Module, bus *events.Bus, now func() time.Time) *Module {
-	return &Module{catalogue: catalogue, bus: bus, now: now}
+// New builds the unchecked operations over the Broadcasts they settle and the bus whose Erasure
+// transaction purges a cancelled recipient's send job.
+func New(catalogue *broadcasts.Module, bus *events.Bus) *Module {
+	return &Module{catalogue: catalogue, bus: bus}
 }
 
 // CancelPending cancels a Contact's pending Broadcast work (Erasure, ADR 0021): the

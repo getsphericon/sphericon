@@ -17441,6 +17441,9 @@ func (s *SiteEmailBroadcastFigures) Validate() error {
 		})
 	}
 	if err := func() error {
+		if s.MailboxProviders == nil {
+			return errors.New("nil is invalid value")
+		}
 		var failures []validate.FieldError
 		for i, elem := range s.MailboxProviders {
 			if err := func() error {

@@ -3349,7 +3349,7 @@ type AutomationPeriodResults struct {
 	// The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's messages
 	// sent in the period, whenever its Movements are dated, refunds included, over the tracked messages
 	// sent in it; untracked messages excluded, not revenue per Contact. It differs from `revenue`, which
-	// is dated by Movements. Both sides read the messages message retention still keeps.
+	// is dated by Movements.
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
@@ -3498,8 +3498,7 @@ type AutomationReport struct {
 	// Orders credited to the automation and their net revenue, over its whole history (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
 	// The automation's attributed revenue over its tracked messages on every channel, over its whole
-	// history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per
-	// Contact.
+	// history (ADR 0191); untracked messages excluded, not revenue per Contact.
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 	// One entry per clicked link, most clicked first.
 	Links []LinkClicks `json:"links"`
@@ -4174,9 +4173,8 @@ type AutomationStepFigures struct {
 	// be in one zone only. Zero on a Channel with no Sending window.
 	SingleZone int32 `json:"singleZone"`
 	// The revenue of the Orders credited to clicks of the Step's messages over its tracked messages, over
-	// every version that had the Step, its pruned messages included (ADR 0191): every Automation credit
-	// names its Step, so the Steps' amounts and tracked messages add up to the automation's
-	// `revenuePerRecipient`.
+	// every version that had the Step (ADR 0191): every Automation credit names its Step, so the Steps'
+	// amounts and tracked messages add up to the automation's `revenuePerRecipient`.
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
@@ -8324,8 +8322,8 @@ type BroadcastReport struct {
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 	// The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row
 	// per provider in the table's order, other last, then the row of the domains not yet looked up; the
-	// rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once
-	// message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
+	// rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages
+	// at any age (ADR 0215); null off email.
 	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
 }
 

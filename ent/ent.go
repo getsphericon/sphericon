@@ -19,8 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
-	"github.com/getsphericon/sphericon/ent/automationfigure"
-	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -30,8 +28,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
-	"github.com/getsphericon/sphericon/ent/broadcastfigure"
-	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -189,8 +185,6 @@ func checkColumn(t, c string) error {
 			authattempt.Table:                   authattempt.ValidColumn,
 			automation.Table:                    automation.ValidColumn,
 			automationauthor.Table:              automationauthor.ValidColumn,
-			automationfigure.Table:              automationfigure.ValidColumn,
-			automationfigureskip.Table:          automationfigureskip.ValidColumn,
 			automationoccurrencecursor.Table:    automationoccurrencecursor.ValidColumn,
 			automationrun.Table:                 automationrun.ValidColumn,
 			automationskippedentry.Table:        automationskippedentry.ValidColumn,
@@ -200,8 +194,6 @@ func checkColumn(t, c string) error {
 			brandkit.Table:                      brandkit.ValidColumn,
 			broadcast.Table:                     broadcast.ValidColumn,
 			broadcastauthor.Table:               broadcastauthor.ValidColumn,
-			broadcastfigure.Table:               broadcastfigure.ValidColumn,
-			broadcastfigureskip.Table:           broadcastfigureskip.ValidColumn,
 			broadcastrecipient.Table:            broadcastrecipient.ValidColumn,
 			capturedmessage.Table:               capturedmessage.ValidColumn,
 			confirmation.Table:                  confirmation.ValidColumn,

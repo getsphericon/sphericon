@@ -131,29 +131,3 @@ func TestARefusalKeepsTheEnrollmentItsDestinationsOpenStarted(t *testing.T) {
 	assert.Zero(t, after.Opens.Value, "the open is gone")
 	assert.Equal(t, before.Results.Current.Entered, after.Results.Current.Entered, "the Enrollment stays")
 }
-
-// A Broadcast frozen by message retention keeps its figures (ADR 0120, ADR 0143): they are
-// aggregates written once, and a later refusal of a Destination it reached does not move them,
-// though the reach-back withdraws that Destination's message still kept.
-func TestARefusalLeavesAFrozenBroadcastsFiguresAsTheyAre(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	figures := func() siteapi.SiteEmailBroadcastFigures {
-		b, err := jane.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexRecentSendsID)})
-		require.NoError(t, err)
-		return b.Stats
-	}
-	trackingGet(t, env, openPath(t, env, globexUsageMessage))
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	before := figures()
-	untrackedBefore := globexEmail(t, env).Current.Cohort.Untracked
-
-	globexTracking(t, env, "usage@globex.test", externalapi.EngagementTrackingStateDenied)
-	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
-
-	after := figures()
-	untrackedAfter := globexEmail(t, env).Current.Cohort.Untracked
-	assert.Equal(t, before, after, "the frozen figures stay as they were")
-	assert.Equal(t, untrackedBefore+1, untrackedAfter, "the message still kept was withdrawn")
-}

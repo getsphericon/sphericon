@@ -9,7 +9,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -17,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
-	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -28,8 +26,8 @@ import (
 // Stats is a Broadcast's delivery figures. They are read from its rows: the audience is its
 // recipient rows, how each send ended is its Outbound message (ADR 0015), and engagement is the
 // stamps on the message, so the figures cannot drift from what the rows say and are live while the
-// Broadcast is still sending. Once message retention freezes a finished Broadcast (ADR 0143), they
-// are its BroadcastFigure, written once before its rows go.
+// Broadcast is still sending. The rows are kept at any age (ADR 0215), so a finished Broadcast's
+// figures are read from them too.
 type Stats struct {
 	// Channel is the Channel of the Broadcast: it decides which figures are reported (Figures).
 	// StatsOf leaves it empty; StatsFor sets it.
@@ -45,8 +43,8 @@ type Stats struct {
 	// recipient could be in one zone only.
 	SingleZone int
 	// Waiting counts the pending recipients whose send waits now, by the cause of its latest
-	// Deferral (ADR 0178), while the Broadcast is sending: a finished one has none waiting, so
-	// nothing of it is frozen. A cause none waits for has no entry.
+	// Deferral (ADR 0178), while the Broadcast is sending: a finished one has none waiting. A
+	// cause none waits for has no entry.
 	Waiting map[deferralcause.Cause]int
 	// Cancelled counts the recipients of a cancelled Broadcast that have no message (ADR 0150):
 	// Cancel left them unsent, and none is created for them afterwards. It is zero on any other
@@ -67,8 +65,7 @@ type Stats struct {
 	// Revenue per recipient's credit closes an Attribution window after it (ADR 0191).
 	LastTrackedSentAt *time.Time
 	// Delivered, Undelivered, Bounced and Complained count the messages whose delivery result is
-	// stamped (ADR 0053, ADR 0079). They are read from the stamps, never from Events, so they
-	// outlive retention.
+	// stamped (ADR 0053, ADR 0079). They are read from the stamps, never from Events.
 	Delivered, Undelivered, Bounced, Complained int
 	// Captured counts the messages that went through a sender delivering nowhere outside (a
 	// Test inbox): captured, not delivered. They are stamped delivered too, so a reader
@@ -204,33 +201,9 @@ func (m *Module) StatsFor(ctx context.Context, s *ent.Scoped, bs ...*ent.Broadca
 	return out, nil
 }
 
-// StatsOf reads the figures of the given Broadcasts, whatever their number: a frozen Broadcast's
-// from its BroadcastFigure and nothing live, the others' in two grouped queries over their rows.
-// A Broadcast with no rows yet has zero figures. Its revenue is not a figure of these: only its own
-// reads show it (Earned, ADR 0191).
-func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[int64]Stats, error) {
-	if len(ids) == 0 {
-		return map[int64]Stats{}, nil
-	}
-	frozen, err := s.BroadcastFigure().Query().Where(broadcastfigure.BroadcastIDIn(ids...)).WithSkips().All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	isFrozen := lo.SliceToMap(frozen, func(f *ent.BroadcastFigure) (int64, bool) { return f.BroadcastID, true })
-	live := lo.Reject(ids, func(id int64, _ int) bool { return isFrozen[id] })
-	out, err := m.RowStatsOf(ctx, s, live...)
-	if err != nil {
-		return nil, err
-	}
-	for _, f := range frozen {
-		out[f.BroadcastID] = frozenStats(f)
-	}
-	return out, nil
-}
-
 // Earned is what a Broadcast earned: the Orders credited to it and their net revenue in the
-// Reporting currency (ADR 0064), and that revenue over its tracked messages (ADR 0191), live or
-// frozen alike. Only a Broadcast's own reads show it (View, Report): no list reads its Orders.
+// Reporting currency (ADR 0064), and that revenue over its tracked messages (ADR 0191). Only a
+// Broadcast's own reads show it (View, Report): no list reads its Orders.
 type Earned struct {
 	Revenue             orders.Revenue
 	RevenuePerRecipient orders.PerRecipient
@@ -246,53 +219,10 @@ func (m *Module) earned(ctx context.Context, s *ent.Scoped, id int64, st Stats) 
 	return Earned{Revenue: revenue.Of(id), RevenuePerRecipient: revenue.PerRecipient(tracked, id)}, nil
 }
 
-// Frozen sets every count of the Stats on the create of a Broadcast's frozen figures row (ADR
-// 0143), and Skips makes the rows of its skips by reason, for the figures row written: Channel is
-// not stored. frozenStats reads them back; the three are the one mapping between Stats and
-// BroadcastFigure, kept side by side.
-func (st Stats) Frozen(c *ent.BroadcastFigureScopedCreate) *ent.BroadcastFigureScopedCreate {
-	return c.
-		SetRecipients(st.Recipients).SetUnsubscribed(st.Unsubscribed).
-		SetSent(st.Sent).SetSkipped(st.Skipped).SetFailed(st.Failed).SetCancelled(st.Cancelled).SetPending(st.Pending).
-		SetDelivered(st.Delivered).SetUndelivered(st.Undelivered).
-		SetBounced(st.Bounced).SetComplained(st.Complained).
-		SetOpened(st.Opened).SetClicked(st.Clicked).SetUntracked(st.Untracked).SetCaptured(st.Captured).
-		SetSingleZone(st.SingleZone).SetNillableLastTrackedSentAt(st.LastTrackedSentAt)
-}
-
-// Skips is the create of a row per reason the Stats skipped any for, of the figures row figureID.
-func (st Stats) Skips(s *ent.Scoped, figureID int64) *ent.BroadcastFigureSkipScopedCreateBulk {
-	return s.BroadcastFigureSkip().CreateBulk(lo.FilterMap(skipreason.All(), func(r skipreason.Reason, _ int) (*ent.BroadcastFigureSkipScopedCreate, bool) {
-		return s.BroadcastFigureSkip().Create().SetFigureID(figureID).SetReason(r).SetCount(st.SkippedBy[r]), st.SkippedBy[r] > 0
-	})...)
-}
-
-// frozenStats is the Stats a frozen figures row keeps, Frozen and Skips read back.
-func frozenStats(f *ent.BroadcastFigure) Stats {
-	skippedBy := lo.SliceToMap(f.Edges.Skips, func(k *ent.BroadcastFigureSkip) (skipreason.Reason, int) { return k.Reason, k.Count })
-	return Stats{
-		Recipients: f.Recipients, Unsubscribed: f.Unsubscribed,
-		Sent: f.Sent, Skipped: f.Skipped, Failed: f.Failed, Cancelled: f.Cancelled, Pending: f.Pending,
-		Delivered: f.Delivered, Undelivered: f.Undelivered, Bounced: f.Bounced, Complained: f.Complained,
-		Opened: f.Opened, Clicked: f.Clicked, Untracked: f.Untracked, Captured: f.Captured,
-		SingleZone: f.SingleZone, LastTrackedSentAt: f.LastTrackedSentAt,
-		SkippedBy: counted(skippedBy),
-	}
-}
-
-// counted is the counts of by above zero, nil when none is: what the grouped count of the rows
-// gives, so a frozen row reads back the Stats it was frozen from.
-func counted[K comparable](by map[K]int) map[K]int {
-	out := lo.OmitByValues(by, []int{0})
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-// RowStatsOf counts the given Broadcasts' figures from their rows, whether or not
-// they are frozen: what message retention freezes (ADR 0143).
-func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[int64]Stats, error) {
+// StatsOf reads the figures of the given Broadcasts from their rows, whatever their number and
+// their age (ADR 0215). A Broadcast with no rows yet has zero figures. Its revenue is not a figure
+// of these: only its own reads show it (Earned, ADR 0191).
+func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[int64]Stats, error) {
 	if len(ids) == 0 {
 		return map[int64]Stats{}, nil
 	}
@@ -520,12 +450,3 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 	}
 	return nil
 }
-
-// The unique constraints of a Broadcast's frozen figures and their skips (ADR 0106): no client can
-// break them.
-var _ = db.Declare(
-	db.Fault("broadcast_figures_workspace_id_broadcast_id",
-		"broadcastsunchecked.Module.Freeze writes the one row ON CONFLICT DO NOTHING, so a prune run again keeps the figures it froze first"),
-	db.Fault("broadcast_figure_skips_workspace_figure_reason",
-		"broadcastsunchecked.Module.Freeze writes a row per reason, once, with the figures row it inserted"),
-)

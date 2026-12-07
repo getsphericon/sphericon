@@ -60,7 +60,7 @@ const STATS = {
     value: 1137.5,
     creditClosesAt: '2026-01-06T00:00:00Z',
   },
-  mailboxProviders: null,
+  mailboxProviders: [],
 }
 
 const BROADCAST = {

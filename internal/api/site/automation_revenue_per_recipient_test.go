@@ -8,16 +8,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
 
 // Revenue per recipient of an Automation's whole history (ADR 0191): its attributed revenue over its
-// tracked messages, live and pruned. The shop reports a cart left by Lacuna's texters, Ada, Bea, Cyd
+// tracked messages. The shop reports a cart left by Lacuna's texters, Ada, Bea, Cyd
 // and Dot, and Lacuna's cart Automation texts each of them a Short tracked link to it; a texter
 // follows hers and the shop reports her Order through /api. The Automation's report reads the
 // figure; no list carries it.
@@ -51,25 +49,6 @@ func lacunaAutomationFigures(t *testing.T, env *testhelper.TestEnv, id int64) (s
 	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: fixtures.LacunaID, AutomationId: idStr(id)})
 	require.NoError(t, err)
 	return report.RevenuePerRecipient, report.Revenue
-}
-
-// setupRetainingAnHour is an Instance that keeps messages an hour, by a clock the test moves. The
-// texts a test sends are created on the wall clock, after the clock starts: moving it an hour past
-// a moment puts every text created before that moment past the window.
-func setupRetainingAnHour(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
-	t.Helper()
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now),
-		testhelper.WithConfig(func(c *config.Config) { c.MessagesRetention = time.Hour }))
-	return env, clock
-}
-
-// pruneLacuna runs the Instance's message retention over Lacuna and returns what it deleted.
-func pruneLacuna(t *testing.T, env *testhelper.TestEnv) messageretention.Pruned {
-	t.Helper()
-	pruned, err := testhelper.Module[*messageretention.UseCase](env).Prune(t.Context(), fixtures.LacunaID, messageretention.Budget)
-	require.NoError(t, err)
-	return pruned
 }
 
 // Bea's Order of 20.00 over the four tracked texts of the cart Automation is 500 cents per
@@ -149,35 +128,6 @@ func TestWithoutAReportingCurrencyAnAutomationsRevenuePerRecipientHasNoValue(t *
 	assert.True(t, got.Value.Null)
 }
 
-// Message retention folds an Automation's old texts into its figures as it deletes them (ADR 0143):
-// first Ada's tracked text and Cyd's untracked one, then Bea's and Dot's. The figure reads the same
-// after each prune, its tracked messages and the close of its credit kept.
-func TestAnAutomationsRevenuePerRecipientReadsTheSameAfterRetentionPrunesItsTexts(t *testing.T) {
-	env, clock := setupRetainingAnHour(t)
-	env.LacunaTwilio(t)
-	refuseLacunaTracking(t, env, fixtures.ContactLacunaCydPhone)
-	textCarts(t, env, "cart_abandoned", fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaCydPhone)
-	between := time.Now()
-	textCarts(t, env, "cart_abandoned", fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaDotPhone)
-	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
-	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
-	fresh := lacunaAutomationPerRecipient(t, env, fixtures.AutomationLacunaSmsCartID)
-
-	clock.Set(between.Add(time.Hour))
-	first := pruneLacuna(t, env).Automation
-	partly := lacunaAutomationPerRecipient(t, env, fixtures.AutomationLacunaSmsCartID)
-	clock.Advance(time.Hour)
-	rest := pruneLacuna(t, env).Automation
-	wholly := lacunaAutomationPerRecipient(t, env, fixtures.AutomationLacunaSmsCartID)
-
-	assert.EqualValues(t, 3, fresh.TrackedMessages, "Cyd's untracked text is not in it")
-	assert.Equal(t, siteapi.NewNilFloat64(2000.0/3), fresh.Value)
-	assert.Equal(t, 2, first, "Ada's and Cyd's texts went first")
-	assert.Equal(t, fresh, partly)
-	assert.Equal(t, 2, rest, "then Bea's and Dot's")
-	assert.Equal(t, fresh, wholly)
-}
-
 // Ada and Dot granted the tracking of Lacuna's texts; the cart Automation texts the four texters,
 // and Ada and Bea follow their links and order. Lacuna then turns its default to dont_track, which
 // withdraws Bea's and Cyd's texts and deletes nothing (ADR 0120): Bea's credit leaves the whole
@@ -204,11 +154,10 @@ func TestADefaultsWithdrawalTakesACreditedAutomationTextOutOfBothSides(t *testin
 	assert.EqualValues(t, 5000, revenue.Amount)
 }
 
-// Message retention then folds the Automation's texts into its figures and deletes them (ADR 0143):
-// the figure reads as it did after the withdrawal, and Bea's later Order, inside the window of her
-// kept click, is credited to nothing, since a click of a withdrawn text earns no credit.
-func TestAWithdrawnAutomationTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *testing.T) {
-	env, clock := setupRetainingAnHour(t)
+// Bea's later Order, inside the window of her kept click, is credited to nothing, since a click of
+// a withdrawn text earns no credit: the figure reads as it did after the withdrawal.
+func TestAWithdrawnAutomationTextsClickCreditsNoLaterOrder(t *testing.T) {
+	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
 	textCarts(t, env, "cart_abandoned",
@@ -217,18 +166,13 @@ func TestAWithdrawnAutomationTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
-	// The texts were created on the wall clock: the default changes after them.
-	clock.Set(time.Now())
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	withdrawn, _ := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)
 	require.EqualValues(t, 2, withdrawn.TrackedMessages, "the default withdrew Bea's and Cyd's texts")
-	clock.Advance(2 * time.Hour)
-	pruned := pruneLacuna(t, env).Automation
 
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
 
 	got, revenue := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)
-	assert.Equal(t, 4, pruned, "the texts are gone")
 	assert.Equal(t, withdrawn, got)
 	assert.EqualValues(t, 2, revenue.Orders, "Bea's later Order is credited to nothing")
 	assert.EqualValues(t, 5000, revenue.Amount)

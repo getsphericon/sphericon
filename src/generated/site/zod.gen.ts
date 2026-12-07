@@ -6478,7 +6478,7 @@ export const zSiteEmailBroadcastFigures = z.object({
   deliveryRate: z.number(),
   openRate: zOpenRate,
   clickToOpenRate: zOpenRate,
-  mailboxProviders: z.array(zMailboxProviderFigures).nullable()
+  mailboxProviders: z.array(zMailboxProviderFigures)
 });
 
 /**

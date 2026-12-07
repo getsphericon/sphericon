@@ -3,7 +3,6 @@ package broadcastsunchecked_test
 import (
 	"context"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -22,7 +21,7 @@ import (
 // cancelFor runs CancelPending for a Contact the way Erasure does, in its purging transaction.
 func cancelFor(t *testing.T, env *testhelper.TestEnv, contactID int64) error {
 	t.Helper()
-	return env.CancelPendingFor(t, contactID, broadcastsunchecked.New(testhelper.Module[*broadcasts.Module](env), env.Bus, time.Now).CancelPending)
+	return env.CancelPendingFor(t, contactID, broadcastsunchecked.New(testhelper.Module[*broadcasts.Module](env), env.Bus).CancelPending)
 }
 
 func recipientGone(env *testhelper.TestEnv, id int64) bool {
