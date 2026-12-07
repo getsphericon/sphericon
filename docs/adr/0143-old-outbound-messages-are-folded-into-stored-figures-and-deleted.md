@@ -1,3 +1,7 @@
+---
+status: superseded by ADR 0215 (facts are never deleted by age: Outbound messages are kept and reports count them)
+---
+
 # Old Outbound messages are folded into stored figures and deleted
 
 > **Amended by [[0151-a-broadcasts-unreached-recipients-are-reached-by-a-retry]]:** a `cancelled`

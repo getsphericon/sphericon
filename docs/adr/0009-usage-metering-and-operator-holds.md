@@ -4,6 +4,8 @@ status: accepted
 
 # Usage metering and staff holds: measured in the core, managed from outside
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events have no retention: none is deleted by age.
+
 > **Amended by [[0139-workspace-skills-and-inline-intents-on-an-instance-configured-model]]:**
 > the Usage snapshot gains a metric of the tokens a Workspace's inline intents use.
 

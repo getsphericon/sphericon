@@ -5,6 +5,8 @@ build: [1786, 1787, 1788, 1789, 1790]
 
 # An open figure carries low confidence
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** there is no horizon: the machine-open count is always known.
+
 > **Amended below:** the check runs when the contract compiles and finds an open figure by its name;
 > the click-to-open rate is an open figure; machine opens are a count of messages beside a
 > Broadcast's and the analytics' human opens and a count of Events beside an Automation's, unknown

@@ -4,6 +4,8 @@ status: accepted
 
 # On-site form figures are kept in a daily rollup, and a form takes no attribution
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events no longer expire; the daily rollup stands on read speed.
+
 An On-site form records `onsite_form.shown`, `.closed`, `.submitted` and `.clicked` on the Visitor
 and its Contact, naming the form, its version and the device (ADR 0086). Events expire (ADR 0019),
 so figures read only from them would forget a form's history; a Broadcast's figures come from its

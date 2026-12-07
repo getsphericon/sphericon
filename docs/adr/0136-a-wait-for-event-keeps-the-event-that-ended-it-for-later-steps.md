@@ -5,6 +5,8 @@ build: [1619, 1620, 1621, 1624]
 
 # A Wait for event keeps the Event that ended it for later Steps
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** there is no Event retention; the copy is still cleared when its Enrollment ends.
+
 > **Amended by [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]]:** an `awaited` copy is tested in Postgres as an SQL/JSON path, not folded in
 > memory. **Amended by [[0181-a-conditions-shape-is-typed-by-the-place-it-is-used]]:** the test is a property leaf whose subject is `awaited` with the Wait
 > for event's name, not an `awaited:<name>.<key>` string, and a Branch path's and a Wait for event's

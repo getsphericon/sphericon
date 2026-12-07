@@ -5,6 +5,8 @@ build: [2234, 2235, 2237, 2241]
 
 # A Destination's consent history is read from its evidentiary Events
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** no Event is deleted by age, so the history reads every consent Event.
+
 > **Amended by [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]]:** the state above the history
 > and the CSV export's Channel state are one set-based read beside Send eligibility.
 

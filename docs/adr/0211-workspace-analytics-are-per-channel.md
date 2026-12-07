@@ -5,6 +5,8 @@ build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 
 # Workspace analytics are per Channel
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so the flow does not rest on a kept list.
+
 > Applies [[0210-a-broadcasts-pages-and-contract-are-per-channel]] to the analytics section and the
 > Workspace overview. Amends [[0053-delivery-and-engagement-events-cover-every-send]] and
 > [[0073-the-overview-leads-with-what-needs-attention]] (the overview's open and click rates become

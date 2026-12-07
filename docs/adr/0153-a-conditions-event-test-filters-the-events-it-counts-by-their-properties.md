@@ -5,6 +5,8 @@ build: [1446]
 
 # A Condition's Event test filters the Events it counts by their properties
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** there is no horizon: a condition reads the whole history, and the console shows no cap.
+
 > **Amended by [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]]:** the filter runs in the count as one SQL/JSON path, and a message's System
 > event is filtered by a sent-by test naming a Broadcast or Automation by id (it tests the
 > `broadcastId` or `automationId` the Event carries), not by keys of its own; the link stays `url`.

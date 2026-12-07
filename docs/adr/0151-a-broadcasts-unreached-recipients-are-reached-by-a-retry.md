@@ -5,6 +5,8 @@ build: [1439, 1440]
 
 # A Broadcast's unreached Recipients are reached by a Retry
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** ADR 0143 is superseded: no Broadcast is frozen, a cancelled one included.
+
 > **Amended by [[0189-an-open-figure-carries-low-confidence]]:** a resend to those who did not open
 > is declined as a feature.
 

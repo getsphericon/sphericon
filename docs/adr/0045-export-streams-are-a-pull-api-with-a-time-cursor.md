@@ -4,6 +4,8 @@ status: accepted
 
 # Export streams: a pull API with a time cursor, in Enterprise
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** the Erasures stream keeps its rows: none is deleted by age.
+
 A Workspace that keeps its own copy of its data in a warehouse such as ClickHouse reads it
 through **Export streams** (GLOSSARY): `GET /api/export/{events,messages,contacts,erasures,audit}`,
 Bearer api-token, NDJSON rows (one JSON object per line, readable as `JSONEachRow`). Webhook
