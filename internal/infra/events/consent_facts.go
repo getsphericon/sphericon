@@ -53,7 +53,8 @@ type ConsentFact struct {
 	// (contact.consent_superseded, ADR 0154).
 	ChangedNothing bool
 	// SendingSource is what an opt-out left or a return came back to; nil where the Event does not
-	// say which. SMS and Telegram opt-outs and returns are of everything.
+	// say which, as an email observation that changed nothing does not. SMS and Telegram opt-outs and
+	// returns are of everything.
 	SendingSource *sendingsource.Source
 	// Via is how an opt-out came (one of UnsubscribedBy*); "" where the Event does not say.
 	Via string
@@ -127,12 +128,20 @@ func (f *ConsentFact) superseded(channel, observation string) bool {
 	if !f.Channel.Valid() {
 		return false
 	}
-	everything := sendingsource.Everything()
+	// An SMS or Telegram stop or start is of everything; an email one carries no Sending source, so
+	// the fact names none.
+	var source *sendingsource.Source
+	switch f.Channel {
+	case channels.SMS, channels.Telegram:
+		everything := sendingsource.Everything()
+		source = &everything
+	case channels.Email:
+	}
 	switch observation {
 	case ObservationStop:
-		f.Kind, f.SendingSource = ConsentOptedOut, &everything
+		f.Kind, f.SendingSource = ConsentOptedOut, source
 	case ObservationStart:
-		f.Kind, f.SendingSource = ConsentReturned, &everything
+		f.Kind, f.SendingSource = ConsentReturned, source
 	case ObservationTrackingDenied:
 		f.Kind = ConsentTrackingDenied
 	case ObservationTrackingGranted:

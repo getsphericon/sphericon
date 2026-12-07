@@ -2705,7 +2705,7 @@ export type ConsentHistoryEntry = {
    */
   brand: string | null;
   /**
-   * The Sending source of an opt-out or a return; null on every other kind
+   * The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
    */
   sendingSource: SendingSource | null;
   /**

@@ -10355,7 +10355,8 @@ type ConsentHistoryEntry struct {
 	Source NilString `json:"source"`
 	// The brand a Confirmation's evidence names, as an import or the API brought it; null without one.
 	Brand NilString `json:"brand"`
-	// The Sending source of an opt-out or a return; null on every other kind.
+	// The Sending source of an opt-out or a return; null on every other kind, and on an email observation
+	// that changed nothing, which does not say which.
 	SendingSource NilSendingSource `json:"sendingSource"`
 	// How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say.
 	Via NilOptOutVia `json:"via"`

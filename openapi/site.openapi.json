@@ -16118,7 +16118,7 @@
               }
             ],
             "nullable": true,
-            "description": "The Sending source of an opt-out or a return; null on every other kind"
+            "description": "The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which"
           },
           "via": {
             "allOf": [

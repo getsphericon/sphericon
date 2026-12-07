@@ -56,7 +56,7 @@ func historyLines(entry externalapi.ChannelConsent) []string {
 var reachableHistory = []string{
 	"  2026-01-01 00:00:00 confirmed provenance=double_opt_in",
 	"  2026-01-02 00:00:00 opted_out source=everything via=manual",
-	"  2026-01-02 12:00:00 opted_out changed nothing source=everything via=one_click",
+	"  2026-01-02 12:00:00 opted_out changed nothing via=one_click",
 	"  2026-01-03 00:00:00 returned source=everything",
 	"  2026-01-04 00:00:00 suppressed reason=bounce",
 	"  2026-01-05 00:00:00 suppression_lifted reason=bounce",

@@ -70,6 +70,7 @@ const ADDRESS_HISTORY: DestinationConsentHistory[] = [
       consentHistoryEntry({
         occurredAt: '2026-01-02T12:00:00Z',
         changedNothing: true,
+        sendingSource: null,
         via: 'one_click',
       }),
       consentHistoryEntry({ kind: 'returned', occurredAt: '2026-01-03T00:00:00Z', via: null }),
