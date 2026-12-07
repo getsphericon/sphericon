@@ -79,7 +79,7 @@ export function DashboardShell({
       </AppShell.Header>
 
       <AppShell.Navbar>
-        <AppShell.Section grow component={ScrollArea}>
+        <AppShell.Section grow component={ScrollArea} scrollFade="y">
           <Box p="md">{sidebar}</Box>
         </AppShell.Section>
       </AppShell.Navbar>
