@@ -197,14 +197,15 @@ func TestSeriesLengthFollowsTheWindow(t *testing.T) {
 }
 
 // The snapshot of the Contacts is their number now, whatever they opted out of: Initech's Erin is
-// suppressed after a bounce, and Globex's Pat opted out of Broadcasts.
+// suppressed after a bounce, Initech's Rita refused everything, and Globex's Pat opted out of
+// Broadcasts.
 func TestContactsAreTheirTotal(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	initech := overviewIn(t, env, fixtures.InitechID, analyticsreport.Window30Days)
 	globex := overviewIn(t, env, fixtures.GlobexID, analyticsreport.Window30Days)
 
-	assert.Equal(t, analyticsreport.Contacts{Total: 2}, initech.Contacts)
+	assert.Equal(t, analyticsreport.Contacts{Total: 3}, initech.Contacts)
 	assert.Equal(t, analyticsreport.Contacts{Total: 2}, globex.Contacts)
 }
 

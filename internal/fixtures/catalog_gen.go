@@ -1669,6 +1669,12 @@ const (
 	ContactQuahogQuinnEmail = "quinn@quahog.test"
 	// ContactQuahogQuinnID is from fixtures/contacts.
 	ContactQuahogQuinnID = 7650
+	// ContactRefuserEmail is from fixtures/contacts.
+	ContactRefuserEmail = "rita@initech.test"
+	// ContactRefuserID is from fixtures/contacts.
+	ContactRefuserID = 302
+	// ContactRefuserPhone is from fixtures/contacts.
+	ContactRefuserPhone = "+14155550302"
 	// ContactSoukBuyerEmail is from fixtures/contacts.
 	ContactSoukBuyerEmail = "buyer@souk.test"
 	// ContactSoukBuyerID is from fixtures/contacts.
@@ -4757,6 +4763,18 @@ const (
 	SuppressionLumonSuppressedDestination = "suppressed@lumon.test"
 	// SuppressionLumonSuppressedID is from fixtures/suppressions.
 	SuppressionLumonSuppressedID = 5503
+	// SuppressionRefuserEmailDestination is from fixtures/suppressions.
+	SuppressionRefuserEmailDestination = "rita@initech.test"
+	// SuppressionRefuserEmailID is from fixtures/suppressions.
+	SuppressionRefuserEmailID = 302
+	// SuppressionRefuserLiftedDestination is from fixtures/suppressions.
+	SuppressionRefuserLiftedDestination = "rita@initech.test"
+	// SuppressionRefuserLiftedID is from fixtures/suppressions.
+	SuppressionRefuserLiftedID = 304
+	// SuppressionRefuserSMSDestination is from fixtures/suppressions.
+	SuppressionRefuserSMSDestination = "+14155550302"
+	// SuppressionRefuserSMSID is from fixtures/suppressions.
+	SuppressionRefuserSMSID = 303
 	// SuppressionTyrellConfirmedSuppressedDestination is from fixtures/suppressions.
 	SuppressionTyrellConfirmedSuppressedDestination = "confirmed-suppressed@tyrell.test"
 	// SuppressionTyrellConfirmedSuppressedID is from fixtures/suppressions.
@@ -4925,6 +4943,14 @@ const (
 	TrackingDomainServingHost = "t.umbrella.test"
 	// TrackingDomainServingID is from fixtures/tracking_domains.
 	TrackingDomainServingID = 10
+	// TrackingRefuserEmailDestination is from fixtures/engagement_tracking_consents.
+	TrackingRefuserEmailDestination = "rita@initech.test"
+	// TrackingRefuserEmailID is from fixtures/engagement_tracking_consents.
+	TrackingRefuserEmailID = 3
+	// TrackingRefuserSMSDestination is from fixtures/engagement_tracking_consents.
+	TrackingRefuserSMSDestination = "+14155550302"
+	// TrackingRefuserSMSID is from fixtures/engagement_tracking_consents.
+	TrackingRefuserSMSID = 4
 	// TyrellCollectKey is from fixtures/workspaces.
 	TyrellCollectKey = "omck_test_tyrell_collect_key"
 	// TyrellID is from fixtures/workspaces.
@@ -5037,6 +5063,18 @@ const (
 	UnsubscribeLacunaStoppedDestination = "77407"
 	// UnsubscribeLacunaStoppedID is from fixtures/unsubscribes.
 	UnsubscribeLacunaStoppedID = 7740
+	// UnsubscribeRefuserAutomationDestination is from fixtures/unsubscribes.
+	UnsubscribeRefuserAutomationDestination = "rita@initech.test"
+	// UnsubscribeRefuserAutomationID is from fixtures/unsubscribes.
+	UnsubscribeRefuserAutomationID = 302
+	// UnsubscribeRefuserEverythingDestination is from fixtures/unsubscribes.
+	UnsubscribeRefuserEverythingDestination = "rita@initech.test"
+	// UnsubscribeRefuserEverythingID is from fixtures/unsubscribes.
+	UnsubscribeRefuserEverythingID = 303
+	// UnsubscribeRefuserSMSDestination is from fixtures/unsubscribes.
+	UnsubscribeRefuserSMSDestination = "+14155550302"
+	// UnsubscribeRefuserSMSID is from fixtures/unsubscribes.
+	UnsubscribeRefuserSMSID = 304
 	// UnsubscribeTexterConfirmedBroadcastsDestination is from fixtures/unsubscribes.
 	UnsubscribeTexterConfirmedBroadcastsDestination = "+13125557504"
 	// UnsubscribeTexterConfirmedBroadcastsID is from fixtures/unsubscribes.
