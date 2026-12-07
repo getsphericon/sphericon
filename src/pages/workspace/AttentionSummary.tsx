@@ -29,7 +29,7 @@ function AttentionAlert({ workspaceId }: { workspaceId: string }) {
 
 // AttentionSummary is the overview's first block: an alert in the theme's colour, the same
 // whatever the severity, with one sentence that counts the rows and names no item, and a link to
-// Needs attention (ADR 0213, amending 0209). It shows nothing while it loads, since most of the
+// Needs attention (ADR 0214, amending 0209). It shows nothing while it loads, since most of the
 // time nothing needs attention, and nothing when the read fails: the page says so, and the
 // overview is not the place to explain it.
 export function AttentionSummary({ workspaceId }: { workspaceId: string }) {
