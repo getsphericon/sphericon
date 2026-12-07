@@ -87,7 +87,10 @@ func historyOf(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*ent.
 	for _, ch := range channels.All() {
 		var hs []DestinationHistory
 		for _, d := range r.destinations[ch] {
-			entries := r.entries(ch, d.destination)
+			entries, err := r.entries(ch, d.destination)
+			if err != nil {
+				return nil, err
+			}
 			if len(entries) == 0 {
 				continue
 			}
@@ -300,25 +303,27 @@ func (r *historyRead) readRows(ctx context.Context, s *ent.Scoped, keys map[dest
 }
 
 // entries is the Consent history of destination on ch in the order its facts occurred: its consent
-// Events, and the rows no Event stands for.
-func (r *historyRead) entries(ch channels.Channel, destination string) []HistoryEntry {
+// Events, and the rows no Event stands for. A row whose Sending source does not read is an error: the
+// database's check constraint keeps its kind and its Automation reference together.
+func (r *historyRead) entries(ch channels.Channel, destination string) ([]HistoryEntry, error) {
 	k := destKey{ch, destination}
 	facts := r.facts[k]
 	out := make([]HistoryEntry, 0, len(facts))
 	for i := range facts {
 		out = append(out, entryOf(facts[i].fact, facts[i].event))
 	}
-	stamp := func(src sendingsource.Source) *ent.ConsentStamp {
-		st, _ := lo.Find(r.stamps[k], func(st *ent.ConsentStamp) bool {
-			s, err := sendingsource.Of(st.SendingSource, st.AutomationID)
-			return err == nil && s == src
-		})
-		return st
+	stamps, err := stampsBySource(r.stamps[k])
+	if err != nil {
+		return nil, err
 	}
+	stamp := func(src sendingsource.Source) *ent.ConsentStamp { return stamps[src] }
 	// An opt-out that stands with no Event of it after its latest return stands on its row.
 	for _, u := range r.optOuts[k] {
 		src, err := sendingsource.Of(u.SendingSource, u.AutomationID)
-		if err != nil || standsOnEvent(facts, src) {
+		if err != nil {
+			return nil, fmt.Errorf("read the sending source of opt-out %d: %w", u.ID, err)
+		}
+		if standsOnEvent(facts, src) {
 			continue
 		}
 		at := u.CreatedAt
@@ -358,7 +363,23 @@ func (r *historyRead) entries(ch channels.Channel, destination string) []History
 			out = append(out, HistoryEntry{Kind: kind, OccurredAt: at.UTC(), TrackingProvenance: new(u.Provenance)})
 		}
 	}
-	return sorted(out)
+	return sorted(out), nil
+}
+
+// stampsBySource is the consent stamps of a Destination by their Sending source, the first of each
+// in the order they were read.
+func stampsBySource(stamps []*ent.ConsentStamp) (map[sendingsource.Source]*ent.ConsentStamp, error) {
+	out := make(map[sendingsource.Source]*ent.ConsentStamp, len(stamps))
+	for _, st := range stamps {
+		src, err := sendingsource.Of(st.SendingSource, st.AutomationID)
+		if err != nil {
+			return nil, fmt.Errorf("read the sending source of consent stamp %d: %w", st.ID, err)
+		}
+		if _, ok := out[src]; !ok {
+			out[src] = st
+		}
+	}
+	return out, nil
 }
 
 // standsOnEvent reports whether the latest opt-out or return of src among facts that changed the
@@ -392,26 +413,31 @@ func entryOf(f events.ConsentFact, e *ent.Event) HistoryEntry {
 	out := HistoryEntry{Kind: HistoryKind(f.Kind), OccurredAt: e.OccurredAt.UTC(), ChangedNothing: f.ChangedNothing}
 	switch f.Kind {
 	case events.ConsentConfirmed:
-		if p := confirmation.Provenance(f.Provenance); confirmation.ProvenanceValidator(p) == nil {
-			out.Provenance = &p
-		}
+		out.Provenance = known(confirmation.Provenance(f.Provenance), confirmation.ProvenanceValidator)
 		out.Wording, out.Source, out.Brand = lo.EmptyableToPtr(f.Wording), lo.EmptyableToPtr(f.EvidenceSource), lo.EmptyableToPtr(f.Brand)
 	case events.ConsentOptedOut:
 		out.SendingSource = f.SendingSource
-		if v := unsubscribe.Via(f.Via); unsubscribe.ViaValidator(v) == nil {
-			out.Via = &v
-		}
+		out.Via = known(unsubscribe.Via(f.Via), unsubscribe.ViaValidator)
 		if !f.ChangedNothing {
 			out.Message = messageOf(f.Channel, e)
 		}
 	case events.ConsentReturned:
 		out.SendingSource = f.SendingSource
 	case events.ConsentTrackingGranted, events.ConsentTrackingDenied:
-		if p := engagementtrackingconsent.Provenance(f.Provenance); engagementtrackingconsent.ProvenanceValidator(p) == nil {
-			out.TrackingProvenance = &p
-		}
+		out.TrackingProvenance = known(engagementtrackingconsent.Provenance(f.Provenance), engagementtrackingconsent.ProvenanceValidator)
 	}
 	return out
+}
+
+// known is v, a value an Event's property holds, when it is one its enum has; nil when the Event
+// carries none ("") or a value the enum does not have. That is the decision, not an error to pass on:
+// an Event is kept whatever its age (ADR 0019) and records what the code of its day wrote, so its
+// entry shows the value as not said rather than failing the Contact's whole history.
+func known[T ~string](v T, valid func(T) error) *T {
+	if err := valid(v); err != nil {
+		return nil
+	}
+	return &v
 }
 
 // sorted is entries in the order they occurred; facts of the same moment keep the order they were

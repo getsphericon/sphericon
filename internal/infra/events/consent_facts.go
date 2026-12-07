@@ -93,9 +93,14 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 	case systemevent.EmailResubscribed:
 		// The return's way is a vocabulary of its own (ResubscribedViaConfirmation), not an opt-out's.
 		f.Channel, f.Kind, f.Via = channels.Email, ConsentReturned, ""
-		if src, err := sendingsource.Of(sendingsource.Kind(text("source")), e.AutomationID); err == nil {
-			f.SendingSource = &src
+		src, err := sendingsource.Of(sendingsource.Kind(text("source")), e.AutomationID)
+		if err != nil {
+			// email.resubscribed carries the kind alone and names no Automation (a return to
+			// everything is the one recorded, ADR 0013): a source it does not say in full is none,
+			// as SendingSource allows, rather than a failed read of the whole history.
+			break
 		}
+		f.SendingSource = &src
 	case systemevent.TelegramResubscribed:
 		f.Channel, f.Kind, f.SendingSource = channels.Telegram, ConsentReturned, &everything
 	case systemevent.ContactConsentSuperseded:
