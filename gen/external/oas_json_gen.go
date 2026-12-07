@@ -44631,6 +44631,8 @@ func (s *OptOutVia) Decode(d *jx.Decoder) error {
 		*s = OptOutViaBlock
 	case OptOutViaLink:
 		*s = OptOutViaLink
+	case OptOutViaOneClick:
+		*s = OptOutViaOneClick
 	case OptOutViaRefusedSend:
 		*s = OptOutViaRefusedSend
 	case OptOutViaManual:

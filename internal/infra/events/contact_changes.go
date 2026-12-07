@@ -330,9 +330,13 @@ const (
 	// UnsubscribedByBlock is the person blocking the bot, which Telegram reported by an update or
 	// by refusing a send.
 	UnsubscribedByBlock = "block"
-	// UnsubscribedByLink is a click on the `unsubscribe_url` link of a message, scoped to its source.
+	// UnsubscribedByLink is a click on the `unsubscribe_url` link of a message, scoped to its source:
+	// on email the opt-out made on the page that link leads to.
 	UnsubscribedByLink = "link"
-	// UnsubscribedByManual is an opt-out recorded by hand, through the API.
+	// UnsubscribedByOneClick is a mailbox provider's one-click request on an email's
+	// `List-Unsubscribe` link (`List-Unsubscribe-Post`, RFC 8058).
+	UnsubscribedByOneClick = "one_click"
+	// UnsubscribedByManual is an opt-out recorded by hand, through the app or the API.
 	UnsubscribedByManual = "manual"
 	// UnsubscribedByImported is an opt-out an import brought from another platform (ADR 0138).
 	UnsubscribedByImported = "imported"

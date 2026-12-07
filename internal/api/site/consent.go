@@ -30,8 +30,8 @@ func (h *Handlers) SitePublicConfirmationsPerform(ctx context.Context, params si
 	return nil
 }
 
-// SitePublicUnsubscribesPerform is the unsubscribe page's button (ADR 0012): the
-// same effect as POST /e/u/{token}, which stays for the mailbox one-click POST.
+// SitePublicUnsubscribesPerform is the unsubscribe page's button (ADR 0012), recorded `link`: the
+// same effect as POST /e/u/{token}, which stays for the mailbox one-click POST (`one_click`).
 func (h *Handlers) SitePublicUnsubscribesPerform(ctx context.Context, params siteapi.SitePublicUnsubscribesPerformParams) error {
 	target, err := h.tracker.DecodeUnsub(params.Token)
 	if err != nil {

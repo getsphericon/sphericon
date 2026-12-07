@@ -3171,7 +3171,7 @@ export type ContactExportUnsubscribe = {
    */
   sendingSource: SendingSource;
   /**
-   * How the person stopped; null on email
+   * How the person stopped; null on an opt-out recorded before every opt-out said how
    */
   via: OptOutVia | null;
   /**
@@ -6493,20 +6493,21 @@ export type OpenRate = {
 };
 
 /**
- * How a person stopped on a Channel other than email (ADR 0077): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link (link), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
  */
 export const OptOutVia = {
   KEYWORD: 'keyword',
   BUTTON: 'button',
   BLOCK: 'block',
   LINK: 'link',
+  ONE_CLICK: 'one_click',
   REFUSED_SEND: 'refused_send',
   MANUAL: 'manual',
   IMPORTED: 'imported'
 } as const;
 
 /**
- * How a person stopped on a Channel other than email (ADR 0077): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link (link), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
 
@@ -8025,18 +8026,12 @@ export type SendingSourceInput = {
   automationId?: EntityId;
 };
 
-/**
- * What a Sending source is: every message of the Workspace on the Channel, the scope of a person who leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation (automation)
- */
 export const SendingSourceKind = {
   EVERYTHING: 'everything',
   BROADCASTS: 'broadcasts',
   AUTOMATION: 'automation'
 } as const;
 
-/**
- * What a Sending source is: every message of the Workspace on the Channel, the scope of a person who leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation (automation)
- */
 export type SendingSourceKind = typeof SendingSourceKind[keyof typeof SendingSourceKind];
 
 /**

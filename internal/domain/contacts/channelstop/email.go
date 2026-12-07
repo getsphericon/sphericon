@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -25,7 +26,8 @@ type EmailStop struct {
 	// Destination is the address in its Email case (emailcase.Of).
 	Destination string
 	Source      sendingsource.Source
-	// Via is how the person opted out: one of events.UnsubscribedBy*.
+	// Via is how the person opted out: one of events.UnsubscribedBy*, which the opt-out's row and
+	// email.unsubscribed both carry.
 	Via string
 	// At is when the person opted out (ADR 0154).
 	At                                        time.Time
@@ -59,7 +61,7 @@ func (d EmailStopped) ContactID() int64 { return d.stop.ContactID }
 func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (EmailStopped, error) {
 	change, err := m.unsubs.Add(ctx, s, unsubscribes.OptOut{
 		Channel: channels.Email, Destination: st.Destination, Source: st.Source, ContactID: st.ContactID,
-		At: consentstamps.At(st.At),
+		Via: unsubscribe.Via(st.Via), At: consentstamps.At(st.At),
 	})
 	if err != nil {
 		return EmailStopped{}, err

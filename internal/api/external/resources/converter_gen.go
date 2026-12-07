@@ -1876,6 +1876,8 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.Opt
 		externalapiOptOutVia = external.OptOutViaLink
 	case unsubscribe.ViaManual:
 		externalapiOptOutVia = external.OptOutViaManual
+	case unsubscribe.ViaOneClick:
+		externalapiOptOutVia = external.OptOutViaOneClick
 	case unsubscribe.ViaRefusedSend:
 		externalapiOptOutVia = external.OptOutViaRefusedSend
 	default:

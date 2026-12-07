@@ -549,7 +549,10 @@ On email the opt-out is offered two ways with **identical scope**: the visible f
 ADR 0012), both carrying the same source-scoped token; a mailbox provider's one-click button never
 reaches the `everything` scope. The endpoint is **method-split for safety**: `GET` renders the
 **Preference page** and changes nothing, `POST` performs the opt-out — so link scanners and security
-proxies that GET every email link cannot silently unsubscribe a live subscriber.
+proxies that GET every email link cannot silently unsubscribe a live subscriber. An email
+Unsubscribe keeps how the person stopped as well (`via`: `link` from the page the footer link leads
+to, `one_click` from the header's request, `manual`, `imported`), which `email.unsubscribed` carries;
+it is not personal data and outlives an Erasure with the row (ADR 0213).
 _Avoid_: Opt-out flag, status
 
 **Unsubscribe recording**:

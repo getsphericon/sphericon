@@ -60,10 +60,18 @@ func (u *UseCase) RecordLink(ctx context.Context, s *ent.Scoped, target linktarg
 	return u.record(ctx, s, target, stop{via: events.UnsubscribedByLink, at: u.now()})
 }
 
-// stop is how and when an opt-out recorded through the link's effects was made: by the link or by
-// hand through the API, now.
+// RecordOneClick is RecordLink for a mailbox provider's one-click request on an email's
+// `List-Unsubscribe` link (RFC 8058): the same effects, the opt-out made `one_click`. A token of
+// another Channel, which no `List-Unsubscribe` header carries, records as its link does.
+func (u *UseCase) RecordOneClick(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) error {
+	return u.record(ctx, s, target, stop{via: events.UnsubscribedByOneClick, at: u.now()})
+}
+
+// stop is how and when an opt-out recorded through the link's effects was made: by the link, by a
+// one-click request or by hand through the API, now.
 type stop struct {
-	// via is one of events.UnsubscribedBy*, which email.unsubscribed carries.
+	// via is one of events.UnsubscribedBy*, which an email opt-out's row and email.unsubscribed
+	// carry; a Telegram or SMS link records `link` whatever it says.
 	via string
 	at  time.Time
 	// byHand is an opt-out made by another route than a link: it names the Contact whose address
@@ -122,8 +130,8 @@ func (u *UseCase) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publ
 	return u.stops.PublishEmailStop(ctx, sc, stopped)
 }
 
-// stopTelegram records the opt-out of a Telegram link with the Channel stops' Telegram effects (on
-// email the email.unsubscribed Event says how, on Telegram the row does) and adds the effects above
+// stopTelegram records the opt-out of a Telegram link with the Channel stops' Telegram effects (the
+// row and telegram.unsubscribed say `link`) and adds the effects above
 // contacts (exitAndAttribute) before the telegram.unsubscribed of every Contact the user is Bound
 // to, in the transaction sc is bound to.
 func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, st stop) error {

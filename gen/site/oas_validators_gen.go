@@ -10662,6 +10662,8 @@ func (s OptOutVia) Validate() error {
 		return nil
 	case "link":
 		return nil
+	case "one_click":
+		return nil
 	case "refused_send":
 		return nil
 	case "manual":

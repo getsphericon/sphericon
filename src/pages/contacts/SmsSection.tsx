@@ -49,6 +49,8 @@ export function SmsSection({ workspaceId, contactId }: Props) {
     button: t(($) => $.contacts.smsOptOutViaButton),
     block: t(($) => $.contacts.smsOptOutViaBlock),
     link: t(($) => $.contacts.smsOptOutViaLink),
+    // An email-only way; the type covers every Channel, so the SMS section names it too.
+    one_click: t(($) => $.contacts.smsOptOutViaOneClick),
     refused_send: t(($) => $.contacts.smsOptOutViaRefusedSend),
     manual: t(($) => $.contacts.smsOptOutViaManual),
     imported: t(($) => $.contacts.smsOptOutViaImported),
