@@ -24,6 +24,7 @@ import { useConfirmationProvenances, useOptOutVias } from '../../hooks/useConsen
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
+import { channelConsent } from './channelConsent.ts'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
@@ -50,10 +51,10 @@ export function EmailSection(props: Props) {
 
 function EmailConsent({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
-  const { channels } = useSuspenseQuery(
+  const consent = useSuspenseQuery(
     siteContactConsentsGetOptions({ path: { workspaceId, contactId } }),
   ).data
-  const email = channels.find((entry) => entry.channel === 'email')
+  const email = channelConsent(consent, 'email')
   if (!email) {
     return null
   }

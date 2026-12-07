@@ -18,6 +18,7 @@ import { useConfirmationProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
+import { channelConsent } from './channelConsent.ts'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
@@ -56,7 +57,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
 
   const provenances = useConfirmationProvenances()
 
-  const sms = consent.data?.channels.find((entry) => entry.channel === 'sms')
+  const sms = channelConsent(consent.data, 'sms')
   if (!sms) {
     return null
   }
