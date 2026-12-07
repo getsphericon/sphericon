@@ -52,7 +52,7 @@ test('lists the skipped entries with their reasons, each contact a link to the c
   await expect.element(screen.getByText('Enrolled before')).toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText('An enrollment was active')).toBeInTheDocument()
-  await expect.element(screen.getByText('1-2/2')).toBeInTheDocument()
+  await expect.element(screen.getByText('2 rows')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: testId(7) }))
     .toHaveAttribute('href', `/workspaces/101/contacts/${testId(7)}`)

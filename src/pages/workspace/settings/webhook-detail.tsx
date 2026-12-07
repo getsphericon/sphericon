@@ -1,6 +1,5 @@
-import { Badge, Button, EmptyState, Group, Stack, Text, Title } from '@mantine/core'
+import { Badge, EmptyState, Group, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
@@ -46,17 +45,13 @@ function AttemptHistory({ attempts }: { attempts: SiteWebhookAttempt[] }) {
   )
 }
 
-function renderAttemptHistory({ record }: { record: { attempts: SiteWebhookAttempt[] } }) {
-  return <AttemptHistory attempts={record.attempts} />
-}
-
 function WebhookDetail() {
   const { workspaceId, webhookId } = Route.useParams()
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const listOptions = siteWebhooksGetOptions({ path: { workspaceId, id: webhookId } })
   const { data } = useSuspenseQuery(listOptions)
-  const [expanded, setExpanded] = useState<unknown[]>([])
+
   const kind = useResourceKind('webhook')
   const groups = Map.groupBy(data.recentAttempts ?? [], (row) => row.deliveryId)
   const deliveries = [...groups.values()].flatMap((attempts) =>
@@ -83,57 +78,46 @@ function WebhookDetail() {
       <Title order={2}>{t(($) => $.settings.webhooks.recentDeliveries)}</Title>
       <TableRefresh queryKey={listOptions.queryKey} />
       <DataTable
-        withTableBorder
-        minHeight={deliveries.length > 0 ? 0 : 200}
-        records={deliveries}
-        idAccessor={(row) => row.latest.id}
+        data={deliveries}
+        // By the latest attempt, so an open delivery stays open when the attempts come again.
+        getRowId={(row) => row.latest.id}
         emptyState={<EmptyState title={t(($) => $.settings.webhooks.noAttempts)} />}
         columns={[
           {
-            accessor: 'time',
-            title: t(($) => $.settings.webhooks.requestTime),
-            render: ({ latest }) => formatDateTime(latest.createdAt),
+            id: 'time',
+            header: t(($) => $.settings.webhooks.requestTime),
+            cell: ({ row: { original: delivery } }) => formatDateTime(delivery.latest.createdAt),
           },
           {
-            accessor: 'event',
-            title: t(($) => $.settings.webhooks.testEventLabel),
-            render: ({ latest }) => <EventActionName action={latest.eventType} />,
+            id: 'event',
+            header: t(($) => $.settings.webhooks.testEventLabel),
+            cell: ({ row: { original: delivery } }) => (
+              <EventActionName action={delivery.latest.eventType} />
+            ),
           },
           {
-            accessor: 'deliveryId',
-            title: t(($) => $.settings.webhooks.deliveryId),
-            render: ({ latest }) => latest.deliveryId,
+            id: 'deliveryId',
+            header: t(($) => $.settings.webhooks.deliveryId),
+            cell: ({ row: { original: delivery } }) => delivery.latest.deliveryId,
           },
           {
-            accessor: 'status',
-            title: t(($) => $.settings.webhooks.statusColumn),
-            render: ({ latest }) => <AttemptResult attempt={latest} />,
+            id: 'status',
+            header: t(($) => $.settings.webhooks.statusColumn),
+            cell: ({ row: { original: delivery } }) => <AttemptResult attempt={delivery.latest} />,
           },
           {
-            accessor: 'attempts',
-            title: t(($) => $.settings.webhooks.recentAttempts),
-            render: ({ latest, attempts }) =>
-              attempts.length === 1 ? (
-                attempts.length
-              ) : (
-                <Button
-                  size="compact-xs"
-                  variant="subtle"
-                  aria-expanded={expanded.includes(latest.id)}
-                  onClick={() => setExpanded(expanded.includes(latest.id) ? [] : [latest.id])}
-                >
-                  {t(($) => $.settings.webhooks.showAttempts, { count: attempts.length })}
-                </Button>
-              ),
+            id: 'attempts',
+            header: t(($) => $.settings.webhooks.recentAttempts),
+            meta: { align: 'end' },
+            cell: ({ row: { original: delivery } }) => delivery.attempts.length,
           },
         ]}
         // A delivery tried more than once opens its attempts under it, by a click on the row or
-        // its button.
+        // its chevron.
         rowClick={{
           expand: {
-            expandable: ({ record }) => record.attempts.length > 1,
-            expanded: { recordIds: expanded, onRecordIdsChange: setExpanded },
-            content: renderAttemptHistory,
+            canExpand: (delivery) => delivery.attempts.length > 1,
+            content: (delivery) => <AttemptHistory attempts={delivery.attempts} />,
           },
         }}
       />

@@ -1,4 +1,4 @@
-import { Box, EmptyState, Button, Group, Menu, Modal, Stack } from '@mantine/core'
+import { Box, EmptyState, Button, Menu, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconListDetails, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -59,57 +59,53 @@ function SendingDomainsTable({
   return (
     <>
       <DataTable
-        minHeight={records.length === 0 ? 200 : 0}
-        withTableBorder
-        rowClick={{ open: ({ record }) => onShowRecords(record.id) }}
-        records={records}
-        idAccessor="id"
+        rowClick={{ open: (record) => onShowRecords(record.id) }}
+        data={records}
         emptyState={<EmptyState title={t(($) => $.settings.sendingDomains.empty)} />}
         columns={[
           {
-            accessor: 'domain',
-            render: (record) => (
+            accessorKey: 'domain',
+            header: t(($) => $.settings.sendingDomains.domainLabel),
+            cell: ({ row: { original: record } }) => (
               <RowButton onClick={() => onShowRecords(record.id)}>{record.domain}</RowButton>
             ),
           },
           {
-            accessor: 'verified',
-            title: t(($) => $.settings.sendingDomains.statusColumn),
-            render: (record) => <SendingDomainStatus record={record} />,
+            accessorKey: 'verified',
+            header: t(($) => $.settings.sendingDomains.statusColumn),
+            cell: ({ row: { original: record } }) => <SendingDomainStatus record={record} />,
           },
           {
-            accessor: 'actions',
-            title: '',
-            textAlign: 'right',
-            render: (record) => {
+            id: 'actions',
+            header: '',
+            meta: { type: 'actions' },
+            cell: ({ row: { original: record } }) => {
               if (!canEdit) {
                 return null
               }
               return (
-                <Group justify="flex-end">
-                  <RowActionsMenu>
-                    <Menu.Item
-                      leftSection={<IconListDetails size={16} />}
-                      onClick={() => onShowRecords(record.id)}
-                    >
-                      {t(($) => $.settings.sendingDomains.showRecords)}
-                    </Menu.Item>
-                    <Menu.Item
-                      leftSection={<IconRefresh size={16} />}
-                      disabled={verifying}
-                      onClick={() => onVerify(record.id)}
-                    >
-                      {t(($) => $.settings.sendingDomains.verify)}
-                    </Menu.Item>
-                    <Menu.Item
-                      leftSection={<IconTrash size={16} />}
-                      color="red"
-                      onClick={() => onDelete(record)}
-                    >
-                      {t(($) => $.actions.delete)}
-                    </Menu.Item>
-                  </RowActionsMenu>
-                </Group>
+                <RowActionsMenu>
+                  <Menu.Item
+                    leftSection={<IconListDetails size={16} />}
+                    onClick={() => onShowRecords(record.id)}
+                  >
+                    {t(($) => $.settings.sendingDomains.showRecords)}
+                  </Menu.Item>
+                  <Menu.Item
+                    leftSection={<IconRefresh size={16} />}
+                    disabled={verifying}
+                    onClick={() => onVerify(record.id)}
+                  >
+                    {t(($) => $.settings.sendingDomains.verify)}
+                  </Menu.Item>
+                  <Menu.Item
+                    leftSection={<IconTrash size={16} />}
+                    color="red"
+                    onClick={() => onDelete(record)}
+                  >
+                    {t(($) => $.actions.delete)}
+                  </Menu.Item>
+                </RowActionsMenu>
               )
             },
           },

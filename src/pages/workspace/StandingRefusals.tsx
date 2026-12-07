@@ -10,7 +10,6 @@ import type {
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useOptOutVias, useTrackingProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 // A refusal that stands for a looked-up address, whatever its kind: what it refuses, on which
 // Channel, how it was made and since when (a dash where its kind does not say).
@@ -71,28 +70,13 @@ export function StandingRefusals({ held }: { held: SiteContactHoldings }) {
   return (
     <DataTable
       rowClick="none"
-      minHeight={rows.length > 0 ? 0 : 150}
-      withTableBorder
       striped
-      records={rows}
-      idAccessor="id"
+      data={rows}
       columns={[
-        {
-          accessor: 'refusal',
-          title: t(($) => $.settings.privacy.refusalColumn),
-        } satisfies FieldColumn<Row>,
-        {
-          accessor: 'channel',
-          title: t(($) => $.settings.privacy.channelColumn),
-        } satisfies FieldColumn<Row>,
-        {
-          accessor: 'how',
-          title: t(($) => $.settings.privacy.howColumn),
-        } satisfies FieldColumn<Row>,
-        {
-          accessor: 'since',
-          title: t(($) => $.settings.privacy.sinceColumn),
-        } satisfies FieldColumn<Row>,
+        { accessorKey: 'refusal', header: t(($) => $.settings.privacy.refusalColumn) },
+        { accessorKey: 'channel', header: t(($) => $.settings.privacy.channelColumn) },
+        { accessorKey: 'how', header: t(($) => $.settings.privacy.howColumn) },
+        { accessorKey: 'since', header: t(($) => $.settings.privacy.sinceColumn) },
       ]}
       emptyState={<EmptyState title={t(($) => $.settings.privacy.standingEmpty)} />}
     />

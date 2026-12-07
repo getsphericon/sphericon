@@ -1,4 +1,4 @@
-import { Group, Menu, Stack } from '@mantine/core'
+import { Menu, Stack } from '@mantine/core'
 import { IconPencil, IconTrash } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +17,6 @@ import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/te
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { templatesListQuery } from '../../utils/listQueries.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function TemplatesListPage() {
   const { t } = useTranslation()
@@ -81,36 +80,37 @@ export function TemplatesListPage() {
         rowClick={{ link: templateEditor }}
         columns={[
           {
-            accessor: 'name',
-            title: t(($) => $.templates.nameLabel),
-            render: (record) => <RowLink link={templateEditor(record)}>{record.name}</RowLink>,
+            accessorKey: 'name',
+            header: t(($) => $.templates.nameLabel),
+            cell: ({ row: { original: record } }) => (
+              <RowLink link={templateEditor(record)}>{record.name}</RowLink>
+            ),
           },
           {
-            accessor: 'subject',
-            title: t(($) => $.templates.subjectLabel),
-          } satisfies FieldColumn<SiteEmailTemplateResource>,
+            accessorKey: 'subject',
+            header: t(($) => $.templates.subjectLabel),
+          },
           {
-            accessor: 'actions',
-            title: t(($) => $.table.actions),
-            render: (record) => (
-              <Group justify="flex-end">
-                <RowActionsMenu>
-                  <MenuItemLink
-                    leftSection={<IconPencil size={16} />}
-                    to={templatesEditRoute.to}
-                    params={{ workspaceId, templateId: record.id }}
-                  >
-                    {t(($) => $.actions.edit)}
-                  </MenuItemLink>
-                  <Menu.Item
-                    leftSection={<IconTrash size={16} />}
-                    color="red"
-                    onClick={() => deleteTemplate(record.id)}
-                  >
-                    {t(($) => $.actions.delete)}
-                  </Menu.Item>
-                </RowActionsMenu>
-              </Group>
+            id: 'actions',
+            header: t(($) => $.table.actions),
+            meta: { type: 'actions' },
+            cell: ({ row: { original: record } }) => (
+              <RowActionsMenu>
+                <MenuItemLink
+                  leftSection={<IconPencil size={16} />}
+                  to={templatesEditRoute.to}
+                  params={{ workspaceId, templateId: record.id }}
+                >
+                  {t(($) => $.actions.edit)}
+                </MenuItemLink>
+                <Menu.Item
+                  leftSection={<IconTrash size={16} />}
+                  color="red"
+                  onClick={() => deleteTemplate(record.id)}
+                >
+                  {t(($) => $.actions.delete)}
+                </Menu.Item>
+              </RowActionsMenu>
             ),
           },
         ]}

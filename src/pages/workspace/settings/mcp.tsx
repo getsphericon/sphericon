@@ -18,7 +18,6 @@ import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as mcpRoute } from '../../../routes/workspaces/$workspaceId/settings/mcp.tsx'
 import { DOCS_URL } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
-import type { FieldColumn } from '../../../utils/tableColumns.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // The guide with the Bearer token setup the app does not repeat.
@@ -94,35 +93,33 @@ function ConnectionsTable({ workspaceId }: { workspaceId: string }) {
   return (
     <DataTable
       rowClick="none"
-      minHeight={records.length === 0 ? 160 : 0}
-      withTableBorder
-      records={records}
-      idAccessor="id"
+      data={records}
       columns={[
         {
-          accessor: 'name',
-          title: t(($) => $.settings.connections.application),
-        } satisfies FieldColumn<(typeof records)[number]>,
-        {
-          accessor: 'userName',
-          title: t(($) => $.settings.connections.user),
-          render: (record) => `${record.userName} (${record.userEmail})`,
+          accessorKey: 'name',
+          header: t(($) => $.settings.connections.application),
         },
         {
-          accessor: 'scopes',
-          title: t(($) => $.settings.connections.scopes),
-          render: (record) => <ScopesBadge scopes={record.scopes} />,
+          accessorKey: 'userName',
+          header: t(($) => $.settings.connections.user),
+          cell: ({ row: { original: record } }) => `${record.userName} (${record.userEmail})`,
         },
         {
-          accessor: 'createdAt',
-          title: t(($) => $.settings.connections.created),
-          render: (record) => formatDate(record.createdAt),
+          accessorKey: 'scopes',
+          header: t(($) => $.settings.connections.scopes),
+          cell: ({ row: { original: record } }) => <ScopesBadge scopes={record.scopes} />,
         },
         {
-          accessor: 'actions',
-          title: '',
-          textAlign: 'right',
-          render: (record) => (
+          accessorKey: 'createdAt',
+          header: t(($) => $.settings.connections.created),
+          cell: ({ row: { original: record } }) => formatDate(record.createdAt),
+        },
+        {
+          id: 'actions',
+          header: '',
+          // A text button, wider than the grid's 80px actions column.
+          meta: { align: 'end' },
+          cell: ({ row: { original: record } }) => (
             <Button
               size="xs"
               variant="subtle"

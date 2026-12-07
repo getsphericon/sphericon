@@ -361,7 +361,7 @@ test('moving to another contact resets the events page to the first', async () =
 
   await expect.element(screen.getByRole('heading', { name: 'ada@example.com' })).toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Events' }).click()
-  await screen.getByRole('button', { name: '2', exact: true }).click()
+  await screen.getByRole('button', { name: 'Next page' }).click()
   await expect.poll(() => eventRequests.at(-1)).toEqual({ contactId: testId(9), page: '2' })
 
   await router.navigate({

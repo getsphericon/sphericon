@@ -221,20 +221,20 @@ function IntegrationsList({
             <Title order={5}>{channelLabels[channel]}</Title>
           ) : null}
           <DataTable
-            minHeight={rows.length === 0 ? 200 : 0}
-            withTableBorder
-            records={rows}
-            idAccessor="id"
+            data={rows}
             rowClick={{ link: credentials }}
             columns={[
               {
-                accessor: 'name',
-                render: (record) => <RowLink link={credentials(record)}>{record.name}</RowLink>,
+                accessorKey: 'name',
+                header: t(($) => $.settings.integrations.nameLabel),
+                cell: ({ row: { original: record } }) => (
+                  <RowLink link={credentials(record)}>{record.name}</RowLink>
+                ),
               },
               {
-                accessor: 'provider',
-                title: t(($) => $.settings.integrations.providerLabel),
-                render: (record) => {
+                accessorKey: 'provider',
+                header: t(($) => $.settings.integrations.providerLabel),
+                cell: ({ row: { original: record } }) => {
                   if (record.config.kind === 'telegram') {
                     return `@${record.config.username}`
                   }
@@ -242,76 +242,74 @@ function IntegrationsList({
                 },
               },
               {
-                accessor: 'isDefault',
-                title: t(($) => $.settings.integrations.default),
-                render: (record) =>
+                accessorKey: 'isDefault',
+                header: t(($) => $.settings.integrations.default),
+                cell: ({ row: { original: record } }) =>
                   record.isDefault ? t(($) => $.settings.integrations.default) : '',
               },
               {
-                accessor: 'providerLimit',
-                title: t(($) => $.settings.integrations.providerLimit.title),
-                render: (record) => (
+                accessorKey: 'providerLimit',
+                header: t(($) => $.settings.integrations.providerLimit.title),
+                cell: ({ row: { original: record } }) => (
                   <ProviderLimitStatus status={record.providerLimit} withWarnings />
                 ),
               },
               {
-                accessor: 'actions',
-                title: '',
-                render: (record) => (
-                  <Group gap="xs" wrap="nowrap" justify="flex-end">
-                    {canManage || historyOffered ? (
-                      <RowActionsMenu>
-                        {historyOffered ? (
-                          <HistoryMenuItem
-                            workspaceId={workspaceId}
-                            targetType={AUDIT_TARGET_INTEGRATION}
-                            targetId={record.id}
-                          />
-                        ) : null}
-                        {canManage && !record.isDefault ? (
+                id: 'actions',
+                header: '',
+                meta: { type: 'actions' },
+                cell: ({ row: { original: record } }) =>
+                  canManage || historyOffered ? (
+                    <RowActionsMenu>
+                      {historyOffered ? (
+                        <HistoryMenuItem
+                          workspaceId={workspaceId}
+                          targetType={AUDIT_TARGET_INTEGRATION}
+                          targetId={record.id}
+                        />
+                      ) : null}
+                      {canManage && !record.isDefault ? (
+                        <Menu.Item
+                          leftSection={<IconStar size={16} />}
+                          onClick={() => onMakeDefault(record)}
+                        >
+                          {t(($) => $.settings.integrations.makeDefault)}
+                        </Menu.Item>
+                      ) : null}
+                      {canManage ? (
+                        <>
+                          {record.config.kind === 'inbox' ? null : (
+                            <MenuItemLink
+                              leftSection={<IconKey size={16} />}
+                              to={credentialsRoute.to}
+                              params={{ workspaceId, integrationId: record.id }}
+                            >
+                              {t(($) => $.settings.integrations.credentials.open)}
+                            </MenuItemLink>
+                          )}
                           <Menu.Item
-                            leftSection={<IconStar size={16} />}
-                            onClick={() => onMakeDefault(record)}
+                            leftSection={<IconAdjustments size={16} />}
+                            onClick={() => onEditLimits(record)}
                           >
-                            {t(($) => $.settings.integrations.makeDefault)}
+                            {t(($) => $.settings.integrations.providerLimit.edit)}
                           </Menu.Item>
-                        ) : null}
-                        {canManage ? (
-                          <>
-                            {record.config.kind === 'inbox' ? null : (
-                              <MenuItemLink
-                                leftSection={<IconKey size={16} />}
-                                to={credentialsRoute.to}
-                                params={{ workspaceId, integrationId: record.id }}
-                              >
-                                {t(($) => $.settings.integrations.credentials.open)}
-                              </MenuItemLink>
-                            )}
-                            <Menu.Item
-                              leftSection={<IconAdjustments size={16} />}
-                              onClick={() => onEditLimits(record)}
-                            >
-                              {t(($) => $.settings.integrations.providerLimit.edit)}
-                            </Menu.Item>
-                            <Menu.Item
-                              leftSection={<IconInbox size={16} />}
-                              onClick={() => onInbound(record)}
-                            >
-                              {t(($) => $.settings.integrations.inbound.open)}
-                            </Menu.Item>
-                            <Menu.Item
-                              leftSection={<IconTrash size={16} />}
-                              color="red"
-                              onClick={() => onDelete(record)}
-                            >
-                              {t(($) => $.actions.delete)}
-                            </Menu.Item>
-                          </>
-                        ) : null}
-                      </RowActionsMenu>
-                    ) : null}
-                  </Group>
-                ),
+                          <Menu.Item
+                            leftSection={<IconInbox size={16} />}
+                            onClick={() => onInbound(record)}
+                          >
+                            {t(($) => $.settings.integrations.inbound.open)}
+                          </Menu.Item>
+                          <Menu.Item
+                            leftSection={<IconTrash size={16} />}
+                            color="red"
+                            onClick={() => onDelete(record)}
+                          >
+                            {t(($) => $.actions.delete)}
+                          </Menu.Item>
+                        </>
+                      ) : null}
+                    </RowActionsMenu>
+                  ) : null,
               },
             ]}
             emptyState={<EmptyState title={t(($) => $.settings.integrations.empty)} />}

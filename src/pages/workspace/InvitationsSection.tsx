@@ -1,4 +1,4 @@
-import { EmptyState, Button, Group, Menu, Modal, Stack } from '@mantine/core'
+import { EmptyState, Button, Menu, Modal, Stack } from '@mantine/core'
 import { IconBan } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -25,7 +25,6 @@ import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { can } from '../../utils/permissions.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 
 const INVITABLE_ROLES = zSiteInvitableRole.options
@@ -154,40 +153,36 @@ function InvitationsTable({
   return (
     <DataTable
       rowClick="none"
-      minHeight={invites.length > 0 ? 0 : 200}
-      withTableBorder
-      records={invites}
-      idAccessor="id"
+      data={invites}
       columns={[
         {
-          accessor: 'email',
-          title: t(($) => $.settings.members.emailLabel),
-        } satisfies FieldColumn<(typeof invites)[number]>,
-        {
-          accessor: 'role',
-          title: t(($) => $.settings.members.roleLabel),
-        } satisfies FieldColumn<(typeof invites)[number]>,
-        {
-          accessor: 'expiresAt',
-          title: t(($) => $.settings.members.expires),
-          render: (record) => formatDate(record.expiresAt),
+          accessorKey: 'email',
+          header: t(($) => $.settings.members.emailLabel),
         },
         {
-          accessor: 'actions',
-          title: '',
-          render: (record) =>
+          accessorKey: 'role',
+          header: t(($) => $.settings.members.roleLabel),
+        },
+        {
+          accessorKey: 'expiresAt',
+          header: t(($) => $.settings.members.expires),
+          cell: ({ row: { original: record } }) => formatDate(record.expiresAt),
+        },
+        {
+          id: 'actions',
+          header: '',
+          meta: { type: 'actions' },
+          cell: ({ row: { original: record } }) =>
             canManage ? (
-              <Group justify="flex-end">
-                <RowActionsMenu>
-                  <Menu.Item
-                    leftSection={<IconBan size={16} />}
-                    color="red"
-                    onClick={() => onRevoke(record.id)}
-                  >
-                    {t(($) => $.settings.members.revoke)}
-                  </Menu.Item>
-                </RowActionsMenu>
-              </Group>
+              <RowActionsMenu>
+                <Menu.Item
+                  leftSection={<IconBan size={16} />}
+                  color="red"
+                  onClick={() => onRevoke(record.id)}
+                >
+                  {t(($) => $.settings.members.revoke)}
+                </Menu.Item>
+              </RowActionsMenu>
             ) : null,
         },
       ]}

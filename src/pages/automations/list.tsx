@@ -1,4 +1,5 @@
-import { Anchor, Button, Group, Menu, Stack } from '@mantine/core'
+import { Anchor, Button, Menu, Stack } from '@mantine/core'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import {
   IconArchive,
@@ -14,14 +15,12 @@ import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { EventActionName } from '../../components/EventActionName.tsx'
-import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteAutomationsPublishMutation,
@@ -41,6 +40,7 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { getApiErrorMessage, isPostalAddressRequiredError } from '../../utils/apiErrors.ts'
+import { columnFilters, filterValues } from '../../utils/columnFilters.ts'
 import { draftState } from '../../utils/draftState.ts'
 import { automationsListQuery } from '../../utils/listQueries.ts'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
@@ -287,21 +287,28 @@ export function AutomationsListPage() {
               onChange={(next) => changeSearch({ archived: next })}
             />
           ),
-          toolbar: state && (
-            <ActiveTableFilters
-              filters={[
-                {
-                  key: 'state',
-                  label: t(($) => $.table.activeFilter, {
-                    label: t(($) => $.automations.statusLabel),
-                    value: t(($) => $.automations.state[state]),
-                  }),
-                  onRemove: () => changeSearch({ state: undefined }),
-                },
-              ]}
+          toolbar: (
+            <DataGrid.SelectFilter
+              column="status"
+              multiple={false}
+              data={zSiteAutomationState.options.map((value) => ({
+                value,
+                label: t(($) => $.automations.state[value]),
+              }))}
             />
           ),
           ...textFilter.header,
+        }}
+        // The status column filters by the Automation's state, which the URL keeps as `state`.
+        filters={{
+          value: columnFilters({ status: state }),
+          onChange: (next) =>
+            changeSearch({
+              state: zSiteAutomationState
+                .optional()
+                .catch(undefined)
+                .parse(filterValues(next).status),
+            }),
         }}
         sort={{
           column,
@@ -312,45 +319,26 @@ export function AutomationsListPage() {
         rowClick={{ link: automationReport }}
         columns={[
           {
-            accessor: SiteAutomationsSort.NAME,
-            title: t(($) => $.automations.nameLabel),
-            sortable: true,
-            render: (record) => <RowLink link={automationReport(record)}>{record.name}</RowLink>,
-          },
-          {
-            accessor: 'status',
-            title: t(($) => $.automations.statusLabel),
-            filter: (
-              <FilterSelect
-                comboboxProps={{ withinPortal: false }}
-                w={180}
-                clearable
-                aria-label={t(($) => $.automations.stateFilter)}
-                placeholder={t(($) => $.automations.stateAll)}
-                data={zSiteAutomationState.options.map((value) => ({
-                  value,
-                  label: t(($) => $.automations.state[value]),
-                }))}
-                value={state ?? null}
-                onChange={(next) =>
-                  changeSearch({
-                    state: zSiteAutomationState
-                      .optional()
-                      .catch(undefined)
-                      .parse(next ?? undefined),
-                  })
-                }
-              />
+            accessorKey: SiteAutomationsSort.NAME,
+            header: t(($) => $.automations.nameLabel),
+            enableSorting: true,
+            cell: ({ row: { original: record } }) => (
+              <RowLink link={automationReport(record)}>{record.name}</RowLink>
             ),
-            filtering: Boolean(state),
-            filterButtonLabel: t(($) => $.automations.stateFilter),
-            render: (record) => <AutomationStatusBadge automation={record} withDraftDetails />,
           },
           {
-            accessor: 'trigger',
-            title: t(($) => $.automations.triggerColumn),
+            accessorKey: 'status',
+            header: t(($) => $.automations.statusLabel),
+            filterFn: selectFilterFn,
+            cell: ({ row: { original: record } }) => (
+              <AutomationStatusBadge automation={record} withDraftDetails />
+            ),
+          },
+          {
+            id: 'trigger',
+            header: t(($) => $.automations.triggerColumn),
             // What enrolls Contacts: the live version's Trigger, or the draft's before publishing.
-            render: (record) => {
+            cell: ({ row: { original: record } }) => {
               const trigger = (record.live ?? record.draft)?.trigger
               if (trigger === undefined) {
                 return '-'
@@ -363,18 +351,17 @@ export function AutomationsListPage() {
             },
           },
           {
-            accessor: SiteAutomationsSort.CREATED_AT,
-            title: t(($) => $.automations.createdLabel),
-            sortable: true,
-            render: (record) => <RelativeTime value={record.createdAt} />,
+            accessorKey: SiteAutomationsSort.CREATED_AT,
+            header: t(($) => $.automations.createdLabel),
+            enableSorting: true,
+            cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
           },
           {
-            accessor: 'actions',
-            title: t(($) => $.table.actions),
-            render: (record) => (
-              <Group justify="flex-end">
-                <RowActionsMenu>{rowActions(record)}</RowActionsMenu>
-              </Group>
+            id: 'actions',
+            header: t(($) => $.table.actions),
+            meta: { type: 'actions' },
+            cell: ({ row: { original: record } }) => (
+              <RowActionsMenu>{rowActions(record)}</RowActionsMenu>
             ),
           },
         ]}

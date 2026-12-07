@@ -80,16 +80,16 @@ export function CapturedMessagesListPage() {
         rowClick={{ link: capturedMessage }}
         columns={[
           {
-            accessor: 'recipient',
-            title: t(($) => $.capturedMessages.recipient),
-            render: (record) => (
+            accessorKey: 'recipient',
+            header: t(($) => $.capturedMessages.recipient),
+            cell: ({ row: { original: record } }) => (
               <RowLink link={capturedMessage(record)}>{record.recipient}</RowLink>
             ),
           },
           {
-            accessor: 'subject',
-            title: t(($) => $.capturedMessages.subject),
-            render: (record) => (
+            accessorKey: 'subject',
+            header: t(($) => $.capturedMessages.subject),
+            cell: ({ row: { original: record } }) => (
               <Group gap="xs">
                 <Text size="sm">{record.subject}</Text>
                 {record.fromUnverified ? (
@@ -101,14 +101,15 @@ export function CapturedMessagesListPage() {
             ),
           },
           {
-            accessor: 'surface',
-            title: t(($) => $.capturedMessages.surface),
-            render: (record) => t(($) => $.capturedMessages.surfaces[record.surface]),
+            accessorKey: 'surface',
+            header: t(($) => $.capturedMessages.surface),
+            cell: ({ row: { original: record } }) =>
+              t(($) => $.capturedMessages.surfaces[record.surface]),
           },
           {
-            accessor: 'createdAt',
-            title: t(($) => $.capturedMessages.capturedAt),
-            render: (record) => formatDateTime(record.createdAt),
+            accessorKey: 'createdAt',
+            header: t(($) => $.capturedMessages.capturedAt),
+            cell: ({ row: { original: record } }) => formatDateTime(record.createdAt),
           },
         ]}
       />

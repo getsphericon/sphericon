@@ -55,27 +55,28 @@ function RecentActivity() {
         <CenteredEmptyState title={t(($) => $.recentActivity.empty)} />
       ) : (
         <DataTable
-          idAccessor="contactId"
-          records={data.items}
+          getRowId={(record) => record.contactId}
+          data={data.items}
           rowClick={{ link: contactHistory }}
-          noRecordsText={t(($) => $.recentActivity.empty)}
           columns={[
             {
-              accessor: 'contactLabel',
-              title: t(($) => $.recentActivity.contact),
-              render: (r) => (
-                <RowLink link={contactHistory(r)}>{r.contactLabel || r.contactId}</RowLink>
+              accessorKey: 'contactLabel',
+              header: t(($) => $.recentActivity.contact),
+              cell: ({ row: { original: record } }) => (
+                <RowLink link={contactHistory(record)}>
+                  {record.contactLabel || record.contactId}
+                </RowLink>
               ),
             },
             {
-              accessor: 'action',
-              title: t(($) => $.activity.action),
-              render: (r) => <EventActionCell action={r.action} />,
+              accessorKey: 'action',
+              header: t(($) => $.activity.action),
+              cell: ({ row: { original: record } }) => <EventActionCell action={record.action} />,
             },
             {
-              accessor: 'occurredAt',
-              title: t(($) => $.activity.time),
-              render: (r) => <RelativeTime value={r.occurredAt} />,
+              accessorKey: 'occurredAt',
+              header: t(($) => $.activity.time),
+              cell: ({ row: { original: record } }) => <RelativeTime value={record.occurredAt} />,
             },
           ]}
         />

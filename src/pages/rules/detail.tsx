@@ -159,28 +159,28 @@ function RuleDetail() {
         rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         columns={[
           {
-            accessor: 'createdAt',
-            title: t(($) => $.rules.firingFired),
-            render: (record) => formatDateTime(record.createdAt),
+            accessorKey: 'createdAt',
+            header: t(($) => $.rules.firingFired),
+            cell: ({ row: { original: record } }) => formatDateTime(record.createdAt),
           },
           {
-            accessor: 'action',
-            title: t(($) => $.rules.firingAction),
-            render: (record) => <EventActionCell action={record.action} />,
+            accessorKey: 'action',
+            header: t(($) => $.rules.firingAction),
+            cell: ({ row: { original: record } }) => <EventActionCell action={record.action} />,
           },
           {
-            accessor: 'contactId',
-            title: t(($) => $.rules.firingContact),
-            render: (record) => (
+            accessorKey: 'contactId',
+            header: t(($) => $.rules.firingContact),
+            cell: ({ row: { original: record } }) => (
               <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
                 {record.contactId}
               </ContactProfileLink>
             ),
           },
           {
-            accessor: 'results',
-            title: t(($) => $.rules.firingActions),
-            render: (record) => (
+            accessorKey: 'results',
+            header: t(($) => $.rules.firingActions),
+            cell: ({ row: { original: record } }) => (
               <Stack gap={4}>
                 {record.results.map((result, index) => (
                   // oxlint-disable-next-line react/no-array-index-key -- a firing's results are only read, in their order, and two may be alike

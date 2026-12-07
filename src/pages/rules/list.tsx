@@ -1,4 +1,4 @@
-import { Group, Menu, Stack } from '@mantine/core'
+import { Menu, Stack } from '@mantine/core'
 import { IconEye, IconPencil, IconPlayerPause, IconTrash, IconUpload } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -100,84 +100,85 @@ export function RulesListPage() {
         rowClick={{ link: ruleDetail }}
         columns={[
           {
-            accessor: 'name',
-            title: t(($) => $.rules.nameLabel),
-            render: (record) => <RowLink link={ruleDetail(record)}>{record.name}</RowLink>,
+            accessorKey: 'name',
+            header: t(($) => $.rules.nameLabel),
+            cell: ({ row: { original: record } }) => (
+              <RowLink link={ruleDetail(record)}>{record.name}</RowLink>
+            ),
           },
           {
             // What the Rule reacts to: its live version, else the draft of one never published.
-            accessor: 'live',
-            title: t(($) => $.rules.triggerColumn),
-            render: (record) => (
+            id: 'live',
+            header: t(($) => $.rules.triggerColumn),
+            cell: ({ row: { original: record } }) => (
               <EventActionNames actions={(record.live ?? record.draft)?.triggerEvents ?? []} />
             ),
           },
           {
-            accessor: 'status',
-            title: t(($) => $.rules.statusLabel),
-            render: (record) => <RuleStatusBadge rule={record} />,
+            accessorKey: 'status',
+            header: t(($) => $.rules.statusLabel),
+            cell: ({ row: { original: record } }) => <RuleStatusBadge rule={record} />,
           },
           {
-            accessor: 'actions',
-            title: t(($) => $.table.actions),
-            render: (record) => (
-              <Group justify="flex-end">
-                <RowActionsMenu>
-                  <MenuItemLink
-                    leftSection={<IconEye size={16} />}
-                    to={rulesDetailRoute.to}
-                    params={{ workspaceId, ruleId: record.id }}
-                  >
-                    {t(($) => $.actions.view)}
-                  </MenuItemLink>
-                  {record.status === 'active' ? (
-                    <Menu.Item
-                      leftSection={<IconPlayerPause size={16} />}
-                      onClick={() =>
-                        confirm({
-                          title: t(($) => $.rules.deactivateTitle),
-                          description: t(($) => $.rules.deactivateDescription),
-                          confirmLabel: t(($) => $.rules.deactivate),
-                          onConfirm: () =>
-                            deactivate.mutate({ path: { workspaceId, id: record.id } }),
-                        })
-                      }
-                    >
-                      {t(($) => $.rules.deactivate)}
-                    </Menu.Item>
-                  ) : (
-                    <Menu.Item
-                      leftSection={<IconUpload size={16} />}
-                      onClick={() =>
-                        publishReview.review({
-                          ruleId: record.id,
-                          publish: (revision) =>
-                            publish.mutate({
-                              path: { workspaceId, id: record.id },
-                              body: { revision },
-                            }),
-                        })
-                      }
-                    >
-                      {t(($) => $.rules.publish)}
-                    </Menu.Item>
-                  )}
-                  <MenuItemLink
-                    leftSection={<IconPencil size={16} />}
-                    to={rulesEditRoute.to}
-                    params={{ workspaceId, ruleId: record.id }}
-                  >
-                    {t(($) => $.actions.edit)}
-                  </MenuItemLink>
+            id: 'actions',
+            header: t(($) => $.table.actions),
+            meta: { type: 'actions' },
+            cell: ({ row: { original: record } }) => (
+              <RowActionsMenu>
+                <MenuItemLink
+                  leftSection={<IconEye size={16} />}
+                  to={rulesDetailRoute.to}
+                  params={{ workspaceId, ruleId: record.id }}
+                >
+                  {t(($) => $.actions.view)}
+                </MenuItemLink>
+                {record.status === 'active' ? (
                   <Menu.Item
-                    leftSection={<IconTrash size={16} />}
-                    color="red"
-                    onClick={() => deleteRule(record.id)}
+                    leftSection={<IconPlayerPause size={16} />}
+                    onClick={() =>
+                      confirm({
+                        title: t(($) => $.rules.deactivateTitle),
+                        description: t(($) => $.rules.deactivateDescription),
+                        confirmLabel: t(($) => $.rules.deactivate),
+                        onConfirm: () =>
+                          deactivate.mutate({ path: { workspaceId, id: record.id } }),
+                      })
+                    }
                   >
-                    {t(($) => $.actions.delete)}
+                    {t(($) => $.rules.deactivate)}
                   </Menu.Item>
-                </RowActionsMenu>
-              </Group>
+                ) : (
+                  <Menu.Item
+                    leftSection={<IconUpload size={16} />}
+                    onClick={() =>
+                      publishReview.review({
+                        ruleId: record.id,
+                        publish: (revision) =>
+                          publish.mutate({
+                            path: { workspaceId, id: record.id },
+                            body: { revision },
+                          }),
+                      })
+                    }
+                  >
+                    {t(($) => $.rules.publish)}
+                  </Menu.Item>
+                )}
+                <MenuItemLink
+                  leftSection={<IconPencil size={16} />}
+                  to={rulesEditRoute.to}
+                  params={{ workspaceId, ruleId: record.id }}
+                >
+                  {t(($) => $.actions.edit)}
+                </MenuItemLink>
+                <Menu.Item
+                  leftSection={<IconTrash size={16} />}
+                  color="red"
+                  onClick={() => deleteRule(record.id)}
+                >
+                  {t(($) => $.actions.delete)}
+                </Menu.Item>
+              </RowActionsMenu>
             ),
           },
         ]}

@@ -42,6 +42,10 @@ export default defineConfig({
   // Mantine's Anchor renders an <a>: jsx-no-target-blank checks it too.
   settings: { react: { linkComponents: ['Anchor'] } },
   rules: {
+    // A data grid's column renders its cells with a function in its definition (`cell`, `header`,
+    // `footer`), as TanStack Table documents; React Compiler keeps the columns, and with them each
+    // function, the same between renders.
+    'react/no-unstable-nested-components': ['error', { allowAsProps: true }],
     'typescript/no-explicit-any': 'error',
     'typescript/no-restricted-types': 'error',
     'typescript/no-misused-promises': 'error',
@@ -181,10 +185,10 @@ export default defineConfig({
               "Toasts live in the NotificationsProvider's own store: call `useNotify()` (src/hooks/useNotify.ts).",
           },
           {
-            name: 'mantine-datatable',
-            importNames: ['DataTable'],
+            name: '@mantine/data-grid',
+            importNames: ['useDataGrid'],
             message:
-              'A table is `DataTable` (src/components/DataTable.tsx): its scroll area takes keyboard focus.',
+              'A table is `DataTable` (src/components/DataTable.tsx), which declares what a click on its rows does.',
           },
           {
             name: '@mantine/core',
@@ -231,7 +235,7 @@ export default defineConfig({
       files: ['src/**'],
       rules: { 'react/jsx-no-literals': ['error', { allowedStrings: [':', '(', ')'] }] },
     },
-    // The files that wrap a restricted import: Mantine's PasswordInput and mantine-datatable's table.
+    // The files that wrap a restricted import: Mantine's PasswordInput and the data grid's store.
     {
       files: ['src/components/PasswordField.tsx', 'src/components/DataTable.tsx'],
       rules: { 'eslint/no-restricted-imports': 'off' },

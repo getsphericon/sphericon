@@ -56,30 +56,38 @@ export function FailedEnrollments({
         />
         <DataTable
           mt="md"
-          records={failed}
+          data={failed}
           rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
           columns={[
             {
-              accessor: 'contactId',
-              title: t(($) => $.automations.failedEnrollmentContact),
-              render: (record) => (
+              accessorKey: 'contactId',
+              header: t(($) => $.automations.failedEnrollmentContact),
+              cell: ({ row: { original: record } }) => (
                 <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
                   {record.contactId}
                 </ContactProfileLink>
               ),
             },
             {
-              accessor: 'reason',
-              title: t(($) => $.automations.failedEnrollmentReason),
-              render: ({ failure }) =>
+              id: 'reason',
+              header: t(($) => $.automations.failedEnrollmentReason),
+              cell: ({
+                row: {
+                  original: { failure },
+                },
+              }) =>
                 t(($) => $.automations.failureKind[failure.kind], {
                   status: Number(failure.status),
                 }),
             },
             {
-              accessor: 'response',
-              title: t(($) => $.automations.failedEnrollmentResponse),
-              render: ({ failure }) => (
+              id: 'response',
+              header: t(($) => $.automations.failedEnrollmentResponse),
+              cell: ({
+                row: {
+                  original: { failure },
+                },
+              }) => (
                 <Text size="sm" c="dimmed" lineClamp={2}>
                   {failure.excerpt}
                 </Text>

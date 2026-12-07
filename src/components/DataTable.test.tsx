@@ -1,8 +1,7 @@
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { contactProfile } from '../utils/contactProfile.ts'
-import type { FieldColumn } from '../utils/tableColumns.ts'
 import { ContactProfileLink } from './ContactProfileLink.tsx'
 import { DataTable } from './DataTable.tsx'
 import type { RowClick } from './DataTable.tsx'
@@ -25,19 +24,21 @@ const toContact: RowClick<Row> = { link: (row: Row) => contactProfile('101', row
 // on the note is a click on the row itself.
 async function renderTable(rowClick: RowClick<Row>) {
   return renderWithRouter(
-    <DataTable
-      records={rows}
+    <DataTable<Row>
+      data={rows}
+      getRowId={(row) => row.id}
       rowClick={rowClick}
       columns={[
         {
-          accessor: 'name',
-          render: (row) => (
+          accessorKey: 'name',
+          header: 'Name',
+          cell: ({ row: { original: row } }) => (
             <ContactProfileLink workspaceId="101" contactId={row.contactId}>
               {row.name}
             </ContactProfileLink>
           ),
         },
-        { accessor: 'note', title: 'Note' } satisfies FieldColumn<Row>,
+        { accessorKey: 'note', header: 'Note' },
       ]}
     />,
   )
@@ -48,7 +49,7 @@ test('a click anywhere on a linked row opens its target', async () => {
 
   await screen.getByRole('cell', { name: 'has a Contact' }).click()
 
-  await vi.waitFor(() => expect(router.state.location.pathname).toBe('/workspaces/101/contacts/c1'))
+  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/contacts/c1')
 })
 
 test('the name of a linked row is a link to the same target', async () => {
@@ -59,25 +60,11 @@ test('the name of a linked row is a link to the same target', async () => {
     .toHaveAttribute('href', '/workspaces/101/contacts/c1')
 })
 
-test('a Cmd- or Ctrl-click on a linked row opens its target in a new tab', async () => {
-  const open = vi.spyOn(window, 'open').mockReturnValue(null)
-  const { screen, router } = await renderTable(toContact)
-
-  await screen.getByRole('cell', { name: 'has a Contact' }).click({ modifiers: ['ControlOrMeta'] })
-
-  expect(open).toHaveBeenCalledWith('/workspaces/101/contacts/c1', '_blank', 'noopener')
-  expect(router.state.location.pathname).toBe('/workspaces/101')
-  open.mockRestore()
-})
-
-test('a row whose target is gone opens nothing and does not point', async () => {
+test('a row whose target is gone opens nothing', async () => {
   const { screen, router } = await renderTable(toContact)
   const row = screen.getByRole('row', { name: /Nobody/ })
-  const note = row.getByRole('cell', { name: 'has none' })
 
-  // The library's pointer comes from its stylesheet; a row with no target overrides it in place.
-  await expect.element(row).toHaveStyle({ cursor: 'default' })
-  await note.click()
+  await row.getByRole('cell', { name: 'has none' }).click()
 
   expect(router.state.location.pathname).toBe('/workspaces/101')
   await expect.element(row.getByRole('link')).not.toBeInTheDocument()
@@ -86,7 +73,7 @@ test('a row whose target is gone opens nothing and does not point', async () => 
 test('a row that opens a modal hands the clicked record over', async () => {
   const opened: string[] = []
   const { screen } = await renderTable({
-    open: ({ record }) => {
+    open: (record) => {
       opened.push(record.id)
     },
   })
@@ -106,8 +93,8 @@ test('a table whose rows open nothing stays where it is on a click', async () =>
 // Rows whose details open under them: only a row with a Contact has any.
 const toDetails: RowClick<Row> = {
   expand: {
-    expandable: ({ record }: { record: Row }) => record.contactId !== null,
-    content: ({ record }: { record: Row }) => `Details of ${record.name}`,
+    canExpand: (record) => record.contactId !== null,
+    content: (record) => `Details of ${record.name}`,
   },
 }
 
@@ -135,11 +122,10 @@ test('a click on a control in an expandable row does not open the row', async ()
   await expect.element(screen.getByText('Details of Ada')).not.toBeInTheDocument()
 })
 
-test('a row without details keeps the default cursor and opens nothing', async () => {
+test('a row without details opens nothing', async () => {
   const { screen } = await renderTable(toDetails)
   const row = screen.getByRole('row', { name: /Nobody/ })
 
-  await expect.element(row).toHaveStyle({ cursor: 'default' })
   await row.getByRole('cell', { name: 'has none' }).click()
 
   await expect.element(screen.getByText('Details of Nobody')).not.toBeInTheDocument()

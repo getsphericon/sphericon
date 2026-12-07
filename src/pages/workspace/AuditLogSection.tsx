@@ -1,5 +1,4 @@
 import {
-  ActionIcon,
   Anchor,
   Badge,
   Box,
@@ -17,7 +16,7 @@ import {
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
 import { useDisclosure } from '@mantine/hooks'
-import { IconChevronDown, IconChevronRight, IconDownload, IconHistory } from '@tabler/icons-react'
+import { IconDownload, IconHistory } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import {
   hashKey,
@@ -281,54 +280,47 @@ function AuditEntries({
   const items = query.data.pages.flatMap((page) => page.items)
   const { formatDateTime } = useFormat()
   const actorLabel = useActorLabel()
-  const [expanded, setExpanded] = useState<string[]>([])
-  const renderDetails = ({ record }: { record: AuditEntryResource }) => (
-    <EntryDetails
-      entry={record}
-      diff={entryDiff(record)}
-      filter={filter}
-      onFilterChange={onFilterChange}
-    />
-  )
-
-  if (items.length === 0) {
-    return (
-      <EmptyState
-        title={
-          Object.keys(auditQuery(filter)).length > 0
-            ? t(($) => $.settings.auditLog.noMatches)
-            : t(($) => $.settings.auditLog.empty)
-        }
-      />
-    )
-  }
 
   return (
     <>
       {/* An entry with details opens them under its row, by a click on the row or its chevron,
           so the list stays scannable. Its actor and target narrow the log to their entries. */}
       <DataTable
-        withTableBorder
-        records={items}
-        idAccessor="id"
+        data={items}
+        // By id, so an open entry stays open when the next page comes.
+        getRowId={(entry) => entry.id}
         rowClick={{
           expand: {
-            expandable: ({ record }) => hasDetails(record),
-            allowMultiple: true,
-            expanded: { recordIds: expanded, onRecordIdsChange: setExpanded },
-            content: renderDetails,
+            canExpand: hasDetails,
+            content: (entry) => (
+              <EntryDetails
+                entry={entry}
+                diff={entryDiff(entry)}
+                filter={filter}
+                onFilterChange={onFilterChange}
+              />
+            ),
           },
         }}
+        emptyState={
+          <EmptyState
+            title={
+              Object.keys(auditQuery(filter)).length > 0
+                ? t(($) => $.settings.auditLog.noMatches)
+                : t(($) => $.settings.auditLog.empty)
+            }
+          />
+        }
         columns={[
           {
-            accessor: 'occurredAt',
-            title: t(($) => $.settings.auditLog.time),
-            render: (entry) => formatDateTime(entry.occurredAt),
+            accessorKey: 'occurredAt',
+            header: t(($) => $.settings.auditLog.time),
+            cell: ({ row: { original: entry } }) => formatDateTime(entry.occurredAt),
           },
           {
-            accessor: 'actor',
-            title: t(($) => $.settings.auditLog.actor),
-            render: (entry) => (
+            accessorKey: 'actor',
+            header: t(($) => $.settings.auditLog.actor),
+            cell: ({ row: { original: entry } }) => (
               <>
                 <FilterValue
                   next={withActor(filter, actorValue(entry.actor))}
@@ -341,14 +333,14 @@ function AuditEntries({
             ),
           },
           {
-            accessor: 'action',
-            title: t(($) => $.settings.auditLog.action),
-            render: (entry) => <AuditActionName action={entry.action} />,
+            accessorKey: 'action',
+            header: t(($) => $.settings.auditLog.action),
+            cell: ({ row: { original: entry } }) => <AuditActionName action={entry.action} />,
           },
           {
-            accessor: 'target',
-            title: t(($) => $.settings.auditLog.target),
-            render: (entry) => (
+            accessorKey: 'target',
+            header: t(($) => $.settings.auditLog.target),
+            cell: ({ row: { original: entry } }) => (
               <FilterValue
                 next={targetFilter(filter, entry.target)}
                 onFilterChange={onFilterChange}
@@ -356,36 +348,6 @@ function AuditEntries({
                 <TargetLabel entry={entry} />
               </FilterValue>
             ),
-          },
-          {
-            accessor: 'details',
-            title: '',
-            width: 40,
-            render: (entry) => {
-              if (!hasDetails(entry)) {
-                return null
-              }
-              const open = expanded.includes(entry.id)
-              return (
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-expanded={open}
-                  aria-label={
-                    open
-                      ? t(($) => $.settings.auditLog.collapse)
-                      : t(($) => $.settings.auditLog.expand)
-                  }
-                  onClick={() =>
-                    setExpanded(
-                      open ? expanded.filter((id) => id !== entry.id) : [...expanded, entry.id],
-                    )
-                  }
-                >
-                  {open ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
-                </ActionIcon>
-              )
-            },
           },
         ]}
       />

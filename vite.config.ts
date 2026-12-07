@@ -92,6 +92,7 @@ export default defineConfig({
       '@dagrejs/dagre',
       '@mantine/charts',
       '@mantine/core',
+      '@mantine/data-grid',
       '@mantine/hooks',
       '@mantine/modals',
       '@mantine/notifications',
@@ -103,6 +104,7 @@ export default defineConfig({
       '@sphericon/analytics > uuid',
       '@sphericon/analytics > xstate',
       '@tanstack/react-form',
+      '@tanstack/react-table',
       '@tiptap/react',
       '@xyflow/react',
       'ahooks',
@@ -212,7 +214,12 @@ export default defineConfig({
             // An action that cannot happen (no element, or one covered) fails at 7s with
             // Playwright's reason, not at the test's timeout with none; Playwright has no bound of
             // its own.
-            provider: playwright({ actionTimeout: 7_000 }),
+            // The page prefers reduced motion, which the theme respects: no transition runs, and no
+            // action waits for an element to stop moving (src/test/renderWithProviders.tsx).
+            provider: playwright({
+              actionTimeout: 7_000,
+              contextOptions: { reducedMotion: 'reduce' },
+            }),
             instances: [{ browser: 'chromium' }],
             // A locator that finds nothing prints the page's ARIA tree (roles and names), not its
             // HTML too: Mantine's markup buries the tree in a CI log.

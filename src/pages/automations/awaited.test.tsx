@@ -84,8 +84,7 @@ test("a property of the awaited Event is inserted by the Wait for event's name a
   await screen.getByRole('combobox', { name: 'Event', exact: true }).click()
   await screen.getByRole('option', { name: 'awaited.purchase' }).click()
   await screen.getByRole('textbox', { name: 'Property name' }).fill('product')
-  // Enter inserts, as the Insert button does. Under env="test" the popover is not portaled, so it
-  // lies inside the step panel's ScrollArea, whose scrollFade mask clips the button out of reach.
+  // Enter inserts, as the Insert button does.
   await userEvent.keyboard('{Enter}')
   await save(screen)
 

@@ -227,27 +227,30 @@ function OptOutTable({
       <DataTable
         rowClick="none"
         withTableBorder
-        records={records}
+        data={records}
+        getRowId={(record) => record.id}
         columns={[
           {
-            accessor: 'sendingSource',
-            title: t(($) => $.contacts.emailOptOutSource),
-            render: (record) => <SendingSourceName {...named} source={record.sendingSource} />,
+            id: 'sendingSource',
+            header: t(($) => $.contacts.emailOptOutSource),
+            cell: ({ row: { original: record } }) => (
+              <SendingSourceName {...named} source={record.sendingSource} />
+            ),
           },
           {
-            accessor: 'optedOutAt',
-            title: t(($) => $.contacts.emailOptOutAt),
-            render: (record) => formatDateTime(record.optedOutAt),
+            id: 'optedOutAt',
+            header: t(($) => $.contacts.emailOptOutAt),
+            cell: ({ row: { original: record } }) => formatDateTime(record.optedOutAt),
           },
           {
-            accessor: 'via',
-            title: t(($) => $.contacts.emailOptOutVia),
-            render: (record) => (record.via ? vias[record.via] : '-'),
+            id: 'via',
+            header: t(($) => $.contacts.emailOptOutVia),
+            cell: ({ row: { original: record } }) => (record.via ? vias[record.via] : '-'),
           },
           {
-            accessor: 'message',
-            title: t(($) => $.contacts.emailOptOutMessage),
-            render: (record) =>
+            id: 'message',
+            header: t(($) => $.contacts.emailOptOutMessage),
+            cell: ({ row: { original: record } }) =>
               record.message ? <OptOutMessageLink {...named} message={record.message} /> : '-',
           },
         ]}

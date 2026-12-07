@@ -39,6 +39,6 @@ test('shows the latest delivery outcome and expands its earlier failed request',
   )
   await expect.element(screen.getByText('HTTP 204')).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('button', { name: 'Show 2 attempts' }).click()
+  await screen.getByRole('button', { name: 'Expand row' }).click()
   await expect.element(screen.getByText('Timed out')).toBeVisible()
 })

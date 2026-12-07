@@ -57,7 +57,6 @@ minimumReleaseAgeExclude:
   - '@tanstack/react-query-devtools@5.108.2 || 5.108.6'
   - '@tanstack/react-query@5.108.2 || 5.108.6'
   - i18next-cli@1.93.1
-  - mantine-datatable@9.8.3 || 9.8.5
   - oxlint-tsgolint@7.0.2008 || 7.0.2009
   - '@react-email/editor@1.8.12'
   - '@types/node@26.6.11'
@@ -98,6 +97,10 @@ permissions:
     skills: true
   react-querybuilder:
     skills: true
+  '@tanstack/react-table':
+    skills: true
+  '@tanstack/match-sorter-utils':
+    skills: true
 # Where pnpm links the approved packages' skills: the directory mise links its tools' skills into
 # (.claude/skills links to it), and only there. Unset, pnpm links into every `.<name>/skills` of
 # the root and creates the directory of the agent that runs it, so under Claude Code a checkout
@@ -115,6 +118,12 @@ skills:
 # `allOf` (a nullable reference: a Contact's `timeZone` and `country`), so the generated create
 # defaults lacked their `null` (ADR 0203). The patch keeps it, as the 3.1 parser does. Drop it once
 # the generator keeps the default upstream: https://github.com/hey-api/hey-api/issues/4515
+#
+# The data grid's ESM type entry (`lib/index.d.mts`) re-exports its modules without an extension,
+# which ESM resolution does not find, so `useDataGrid` and the rest of its `export *` modules are
+# missing from its types; Mantine's other packages write `.js`. The patch adds it. Drop it once the
+# package ships its entry with the extensions: https://github.com/mantinedev/mantine/issues/9590
 patchedDependencies:
   '@hey-api/shared@0.0.0-next-20260930190945': patches/@hey-api__shared@0.0.0-next-20260930190945.patch
+  '@mantine/data-grid@10.0.0-alpha.0': patches/@mantine__data-grid@10.0.0-alpha.0.patch
   '@react-email/editor@1.8.15': patches/@react-email__editor@1.8.15.patch
