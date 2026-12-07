@@ -62,10 +62,14 @@ type Prop struct {
 	Values []any
 	// Format is the rule on a string prop's value.
 	Format Format
-	// Minimum is the least value of a number prop, when Values is empty.
+	// Minimum and Maximum bound a number prop, when Values is empty; a zero Maximum is no bound.
 	Minimum float64
+	Maximum float64
 	// Integer holds a number prop to whole numbers.
 	Integer bool
+	// Required is a prop the block cannot do without: present, and for a string not blank, though
+	// BlockNote's default is empty (a button's text and address, a variable's name).
+	Required bool
 }
 
 // BlockSpec is one Email block.
@@ -164,7 +168,7 @@ func Schema() Spec {
 				Prop{Name: "level", Type: TypeNumber, Default: 1, Values: []any{1, 2, 3}})},
 			{Type: blockBullet, Content: ContentInline, Props: slices.Clone(text)},
 			{Type: blockNumbered, Content: ContentInline, Props: append(slices.Clone(text),
-				Prop{Name: "start", Type: TypeNumber, Minimum: 1, Integer: true})},
+				Prop{Name: "start", Type: TypeNumber, Minimum: 1, Maximum: 1 << 30, Integer: true})},
 			{Type: blockQuote, Content: ContentInline, Props: []Prop{backgroundColor, textColor}},
 			{Type: blockImage, Content: ContentNone, Props: []Prop{
 				textAlignment,
@@ -173,19 +177,19 @@ func Schema() Spec {
 				{Name: "url", Type: TypeString, Default: "", Format: FormatImageURL},
 				{Name: "caption", Type: TypeString, Default: ""},
 				{Name: "showPreview", Type: TypeBoolean, Default: true},
-				{Name: "previewWidth", Type: TypeNumber, Minimum: 1},
+				{Name: "previewWidth", Type: TypeNumber, Minimum: 1, Maximum: 1 << 30},
 			}},
 			{Type: blockDivider, Content: ContentNone},
 			{Type: blockButton, Content: ContentNone, Props: []Prop{
-				{Name: "text", Type: TypeString, Default: ""},
-				{Name: "url", Type: TypeString, Default: "", Format: FormatLinkURL},
+				{Name: "text", Type: TypeString, Default: "", Required: true},
+				{Name: "url", Type: TypeString, Default: "", Format: FormatLinkURL, Required: true},
 				{Name: "alignment", Type: TypeString, Default: "center", Values: []any{alignLeft, "center", "right"}},
 			}},
 		},
 		Inline: []InlineSpec{
 			{Type: inlineText},
 			{Type: inlineLink},
-			{Type: inlineVariable, Props: []Prop{{Name: "name", Type: TypeString, Default: "", Format: FormatVariableName}}},
+			{Type: inlineVariable, Props: []Prop{{Name: "name", Type: TypeString, Default: "", Format: FormatVariableName, Required: true}}},
 		},
 		Styles: []StyleSpec{
 			{Name: styleBold, Type: TypeBoolean, Values: []any{true}},

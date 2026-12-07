@@ -212,8 +212,10 @@ func (r renderer) image(b block, room int) string {
 		return ""
 	}
 	w := room
-	if pw, ok := number(b.Props, "previewWidth"); ok && pw < w {
-		w = pw
+	if pw, ok := b.Props["previewWidth"].(json.Number); ok {
+		if f, err := pw.Float64(); err == nil && f < float64(w) {
+			w = int(f)
+		}
 	}
 	align := str(b.Props, "textAlignment", alignLeft)
 	margin := map[string]string{"center": "0 auto", "right": "0 0 0 auto"}[align]

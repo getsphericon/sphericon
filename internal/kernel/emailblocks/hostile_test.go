@@ -54,6 +54,8 @@ func TestHostileAddressesAreRefused(t *testing.T) {
 		`{{ "x" }}`,
 		`{{ x }}"><script>`,
 		"vbscript:msgbox(1)",
+		"{{ x }}javascript:alert(1)",
+		"{{ x }}{{ y }}data:text/html,x",
 	} {
 		t.Run(address, func(t *testing.T) {
 			for name, doc := range map[string][]map[string]any{

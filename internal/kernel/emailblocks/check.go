@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"math"
 	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -72,8 +74,8 @@ var (
 var (
 	// liquidTags are the Liquid tags in a URL, which Liquid replaces at send.
 	liquidTags = regexp.MustCompile(`\{\{[^{}]*\}\}|\{%[^{}]*%\}`)
-	// liquidStart is a URL that begins with a Liquid output tag: its scheme is known only at send.
-	liquidStart = regexp.MustCompile(`^\{\{[^{}]+\}\}`)
+	// liquidLead are the Liquid output tags a URL begins with.
+	liquidLead = regexp.MustCompile(`^(\{\{[^{}]+\}\})+`)
 	// schemePrefix is a URL's scheme with its colon.
 	schemePrefix = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9+.-]*:`)
 	// unsafeInURL are the characters a URL is refused for outside a Liquid tag: white space and
@@ -208,13 +210,10 @@ func (c *checker) block(value any, path, parentID string, depth int) {
 	case !ok:
 		c.addf(path+".type", id, "A block needs a type, one of %s.", quoted(blockTypes()))
 	case !known:
-		c.addf(path+".type", id, "Unknown block type %q. Use one of %s.", name, quoted(blockTypes()))
+		c.addf(path+".type", id, "Unknown block type %s. Use one of %s.", show(name), quoted(blockTypes()))
 	default:
 		c.props(block["props"], spec.Props, path+".props", id, fmt.Sprintf("A %s block", name))
 		c.content(block, spec, path, id, depth)
-		if name == blockButton {
-			c.button(block["props"], path, id)
-		}
 	}
 	if raw, has := block["children"]; has {
 		children, ok := raw.([]any)
@@ -244,17 +243,6 @@ func (c *checker) content(block map[string]any, spec BlockSpec, path, id string,
 	}
 	for i, item := range items {
 		c.inline(item, fmt.Sprintf("%s.content[%d]", path, i), id, depth+1, false)
-	}
-}
-
-// button holds a button to having its text and its address.
-func (c *checker) button(raw any, path, id string) {
-	props, _ := raw.(map[string]any)
-	if text, _ := props["text"].(string); strings.TrimSpace(text) == "" {
-		c.addf(path+".props.text", id, "A button needs its text, the words on it.")
-	}
-	if _, has := props["url"]; !has {
-		c.addf(path+".props.url", id, "A button needs its url, the address it opens.")
 	}
 }
 
@@ -302,9 +290,6 @@ func (c *checker) inline(value any, path, id string, depth int, inLink bool) {
 	case inlineVariable:
 		c.unknownKeys(item, variableKeys, path, id, "A variable")
 		c.props(item["props"], schema.inline[inlineVariable].Props, path+".props", id, "A variable")
-		if _, has := mapOf(item["props"])["name"]; !has {
-			c.addf(path+".props.name", id, "A variable needs its name, such as first_name.")
-		}
 	}
 }
 
@@ -320,7 +305,7 @@ func (c *checker) styles(raw any, path, id string) {
 	for _, name := range slices.Sorted(maps.Keys(styles)) {
 		spec, known := schema.styles[name]
 		if !known {
-			c.addf(path+"."+name, id, "Unknown style %q. Use one of %s.", name, quoted(styleNames()))
+			c.addf(path+"."+clip(name), id, "Unknown style %s. Use one of %s.", show(name), quoted(styleNames()))
 			continue
 		}
 		if !slices.ContainsFunc(spec.Values, func(v any) bool { return sameValue(v, styles[name]) }) {
@@ -331,18 +316,25 @@ func (c *checker) styles(raw any, path, id string) {
 
 // props checks a props object against its specs.
 func (c *checker) props(raw any, specs []Prop, path, id, owner string) {
-	if raw == nil {
-		return
-	}
 	props, ok := raw.(map[string]any)
-	if !ok {
+	if raw != nil && !ok {
 		c.addf(path, id, "Props must be an object, got %s.", show(raw))
 		return
+	}
+	for _, spec := range specs {
+		value, has := props[spec.Name]
+		text, isString := value.(string)
+		if spec.Required && (!has || isString && strings.TrimSpace(text) == "") {
+			c.addf(path+"."+spec.Name, id, "%s needs its %q, not empty.", owner, spec.Name)
+		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(props)) {
 		spec, known := findProp(specs, name)
 		if !known {
-			c.addf(path+"."+name, id, "%s has no prop %q. Its props are %s.", owner, name, propNames(specs))
+			c.addf(path+"."+clip(name), id, "%s has no prop %s. Its props are %s.", owner, show(name), propNames(specs))
+			continue
+		}
+		if text, isString := props[name].(string); spec.Required && isString && strings.TrimSpace(text) == "" {
 			continue
 		}
 		c.prop(spec, props[name], path+"."+name, id)
@@ -373,8 +365,9 @@ func (c *checker) prop(spec Prop, value any, path, id string) {
 			c.addf(path, id, "The prop %q must be a number, got %s.", spec.Name, show(value))
 			return
 		}
-		if len(spec.Values) == 0 && (f < spec.Minimum || spec.Integer && f != float64(int64(f))) {
-			c.addf(path, id, "The prop %q must be %s of %v or more, got %s.", spec.Name, numberKind(spec), spec.Minimum, show(value))
+		outside := f < spec.Minimum || spec.Maximum > 0 && f > spec.Maximum
+		if len(spec.Values) == 0 && (outside || spec.Integer && f != math.Trunc(f)) {
+			c.addf(path, id, "The prop %q must be %s from %v to %v, got %s.", spec.Name, numberKind(spec), decimal(spec.Minimum), decimal(spec.Maximum), show(value))
 			return
 		}
 	}
@@ -416,7 +409,13 @@ func (c *checker) url(value string, format Format, path, id string) {
 		c.addf(path, id, "%s %s holds a space, a control character, a quote or an angle bracket; write the URL without any.", capitalized(what), show(value))
 		return
 	}
-	if liquidStart.MatchString(value) {
+	// An address that begins with Liquid (a variable of the whole URL, or of its start) is known
+	// only at send; whatever scheme follows the tags is still held to the list.
+	if rest := liquidLead.ReplaceAllString(value, ""); rest != value {
+		scheme := strings.ToLower(strings.TrimSuffix(schemePrefix.FindString(rest), ":"))
+		if scheme != "" && !slices.Contains(schemes, scheme) {
+			c.addf(path, id, "%s %s must be an absolute URL starting with %s, or begin with a {{ variable }}.", capitalized(what), show(value), quoted(prefixed(schemes)))
+		}
 		return
 	}
 	scheme := strings.ToLower(strings.TrimSuffix(schemePrefix.FindString(plain), ":"))
@@ -430,7 +429,7 @@ func (c *checker) url(value string, format Format, path, id string) {
 func (c *checker) unknownKeys(object map[string]any, allowed []string, path, id, owner string) {
 	for _, key := range slices.Sorted(maps.Keys(object)) {
 		if !slices.Contains(allowed, key) {
-			c.addf(path+"."+key, id, "%s has no %q. It has only %s.", owner, key, quoted(allowed))
+			c.addf(path+"."+clip(key), id, "%s has no %s. It has only %s.", owner, show(key), quoted(allowed))
 		}
 	}
 }
@@ -479,11 +478,6 @@ func sameValue(want, got any) bool {
 	return err == nil && isInt && f == float64(w)
 }
 
-func mapOf(v any) map[string]any {
-	m, _ := v.(map[string]any)
-	return m
-}
-
 func blockTypes() []string {
 	out := make([]string, len(schema.spec.Blocks))
 	for i, b := range schema.spec.Blocks {
@@ -518,6 +512,8 @@ func propNames(specs []Prop) string {
 	}
 	return quoted(names)
 }
+
+func decimal(f float64) string { return strconv.FormatFloat(f, 'f', -1, 64) }
 
 func numberKind(spec Prop) string {
 	if spec.Integer {
@@ -554,6 +550,15 @@ func prefixed(schemes []string) []string {
 }
 
 func capitalized(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
+
+// clip cuts a name of the document short for a path, so a huge key cannot flood it.
+func clip(name string) string {
+	const limit = 60
+	if len(name) > limit {
+		return name[:limit] + "..."
+	}
+	return name
+}
 
 // show prints a JSON value for a reason, cut short so a huge value cannot flood it.
 func show(value any) string {
