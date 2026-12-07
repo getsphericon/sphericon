@@ -27,10 +27,15 @@ export function SendingSourceName({ workspaceId, source }: Named & { source: Sen
   if (source.kind === 'everything') {
     return t(($) => $.contacts.sendingSourceEverything)
   }
-  if (source.kind === 'broadcasts' || source.automationId === undefined) {
+  if (source.kind === 'broadcasts') {
     return t(($) => $.contacts.sendingSourceBroadcasts)
   }
-  return <AutomationLink workspaceId={workspaceId} id={source.automationId} />
+  // The contract sets the id exactly on an Automation's source; without one there is nothing to name.
+  return source.automationId === undefined ? (
+    '—'
+  ) : (
+    <AutomationLink workspaceId={workspaceId} id={source.automationId} />
+  )
 }
 
 // OptOutMessageLink names the message an opt-out answered by the Broadcast or the Automation that

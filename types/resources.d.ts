@@ -1700,7 +1700,7 @@ export default interface Resources {
       "emailProvenanceKeyword": "Texted START",
       "emailSource": "Source",
       "emailStateMayReceive": "Can receive",
-      "emailStateMayReceiveDetails": "Broadcasts and automations reach this address",
+      "emailStateMayReceiveDetails": "Broadcasts reach this address",
       "emailStateNeedsConfirmation": "Needs confirmation",
       "emailStateNeedsConfirmationDetails": "No broadcast reaches this address until the person confirms it",
       "emailStateNone": "No address",

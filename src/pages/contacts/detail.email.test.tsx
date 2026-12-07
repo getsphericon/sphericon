@@ -21,6 +21,7 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -69,9 +70,7 @@ test('an address a Broadcast reaches reads Can receive, with what that means on 
 
   await expect.element(screen.getByRole('heading', { name: 'Email' })).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Can receive' }).click()
-  await expect
-    .element(screen.getByText('Broadcasts and automations reach this address'))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('Broadcasts reach this address')).toBeInTheDocument()
   await expectAccessible()
 })
 
@@ -252,7 +251,10 @@ test('an address that left only an Automation can receive, with the opt-out list
 
   const { screen } = await renderChannels()
 
-  await expect.element(screen.getByRole('button', { name: 'Can receive' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Can receive' }).click()
+  await expect
+    .element(screen.getByRole('dialog').getByText('Broadcasts reach this address'))
+    .toBeVisible()
   const row = screen.getByRole('row', {
     name: /^Welcome series .* Unsubscribe link Welcome series$/,
   })
@@ -347,6 +349,8 @@ test('the section sends a confirmation request after confirming, and the address
   ).toBeNull()
   await screen.getByRole('button', { name: 'Send confirmation request' }).click()
   expect(asked).toEqual([])
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen
     .getByRole('dialog')
     .getByRole('button', { name: 'Send confirmation request' })
@@ -369,4 +373,27 @@ test('a Contact without an email address has no email section', async () => {
   await expect.element(screen.getByRole('heading', { name: 'SMS' })).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Email' }).query()).toBeNull()
   expect(screen.getByRole('button', { name: 'Send confirmation request' }).query()).toBeNull()
+})
+
+test('a name that fails to load shows a dash and leaves the rest of the section', async () => {
+  worker.use(
+    handleSiteAutomationsGet(() => problem(404, { title: 'Not found' })),
+    emailConsent({
+      state: 'may_receive',
+      optOuts: [
+        {
+          sendingSource: { kind: 'automation', automationId: AUTOMATION_ID },
+          optedOutAt: NOW,
+          via: 'link',
+          message: null,
+        },
+      ],
+    }),
+  )
+
+  const { screen } = await renderChannels()
+
+  await expect.element(screen.getByRole('row', { name: /^— .* Unsubscribe link —$/ })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Can receive' })).toBeVisible()
+  await expect.element(screen.getByText(ONLY_THE_PERSON)).toBeVisible()
 })
