@@ -1862,7 +1862,6 @@ export default interface Resources {
       "alignRight": "Right",
       "buttonAlignmentLabel": "Button alignment",
       "buttonDefaultText": "Learn more",
-      "buttonGroup": "Basic blocks",
       "buttonItem": "Button",
       "buttonItemHint": "A call to action that links to a page",
       "buttonTextLabel": "Button text",

@@ -353,28 +353,32 @@ export function EmailBlocksEditor({
     },
   }) as unknown as Editor
 
-  const slashItems = (): DefaultReactSuggestionItem[] => [
-    ...getDefaultReactSlashMenuItems(editor).filter(
+  const slashItems = (): DefaultReactSuggestionItem[] => {
+    const items = getDefaultReactSlashMenuItems(editor).filter(
       (item) => !('key' in item && item.key === 'emoji'),
-    ),
-    {
+    )
+    // The Button is one of BlockNote's basic blocks. The menu heads each run of one group's items,
+    // so it goes right after the last of them, not at the end under a second heading.
+    const basic = dictionary.slash_menu.paragraph.group
+    const button: DefaultReactSuggestionItem = {
       title: t(($) => $.emailEditor.buttonItem),
       subtext: t(($) => $.emailEditor.buttonItemHint),
       aliases: ['button', 'cta'],
-      group: t(($) => $.emailEditor.buttonGroup),
+      group: basic,
       icon: <IconClick size={18} />,
       onItemClick: () => {
         // A button is not saved without its text and address: it comes with a text, and the
         // Member gives it its address.
-        const button = {
+        const block = {
           type: 'button',
           props: { text: t(($) => $.emailEditor.buttonDefaultText) },
         }
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.57.1 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
-        insertOrUpdateBlockForSlashMenu(editor, button as unknown as EditorPartialBlock)
+        insertOrUpdateBlockForSlashMenu(editor, block as unknown as EditorPartialBlock)
       },
-    },
-  ]
+    }
+    return items.toSpliced(items.findLastIndex((item) => item.group === basic) + 1, 0, button)
+  }
   const variableItems = (): DefaultReactSuggestionItem[] =>
     variables.map((name) => ({
       title: name,
