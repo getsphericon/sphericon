@@ -1024,7 +1024,7 @@ func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.Hist
 	externalapiConsentHistoryEntry.ChangedNothing = source.ChangedNothing
 	externalapiConsentHistoryEntry.Provenance = nilConfirmationProvenance(c, source.Provenance)
 	externalapiConsentHistoryEntry.Wording = external.NewNilStringFromPtr(source.Wording)
-	externalapiConsentHistoryEntry.Source = external.NewNilStringFromPtr(source.Source)
+	externalapiConsentHistoryEntry.Source = external.NewNilStringFromPtr(source.EvidenceSource)
 	externalapiConsentHistoryEntry.Brand = external.NewNilStringFromPtr(source.Brand)
 	externalapiConsentHistoryEntry.SendingSource = nilSourceToResource(c, source.SendingSource)
 	externalapiConsentHistoryEntry.Via = nilOptOutVia(c, source.Via)

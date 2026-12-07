@@ -1338,7 +1338,7 @@ func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.Hist
 	siteapiConsentHistoryEntry.ChangedNothing = source.ChangedNothing
 	siteapiConsentHistoryEntry.Provenance = nilConfirmationProvenance(c, source.Provenance)
 	siteapiConsentHistoryEntry.Wording = site.NewNilStringFromPtr(source.Wording)
-	siteapiConsentHistoryEntry.Source = site.NewNilStringFromPtr(source.Source)
+	siteapiConsentHistoryEntry.Source = site.NewNilStringFromPtr(source.EvidenceSource)
 	siteapiConsentHistoryEntry.Brand = site.NewNilStringFromPtr(source.Brand)
 	siteapiConsentHistoryEntry.SendingSource = nilSourceToResource(c, source.SendingSource)
 	siteapiConsentHistoryEntry.Via = nilOptOutVia(c, source.Via)

@@ -821,6 +821,7 @@ type Converter interface {
 	// A Destination's Consent history (ADR 0141), past Destinations included.
 	// goverter:useEmptyOnNil:slice
 	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) siteapi.DestinationConsentHistory
+	// goverter:map EvidenceSource Source
 	ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) siteapi.ConsentHistoryEntry
 	// goverter:enum:transform value
 	ConsentHistoryKindToResource(source contactconsent.HistoryKind) siteapi.ConsentHistoryKind

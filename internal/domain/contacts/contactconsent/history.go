@@ -52,16 +52,18 @@ type DestinationHistory struct {
 // Engagement tracking decision's provenance. ChangedNothing marks an observation that occurred
 // before the standing state (ADR 0154).
 type HistoryEntry struct {
-	Kind                   HistoryKind
-	OccurredAt             time.Time
-	ChangedNothing         bool
-	Provenance             *confirmation.Provenance
-	Wording, Source, Brand *string
-	SendingSource          *sendingsource.Source
-	Via                    *unsubscribe.Via
-	Message                *Message
-	SuppressionReason      *suppression.Reason
-	TrackingProvenance     *engagementtrackingconsent.Provenance
+	Kind           HistoryKind
+	OccurredAt     time.Time
+	ChangedNothing bool
+	Provenance     *confirmation.Provenance
+	// Wording, EvidenceSource and Brand are a Confirmation's evidence; EvidenceSource is where the
+	// evidence was gathered, not a Sending source.
+	Wording, EvidenceSource, Brand *string
+	SendingSource                  *sendingsource.Source
+	Via                            *unsubscribe.Via
+	Message                        *Message
+	SuppressionReason              *suppression.Reason
+	TrackingProvenance             *engagementtrackingconsent.Provenance
 }
 
 // held is a Destination of the Contact's on a Channel, with whether it holds it now.
@@ -174,14 +176,14 @@ func readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*en
 	if err != nil {
 		return r, fmt.Errorf("read the contact's suppressions: %w", err)
 	}
-	for _, u := range ownOptOuts {
-		add(u.Channel, u.Destination, false)
+	for _, optOut := range ownOptOuts {
+		add(optOut.Channel, optOut.Destination, false)
 	}
-	for _, u := range ownConfirmations {
-		add(u.Channel, u.Destination, false)
+	for _, conf := range ownConfirmations {
+		add(conf.Channel, conf.Destination, false)
 	}
-	for _, u := range ownSuppressions {
-		add(u.Channel, u.Destination, false)
+	for _, sup := range ownSuppressions {
+		add(sup.Channel, sup.Destination, false)
 	}
 	// The Destinations the Contact's consent Events name.
 	ownEvents, err := s.Event().Query().
@@ -233,7 +235,8 @@ func readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*en
 			// Named by its email or its phone.
 		}
 		k := destKey{f.Channel, f.Destination}
-		if !slices.ContainsFunc(r.destinations[f.Channel], func(h held) bool { return h.destination == f.Destination }) {
+		isHeld := slices.ContainsFunc(r.destinations[f.Channel], func(h held) bool { return h.destination == f.Destination })
+		if !isHeld {
 			continue
 		}
 		r.facts[k] = append(r.facts[k], factEvent{event: e, fact: f})
@@ -278,27 +281,27 @@ func (r *historyRead) readRows(ctx context.Context, s *ent.Scoped, keys map[dest
 	if err != nil {
 		return fmt.Errorf("read the destinations' opt-outs: %w", err)
 	}
-	r.optOuts = lo.GroupBy(optOuts, func(u *ent.Unsubscribe) destKey { return key(u.Channel, u.Destination) })
+	r.optOuts = lo.GroupBy(optOuts, func(optOut *ent.Unsubscribe) destKey { return key(optOut.Channel, optOut.Destination) })
 	confirmations, err := s.Confirmation().Query().Where(predicate.Confirmation(of)).Order(ent.Asc(confirmation.FieldID)).All(ctx)
 	if err != nil {
 		return fmt.Errorf("read the destinations' confirmations: %w", err)
 	}
-	r.confirmations = lo.GroupBy(confirmations, func(u *ent.Confirmation) destKey { return key(u.Channel, u.Destination) })
+	r.confirmations = lo.GroupBy(confirmations, func(conf *ent.Confirmation) destKey { return key(conf.Channel, conf.Destination) })
 	suppressions, err := s.Suppression().Query().Where(predicate.Suppression(of)).Order(ent.Asc(suppression.FieldID)).All(ctx)
 	if err != nil {
 		return fmt.Errorf("read the destinations' suppressions: %w", err)
 	}
-	r.suppressions = lo.GroupBy(suppressions, func(u *ent.Suppression) destKey { return key(u.Channel, u.Destination) })
+	r.suppressions = lo.GroupBy(suppressions, func(sup *ent.Suppression) destKey { return key(sup.Channel, sup.Destination) })
 	tracking, err := s.EngagementTrackingConsent().Query().Where(predicate.EngagementTrackingConsent(of)).All(ctx)
 	if err != nil {
 		return fmt.Errorf("read the destinations' tracking consents: %w", err)
 	}
-	r.tracking = lo.GroupBy(tracking, func(u *ent.EngagementTrackingConsent) destKey { return key(u.Channel, u.Destination) })
+	r.tracking = lo.GroupBy(tracking, func(consent *ent.EngagementTrackingConsent) destKey { return key(consent.Channel, consent.Destination) })
 	stamps, err := s.ConsentStamp().Query().Where(predicate.ConsentStamp(of)).Order(ent.Asc(consentstamp.FieldID)).All(ctx)
 	if err != nil {
 		return fmt.Errorf("read the destinations' consent stamps: %w", err)
 	}
-	r.stamps = lo.GroupBy(stamps, func(u *ent.ConsentStamp) destKey { return key(u.Channel, u.Destination) })
+	r.stamps = lo.GroupBy(stamps, func(st *ent.ConsentStamp) destKey { return key(st.Channel, st.Destination) })
 	return nil
 }
 
@@ -316,51 +319,55 @@ func (r *historyRead) entries(ch channels.Channel, destination string) ([]Histor
 	if err != nil {
 		return nil, err
 	}
-	stamp := func(src sendingsource.Source) *ent.ConsentStamp { return stamps[src] }
+	// The stamp of everything holds when a Confirmation and an Engagement tracking decision occurred.
+	everything := stamps[sendingsource.Everything()]
 	// An opt-out that stands with no Event of it after its latest return stands on its row.
-	for _, u := range r.optOuts[k] {
-		src, err := sendingsource.Of(u.SendingSource, u.AutomationID)
+	for _, optOut := range r.optOuts[k] {
+		src, err := sendingsource.Of(optOut.SendingSource, optOut.AutomationID)
 		if err != nil {
-			return nil, fmt.Errorf("read the sending source of opt-out %d: %w", u.ID, err)
+			return nil, fmt.Errorf("read the sending source of opt-out %d: %w", optOut.ID, err)
 		}
 		if standsOnEvent(facts, src) {
 			continue
 		}
-		at := u.CreatedAt
-		if st := stamp(src); st != nil && st.OptOutOccurredAt != nil {
+		at := optOut.CreatedAt
+		st := stamps[src]
+		if st != nil && st.OptOutOccurredAt != nil {
 			at = *st.OptOutOccurredAt
 		}
-		out = append(out, HistoryEntry{Kind: HistoryOptedOut, OccurredAt: at.UTC(), SendingSource: &src, Via: u.Via})
+		out = append(out, HistoryEntry{Kind: HistoryOptedOut, OccurredAt: at.UTC(), SendingSource: &src, Via: optOut.Via})
 	}
 	// A Confirmation no Event proves stands on its row.
-	if !slices.ContainsFunc(facts, kindOf(HistoryConfirmed)) {
-		for _, u := range r.confirmations[k] {
-			at := u.CreatedAt
-			if st := stamp(sendingsource.Everything()); st != nil && st.ConfirmationOccurredAt != nil {
-				at = *st.ConfirmationOccurredAt
+	confirmedByEvent := slices.ContainsFunc(facts, kindOf(HistoryConfirmed))
+	if !confirmedByEvent {
+		for _, conf := range r.confirmations[k] {
+			at := conf.CreatedAt
+			if everything != nil && everything.ConfirmationOccurredAt != nil {
+				at = *everything.ConfirmationOccurredAt
 			}
 			out = append(out, HistoryEntry{
-				Kind: HistoryConfirmed, OccurredAt: at.UTC(), Provenance: new(u.Provenance),
-				Wording: u.Wording, Source: u.Source, Brand: u.Brand,
+				Kind: HistoryConfirmed, OccurredAt: at.UTC(), Provenance: new(conf.Provenance),
+				Wording: conf.Wording, EvidenceSource: conf.Source, Brand: conf.Brand,
 			})
 		}
 	}
 	// A Suppression is a fact of delivery, kept on its row alone: when it was made and lifted.
-	for _, u := range r.suppressions[k] {
-		out = append(out, HistoryEntry{Kind: HistorySuppressed, OccurredAt: u.CreatedAt.UTC(), SuppressionReason: new(u.Reason)})
-		if u.LiftedAt != nil {
-			out = append(out, HistoryEntry{Kind: HistorySuppressionLifted, OccurredAt: u.LiftedAt.UTC(), SuppressionReason: new(u.Reason)})
+	for _, sup := range r.suppressions[k] {
+		out = append(out, HistoryEntry{Kind: HistorySuppressed, OccurredAt: sup.CreatedAt.UTC(), SuppressionReason: new(sup.Reason)})
+		if sup.LiftedAt != nil {
+			out = append(out, HistoryEntry{Kind: HistorySuppressionLifted, OccurredAt: sup.LiftedAt.UTC(), SuppressionReason: new(sup.Reason)})
 		}
 	}
 	// An Engagement tracking consent no Event records stands on its row.
-	if !slices.ContainsFunc(facts, kindOf(HistoryTrackingGranted, HistoryTrackingDenied)) {
-		for _, u := range r.tracking[k] {
-			at := u.UpdatedAt
-			if st := stamp(sendingsource.Everything()); st != nil && st.EngagementTrackingOccurredAt != nil {
-				at = *st.EngagementTrackingOccurredAt
+	decidedByEvent := slices.ContainsFunc(facts, kindOf(HistoryTrackingGranted, HistoryTrackingDenied))
+	if !decidedByEvent {
+		for _, consent := range r.tracking[k] {
+			at := consent.UpdatedAt
+			if everything != nil && everything.EngagementTrackingOccurredAt != nil {
+				at = *everything.EngagementTrackingOccurredAt
 			}
-			kind := lo.Ternary(u.State == engagementtrackingconsent.StateGranted, HistoryTrackingGranted, HistoryTrackingDenied)
-			out = append(out, HistoryEntry{Kind: kind, OccurredAt: at.UTC(), TrackingProvenance: new(u.Provenance)})
+			kind := lo.Ternary(consent.State == engagementtrackingconsent.StateGranted, HistoryTrackingGranted, HistoryTrackingDenied)
+			out = append(out, HistoryEntry{Kind: kind, OccurredAt: at.UTC(), TrackingProvenance: new(consent.Provenance)})
 		}
 	}
 	return sorted(out), nil
@@ -414,7 +421,7 @@ func entryOf(f events.ConsentFact, e *ent.Event) HistoryEntry {
 	switch f.Kind {
 	case events.ConsentConfirmed:
 		out.Provenance = known(confirmation.Provenance(f.Provenance), confirmation.ProvenanceValidator)
-		out.Wording, out.Source, out.Brand = lo.EmptyableToPtr(f.Wording), lo.EmptyableToPtr(f.EvidenceSource), lo.EmptyableToPtr(f.Brand)
+		out.Wording, out.EvidenceSource, out.Brand = lo.EmptyableToPtr(f.Wording), lo.EmptyableToPtr(f.EvidenceSource), lo.EmptyableToPtr(f.Brand)
 	case events.ConsentOptedOut:
 		out.SendingSource = f.SendingSource
 		out.Via = known(unsubscribe.Via(f.Via), unsubscribe.ViaValidator)
