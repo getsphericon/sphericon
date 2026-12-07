@@ -58,14 +58,6 @@ url = "https://github.com/JetBrains/go-modern-guidelines/archive/refs/tags/v{{ve
 version_list_url = "https://api.github.com/repos/JetBrains/go-modern-guidelines/tags"
 version_expr = 'reverse(map(filter(fromJSON(body), hasPrefix(#.name, "v") && !(#.name contains "-")), trimPrefix(#.name, "v")))'
 
-# Besides the repository's releases (v0.1.9) it tags each skill on its own
-# (supabase-postgres-best-practices-v1.6.0), which the "v" prefix leaves out.
-[tools."http:supabase-agent-skills"]
-version = "latest"
-url = "https://github.com/supabase/agent-skills/archive/refs/tags/v{{version}}.tar.gz"
-version_list_url = "https://api.github.com/repos/supabase/agent-skills/tags?per_page=100"
-version_expr = 'reverse(map(filter(fromJSON(body), hasPrefix(#.name, "v")), trimPrefix(#.name, "v")))'
-
 # These repositories have no tags or releases: a version is a commit, the latest is the newest on
 # the default branch, and mise.lock pins the one installed.
 [tools."http:trailofbits-skills"]

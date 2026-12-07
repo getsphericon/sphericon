@@ -156,9 +156,8 @@ The rest of this file is for maintainers and the agents they run: how work lands
   **Nothing lands on `main` as a merge commit** (`chore: merge origin/main` and the like): its
   history stays linear. Bring `main` into a worktree's branch with `git fetch origin && git rebase
   origin/main`, never `git merge`. The one exception is `implement-spec`, whose own steps win: the
-  merges it makes between its implementer branches and its integration branch are allowed, and so
-  is bringing `main` in before it marks the pull request ready (`docs/agents/skill-overrides.md`). The squash of that pull
-  request keeps `main` linear.
+  merges it makes between its implementer branches and its integration branch are allowed. The
+  squash of its pull request keeps `main` linear.
 - The configuration reference is generated: `mise run generate` writes the variables' section of
   `docs/configuration.md` with envdoc from `config.Environment` (each variable's `env` and
   `envDefault` tags and its field's doc comment, which a new variable must have). The app reads the
@@ -248,8 +247,8 @@ Make every change on its own branch in `.worktrees/<name>`. Keep the shared prim
 clean `main`. For a live preview, run `mise run dev` in the worktree and give the user the URL of the
 changed screen on that worktree's origin. See `docs/agents/worktrees.md`.
 
-### Vendored skills
+### Research notes
 
-A run of a vendored skill (`to-spec`, `to-tickets`, `implement-spec`, `pr`, `research`,
-`wayfinder`, `supabase-postgres-best-practices`) starts by reading `docs/agents/skill-overrides.md`:
-this repository's rules that override the skill.
+A research note (the file the `research` skill writes, the `research/<name>` branch of the
+`wayfinder` skill) is never committed or pushed to this repository, on any branch: the maintainers
+keep such notes elsewhere. An ADR or a ticket that rests on research states the finding itself.
