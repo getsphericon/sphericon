@@ -196,13 +196,16 @@ export function VisualEditor({
   const onUploadImage = useCallback<UploadImage>(async (file) => upload.current(file), [])
 
   // Opening the menu or the dialog moves the editor's selection to the start of the message, so the
-  // caret is remembered while the editor has focus and the tag or the picture goes there.
+  // caret is remembered while the editor has focus and the tag or the picture goes there. Before the
+  // Member has put the caret anywhere, the editor's selection is its default, the message's first
+  // block (a starter Template's logo, selected whole), which an insert would replace: the tag or
+  // the picture then goes at the end of the message.
   const caret = useRef<number | null>(null)
 
   const insertVariable = (name: string) => {
     const tag = mergeTag(name)
     if (caret.current === null) {
-      tiptap?.chain().focus().insertContent(tag).run()
+      tiptap?.chain().focus('end').insertContent(tag).run()
     } else {
       tiptap?.chain().insertContentAt(caret.current, tag).focus().run()
     }
@@ -212,7 +215,7 @@ export function VisualEditor({
   const insertImage = (src: string) => {
     const picture = { type: 'image', attrs: { src } }
     if (caret.current === null) {
-      tiptap?.chain().focus().insertContent(picture).run()
+      tiptap?.chain().focus('end').insertContent(picture).run()
     } else {
       tiptap?.chain().insertContentAt(caret.current, picture).focus().run()
     }

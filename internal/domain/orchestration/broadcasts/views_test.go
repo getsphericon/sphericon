@@ -17,7 +17,7 @@ import (
 )
 
 // helloDoc is a document of one paragraph, "Hello".
-var helloDoc = json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}`)
+var helloDoc = json.RawMessage(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}]}`)
 
 // The views answer with what the row alone does not hold: the figures of every Broadcast of a
 // page, and of the one read.
@@ -46,7 +46,7 @@ func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
 	name, subject, from := "Warned", "Hi", "a@"+fixtures.SendingDomainVerifiedDomain
-	doc := json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift"}]}]}`)
+	doc := json.RawMessage(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift"}]}]}]}`)
 
 	got, err := v.CreateRead(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: doc, FromEmail: &from}})

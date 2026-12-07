@@ -40,7 +40,14 @@ const STORED = {
   body: '<p>Welcome to the course</p>',
   doc: {
     type: 'doc',
-    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Welcome to the course' }] }],
+    content: [
+      {
+        type: 'container',
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: 'Welcome to the course' }] },
+        ],
+      },
+    ],
   },
   editorVersion: '1.8.15',
   authors: [],

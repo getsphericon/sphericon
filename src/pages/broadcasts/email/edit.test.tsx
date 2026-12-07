@@ -243,7 +243,12 @@ test('a draft larger than the Send cap is warned about and can still be sent now
 
 const DOC = {
   type: 'doc',
-  content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
+  content: [
+    {
+      type: 'container',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
+    },
+  ],
 }
 
 // The server renders the body from the document (ADR 0203): the form sends both as it holds them.

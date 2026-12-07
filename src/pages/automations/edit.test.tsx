@@ -391,7 +391,12 @@ test('a version holding a step of a kind the editor does not know opens read-onl
 
 const AUTHORED_DOC = {
   type: 'doc',
-  content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }],
+  content: [
+    {
+      type: 'container',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }],
+    },
+  ],
 }
 
 test('shows no failed enrollments when none has a recorded reason', async () => {

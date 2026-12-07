@@ -22,9 +22,11 @@ func ParagraphWithLink(text, label, href string) json.RawMessage {
 	return paragraphOf(textNode(text), link)
 }
 
-// paragraphOf is a document of one paragraph holding the inline nodes, each a JSON object.
+// paragraphOf is a document of one paragraph holding the inline nodes, each a JSON object, in the
+// editor's container.
 func paragraphOf(inline ...string) json.RawMessage {
-	return json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[` + strings.Join(inline, ",") + `]}]}`)
+	return json.RawMessage(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[` +
+		strings.Join(inline, ",") + `]}]}]}`)
 }
 
 // textNode is a text node of the document.

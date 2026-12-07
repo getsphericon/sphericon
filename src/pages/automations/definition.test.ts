@@ -397,7 +397,7 @@ test('a date Trigger round-trips, its offset as days before or after', () => {
 // The server renders an email step's body from its document (ADR 0216): a Save sends the document
 // as it was read, and never the body read beside it.
 test('an email step saves its document, not the body it was read with', () => {
-  const doc = { type: 'doc', content: [{ type: 'paragraph' }] }
+  const doc = { type: 'doc', content: [{ type: 'container', content: [{ type: 'paragraph' }] }] }
   const stored: AutomationStep = {
     id: stepId(11),
     type: 'email',

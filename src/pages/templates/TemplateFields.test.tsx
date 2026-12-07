@@ -24,7 +24,12 @@ const EDIT_ROUTE = routeMount(templatesEditRoute, {
 
 const DOC = {
   type: 'doc',
-  content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
+  content: [
+    {
+      type: 'container',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
+    },
+  ],
 }
 
 const WITH_DOC = {
@@ -85,21 +90,30 @@ const STARTER = {
     type: 'doc',
     content: [
       {
-        type: 'section',
-        attrs: { style: 'background-color:#ffffff' },
+        type: 'container',
         content: [
           {
-            type: 'image',
-            attrs: {
-              src: 'https://cdn.example.com/logo.png',
-              alt: 'Logo',
-              alignment: 'left',
-              width: '120',
-              height: 'auto',
-            },
+            type: 'section',
+            attrs: { style: 'background-color:#ffffff' },
+            content: [
+              {
+                type: 'image',
+                attrs: {
+                  src: 'https://cdn.example.com/logo.png',
+                  alt: 'Logo',
+                  alignment: 'left',
+                  width: '120',
+                  height: 'auto',
+                },
+              },
+              {
+                type: 'heading',
+                attrs: { level: 1 },
+                content: [{ type: 'text', text: 'Welcome' }],
+              },
+              { type: 'paragraph', content: [{ type: 'text', text: 'Glad to have you.' }] },
+            ],
           },
-          { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Welcome' }] },
-          { type: 'paragraph', content: [{ type: 'text', text: 'Glad to have you.' }] },
         ],
       },
     ],

@@ -71,7 +71,7 @@ func (k Kit) starter(name, subject i18n.ID, nodes ...node) Starter {
 		content = append(content, rule(), k.footer())
 	}
 	section := element("section", styled("background-color:"+k.BackgroundColor), content...)
-	doc := element("doc", nil, section)
+	doc := element("doc", nil, element("container", nil, section))
 	raw, err := json.Marshal(doc)
 	if err != nil {
 		// A map of strings and numbers always marshals.

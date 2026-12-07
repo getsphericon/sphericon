@@ -51,7 +51,7 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsBody(t *testing.T) {
 
 	stored := testhelper.LatestSteps(ctx, t, env.DB, int64(res.ID))
 	storedAuthored := storedEmail(t, stored, 0)
-	assert.JSONEq(t, `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}`, string(storedAuthored.Doc))
+	assert.JSONEq(t, `{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}]}`, string(storedAuthored.Doc))
 	assert.Equal(t, authored.Body, storedAuthored.Body)
 	storedUnwritten := storedEmail(t, stored, 2)
 	assert.Empty(t, storedUnwritten.Doc)
@@ -73,7 +73,7 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
-	bad := map[string]jx.Raw{"type": jx.Raw(`"doc"`), "content": jx.Raw(`[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]`)}
+	bad := map[string]jx.Raw{"type": jx.Raw(`"doc"`), "content": jx.Raw(`[{"type":"container","content":[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]}]`)}
 	broken := docStep("Broken", bad)
 	broken.ID = siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02")))
 	_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{

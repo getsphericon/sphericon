@@ -116,13 +116,13 @@ func TestMCPInvalidAndHostileDocumentsAreRefusedAndStoreNothing(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite, apitokens.ScopeBroadcastsWrite))
 	workspace := env.DB.Scoped(fixtures.AcmeID)
 
-	hostile := map[string]any{"type": "doc", "content": []any{map[string]any{
+	hostile := map[string]any{"type": "doc", "content": []any{map[string]any{"type": "container", "content": []any{map[string]any{
 		"type": "paragraph",
 		"content": []any{map[string]any{
 			"type": "text", "text": injection,
 			"marks": []any{map[string]any{"type": "link", "attrs": map[string]any{"href": "javascript:alert(1)"}}},
 		}},
-	}}}
+	}}}}}
 	res := call(t, s, "templates_create", map[string]any{"name": "Hostile", "doc": hostile})
 	require.True(t, res.IsError)
 	assert.Contains(t, res.Text, "422")

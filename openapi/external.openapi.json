@@ -12805,7 +12805,7 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/EmailSchemaType"
             },
-            "description": "Node types by name. A document is `{\"type\":\"doc\",\"content\":[...nodes]}`"
+            "description": "Node types by name. A document is `{\"type\":\"doc\",\"content\":[{\"type\":\"container\",\"content\":[...nodes]}]}`"
           },
           "marks": {
             "type": "object",

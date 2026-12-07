@@ -53,7 +53,12 @@ function email(id: number, text: string): AutomationStep {
     subject: 'Thanks',
     body: '',
     integrationId: null,
-    doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] },
+    doc: {
+      type: 'doc',
+      content: [
+        { type: 'container', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] },
+      ],
+    },
   }
 }
 
