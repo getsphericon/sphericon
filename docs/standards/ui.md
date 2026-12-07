@@ -388,7 +388,8 @@ form a person can leave half-typed renders `LeaveDialog`: it covers a link, Back
 and names what would be lost. No "don't ask again". It asks while the form is not at its defaults
 (`!isDefaultValue`, read with `useSelector`; `isDirty` stays once a field changed, even typed back)
 and no Save is pending: a pending Save carries the changes, and once it succeeds the form is reset
-to them.
+to them. A form in a modal renders it inside the modal, so it asks while the modal is open; Cancel,
+the close button and Escape close the modal and drop its edits without asking.
 
 ## Editors
 
@@ -421,6 +422,37 @@ A message is written in the editor of `@react-email/editor` with the editor's ow
 menu over the selected text formats it and inserts links, and `/` adds a block. The app adds beside
 it only what the editor lacks (merge tags, a template to start from), in one row over the sheet; it
 draws no toolbar of its own over the editor's.
+
+## Settings
+
+[Page edit](https://cloudscape.design/patterns/resource-management/edit/page-edit/), editing a single
+container.
+
+A Workspace's settings page shows its settings and edits them one at a time. It saves no form in
+place: no page carries several Save buttons, and nothing on it is a disabled field.
+
+- A setting is its label over its value, in one column: the label in `xs` dimmed text, the value in
+  `sm` text, a value not set a dash. A value that is a list (Sending rules' caps and windows) is
+  lines of text under the label.
+- Beside the value, a pencil (a `subtle` gray `ActionIcon`) opens the setting's form in a modal.
+  Its accessible name says the setting ("Edit time zone"), and only who may change the setting sees
+  it: anyone else reads the value.
+- A setting is what a person changes at once: one field (the name, the time zone), or the fields
+  that make one value (a postal address, its country and its lines). Its form holds only those; its
+  write sends the read with them changed (ADR 0206), so the other settings go back as they were.
+- The modal is titled for the setting; its body mounts with it and starts from the read
+  ("Editors"). It ends with Cancel and Save, Save filled. A Save that succeeds closes it with a
+  toast and focus goes back to the pencil; a refusal shows under its field and keeps it open.
+- What acts on the click or after a confirmation (a switch, a reset, the Engagement tracking
+  default, a Danger zone's delete) stays a control of its section and opens no form.
+
+A departure from Cloudscape, which edits a container's several properties in one modal: a settings
+page is a list of settings that do not depend on one another, so each is edited alone and its
+modal asks nothing the person did not mean to change.
+
+**Target** ([#2264](https://github.com/getsphericon/sphericon/issues/2264)): the General and Revenue
+settings, the confirmation email and a Tracking domain's first host save their forms in place;
+Sending rules and Link identity open their modal from a Change button, which becomes the pencil.
 
 ## Checklists
 
