@@ -167,31 +167,51 @@ func (r contactRow) byChannel() map[channels.Channel]stateRow {
 }
 
 // contactStates reads each Contact's Destination and State on email, sms and Telegram, in one query.
+// On Telegram both come from the one Binding that fares best (bestBinding's order), joined once.
 func contactStates(ctx context.Context, s *ent.Scoped, ids []int64) ([]contactRow, error) {
 	var rows []contactRow
 	err := s.Contact().Query().
 		Where(contact.IDIn(ids...)).
 		Modify(func(sel *sql.Selector) {
+			best := bestBindings(sel.Dialect(), ids).As("best")
+			sel.LeftJoin(best).On(sel.C(contact.FieldID), best.C(entbinding.FieldContactID))
 			sel.Select(
 				sql.As(sel.C(contact.FieldID), "contact_id"),
 				sql.As(sel.C(contact.FieldEmail), "email"),
 				sql.As(sel.C(contact.FieldPhone), "phone"),
+				sql.As(best.C(entbinding.FieldDestination), "telegram"),
 			)
 			// raw sql: the State is the CASE StateIn tests (stateOf), selected as a column; ent has no
 			// conditional expression.
 			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.Email)), "email_state")
 			// raw sql: as above, on sms.
 			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.SMS)), "sms_state")
-			// raw sql: the chat of the best-ranked Binding is a scalar subquery ordered by a CASE.
-			sel.AppendSelectExprAs(sql.ExprFunc(bestBinding(sel, entbinding.FieldDestination)), "telegram")
-			// raw sql: as the email State, on Telegram.
-			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.Telegram)), "telegram_state")
+			// raw sql: the best Binding's State, none for a Contact without one, as stateOf writes it.
+			sel.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
+				b.WriteString("COALESCE(").WriteString(best.C(bindingStateColumn)).WriteString(", ").Arg(string(StateNone)).WriteString(")")
+			}), "telegram_state")
 		}).
 		Scan(ctx, &rows)
 	if err != nil {
 		return nil, fmt.Errorf("channel states: %w", err)
 	}
 	return rows, nil
+}
+
+// bestBindings selects, for each of the Contacts ids, its Telegram Binding that fares best with its
+// State, in bestBinding's order: each Binding's State is evaluated once.
+func bestBindings(dialect string, ids []int64) *sql.Selector {
+	states := bindingStates(dialect, func(t *sql.SelectTable) *sql.Predicate {
+		return sql.In(t.C(entbinding.FieldContactID), lo.ToAnySlice(ids)...)
+	}).As("states")
+	contactID := states.C(entbinding.FieldContactID)
+	best := sql.Dialect(dialect).Select().From(states)
+	// raw sql: PostgreSQL DISTINCT ON keeps the first Binding of each Contact in the order below.
+	best.SelectExpr(sql.ExprFunc(func(b *sql.Builder) {
+		b.WriteString("DISTINCT ON (").WriteString(contactID).WriteString(") ").WriteString(contactID)
+	}))
+	best.AppendSelect(states.C(entbinding.FieldDestination), states.C(bindingStateColumn))
+	return best.OrderBy(contactID).OrderExprFunc(byRank(states.C(bindingStateColumn))).OrderBy(states.C(entbinding.FieldID))
 }
 
 // destKey names a Destination on a Channel.
