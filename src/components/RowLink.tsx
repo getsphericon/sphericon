@@ -1,3 +1,4 @@
+import { Anchor } from '@mantine/core'
 import type { LinkOptions } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
@@ -22,5 +23,23 @@ export function RowLink({
     <AnchorLink inherit c="inherit" fw={500} underline="never" {...link}>
       {children}
     </AnchorLink>
+  )
+}
+
+// RowButton is the name of a row whose click opens a modal (`rowClick.open`), as a button that
+// opens the same: the row reachable by keyboard, looking like the row's text as a RowLink does.
+export function RowButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <Anchor
+      component="button"
+      type="button"
+      inherit
+      c="inherit"
+      fw={500}
+      underline="never"
+      onClick={onClick}
+    >
+      {children}
+    </Anchor>
   )
 }

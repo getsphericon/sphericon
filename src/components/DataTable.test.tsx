@@ -102,3 +102,45 @@ test('a table whose rows open nothing stays where it is on a click', async () =>
 
   expect(router.state.location.pathname).toBe('/workspaces/101')
 })
+
+// Rows whose details open under them: only a row with a Contact has any.
+const toDetails: RowClick<Row> = {
+  expand: {
+    expandable: ({ record }: { record: Row }) => record.contactId !== null,
+    content: ({ record }: { record: Row }) => `Details of ${record.name}`,
+  },
+}
+
+test('a click on an expandable row opens its details under it, and a second closes them', async () => {
+  const { screen } = await renderTable(toDetails)
+  const note = screen.getByRole('cell', { name: 'has a Contact' })
+
+  await note.click()
+  await expect.element(screen.getByText('Details of Ada')).toBeVisible()
+  await note.click()
+
+  await expect.element(screen.getByText('Details of Ada')).not.toBeInTheDocument()
+})
+
+test('a click on a control in an expandable row does not open the row', async () => {
+  const { screen } = await renderTable(toDetails)
+
+  // The name links to the Contact: the click is the link's, and the row stays closed.
+  screen
+    .getByRole('link', { name: 'Ada' })
+    .element()
+    .addEventListener('click', (event) => event.preventDefault())
+  await screen.getByRole('link', { name: 'Ada' }).click()
+
+  await expect.element(screen.getByText('Details of Ada')).not.toBeInTheDocument()
+})
+
+test('a row without details keeps the default cursor and opens nothing', async () => {
+  const { screen } = await renderTable(toDetails)
+  const row = screen.getByRole('row', { name: /Nobody/ })
+
+  await expect.element(row).toHaveStyle({ cursor: 'default' })
+  await row.getByRole('cell', { name: 'has none' }).click()
+
+  await expect.element(screen.getByText('Details of Nobody')).not.toBeInTheDocument()
+})
