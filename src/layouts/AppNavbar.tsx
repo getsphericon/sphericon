@@ -2,11 +2,8 @@ import { Badge, NavLink, Stack } from '@mantine/core'
 import {
   IconActivity,
   IconAlertCircle,
-  IconBell,
-  IconBrowser,
   IconChartBar,
   IconForms,
-  IconLayoutBottombar,
   IconLayoutDashboard,
   IconMail,
   IconMailbox,
@@ -187,13 +184,6 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
     { route: rulesRoute, label: t(($) => $.nav.rules), icon: <resourceIcons.rule size={18} /> },
   ]
 
-  // What a workspace shows on its own site. None of it exists yet: the pages are announced, not linked.
-  const website = [
-    { label: t(($) => $.nav.forms), icon: <IconForms size={18} /> },
-    { label: t(($) => $.nav.popups), icon: <IconLayoutBottombar size={18} /> },
-    { label: t(($) => $.nav.banners), icon: <IconBell size={18} /> },
-  ]
-
   // The reports, grouped by what they measure; every link carries the chosen window. A Channel's
   // report is current on its pages too (email's Opens by hour and Deliverability), which it links.
   // The Channels' reports come from their table, in the contract's order, so a Channel the contract
@@ -256,21 +246,6 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
         icon={<IconRoute size={18} />}
         pages={workflows}
       />
-      <NavLink
-        component="button"
-        label={t(($) => $.nav.website)}
-        leftSection={<IconBrowser size={18} />}
-      >
-        {website.map((item) => (
-          <NavLink
-            key={item.label}
-            label={item.label}
-            leftSection={item.icon}
-            rightSection={<Badge variant="light">{t(($) => $.nav.soon)}</Badge>}
-            disabled
-          />
-        ))}
-      </NavLink>
       <NavGroup
         workspaceId={workspaceId}
         label={t(($) => $.nav.analytics)}

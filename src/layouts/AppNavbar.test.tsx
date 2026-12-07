@@ -169,14 +169,6 @@ test('a closed group opens when one of its pages is reached from outside the nav
     .toHaveAttribute('aria-current', 'page')
 })
 
-test('the website group announces its pages as coming soon, without links', async () => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
-  await screen.getByText('Website', { exact: true }).click()
-
-  await expect.element(screen.getByText('Popups', { exact: true })).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Popups' })).not.toBeInTheDocument()
-})
-
 // dmarc is an item about a Sending domain without DMARC, a kind the page says once for all of them.
 const dmarc = (id: string, name: string) => ({
   kind: 'sendingDomainNotBulkReady' as const,
