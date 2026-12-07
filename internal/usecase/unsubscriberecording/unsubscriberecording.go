@@ -138,9 +138,12 @@ func (u *UseCase) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publ
 // through) and adds the effects above contacts (exitAndAttribute) before the telegram.unsubscribed
 // of every Contact the user is Bound to, in the transaction sc is bound to.
 func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, st stop) error {
-	origin, err := u.out.FindOrigin(ctx, sc, target.OutboundMessageID)
-	if err != nil {
-		return err
+	var origin outboundmessages.Origin
+	if target.OutboundMessageID != 0 {
+		var err error
+		if origin, err = u.out.FindOrigin(ctx, sc, target.OutboundMessageID); err != nil {
+			return err
+		}
 	}
 	stopped, err := u.stops.StopTelegramByLink(ctx, sc, channelstop.TelegramLinkStop{
 		Destination: target.Destination, Source: target.Source, At: st.at, IntegrationID: origin.IntegrationID,
