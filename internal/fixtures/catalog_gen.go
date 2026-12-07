@@ -2457,6 +2457,12 @@ const (
 	EventUmbrellaMachineOpenWithdrawnEmail = "withdrawn@umbrella.test"
 	// EventUmbrellaMachineOpenWithdrawnID is from fixtures/events.
 	EventUmbrellaMachineOpenWithdrawnID = 60036
+	// EventUnsubscribedArchivedAutomationAction is from fixtures/events.
+	EventUnsubscribedArchivedAutomationAction = "email.unsubscribed"
+	// EventUnsubscribedArchivedAutomationEmail is from fixtures/events.
+	EventUnsubscribedArchivedAutomationEmail = "feed.names@example.com"
+	// EventUnsubscribedArchivedAutomationID is from fixtures/events.
+	EventUnsubscribedArchivedAutomationID = 20445
 	// EventWayneComplainedYahooHostedAction is from fixtures/events.
 	EventWayneComplainedYahooHostedAction = "email.complained"
 	// EventWayneComplainedYahooHostedEmail is from fixtures/events.

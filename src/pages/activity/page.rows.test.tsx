@@ -8,6 +8,7 @@ import type {
   SiteEventResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
+import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -162,7 +163,6 @@ test('an email Event names the email by its subject, linked to the Broadcast whi
       broadcast: null,
       automation: onboarding,
     },
-    emailEvent(testId(4), 'email.unsubscribed', { broadcastId: testId(5) }),
     emailEvent(testId(5), 'email.complained', { broadcastId: testId(5) }),
   )
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
@@ -173,9 +173,6 @@ test('an email Event names the email by its subject, linked to the Broadcast whi
         .getByRole('row', { name: /Opened "Welcome to Hexlet"/ })
         .getByRole('link', { name: '"Welcome to Hexlet"' }),
     )
-    .toBeVisible()
-  await expect
-    .element(screen.getByRole('row', { name: /Unsubscribed from "Welcome to Hexlet"/ }))
     .toBeVisible()
   await expect
     .element(screen.getByRole('row', { name: /Marked "Welcome to Hexlet" as spam/ }))
@@ -192,6 +189,157 @@ test('an email Event names the email by its subject, linked to the Broadcast whi
         .getByRole('link', { name: '"Welcome to Hexlet"' }),
     )
     .toBeVisible()
+})
+
+// An email unsubscribe names the kind of the Sending source the address left, and the Automation of
+// an Automation's source; the email it answered is named by its subject, unless it answered none
+// (recorded by hand or imported). An SMS or a Telegram one is always of everything on its Channel,
+// and names the Broadcast or the Automation of the text or the message it answered, if any.
+const unsubscribes: { scope: string; unsubscribe: SiteEventResource; row: string }[] = [
+  {
+    scope: 'all Broadcasts, by an email',
+    unsubscribe: emailEvent(testId(1), 'email.unsubscribed', {
+      sendingSource: 'broadcasts',
+      broadcastId: testId(5),
+    }),
+    row: 'Unsubscribed from all broadcasts by "Welcome to Hexlet"',
+  },
+  {
+    scope: 'all Broadcasts, by hand',
+    unsubscribe: event(testId(1), 'email.unsubscribed', { sendingSource: 'broadcasts' }),
+    row: 'Unsubscribed from all broadcasts',
+  },
+  {
+    scope: 'an Automation, by its email',
+    unsubscribe: {
+      ...emailEvent(testId(1), 'email.unsubscribed', {
+        sendingSource: 'automation',
+        automationId: testId(7),
+      }),
+      broadcast: null,
+      automation: onboarding,
+    },
+    row: 'Unsubscribed from "Onboarding" by "Welcome to Hexlet"',
+  },
+  {
+    scope: 'an Automation, by hand',
+    unsubscribe: {
+      ...event(testId(1), 'email.unsubscribed', {
+        sendingSource: 'automation',
+        automationId: testId(7),
+      }),
+      automation: onboarding,
+    },
+    row: 'Unsubscribed from "Onboarding"',
+  },
+  {
+    scope: 'everything, by an email',
+    unsubscribe: emailEvent(testId(1), 'email.unsubscribed', {
+      sendingSource: 'everything',
+      broadcastId: testId(5),
+    }),
+    row: 'Unsubscribed from everything by "Welcome to Hexlet"',
+  },
+  {
+    scope: 'everything, by hand',
+    unsubscribe: event(testId(1), 'email.unsubscribed', { sendingSource: 'everything' }),
+    row: 'Unsubscribed from everything',
+  },
+  {
+    scope: 'everything on SMS, by a text of a Broadcast',
+    unsubscribe: {
+      ...event(testId(1), 'sms.unsubscribed', { via: 'link', broadcastId: testId(5) }),
+      broadcast: { ...launch, channel: 'sms' },
+    },
+    row: 'Unsubscribed from everything on SMS by "Launch"',
+  },
+  {
+    scope: 'everything on SMS, by a keyword',
+    unsubscribe: event(testId(1), 'sms.unsubscribed', { via: 'keyword' }),
+    row: 'Unsubscribed from everything on SMS',
+  },
+  {
+    scope: 'everything on Telegram, by a message of an Automation',
+    unsubscribe: {
+      ...event(testId(1), 'telegram.unsubscribed', { via: 'button', automationId: testId(7) }),
+      automation: onboarding,
+    },
+    row: 'Unsubscribed from everything on Telegram by "Onboarding"',
+  },
+  {
+    scope: 'everything on Telegram, by blocking the bot',
+    unsubscribe: event(testId(1), 'telegram.unsubscribed', { via: 'block' }),
+    row: 'Unsubscribed from everything on Telegram',
+  },
+]
+
+test.each(unsubscribes)(
+  'an unsubscribe from $scope names what was left and the message',
+  async ({ unsubscribe, row }) => {
+    serve(unsubscribe)
+    const { screen } = await renderWithRouter(<ActivityPage />, mount)
+
+    // The row's next cell is the subject the Event belongs to: nothing follows the words.
+    await expect
+      .element(screen.getByRole('row', { name: new RegExp(`${row} s:${unsubscribe.id}`) }))
+      .toBeVisible()
+  },
+)
+
+test('an unsubscribe links the Automation it left and the Broadcast of the email it answered', async () => {
+  serve(
+    {
+      ...emailEvent(testId(1), 'email.unsubscribed', {
+        sendingSource: 'automation',
+        automationId: testId(7),
+      }),
+      broadcast: null,
+      automation: onboarding,
+    },
+    emailEvent(testId(2), 'email.unsubscribed', {
+      sendingSource: 'broadcasts',
+      broadcastId: testId(5),
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<ActivityPage />, mount)
+
+  const automationReport = router.buildLocation({
+    to: automationReportRoute.to,
+    params: { workspaceId: WORKSPACE_ID, automationId: onboarding.id ?? '' },
+  }).href
+  const left = screen.getByRole('row', { name: /Unsubscribed from "Onboarding"/ })
+  await expect
+    .element(left.getByRole('link', { name: '"Onboarding"' }))
+    .toHaveAttribute('href', automationReport)
+  // The email of an Automation's source links to the Automation that sent it.
+  await expect
+    .element(left.getByRole('link', { name: '"Welcome to Hexlet"' }))
+    .toHaveAttribute('href', automationReport)
+  await expect
+    .element(
+      screen
+        .getByRole('row', { name: /Unsubscribed from all broadcasts/ })
+        .getByRole('link', { name: '"Welcome to Hexlet"' }),
+    )
+    .toHaveAttribute(
+      'href',
+      router.buildLocation({
+        to: broadcastRoutes.email.report,
+        params: { workspaceId: WORKSPACE_ID, broadcastId: launch.id },
+      }).href,
+    )
+})
+
+test('an unsubscribe from an Automation no longer named shows the words of its action', async () => {
+  serve(
+    event(testId(1), 'email.unsubscribed', {
+      sendingSource: 'automation',
+      automationId: testId(8),
+    }),
+  )
+  const { screen } = await renderWithRouter(<ActivityPage />, mount)
+
+  await expect.element(screen.getByText('Unsubscribed', { exact: true })).toBeVisible()
 })
 
 test.each(Object.values(BroadcastChannel))(
