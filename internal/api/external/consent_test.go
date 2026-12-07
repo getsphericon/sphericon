@@ -119,7 +119,7 @@ func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
 	assert.False(t, welcomeSeries.Eligible)
 }
 
-// An opt-out the API records is `manual`, on the row and on email.unsubscribed.
+// An opt-out the API records is `manual`, in the consent read and on email.unsubscribed.
 func TestExternalUnsubscribesCreateIsRecordedAsManual(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
@@ -127,10 +127,9 @@ func TestExternalUnsubscribesCreateIsRecordedAsManual(t *testing.T) {
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail})
 	require.NoError(t, err)
 
-	optOut := env.DB.Unsubscribe.Query().Where(
-		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationEQ(fixtures.ContactAliceEmail),
-	).OnlyX(t.Context())
-	assert.Equal(t, unsubscribe.ViaManual, lo.FromPtr(optOut.Via))
+	read := channelOf(t, consentOf(t, env.ExternalScoped(t, apitokens.ScopeContactsRead), fixtures.ContactAliceID), externalapi.ChannelStateChannelEmail)
+	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaManual)},
+		lo.Map(read.OptOuts, func(o externalapi.StandingOptOut, _ int) externalapi.NilOptOutVia { return o.Via }))
 	unsubscribed := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
 	vias := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) any { return m.Data["via"] })
 	assert.Equal(t, []any{events.UnsubscribedByManual}, vias)

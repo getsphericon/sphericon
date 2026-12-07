@@ -550,6 +550,15 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/connections
 	SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams) ([]SiteConnectionResource, error)
+	// SiteContactConsentsGet invokes SiteContactConsents_get operation.
+	//
+	// Read the contact's consent on every Channel it has a Destination on: the Channel state, the
+	// Confirmation with its evidence, the Suppression, every standing opt-out with its Sending source,
+	// when, how and the message it answered, and the Engagement tracking consent, as the API's consent
+	// read of a contact gives them.
+	//
+	// GET /workspaces/{workspaceId}/contacts/{contactId}/consent
+	SiteContactConsentsGet(ctx context.Context, params SiteContactConsentsGetParams) (*ContactConsent, error)
 	// SiteContactCsvExportsCreate invokes SiteContactCsvExports_create operation.
 	//
 	// Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
@@ -756,14 +765,6 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
 	SiteEngagementTrackingCreate(ctx context.Context, request *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingCreateParams) (*EngagementTrackingObservationResult, error)
-	// SiteEngagementTrackingGet invokes SiteEngagementTracking_get operation.
-	//
-	// Read whether each Destination of a contact (its email address, its phone, the Telegram user of each
-	// of its chats) is tracked: the consent recorded with who recorded it, or `default` where none is,
-	// with what the Workspace's default means now.
-	//
-	// GET /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
-	SiteEngagementTrackingGet(ctx context.Context, params SiteEngagementTrackingGetParams) (*ContactEngagementTracking, error)
 	// SiteEnrollmentsGet invokes SiteEnrollments_get operation.
 	//
 	// Get one Enrollment of an Automation.
@@ -1480,12 +1481,6 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
 	SiteSmsConsentsConfirm(ctx context.Context, request *ConsentEvidence, params SiteSmsConsentsConfirmParams) (*SmsConsent, error)
-	// SiteSmsConsentsGet invokes SiteSmsConsents_get operation.
-	//
-	// Read the SMS Confirmation and opt-out of a contact's phone.
-	//
-	// GET /workspaces/{workspaceId}/contacts/{contactId}/sms-consent
-	SiteSmsConsentsGet(ctx context.Context, params SiteSmsConsentsGetParams) (*SmsConsent, error)
 	// SiteSmsConsentsOptOut invokes SiteSmsConsents_optOut operation.
 	//
 	// Record an SMS opt-out that reached you by another route (an email, a call): the contact's number
@@ -12063,6 +12058,166 @@ func (c *Client) sendSiteConnectionsList(ctx context.Context, params SiteConnect
 	return result, nil
 }
 
+// SiteContactConsentsGet invokes SiteContactConsents_get operation.
+//
+// Read the contact's consent on every Channel it has a Destination on: the Channel state, the
+// Confirmation with its evidence, the Suppression, every standing opt-out with its Sending source,
+// when, how and the message it answered, and the Engagement tracking consent, as the API's consent
+// read of a contact gives them.
+//
+// GET /workspaces/{workspaceId}/contacts/{contactId}/consent
+func (c *Client) SiteContactConsentsGet(ctx context.Context, params SiteContactConsentsGetParams) (*ContactConsent, error) {
+	res, err := c.sendSiteContactConsentsGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteContactConsentsGet(ctx context.Context, params SiteContactConsentsGetParams) (res *ContactConsent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteContactConsents_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{contactId}/consent"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteContactConsentsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/contacts/"
+	{
+		// Encode "contactId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "contactId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ContactId); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/consent"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteContactConsentsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteContactConsentsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteContactCsvExportsCreate invokes SiteContactCsvExports_create operation.
 //
 // Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
@@ -16473,165 +16628,6 @@ func (c *Client) sendSiteEngagementTrackingCreate(ctx context.Context, request *
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteEngagementTrackingCreateResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteEngagementTrackingGet invokes SiteEngagementTracking_get operation.
-//
-// Read whether each Destination of a contact (its email address, its phone, the Telegram user of each
-// of its chats) is tracked: the consent recorded with who recorded it, or `default` where none is,
-// with what the Workspace's default means now.
-//
-// GET /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
-func (c *Client) SiteEngagementTrackingGet(ctx context.Context, params SiteEngagementTrackingGetParams) (*ContactEngagementTracking, error) {
-	res, err := c.sendSiteEngagementTrackingGet(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendSiteEngagementTrackingGet(ctx context.Context, params SiteEngagementTrackingGetParams) (res *ContactEngagementTracking, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEngagementTracking_get"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteEngagementTrackingGetOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [5]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/contacts/"
-	{
-		// Encode "contactId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "contactId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ContactId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/engagement-tracking"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteEngagementTrackingGetOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteEngagementTrackingGetResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -30963,163 +30959,6 @@ func (c *Client) sendSiteSmsConsentsConfirm(ctx context.Context, request *Consen
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteSmsConsentsConfirmResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteSmsConsentsGet invokes SiteSmsConsents_get operation.
-//
-// Read the SMS Confirmation and opt-out of a contact's phone.
-//
-// GET /workspaces/{workspaceId}/contacts/{contactId}/sms-consent
-func (c *Client) SiteSmsConsentsGet(ctx context.Context, params SiteSmsConsentsGetParams) (*SmsConsent, error) {
-	res, err := c.sendSiteSmsConsentsGet(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendSiteSmsConsentsGet(ctx context.Context, params SiteSmsConsentsGetParams) (res *SmsConsent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSmsConsents_get"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{contactId}/sms-consent"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteSmsConsentsGetOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [5]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/contacts/"
-	{
-		// Encode "contactId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "contactId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ContactId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/sms-consent"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteSmsConsentsGetOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteSmsConsentsGetResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

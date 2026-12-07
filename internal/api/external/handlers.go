@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -99,6 +100,7 @@ type Handlers struct {
 	// confirmationRequests asks for a Contact's confirmation email.
 	confirmationRequests *confirmationrequests.Module
 	tracking             *engagementtracking.Module
+	consent              *contactconsent.Module
 	exports              *dataexport.Exporter
 }
 
@@ -132,7 +134,7 @@ func NewHandlers(d Deps) *Handlers {
 		broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews, reputation: d.Reputation, tokens: d.Tokens,
 		audit: d.Audit, export: d.Export,
 		unsubscribe: d.Unsubscribe, suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests,
-		tracking: d.Tracking, exports: d.Exports,
+		tracking: d.Tracking, consent: d.Consent, exports: d.Exports,
 	}
 }
 

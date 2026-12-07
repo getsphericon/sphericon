@@ -738,6 +738,18 @@ func (UnimplementedHandler) SiteConnectionsList(ctx context.Context, params Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteContactConsentsGet implements SiteContactConsents_get operation.
+//
+// Read the contact's consent on every Channel it has a Destination on: the Channel state, the
+// Confirmation with its evidence, the Suppression, every standing opt-out with its Sending source,
+// when, how and the message it answered, and the Engagement tracking consent, as the API's consent
+// read of a contact gives them.
+//
+// GET /workspaces/{workspaceId}/contacts/{contactId}/consent
+func (UnimplementedHandler) SiteContactConsentsGet(ctx context.Context, params SiteContactConsentsGetParams) (r *ContactConsent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteContactCsvExportsCreate implements SiteContactCsvExports_create operation.
 //
 // Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
@@ -1025,17 +1037,6 @@ func (UnimplementedHandler) SiteEmailBroadcastsUpdate(ctx context.Context, req *
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
 func (UnimplementedHandler) SiteEngagementTrackingCreate(ctx context.Context, req *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingCreateParams) (r *EngagementTrackingObservationResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteEngagementTrackingGet implements SiteEngagementTracking_get operation.
-//
-// Read whether each Destination of a contact (its email address, its phone, the Telegram user of each
-// of its chats) is tracked: the consent recorded with who recorded it, or `default` where none is,
-// with what the Workspace's default means now.
-//
-// GET /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
-func (UnimplementedHandler) SiteEngagementTrackingGet(ctx context.Context, params SiteEngagementTrackingGetParams) (r *ContactEngagementTracking, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2049,15 +2050,6 @@ func (UnimplementedHandler) SiteSmsBroadcastsUpdate(ctx context.Context, req *Si
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
 func (UnimplementedHandler) SiteSmsConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSmsConsentsConfirmParams) (r *SmsConsent, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSmsConsentsGet implements SiteSmsConsents_get operation.
-//
-// Read the SMS Confirmation and opt-out of a contact's phone.
-//
-// GET /workspaces/{workspaceId}/contacts/{contactId}/sms-consent
-func (UnimplementedHandler) SiteSmsConsentsGet(ctx context.Context, params SiteSmsConsentsGetParams) (r *SmsConsent, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

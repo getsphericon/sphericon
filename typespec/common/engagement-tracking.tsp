@@ -55,12 +55,6 @@ model EngagementTrackingConsent {
   updatedAt: Timestamp | null;
 }
 
-/** The Engagement tracking consent of each Destination of a contact: its email address, its phone, and the Telegram user of each of its chats */
-model ContactEngagementTracking {
-  /** One entry per Destination of the contact; empty when it has none */
-  destinations: EngagementTrackingConsent[];
-}
-
 /** What became of an Engagement tracking observation: it set the consent (`applied`), or it occurred before the consent standing and changed nothing (`superseded`, recorded in the contact's history as `contact.consent_superseded`) */
 enum EngagementTrackingOutcome {
   applied,

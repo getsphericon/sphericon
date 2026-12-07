@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -77,7 +78,9 @@ type Shared struct {
 	// ConfirmationRequests asks for a Contact's confirmation email (ADR 0013).
 	ConfirmationRequests *confirmationrequests.Module
 	// Tracking records and reads the Engagement tracking consent of a Contact's Destinations.
-	Tracking  *engagementtracking.Module
+	Tracking *engagementtracking.Module
+	// Consent reads a Contact's consent on every Channel (ADR 0141, ADR 0213).
+	Consent   *contactconsent.Module
 	Templates *emailtemplates.Module
 	// BrandKitSaving saves the Brand kit and makes its starter Templates (a use case, ADR 0102).
 	BrandKitSaving *brandkitsaving.UseCase

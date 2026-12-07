@@ -1031,6 +1031,19 @@ func encodeSiteConnectionsListResponse(response []SiteConnectionResource, w http
 	return nil
 }
 
+func encodeSiteContactConsentsGetResponse(response *ContactConsent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteContactCsvExportsCreateResponse(response *SiteContactCsvExportLink, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -1461,19 +1474,6 @@ func encodeSiteEmailBroadcastsUpdateResponse(response *SiteEmailBroadcastResourc
 }
 
 func encodeSiteEngagementTrackingCreateResponse(response *EngagementTrackingObservationResult, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteEngagementTrackingGetResponse(response *ContactEngagementTracking, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2853,19 +2853,6 @@ func encodeSiteSmsBroadcastsUpdateResponse(response *SiteSmsBroadcastResource, w
 }
 
 func encodeSiteSmsConsentsConfirmResponse(response *SmsConsent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteSmsConsentsGetResponse(response *SmsConsent, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

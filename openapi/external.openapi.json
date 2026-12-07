@@ -2600,10 +2600,10 @@
         }
       }
     },
-    "/contacts/{contactId}/engagement-tracking": {
+    "/contacts/{contactId}/consent": {
       "get": {
-        "operationId": "EngagementTracking_getForContact",
-        "description": "Read whether each Destination of a contact (its email address, its phone, the Telegram user\nof each of its chats) is tracked: the consent\nrecorded with who recorded it, or `default` where none is, with what it means now. The consent\nis keyed by the Destination, so it follows the address and the phone the contact has now.",
+        "operationId": "ContactConsents_get",
+        "description": "Read a contact's consent on every Channel it has a Destination on: its email address, its\nphone, and on Telegram the chat that fares best. Per Channel: the Channel state as a Broadcast\nmeets it, the Confirmation (when and how the Destination consented, with the wording, source\nand brand an import or the API brought), the Suppression that stands, every opt-out that\nstands (the Sending source, when, how the person stopped, and the Broadcast or Automation of\nthe message whose link or button they used), and the Engagement tracking consent of each\nDestination. An opt-out of one Automation is listed though the state reads `may_receive`. Read\nthis before recording an opt-out, so as not to record one that already stands.",
         "parameters": [
           {
             "name": "contactId",
@@ -2620,47 +2620,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ContactEngagementTracking"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Consent"],
-        "x-required-scopes": ["contacts:read"]
-      }
-    },
-    "/contacts/{contactId}/sms-consent": {
-      "get": {
-        "operationId": "SmsConsents_get",
-        "description": "Read whether a contact's phone may be texted: its SMS Confirmation (when and how the number\nconsented, with the wording, source and brand it carries) and its opt-out from every SMS of the\nWorkspace (when, and how the person stopped). Both are keyed by the number, so they follow the\nphone the contact has now.",
-        "parameters": [
-          {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SmsConsent"
+                  "$ref": "#/components/schemas/ContactConsent"
                 }
               }
             }
@@ -10024,6 +9984,75 @@
         "enum": ["broadcast", "automation", "transactional", "confirmation", "test"],
         "description": "The surface that asked for the send a Captured message belongs to"
       },
+      "ChannelConsent": {
+        "type": "object",
+        "required": [
+          "channel",
+          "destination",
+          "state",
+          "confirmation",
+          "suppression",
+          "optOuts",
+          "engagementTracking"
+        ],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateChannel"
+              }
+            ],
+            "description": "The Channel"
+          },
+          "destination": {
+            "type": "string",
+            "description": "The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelState"
+              }
+            ],
+            "description": "The Destination's standing as a Broadcast meets it"
+          },
+          "confirmation": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DestinationConfirmation"
+              }
+            ],
+            "nullable": true,
+            "description": "The Destination's Confirmation; null when it holds none"
+          },
+          "suppression": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DestinationSuppression"
+              }
+            ],
+            "nullable": true,
+            "description": "The Suppression standing on the Destination; null when none stands"
+          },
+          "optOuts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandingOptOut"
+            },
+            "description": "Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out of one Automation is listed though the state reads `may_receive`"
+          },
+          "engagementTracking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EngagementTrackingConsent"
+            },
+            "description": "The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram` the Telegram user of each of its chats"
+          }
+        },
+        "description": "A Contact's consent on one Channel it has a Destination on"
+      },
       "ChannelState": {
         "type": "string",
         "enum": ["none", "may_receive", "needs_confirmation", "opted_out", "suppressed"],
@@ -10321,19 +10350,19 @@
         "enum": ["disposable_email", "role_email", "consent_time_in_future"],
         "description": "A trait of an item worth the importer's attention; the contact is stored all the same.\n`disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a\nfunction rather than a person, such as info"
       },
-      "ContactEngagementTracking": {
+      "ContactConsent": {
         "type": "object",
-        "required": ["destinations"],
+        "required": ["channels"],
         "properties": {
-          "destinations": {
+          "channels": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EngagementTrackingConsent"
+              "$ref": "#/components/schemas/ChannelConsent"
             },
-            "description": "One entry per Destination of the contact; empty when it has none"
+            "description": "One entry per Channel the Contact has a Destination on, in the order email, sms, telegram; empty when it has none"
           }
         },
-        "description": "The Engagement tracking consent of each Destination of a contact: its email address, its phone, and the Telegram user of each of its chats"
+        "description": "A Contact's consent on every Channel it has a Destination on"
       },
       "ContactEngagementTrackingInput": {
         "type": "object",
@@ -12610,6 +12639,70 @@
           }
         },
         "description": "How many sends wait now for one cause"
+      },
+      "DestinationConfirmation": {
+        "type": "object",
+        "required": ["provenance", "wording", "source", "brand", "confirmedAt"],
+        "properties": {
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmationProvenance"
+              }
+            ],
+            "description": "How the consent was obtained"
+          },
+          "wording": {
+            "type": "string",
+            "nullable": true,
+            "description": "The consent wording the person was shown, as an import or the API brought it; null when the Confirmation carries no evidence",
+            "x-untrusted": true
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where the consent was collected, as an import or the API brought it; null when the Confirmation carries no evidence",
+            "x-untrusted": true
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true,
+            "description": "The brand the person agreed to hear from, as an import or the API brought it; null when the Confirmation carries no evidence",
+            "x-untrusted": true
+          },
+          "confirmedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the person consented"
+          }
+        },
+        "description": "The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an imported one carries"
+      },
+      "DestinationSuppression": {
+        "type": "object",
+        "required": ["reason", "suppressedAt"],
+        "properties": {
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuppressionReason"
+              }
+            ],
+            "description": "Why the Destination is suppressed"
+          },
+          "suppressedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the Suppression was made"
+          }
+        },
+        "description": "The Suppression standing on a Destination: why, and since when"
       },
       "DnsRecord": {
         "type": "object",
@@ -16017,6 +16110,33 @@
         },
         "description": "An open rate and the confidence in its signal"
       },
+      "OptOutMessage": {
+        "type": "object",
+        "required": ["broadcastId", "automationId"],
+        "properties": {
+          "broadcastId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The Broadcast whose message the person answered; null when the message was an Automation's"
+          },
+          "automationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The Automation whose message the person answered; null when the message was a Broadcast's"
+          }
+        },
+        "description": "The message an opt-out answered, by its Broadcast or its Automation"
+      },
       "OptOutVia": {
         "type": "string",
         "enum": [
@@ -18854,103 +18974,10 @@
         },
         "description": "An SMS broadcast"
       },
-      "SmsConfirmation": {
-        "type": "object",
-        "required": ["provenance", "wording", "source", "brand", "confirmedAt"],
-        "properties": {
-          "provenance": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ConfirmationProvenance"
-              }
-            ],
-            "description": "How the consent was obtained"
-          },
-          "wording": {
-            "type": "string",
-            "nullable": true,
-            "description": "The consent wording the person was shown; null when the confirmation carries no evidence"
-          },
-          "source": {
-            "type": "string",
-            "nullable": true,
-            "description": "Where the consent was collected; null when the confirmation carries no evidence"
-          },
-          "brand": {
-            "type": "string",
-            "nullable": true,
-            "description": "The brand the person agreed to hear from; null when the confirmation carries no evidence"
-          },
-          "confirmedAt": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              }
-            ],
-            "description": "When the consent was recorded"
-          }
-        },
-        "description": "The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it carries"
-      },
-      "SmsConsent": {
-        "type": "object",
-        "required": ["phone", "confirmation", "optOut"],
-        "properties": {
-          "phone": {
-            "type": "string",
-            "nullable": true,
-            "description": "The contact's phone in E.164; null when it has none, and then nothing else is"
-          },
-          "confirmation": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SmsConfirmation"
-              }
-            ],
-            "nullable": true,
-            "description": "The phone's SMS Confirmation; null when the number never consented, and a text does not go to it"
-          },
-          "optOut": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SmsOptOut"
-              }
-            ],
-            "nullable": true,
-            "description": "The phone's opt-out of every SMS of the Workspace; null while it has none"
-          }
-        },
-        "description": "Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both keyed by the number"
-      },
       "SmsFromKind": {
         "type": "string",
         "enum": ["number", "alphanumeric", "messagingService"],
         "description": "What an SMS integration's messages go out from"
-      },
-      "SmsOptOut": {
-        "type": "object",
-        "required": ["via", "optedOutAt"],
-        "properties": {
-          "via": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OptOutVia"
-              }
-            ],
-            "description": "How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link), a send Twilio refused because the number had texted STOP to the sender there (refused_send), recorded by hand (manual), or brought by an import (imported)"
-          },
-          "optedOutAt": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              }
-            ],
-            "description": "When the phone opted out"
-          }
-        },
-        "description": "The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped"
       },
       "SmsStep": {
         "type": "object",
@@ -19338,6 +19365,48 @@
         },
         "description": "A Split, as a request writes it. Its paths' weights sum to 100.",
         "additionalProperties": false
+      },
+      "StandingOptOut": {
+        "type": "object",
+        "required": ["sendingSource", "optedOutAt", "via", "message"],
+        "properties": {
+          "sendingSource": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
+            "description": "The Sending source opted out of"
+          },
+          "optedOutAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the person opted out"
+          },
+          "via": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptOutVia"
+              }
+            ],
+            "nullable": true,
+            "description": "How the person stopped; null on an opt-out recorded before the way was kept"
+          },
+          "message": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptOutMessage"
+              }
+            ],
+            "nullable": true,
+            "description": "The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named"
+          }
+        },
+        "description": "An opt-out that stands on a Destination: the Sending source the person left, when, how, and the message it answered"
       },
       "StateOperator": {
         "type": "string",

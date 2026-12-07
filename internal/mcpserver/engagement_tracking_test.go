@@ -22,7 +22,7 @@ func TestMCPRecordsARefusalOfTrackingAndRefusesAGrantOverIt(t *testing.T) {
 
 	denied := call(t, s, "engagement_tracking_create", observation("denied"))
 	granted := call(t, s, "engagement_tracking_create", observation("granted"))
-	read := call(t, s, "engagement_tracking_get_for_contact", map[string]any{"contactId": testhelper.ID(fixtures.ContactAliceID)})
+	read := call(t, s, "contact_consents_get", map[string]any{"contactId": testhelper.ID(fixtures.ContactAliceID)})
 
 	require.False(t, denied.IsError, denied.Text)
 	assert.True(t, granted.IsError)
@@ -40,7 +40,7 @@ func TestMCPRecordingTrackingConsentNeedsContactsWrite(t *testing.T) {
 	res := call(t, s, "engagement_tracking_create", map[string]any{
 		"channel": "email", "destination": fixtures.ContactAliceEmail, "state": "denied",
 	})
-	read := call(t, s, "engagement_tracking_get_for_contact", map[string]any{"contactId": testhelper.ID(fixtures.ContactAliceID)})
+	read := call(t, s, "contact_consents_get", map[string]any{"contactId": testhelper.ID(fixtures.ContactAliceID)})
 
 	assert.True(t, res.IsError)
 	assert.Contains(t, res.Text, "contacts:write")
@@ -63,7 +63,7 @@ func TestMCPRecordsARefusalOfTrackingOfAPhoneAndAChat(t *testing.T) {
 	chatDenied := call(t, s, "engagement_tracking_create", onTelegram("denied"))
 	smsGranted := call(t, s, "engagement_tracking_create", onSMS("granted"))
 	chatGranted := call(t, s, "engagement_tracking_create", onTelegram("granted"))
-	read := call(t, s, "engagement_tracking_get_for_contact", map[string]any{"contactId": testhelper.ID(fixtures.ContactTexterID)})
+	read := call(t, s, "contact_consents_get", map[string]any{"contactId": testhelper.ID(fixtures.ContactTexterID)})
 
 	require.False(t, smsDenied.IsError, smsDenied.Text)
 	require.False(t, chatDenied.IsError, chatDenied.Text)

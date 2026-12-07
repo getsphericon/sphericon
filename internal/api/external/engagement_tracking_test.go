@@ -40,9 +40,11 @@ func emailTracking(t *testing.T, c *externalapi.Client, contactID int64) externa
 // through /api.
 func trackingOn(t *testing.T, c *externalapi.Client, contactID int64, channel externalapi.EngagementTrackingChannel) externalapi.EngagementTrackingConsent {
 	t.Helper()
-	read, err := c.EngagementTrackingGetForContact(t.Context(), externalapi.EngagementTrackingGetForContactParams{ContactId: externalapi.EntityId(contactID)})
-	require.NoError(t, err)
-	on := lo.Filter(read.Destinations, func(d externalapi.EngagementTrackingConsent, _ int) bool { return d.Channel == channel })
+	read := consentOf(t, c, contactID)
+	tracking := lo.FlatMap(read.Channels, func(ch externalapi.ChannelConsent, _ int) []externalapi.EngagementTrackingConsent {
+		return ch.EngagementTracking
+	})
+	on := lo.Filter(tracking, func(d externalapi.EngagementTrackingConsent, _ int) bool { return d.Channel == channel })
 	require.NotEmptyf(t, on, "a Destination on %s", channel)
 	destinations := lo.Map(on, func(d externalapi.EngagementTrackingConsent, _ int) string { return d.Destination })
 	require.Equalf(t, []string{on[0].Destination}, destinations, "only one Destination on %s", channel)
@@ -59,10 +61,7 @@ func activity(t *testing.T, env *testhelper.TestEnv, contactID int64, action str
 	return list.Items
 }
 
-var (
-	trackingAt   = time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
-	trackingRead = externalapi.EngagementTrackingGetForContactParams{ContactId: externalapi.EntityId(fixtures.ContactAliceID)}
-)
+var trackingAt = time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
 
 // A refusal recorded through /api is the Contact's consent, imported, and its evidentiary Event is
 // in the Contact's history (ADR 0120).
@@ -250,18 +249,6 @@ func TestARefusalAfterErasureIsNotSupersededByTheErasedGrant(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.EngagementTrackingOutcomeApplied, refused.Outcome)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, refused.Consent.State)
-}
-
-// Reading the consent needs contacts:read and stays in the Workspace.
-func TestReadingTrackingConsentNeedsContactsReadAndStaysInTheWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	_, writer := env.ExternalScoped(t, apitokens.ScopeContactsWrite).EngagementTrackingGetForContact(t.Context(), trackingRead)
-	_, foreign := env.ExternalScoped(t, apitokens.ScopeContactsRead).EngagementTrackingGetForContact(t.Context(),
-		externalapi.EngagementTrackingGetForContactParams{ContactId: externalapi.EntityId(fixtures.TyrellMatrixConfirmedID)})
-
-	testhelper.ExternalRefusal(t, writer, http.StatusForbidden)
-	testhelper.ExternalRefusal(t, foreign, http.StatusNotFound)
 }
 
 // A replayed observation, the same state of the same moment, changes nothing and records nothing:

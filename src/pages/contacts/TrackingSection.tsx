@@ -7,8 +7,8 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
+  siteContactConsentsGetOptions,
   siteEngagementTrackingCreateMutation,
-  siteEngagementTrackingGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   EngagementTrackingChannel,
@@ -30,7 +30,8 @@ interface Props {
 // A member records a refusal the person made by another route (a call, a reply) or a grant; a
 // refusal can be lifted only by the person (ADR 0121), so Grant is disabled over one, with the
 // reason beside it. The Destinations come from the read, never from the contact's fields: the
-// consent is keyed by the Destination.
+// consent is keyed by the Destination. They are the Engagement tracking entries of each Channel of
+// the contact's consent read.
 export function TrackingSection({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   return (
@@ -43,7 +44,9 @@ export function TrackingSection({ workspaceId, contactId }: Props) {
 function TrackingTable({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const path = { workspaceId, contactId }
-  const { destinations } = useSuspenseQuery(siteEngagementTrackingGetOptions({ path })).data
+  const consentOptions = siteContactConsentsGetOptions({ path })
+  const { channels } = useSuspenseQuery(consentOptions).data
+  const destinations = channels.flatMap((channel) => channel.engagementTracking)
 
   if (destinations.length === 0) {
     return null
@@ -55,7 +58,7 @@ function TrackingTable({ workspaceId, contactId }: Props) {
       <Text c="dimmed" size="sm">
         {t(($) => $.contacts.trackingHint)}
       </Text>
-      <TableRefresh queryKey={siteEngagementTrackingGetOptions({ path }).queryKey} />
+      <TableRefresh queryKey={consentOptions.queryKey} />
       <Table.ScrollContainer minWidth={480}>
         <Table withTableBorder>
           <Table.Thead>

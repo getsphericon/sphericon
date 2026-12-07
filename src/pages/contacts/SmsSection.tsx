@@ -9,8 +9,8 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  siteContactConsentsGetOptions,
   siteSmsConsentsConfirmMutation,
-  siteSmsConsentsGetOptions,
   siteSmsConsentsOptOutMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
@@ -35,14 +35,15 @@ const blankEvidence: ConsentEvidence = { wording: '', source: '', brand: '' }
 // Confirmation and no SMS opt-out. The card shows both, keyed by the number, with how the person
 // opted out (a STOP, the link in a text, a send Twilio refused, by hand), and records what
 // reached the Workspace by another route: consent collected elsewhere, with its evidence, and an
-// opt-out. A contact without a phone has nothing to show.
+// opt-out. A contact without a phone has nothing to show. The phone's state comes from the
+// contact's consent read, its SMS entry.
 export function SmsSection({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const confirmOptOut = useConfirmation()
   const [consentOpened, { open: openConsent, close: closeConsent }] = useDisclosure(false)
   const path = { workspaceId, contactId }
-  const consent = useQuery(siteSmsConsentsGetOptions({ path }))
+  const consent = useQuery(siteContactConsentsGetOptions({ path }))
 
   const optOutVias: Record<OptOutVia, string> = {
     keyword: t(($) => $.contacts.smsOptOutViaKeyword),
@@ -69,12 +70,13 @@ export function SmsSection({ workspaceId, contactId }: Props) {
     errorTitle: t(($) => $.contacts.smsOptOutError),
   })
 
-  const state = consent.data
-  if (!state?.phone) {
+  const sms = consent.data?.channels.find((entry) => entry.channel === 'sms')
+  if (!sms) {
     return null
   }
-  const confirmation = state.confirmation
-  const stop = state.optOut
+  const confirmation = sms.confirmation
+  // An SMS opt-out is of every SMS of the Workspace: the one opt-out the phone has.
+  const stop = sms.optOuts[0]
 
   const onOptOut = () =>
     confirmOptOut({
@@ -95,7 +97,6 @@ export function SmsSection({ workspaceId, contactId }: Props) {
           >
             {t(($) => $.contacts.smsRecordConsent)}
           </Button>
-          {/* Not red: a consent recorded later undoes an opt-out (docs/standards/ui.md). */}
           {stop ? null : (
             <Button
               {...headerControl}
@@ -113,9 +114,12 @@ export function SmsSection({ workspaceId, contactId }: Props) {
           <Text c="red" size="sm">
             {t(($) => $.contacts.smsOptedOut, { at: formatDateTime(stop.optedOutAt) })}
           </Text>
-          <Text c="dimmed" size="sm">
-            {t(($) => $.contacts.smsOptOutVia, { via: optOutVias[stop.via] })}
-          </Text>
+          {/* An opt-out recorded before the way was kept says nothing of how. */}
+          {stop.via ? (
+            <Text c="dimmed" size="sm">
+              {t(($) => $.contacts.smsOptOutVia, { via: optOutVias[stop.via] })}
+            </Text>
+          ) : null}
         </Stack>
       ) : null}
       {confirmation ? (

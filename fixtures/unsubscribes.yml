@@ -240,6 +240,9 @@
   created_at: '{{hoursAgo 30}}'
   updated_at: '{{hoursAgo 30}}'
 # Vantage: opted out of everything on every Channel, of Broadcasts and of one Automation alone.
+# The opt-out of everything keeps no way (recorded before the way was kept), the email opt-out of
+# Broadcasts was recorded by hand, and the email opt-out of the Automation came from its email's
+# link, which its email.unsubscribed names (fixtures/events.yml).
 - id: 22321
   channel: email
   destination: everything@vantage.test
@@ -264,10 +267,11 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 22324
+- id: 22324 # fixture: UnsubscribeVantageBroadcastsByHand
   channel: email
   destination: broadcasts@vantage.test
   sending_source: broadcasts
+  via: manual
   contact_id: 22324
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
@@ -280,11 +284,12 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 22326
+- id: 22326 # fixture: UnsubscribeVantageAutomationByLink
   channel: email
   destination: automation@vantage.test
   sending_source: automation
   automation_id: 2232
+  via: link
   contact_id: 22325
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'

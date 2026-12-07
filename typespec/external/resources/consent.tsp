@@ -214,18 +214,22 @@ namespace ConfirmationRequests {
     | Problem;
 }
 
-@route("/contacts/{contactId}/sms-consent")
+@route("/contacts/{contactId}/consent")
 @tag("Consent")
-namespace SmsConsents {
+namespace ContactConsents {
   /**
-   * Read whether a contact's phone may be texted: its SMS Confirmation (when and how the number
-   * consented, with the wording, source and brand it carries) and its opt-out from every SMS of the
-   * Workspace (when, and how the person stopped). Both are keyed by the number, so they follow the
-   * phone the contact has now.
+   * Read a contact's consent on every Channel it has a Destination on: its email address, its
+   * phone, and on Telegram the chat that fares best. Per Channel: the Channel state as a Broadcast
+   * meets it, the Confirmation (when and how the Destination consented, with the wording, source
+   * and brand an import or the API brought), the Suppression that stands, every opt-out that
+   * stands (the Sending source, when, how the person stopped, and the Broadcast or Automation of
+   * the message whose link or button they used), and the Engagement tracking consent of each
+   * Destination. An opt-out of one Automation is listed though the state reads `may_receive`. Read
+   * this before recording an opt-out, so as not to record one that already stands.
    */
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op get(@path contactId: EntityId): SmsConsent | Problem;
+  op get(@path contactId: EntityId): ContactConsent | Problem;
 }
 
 /** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported` */
@@ -260,18 +264,5 @@ namespace EngagementTracking {
   @effect(Effect.change)
   op create(@body body: RecordEngagementTrackingInput):
     | EngagementTrackingObservationResult
-    | Problem;
-
-  /**
-   * Read whether each Destination of a contact (its email address, its phone, the Telegram user
-   * of each of its chats) is tracked: the consent
-   * recorded with who recorded it, or `default` where none is, with what it means now. The consent
-   * is keyed by the Destination, so it follows the address and the phone the contact has now.
-   */
-  @route("/contacts/{contactId}/engagement-tracking")
-  @get
-  @requiresScopes(#[ApiTokenScope.contactsRead])
-  op getForContact(@path contactId: EntityId):
-    | ContactEngagementTracking
     | Problem;
 }

@@ -9488,6 +9488,98 @@ func (s *CapturedMessagesListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
+// A Contact's consent on one Channel it has a Destination on.
+// Ref: #/components/schemas/ChannelConsent
+type ChannelConsent struct {
+	// The Channel.
+	Channel ChannelStateChannel `json:"channel"`
+	// The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on
+	// `telegram` the Telegram user id of the chat that fares best.
+	Destination string `json:"destination"`
+	// The Destination's standing as a Broadcast meets it.
+	State ChannelState `json:"state"`
+	// The Destination's Confirmation; null when it holds none.
+	Confirmation NilDestinationConfirmation `json:"confirmation"`
+	// The Suppression standing on the Destination; null when none stands.
+	Suppression NilDestinationSuppression `json:"suppression"`
+	// Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out
+	// of one Automation is listed though the state reads `may_receive`.
+	OptOuts []StandingOptOut `json:"optOuts"`
+	// The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram`
+	// the Telegram user of each of its chats.
+	EngagementTracking []EngagementTrackingConsent `json:"engagementTracking"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *ChannelConsent) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetDestination returns the value of Destination.
+func (s *ChannelConsent) GetDestination() string {
+	return s.Destination
+}
+
+// GetState returns the value of State.
+func (s *ChannelConsent) GetState() ChannelState {
+	return s.State
+}
+
+// GetConfirmation returns the value of Confirmation.
+func (s *ChannelConsent) GetConfirmation() NilDestinationConfirmation {
+	return s.Confirmation
+}
+
+// GetSuppression returns the value of Suppression.
+func (s *ChannelConsent) GetSuppression() NilDestinationSuppression {
+	return s.Suppression
+}
+
+// GetOptOuts returns the value of OptOuts.
+func (s *ChannelConsent) GetOptOuts() []StandingOptOut {
+	return s.OptOuts
+}
+
+// GetEngagementTracking returns the value of EngagementTracking.
+func (s *ChannelConsent) GetEngagementTracking() []EngagementTrackingConsent {
+	return s.EngagementTracking
+}
+
+// SetChannel sets the value of Channel.
+func (s *ChannelConsent) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *ChannelConsent) SetDestination(val string) {
+	s.Destination = val
+}
+
+// SetState sets the value of State.
+func (s *ChannelConsent) SetState(val ChannelState) {
+	s.State = val
+}
+
+// SetConfirmation sets the value of Confirmation.
+func (s *ChannelConsent) SetConfirmation(val NilDestinationConfirmation) {
+	s.Confirmation = val
+}
+
+// SetSuppression sets the value of Suppression.
+func (s *ChannelConsent) SetSuppression(val NilDestinationSuppression) {
+	s.Suppression = val
+}
+
+// SetOptOuts sets the value of OptOuts.
+func (s *ChannelConsent) SetOptOuts(val []StandingOptOut) {
+	s.OptOuts = val
+}
+
+// SetEngagementTracking sets the value of EngagementTracking.
+func (s *ChannelConsent) SetEngagementTracking(val []EngagementTrackingConsent) {
+	s.EngagementTracking = val
+}
+
 // A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
 // Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
 // the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or of
@@ -10488,22 +10580,22 @@ func (s *ContactBatchWarning) UnmarshalText(data []byte) error {
 	}
 }
 
-// The Engagement tracking consent of each Destination of a contact: its email address, its phone, and
-// the Telegram user of each of its chats.
-// Ref: #/components/schemas/ContactEngagementTracking
-type ContactEngagementTracking struct {
-	// One entry per Destination of the contact; empty when it has none.
-	Destinations []EngagementTrackingConsent `json:"destinations"`
+// A Contact's consent on every Channel it has a Destination on.
+// Ref: #/components/schemas/ContactConsent
+type ContactConsent struct {
+	// One entry per Channel the Contact has a Destination on, in the order email, sms, telegram; empty
+	// when it has none.
+	Channels []ChannelConsent `json:"channels"`
 }
 
-// GetDestinations returns the value of Destinations.
-func (s *ContactEngagementTracking) GetDestinations() []EngagementTrackingConsent {
-	return s.Destinations
+// GetChannels returns the value of Channels.
+func (s *ContactConsent) GetChannels() []ChannelConsent {
+	return s.Channels
 }
 
-// SetDestinations sets the value of Destinations.
-func (s *ContactEngagementTracking) SetDestinations(val []EngagementTrackingConsent) {
-	s.Destinations = val
+// SetChannels sets the value of Channels.
+func (s *ContactConsent) SetChannels(val []ChannelConsent) {
+	s.Channels = val
 }
 
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
@@ -14686,6 +14778,104 @@ func (s *DeferralCauseCount) SetCause(val DeferralCause) {
 // SetCount sets the value of Count.
 func (s *DeferralCauseCount) SetCount(val int32) {
 	s.Count = val
+}
+
+// The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an
+// imported one carries.
+// Ref: #/components/schemas/DestinationConfirmation
+type DestinationConfirmation struct {
+	// How the consent was obtained.
+	Provenance ConfirmationProvenance `json:"provenance"`
+	// The consent wording the person was shown, as an import or the API brought it; null when the
+	// Confirmation carries no evidence.
+	Wording NilString `json:"wording"`
+	// Where the consent was collected, as an import or the API brought it; null when the Confirmation
+	// carries no evidence.
+	Source NilString `json:"source"`
+	// The brand the person agreed to hear from, as an import or the API brought it; null when the
+	// Confirmation carries no evidence.
+	Brand NilString `json:"brand"`
+	// When the person consented.
+	ConfirmedAt Timestamp `json:"confirmedAt"`
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *DestinationConfirmation) GetProvenance() ConfirmationProvenance {
+	return s.Provenance
+}
+
+// GetWording returns the value of Wording.
+func (s *DestinationConfirmation) GetWording() NilString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *DestinationConfirmation) GetSource() NilString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *DestinationConfirmation) GetBrand() NilString {
+	return s.Brand
+}
+
+// GetConfirmedAt returns the value of ConfirmedAt.
+func (s *DestinationConfirmation) GetConfirmedAt() Timestamp {
+	return s.ConfirmedAt
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *DestinationConfirmation) SetProvenance(val ConfirmationProvenance) {
+	s.Provenance = val
+}
+
+// SetWording sets the value of Wording.
+func (s *DestinationConfirmation) SetWording(val NilString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *DestinationConfirmation) SetSource(val NilString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *DestinationConfirmation) SetBrand(val NilString) {
+	s.Brand = val
+}
+
+// SetConfirmedAt sets the value of ConfirmedAt.
+func (s *DestinationConfirmation) SetConfirmedAt(val Timestamp) {
+	s.ConfirmedAt = val
+}
+
+// The Suppression standing on a Destination: why, and since when.
+// Ref: #/components/schemas/DestinationSuppression
+type DestinationSuppression struct {
+	// Why the Destination is suppressed.
+	Reason SuppressionReason `json:"reason"`
+	// When the Suppression was made.
+	SuppressedAt Timestamp `json:"suppressedAt"`
+}
+
+// GetReason returns the value of Reason.
+func (s *DestinationSuppression) GetReason() SuppressionReason {
+	return s.Reason
+}
+
+// GetSuppressedAt returns the value of SuppressedAt.
+func (s *DestinationSuppression) GetSuppressedAt() Timestamp {
+	return s.SuppressedAt
+}
+
+// SetReason sets the value of Reason.
+func (s *DestinationSuppression) SetReason(val SuppressionReason) {
+	s.Reason = val
+}
+
+// SetSuppressedAt sets the value of SuppressedAt.
+func (s *DestinationSuppression) SetSuppressedAt(val Timestamp) {
+	s.SuppressedAt = val
 }
 
 // A TXT record the caller publishes: a Sending domain's DKIM key, or a Tracking domain's ownership.
@@ -22202,6 +22392,138 @@ func (o NilDate) Ptr() *time.Time {
 	return &v
 }
 
+// NewNilDestinationConfirmation returns new NilDestinationConfirmation with value set to v.
+func NewNilDestinationConfirmation(v DestinationConfirmation) NilDestinationConfirmation {
+	return NilDestinationConfirmation{
+		Value: v,
+	}
+}
+
+// NilDestinationConfirmation is nullable DestinationConfirmation.
+type NilDestinationConfirmation struct {
+	Value DestinationConfirmation
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilDestinationConfirmation) SetTo(v DestinationConfirmation) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilDestinationConfirmation) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilDestinationConfirmation) SetToNull() {
+	o.Null = true
+	var v DestinationConfirmation
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilDestinationConfirmation) Get() (v DestinationConfirmation, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilDestinationConfirmation) Or(d DestinationConfirmation) DestinationConfirmation {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilDestinationConfirmationFromPtr returns new NilDestinationConfirmation with value set to *v.
+//
+// A nil v is null.
+func NewNilDestinationConfirmationFromPtr(v *DestinationConfirmation) NilDestinationConfirmation {
+	if v == nil {
+		return NilDestinationConfirmation{
+			Null: true,
+		}
+	}
+	return NewNilDestinationConfirmation(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilDestinationConfirmation) Ptr() *DestinationConfirmation {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilDestinationSuppression returns new NilDestinationSuppression with value set to v.
+func NewNilDestinationSuppression(v DestinationSuppression) NilDestinationSuppression {
+	return NilDestinationSuppression{
+		Value: v,
+	}
+}
+
+// NilDestinationSuppression is nullable DestinationSuppression.
+type NilDestinationSuppression struct {
+	Value DestinationSuppression
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilDestinationSuppression) SetTo(v DestinationSuppression) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilDestinationSuppression) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilDestinationSuppression) SetToNull() {
+	o.Null = true
+	var v DestinationSuppression
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilDestinationSuppression) Get() (v DestinationSuppression, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilDestinationSuppression) Or(d DestinationSuppression) DestinationSuppression {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilDestinationSuppressionFromPtr returns new NilDestinationSuppression with value set to *v.
+//
+// A nil v is null.
+func NewNilDestinationSuppressionFromPtr(v *DestinationSuppression) NilDestinationSuppression {
+	if v == nil {
+		return NilDestinationSuppression{
+			Null: true,
+		}
+	}
+	return NewNilDestinationSuppression(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilDestinationSuppression) Ptr() *DestinationSuppression {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilEditorDocument returns new NilEditorDocument with value set to v.
 func NewNilEditorDocument(v EditorDocument) NilEditorDocument {
 	return NilEditorDocument{
@@ -23324,6 +23646,72 @@ func (o NilOpenRate) Ptr() *OpenRate {
 	return &v
 }
 
+// NewNilOptOutMessage returns new NilOptOutMessage with value set to v.
+func NewNilOptOutMessage(v OptOutMessage) NilOptOutMessage {
+	return NilOptOutMessage{
+		Value: v,
+	}
+}
+
+// NilOptOutMessage is nullable OptOutMessage.
+type NilOptOutMessage struct {
+	Value OptOutMessage
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOptOutMessage) SetTo(v OptOutMessage) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOptOutMessage) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOptOutMessage) SetToNull() {
+	o.Null = true
+	var v OptOutMessage
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOptOutMessage) Get() (v OptOutMessage, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOptOutMessage) Or(d OptOutMessage) OptOutMessage {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOptOutMessageFromPtr returns new NilOptOutMessage with value set to *v.
+//
+// A nil v is null.
+func NewNilOptOutMessageFromPtr(v *OptOutMessage) NilOptOutMessage {
+	if v == nil {
+		return NilOptOutMessage{
+			Null: true,
+		}
+	}
+	return NewNilOptOutMessage(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilOptOutMessage) Ptr() *OptOutMessage {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilOptOutVia returns new NilOptOutVia with value set to v.
 func NewNilOptOutVia(v OptOutVia) NilOptOutVia {
 	return NilOptOutVia{
@@ -23977,138 +24365,6 @@ func NewNilSkippedReasonFromPtr(v *SkippedReason) NilSkippedReason {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSkippedReason) Ptr() *SkippedReason {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewNilSmsConfirmation returns new NilSmsConfirmation with value set to v.
-func NewNilSmsConfirmation(v SmsConfirmation) NilSmsConfirmation {
-	return NilSmsConfirmation{
-		Value: v,
-	}
-}
-
-// NilSmsConfirmation is nullable SmsConfirmation.
-type NilSmsConfirmation struct {
-	Value SmsConfirmation
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSmsConfirmation) SetTo(v SmsConfirmation) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSmsConfirmation) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSmsConfirmation) SetToNull() {
-	o.Null = true
-	var v SmsConfirmation
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSmsConfirmation) Get() (v SmsConfirmation, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSmsConfirmation) Or(d SmsConfirmation) SmsConfirmation {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSmsConfirmationFromPtr returns new NilSmsConfirmation with value set to *v.
-//
-// A nil v is null.
-func NewNilSmsConfirmationFromPtr(v *SmsConfirmation) NilSmsConfirmation {
-	if v == nil {
-		return NilSmsConfirmation{
-			Null: true,
-		}
-	}
-	return NewNilSmsConfirmation(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSmsConfirmation) Ptr() *SmsConfirmation {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewNilSmsOptOut returns new NilSmsOptOut with value set to v.
-func NewNilSmsOptOut(v SmsOptOut) NilSmsOptOut {
-	return NilSmsOptOut{
-		Value: v,
-	}
-}
-
-// NilSmsOptOut is nullable SmsOptOut.
-type NilSmsOptOut struct {
-	Value SmsOptOut
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSmsOptOut) SetTo(v SmsOptOut) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSmsOptOut) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSmsOptOut) SetToNull() {
-	o.Null = true
-	var v SmsOptOut
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSmsOptOut) Get() (v SmsOptOut, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSmsOptOut) Or(d SmsOptOut) SmsOptOut {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSmsOptOutFromPtr returns new NilSmsOptOut with value set to *v.
-//
-// A nil v is null.
-func NewNilSmsOptOutFromPtr(v *SmsOptOut) NilSmsOptOut {
-	if v == nil {
-		return NilSmsOptOut{
-			Null: true,
-		}
-	}
-	return NewNilSmsOptOut(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSmsOptOut) Ptr() *SmsOptOut {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -28265,6 +28521,35 @@ func (o OptNilTimestamp) Ptr() *Timestamp {
 		return nil
 	}
 	return &v
+}
+
+// The message an opt-out answered, by its Broadcast or its Automation.
+// Ref: #/components/schemas/OptOutMessage
+type OptOutMessage struct {
+	// The Broadcast whose message the person answered; null when the message was an Automation's.
+	BroadcastId NilEntityId `json:"broadcastId"`
+	// The Automation whose message the person answered; null when the message was a Broadcast's.
+	AutomationId NilEntityId `json:"automationId"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *OptOutMessage) GetBroadcastId() NilEntityId {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *OptOutMessage) GetAutomationId() NilEntityId {
+	return s.AutomationId
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *OptOutMessage) SetBroadcastId(val NilEntityId) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *OptOutMessage) SetAutomationId(val NilEntityId) {
+	s.AutomationId = val
 }
 
 // How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a
@@ -37167,114 +37452,6 @@ func (s *SmsBroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it
-// carries.
-// Ref: #/components/schemas/SmsConfirmation
-type SmsConfirmation struct {
-	// How the consent was obtained.
-	Provenance ConfirmationProvenance `json:"provenance"`
-	// The consent wording the person was shown; null when the confirmation carries no evidence.
-	Wording NilString `json:"wording"`
-	// Where the consent was collected; null when the confirmation carries no evidence.
-	Source NilString `json:"source"`
-	// The brand the person agreed to hear from; null when the confirmation carries no evidence.
-	Brand NilString `json:"brand"`
-	// When the consent was recorded.
-	ConfirmedAt Timestamp `json:"confirmedAt"`
-}
-
-// GetProvenance returns the value of Provenance.
-func (s *SmsConfirmation) GetProvenance() ConfirmationProvenance {
-	return s.Provenance
-}
-
-// GetWording returns the value of Wording.
-func (s *SmsConfirmation) GetWording() NilString {
-	return s.Wording
-}
-
-// GetSource returns the value of Source.
-func (s *SmsConfirmation) GetSource() NilString {
-	return s.Source
-}
-
-// GetBrand returns the value of Brand.
-func (s *SmsConfirmation) GetBrand() NilString {
-	return s.Brand
-}
-
-// GetConfirmedAt returns the value of ConfirmedAt.
-func (s *SmsConfirmation) GetConfirmedAt() Timestamp {
-	return s.ConfirmedAt
-}
-
-// SetProvenance sets the value of Provenance.
-func (s *SmsConfirmation) SetProvenance(val ConfirmationProvenance) {
-	s.Provenance = val
-}
-
-// SetWording sets the value of Wording.
-func (s *SmsConfirmation) SetWording(val NilString) {
-	s.Wording = val
-}
-
-// SetSource sets the value of Source.
-func (s *SmsConfirmation) SetSource(val NilString) {
-	s.Source = val
-}
-
-// SetBrand sets the value of Brand.
-func (s *SmsConfirmation) SetBrand(val NilString) {
-	s.Brand = val
-}
-
-// SetConfirmedAt sets the value of ConfirmedAt.
-func (s *SmsConfirmation) SetConfirmedAt(val Timestamp) {
-	s.ConfirmedAt = val
-}
-
-// Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both
-// keyed by the number.
-// Ref: #/components/schemas/SmsConsent
-type SmsConsent struct {
-	// The contact's phone in E.164; null when it has none, and then nothing else is.
-	Phone NilString `json:"phone"`
-	// The phone's SMS Confirmation; null when the number never consented, and a text does not go to it.
-	Confirmation NilSmsConfirmation `json:"confirmation"`
-	// The phone's opt-out of every SMS of the Workspace; null while it has none.
-	OptOut NilSmsOptOut `json:"optOut"`
-}
-
-// GetPhone returns the value of Phone.
-func (s *SmsConsent) GetPhone() NilString {
-	return s.Phone
-}
-
-// GetConfirmation returns the value of Confirmation.
-func (s *SmsConsent) GetConfirmation() NilSmsConfirmation {
-	return s.Confirmation
-}
-
-// GetOptOut returns the value of OptOut.
-func (s *SmsConsent) GetOptOut() NilSmsOptOut {
-	return s.OptOut
-}
-
-// SetPhone sets the value of Phone.
-func (s *SmsConsent) SetPhone(val NilString) {
-	s.Phone = val
-}
-
-// SetConfirmation sets the value of Confirmation.
-func (s *SmsConsent) SetConfirmation(val NilSmsConfirmation) {
-	s.Confirmation = val
-}
-
-// SetOptOut sets the value of OptOut.
-func (s *SmsConsent) SetOptOut(val NilSmsOptOut) {
-	s.OptOut = val
-}
-
 // What an SMS integration's messages go out from.
 // Ref: #/components/schemas/SmsFromKind
 type SmsFromKind string
@@ -37323,37 +37500,6 @@ func (s *SmsFromKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped.
-// Ref: #/components/schemas/SmsOptOut
-type SmsOptOut struct {
-	// How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link),
-	// a send Twilio refused because the number had texted STOP to the sender there (refused_send),
-	// recorded by hand (manual), or brought by an import (imported).
-	Via OptOutVia `json:"via"`
-	// When the phone opted out.
-	OptedOutAt Timestamp `json:"optedOutAt"`
-}
-
-// GetVia returns the value of Via.
-func (s *SmsOptOut) GetVia() OptOutVia {
-	return s.Via
-}
-
-// GetOptedOutAt returns the value of OptedOutAt.
-func (s *SmsOptOut) GetOptedOutAt() Timestamp {
-	return s.OptedOutAt
-}
-
-// SetVia sets the value of Via.
-func (s *SmsOptOut) SetVia(val OptOutVia) {
-	s.Via = val
-}
-
-// SetOptedOutAt sets the value of OptedOutAt.
-func (s *SmsOptOut) SetOptedOutAt(val Timestamp) {
-	s.OptedOutAt = val
 }
 
 // A Step that sends an SMS through the Integration it names.
@@ -38750,6 +38896,61 @@ func (s *SplitStepType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// An opt-out that stands on a Destination: the Sending source the person left, when, how, and the
+// message it answered.
+// Ref: #/components/schemas/StandingOptOut
+type StandingOptOut struct {
+	// The Sending source opted out of.
+	SendingSource SendingSource `json:"sendingSource"`
+	// When the person opted out.
+	OptedOutAt Timestamp `json:"optedOutAt"`
+	// How the person stopped; null on an opt-out recorded before the way was kept.
+	Via NilOptOutVia `json:"via"`
+	// The message whose link or button the person used; null for an opt-out recorded by hand or imported,
+	// made another way, or whose message is no longer named.
+	Message NilOptOutMessage `json:"message"`
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *StandingOptOut) GetSendingSource() SendingSource {
+	return s.SendingSource
+}
+
+// GetOptedOutAt returns the value of OptedOutAt.
+func (s *StandingOptOut) GetOptedOutAt() Timestamp {
+	return s.OptedOutAt
+}
+
+// GetVia returns the value of Via.
+func (s *StandingOptOut) GetVia() NilOptOutVia {
+	return s.Via
+}
+
+// GetMessage returns the value of Message.
+func (s *StandingOptOut) GetMessage() NilOptOutMessage {
+	return s.Message
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *StandingOptOut) SetSendingSource(val SendingSource) {
+	s.SendingSource = val
+}
+
+// SetOptedOutAt sets the value of OptedOutAt.
+func (s *StandingOptOut) SetOptedOutAt(val Timestamp) {
+	s.OptedOutAt = val
+}
+
+// SetVia sets the value of Via.
+func (s *StandingOptOut) SetVia(val NilOptOutVia) {
+	s.Via = val
+}
+
+// SetMessage sets the value of Message.
+func (s *StandingOptOut) SetMessage(val NilOptOutMessage) {
+	s.Message = val
 }
 
 // How a test of a Contact's Engagement tracking consent compares it with a state: it reads as the

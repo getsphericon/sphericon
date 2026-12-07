@@ -44,8 +44,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -324,8 +325,9 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilStepID
 // goverter:extend nilSendCap
 // goverter:extend nilOptOutVia
-// goverter:extend nilSmsConfirmation
-// goverter:extend nilSmsOptOut
+// goverter:extend nilDestinationConfirmation
+// goverter:extend nilDestinationSuppression
+// goverter:extend nilOptOutMessage
 // goverter:extend nilEngagementTrackingProvenance
 // goverter:extend nilHoldReason
 // goverter:extend nilEmailAddress
@@ -866,15 +868,29 @@ type Converter interface {
 	// goverter:map . SendingSource | unsubscribeSendingSource
 	UnsubscribeToResource(source *ent.Unsubscribe) externalapi.UnsubscribeResource
 	ConfirmationToResource(source *ent.Confirmation) externalapi.ConfirmationResource
-	SmsConsentToResource(source confirmations.ContactSMS) externalapi.SmsConsent
-	SmsOptOutToResource(source *confirmations.SMSOptOut) externalapi.SmsOptOut
-	// goverter:map CreatedAt ConfirmedAt
-	SmsConfirmationToResource(source *ent.Confirmation) externalapi.SmsConfirmation
 
 	// The Engagement tracking consent of a Destination (ADR 0120), and what an observation did.
 	EngagementTrackingConsentToResource(source engagementtracking.Consent) externalapi.EngagementTrackingConsent
-	ContactEngagementTrackingToResource(source engagementtracking.ContactConsents) externalapi.ContactEngagementTracking
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) externalapi.EngagementTrackingObservationResult
+	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).
+	// goverter:useEmptyOnNil:slice
+	ContactConsentToResource(source contactconsent.Consent) externalapi.ContactConsent
+	// goverter:useEmptyOnNil:slice
+	ChannelConsentToResource(source contactconsent.Channel) externalapi.ChannelConsent
+	// A Channel state is Send eligibility's (ADR 0213): the two enums hold the same members, so one
+	// added on either side alone fails generation.
+	// goverter:enum:transform value
+	ChannelStateToResource(source eligibility.State) externalapi.ChannelState
+	// goverter:enum:transform value
+	ChannelStateChannelToResource(source channels.Channel) externalapi.ChannelStateChannel
+	// goverter:map At ConfirmedAt
+	DestinationConfirmationToResource(source eligibility.ConfirmationFact) externalapi.DestinationConfirmation
+	// goverter:map At SuppressedAt
+	DestinationSuppressionToResource(source eligibility.SuppressionFact) externalapi.DestinationSuppression
+	// goverter:map Source SendingSource | sourceToResource
+	// goverter:map At OptedOutAt
+	StandingOptOutToResource(source contactconsent.OptOut) externalapi.StandingOptOut
+	OptOutMessageToResource(source contactconsent.Message) externalapi.OptOutMessage
 	// goverter:enum:transform value
 	EngagementTrackingChannelToResource(source channels.Channel) externalapi.EngagementTrackingChannel
 	// goverter:enum:transform value
@@ -1540,22 +1556,6 @@ func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAct
 	})
 }
 
-// nilSmsConfirmation is absent exactly when the phone has no SMS Confirmation.
-func nilSmsConfirmation(c Converter, v *ent.Confirmation) externalapi.NilSmsConfirmation {
-	if v == nil {
-		return externalapi.NilSmsConfirmation{Null: true}
-	}
-	return externalapi.NewNilSmsConfirmation(c.SmsConfirmationToResource(v))
-}
-
-// nilSmsOptOut is absent exactly when the phone has no SMS opt-out.
-func nilSmsOptOut(c Converter, v *confirmations.SMSOptOut) externalapi.NilSmsOptOut {
-	if v == nil {
-		return externalapi.NilSmsOptOut{Null: true}
-	}
-	return externalapi.NewNilSmsOptOut(c.SmsOptOutToResource(v))
-}
-
 func nilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.NilOptOutVia {
 	return convert.NilVia[externalapi.NilOptOutVia](v, c.OptOutViaToResource)
 }
@@ -1772,4 +1772,28 @@ func outboundMessageSendingSource(c Converter, m *ent.OutboundMessage) externala
 // Transactional or Test send.
 func capturedMessageSendingSource(c Converter, m *ent.CapturedMessage) externalapi.NilSendingSource {
 	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+}
+
+// nilDestinationConfirmation is null exactly when the Destination holds no Confirmation.
+func nilDestinationConfirmation(c Converter, v *eligibility.ConfirmationFact) externalapi.NilDestinationConfirmation {
+	return convert.NilVia[externalapi.NilDestinationConfirmation](v, c.DestinationConfirmationToResource)
+}
+
+// nilDestinationSuppression is null exactly when no Suppression stands on the Destination.
+func nilDestinationSuppression(c Converter, v *eligibility.SuppressionFact) externalapi.NilDestinationSuppression {
+	return convert.NilVia[externalapi.NilDestinationSuppression](v, c.DestinationSuppressionToResource)
+}
+
+// nilOptOutMessage is null exactly when the opt-out's Event names no message.
+func nilOptOutMessage(c Converter, v *contactconsent.Message) externalapi.NilOptOutMessage {
+	return convert.NilVia[externalapi.NilOptOutMessage](v, c.OptOutMessageToResource)
+}
+
+// sourceToResource is a Sending source as the contract shows it.
+func sourceToResource(c Converter, src sendingsource.Source) externalapi.SendingSource {
+	automationID, isAutomation := src.AutomationID()
+	if !isAutomation {
+		return sendingSource(c, src.Kind(), nil)
+	}
+	return sendingSource(c, src.Kind(), &automationID)
 }

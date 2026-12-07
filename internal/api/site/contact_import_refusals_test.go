@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/membership"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -94,11 +93,13 @@ func TestAnImportedUnsubscribeOptsOutTheListedValuesOnly(t *testing.T) {
 		assert.Equal(t, events.UnsubscribedByImported, e.Properties["via"])
 		assert.True(t, events.WasHistory(e), "the import's history mark holds it back as a trigger")
 	}
-	optOuts := env.DB.Unsubscribe.Query().Where(
-		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationHasSuffix(".moved@example.com"),
-	).AllX(t.Context())
-	assert.Equal(t, []unsubscribe.Via{unsubscribe.ViaImported, unsubscribe.ViaImported},
-		lo.Map(optOuts, func(u *ent.Unsubscribe, _ int) unsubscribe.Via { return lo.FromPtr(u.Via) }), "the rows say it too")
+	for _, a := range []string{"ann.moved@example.com", "carl.moved@example.com"} {
+		read := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{
+			WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactByEmail(t, env, a).ID),
+		}, siteapi.ChannelStateChannelEmail)
+		assert.Equal(t, []siteapi.NilOptOutVia{siteapi.NewNilOptOutVia(siteapi.OptOutViaImported)},
+			lo.Map(read.OptOuts, func(o siteapi.StandingOptOut, _ int) siteapi.NilOptOutVia { return o.Via }), "the consent read says it too, of %s", a)
+	}
 }
 
 // An imported opt-out of everything withdraws the address's Confirmation, as any opt-out of

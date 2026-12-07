@@ -1847,6 +1847,40 @@ export const CapturedMessageSurface = {
 export type CapturedMessageSurface = typeof CapturedMessageSurface[keyof typeof CapturedMessageSurface];
 
 /**
+ * A Contact's consent on one Channel it has a Destination on
+ */
+export type ChannelConsent = {
+  /**
+   * The Channel
+   */
+  channel: ChannelStateChannel;
+  /**
+   * The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best
+   */
+  destination: string;
+  /**
+   * The Destination's standing as a Broadcast meets it
+   */
+  state: ChannelState;
+  /**
+   * The Destination's Confirmation; null when it holds none
+   */
+  confirmation: DestinationConfirmation | null;
+  /**
+   * The Suppression standing on the Destination; null when none stands
+   */
+  suppression: DestinationSuppression | null;
+  /**
+   * Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out of one Automation is listed though the state reads `may_receive`
+   */
+  optOuts: Array<StandingOptOut>;
+  /**
+   * The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram` the Telegram user of each of its chats
+   */
+  engagementTracking: Array<EngagementTrackingConsent>;
+};
+
+/**
  * A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
  * Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
  * the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or
@@ -2042,6 +2076,16 @@ export const ContactAttribute = {
 export type ContactAttribute = typeof ContactAttribute[keyof typeof ContactAttribute];
 
 /**
+ * A Contact's consent on every Channel it has a Destination on
+ */
+export type ContactConsent = {
+  /**
+   * One entry per Channel the Contact has a Destination on, in the order email, sms, telegram; empty when it has none
+   */
+  channels: Array<ChannelConsent>;
+};
+
+/**
  * A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
  * its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,
  * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
@@ -2086,16 +2130,6 @@ export const ContactCsvColumn = {
  * export maps onto an import by itself.
  */
 export type ContactCsvColumn = typeof ContactCsvColumn[keyof typeof ContactCsvColumn];
-
-/**
- * The Engagement tracking consent of each Destination of a contact: its email address, its phone, and the Telegram user of each of its chats
- */
-export type ContactEngagementTracking = {
-  /**
-   * One entry per Destination of the contact; empty when it has none
-   */
-  destinations: Array<EngagementTrackingConsent>;
-};
 
 /**
  * The contact's place in one broadcast's audience (how its send ended, and whether it was opened or clicked, is in `outboundMessages`)
@@ -3913,6 +3947,46 @@ export type DeferralCauseCount = {
 };
 
 /**
+ * The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an imported one carries
+ */
+export type DestinationConfirmation = {
+  /**
+   * How the consent was obtained
+   */
+  provenance: ConfirmationProvenance;
+  /**
+   * The consent wording the person was shown, as an import or the API brought it; null when the Confirmation carries no evidence
+   */
+  wording: string | null;
+  /**
+   * Where the consent was collected, as an import or the API brought it; null when the Confirmation carries no evidence
+   */
+  source: string | null;
+  /**
+   * The brand the person agreed to hear from, as an import or the API brought it; null when the Confirmation carries no evidence
+   */
+  brand: string | null;
+  /**
+   * When the person consented
+   */
+  confirmedAt: Timestamp;
+};
+
+/**
+ * The Suppression standing on a Destination: why, and since when
+ */
+export type DestinationSuppression = {
+  /**
+   * Why the Destination is suppressed
+   */
+  reason: SuppressionReason;
+  /**
+   * When the Suppression was made
+   */
+  suppressedAt: Timestamp;
+};
+
+/**
  * A TXT record the caller publishes: a Sending domain's DKIM key, or a Tracking domain's ownership
  */
 export type DnsRecord = {
@@ -5647,6 +5721,20 @@ export type OpenCount = {
 export type OpenRate = {
   value: number;
   confidence: FigureConfidence;
+};
+
+/**
+ * The message an opt-out answered, by its Broadcast or its Automation
+ */
+export type OptOutMessage = {
+  /**
+   * The Broadcast whose message the person answered; null when the message was an Automation's
+   */
+  broadcastId: EntityId | null;
+  /**
+   * The Automation whose message the person answered; null when the message was a Broadcast's
+   */
+  automationId: EntityId | null;
 };
 
 /**
@@ -16056,6 +16144,28 @@ export type SplitStepInput = {
 };
 
 /**
+ * An opt-out that stands on a Destination: the Sending source the person left, when, how, and the message it answered
+ */
+export type StandingOptOut = {
+  /**
+   * The Sending source opted out of
+   */
+  sendingSource: SendingSource;
+  /**
+   * When the person opted out
+   */
+  optedOutAt: Timestamp;
+  /**
+   * How the person stopped; null on an opt-out recorded before the way was kept
+   */
+  via: OptOutVia | null;
+  /**
+   * The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named
+   */
+  message: OptOutMessage | null;
+};
+
+/**
  * How a test of a Contact's Engagement tracking consent compares it with a state: it reads as
  * the state, or it does not
  */
@@ -23322,17 +23432,17 @@ export type SiteConfirmationRequestsCreateResponses = {
 
 export type SiteConfirmationRequestsCreateResponse = SiteConfirmationRequestsCreateResponses[keyof SiteConfirmationRequestsCreateResponses];
 
-export type SiteEngagementTrackingGetData = {
+export type SiteContactConsentsGetData = {
   body?: never;
   path: {
     workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking';
+  url: '/workspaces/{workspaceId}/contacts/{contactId}/consent';
 };
 
-export type SiteEngagementTrackingGetErrors = {
+export type SiteContactConsentsGetErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -23344,16 +23454,16 @@ export type SiteEngagementTrackingGetErrors = {
   default: ProblemDetails;
 };
 
-export type SiteEngagementTrackingGetError = SiteEngagementTrackingGetErrors[keyof SiteEngagementTrackingGetErrors];
+export type SiteContactConsentsGetError = SiteContactConsentsGetErrors[keyof SiteContactConsentsGetErrors];
 
-export type SiteEngagementTrackingGetResponses = {
+export type SiteContactConsentsGetResponses = {
   /**
    * The request has succeeded.
    */
-  200: ContactEngagementTracking;
+  200: ContactConsent;
 };
 
-export type SiteEngagementTrackingGetResponse = SiteEngagementTrackingGetResponses[keyof SiteEngagementTrackingGetResponses];
+export type SiteContactConsentsGetResponse = SiteContactConsentsGetResponses[keyof SiteContactConsentsGetResponses];
 
 export type SiteEngagementTrackingCreateData = {
   body: SiteRecordEngagementTrackingInput;
@@ -23420,39 +23530,6 @@ export type SiteSmsConsentsConfirmResponses = {
 };
 
 export type SiteSmsConsentsConfirmResponse = SiteSmsConsentsConfirmResponses[keyof SiteSmsConsentsConfirmResponses];
-
-export type SiteSmsConsentsGetData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    contactId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{contactId}/sms-consent';
-};
-
-export type SiteSmsConsentsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsConsentsGetError = SiteSmsConsentsGetErrors[keyof SiteSmsConsentsGetErrors];
-
-export type SiteSmsConsentsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SmsConsent;
-};
-
-export type SiteSmsConsentsGetResponse = SiteSmsConsentsGetResponses[keyof SiteSmsConsentsGetResponses];
 
 export type SiteSmsConsentsOptOutData = {
   body?: never;
