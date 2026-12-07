@@ -2857,6 +2857,10 @@ type AutomationReport struct {
 	Complained int32 `json:"complained"`
 	// Messages that went through a Test inbox: captured, not delivered; they count as delivered too.
 	Captured int32 `json:"captured"`
+	// The unsubscribes recorded through the automation on each Channel, over its whole history: its
+	// `<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's Events,
+	// so their unsubscribes no longer count here.
+	Unsubscribed AutomationUnsubscribed `json:"unsubscribed"`
 	// Orders credited to the automation and their net revenue, over its whole history (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
 	// The automation's attributed revenue over its tracked messages on every channel, over its whole
@@ -2925,6 +2929,11 @@ func (s *AutomationReport) GetComplained() int32 {
 // GetCaptured returns the value of Captured.
 func (s *AutomationReport) GetCaptured() int32 {
 	return s.Captured
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AutomationReport) GetUnsubscribed() AutomationUnsubscribed {
+	return s.Unsubscribed
 }
 
 // GetRevenue returns the value of Revenue.
@@ -3005,6 +3014,11 @@ func (s *AutomationReport) SetComplained(val int32) {
 // SetCaptured sets the value of Captured.
 func (s *AutomationReport) SetCaptured(val int32) {
 	s.Captured = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AutomationReport) SetUnsubscribed(val AutomationUnsubscribed) {
+	s.Unsubscribed = val
 }
 
 // SetRevenue sets the value of Revenue.
@@ -4384,6 +4398,47 @@ func NewDateTriggerAutomationTriggerSum(v DateTrigger) AutomationTriggerSum {
 	var s AutomationTriggerSum
 	s.SetDateTrigger(v)
 	return s
+}
+
+// An automation's unsubscribes on each Channel it sends on.
+// Ref: #/components/schemas/AutomationUnsubscribed
+type AutomationUnsubscribed struct {
+	// `email.unsubscribed` Events that name the automation.
+	Email int32 `json:"email"`
+	// `sms.unsubscribed` Events that name the automation.
+	SMS int32 `json:"sms"`
+	// `telegram.unsubscribed` Events that name the automation.
+	Telegram int32 `json:"telegram"`
+}
+
+// GetEmail returns the value of Email.
+func (s *AutomationUnsubscribed) GetEmail() int32 {
+	return s.Email
+}
+
+// GetSMS returns the value of SMS.
+func (s *AutomationUnsubscribed) GetSMS() int32 {
+	return s.SMS
+}
+
+// GetTelegram returns the value of Telegram.
+func (s *AutomationUnsubscribed) GetTelegram() int32 {
+	return s.Telegram
+}
+
+// SetEmail sets the value of Email.
+func (s *AutomationUnsubscribed) SetEmail(val int32) {
+	s.Email = val
+}
+
+// SetSMS sets the value of SMS.
+func (s *AutomationUnsubscribed) SetSMS(val int32) {
+	s.SMS = val
+}
+
+// SetTelegram sets the value of Telegram.
+func (s *AutomationUnsubscribed) SetTelegram(val int32) {
+	s.Telegram = val
 }
 
 // One version of an automation's definition: what publishing makes it do (ADR 0065).

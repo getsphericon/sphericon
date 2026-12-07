@@ -310,6 +310,7 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   bounced: 0,
   complained: 0,
   captured: 0,
+  unsubscribed: { email: 0, sms: 0, telegram: 0 },
   revenue: NO_REVENUE,
   revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   links: [],

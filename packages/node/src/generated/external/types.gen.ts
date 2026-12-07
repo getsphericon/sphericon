@@ -930,6 +930,12 @@ export type AutomationReport = {
    */
   captured: number;
   /**
+   * The unsubscribes recorded through the automation on each Channel, over its whole history: its
+   * `<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's
+   * Events, so their unsubscribes no longer count here
+   */
+  unsubscribed: AutomationUnsubscribed;
+  /**
    * Orders credited to the automation and their net revenue, over its whole history (ADR 0064)
    */
   revenue: MessageRevenue;
@@ -1282,6 +1288,24 @@ export type AutomationTriggerInput = ({
 } & EventTriggerInput) | ({
   kind: 'date';
 } & DateTriggerInput);
+
+/**
+ * An automation's unsubscribes on each Channel it sends on
+ */
+export type AutomationUnsubscribed = {
+  /**
+   * `email.unsubscribed` Events that name the automation
+   */
+  email: number;
+  /**
+   * `sms.unsubscribed` Events that name the automation
+   */
+  sms: number;
+  /**
+   * `telegram.unsubscribed` Events that name the automation
+   */
+  telegram: number;
+};
 
 /**
  * One version of an automation's definition: what publishing makes it do (ADR 0065)

@@ -1074,6 +1074,14 @@
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 12}}'
+- id: 15560 # fixture: AutomationLedgerVersion
+  automation_id: 15560
+  trigger_action: ledger_welcome_trigger
+  version: 1
+  steps: '{"id":"5d0b1c6e-2f4a-5b8e-9c71-15560a000001","steps":[{"id":"5d0b1c6e-2f4a-5b8e-9c71-15560a000002","type":"wait","seconds":86400}]}'
+  workspace_id: 1555
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 - id: 2232
   automation_id: 2232
   trigger_action: signed_up

@@ -664,6 +664,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 	siteapiAutomationReport.Bounced = count(source.Bounced)
 	siteapiAutomationReport.Complained = count(source.Complained)
 	siteapiAutomationReport.Captured = count(source.Captured)
+	siteapiAutomationReport.Unsubscribed = c.automationsUnsubscribedToSiteapiAutomationUnsubscribed(source.Unsubscribed)
 	siteapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
 	siteapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	siteapiAutomationReport.Links = c.LinkClicksToResource(source.Links)
@@ -5006,6 +5007,13 @@ func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(sou
 	siteapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	siteapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiAutomationStepFigures
+}
+func (c *ConverterImpl) automationsUnsubscribedToSiteapiAutomationUnsubscribed(source automations.Unsubscribed) site.AutomationUnsubscribed {
+	var siteapiAutomationUnsubscribed site.AutomationUnsubscribed
+	siteapiAutomationUnsubscribed.Email = count(source.Email)
+	siteapiAutomationUnsubscribed.SMS = count(source.SMS)
+	siteapiAutomationUnsubscribed.Telegram = count(source.Telegram)
+	return siteapiAutomationUnsubscribed
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) site.AutomationWaitUntilFigures {
 	var siteapiAutomationWaitUntilFigures site.AutomationWaitUntilFigures

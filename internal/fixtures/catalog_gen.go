@@ -419,6 +419,12 @@ const (
 	AutomationLacunaSmsCartUntrackedVersionID = 7743
 	// AutomationLacunaSmsCartVersionID is from fixtures/automation_versions.
 	AutomationLacunaSmsCartVersionID = 7742
+	// AutomationLedgerID is from fixtures/automations.
+	AutomationLedgerID = 15560
+	// AutomationLedgerName is from fixtures/automations.
+	AutomationLedgerName = "Ledger welcome"
+	// AutomationLedgerVersionID is from fixtures/automation_versions.
+	AutomationLedgerVersionID = 15560
 	// AutomationMeridianArchivedDraftVersionID is from fixtures/automation_versions.
 	AutomationMeridianArchivedDraftVersionID = 7409
 	// AutomationMeridianArchivedID is from fixtures/automations.
@@ -1095,6 +1101,12 @@ const (
 	BroadcastLacunaTelegramUnsubscribeID = 7915
 	// BroadcastLacunaTelegramUnsubscribeName is from fixtures/broadcasts.
 	BroadcastLacunaTelegramUnsubscribeName = "Lacuna Telegram unsubscribe"
+	// BroadcastLedgerID is from fixtures/broadcasts.
+	BroadcastLedgerID = 15560
+	// BroadcastLedgerName is from fixtures/broadcasts.
+	BroadcastLedgerName = "Ledger sale"
+	// BroadcastLedgerSubject is from fixtures/broadcasts.
+	BroadcastLedgerSubject = "Ledger sale"
 	// BroadcastMercadoID is from fixtures/broadcasts.
 	BroadcastMercadoID = 7202
 	// BroadcastMercadoName is from fixtures/broadcasts.
@@ -2145,6 +2157,56 @@ const (
 	EventHTTPDemoEmail = "payment.failed@codebasics.dev"
 	// EventHTTPDemoID is from fixtures/events.
 	EventHTTPDemoID = 20420
+	// EventLedgerAutomationClickedAction is from fixtures/events.
+	EventLedgerAutomationClickedAction = "email.clicked"
+	// EventLedgerAutomationClickedEmail is from fixtures/events.
+	EventLedgerAutomationClickedEmail = "bo@ledger.test"
+	// EventLedgerAutomationClickedID is from fixtures/events.
+	EventLedgerAutomationClickedID = 15562
+	// EventLedgerAutomationClickedURL is from fixtures/events.
+	EventLedgerAutomationClickedURL = "https://ledger.test/"
+	// EventLedgerAutomationEmailUnsubscribedAction is from fixtures/events.
+	EventLedgerAutomationEmailUnsubscribedAction = "email.unsubscribed"
+	// EventLedgerAutomationEmailUnsubscribedEmail is from fixtures/events.
+	EventLedgerAutomationEmailUnsubscribedEmail = "bo@ledger.test"
+	// EventLedgerAutomationEmailUnsubscribedID is from fixtures/events.
+	EventLedgerAutomationEmailUnsubscribedID = 15563
+	// EventLedgerAutomationSmsUnsubscribedAction is from fixtures/events.
+	EventLedgerAutomationSmsUnsubscribedAction = "sms.unsubscribed"
+	// EventLedgerAutomationSmsUnsubscribedID is from fixtures/events.
+	EventLedgerAutomationSmsUnsubscribedID = 15564
+	// EventLedgerAutomationSmsUnsubscribedPhone is from fixtures/events.
+	EventLedgerAutomationSmsUnsubscribedPhone = "+14155515564"
+	// EventLedgerAutomationTelegramUnsubscribedAction is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedAction = "telegram.unsubscribed"
+	// EventLedgerAutomationTelegramUnsubscribedAgainAction is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedAgainAction = "telegram.unsubscribed"
+	// EventLedgerAutomationTelegramUnsubscribedAgainEmail is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedAgainEmail = "di@ledger.test"
+	// EventLedgerAutomationTelegramUnsubscribedAgainID is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedAgainID = 15566
+	// EventLedgerAutomationTelegramUnsubscribedEmail is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedEmail = "cy@ledger.test"
+	// EventLedgerAutomationTelegramUnsubscribedID is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedID = 15565
+	// EventLedgerBroadcastOpenedAction is from fixtures/events.
+	EventLedgerBroadcastOpenedAction = "email.opened"
+	// EventLedgerBroadcastOpenedEmail is from fixtures/events.
+	EventLedgerBroadcastOpenedEmail = "ann@ledger.test"
+	// EventLedgerBroadcastOpenedID is from fixtures/events.
+	EventLedgerBroadcastOpenedID = 15560
+	// EventLedgerBroadcastUnsubscribedAction is from fixtures/events.
+	EventLedgerBroadcastUnsubscribedAction = "email.unsubscribed"
+	// EventLedgerBroadcastUnsubscribedEmail is from fixtures/events.
+	EventLedgerBroadcastUnsubscribedEmail = "ann@ledger.test"
+	// EventLedgerBroadcastUnsubscribedID is from fixtures/events.
+	EventLedgerBroadcastUnsubscribedID = 15561
+	// EventLedgerUnsubscribedByHandAction is from fixtures/events.
+	EventLedgerUnsubscribedByHandAction = "email.unsubscribed"
+	// EventLedgerUnsubscribedByHandEmail is from fixtures/events.
+	EventLedgerUnsubscribedByHandEmail = "ed@ledger.test"
+	// EventLedgerUnsubscribedByHandID is from fixtures/events.
+	EventLedgerUnsubscribedByHandID = 15567
 	// EventLinkClickBroadcastPricingAction is from fixtures/events.
 	EventLinkClickBroadcastPricingAction = "email.clicked"
 	// EventLinkClickBroadcastPricingID is from fixtures/events.
@@ -3257,6 +3319,22 @@ const (
 	LacunaOwnerLenaName = "Lena"
 	// LacunaOwnerLenaPassword is from fixtures/users.
 	LacunaOwnerLenaPassword = "password"
+	// LedgerCollectKey is from fixtures/workspaces.
+	LedgerCollectKey = "omck_test_ledger_collect_key"
+	// LedgerID is from fixtures/workspaces.
+	LedgerID = 1555
+	// LedgerLenaMembershipID is from fixtures/memberships.
+	LedgerLenaMembershipID = 15560
+	// LedgerName is from fixtures/workspaces.
+	LedgerName = "Ledger"
+	// LedgerOwnerLenaEmail is from fixtures/users.
+	LedgerOwnerLenaEmail = "lena@ledger.test"
+	// LedgerOwnerLenaID is from fixtures/users.
+	LedgerOwnerLenaID = 15560
+	// LedgerOwnerLenaName is from fixtures/users.
+	LedgerOwnerLenaName = "Lena"
+	// LedgerOwnerLenaPassword is from fixtures/users.
+	LedgerOwnerLenaPassword = "password"
 	// LumonCollectKey is from fixtures/workspaces.
 	LumonCollectKey = "omck_test_lumon_collect_key"
 	// LumonID is from fixtures/workspaces.

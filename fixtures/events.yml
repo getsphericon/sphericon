@@ -6941,3 +6941,69 @@
   workspace_id: 20
   occurred_at: '{{hoursAgo 22}}'
   created_at: '{{hoursAgo 22}}'
+# Ledger (workspace 1555): what its Broadcast and its Automation caused, and an opt-out made by hand
+# that names neither. The Automation's unsubscribes are one on email, one on SMS and two on Telegram.
+- id: 15560 # fixture: EventLedgerBroadcastOpened
+  email: ann@ledger.test
+  action: email.opened
+  properties: '{"broadcastId":15560}'
+  broadcast_id: 15560
+  workspace_id: 1555
+  occurred_at: '{{daysAgo 39}}'
+  created_at: '{{daysAgo 39}}'
+- id: 15561 # fixture: EventLedgerBroadcastUnsubscribed
+  email: ann@ledger.test
+  action: email.unsubscribed
+  properties: '{"broadcastId":15560,"via":"link"}'
+  broadcast_id: 15560
+  workspace_id: 1555
+  occurred_at: '{{daysAgo 38}}'
+  created_at: '{{daysAgo 38}}'
+- id: 15562 # fixture: EventLedgerAutomationClicked
+  email: bo@ledger.test
+  action: email.clicked
+  properties: '{"automationId":15560,"url":"https://ledger.test/"}'
+  automation_id: 15560
+  url: 'https://ledger.test/'
+  workspace_id: 1555
+  occurred_at: '{{daysAgo 30}}'
+  created_at: '{{daysAgo 30}}'
+- id: 15563 # fixture: EventLedgerAutomationEmailUnsubscribed
+  email: bo@ledger.test
+  action: email.unsubscribed
+  properties: '{"automationId":15560,"via":"link"}'
+  automation_id: 15560
+  workspace_id: 1555
+  occurred_at: '{{daysAgo 29}}'
+  created_at: '{{daysAgo 29}}'
+- id: 15564 # fixture: EventLedgerAutomationSmsUnsubscribed
+  phone: '+14155515564'
+  action: sms.unsubscribed
+  properties: '{"automationId":15560,"via":"keyword"}'
+  automation_id: 15560
+  workspace_id: 1555
+  occurred_at: '{{daysAgo 28}}'
+  created_at: '{{daysAgo 28}}'
+- id: 15565 # fixture: EventLedgerAutomationTelegramUnsubscribed
+  email: cy@ledger.test
+  action: telegram.unsubscribed
+  properties: '{"automationId":15560,"via":"button"}'
+  automation_id: 15560
+  workspace_id: 1555
+  occurred_at: '{{daysAgo 27}}'
+  created_at: '{{daysAgo 27}}'
+- id: 15566 # fixture: EventLedgerAutomationTelegramUnsubscribedAgain
+  email: di@ledger.test
+  action: telegram.unsubscribed
+  properties: '{"automationId":15560,"via":"keyword"}'
+  automation_id: 15560
+  workspace_id: 1555
+  occurred_at: '{{daysAgo 26}}'
+  created_at: '{{daysAgo 26}}'
+- id: 15567 # fixture: EventLedgerUnsubscribedByHand
+  email: ed@ledger.test
+  action: email.unsubscribed
+  properties: '{"via":"manual"}'
+  workspace_id: 1555
+  occurred_at: '{{daysAgo 25}}'
+  created_at: '{{daysAgo 25}}'

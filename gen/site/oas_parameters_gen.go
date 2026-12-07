@@ -13681,6 +13681,10 @@ type SiteEventsListParams struct {
 	ContactId OptEntityId `json:",omitempty,omitzero"`
 	// Filter by the email associated with the event.
 	Email OptString `json:",omitempty,omitzero"`
+	// Filter by the Broadcast whose message the event is about.
+	BroadcastId OptEntityId `json:",omitempty,omitzero"`
+	// Filter by the Automation the event is about (an Enrollment's, or the one whose message it is about).
+	AutomationId OptEntityId `json:",omitempty,omitzero"`
 	// List the opens and clicks made by software (machine engagement) too; omitted, they are left out.
 	IncludeMachine OptBool `json:",omitempty,omitzero"`
 }
@@ -13736,6 +13740,24 @@ func unpackSiteEventsListParams(packed middleware.Parameters) (params SiteEvents
 		}
 		if v, ok := packed[key]; ok {
 			params.Email = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "broadcastId",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.BroadcastId = v.(OptEntityId)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "automationId",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.AutomationId = v.(OptEntityId)
 		}
 	}
 	{
@@ -14072,6 +14094,102 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "email",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: broadcastId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "broadcastId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotBroadcastIdVal EntityId
+				if err := func() error {
+					var paramsDotBroadcastIdValVal int64
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToStringInt64(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotBroadcastIdValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotBroadcastIdVal = EntityId(paramsDotBroadcastIdValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BroadcastId.SetTo(paramsDotBroadcastIdVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "broadcastId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: automationId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "automationId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotAutomationIdVal EntityId
+				if err := func() error {
+					var paramsDotAutomationIdValVal int64
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToStringInt64(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotAutomationIdValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotAutomationIdVal = EntityId(paramsDotAutomationIdValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.AutomationId.SetTo(paramsDotAutomationIdVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "automationId",
 			In:   "query",
 			Err:  err,
 		}
