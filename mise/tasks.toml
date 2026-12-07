@@ -27,6 +27,7 @@ samber="$(mise where http:samber-golang-skills)/skills"
 jetbrains="$(mise where http:jetbrains-go-modern-guidelines)/plugin/skills"
 tob="$(mise where http:trailofbits-skills)/plugins"
 jk="$(mise where http:jakubkrehel-skills)/skills"
+mantine="$(mise where http:mantine-skills)/skills"
 skills=(
   "$matt/engineering/ask-matt" "$matt/engineering/code-review" "$matt/engineering/codebase-design"
   "$matt/engineering/diagnosing-bugs" "$matt/engineering/domain-modeling"
@@ -45,6 +46,10 @@ skills=(
   "$jetbrains/use-modern-go"
   "$tob/sharp-edges/skills/sharp-edges"
   "$jk/better-accessibility"
+  # Not mantine-form (forms are on TanStack Form), mantine-testing (jsdom and Testing Library; the
+  # component tests run in Vitest Browser Mode) or mantine-schedule (@mantine/schedule is not used).
+  "$mantine/mantine-calendar" "$mantine/mantine-combobox" "$mantine/mantine-custom-components"
+  "$mantine/mantine-data-grid" "$mantine/mantine-theming" "$mantine/mantine-ui"
 )
 dest=.agents/skills
 mkdir -p "$dest"

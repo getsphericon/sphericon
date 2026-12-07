@@ -72,6 +72,12 @@ url = "https://github.com/jakubkrehel/skills/archive/{{version}}.tar.gz"
 version_list_url = "https://api.github.com/repos/jakubkrehel/skills/commits?per_page=1"
 version_expr = 'map(fromJSON(body), #.sha)'
 
+[tools."http:mantine-skills"]
+version = "latest"
+url = "https://github.com/mantinedev/skills/archive/{{version}}.tar.gz"
+version_list_url = "https://api.github.com/repos/mantinedev/skills/commits?per_page=1"
+version_expr = 'map(fromJSON(body), #.sha)'
+
 # schemalens ships its CLI and each adapter as separate archives of one release: the CLI is the
 # primary asset and the ent adapter is extracted into the same install directory, so both are on
 # PATH. The patterns are per platform because mise resolves a templated pattern for the host, which
