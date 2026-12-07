@@ -1,6 +1,8 @@
 package automations_test
 
 import (
+	"encoding/json"
+	"strconv"
 	"testing"
 	"time"
 
@@ -48,7 +50,7 @@ func TestStoredStepsKeepTheIDAndTheFieldsOfEachStepKind(t *testing.T) {
 	assert.Equal(t, []automationstep.Step{}, none.Steps, "no steps are an empty list, never null")
 }
 
-// An email step's body is stored as it was written (ADR 0118).
+// An email step's body is stored byte for byte, never sanitized (ADR 0118).
 func TestStoredStepsKeepAnEmailStepBodyAsWritten(t *testing.T) {
 	def := automations.StoredSteps(automationstep.Path{ID: steptest.ID("p"), Steps: []automationstep.Step{
 		{ID: steptest.ID("a"), Payload: automationstep.Email{Subject: "Hi", Body: `<p onclick="track()">Hi {{ first_name }}</p><form action="https://example.com/s"></form>`}},
@@ -289,7 +291,14 @@ func TestUsingTagCountsTheLiveVersionAndTheDraftOfKeptAutomations(t *testing.T) 
 
 // emailVia is an email step sending through the Integration id names, nil for the default.
 func emailVia(id *int64) automationstep.Email {
-	return automationstep.Email{Subject: "Hi", Body: "<p>Hello</p>", IntegrationID: id}
+	return automationstep.Email{Subject: "Hi", Doc: paragraph("Hello"), IntegrationID: id}
+}
+
+// paragraph is an email document of one paragraph holding text: what a step is written as
+// (ADR 0216), its body rendered by the save.
+func paragraph(text string) json.RawMessage {
+	return json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":` +
+		strconv.Quote(text) + `}]}]}`)
 }
 
 func TestEachEmailStepSavesTheIntegrationItSendsThrough(t *testing.T) {

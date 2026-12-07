@@ -88,6 +88,17 @@ function refsInText(text: string): string[] {
   )
 }
 
+// textsOf are the strings of a draft at any depth, its email document's texts and links included.
+function textsOf(value: unknown): string[] {
+  if (typeof value === 'string') {
+    return [value]
+  }
+  if (typeof value !== 'object' || value === null) {
+    return []
+  }
+  return Object.values(value).flatMap((item) => textsOf(item))
+}
+
 // refsInCondition are what a Condition (complete or still being typed) tests a property of, at any
 // depth: an awaited Event or an HTTP step's response. Each such test holds its source
 // `{ kind: 'awaited' | 'http', name }`, at whatever depth of the draft.
@@ -116,8 +127,10 @@ function refsUsed(step: FlowStep): string[] {
     case 'telegram':
     case 'sms':
     case 'http':
-      // Every text the draft holds is content its Step renders, the merge tags in it included.
-      names = refsInText(JSON.stringify(step.draft))
+      // Every text the draft holds is content its Step renders, the merge tags in it included. Each
+      // is read on its own: a tag still being typed in one ends there, not at a brace of the
+      // email's document around it.
+      names = textsOf(step.draft).flatMap((text) => refsInText(text))
       break
     case 'branch':
       names = step.paths.flatMap((path) => refsInCondition(path.condition))

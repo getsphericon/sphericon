@@ -29,7 +29,7 @@ func saveWaitUntil(t *testing.T, c *externalapi.Client, doc string) (*externalap
 		Name: "Mornings", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
 			testhelper.ExternalWaitUntil(t, doc),
-			externalapi.EmailStepInput{Subject: "Good morning", Body: externalapi.NewOptString("<p>Good morning</p>")},
+			externalapi.EmailStepInput{Subject: "Good morning", Doc: externalapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Good morning"))},
 		)),
 	})
 }

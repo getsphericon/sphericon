@@ -20,24 +20,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// lintBody breaks every warning rule against Acme's saved Brand kit (accent #1a73e8, text
-// #202124, Arial) and is valid HTML, so none of it blocks a save.
-const lintBody = `<table><tbody><tr><td>` +
-	`<img src="https://cdn.example.com/hero.png">` +
-	`<p style="color:#cc0000;font-family:Georgia, serif">Sale</p>` +
-	`<p style="color:#eeeeee;background-color:#ffffff">Faint print</p>` +
-	`<p style="color:#202124">Brand text</p>` +
-	`</td></tr></tbody></table>`
+// hiddenText holds a zero-width space inside a word: the warning a document's text draws (ADR
+// 0188), which never blocks a save. The checks of markup (an image, a color, a font, a host) are
+// the lint's own tests, in internal/kernel/emailrender.
+const hiddenText = "Fr\u200bee gift"
 
-const heroImage = `<img src="https://cdn.example.com/hero.png">`
+// hiddenWarning is the finding of hiddenText's paragraph, as findings lists it.
+var hiddenWarning = []string{`<p> "Fr\u200bee gift" U+200B`}
 
-var templateWarnings = map[siteapi.LintCode][]string{
-	siteapi.LintCodeMissingAlt:    {heroImage},
-	siteapi.LintCodeLowContrast:   {`<p> "Faint print" 1.2:1, needs 4.5:1`},
-	siteapi.LintCodeOffBrandColor: {`<p> "Sale" #cc0000`, `<p> "Faint print" #eeeeee`},
-	siteapi.LintCodeOffBrandFont:  {`<p> "Sale" Georgia,serif`},
-	siteapi.LintCodeReservedHost:  {heroImage + " https://cdn.example.com/hero.png"},
-}
+// hiddenDoc is a document of one paragraph holding hiddenText.
+func hiddenDoc() siteapi.EditorDocument { return testhelper.ParagraphDoc(hiddenText) }
 
 func findings(list []siteapi.LintFinding) map[siteapi.LintCode][]string {
 	got := map[siteapi.LintCode][]string{}
@@ -53,56 +45,16 @@ func TestSiteTemplateSaveReturnsWarningsAndStoresTheContent(t *testing.T) {
 	ctx := t.Context()
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
+		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptNilEditorDocument(hiddenDoc()),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	res := created
 
-	got := findings(res.Warnings)
-	assert.Equal(t, templateWarnings, got)
+	got := findings(created.Warnings)
+	assert.Equal(t, hiddenWarning, got[siteapi.LintCodeHiddenCharacters])
 
-	// Warnings never block: the template is stored as written.
-	row := env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
-	assert.Equal(t, lintBody, row.Body)
-}
-
-func TestSiteTemplateSaveWithoutABrandKitSkipsBrandWarnings(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
-
-	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.VandelayID})
-	require.NoError(t, err)
-	res := created
-
-	got := findings(res.Warnings)
-	assert.Equal(t, templateWarnings[siteapi.LintCodeMissingAlt], got[siteapi.LintCodeMissingAlt])
-	assert.Equal(t, templateWarnings[siteapi.LintCodeLowContrast], got[siteapi.LintCodeLowContrast])
-	assert.Empty(t, got[siteapi.LintCodeOffBrandColor], "no Brand kit saved: nothing to compare to")
-	assert.Empty(t, got[siteapi.LintCodeOffBrandFont])
-}
-
-// The lint reads the Brand kit the Workspace saved: a save that drew no brand warning before the
-// first save of the Brand kit draws them after it.
-func TestSiteTemplateSaveWarnsAgainstTheBrandKitOnceItIsSaved(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
-	create := func() map[siteapi.LintCode][]string {
-		t.Helper()
-		created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-			Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
-		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.VandelayID})
-		require.NoError(t, err)
-		return findings(created.Warnings)
-	}
-	require.Empty(t, create()[siteapi.LintCodeOffBrandColor], "no Brand kit saved yet")
-
-	saveBrandKit(t, c, fixtures.VandelayID, brandKitInput())
-
-	got := create()[siteapi.LintCodeOffBrandColor]
-	require.NotEmpty(t, got)
-	assert.Contains(t, got[0], "#cc0000", "red is none of the saved kit's colors")
+	// Warnings never block: the template is stored, its body rendered from the document.
+	row := env.DB.EmailTemplate.GetX(ctx, int64(created.ID))
+	assert.Contains(t, row.Body, hiddenText)
 }
 
 func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
@@ -111,7 +63,7 @@ func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Broken", Body: siteapi.NewOptString("<div><span>unclosed</div>"),
+		Name: "Broken", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("{% if %}")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	_, lookupErr := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name("Broken")).Only(ctx)
@@ -125,15 +77,13 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Warned",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody)}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptEditorDocument(hiddenDoc())}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	res := created
 	got := findings(res.Warnings)
-	assert.Equal(t, templateWarnings[siteapi.LintCodeMissingAlt], got[siteapi.LintCodeMissingAlt])
-	assert.Equal(t, templateWarnings[siteapi.LintCodeOffBrandFont], got[siteapi.LintCodeOffBrandFont])
-	assert.Equal(t, templateWarnings[siteapi.LintCodeReservedHost], got[siteapi.LintCodeReservedHost])
+	assert.Equal(t, hiddenWarning, got[siteapi.LintCodeHiddenCharacters])
 
 	// A write that changes the subject alone lints what is stored.
 	updated, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(res.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
@@ -141,8 +91,8 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
 	require.NoError(t, err)
 	upd := updated
-	altWarnings := findings(upd.Warnings)[siteapi.LintCodeMissingAlt]
-	assert.Equal(t, []string{heroImage}, altWarnings)
+	hidden := findings(upd.Warnings)[siteapi.LintCodeHiddenCharacters]
+	assert.Equal(t, hiddenWarning, hidden)
 }
 
 func TestSiteTemplateSaveOfACleanMessageHasNoWarnings(t *testing.T) {
@@ -150,8 +100,7 @@ func TestSiteTemplateSaveOfACleanMessageHasNoWarnings(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-		Name: "Clean", Body: siteapi.NewOptString(
-			`<p style="color:#202124;font-family:Arial, sans-serif">Hi</p><img src="https://cdn.acme.co/a.png" alt="A">`),
+		Name: "Clean", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	res := created
@@ -164,15 +113,15 @@ func TestSiteTemplateReadReturnsWarnings(t *testing.T) {
 	ctx := t.Context()
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
+		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptNilEditorDocument(hiddenDoc()),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	// The editor opened later shows what a save would answer.
 	got, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
-	altWarnings := findings(got.Warnings)[siteapi.LintCodeMissingAlt]
-	assert.Equal(t, []string{heroImage}, altWarnings)
+	hidden := findings(got.Warnings)[siteapi.LintCodeHiddenCharacters]
+	assert.Equal(t, hiddenWarning, hidden)
 }
 
 func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
@@ -182,15 +131,15 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Warned",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody)}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptEditorDocument(hiddenDoc())}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
-	altWarnings := findings(got.Warnings)[siteapi.LintCodeMissingAlt]
-	assert.Equal(t, []string{heroImage}, altWarnings)
+	hidden := findings(got.Warnings)[siteapi.LintCodeHiddenCharacters]
+	assert.Equal(t, hiddenWarning, hidden)
 
 	// Warnings never block a Schedule.
 	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
@@ -212,12 +161,12 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 		Name:    "Warned",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps: testhelper.SitePathEdit(
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Body: siteapi.NewOptString(lintBody)},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(hiddenDoc())},
 			siteapi.WaitStepInput{Seconds: 3600},
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Body: siteapi.NewOptString(
-				`<p style="color:#202124;font-family:Arial, sans-serif">Hi</p>`)},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi"))},
 			testhelper.SiteSplit(t, `{"type":"split","paths":[`+
-				`{"weight":50,"steps":[{"type":"email","id":"`+nested+`","subject":"A","body":"<img src=\"https://cdn.example.com/a.png\">"}]},`+
+				`{"weight":50,"steps":[{"type":"email","id":"`+nested+`","subject":"A","doc":`+
+				`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft"}]}]}}]},`+
 				`{"weight":50,"steps":[]}]}`),
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
@@ -226,8 +175,8 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 	byStep := stepFindings(created.Warnings)
 	steps := slices.Sorted(maps.Keys(byStep))
 	assert.ElementsMatch(t, []string{warned, nested}, steps)
-	assert.Equal(t, []string{heroImage}, byStep[warned][siteapi.LintCodeMissingAlt])
-	assert.Equal(t, []string{`<img src="https://cdn.example.com/a.png">`}, byStep[nested][siteapi.LintCodeMissingAlt])
+	assert.Equal(t, hiddenWarning, byStep[warned][siteapi.LintCodeHiddenCharacters])
+	assert.Equal(t, []string{`<p> "Gi\u2060ft" U+2060`}, byStep[nested][siteapi.LintCodeHiddenCharacters])
 
 	// A rename lints what the draft holds, and so does a read.
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
@@ -259,7 +208,7 @@ func TestSiteAutomationSaveRefusesAnEmailStepThatCannotRender(t *testing.T) {
 	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name:    "Broken",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
-		Steps:   testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Body: siteapi.NewOptString("<div><span>unclosed</div>")}),
+		Steps:   testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("{% if %}"))}),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

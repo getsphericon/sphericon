@@ -176,70 +176,67 @@ func TestDelete(t *testing.T) {
 // an image with no alt attribute.
 const warnedBody = `<p style="font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`
 
+// hiddenDoc is a document whose text holds a zero-width space, which the lint warns of in what
+// any renderer makes of it.
+var hiddenDoc = json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift"}]}]}`)
+
 func codes(fs []emailrender.Finding) []emailrender.Code {
 	return lo.Map(fs, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
 }
 
-// A save stores the body as written and returns its lint against the Workspace's Brand kit
-// (ADR 0040); the warnings never block it.
-func TestCreateReturnsTheWarningsOfTheBodyAsWritten(t *testing.T) {
+// A save stores the render of the document and returns its lint (ADR 0040, ADR 0216); the warnings
+// never block it.
+func TestCreateReturnsTheWarningsOfTheRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
 	saved, err := testhelper.Module[*emailtemplates.Views](env).Create(ctx, env.DB.Scoped(fixtures.AcmeID),
-		emailtemplates.CreateInput{Name: "Warned", Subject: new("Hi"), Body: new(warnedBody)})
+		emailtemplates.CreateInput{Name: "Warned", Subject: new("Hi"), Doc: hiddenDoc})
 	require.NoError(t, err)
-	assert.ElementsMatch(t, []emailrender.Code{emailrender.CodeOffBrandFont, emailrender.CodeMissingAlt}, codes(saved.Warnings))
-	assert.Equal(t, warnedBody, saved.Template.Body)
+	assert.Contains(t, codes(saved.Warnings), emailrender.CodeHiddenCharacters)
+	assert.Contains(t, saved.Template.Body, "Fr\u200bee gift")
+	assert.JSONEq(t, string(hiddenDoc), string(saved.Template.Doc))
 }
 
-// A Workspace with no Brand kit saved has nothing to compare a message to.
-func TestCreateWithoutABrandKitSkipsBrandWarnings(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	saved, err := testhelper.Module[*emailtemplates.Views](env).Create(ctx, env.DB.Scoped(fixtures.VandelayID),
-		emailtemplates.CreateInput{Name: "Warned", Body: new(warnedBody)})
-	require.NoError(t, err)
-	assert.Equal(t, []emailrender.Code{emailrender.CodeMissingAlt}, codes(saved.Warnings))
-}
-
-// A write that leaves the body lints the body stored.
+// A write that leaves the body lints the body stored, against the Workspace's Brand kit.
 func TestUpdateOfTheSubjectAloneLintsTheStoredBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	v := testhelper.Module[*emailtemplates.Views](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	created, err := v.Create(ctx, s, emailtemplates.CreateInput{Name: "Warned", Body: new(`<p>Sale</p><img src="https://cdn.acme.co/a.png">`)})
-	require.NoError(t, err)
+	env.DB.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetBody(warnedBody).ExecX(ctx)
 
-	saved, err := v.Update(ctx, s, created.Template.ID, emailtemplates.UpdateInput{Revision: new(created.Template.Revision), Subject: patch.Set("Hello")})
+	saved, err := testhelper.Module[*emailtemplates.Views](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID),
+		fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Subject: patch.Set("Hello")})
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []emailrender.Code{emailrender.CodeOffBrandFont, emailrender.CodeMissingAlt}, codes(saved.Warnings))
+}
+
+// A Workspace with no Brand kit saved has nothing to compare a message to.
+func TestASaveWithoutABrandKitSkipsBrandWarnings(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	env.DB.EmailTemplate.UpdateOneID(fixtures.TemplateVandelayID).SetBody(warnedBody).ExecX(ctx)
+
+	saved, err := testhelper.Module[*emailtemplates.Views](env).Update(ctx, env.DB.Scoped(fixtures.VandelayID),
+		fixtures.TemplateVandelayID, emailtemplates.UpdateInput{Subject: patch.Set("Hello")})
 	require.NoError(t, err)
 	assert.Equal(t, []emailrender.Code{emailrender.CodeMissingAlt}, codes(saved.Warnings))
 }
 
-// The lint without a save reads a body, or a document rendered as a save renders it, against the
-// Brand kit; a message that cannot render is the report's Error, not a failure of the call.
+// The lint without a save reads a document rendered as a save renders it; a message that cannot
+// render is the report's Error, not a failure of the call.
 func TestLintWithoutASave(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := testhelper.Module[*emailtemplates.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	report, err := m.Lint(ctx, s, emailtemplates.LintInput{Subject: "Hi", Body: new(warnedBody)})
+	report, err := m.Lint(ctx, s, emailtemplates.LintInput{Subject: "Hi", Doc: hiddenDoc})
 	require.NoError(t, err)
 	require.NoError(t, report.Error)
-	assert.ElementsMatch(t, []emailrender.Code{emailrender.CodeOffBrandFont, emailrender.CodeMissingAlt}, codes(report.Warnings))
-
-	report, err = m.Lint(ctx, s, emailtemplates.LintInput{Subject: "Hi", Body: new("<div><span>unclosed</div>")})
-	require.NoError(t, err)
-	require.ErrorIs(t, report.Error, emailrender.ErrInvalidContent)
+	assert.Contains(t, codes(report.Warnings), emailrender.CodeHiddenCharacters)
 
 	report, err = m.Lint(ctx, s, emailtemplates.LintInput{Subject: "Hi", Doc: json.RawMessage(`{"not":"a document"}`)})
 	require.NoError(t, err)
 	require.ErrorIs(t, report.Error, emailrender.ErrInvalidContent, "a document that cannot render")
 	assert.Empty(t, report.Warnings)
-
-	_, err = m.Lint(ctx, s, emailtemplates.LintInput{Subject: "Hi"})
-	require.ErrorIs(t, err, emailtemplates.ErrLintBodyOrDoc)
 }

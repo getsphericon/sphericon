@@ -4,6 +4,9 @@ status: accepted
 
 # Email content is authored in an embedded editor; the server builds the HTML
 
+> **Amended by [[0216-an-email-is-always-written-as-the-editors-document]]:** point 2 no longer lets
+> a message arrive as HTML: every surface writes the `doc`, and the editor has no source mode.
+
 > **Amended by [[0201-a-third-party-component-mantine-cannot-style-gets-a-css-module]]:** the editor
 > shows its Inspector beside the text, laid out with a CSS module, and its menus stay light in both
 > app schemes.

@@ -140,7 +140,7 @@ func DocJSON[M ~map[string]jx.Raw](fields M, set bool) json.RawMessage {
 }
 
 // DocObject is a stored editor document as the opaque object of a contract; nil for a message
-// written as HTML, which has none.
+// with nothing written, which has none.
 func DocObject[M ~map[string]jx.Raw](doc json.RawMessage) M {
 	if len(doc) == 0 {
 		return nil

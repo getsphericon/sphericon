@@ -33,7 +33,7 @@ func TestExternalTemplatesCRUD(t *testing.T) {
 	tpl, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: entityIDString(fixtures.TemplateWelcomeID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Welcome", tpl.Name)
-	assert.Contains(t, tpl.Body, "<p>")
+	assert.Contains(t, tpl.Body, "Start your first course today.", "the body is the render of the document")
 
 	res, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
 		Name:    "Win-back",

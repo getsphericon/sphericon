@@ -78,7 +78,7 @@ func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Ids", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
-			externalapi.EmailStepInput{Subject: "Hi", Body: externalapi.NewOptString("<p>Hi</p>")},
+			externalapi.EmailStepInput{Subject: "Hi", Doc: externalapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi"))},
 			externalapi.WaitStepInput{Seconds: 60},
 		)),
 	})
@@ -97,7 +97,7 @@ func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 
 	resent := testhelper.ExternalPath(
 		externalapi.ApplyTagStepInput{Tag: "new"},
-		externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(ids[0]))), Subject: "Hi again", Body: externalapi.NewOptString("<p>Hi</p>")},
+		externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(ids[0]))), Subject: "Hi again", Doc: externalapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi"))},
 		externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(ids[1]))), Seconds: 120},
 	)
 	resent.ID = externalapi.NewOptStepId(first.ID)

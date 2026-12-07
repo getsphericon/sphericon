@@ -15,10 +15,8 @@ import (
 // Broadcast is what a scenario chooses about a Broadcast; the rest defaults.
 type Broadcast struct {
 	Subject string
-	// Body is HTML (the product's one body format).
-	Body string
-	// Doc is the editor's JSON document; the server builds the body from it, so a Broadcast
-	// carries a Body or a Doc, not both.
+	// Doc is the editor's JSON document (Paragraph, ParagraphWithLink); the server renders the
+	// body from it (ADR 0216).
 	Doc json.RawMessage
 	// WithoutFrom leaves the From unset, as a Workspace with no verified Sending domain has to:
 	// the Workspace's FromEmail is refused until its domain is verified.
@@ -65,23 +63,18 @@ func (w *Workspace) activate(id, segment externalapi.EntityId) {
 	ok[externalapi.BroadcastSummary](w.t, "schedule broadcast", sched, err)
 }
 
-// createBroadcast makes the email draft through the external API's email endpoint, from the Body
-// or the Doc. Its audience
-// is chosen later (ADR 0202): activate sets it.
+// createBroadcast makes the email draft through the external API's email endpoint, from the Doc.
+// Its audience is chosen later (ADR 0202): activate sets it.
 func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 	w.t.Helper()
 	email := externalapi.EmailBroadcastContentInput{
 		Channel: externalapi.EmailBroadcastContentInputChannelEmail,
 		Subject: externalapi.NewOptString(b.Subject),
+		Doc:     externalapi.NewOptEditorDocument(editorDocument(w.t, b.Doc)),
 	}
 	if !b.WithoutFrom {
 		email.FromName = externalapi.NewOptNilString(w.FromName)
 		email.FromEmail = externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(w.FromEmail))
-	}
-	if len(b.Doc) > 0 {
-		email.Doc = externalapi.NewOptEditorDocument(editorDocument(w.t, b.Doc))
-	} else {
-		email.Body = externalapi.NewOptString(b.Body)
 	}
 	in := &externalapi.CreateEmailBroadcastInput{
 		Name:    externalapi.Name("e2e broadcast " + uniq()),

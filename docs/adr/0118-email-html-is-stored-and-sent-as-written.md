@@ -7,6 +7,9 @@ status: accepted
 > Replaces point 8 of [[0040-email-content-is-html-authored-in-an-embedded-editor]] ("The HTML is
 > sanitized twice").
 
+> **Amended by [[0216-an-email-is-always-written-as-the-editors-document]]:** the body stored and
+> sent is the server's render of the message's document; no client writes it.
+
 ADR 0040 sanitized an email body twice: where it was saved, and again on each recipient's rendered
 message. The sanitizer was bluemonday with an allowlist of email markup, plus our own handling of
 what bluemonday drops or cannot read: Liquid tags masked so stored HTML survived byte for byte,

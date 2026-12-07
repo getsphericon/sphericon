@@ -39,18 +39,6 @@ const WITH_DOC = {
   ...TIMESTAMPS,
 }
 
-const AS_HTML = {
-  id: testId(7),
-  name: 'Imported',
-  subject: 'Hi',
-  body: '<table><tr><td>Hello</td></tr></table>',
-  doc: null,
-  editorVersion: null,
-  authors: [],
-  revision: 1,
-  ...TIMESTAMPS,
-}
-
 function captureUpdates(saved: object) {
   const bodies: unknown[] = []
   worker.use(handleSiteTemplatesUpdate(recording(bodies, saved)))
@@ -142,19 +130,6 @@ test('a starter Template opens with its logo and its text, and keeps the logo th
   expect(doc).toContain('"src":"https://cdn.example.com/logo.png"')
   expect(doc).toContain('"alt":"Logo"')
   expect(doc).toContain('Glad to have you.')
-})
-
-test('a message with no document opens as editable source and saves its body with no document', async () => {
-  worker.use(handleSiteTemplatesGet({ body: AS_HTML }))
-  const bodies = captureUpdates(AS_HTML)
-
-  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-  const source = screen.getByLabelText('Body')
-  await expect.element(source).toHaveValue(AS_HTML.body)
-  await source.fill('<p>Rewritten</p>')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ ...AS_HTML, body: '<p>Rewritten</p>' }])
 })
 
 test('a refused save shows the reason the server gave', async () => {

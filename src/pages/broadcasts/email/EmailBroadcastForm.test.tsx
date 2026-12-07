@@ -142,9 +142,9 @@ function serve(
   )
 }
 
-// A Save sends the content as the form holds it (ADR 0203): the server renders the body from a
-// document, and a message written as HTML has none.
-test('picking a template copies its subject, document and body, and saves them as they are', async () => {
+// A Save sends the content as the form holds it (ADR 0203): the server renders the body from its
+// document (ADR 0216).
+test('picking a template copies its subject and document, and saves them as they are', async () => {
   const bodies: unknown[] = []
   serve([template(1, 'Welcome aboard', DOC)], bodies)
   const screen = await openEditor()
@@ -160,9 +160,7 @@ test('picking a template copies its subject, document and body, and saves them a
 
   await expect
     .poll(() => bodies)
-    .toMatchObject([
-      { content: { channel: 'email', subject: 'Welcome aboard', doc: DOC, body: '<p>1</p>' } },
-    ])
+    .toMatchObject([{ content: { channel: 'email', subject: 'Welcome aboard', doc: DOC } }])
 })
 
 // A picture between two paragraphs, as an agent may write a message through the API (ADR 0078).
@@ -453,31 +451,15 @@ test('without storage the editor offers no upload, says so, and keeps insert by 
   expect(uploads).toEqual([])
 })
 
-test('a template written as HTML is copied as source and saves its body with no document', async () => {
-  const bodies: unknown[] = []
-  serve([template(2, 'Plain')], bodies)
-  const screen = await openEditor()
-
-  await pickTemplate(screen, 'Template 2')
-  await expect.element(screen.getByLabelText('Body')).toHaveValue('<p>2</p>')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      { content: { channel: 'email', subject: 'Plain', body: '<p>2</p>', doc: null } },
-    ])
-})
-
 test('a template without a subject keeps the subject already typed', async () => {
-  serve([template(3, '')])
+  serve([template(3, '', DOC)])
   const screen = await openEditor()
 
   await openRow(screen, 'Subject')
   await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('My subject')
   await pickTemplate(screen, 'Template 3')
 
-  await expect.element(screen.getByLabelText('Body')).toHaveValue('<p>3</p>')
+  await expect.element(screen.getByText('Hello there')).toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
     .toHaveValue('My subject')

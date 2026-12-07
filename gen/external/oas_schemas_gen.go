@@ -12798,11 +12798,9 @@ type CreateTemplateInput struct {
 	Name Name `json:"name"`
 	// Default subject line.
 	Subject OptString `json:"subject"`
-	// HTML body with Liquid merge tags. Write this or `doc`, not both.
-	Body OptString `json:"body"`
 	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns. The server renders the body from it in the same save; a document that cannot be rendered is
-	// a 422 with the reason and nothing is stored.
+	// returns (ADR 0216). The server renders the body from it in the same save; a document that cannot be
+	// rendered is a 422 with the reason and nothing is stored.
 	Doc OptEditorDocument `json:"doc"`
 }
 
@@ -12814,11 +12812,6 @@ func (s *CreateTemplateInput) GetName() Name {
 // GetSubject returns the value of Subject.
 func (s *CreateTemplateInput) GetSubject() OptString {
 	return s.Subject
-}
-
-// GetBody returns the value of Body.
-func (s *CreateTemplateInput) GetBody() OptString {
-	return s.Body
 }
 
 // GetDoc returns the value of Doc.
@@ -12834,11 +12827,6 @@ func (s *CreateTemplateInput) SetName(val Name) {
 // SetSubject sets the value of Subject.
 func (s *CreateTemplateInput) SetSubject(val OptString) {
 	s.Subject = val
-}
-
-// SetBody sets the value of Body.
-func (s *CreateTemplateInput) SetBody(val OptString) {
-	s.Body = val
 }
 
 // SetDoc sets the value of Doc.
@@ -14536,9 +14524,9 @@ type EmailBroadcastContent struct {
 	FromName NilString `json:"fromName"`
 	// Sender email address (defaults to the integration's).
 	FromEmail NilEmailAddress `json:"fromEmail"`
-	// HTML body with Liquid merge tags.
+	// HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null.
 	Body string `json:"body"`
-	// The editor's JSON document the body was built from; null when the body was written as HTML.
+	// The editor's JSON document the body is built from; null while nothing is written.
 	Doc NilEditorDocument `json:"doc"`
 	// Version of the editor that rendered the document; null with it.
 	EditorVersion NilString `json:"editorVersion"`
@@ -14664,12 +14652,9 @@ type EmailBroadcastContentInput struct {
 	// write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays
 	// editable. Null or omitted on create means the integration's default, null on update goes back to it.
 	FromEmail OptNilEmailAddress `json:"fromEmail"`
-	// HTML body with Liquid merge tags. Writing only a body on update clears the stored document. Write
-	// this or `doc`, not both.
-	Body OptString `json:"body"`
 	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns. The server renders the body from it in the same save; a document that cannot be rendered is
-	// a 422 with the reason and nothing is stored.
+	// returns (ADR 0216). The server renders the body from it in the same save; a document that cannot be
+	// rendered is a 422 with the reason and nothing is stored.
 	Doc OptEditorDocument `json:"doc"`
 }
 
@@ -14691,11 +14676,6 @@ func (s *EmailBroadcastContentInput) GetFromName() OptNilString {
 // GetFromEmail returns the value of FromEmail.
 func (s *EmailBroadcastContentInput) GetFromEmail() OptNilEmailAddress {
 	return s.FromEmail
-}
-
-// GetBody returns the value of Body.
-func (s *EmailBroadcastContentInput) GetBody() OptString {
-	return s.Body
 }
 
 // GetDoc returns the value of Doc.
@@ -14721,11 +14701,6 @@ func (s *EmailBroadcastContentInput) SetFromName(val OptNilString) {
 // SetFromEmail sets the value of FromEmail.
 func (s *EmailBroadcastContentInput) SetFromEmail(val OptNilEmailAddress) {
 	s.FromEmail = val
-}
-
-// SetBody sets the value of Body.
-func (s *EmailBroadcastContentInput) SetBody(val OptString) {
-	s.Body = val
 }
 
 // SetDoc sets the value of Doc.
@@ -15125,11 +15100,11 @@ type EmailStep struct {
 	Type EmailStepType `json:"type"`
 	// Email subject.
 	Subject string `json:"subject"`
-	// Email body as HTML. Binds the Contact's fields plus `event.action` and `event.properties`: the Event
-	// the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty
-	// when no Event began it.
+	// Email body as HTML, the server's render of `doc`, empty while it is null. Binds the Contact's fields
+	// plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired
+	// on, when a Rule enrolled), copied when it began; empty when no Event began it.
 	Body string `json:"body"`
-	// The editor's JSON document the body was built from; null when the body was written as HTML.
+	// The editor's JSON document the body is built from; null while nothing is written.
 	Doc NilEditorDocument `json:"doc"`
 	// Version of the editor that rendered the document; absent with it.
 	EditorVersion OptString `json:"editorVersion"`
@@ -15216,14 +15191,10 @@ type EmailStepInput struct {
 	Type EmailStepInputType `json:"type"`
 	// Email subject.
 	Subject string `json:"subject"`
-	// Email body as HTML, bound as on a stored email Step. Writing only a body clears the Step's document.
-	// On /api, write it or `doc`, not both (both is a 422); /site ignores a body written beside a
-	// document, which the body is rendered from.
-	Body OptString `json:"body"`
 	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns. The server renders the body from it in the same save, and a document that cannot be
-	// rendered refuses the whole save, naming the Step. Null or omitted is a Step written as HTML, its
-	// body.
+	// returns (ADR 0216). The server renders the body from it in the same save, and a document that cannot
+	// be rendered refuses the whole save, naming the Step. Null or omitted is a Step with nothing written
+	// yet.
 	Doc OptNilEditorDocument `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null or omitted is the Channel's
 	// default.
@@ -15243,11 +15214,6 @@ func (s *EmailStepInput) GetType() EmailStepInputType {
 // GetSubject returns the value of Subject.
 func (s *EmailStepInput) GetSubject() string {
 	return s.Subject
-}
-
-// GetBody returns the value of Body.
-func (s *EmailStepInput) GetBody() OptString {
-	return s.Body
 }
 
 // GetDoc returns the value of Doc.
@@ -15273,11 +15239,6 @@ func (s *EmailStepInput) SetType(val EmailStepInputType) {
 // SetSubject sets the value of Subject.
 func (s *EmailStepInput) SetSubject(val string) {
 	s.Subject = val
-}
-
-// SetBody sets the value of Body.
-func (s *EmailStepInput) SetBody(val OptString) {
-	s.Body = val
 }
 
 // SetDoc sets the value of Doc.
@@ -20572,12 +20533,10 @@ func (s *LintCode) UnmarshalText(data []byte) error {
 type LintEmailInput struct {
 	// Subject line, with Liquid merge tags.
 	Subject OptString `json:"subject"`
-	// HTML body with Liquid merge tags. Send this or `doc`, not both.
-	Body OptString `json:"body"`
 	// The editor's JSON document, an opaque object checked against the schema `email_schema` returns. It
 	// is rendered to HTML as a save would, then linted. A document that cannot be rendered is an error
 	// finding with the reason.
-	Doc OptEditorDocument `json:"doc"`
+	Doc EditorDocument `json:"doc"`
 	// The sender email address the message goes out with (a Broadcast's `fromEmail`, else its
 	// integration's), checked as a sender: a no-reply address is a warning. Leave it out for a Template,
 	// whose sender is chosen when it is sent.
@@ -20589,13 +20548,8 @@ func (s *LintEmailInput) GetSubject() OptString {
 	return s.Subject
 }
 
-// GetBody returns the value of Body.
-func (s *LintEmailInput) GetBody() OptString {
-	return s.Body
-}
-
 // GetDoc returns the value of Doc.
-func (s *LintEmailInput) GetDoc() OptEditorDocument {
+func (s *LintEmailInput) GetDoc() EditorDocument {
 	return s.Doc
 }
 
@@ -20609,13 +20563,8 @@ func (s *LintEmailInput) SetSubject(val OptString) {
 	s.Subject = val
 }
 
-// SetBody sets the value of Body.
-func (s *LintEmailInput) SetBody(val OptString) {
-	s.Body = val
-}
-
 // SetDoc sets the value of Doc.
-func (s *LintEmailInput) SetDoc(val OptEditorDocument) {
+func (s *LintEmailInput) SetDoc(val EditorDocument) {
 	s.Doc = val
 }
 
@@ -40123,9 +40072,9 @@ type TemplateResource struct {
 	Name string `json:"name"`
 	// Default subject line.
 	Subject string `json:"subject"`
-	// HTML body with Liquid merge tags.
+	// HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null.
 	Body string `json:"body"`
-	// The editor's JSON document the body was built from; null when the body was written as HTML.
+	// The editor's JSON document the body is built from; null while nothing is written.
 	Doc NilEditorDocument `json:"doc"`
 	// Version of the editor that rendered the document; null with it.
 	EditorVersion NilString `json:"editorVersion"`
@@ -42076,11 +42025,9 @@ type UpdateTemplateInput struct {
 	Name OptName `json:"name"`
 	// Default subject line.
 	Subject OptString `json:"subject"`
-	// HTML body. Writing only a body clears the stored document. Write this or `doc`, not both.
-	Body OptString `json:"body"`
 	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns. The server renders the body from it in the same save; a document that cannot be rendered is
-	// a 422 with the reason and nothing is stored.
+	// returns (ADR 0216). The server renders the body from it in the same save; a document that cannot be
+	// rendered is a 422 with the reason and nothing is stored.
 	Doc OptEditorDocument `json:"doc"`
 }
 
@@ -42097,11 +42044,6 @@ func (s *UpdateTemplateInput) GetName() OptName {
 // GetSubject returns the value of Subject.
 func (s *UpdateTemplateInput) GetSubject() OptString {
 	return s.Subject
-}
-
-// GetBody returns the value of Body.
-func (s *UpdateTemplateInput) GetBody() OptString {
-	return s.Body
 }
 
 // GetDoc returns the value of Doc.
@@ -42122,11 +42064,6 @@ func (s *UpdateTemplateInput) SetName(val OptName) {
 // SetSubject sets the value of Subject.
 func (s *UpdateTemplateInput) SetSubject(val OptString) {
 	s.Subject = val
-}
-
-// SetBody sets the value of Body.
-func (s *UpdateTemplateInput) SetBody(val OptString) {
-	s.Body = val
 }
 
 // SetDoc sets the value of Doc.
