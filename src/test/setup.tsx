@@ -95,6 +95,8 @@ afterEach(async () => {
   if (window.innerWidth !== VIEWPORT.width || window.innerHeight !== VIEWPORT.height) {
     await page.viewport(VIEWPORT.width, VIEWPORT.height)
   }
+  // What a test left in the browser's storage (a sidebar it hid or resized) is not the next one's.
+  localStorage.clear()
   await settled()
   worker.use(http.get(FLUSH_PATH, () => new HttpResponse(null)))
   await fetch(FLUSH_PATH)

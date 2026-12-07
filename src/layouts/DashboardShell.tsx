@@ -1,5 +1,16 @@
-import { AppShell, Box, Burger, Group, NavLink, ScrollArea, Stack, Title } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import {
+  AppShell,
+  Box,
+  Burger,
+  Group,
+  NavLink,
+  ScrollArea,
+  Stack,
+  Title,
+  useAppShellResize,
+} from '@mantine/core'
+import type { AppShellResizeSizes } from '@mantine/core'
+import { useDisclosure, useLocalStorage } from '@mantine/hooks'
 import { IconBook } from '@tabler/icons-react'
 import { Outlet, useLocation } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -15,7 +26,13 @@ import { DOCS_URL } from '../utils/docs.ts'
 // sections: what it applies to on top (the Workspace switcher), the navigation in the middle, which
 // scrolls, and the link to the documentation at the bottom.
 // On narrow viewports the sidebar collapses behind a burger; it reopens per
-// navigation and auto-closes whenever the route changes.
+// navigation and auto-closes whenever the route changes. On wider ones a burger of its own hides
+// and shows it, and its edge drags to another width (Mantine's resizable AppShell); both stay in
+// the browser's storage from visit to visit, as Mantine documents.
+const NAVBAR_WIDTH = 260
+const NAVBAR_OPENED_KEY = 'sphericon-navbar-opened'
+const NAVBAR_SIZES_KEY = 'sphericon-navbar-sizes'
+
 export function DashboardShell({
   sidebarTop,
   sidebar,
@@ -34,6 +51,20 @@ export function DashboardShell({
 }) {
   const { t } = useTranslation()
   const [opened, { toggle, close }] = useDisclosure(false)
+  // Its own state: the mobile drawer closes on every navigation, the desktop sidebar does not.
+  const [desktopOpened, setDesktopOpened] = useLocalStorage({
+    key: NAVBAR_OPENED_KEY,
+    defaultValue: true,
+  })
+  const [navbarSizes, setNavbarSizes] = useLocalStorage<AppShellResizeSizes>({
+    key: NAVBAR_SIZES_KEY,
+    defaultValue: {},
+  })
+  const resize = useAppShellResize({
+    navbar: { min: 200, max: 420, label: t(($) => $.accessibility.resizeNavigation) },
+    initialSizes: navbarSizes,
+    onResizeEnd: setNavbarSizes,
+  })
   const pathname = useLocation({ select: (location) => location.pathname })
 
   // Close the mobile drawer after navigating so the overlay never lingers
@@ -50,7 +81,12 @@ export function DashboardShell({
     <AppShell
       zIndex={40}
       header={{ height: 64 }}
-      navbar={{ width: 260, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      navbar={{
+        width: NAVBAR_WIDTH,
+        breakpoint: 'sm',
+        collapsed: { mobile: !opened, desktop: !desktopOpened },
+      }}
+      resize={resize}
       padding="md"
     >
       <AppShell.Header>
@@ -60,6 +96,13 @@ export function DashboardShell({
               opened={opened}
               onClick={toggle}
               hiddenFrom="sm"
+              size="sm"
+              aria-label={t(($) => $.accessibility.toggleNavigation)}
+            />
+            <Burger
+              opened={desktopOpened}
+              onClick={() => setDesktopOpened((current) => !current)}
+              visibleFrom="sm"
               size="sm"
               aria-label={t(($) => $.accessibility.toggleNavigation)}
             />

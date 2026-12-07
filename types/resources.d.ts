@@ -18,6 +18,7 @@ export default interface Resources {
       "title": "Accept invitation"
     },
     "accessibility": {
+      "resizeNavigation": "Resize navigation",
       "skipToMain": "Skip to main content",
       "toggleNavigation": "Toggle navigation",
       "workspace": "Workspace"
