@@ -13,29 +13,30 @@ import type { AppShellResizeSizes } from '@mantine/core'
 import { useDisclosure, useLocalStorage } from '@mantine/hooks'
 import { IconBook } from '@tabler/icons-react'
 import { Outlet, useLocation } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
 import { DOCS_URL } from '../utils/docs.ts'
 
-// DashboardShell is the common authenticated chrome shared by the
-// workspace-scoped and account (workspace-independent) layouts: the brand
-// header with a right-side slot, the sidebar, and the routed main area. The sidebar is Mantine's
-// sections: what it applies to on top (the Workspace switcher), the navigation in the middle, which
-// scrolls, and the link to the documentation at the bottom.
-// On narrow viewports the sidebar collapses behind a burger; it reopens per
-// navigation and auto-closes whenever the route changes. On wider ones a burger of its own hides
-// and shows it, and its edge drags to another width (Mantine's resizable AppShell); both stay in
-// the browser's storage from visit to visit, as Mantine documents.
 const NAVBAR_WIDTH = 260
 const NAVBAR_OPENED_KEY = 'sphericon-navbar-opened'
 const NAVBAR_SIZES_KEY = 'sphericon-navbar-sizes'
 
+// DashboardShell is the common authenticated chrome shared by the
+// workspace-scoped and account (workspace-independent) layouts: the brand
+// header with a right-side slot, the sidebar, and the routed main area. The sidebar is Mantine's
+// sections: what it applies to on top (the Workspace switcher), the navigation in the middle, which
+// scrolls, and at the bottom what stands apart from it (the settings) and the documentation.
+// On narrow viewports the sidebar collapses behind a burger; it reopens per
+// navigation and auto-closes whenever the route changes. On wider ones a burger of its own hides
+// and shows it, and its edge drags to another width (Mantine's resizable AppShell); both stay in
+// the browser's storage from visit to visit, as Mantine documents.
 export function DashboardShell({
   sidebarTop,
   sidebar,
+  sidebarBottom,
   headerRight,
   banner,
   content,
@@ -43,6 +44,8 @@ export function DashboardShell({
   /** Above the navigation, outside its scroll (e.g. the Workspace switcher). */
   sidebarTop?: ReactNode
   sidebar: ReactNode
+  /** Below the navigation, outside its scroll, above the documentation (e.g. the settings). */
+  sidebarBottom?: ReactNode
   headerRight?: ReactNode
   /** A notice shown above every routed page (e.g. a workspace suspension). */
   banner?: ReactNode
@@ -52,19 +55,32 @@ export function DashboardShell({
   const { t } = useTranslation()
   const [opened, { toggle, close }] = useDisclosure(false)
   // Its own state: the mobile drawer closes on every navigation, the desktop sidebar does not.
+  // Read on the first render, not in an effect (Mantine's default for server rendering, which this
+  // app does not do): a hidden or widened sidebar would otherwise show at its default and then move.
   const [desktopOpened, setDesktopOpened] = useLocalStorage({
     key: NAVBAR_OPENED_KEY,
     defaultValue: true,
+    getInitialValueInEffect: false,
   })
-  const [navbarSizes, setNavbarSizes] = useLocalStorage<AppShellResizeSizes>({
+  const [navbarSizes, setNavbarSizes, removeNavbarSizes] = useLocalStorage<AppShellResizeSizes>({
     key: NAVBAR_SIZES_KEY,
     defaultValue: {},
+    getInitialValueInEffect: false,
   })
   const resize = useAppShellResize({
     navbar: { min: 200, max: 420, label: t(($) => $.accessibility.resizeNavigation) },
     initialSizes: navbarSizes,
     onResizeEnd: setNavbarSizes,
   })
+  // A double click on the edge puts the default width back without telling onResizeEnd, as
+  // Mantine documents: the stored width goes with it, or the next visit would bring it back. Only
+  // a reset leaves the navbar with no size while one is stored, which it otherwise starts from.
+  const widthReset = resize.navbar.size === undefined && navbarSizes.navbar !== undefined
+  useEffect(() => {
+    if (widthReset) {
+      removeNavbarSizes()
+    }
+  }, [widthReset, removeNavbarSizes])
   const pathname = useLocation({ select: (location) => location.pathname })
 
   // Close the mobile drawer after navigating so the overlay never lingers
@@ -125,6 +141,7 @@ export function DashboardShell({
           <Box p="md">{sidebar}</Box>
         </AppShell.Section>
         <AppShell.Section p="md" pt={0}>
+          {sidebarBottom}
           <NavLink
             href={DOCS_URL}
             target="_blank"

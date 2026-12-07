@@ -1,5 +1,5 @@
 import { Alert, Anchor, Group, Select, Text } from '@mantine/core'
-import { IconPlayerPause, IconPlus } from '@tabler/icons-react'
+import { IconPlayerPause, IconPlus, IconSettings } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useMatches, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +10,7 @@ import { siteWorkspacesListOptions } from '../generated/site/@tanstack/react-que
 import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
+import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
 import { can } from '../utils/permissions.ts'
 import { secondFactorStanding } from '../utils/secondFactorStanding.ts'
@@ -17,6 +18,7 @@ import { AppNavbar } from './AppNavbar.tsx'
 import { DashboardShell } from './DashboardShell.tsx'
 import { SecondFactorBlocked, SecondFactorGraceBanner } from './SecondFactorNotice.tsx'
 import { SettingsNavbar } from './SettingsNavbar.tsx'
+import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
 
 // The last option of the switcher is not a Workspace: choosing it opens the create screen.
 const CREATE_OPTION = '+new'
@@ -148,6 +150,7 @@ function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
 // requirement it shows the grace banner, and once the grace is over it replaces
 // the page with the screen that leads to enrollment.
 export function WorkspaceLayout() {
+  const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   // An area that declares its own sidebar (the settings) swaps the workspace one for it. The boolean
   // is selected, so a search param or a page change inside an area does not re-render the shell.
@@ -161,6 +164,20 @@ export function WorkspaceLayout() {
   return (
     <DashboardShell
       sidebarTop={<WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />}
+      // The settings stand apart from the workspace's sections, at the bottom; inside them their
+      // own sidebar leads back.
+      sidebarBottom={
+        inSettings ? null : (
+          <WorkspaceNavLink
+            workspaceId={workspaceId}
+            page={{
+              route: settingsRoute,
+              label: t(($) => $.nav.settings),
+              icon: <IconSettings size={18} />,
+            }}
+          />
+        )
+      }
       sidebar={
         inSettings ? (
           <SettingsNavbar workspaceId={workspaceId} />

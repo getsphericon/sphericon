@@ -72,6 +72,15 @@ test('the sidebar holds the workspace switcher on top and the documentation at t
   await expect.element(screen.getByRole('banner').getByRole('combobox')).not.toBeInTheDocument()
 })
 
+test('the settings sit at the bottom of the sidebar, apart from the sections', async () => {
+  worker.use(list([workspace({})]))
+  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+
+  const links = screen.getByRole('navigation').getByRole('link')
+  await expect.element(links.nth(-2)).toHaveAccessibleName('Settings')
+  await expect.element(links.nth(-1)).toHaveAccessibleName('Docs')
+})
+
 test('the last switcher option opens the create screen', async () => {
   worker.use(list([workspace({})]))
   const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
@@ -96,6 +105,9 @@ test('the settings pages replace the workspace sidebar with the settings one', a
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Contacts', exact: true }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'Settings', exact: true }))
     .not.toBeInTheDocument()
 })
 

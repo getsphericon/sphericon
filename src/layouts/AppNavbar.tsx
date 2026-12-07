@@ -11,7 +11,6 @@ import {
   IconMailOff,
   IconPalette,
   IconRoute,
-  IconSettings,
   IconTag,
   IconUsers,
 } from '@tabler/icons-react'
@@ -40,7 +39,6 @@ import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.
 import { Route as liveEventsRoute } from '../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as segmentsRoute } from '../routes/workspaces/$workspaceId/segments/index.tsx'
-import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
@@ -259,14 +257,6 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
           route: liveEventsRoute,
           label: t(($) => $.liveEvents.title),
           icon: <IconActivity size={18} />,
-        }}
-      />
-      <WorkspaceNavLink
-        workspaceId={workspaceId}
-        page={{
-          route: settingsRoute,
-          label: t(($) => $.nav.settings),
-          icon: <IconSettings size={18} />,
         }}
       />
     </Stack>
