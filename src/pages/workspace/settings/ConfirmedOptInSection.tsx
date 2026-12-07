@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Switch, Text, Title } from '@mantine/core'
+import { Stack, Switch, Text, Title } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -22,21 +22,24 @@ import { zSiteUpdateConfirmationEmailInput } from '../../../generated/site/zod.g
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { can } from '../../../utils/permissions.ts'
+import { Setting, SettingActions } from './Setting.tsx'
 
 // The confirmation email as the form holds it: its update's input, which the read is (ADR 0206).
 // A blank name, subject or intro shows, and goes out as, its default.
 type ConfirmationEmailValues = z.input<typeof zSiteUpdateConfirmationEmailInput>
 
-// The confirmation email's settings (ADR 0013), set up by an Owner or Admin.
+// The confirmation email's form (ADR 0013), set up by an Owner or Admin. Its fields are one setting:
+// the update needs the From address whichever field changes.
 function ConfirmationEmailForm({
   workspaceId,
-  email,
+  onClose,
 }: {
   workspaceId: string
-  email: SiteConfirmationEmailResource
+  onClose: () => void
 }) {
   const { t } = useTranslation()
   const path = { workspaceId }
+  const { data: email } = useSuspenseQuery(siteWorkspacesGetConfirmationEmailOptions({ path }))
   const values: ConfirmationEmailValues = email
   const form = useAppForm({
     defaultValues: values,
@@ -48,7 +51,7 @@ function ConfirmationEmailForm({
     successMessage: t(($) => $.settings.saved),
     errorTitle: t(($) => $.settings.confirmedOptIn.saveErrorTitle),
     form,
-    onDone: (saved) => form.reset(saved),
+    onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   function save(value: ConfirmationEmailValues) {
@@ -60,7 +63,10 @@ function ConfirmationEmailForm({
   return (
     <>
       <SaveForm form={form} pending={mutation.isPending}>
-        <Stack maw={520}>
+        <Stack>
+          <Text size="sm" c="dimmed">
+            {t(($) => $.settings.confirmedOptIn.emailDescription)}
+          </Text>
           <form.AppField name="fromEmail">
             {(field) => (
               <field.TextField
@@ -68,6 +74,7 @@ function ConfirmationEmailForm({
                 label={t(($) => $.settings.confirmedOptIn.fromEmailLabel)}
                 description={t(($) => $.settings.confirmedOptIn.fromEmailDescription)}
                 withAsterisk
+                data-autofocus
               />
             )}
           </form.AppField>
@@ -97,16 +104,24 @@ function ConfirmationEmailForm({
               />
             )}
           </form.AppField>
-          <Group justify="flex-end">
-            <Button type="submit" loading={mutation.isPending}>
-              {t(($) => $.actions.save)}
-            </Button>
-          </Group>
+          <SettingActions onCancel={onClose} pending={mutation.isPending} />
         </Stack>
       </SaveForm>
       {/* A pending Save carries the changes: leaving then loses nothing. */}
       <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
     </>
+  )
+}
+
+// What the confirmation email sends: its sender, its subject and its introduction, a blank one as
+// its default, which is what goes out.
+function ConfirmationEmailLines({ email }: { email: SiteConfirmationEmailResource }) {
+  return (
+    <Stack gap={0}>
+      <Text size="sm">{`${email.fromName || email.defaults.fromName} <${email.fromEmail}>`}</Text>
+      <Text size="sm">{email.subject || email.defaults.subject}</Text>
+      <Text size="sm">{email.intro || email.defaults.intro}</Text>
+    </Stack>
   )
 }
 
@@ -158,13 +173,13 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
           </Text>
         ) : null}
       </Stack>
-      <Stack gap="xs">
-        <Title order={5}>{t(($) => $.settings.confirmedOptIn.emailTitle)}</Title>
-        <Text size="sm" c="dimmed">
-          {t(($) => $.settings.confirmedOptIn.emailDescription)}
-        </Text>
-        <ConfirmationEmailForm workspaceId={workspace.id} email={email} />
-      </Stack>
+      <Setting
+        label={t(($) => $.settings.confirmedOptIn.emailTitle)}
+        value={setUp ? <ConfirmationEmailLines email={email} /> : null}
+        editLabel={t(($) => $.settings.confirmedOptIn.editEmail)}
+        errorTitle={t(($) => $.settings.confirmedOptIn.loadError)}
+        renderForm={(close) => <ConfirmationEmailForm workspaceId={workspace.id} onClose={close} />}
+      />
     </Stack>
   )
 }

@@ -1,13 +1,10 @@
-import { Button, Group, Modal, Stack, Text, Title } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { Stack, Text, Title } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
-import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -19,6 +16,7 @@ import { zSiteSetLinkIdentityInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { maxItemsOf } from '../../../utils/bounds.ts'
 import { can } from '../../../utils/permissions.ts'
+import { Setting, SettingActions } from './Setting.tsx'
 
 const LINK_IDENTITY_HOSTS = maxItemsOf(zSiteSetLinkIdentityInput.shape.linkIdentityHosts)
 
@@ -74,14 +72,7 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
               />
             )}
           </form.AppField>
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
-              {t(($) => $.actions.cancel)}
-            </Button>
-            <Button type="submit" loading={mutation.isPending}>
-              {t(($) => $.actions.save)}
-            </Button>
-          </Group>
+          <SettingActions onCancel={onClose} pending={mutation.isPending} />
         </Stack>
       </SaveForm>
       {/* A pending Save carries the changes: leaving then loses nothing. */}
@@ -93,10 +84,9 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
 // LinkIdentitySection shows the Workspace's Link identity tokens (ADR 0160): whether the click of a
 // tracked link to one of its own sites carries the recipient's token, which the tracker there turns
 // into the binding of the anonymous visitor. Every member sees the setting; an Owner or Admin
-// changes it in a modal.
+// changes it in a modal, from the pencil beside it.
 export function LinkIdentitySection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
-  const [opened, { open, close }] = useDisclosure(false)
   const hosts = workspace.linkIdentityHosts.join(', ')
 
   return (
@@ -105,28 +95,19 @@ export function LinkIdentitySection({ workspace }: { workspace: SiteWorkspaceRes
       <Text size="sm" c="dimmed">
         {t(($) => $.settings.linkIdentity.description)}
       </Text>
-      <Group gap="xs">
-        <Text size="sm">
-          {workspace.linkIdentityEnabled
+      <Setting
+        label={t(($) => $.settings.linkIdentity.label)}
+        value={
+          workspace.linkIdentityEnabled
             ? t(($) => $.settings.linkIdentity.on, { hosts })
-            : t(($) => $.settings.linkIdentity.off)}
-        </Text>
-        {can(workspace, 'workspace:update') ? (
-          <Button variant="subtle" size="compact-sm" onClick={open}>
-            {t(($) => $.settings.linkIdentity.change)}
-          </Button>
-        ) : null}
-      </Group>
-      <Modal opened={opened} onClose={close} title={t(($) => $.settings.linkIdentity.title)}>
-        {opened && (
-          <QueryBoundary
-            fallback={<BlockSkeleton />}
-            errorTitle={t(($) => $.settings.linkIdentity.loadError)}
-          >
-            <LinkIdentityForm workspaceId={workspace.id} onClose={close} />
-          </QueryBoundary>
-        )}
-      </Modal>
+            : t(($) => $.settings.linkIdentity.off)
+        }
+        editLabel={
+          can(workspace, 'workspace:update') ? t(($) => $.settings.linkIdentity.edit) : undefined
+        }
+        errorTitle={t(($) => $.settings.linkIdentity.loadError)}
+        renderForm={(close) => <LinkIdentityForm workspaceId={workspace.id} onClose={close} />}
+      />
     </Stack>
   )
 }

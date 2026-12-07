@@ -1,3 +1,4 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -10,10 +11,12 @@ import type {
   SiteSendingRulesResource,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { revisioned } from '../../../test/revisioned.ts'
 import { worker } from '../../../test/worker.ts'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
 
@@ -47,11 +50,16 @@ const defaults: SiteSendingRulesResource = {
 }
 
 test('workspace:update changes a cap and saves the rules as read', async () => {
+  const stored = revisioned(defaults)
   const bodies: unknown[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
-    handleSiteWorkspacesGetSendingRules({ body: defaults }),
-    handleSiteWorkspacesReplaceSendingRules(recording(bodies, defaults)),
+    handleSiteWorkspacesGetSendingRules(() => HttpResponse.json(stored.current)),
+    handleSiteWorkspacesReplaceSendingRules(async ({ request }) => {
+      const body = await request.json()
+      bodies.push(body)
+      return stored.write(() => ({ frequencyCaps: body.frequencyCaps }))
+    }),
   )
   const { screen } = await renderWithRouter(
     <SendingRulesSection workspace={workspace(['workspace:update'])} />,
@@ -61,19 +69,26 @@ test('workspace:update changes a cap and saves the rules as read', async () => {
     .element(screen.getByText(/SMS: at most 3 marketing messages to one recipient per 1 day/))
     .toBeInTheDocument()
   await expect.element(screen.getByText(/no table of laws/)).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Change' }).click()
-  await screen.getByRole('textbox', { name: 'Maximum' }).fill('2')
-  await screen.getByRole('button', { name: 'Save' }).click()
+  const pencil = screen.getByRole('button', { name: 'Edit sending rules' })
+  await pencil.click()
+  const dialog = screen.getByRole('dialog', { name: 'Sending rules' })
+  await expectAccessible()
+  await dialog.getByRole('textbox', { name: 'Maximum' }).fill('2')
+  await dialog.getByRole('button', { name: 'Save' }).click()
 
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(pencil).toHaveFocus()
   await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        frequencyCaps: [{ channel: 'sms', country: null, maxMessages: 2, periodMinutes: 1440 }],
-        sendingWindows: defaults.sendingWindows,
-        revision: 3,
-      },
-    ])
+    .element(screen.getByText(/SMS: at most 2 marketing messages to one recipient per 1 day/))
+    .toBeInTheDocument()
+
+  expect(bodies).toEqual([
+    {
+      frequencyCaps: [{ channel: 'sms', country: null, maxMessages: 2, periodMinutes: 1440 }],
+      sendingWindows: defaults.sendingWindows,
+      revision: 3,
+    },
+  ])
 })
 
 test('without workspace:update the rules show and offer no change', async () => {
@@ -86,7 +101,9 @@ test('without workspace:update the rules show and offer no change', async () => 
   await expect
     .element(screen.getByText('SMS: Monday 08:00–20:00, Sunday 18:00–24:00'))
     .toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Change' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Edit sending rules' }))
+    .not.toBeInTheDocument()
 })
 
 // A day of a window opens and closes by its own inputs, and the Save sends the week as the form
@@ -102,7 +119,7 @@ test('opening a day of a window sends the week with its hours', async () => {
     <SendingRulesSection workspace={workspace(['workspace:update'])} />,
   )
 
-  await screen.getByRole('button', { name: 'Change' }).click()
+  await screen.getByRole('button', { name: 'Edit sending rules' }).click()
   await screen.getByRole('checkbox', { name: 'Tuesday' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -134,7 +151,7 @@ test('a refusal of a window day shows under that day', async () => {
     <SendingRulesSection workspace={workspace(['workspace:update'])} />,
   )
 
-  await screen.getByRole('button', { name: 'Change' }).click()
+  await screen.getByRole('button', { name: 'Edit sending rules' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByText('Close after it opens.')).toBeInTheDocument()
@@ -163,7 +180,7 @@ test('a window that never opens is refused under the windows', async () => {
     <SendingRulesSection workspace={workspace(['workspace:update'])} />,
   )
 
-  await screen.getByRole('button', { name: 'Change' }).click()
+  await screen.getByRole('button', { name: 'Edit sending rules' }).click()
   await screen.getByRole('checkbox', { name: 'Monday' }).click()
   await screen.getByRole('checkbox', { name: 'Sunday' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
