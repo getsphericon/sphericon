@@ -93,30 +93,6 @@ func (f AutomationAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.V
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AutomationAuthorMutation", m)
 }
 
-// The AutomationFigureFunc type is an adapter to allow the use of ordinary
-// function as AutomationFigure mutator.
-type AutomationFigureFunc func(context.Context, *ent.AutomationFigureMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AutomationFigureFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AutomationFigureMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AutomationFigureMutation", m)
-}
-
-// The AutomationFigureSkipFunc type is an adapter to allow the use of ordinary
-// function as AutomationFigureSkip mutator.
-type AutomationFigureSkipFunc func(context.Context, *ent.AutomationFigureSkipMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AutomationFigureSkipFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AutomationFigureSkipMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AutomationFigureSkipMutation", m)
-}
-
 // The AutomationOccurrenceCursorFunc type is an adapter to allow the use of ordinary
 // function as AutomationOccurrenceCursor mutator.
 type AutomationOccurrenceCursorFunc func(context.Context, *ent.AutomationOccurrenceCursorMutation) (ent.Value, error)
@@ -223,30 +199,6 @@ func (f BroadcastAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastAuthorMutation", m)
-}
-
-// The BroadcastFigureFunc type is an adapter to allow the use of ordinary
-// function as BroadcastFigure mutator.
-type BroadcastFigureFunc func(context.Context, *ent.BroadcastFigureMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f BroadcastFigureFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.BroadcastFigureMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastFigureMutation", m)
-}
-
-// The BroadcastFigureSkipFunc type is an adapter to allow the use of ordinary
-// function as BroadcastFigureSkip mutator.
-type BroadcastFigureSkipFunc func(context.Context, *ent.BroadcastFigureSkipMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f BroadcastFigureSkipFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.BroadcastFigureSkipMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastFigureSkipMutation", m)
 }
 
 // The BroadcastRecipientFunc type is an adapter to allow the use of ordinary

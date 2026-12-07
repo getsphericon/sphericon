@@ -493,8 +493,8 @@
   updated_at: '{{daysAgo 400}}'
 
 # Umbrella's sent email Broadcast whose three messages (outbound_messages.yml) are one tracked, one whose
-# tracking was withdrawn since and one sent untracked (ADR 0120): its figures, the Engagement rates and
-# the figures message retention freezes count opens and clicks over the tracked one only.
+# tracking was withdrawn since and one sent untracked (ADR 0120): its figures and the Engagement rates
+# count opens and clicks over the tracked one only.
 - id: 7347 # fixture: BroadcastUmbrellaTrackingMix
   channel: email
   revision: 1

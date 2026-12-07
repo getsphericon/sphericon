@@ -130,7 +130,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -145,7 +144,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
-	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
@@ -502,7 +500,6 @@ var infraPackage = do.Package(
 			Workspaces:           do.MustInvoke[*workspaces.Module](i),
 			Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
 			Endpoints:            do.MustInvoke[*webhookendpoints.Module](i),
-			MessageRetention:     do.MustInvoke[*messageretention.UseCase](i),
 			EventRetention:       do.MustInvoke[*eventretention.UseCase](i),
 			TrackingWithdrawal:   do.MustInvoke[*trackingwithdrawal.UseCase](i),
 			SendingDomains:       do.MustInvoke[*sendingdomains.Module](i),
@@ -1009,8 +1006,7 @@ var sendingPackage = do.Package(
 		}
 		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
 			do.MustInvoke[outboundmessages.Modules](i), deps, outboundmessages.Config{
-				SendCaps:         do.MustInvoke[providerlimit.SendCaps](i),
-				ReceiptRetention: do.MustInvoke[*config.Config](i).MessagesRetention,
+				SendCaps: do.MustInvoke[providerlimit.SendCaps](i),
 			}, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Confirmation requests (ADR 0013): their limit is the throttle's, their emails the
@@ -1161,11 +1157,6 @@ var usecasePackage = do.Package(
 		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
 			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i)), nil
 	}),
-	// The use case of message retention (ADR 0143), over the raw client.
-	do.Lazy(func(i do.Injector) (*messageretention.UseCase, error) {
-		return messageretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
-			do.MustInvoke[*config.Config](i).MessagesRetention, drain.Size, do.MustInvoke[Clock](i)), nil
-	}),
 	// The use case of Event retention (ADR 0019), over the raw client: the Events, their receipts,
 	// the Rule Firings and the withdrawal tombstones past the window.
 	do.Lazy(func(i do.Injector) (*eventretention.UseCase, error) {
@@ -1189,7 +1180,7 @@ var usecasePackage = do.Package(
 		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
 			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*bindings.Chats](i),
 			do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil

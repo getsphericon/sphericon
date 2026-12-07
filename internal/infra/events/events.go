@@ -472,8 +472,7 @@ type EmailEngagement struct {
 	OutboundMessageID int64  `json:"outboundMessageId,omitempty"`
 	ProviderMessageID string `json:"providerMessageId,omitempty"`
 	// The version and the Step of the Automation message an open or a click is about (ADR 0122),
-	// as the message holds them: a credit the click earns names its Step after message retention
-	// deleted the message (ADR 0191).
+	// as the message holds them: a credit the click earns names its Step (ADR 0191).
 	AutomationStep *automationstep.Sent `json:"automationStep,omitempty"`
 	// Captured is set when the send went through a sender that delivers nowhere outside (a
 	// Test inbox): Activity says "captured, not delivered".

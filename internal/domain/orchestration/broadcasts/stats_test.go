@@ -1,11 +1,9 @@
 package broadcasts_test
 
 import (
-	"reflect"
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -32,43 +30,6 @@ func TestStatsOfReadsEachBroadcastsRows(t *testing.T) {
 	// The cancelled one left both its recipients unsent.
 	assert.Equal(t, broadcasts.Stats{Recipients: 2, Cancelled: 2}, counts(got[fixtures.BroadcastCancelledID]))
 	assert.Zero(t, counts(got[fixtures.BroadcastDraftID]))
-}
-
-// everyCount is Stats with every count set, each to a value of its own, Skipped for every reason
-// of the closed list included: a count or a reason added is set here too, without an edit.
-func everyCount() broadcasts.Stats {
-	var st broadcasts.Stats
-	v := reflect.ValueOf(&st).Elem()
-	for i := range v.NumField() {
-		if f := v.Field(i); f.Kind() == reflect.Int {
-			f.SetInt(int64(i + 1))
-		}
-	}
-	st.SkippedBy = lo.SliceToMap(skipreason.All(), func(r skipreason.Reason) (skipreason.Reason, int) {
-		return r, 100 + lo.IndexOf(skipreason.All(), r)
-	})
-	return st
-}
-
-// A frozen Broadcast reports every count its figures row was written with: a count Frozen, Skips or the
-// read back leaves out comes back as zero.
-func TestAFrozenFiguresRowKeepsEveryCount(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	want := everyCount()
-	lastTrackedSentAt := time.Date(2026, 3, 10, 9, 30, 0, 0, time.UTC)
-	want.LastTrackedSentAt = &lastTrackedSentAt
-	// test writes: the frozen row is the subject: every count of Stats goes into it and comes back.
-	figure, err := want.Frozen(d.s.BroadcastFigure().Create().SetBroadcastID(fixtures.BroadcastDraftID)).Save(d.t.Context())
-	require.NoError(t, err)
-	require.NoError(t, want.Skips(d.s, figure.ID).Exec(d.t.Context()))
-
-	got, err := d.broadcasts().StatsOf(d.t.Context(), d.s, fixtures.BroadcastDraftID)
-	require.NoError(t, err)
-
-	frozen := got[fixtures.BroadcastDraftID]
-	assert.Equal(t, counts(want), counts(frozen))
-	require.NotNil(t, frozen.LastTrackedSentAt)
-	assert.WithinDuration(t, lastTrackedSentAt, *frozen.LastTrackedSentAt, time.Microsecond, "the moment comes back too")
 }
 
 func TestStatsOfNoBroadcastsIsEmpty(t *testing.T) {

@@ -767,7 +767,7 @@ type Report struct {
 	Status     broadcast.Status
 	HoldReason *holdreason.Reason
 	// MailboxProviders is the messages sent, split by the Mailbox provider of their recipient
-	// domain (ADR 0185); nil off email and once the figures are frozen (MailboxProviders).
+	// domain (ADR 0185); nil off email (mailboxProviders).
 	MailboxProviders []mailboxproviders.Figures
 }
 

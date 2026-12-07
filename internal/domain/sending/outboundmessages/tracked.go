@@ -10,10 +10,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
-// A message's WithdrawalTombstone is kept by message retention (outboundmessagesunchecked) in the
-// transaction that deletes the message.
+// A message's WithdrawalTombstone is only read: messages are kept at any age (ADR 0215), so nothing
+// writes one any more.
 var _ = db.Declare(db.Fault("withdrawal_tombstones_workspace_id_outbound_message_id",
-	"message retention keeps a message's tombstone in the transaction that deletes the message, which is deleted once"))
+	"nothing writes a tombstone: messages are kept at any age"))
 
 // IsTracked is whether an Outbound message is tracked (ADR 0120): its render decided it goes out
 // tracked and its tracking was not withdrawn since. A message no render decided is untracked.

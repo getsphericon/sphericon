@@ -265,10 +265,9 @@ type Module struct {
 	sendingDomains  *sendingdomains.Module
 	// sendCaps is whether the Instance has Send caps at all (ADR 0067); without them a
 	// Workspace's stored Send cap is ignored.
-	sendCaps         providerlimit.SendCaps
-	lease            time.Duration
-	receiptRetention time.Duration
-	holds            *holds.Holds
+	sendCaps providerlimit.SendCaps
+	lease    time.Duration
+	holds    *holds.Holds
 	// buckets spends the Provider limit and the Send cap, limits reads them: both at now.
 	buckets *providerlimit.Buckets
 	limits  *providerlimit.Module
@@ -352,8 +351,6 @@ type Config struct {
 	// Lease is how long a pending claim blocks other attempts; zero is DefaultLease (tests use a
 	// tiny one to exercise takeover).
 	Lease time.Duration
-	// ReceiptRetention is how long a Test send can account for an incoming callback.
-	ReceiptRetention time.Duration
 }
 
 // Now reads the module's clock (New's now): the moment a Deferral's Wait is measured from, so a
@@ -376,7 +373,7 @@ func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoke
 		bus: bus, holds: hs, senders: senders, tracker: tracker,
 		bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget,
 		users: mods.Users, integrations: mods.Integrations, trackingDomains: mods.TrackingDomains, sendingDomains: mods.SendingDomains,
-		sendCaps: cfg.SendCaps, receiptRetention: cfg.ReceiptRetention, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
+		sendCaps: cfg.SendCaps, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
 		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,
 		standing: mods.Standing, chats: mods.Chats,
 		eligibility: eligibility.New(), contacts: mods.Contacts, consents: mods.Consents, caps: mods.Caps,

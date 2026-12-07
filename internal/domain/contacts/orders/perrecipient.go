@@ -178,9 +178,8 @@ func (a Amounts[K]) PerRecipient(t Tracked, keys ...K) PerRecipient {
 }
 
 // Tracked is the denominator of a Revenue per recipient, counted by the owner of the messages: the
-// set's messages that went out tracked and were not withdrawn since, those message retention has
-// folded into stored figures included (ADR 0143), and when the last of them was sent, nil when none
-// is tracked.
+// set's messages that went out tracked and were not withdrawn since, and when the last of them was
+// sent, nil when none is tracked.
 type Tracked struct {
 	Messages   int
 	LastSentAt *time.Time
@@ -277,8 +276,7 @@ type MessageAmount struct {
 // Orders credited to its clicks whose credit counts (countsPerRecipient), in the Reporting currency,
 // refunds included, and zero for a message that earned nothing, which a test of significance counts
 // as it counts an earning one. Given a set's tracked messages, the amounts add up to the set's
-// per-recipient amount while its messages are kept; message retention deletes them, and the credit
-// names a message it no longer finds.
+// per-recipient amount.
 func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []int64) ([]MessageAmount, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
@@ -308,9 +306,8 @@ func (r *Revenues) CreditedToAutomationSteps(ctx context.Context, s *ent.Scoped,
 
 // CohortCreditedToAutomation reads what a Revenue per recipient counts of the Automation id's
 // credits earned by clicks of a period's send cohort (ADR 0191), whenever their Movements are dated.
-// The owner of the messages selects the cohort (cohort): the live tracked messages sent in the
-// period, the ones its tracked messages count, so a credit whose message retention deleted counts on
-// neither side. The amount is keyed by id.
+// The owner of the messages selects the cohort (cohort): the tracked messages sent in the period,
+// the ones its tracked messages count. The amount is keyed by id.
 func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64, cohort predicate.Order) (Amounts[int64], error) {
 	return amounts(ctx, s, order.And(order.AutomationID(id), cohort), byColumn(order.FieldAutomationID))
 }

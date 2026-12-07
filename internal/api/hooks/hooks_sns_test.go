@@ -17,18 +17,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
-	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
 
 // The hook over HTTP for an Integration on the `ses` Preset (ADR 0037): Amazon SNS posts
@@ -359,31 +356,20 @@ func TestErasureForgetsATestSendReceiptEvenWithoutAContact(t *testing.T) {
 	assert.Empty(t, got[0].Surface)
 }
 
-func TestMessageRetentionExpiresTestSendReceipts(t *testing.T) {
-	const window = 400 * 24 * time.Hour
-	env, clock := setupPreviewHooks(t, testhelper.WithConfig(func(c *config.Config) { c.MessagesRetention = window }))
+// A Test send's receipt is kept as the send it identifies is (ADR 0215): its bounce, a thousand
+// days late, is still a Test send's.
+func TestSESRecognizesTheReceiptOfATestSendHoweverOld(t *testing.T) {
+	env, clock := setupPreviewHooks(t)
 	sendSESPreview(t, env, "preview@example.com")
-	ctx := t.Context()
-	ref := outboundmessages.EmailCallbackReference{IntegrationID: fixtures.IntegrationAcmeSesID, Address: "preview@example.com", MessageID: "<test-1@sphericon.test>"}
-	retention := testhelper.Module[*messageretention.UseCase](env)
-	outbound := testhelper.Module[*outboundmessages.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	clock.Advance(1000 * 24 * time.Hour)
 
-	clock.Advance(window - time.Hour)
-	inside, err := retention.Prune(ctx, fixtures.AcmeID, messageretention.Budget)
-	require.NoError(t, err)
-	insideMatch, err := outbound.MatchTestSend(ctx, s, ref)
-	require.NoError(t, err)
-	clock.Advance(2 * time.Hour)
-	past, err := retention.Prune(ctx, fixtures.AcmeID, messageretention.Budget)
-	require.NoError(t, err)
-	pastMatch, err := outbound.MatchTestSend(ctx, s, ref)
-	require.NoError(t, err)
+	rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, "test-receipt"))
+	require.Equal(t, http.StatusOK, rec.Code)
 
-	assert.Equal(t, 1, inside.TestReceipts, "Acme's fixture receipt, a day older, is past the window first")
-	assert.Equal(t, outboundmessages.ConfirmedTestSend, insideMatch)
-	assert.Equal(t, 1, past.TestReceipts, "the receipt is deleted past the window")
-	assert.Equal(t, outboundmessages.NoTestSend, pastMatch)
+	got := failuresFor(t, env, "preview@example.com")
+	actions := deliveryActions(got)
+	require.Equal(t, []string{systemevent.EmailBounced}, actions)
+	assert.Equal(t, "test", got[0].Surface)
 }
 
 func TestSESReceiptsPreserveLinkedDeliveriesAndImmediateSuppressions(t *testing.T) {

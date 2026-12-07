@@ -17,8 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
-	"github.com/getsphericon/sphericon/ent/automationfigure"
-	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -28,8 +26,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
-	"github.com/getsphericon/sphericon/ent/broadcastfigure"
-	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -1187,66 +1183,6 @@ func (_c *WorkspaceCreate) AddBroadcastRecipients(v ...*BroadcastRecipient) *Wor
 		ids[i] = v[i].ID
 	}
 	return _c.AddBroadcastRecipientIDs(ids...)
-}
-
-// AddBroadcastFigureIDs adds the "broadcast_figures" edge to the BroadcastFigure entity by IDs.
-func (_c *WorkspaceCreate) AddBroadcastFigureIDs(ids ...int64) *WorkspaceCreate {
-	_c.mutation.AddBroadcastFigureIDs(ids...)
-	return _c
-}
-
-// AddBroadcastFigures adds the "broadcast_figures" edges to the BroadcastFigure entity.
-func (_c *WorkspaceCreate) AddBroadcastFigures(v ...*BroadcastFigure) *WorkspaceCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddBroadcastFigureIDs(ids...)
-}
-
-// AddAutomationFigureIDs adds the "automation_figures" edge to the AutomationFigure entity by IDs.
-func (_c *WorkspaceCreate) AddAutomationFigureIDs(ids ...int64) *WorkspaceCreate {
-	_c.mutation.AddAutomationFigureIDs(ids...)
-	return _c
-}
-
-// AddAutomationFigures adds the "automation_figures" edges to the AutomationFigure entity.
-func (_c *WorkspaceCreate) AddAutomationFigures(v ...*AutomationFigure) *WorkspaceCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddAutomationFigureIDs(ids...)
-}
-
-// AddBroadcastFigureSkipIDs adds the "broadcast_figure_skips" edge to the BroadcastFigureSkip entity by IDs.
-func (_c *WorkspaceCreate) AddBroadcastFigureSkipIDs(ids ...int64) *WorkspaceCreate {
-	_c.mutation.AddBroadcastFigureSkipIDs(ids...)
-	return _c
-}
-
-// AddBroadcastFigureSkips adds the "broadcast_figure_skips" edges to the BroadcastFigureSkip entity.
-func (_c *WorkspaceCreate) AddBroadcastFigureSkips(v ...*BroadcastFigureSkip) *WorkspaceCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddBroadcastFigureSkipIDs(ids...)
-}
-
-// AddAutomationFigureSkipIDs adds the "automation_figure_skips" edge to the AutomationFigureSkip entity by IDs.
-func (_c *WorkspaceCreate) AddAutomationFigureSkipIDs(ids ...int64) *WorkspaceCreate {
-	_c.mutation.AddAutomationFigureSkipIDs(ids...)
-	return _c
-}
-
-// AddAutomationFigureSkips adds the "automation_figure_skips" edges to the AutomationFigureSkip entity.
-func (_c *WorkspaceCreate) AddAutomationFigureSkips(v ...*AutomationFigureSkip) *WorkspaceCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddAutomationFigureSkipIDs(ids...)
 }
 
 // AddAutomationSkippedEntryIDs adds the "automation_skipped_entries" edge to the AutomationSkippedEntry entity by IDs.
@@ -2838,70 +2774,6 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.BroadcastFiguresIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFiguresTable,
-			Columns: []string{workspace.BroadcastFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.AutomationFiguresIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFiguresTable,
-			Columns: []string{workspace.AutomationFiguresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.BroadcastFigureSkipsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.BroadcastFigureSkipsTable,
-			Columns: []string{workspace.BroadcastFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.AutomationFigureSkipsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.AutomationFigureSkipsTable,
-			Columns: []string{workspace.AutomationFigureSkipsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

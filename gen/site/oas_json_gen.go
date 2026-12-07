@@ -69190,15 +69190,11 @@ func (s *SiteEmailBroadcastFigures) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("mailboxProviders")
-		if s.MailboxProviders == nil {
-			e.Null()
-		} else {
-			e.ArrStart()
-			for _, elem := range s.MailboxProviders {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
+		e.ArrStart()
+		for _, elem := range s.MailboxProviders {
+			elem.Encode(e)
 		}
+		e.ArrEnd()
 	}
 }
 
@@ -69556,24 +69552,16 @@ func (s *SiteEmailBroadcastFigures) Decode(d *jx.Decoder) error {
 		case "mailboxProviders":
 			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
-				switch tt := d.Next(); tt {
-				case jx.Null:
-					s.MailboxProviders = nil
-					if err := d.Skip(); err != nil {
+				s.MailboxProviders = make([]MailboxProviderFigures, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem MailboxProviderFigures
+					if err := elem.Decode(d); err != nil {
 						return err
 					}
-				default:
-					s.MailboxProviders = make([]MailboxProviderFigures, 0)
-					if err := d.Arr(func(d *jx.Decoder) error {
-						var elem MailboxProviderFigures
-						if err := elem.Decode(d); err != nil {
-							return err
-						}
-						s.MailboxProviders = append(s.MailboxProviders, elem)
-						return nil
-					}); err != nil {
-						return err
-					}
+					s.MailboxProviders = append(s.MailboxProviders, elem)
+					return nil
+				}); err != nil {
+					return err
 				}
 				return nil
 			}(); err != nil {

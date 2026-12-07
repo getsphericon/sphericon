@@ -46,8 +46,8 @@ model SiteEmailBroadcastFigures {
   /** Unique clicks ÷ unique opens (0–1) */
   clickToOpenRate: OpenRate;
 
-  /** The messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone. */
-  mailboxProviders: MailboxProviderFigures[] | null;
+  /** The messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215). */
+  mailboxProviders: MailboxProviderFigures[];
 }
 
 /** An email broadcast as its editor and its report read it (ADR 0210) */

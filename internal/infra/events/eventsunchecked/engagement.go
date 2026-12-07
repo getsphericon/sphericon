@@ -52,13 +52,3 @@ func (m *Module) DeleteEngagementOf(ctx context.Context, s *ent.Scoped, msgs []*
 	}
 	return engaged, nil
 }
-
-// MarkBroadcastMachineOpens copies the tracking of the Broadcast's messages that message retention
-// deletes in this transaction onto their machine open Events, once, so the machine count keeps its
-// tracked cohort without the rows (ADR 0189). An Event marked already keeps its mark.
-func (m *Module) MarkBroadcastMachineOpens(ctx context.Context, s *ent.Scoped, broadcastID int64, messageIDs []int64, tracking event.PrunedMessageTracking) error {
-	if len(messageIDs) == 0 {
-		return nil
-	}
-	return s.Event().Update().Where(event.BroadcastID(broadcastID), event.Machine(true), event.Action(systemevent.EmailOpened), event.PrunedMessageTrackingIsNil(), events.NamesMessageIn(messageIDs)).SetPrunedMessageTracking(tracking).Exec(ctx)
-}

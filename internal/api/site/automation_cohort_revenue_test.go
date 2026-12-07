@@ -137,29 +137,3 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesOfItsPeriod(t *testi
 	assert.Equal(t, siteapi.NewNilFloat64(1500), got.Current.RevenuePerRecipient.Value)
 	assert.EqualValues(t, 5000, got.Current.Revenue.Amount, "the revenue keeps Bea's Order")
 }
-
-// Message retention deletes Ada's and Bea's texts after Bea's text earned her Order its credit,
-// while Cyd's and Dot's, sent after them, stay. The week's figure reads its live texts on both sides
-// (ADR 0191): Dot's 30.00 over Cyd's and Dot's two texts, Bea's credit leaving with her text, while
-// the week's revenue keeps her Order.
-func TestACreditLeavesItsPeriodWithTheTextRetentionDeletes(t *testing.T) {
-	env, clock := setupRetainingAnHour(t)
-	env.LacunaTwilio(t)
-	textCarts(t, env, "cart_abandoned", fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone)
-	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
-	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
-	between := time.Now()
-	textCarts(t, env, "cart_abandoned", fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
-	env.FollowTextLink(t, fixtures.ContactLacunaDotPhone)
-	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "Order Completed", shopOrder("D-1", "30.00", "USD"))
-	clock.Set(between.Add(time.Hour))
-	pruned := pruneLacuna(t, env).Automation
-
-	got := lacunaCartWeeks(t, env)
-
-	assert.Equal(t, 2, pruned, "Ada's and Bea's texts are gone")
-	assert.EqualValues(t, 3000, got.Current.RevenuePerRecipient.Amount, "Bea's credit leaves with her text")
-	assert.EqualValues(t, 2, got.Current.RevenuePerRecipient.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(1500), got.Current.RevenuePerRecipient.Value)
-	assert.EqualValues(t, 5000, got.Current.Revenue.Amount, "the revenue keeps Bea's Order")
-}

@@ -4948,8 +4948,7 @@
   updated_at: '{{daysAgo 400}}'
 
 # The Onboarding drip's first email (106), sent once by each of its versions, which both hold it
-# under one Step id (ADR 0122): its report sums the two and keeps each version's share, before and
-# after message retention prunes them.
+# under one Step id (ADR 0122): its report sums the two and keeps each version's share.
 - id: 10601
   kind: automation
   idempotency_key: 'automation:onboarding:10601'
@@ -6127,7 +6126,7 @@
   updated_at: '{{hoursAgo 20}}'
 
 # Lumon's confirmation emails (ADR 0013) to its confirmed Contact: a kind of its own that no surface
-# of the Workspace sends, for the reports and the message retention. The first was delivered and
+# of the Workspace sends, for the reports. The first was delivered and
 # marked as spam, the second bounced: the email report counts them in its bounced and complained
 # alone. They sit in Lumon, the Workspace with the confirmation gate on and this Contact's
 # Confirmation, whose reports and retention no other suite reads.

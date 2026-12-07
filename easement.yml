@@ -86,7 +86,6 @@ forbid_symbol:
       - internal/domain/instance/instancestates/*.go
       - internal/domain/instance/instanceauditentries/*.go
       - internal/usecase/eventretention/*.go
-      - internal/usecase/messageretention/*.go
       - internal/usecase/userdeletion/*.go
       - internal/usecase/workspacedeletion/*.go
       - internal/usecase/workspaceview/*.go

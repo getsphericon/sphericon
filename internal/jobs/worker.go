@@ -47,7 +47,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
-	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
@@ -110,8 +109,6 @@ type Deps struct {
 	Deletion         *workspacedeletion.UseCase
 	// Workspaces tells the job runner that a job's Workspace is erased (WorkerConfig).
 	Workspaces *workspaces.Module
-	// MessageRetention deletes old Outbound messages, keeping their figures (ADR 0143).
-	MessageRetention *messageretention.UseCase
 	// EventRetention deletes the analytical Events, their receipts, the Rule Firings and the
 	// withdrawal tombstones past the window (ADR 0019).
 	EventRetention *eventretention.UseCase
@@ -189,7 +186,6 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewReleaseWebhookWorker(entClient, deps.Integrations))
 	river.AddWorker(workers, NewDecideOccurrencesWorker(entClient, stepper))
 	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))
-	river.AddWorker(workers, NewPruneWorkspaceMessagesWorker(deps.MessageRetention))
 	// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
 	river.AddWorker(workers, NewWithdrawUngrantedWorker(entClient, deps.TrackingWithdrawal))
 	// The consumers of the domain events (EventConsumers). Those that queue the work an event
@@ -394,8 +390,6 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled(dailyUTC(3), NewPruneWorker[PruneSkippedEntriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),
-		// Delete expired Outbound messages, keeping their figures (ADR 0143).
-		scheduled[PruneMessagesArgs](dailyUTC(5), NewPruneMessagesWorker(deps.MessageRetention)),
 		// Erase Workspaces whose 30-day deletion window has passed (ADR 0043).
 		scheduled(every(workspaceErasureInterval), NewPruneWorker[EraseWorkspacesArgs](deps)),
 		// Delete stale Unverified Users (ADR 0030).

@@ -124,7 +124,7 @@ func (Order) Edges() []ent.Edge {
 			Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		// A version that sent a message is never deleted (only a draft is), so the credit's version
-		// always resolves; RESTRICT, like an Automation figure's.
+		// always resolves; RESTRICT.
 		edge.To("credited_version", AutomationVersion.Type).
 			Field("credited_version_id").
 			Unique().

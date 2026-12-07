@@ -7567,7 +7567,7 @@
                 "$ref": "#/components/schemas/RevenuePerRecipient"
               }
             ],
-            "description": "The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's\nmessages sent in the period, whenever its Movements are dated, refunds included, over the\ntracked messages sent in it; untracked messages excluded, not revenue per Contact. It differs\nfrom `revenue`, which is dated by Movements. Both sides read the messages message retention\nstill keeps."
+            "description": "The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's\nmessages sent in the period, whenever its Movements are dated, refunds included, over the\ntracked messages sent in it; untracked messages excluded, not revenue per Contact. It differs\nfrom `revenue`, which is dated by Movements."
           }
         },
         "description": "One period of an automation's results. Each count is what happened in the period: an\nenrollment counts as entered on the Report day it began and under its outcome on the Report day\nit ended, whenever it began, so an enrollment still running counts as entered only."
@@ -7653,7 +7653,7 @@
                 "$ref": "#/components/schemas/RevenuePerRecipient"
               }
             ],
-            "description": "The automation's attributed revenue over its tracked messages on every channel, over its whole history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per Contact"
+            "description": "The automation's attributed revenue over its tracked messages on every channel, over its whole history (ADR 0191); untracked messages excluded, not revenue per Contact"
           },
           "links": {
             "type": "array",
@@ -8078,7 +8078,7 @@
                 "$ref": "#/components/schemas/RevenuePerRecipient"
               }
             ],
-            "description": "The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,\nover every version that had the Step, its pruned messages included (ADR 0191): every\nAutomation credit names its Step, so the Steps' amounts and tracked messages add up to the\nautomation's `revenuePerRecipient`"
+            "description": "The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,\nover every version that had the Step (ADR 0191): every Automation credit names its Step, so the\nSteps' amounts and tracked messages add up to the automation's `revenuePerRecipient`"
           }
         },
         "description": "The messages of one send Step, over every version that had it"
@@ -9481,7 +9481,7 @@
               "$ref": "#/components/schemas/MailboxProviderFigures"
             },
             "nullable": true,
-            "description": "The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone."
+            "description": "The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215); null off email."
           }
         },
         "description": "Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does\nnot report is null, never zero: Telegram reports no delivered, opened, bounced or complained\ncount and so no open rate; SMS reports delivered and undelivered, and no opened, bounced or\ncomplained count or open rate; only SMS reports undelivered."
