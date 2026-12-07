@@ -580,7 +580,7 @@ test('a Channel state and the source opted out of filter the request from the UR
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
   await screen.getByRole('combobox', { name: 'Email state' }).click()
-  await screen.getByRole('option', { name: 'opted out' }).click()
+  await screen.getByRole('option', { name: 'Opted out' }).click()
   await expect.poll(() => router.state.location.search).toEqual({ emailState: ['opted_out'] })
   await screen.getByRole('combobox', { name: 'Opted out of' }).click()
   await expect.element(screen.getByRole('option', { name: 'Welcome' })).toBeVisible()
@@ -617,8 +617,8 @@ test('a Channel state filter takes any of several states, the URL holding them a
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
   await screen.getByRole('combobox', { name: 'SMS state' }).click()
-  await screen.getByRole('option', { name: 'opted out' }).click()
-  await screen.getByRole('option', { name: 'suppressed' }).click()
+  await screen.getByRole('option', { name: 'Opted out' }).click()
+  await screen.getByRole('option', { name: 'Suppressed' }).click()
 
   await expect
     .poll(() => router.state.location.search)
@@ -653,7 +653,7 @@ test('the consent filters of the URL fill the filters and the export holds the f
   // three pickers' (each keeps its closed list in the page).
   await expect
     .element(
-      screen.getByRole('option', { name: 'suppressed', selected: true, includeHidden: true }),
+      screen.getByRole('option', { name: 'Suppressed', selected: true, includeHidden: true }),
     )
     .toBeInTheDocument()
   await expect

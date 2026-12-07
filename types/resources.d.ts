@@ -1043,11 +1043,11 @@ export default interface Resources {
       "whatsApp": "WhatsApp"
     },
     "channelStates": {
-      "may_receive": "may receive",
-      "needs_confirmation": "needs confirmation",
-      "none": "none",
-      "opted_out": "opted out",
-      "suppressed": "suppressed"
+      "may_receive": "Can receive",
+      "needs_confirmation": "Needs confirmation",
+      "none": "No destination",
+      "opted_out": "Opted out",
+      "suppressed": "Suppressed"
     },
     "conditions": {
       "archivedSender": "{{name}} (archived)",
@@ -1726,15 +1726,10 @@ export default interface Resources {
       "emailOptedOutOfEverything": "Opted out of everything",
       "emailProvenance": "How",
       "emailSource": "Source",
-      "emailStateMayReceive": "Can receive",
       "emailStateMayReceiveDetails": "Broadcasts reach this address",
-      "emailStateNeedsConfirmation": "Needs confirmation",
       "emailStateNeedsConfirmationDetails": "No broadcast reaches this address until the person confirms it",
-      "emailStateNone": "No address",
       "emailStateNoneDetails": "The contact has no email address",
-      "emailStateOptedOut": "Opted out",
       "emailStateSince": "Since {{at}}",
-      "emailStateSuppressed": "Suppressed",
       "emailSuppressedCause": "Cause: {{cause}}",
       "emailTitle": "Email",
       "emailWording": "Consent wording",

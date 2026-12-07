@@ -136,13 +136,6 @@ function EmailState({ email }: { email: ChannelConsent }) {
     email.optOuts.find((entry) => entry.sendingSource.kind === 'everything') ??
     email.optOuts.find((entry) => entry.sendingSource.kind === 'broadcasts')
   const { suppression } = email
-  const labels: Record<ChannelState, string> = {
-    none: t(($) => $.contacts.emailStateNone),
-    may_receive: t(($) => $.contacts.emailStateMayReceive),
-    needs_confirmation: t(($) => $.contacts.emailStateNeedsConfirmation),
-    opted_out: t(($) => $.contacts.emailStateOptedOut),
-    suppressed: t(($) => $.contacts.emailStateSuppressed),
-  }
   const details: Record<ChannelState, string[]> = {
     none: [t(($) => $.contacts.emailStateNoneDetails)],
     may_receive: [t(($) => $.contacts.emailStateMayReceiveDetails)],
@@ -167,7 +160,7 @@ function EmailState({ email }: { email: ChannelConsent }) {
   return (
     <Group>
       <DetailsBadge variant="light" color={stateColors[email.state]} details={details[email.state]}>
-        {labels[email.state]}
+        {t(($) => $.channelStates[email.state])}
       </DetailsBadge>
     </Group>
   )

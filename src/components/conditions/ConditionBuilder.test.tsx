@@ -336,13 +336,13 @@ test('a rule picks a Channel state field: is one of the states picked, and is no
   await screen.getByRole('option', { name: 'SMS state' }).click()
   // The states' list opens from the box around the picked ones, which covers its input.
   await screen.getByRole('combobox', { name: 'Value' }).click({ force: true })
-  await screen.getByRole('option', { name: 'may receive' }).click()
+  await screen.getByRole('option', { name: 'Can receive' }).click()
 
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
     .toEqual([{ kind: 'channelState', channel: 'sms', operator: 'is', states: ['may_receive'] }])
 
-  await screen.getByRole('option', { name: 'none' }).click()
+  await screen.getByRole('option', { name: 'No destination' }).click()
   await screen.getByRole('combobox', { name: 'Operator' }).click()
   await screen.getByRole('option', { name: 'is not one of' }).click()
 

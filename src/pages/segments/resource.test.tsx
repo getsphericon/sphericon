@@ -528,8 +528,8 @@ test('the builder offers a Channel state test: a Channel, is or is not, and the 
   await screen.getByRole('option', { name: 'is not one of' }).click()
   // The states' list opens from the box around the picked ones, which covers its input.
   await screen.getByRole('combobox', { name: 'Value' }).click({ force: true })
-  await screen.getByRole('option', { name: 'opted out' }).click()
-  await screen.getByRole('option', { name: 'suppressed' }).click()
+  await screen.getByRole('option', { name: 'Opted out' }).click()
+  await screen.getByRole('option', { name: 'Suppressed' }).click()
   await userEvent.keyboard('{Escape}')
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -587,9 +587,9 @@ test('a stored Channel state test reads as its Channel, is or is not, and its st
     .element(rule.getByRole('combobox', { name: 'Operator' }))
     .toHaveValue('is not one of')
   // Each state picked shows as a pill; the closed list of the states offered stays hidden.
-  await expect.element(rule.getByText('may receive', { exact: true }).first()).toBeVisible()
-  await expect.element(rule.getByText('needs confirmation', { exact: true }).first()).toBeVisible()
-  await expect.element(rule.getByText('opted out', { exact: true }).first()).not.toBeVisible()
+  await expect.element(rule.getByText('Can receive', { exact: true }).first()).toBeVisible()
+  await expect.element(rule.getByText('Needs confirmation', { exact: true }).first()).toBeVisible()
+  await expect.element(rule.getByText('Opted out', { exact: true }).first()).not.toBeVisible()
 })
 
 // A stored Segment that counts purchases over all time.
