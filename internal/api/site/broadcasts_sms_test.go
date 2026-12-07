@@ -80,7 +80,7 @@ func TestSiteSMSBroadcastReadHoldsOnlySMSFields(t *testing.T) {
 	// createdAt would repeat the enum of the Automations sort (rule 6).
 	assert.Empty(t, lo.Intersect(resource, []string{"channel", "editorVersion", "recipients", "unsent", "warnings"}))
 	assert.Empty(t, lo.Intersect(stats, []string{
-		"openedCount", "machineOpenedCount", "eventsRetentionDays", "bouncedCount", "complainedCount",
+		"openedCount", "machineOpenedCount", "bouncedCount", "complainedCount",
 		"capturedCount", "openRate", "clickToOpenRate", "mailboxProviders",
 	}))
 	assert.Subset(t, stats, []string{

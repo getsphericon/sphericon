@@ -198,7 +198,6 @@ func TestExternalBroadcastReport(t *testing.T) {
 	assert.EqualValues(t, 11, sr.SentCount)
 	assert.EqualValues(t, 5, sr.OpenedCount.Value.Value)
 	assert.EqualValues(t, 2, sr.ClickedCount)
-	assert.Zero(t, sr.EventsRetentionDays, "every Event is kept (ADR 0215)")
 	cancelled, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: fixtures.BroadcastCancelledID})
 	require.NoError(t, err)
 	require.False(t, cancelled.MachineOpenedCount.Null, "a cancelled Broadcast that began sending has its machine opens counted")

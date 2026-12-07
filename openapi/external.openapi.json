@@ -9291,7 +9291,6 @@
           "cancelledCount",
           "openedCount",
           "machineOpenedCount",
-          "eventsRetentionDays",
           "clickedCount",
           "untrackedCount",
           "unsubscribedCount",
@@ -9392,12 +9391,7 @@
               }
             ],
             "nullable": true,
-            "description": "Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired."
-          },
-          "eventsRetentionDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "How long Events are kept, in whole days. Zero means they are kept forever."
+            "description": "Distinct tracked messages opened by a machine; null only on a Channel that does not report opens"
           },
           "clickedCount": {
             "type": "integer",

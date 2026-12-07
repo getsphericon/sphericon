@@ -36700,50 +36700,6 @@ func (s *NilMailboxProvider) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes OpenCount as json.
-func (o NilOpenCount) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes OpenCount from json.
-func (o *NilOpenCount) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilOpenCount to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v OpenCount
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilOpenCount) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilOpenCount) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes OptOutVia as json.
 func (o NilOptOutVia) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -54625,17 +54581,12 @@ func (s *SiteAnalyticsEmailReport) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
-	{
-		e.FieldStart("eventsRetentionDays")
-		e.Int32(s.EventsRetentionDays)
-	}
 }
 
-var jsonFieldsNameOfSiteAnalyticsEmailReport = [4]string{
+var jsonFieldsNameOfSiteAnalyticsEmailReport = [3]string{
 	0: "current",
 	1: "previous",
 	2: "timeseries",
-	3: "eventsRetentionDays",
 }
 
 // Decode decodes SiteAnalyticsEmailReport from json.
@@ -54685,18 +54636,6 @@ func (s *SiteAnalyticsEmailReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"timeseries\"")
 			}
-		case "eventsRetentionDays":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Int32()
-				s.EventsRetentionDays = int32(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"eventsRetentionDays\"")
-			}
 		default:
 			return d.Skip()
 		}
@@ -54707,7 +54646,7 @@ func (s *SiteAnalyticsEmailReport) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -69140,10 +69079,6 @@ func (s *SiteEmailBroadcastFigures) encodeFields(e *jx.Encoder) {
 		s.MachineOpenedCount.Encode(e)
 	}
 	{
-		e.FieldStart("eventsRetentionDays")
-		e.Int32(s.EventsRetentionDays)
-	}
-	{
 		e.FieldStart("deliveredCount")
 		e.Int32(s.DeliveredCount)
 	}
@@ -69181,7 +69116,7 @@ func (s *SiteEmailBroadcastFigures) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteEmailBroadcastFigures = [27]string{
+var jsonFieldsNameOfSiteEmailBroadcastFigures = [26]string{
 	0:  "recipientsTotal",
 	1:  "sentCount",
 	2:  "skippedCount",
@@ -69200,15 +69135,14 @@ var jsonFieldsNameOfSiteEmailBroadcastFigures = [27]string{
 	15: "revenuePerRecipient",
 	16: "openedCount",
 	17: "machineOpenedCount",
-	18: "eventsRetentionDays",
-	19: "deliveredCount",
-	20: "bouncedCount",
-	21: "complainedCount",
-	22: "capturedCount",
-	23: "deliveryRate",
-	24: "openRate",
-	25: "clickToOpenRate",
-	26: "mailboxProviders",
+	18: "deliveredCount",
+	19: "bouncedCount",
+	20: "complainedCount",
+	21: "capturedCount",
+	22: "deliveryRate",
+	23: "openRate",
+	24: "clickToOpenRate",
+	25: "mailboxProviders",
 }
 
 // Decode decodes SiteEmailBroadcastFigures from json.
@@ -69440,20 +69374,8 @@ func (s *SiteEmailBroadcastFigures) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"machineOpenedCount\"")
 			}
-		case "eventsRetentionDays":
-			requiredBitSet[2] |= 1 << 2
-			if err := func() error {
-				v, err := d.Int32()
-				s.EventsRetentionDays = int32(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"eventsRetentionDays\"")
-			}
 		case "deliveredCount":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int32()
 				s.DeliveredCount = int32(v)
@@ -69465,7 +69387,7 @@ func (s *SiteEmailBroadcastFigures) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"deliveredCount\"")
 			}
 		case "bouncedCount":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int32()
 				s.BouncedCount = int32(v)
@@ -69477,7 +69399,7 @@ func (s *SiteEmailBroadcastFigures) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"bouncedCount\"")
 			}
 		case "complainedCount":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int32()
 				s.ComplainedCount = int32(v)
@@ -69489,7 +69411,7 @@ func (s *SiteEmailBroadcastFigures) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"complainedCount\"")
 			}
 		case "capturedCount":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int32()
 				s.CapturedCount = int32(v)
@@ -69501,7 +69423,7 @@ func (s *SiteEmailBroadcastFigures) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"capturedCount\"")
 			}
 		case "deliveryRate":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				v, err := d.Float32()
 				s.DeliveryRate = float32(v)
@@ -69513,7 +69435,7 @@ func (s *SiteEmailBroadcastFigures) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"deliveryRate\"")
 			}
 		case "openRate":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.OpenRate.Decode(d); err != nil {
 					return err
@@ -69523,7 +69445,7 @@ func (s *SiteEmailBroadcastFigures) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"openRate\"")
 			}
 		case "clickToOpenRate":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				if err := s.ClickToOpenRate.Decode(d); err != nil {
 					return err
@@ -69533,7 +69455,7 @@ func (s *SiteEmailBroadcastFigures) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"clickToOpenRate\"")
 			}
 		case "mailboxProviders":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				s.MailboxProviders = make([]MailboxProviderFigures, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -69563,7 +69485,7 @@ func (s *SiteEmailBroadcastFigures) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b00000111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

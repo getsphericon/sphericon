@@ -48,14 +48,13 @@ const (
 
 // UseCase computes the Analytics reports.
 type UseCase struct {
-	clicks          *linkclick.Module
-	rates           *reputation.Module
-	split           *mailboxproviders.Split
-	broadcasts      *broadcasts.Module
-	automations     *automations.Module
-	now             func() time.Time
-	eventsRetention time.Duration
-	revenues        *orders.Revenues
+	clicks      *linkclick.Module
+	rates       *reputation.Module
+	split       *mailboxproviders.Split
+	broadcasts  *broadcasts.Module
+	automations *automations.Module
+	now         func() time.Time
+	revenues    *orders.Revenues
 }
 
 // Modules are the modules the reports read: the count of the Link clicks, the Sending domains'
@@ -69,19 +68,13 @@ type Modules struct {
 	Automations *automations.Module
 }
 
-// New builds the use case over the modules it reads and the Instance clock, with eventsRetention
-// the Event retention it reports (config.EventsRetention): the age past which Events are deleted, 0
-// when they are kept forever.
-func New(m Modules, now func() time.Time, eventsRetention time.Duration) *UseCase {
+// New builds the use case over the modules it reads and the Instance clock.
+func New(m Modules, now func() time.Time) *UseCase {
 	return &UseCase{
 		clicks: m.Clicks, rates: m.Rates, split: m.Split, broadcasts: m.Broadcasts, automations: m.Automations,
-		now: now, eventsRetention: eventsRetention, revenues: orders.NewRevenues(),
+		now: now, revenues: orders.NewRevenues(),
 	}
 }
-
-// RetentionDays is the Event retention in whole days, which a report over history states next
-// to its figures.
-func (m *UseCase) RetentionDays() int { return events.RetentionDays(m.eventsRetention) }
 
 // days is the trailing Report-day window of w days for the Workspace behind s, read in its
 // time zone; every report of the use case cuts its window here.

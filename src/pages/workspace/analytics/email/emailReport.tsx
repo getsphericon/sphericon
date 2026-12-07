@@ -75,10 +75,7 @@ function EmailReport() {
             current={current.opened}
             previous={previous.opened}
           >
-            <MachineOpensLine
-              figure={current.machineOpened}
-              eventsRetentionDays={report.eventsRetentionDays}
-            />
+            <MachineOpensLine figure={current.machineOpened} />
           </PeriodStatCard>
           <PeriodStatCard
             label={t(($) => $.analytics.email.openRate)}

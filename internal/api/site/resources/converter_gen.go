@@ -188,7 +188,7 @@ func (c *ConverterImpl) AnalyticsEmailPeriodToResource(source analyticsreport.Em
 	siteapiSiteAnalyticsEmailPeriod.Surfaces = c.analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source.ChannelPeriod.Surfaces)
 	siteapiSiteAnalyticsEmailPeriod.Cohort = c.analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source.ChannelPeriod.Cohort)
 	siteapiSiteAnalyticsEmailPeriod.Opened = openCount(source.Opened)
-	siteapiSiteAnalyticsEmailPeriod.MachineOpened = nilOpenCount(source.MachineOpened)
+	siteapiSiteAnalyticsEmailPeriod.MachineOpened = openCount(source.MachineOpened)
 	siteapiSiteAnalyticsEmailPeriod.OpenRate = openRate(source.OpenRate)
 	siteapiSiteAnalyticsEmailPeriod.ClickToOpenRate = openRate(source.ClickToOpenRate)
 	siteapiSiteAnalyticsEmailPeriod.Bounced = count(source.Bounced)
@@ -205,7 +205,6 @@ func (c *ConverterImpl) AnalyticsEmailReportToResource(source *analyticsreport.E
 		for i := 0; i < len((*source).Series); i++ {
 			siteapiSiteAnalyticsEmailReport.Timeseries[i] = c.analyticsreportEmailPointToSiteapiSiteAnalyticsEmailPoint((*source).Series[i])
 		}
-		siteapiSiteAnalyticsEmailReport.EventsRetentionDays = count((*source).EventsRetentionDays)
 		pSiteapiSiteAnalyticsEmailReport = &siteapiSiteAnalyticsEmailReport
 	}
 	return pSiteapiSiteAnalyticsEmailReport
@@ -1903,8 +1902,7 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 	siteapiSiteEmailBroadcastFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
 	siteapiSiteEmailBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
 	siteapiSiteEmailBroadcastFigures.OpenedCount = c.pIntToSiteapiOpenCount(source.Figures.Opened)
-	siteapiSiteEmailBroadcastFigures.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
-	siteapiSiteEmailBroadcastFigures.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
+	siteapiSiteEmailBroadcastFigures.MachineOpenedCount = c.pIntToSiteapiOpenCount(source.MachineOpens.MachineOpenedCount)
 	if source.Figures.Delivered != nil {
 		siteapiSiteEmailBroadcastFigures.DeliveredCount = count(*source.Figures.Delivered)
 	}

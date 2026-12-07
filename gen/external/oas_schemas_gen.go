@@ -8283,11 +8283,8 @@ type BroadcastReport struct {
 	CancelledCount int32 `json:"cancelledCount"`
 	// Tracked messages that were opened; null on a Channel that cannot tell.
 	OpenedCount NilOpenCount `json:"openedCount"`
-	// Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when
-	// Events from the start of sending may have expired.
+	// Distinct tracked messages opened by a machine; null only on a Channel that does not report opens.
 	MachineOpenedCount NilOpenCount `json:"machineOpenedCount"`
-	// How long Events are kept, in whole days. Zero means they are kept forever.
-	EventsRetentionDays int32 `json:"eventsRetentionDays"`
 	// Tracked messages that were clicked.
 	ClickedCount int32 `json:"clickedCount"`
 	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
@@ -8390,11 +8387,6 @@ func (s *BroadcastReport) GetOpenedCount() NilOpenCount {
 // GetMachineOpenedCount returns the value of MachineOpenedCount.
 func (s *BroadcastReport) GetMachineOpenedCount() NilOpenCount {
 	return s.MachineOpenedCount
-}
-
-// GetEventsRetentionDays returns the value of EventsRetentionDays.
-func (s *BroadcastReport) GetEventsRetentionDays() int32 {
-	return s.EventsRetentionDays
 }
 
 // GetClickedCount returns the value of ClickedCount.
@@ -8525,11 +8517,6 @@ func (s *BroadcastReport) SetOpenedCount(val NilOpenCount) {
 // SetMachineOpenedCount sets the value of MachineOpenedCount.
 func (s *BroadcastReport) SetMachineOpenedCount(val NilOpenCount) {
 	s.MachineOpenedCount = val
-}
-
-// SetEventsRetentionDays sets the value of EventsRetentionDays.
-func (s *BroadcastReport) SetEventsRetentionDays(val int32) {
-	s.EventsRetentionDays = val
 }
 
 // SetClickedCount sets the value of ClickedCount.

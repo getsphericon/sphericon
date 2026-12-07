@@ -14300,10 +14300,6 @@ func (s *BroadcastReport) encodeFields(e *jx.Encoder) {
 		s.MachineOpenedCount.Encode(e)
 	}
 	{
-		e.FieldStart("eventsRetentionDays")
-		e.Int32(s.EventsRetentionDays)
-	}
-	{
 		e.FieldStart("clickedCount")
 		e.Int32(s.ClickedCount)
 	}
@@ -14365,7 +14361,7 @@ func (s *BroadcastReport) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfBroadcastReport = [27]string{
+var jsonFieldsNameOfBroadcastReport = [26]string{
 	0:  "status",
 	1:  "holdReason",
 	2:  "recipientsTotal",
@@ -14379,20 +14375,19 @@ var jsonFieldsNameOfBroadcastReport = [27]string{
 	10: "cancelledCount",
 	11: "openedCount",
 	12: "machineOpenedCount",
-	13: "eventsRetentionDays",
-	14: "clickedCount",
-	15: "untrackedCount",
-	16: "unsubscribedCount",
-	17: "deliveredCount",
-	18: "undeliveredCount",
-	19: "bouncedCount",
-	20: "complainedCount",
-	21: "capturedCount",
-	22: "openRate",
-	23: "clickRate",
-	24: "revenue",
-	25: "revenuePerRecipient",
-	26: "mailboxProviders",
+	13: "clickedCount",
+	14: "untrackedCount",
+	15: "unsubscribedCount",
+	16: "deliveredCount",
+	17: "undeliveredCount",
+	18: "bouncedCount",
+	19: "complainedCount",
+	20: "capturedCount",
+	21: "openRate",
+	22: "clickRate",
+	23: "revenue",
+	24: "revenuePerRecipient",
+	25: "mailboxProviders",
 }
 
 // Decode decodes BroadcastReport from json.
@@ -14562,20 +14557,8 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"machineOpenedCount\"")
 			}
-		case "eventsRetentionDays":
-			requiredBitSet[1] |= 1 << 5
-			if err := func() error {
-				v, err := d.Int32()
-				s.EventsRetentionDays = int32(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"eventsRetentionDays\"")
-			}
 		case "clickedCount":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int32()
 				s.ClickedCount = int32(v)
@@ -14587,7 +14570,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"clickedCount\"")
 			}
 		case "untrackedCount":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int32()
 				s.UntrackedCount = int32(v)
@@ -14599,7 +14582,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"untrackedCount\"")
 			}
 		case "unsubscribedCount":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := d.Int32()
 				s.UnsubscribedCount = int32(v)
@@ -14611,7 +14594,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unsubscribedCount\"")
 			}
 		case "deliveredCount":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.DeliveredCount.Decode(d); err != nil {
 					return err
@@ -14621,7 +14604,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"deliveredCount\"")
 			}
 		case "undeliveredCount":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.UndeliveredCount.Decode(d); err != nil {
 					return err
@@ -14631,7 +14614,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"undeliveredCount\"")
 			}
 		case "bouncedCount":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.BouncedCount.Decode(d); err != nil {
 					return err
@@ -14641,7 +14624,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"bouncedCount\"")
 			}
 		case "complainedCount":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.ComplainedCount.Decode(d); err != nil {
 					return err
@@ -14651,7 +14634,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"complainedCount\"")
 			}
 		case "capturedCount":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.CapturedCount.Decode(d); err != nil {
 					return err
@@ -14661,7 +14644,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"capturedCount\"")
 			}
 		case "openRate":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.OpenRate.Decode(d); err != nil {
 					return err
@@ -14671,7 +14654,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"openRate\"")
 			}
 		case "clickRate":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				v, err := d.Float32()
 				s.ClickRate = float32(v)
@@ -14683,7 +14666,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"clickRate\"")
 			}
 		case "revenue":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.Revenue.Decode(d); err != nil {
 					return err
@@ -14693,7 +14676,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revenue\"")
 			}
 		case "revenuePerRecipient":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				if err := s.RevenuePerRecipient.Decode(d); err != nil {
 					return err
@@ -14703,7 +14686,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
 			}
 		case "mailboxProviders":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				switch tt := d.Next(); tt {
 				case jx.Null:
@@ -14741,7 +14724,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b00000111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

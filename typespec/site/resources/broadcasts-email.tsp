@@ -19,11 +19,8 @@ model SiteEmailBroadcastFigures {
   /** Tracked messages that were opened */
   openedCount: OpenCount;
 
-  /** Distinct tracked messages opened by a machine. Null when Events from the start of sending may have expired. */
-  machineOpenedCount: OpenCount | null;
-
-  /** How long Events are kept, in whole days. Zero means they are kept forever. */
-  eventsRetentionDays: int32;
+  /** Distinct tracked messages opened by a machine */
+  machineOpenedCount: OpenCount;
 
   /** Messages the provider reported delivered, read from the delivery result stamped on each message */
   deliveredCount: int32;

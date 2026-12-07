@@ -7634,9 +7634,9 @@ export type SiteAnalyticsEmailPeriod = {
    */
   opened: OpenCount;
   /**
-   * Tracked emails sent in the period with a machine open, or null when the period's first Report day predates Event retention. Machine opens enter no rate.
+   * Tracked emails sent in the period with a machine open. Machine opens enter no rate.
    */
-  machineOpened: OpenCount | null;
+  machineOpened: OpenCount;
   /**
    * Opened ÷ tracked (0–1)
    */
@@ -7693,10 +7693,6 @@ export type SiteAnalyticsEmailReport = {
    * One point per Report day of the range, oldest first
    */
   timeseries: Array<SiteAnalyticsEmailPoint>;
-  /**
-   * Event retention in whole days, 0 when Events are kept forever
-   */
-  eventsRetentionDays: number;
 };
 
 /**
@@ -10136,13 +10132,9 @@ export type SiteEmailBroadcastFigures = {
    */
   openedCount: OpenCount;
   /**
-   * Distinct tracked messages opened by a machine. Null when Events from the start of sending may have expired.
+   * Distinct tracked messages opened by a machine
    */
-  machineOpenedCount: OpenCount | null;
-  /**
-   * How long Events are kept, in whole days. Zero means they are kept forever.
-   */
-  eventsRetentionDays: number;
+  machineOpenedCount: OpenCount;
   /**
    * Messages the provider reported delivered, read from the delivery result stamped on each message
    */

@@ -38,7 +38,7 @@ func TestAnalyticsCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 
 	after, afterHours := email(), hours()
 	want := before.Current
-	want.MachineOpened = siteapi.NewNilOpenCount(siteapi.OpenCount{Value: 2, Confidence: siteapi.FigureConfidenceLow})
+	want.MachineOpened = siteapi.OpenCount{Value: 2, Confidence: siteapi.FigureConfidenceLow}
 	assert.Equal(t, want, after.Current, "only the distinct machine-opened messages in the send cohort change")
 	assert.Equal(t, before.Previous, after.Previous)
 	assert.Equal(t, before.Timeseries, after.Timeseries)

@@ -2180,10 +2180,7 @@ export default interface Resources {
     "openFigure": {
       "explanation": "Low confidence. Privacy proxies can open an email automatically, and blocked images can hide a real open.",
       "low": "Low confidence",
-      "machineOpens": "Machine opens",
-      "retainedDays": "Events retained for {{count, number}} day." | "Events retained for {{count, number}} days.",
-      "retainedForever": "Events retained indefinitely.",
-      "unavailable": "Unavailable."
+      "machineOpens": "Machine opens"
     },
     "outcomes": {
       "deferralCause": {

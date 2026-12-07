@@ -59,12 +59,7 @@ export function useEmailFigures(stats: SiteEmailBroadcastFigures): ChannelFigure
           count: stats.openedCount,
           rate: stats.openRate,
           base: 'tracked',
-          details: (
-            <MachineOpensLine
-              figure={stats.machineOpenedCount}
-              eventsRetentionDays={stats.eventsRetentionDays}
-            />
-          ),
+          details: <MachineOpensLine figure={stats.machineOpenedCount} />,
         },
         {
           label: t(($) => $.broadcasts.stats.clickToOpenRate),
