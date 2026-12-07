@@ -79,7 +79,6 @@ test('shows the automation and the contacts enrolled in it', async () => {
     handleSiteAutomationReportsGet({
       body: {
         ...NO_AUTOMATION_REPORT,
-        eventsRetentionDays: 0,
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
       },
     }),
@@ -155,7 +154,6 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
       body: {
         opens: openFigure(12),
         machineOpens: openFigure(17),
-        eventsRetentionDays: 45,
         clicks: 9,
         delivered: 31,
         bounced: 4,
@@ -187,7 +185,15 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   await expect.element(screen.getByText('12', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Machine opens')).toBeVisible()
   await expect.element(screen.getByText('17', { exact: true })).toBeVisible()
-  await expect.element(screen.getByText(/Events retained/)).not.toBeInTheDocument()
+  // Every Event is kept (ADR 0215): the figures cover the whole history, with no retention window.
+  await expect
+    .element(
+      screen.getByText(
+        'Every open and click counts here, so a person who opens twice shows twice',
+        { exact: true },
+      ),
+    )
+    .toBeVisible()
   await expect.element(screen.getByText('Delivered', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('31', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Bounced', { exact: true })).toBeInTheDocument()

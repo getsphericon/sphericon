@@ -3476,22 +3476,17 @@ func (s *AutomationPeriodResults) SetRevenuePerRecipient(val RevenuePerRecipient
 // An automation's engagement figures over its whole history and its results over a period.
 // Ref: #/components/schemas/AutomationReport
 type AutomationReport struct {
-	// Human opens recorded on the automation's emails, every open counted; bounded by Event retention.
+	// Human opens recorded on the automation's emails, every open counted.
 	Opens OpenCount `json:"opens"`
-	// Machine opens recorded on the automation's emails, every open counted; bounded by Event retention.
+	// Machine opens recorded on the automation's emails, every open counted.
 	MachineOpens OpenCount `json:"machineOpens"`
-	// Event retention in whole days; zero when Events are kept forever.
-	EventsRetentionDays int32 `json:"eventsRetentionDays"`
-	// Clicks recorded on the automation's emails, every click counted; bounded by Event retention.
+	// Clicks recorded on the automation's emails, every click counted.
 	Clicks int32 `json:"clicks"`
-	// Messages the provider reported delivered, read from the delivery result stamped on each message; not
-	// bounded by Event retention.
+	// Messages the provider reported delivered, read from the delivery result stamped on each message.
 	Delivered int32 `json:"delivered"`
-	// Messages the provider reported bounced, read from the delivery result stamped on each message; not
-	// bounded by Event retention.
+	// Messages the provider reported bounced, read from the delivery result stamped on each message.
 	Bounced int32 `json:"bounced"`
-	// Messages a recipient complained about, read from the delivery result stamped on each message; not
-	// bounded by Event retention.
+	// Messages a recipient complained about, read from the delivery result stamped on each message.
 	Complained int32 `json:"complained"`
 	// Messages that went through a Test inbox: captured, not delivered; they count as delivered too.
 	Captured int32 `json:"captured"`
@@ -3532,11 +3527,6 @@ func (s *AutomationReport) GetOpens() OpenCount {
 // GetMachineOpens returns the value of MachineOpens.
 func (s *AutomationReport) GetMachineOpens() OpenCount {
 	return s.MachineOpens
-}
-
-// GetEventsRetentionDays returns the value of EventsRetentionDays.
-func (s *AutomationReport) GetEventsRetentionDays() int32 {
-	return s.EventsRetentionDays
 }
 
 // GetClicks returns the value of Clicks.
@@ -3612,11 +3602,6 @@ func (s *AutomationReport) SetOpens(val OpenCount) {
 // SetMachineOpens sets the value of MachineOpens.
 func (s *AutomationReport) SetMachineOpens(val OpenCount) {
 	s.MachineOpens = val
-}
-
-// SetEventsRetentionDays sets the value of EventsRetentionDays.
-func (s *AutomationReport) SetEventsRetentionDays(val int32) {
-	s.EventsRetentionDays = val
 }
 
 // SetClicks sets the value of Clicks.

@@ -173,12 +173,10 @@ func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing
 		site := automationReport(t, env, automationID)
 		assert.Equal(t, siteapi.OpenCount{Value: human, Confidence: siteapi.FigureConfidenceLow}, site.Opens)
 		assert.Equal(t, siteapi.OpenCount{Value: machine, Confidence: siteapi.FigureConfidenceLow}, site.MachineOpens)
-		assert.Zero(t, site.EventsRetentionDays)
 		external, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(automationID)})
 		require.NoError(t, err)
 		assert.Equal(t, externalapi.OpenCount{Value: human, Confidence: externalapi.FigureConfidenceLow}, external.Opens)
 		assert.Equal(t, externalapi.OpenCount{Value: machine, Confidence: externalapi.FigureConfidenceLow}, external.MachineOpens)
-		assert.Zero(t, external.EventsRetentionDays)
 	}
 	path := openPath(t, env, id)
 	hit(t, env, path, scannerUA, personAddr)

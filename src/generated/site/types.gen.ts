@@ -741,31 +741,27 @@ export type AutomationPeriodResults = {
  */
 export type AutomationReport = {
   /**
-   * Human opens recorded on the automation's emails, every open counted; bounded by Event retention
+   * Human opens recorded on the automation's emails, every open counted
    */
   opens: OpenCount;
   /**
-   * Machine opens recorded on the automation's emails, every open counted; bounded by Event retention
+   * Machine opens recorded on the automation's emails, every open counted
    */
   machineOpens: OpenCount;
   /**
-   * Event retention in whole days; zero when Events are kept forever
-   */
-  eventsRetentionDays: number;
-  /**
-   * Clicks recorded on the automation's emails, every click counted; bounded by Event retention
+   * Clicks recorded on the automation's emails, every click counted
    */
   clicks: number;
   /**
-   * Messages the provider reported delivered, read from the delivery result stamped on each message; not bounded by Event retention
+   * Messages the provider reported delivered, read from the delivery result stamped on each message
    */
   delivered: number;
   /**
-   * Messages the provider reported bounced, read from the delivery result stamped on each message; not bounded by Event retention
+   * Messages the provider reported bounced, read from the delivery result stamped on each message
    */
   bounced: number;
   /**
-   * Messages a recipient complained about, read from the delivery result stamped on each message; not bounded by Event retention
+   * Messages a recipient complained about, read from the delivery result stamped on each message
    */
   complained: number;
   /**

@@ -1145,25 +1145,22 @@ model AutomationResults {
 
 /** An automation's engagement figures over its whole history and its results over a period */
 model AutomationReport {
-  /** Human opens recorded on the automation's emails, every open counted; bounded by Event retention */
+  /** Human opens recorded on the automation's emails, every open counted */
   opens: OpenCount;
 
-  /** Machine opens recorded on the automation's emails, every open counted; bounded by Event retention */
+  /** Machine opens recorded on the automation's emails, every open counted */
   machineOpens: OpenCount;
 
-  /** Event retention in whole days; zero when Events are kept forever */
-  eventsRetentionDays: int32;
-
-  /** Clicks recorded on the automation's emails, every click counted; bounded by Event retention */
+  /** Clicks recorded on the automation's emails, every click counted */
   clicks: int32;
 
-  /** Messages the provider reported delivered, read from the delivery result stamped on each message; not bounded by Event retention */
+  /** Messages the provider reported delivered, read from the delivery result stamped on each message */
   delivered: int32;
 
-  /** Messages the provider reported bounced, read from the delivery result stamped on each message; not bounded by Event retention */
+  /** Messages the provider reported bounced, read from the delivery result stamped on each message */
   bounced: int32;
 
-  /** Messages a recipient complained about, read from the delivery result stamped on each message; not bounded by Event retention */
+  /** Messages a recipient complained about, read from the delivery result stamped on each message */
   complained: int32;
 
   /** Messages that went through a Test inbox: captured, not delivered; they count as delivered too */

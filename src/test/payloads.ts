@@ -304,7 +304,6 @@ export const NO_AUTOMATION_RESULTS: AutomationResults = {
 export const NO_AUTOMATION_REPORT: AutomationReport = {
   opens: openFigure(0),
   machineOpens: openFigure(0),
-  eventsRetentionDays: 400,
   clicks: 0,
   delivered: 0,
   bounced: 0,

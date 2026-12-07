@@ -656,7 +656,6 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 	var siteapiAutomationReport site.AutomationReport
 	siteapiAutomationReport.Opens = openCount(source.Opens)
 	siteapiAutomationReport.MachineOpens = openCount(source.MachineOpens)
-	siteapiAutomationReport.EventsRetentionDays = count(source.EventsRetentionDays)
 	siteapiAutomationReport.Clicks = count(source.Clicks)
 	siteapiAutomationReport.Delivered = count(source.Delivered)
 	siteapiAutomationReport.Bounced = count(source.Bounced)

@@ -10,7 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -131,4 +133,25 @@ func TestAutomationReportShowsOpensClicksAndTheLinkTable(t *testing.T) {
 		links[l.URL] = l.Clicks
 	}
 	assert.Equal(t, map[string]int32{linkA: 2, linkB: 1}, links)
+}
+
+// Every Event is kept (ADR 0215): an open 500 days old still counts in its Automation's report on
+// /site and /api, and neither says how long Events are kept.
+func TestAnOpen500DaysOldCountsInItsAutomationsReport(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow())
+	hit(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID), personUA, personAddr)
+
+	clock.Advance(500 * 24 * time.Hour)
+	site := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
+	external, err := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).
+		AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
+	require.NoError(t, err)
+
+	assert.Equal(t, int32(1), site.Opens.Value)
+	assert.Equal(t, int32(1), external.Opens.Value)
+	siteKeys, externalKeys := keysOf(t, site), keysOf(t, external)
+	assert.NotContains(t, siteKeys, "eventsRetentionDays")
+	assert.NotContains(t, externalKeys, "eventsRetentionDays")
 }

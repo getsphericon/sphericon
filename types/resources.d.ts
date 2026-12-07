@@ -491,7 +491,7 @@ export default interface Resources {
       "endNodeDescription": "Finish the path and complete the contact's enrollment",
       "endingActionLabel": "Event",
       "endingRemove": "Remove",
-      "engagementHint": "Every open and click counts here, so a person who opens twice shows twice. Opens and clicks cover the Event retention window; delivered, bounced and complained do not.",
+      "engagementHint": "Every open and click counts here, so a person who opens twice shows twice",
       "enrolledAt": "Enrolled at",
       "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
       "enrollmentKeyLabel": "Enrollment key",

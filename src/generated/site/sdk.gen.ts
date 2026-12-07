@@ -1817,7 +1817,7 @@ export const siteEnrollmentsGet = <ThrowOnError extends boolean = false>(options
  * The opens and clicks of an automation's messages, with a count per clicked link, and its
  * results over a period. The engagement figures are the automation's whole history: opens come
  * from the `email.opened` Events and clicks from the click Events of every Channel
- * (`email.clicked`, `telegram.clicked`, `sms.clicked`), so they cover the Event retention window.
+ * (`email.clicked`, `telegram.clicked`, `sms.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export const siteAutomationReportsGet = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationReportsGetData, ThrowOnError>): RequestResult<SiteAutomationReportsGetResponses, SiteAutomationReportsGetErrors, ThrowOnError> => (options.client ?? client).get<SiteAutomationReportsGetResponses, SiteAutomationReportsGetErrors, ThrowOnError>({

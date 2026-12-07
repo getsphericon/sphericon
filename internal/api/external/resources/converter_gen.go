@@ -385,7 +385,6 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 	var externalapiAutomationReport external.AutomationReport
 	externalapiAutomationReport.Opens = openCount(source.Opens)
 	externalapiAutomationReport.MachineOpens = openCount(source.MachineOpens)
-	externalapiAutomationReport.EventsRetentionDays = count(source.EventsRetentionDays)
 	externalapiAutomationReport.Clicks = count(source.Clicks)
 	externalapiAutomationReport.Delivered = count(source.Delivered)
 	externalapiAutomationReport.Bounced = count(source.Bounced)

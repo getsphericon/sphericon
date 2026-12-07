@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -27,11 +26,10 @@ import (
 )
 
 // Report is an Automation's engagement figures and its Results over a period. Every open and
-// click is an Event (ADR 0053), so these are repeat counts, and they cover the Event retention
-// window; the engagement figures are not cut to the period.
+// click is an Event (ADR 0053), so these are repeat counts over the Automation's whole history
+// (ADR 0215); the engagement figures are not cut to the period.
 type Report struct {
 	Opens, MachineOpens, Clicks int
-	EventsRetentionDays         int
 	// Delivered, Bounced and Complained count the Automation's Outbound messages by their
 	// delivery result stamp (ADR 0053), never by Events.
 	Delivered, Bounced, Complained int
@@ -112,9 +110,8 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		Machine bool `json:"machine"`
 		Count   int  `json:"count"`
 	}
-	horizon := events.HorizonAt(m.eventsRetention, m.now())
 	err := s.Event().Query().
-		Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id), horizon.Kept()).
+		Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id)).
 		GroupBy(event.FieldMachine).Aggregate(ent.Count()).Scan(ctx, &opens)
 	if err != nil {
 		return Report{}, err
@@ -161,8 +158,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		return Report{}, err
 	}
 	report := Report{
-		EventsRetentionDays: events.RetentionDays(m.eventsRetention),
-		Clicks:              linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
+		Clicks: linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
 		RevenuePerRecipient: revenue.PerRecipient(tracked.Where(sentBy(id)), id),
 	}
 	for _, row := range opens {
