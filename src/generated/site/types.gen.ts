@@ -9567,33 +9567,53 @@ export type SiteContactFieldsAsIs = {
 };
 
 /**
- * What a Workspace holds for one email address, as counts only (a Privacy request lookup). Nothing held is all zeros and `contactHeld: false`.
+ * What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,
+ * and the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
+ * zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,
+ * the form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,
+ * Suppressions and tracking refusals are read, since Export and Erasure find a person by email address.
  */
 export type SiteContactHoldings = {
   /**
-   * Whether a Contact holds the address
+   * How the address typed was read
+   */
+  addressKind: SiteHoldingsAddressKind;
+  /**
+   * Whether a Contact holds the address; always false on a phone number
    */
   contactHeld: boolean;
   /**
-   * Events of the Contact holding the address, or carrying the address
+   * Events of the Contact holding the address, or carrying the address; 0 on a phone number
    */
   events: number;
   /**
-   * Delivery records (outbound messages) to the address
+   * Delivery records (outbound messages) to the address; 0 on a phone number
    */
   deliveryRecords: number;
   /**
-   * Unsubscribes on the address
+   * Unsubscribes on the address or number
    */
   unsubscribes: number;
   /**
-   * Suppressions on the address
+   * Suppressions on the address or number, lifted ones included
    */
   suppressions: number;
   /**
-   * Captured messages (Test inbox) sent to the address; a count, never their content
+   * Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number
    */
   capturedMessages: number;
+  /**
+   * The opt-outs that stand for the address or number, oldest first
+   */
+  standingOptOuts: Array<SiteHeldOptOut>;
+  /**
+   * The Suppressions that stand for the address or number (not lifted), oldest first
+   */
+  activeSuppressions: Array<SiteHeldSuppression>;
+  /**
+   * The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they were first recorded
+   */
+  trackingRefusals: Array<SiteHeldTrackingRefusal>;
 };
 
 /**
@@ -10686,6 +10706,76 @@ export type SiteEventResource = {
 export type SiteForgotPasswordInput = {
   email: EmailAddress;
 };
+
+/**
+ * An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped
+ */
+export type SiteHeldOptOut = {
+  /**
+   * The Channel the opt-out is on
+   */
+  channel: ChannelStateChannel;
+  /**
+   * The Sending source opted out of
+   */
+  sendingSource: SendingSource;
+  /**
+   * The name of the Automation of an `automation` source, archived or not; null on every other kind
+   */
+  automationName: string | null;
+  /**
+   * How the person stopped; null on an opt-out recorded before every opt-out said how
+   */
+  via: OptOutVia | null;
+  /**
+   * When the opt-out was recorded
+   */
+  optedOutAt: Timestamp;
+};
+
+/**
+ * A Suppression that stands for a looked-up address or number
+ */
+export type SiteHeldSuppression = {
+  /**
+   * The Channel the Suppression is on
+   */
+  channel: SuppressionChannel;
+  /**
+   * Why the destination is suppressed
+   */
+  reason: SuppressionReason;
+  /**
+   * When the Suppression was recorded
+   */
+  suppressedAt: Timestamp;
+};
+
+/**
+ * An Engagement tracking refusal that stands for a looked-up address or number (ADR 0120). It
+ * carries no time: its row is rewritten when its Destination changes form (an Erasure keeps a
+ * number by its hash), so the time it holds is not the refusal's.
+ */
+export type SiteHeldTrackingRefusal = {
+  /**
+   * The Channel the refusal is on
+   */
+  channel: EngagementTrackingChannel;
+  /**
+   * Who recorded the refusal
+   */
+  provenance: EngagementTrackingProvenance;
+};
+
+/**
+ * How a Privacy request lookup read the address typed: as an email address, or as a phone number
+ */
+export const SiteHoldingsAddressKind = { EMAIL_ADDRESS: 'email_address', PHONE_NUMBER: 'phone_number' } as const;
+
+/**
+ * How a Privacy request lookup read the address typed: as an email address, or as a phone number
+ */
+export type SiteHoldingsAddressKind = typeof SiteHoldingsAddressKind[keyof typeof SiteHoldingsAddressKind];
 
 /**
  * The provider to link, and the proof of identity a link asks for
@@ -23331,10 +23421,12 @@ export type SiteContactsLookupData = {
   };
   query: {
     /**
-     * The email address, as typed. The schema checks no format: the server trims and lowercases
-     * it, and refuses it (422) unless it is a single plain address.
+     * The email address or the phone number, as typed. The schema checks no format: the server
+     * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
+     * phone number with its country code, and refuses it (422) unless it is a single plain address
+     * or a valid number.
      */
-    email: string;
+    address: string;
   };
   url: '/workspaces/{workspaceId}/contacts/lookup';
 };

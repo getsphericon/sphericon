@@ -6931,16 +6931,16 @@
     "/workspaces/{workspaceId}/contacts/lookup": {
       "get": {
         "operationId": "SiteContacts_lookup",
-        "description": "Look up what the Workspace holds for one email address (a Privacy request):\ncounts only. An address nothing holds answers with zeros, not 404. Owner or admin only.",
+        "description": "Look up what the Workspace holds for one email address or phone number (a Privacy request):\ncounts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address\nnothing holds answers with zeros and empty lists, not 404. Owner or admin only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteContactResourceParentKey"
           },
           {
-            "name": "email",
+            "name": "address",
             "in": "query",
             "required": true,
-            "description": "The email address, as typed. The schema checks no format: the server trims and lowercases\nit, and refuses it (422) unless it is a single plain address.",
+            "description": "The email address or the phone number, as typed. The schema checks no format: the server\nreads a value with an `@` as an email address, trimmed and lowercased, and any other as a\nphone number with its country code, and refuses it (422) unless it is a single plain address\nor a valid number.",
             "schema": {
               "type": "string",
               "maxLength": 320
@@ -26616,45 +26616,78 @@
       "SiteContactHoldings": {
         "type": "object",
         "required": [
+          "addressKind",
           "contactHeld",
           "events",
           "deliveryRecords",
           "unsubscribes",
           "suppressions",
-          "capturedMessages"
+          "capturedMessages",
+          "standingOptOuts",
+          "activeSuppressions",
+          "trackingRefusals"
         ],
         "properties": {
+          "addressKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteHoldingsAddressKind"
+              }
+            ],
+            "description": "How the address typed was read"
+          },
           "contactHeld": {
             "type": "boolean",
-            "description": "Whether a Contact holds the address"
+            "description": "Whether a Contact holds the address; always false on a phone number"
           },
           "events": {
             "type": "integer",
             "format": "int32",
-            "description": "Events of the Contact holding the address, or carrying the address"
+            "description": "Events of the Contact holding the address, or carrying the address; 0 on a phone number"
           },
           "deliveryRecords": {
             "type": "integer",
             "format": "int32",
-            "description": "Delivery records (outbound messages) to the address"
+            "description": "Delivery records (outbound messages) to the address; 0 on a phone number"
           },
           "unsubscribes": {
             "type": "integer",
             "format": "int32",
-            "description": "Unsubscribes on the address"
+            "description": "Unsubscribes on the address or number"
           },
           "suppressions": {
             "type": "integer",
             "format": "int32",
-            "description": "Suppressions on the address"
+            "description": "Suppressions on the address or number, lifted ones included"
           },
           "capturedMessages": {
             "type": "integer",
             "format": "int32",
-            "description": "Captured messages (Test inbox) sent to the address; a count, never their content"
+            "description": "Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number"
+          },
+          "standingOptOuts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteHeldOptOut"
+            },
+            "description": "The opt-outs that stand for the address or number, oldest first"
+          },
+          "activeSuppressions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteHeldSuppression"
+            },
+            "description": "The Suppressions that stand for the address or number (not lifted), oldest first"
+          },
+          "trackingRefusals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteHeldTrackingRefusal"
+            },
+            "description": "The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they were first recorded"
           }
         },
-        "description": "What a Workspace holds for one email address, as counts only (a Privacy request lookup). Nothing held is all zeros and `contactHeld: false`."
+        "description": "What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,\nand the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all\nzeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,\nthe form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,\nSuppressions and tracking refusals are read, since Export and Erasure find a person by email address."
       },
       "SiteContactImport": {
         "type": "object",
@@ -28560,6 +28593,110 @@
         },
         "description": "Request a password-reset link (always accepted; no account enumeration)",
         "additionalProperties": false
+      },
+      "SiteHeldOptOut": {
+        "type": "object",
+        "required": ["channel", "sendingSource", "automationName", "via", "optedOutAt"],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateChannel"
+              }
+            ],
+            "description": "The Channel the opt-out is on"
+          },
+          "sendingSource": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
+            "description": "The Sending source opted out of"
+          },
+          "automationName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name of the Automation of an `automation` source, archived or not; null on every other kind"
+          },
+          "via": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptOutVia"
+              }
+            ],
+            "nullable": true,
+            "description": "How the person stopped; null on an opt-out recorded before every opt-out said how"
+          },
+          "optedOutAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the opt-out was recorded"
+          }
+        },
+        "description": "An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped"
+      },
+      "SiteHeldSuppression": {
+        "type": "object",
+        "required": ["channel", "reason", "suppressedAt"],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuppressionChannel"
+              }
+            ],
+            "description": "The Channel the Suppression is on"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuppressionReason"
+              }
+            ],
+            "description": "Why the destination is suppressed"
+          },
+          "suppressedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the Suppression was recorded"
+          }
+        },
+        "description": "A Suppression that stands for a looked-up address or number"
+      },
+      "SiteHeldTrackingRefusal": {
+        "type": "object",
+        "required": ["channel", "provenance"],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EngagementTrackingChannel"
+              }
+            ],
+            "description": "The Channel the refusal is on"
+          },
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EngagementTrackingProvenance"
+              }
+            ],
+            "description": "Who recorded the refusal"
+          }
+        },
+        "description": "An Engagement tracking refusal that stands for a looked-up address or number (ADR 0120). It\ncarries no time: its row is rewritten when its Destination changes form (an Erasure keeps a\nnumber by its hash), so the time it holds is not the refusal's."
+      },
+      "SiteHoldingsAddressKind": {
+        "type": "string",
+        "enum": ["email_address", "phone_number"],
+        "description": "How a Privacy request lookup read the address typed: as an email address, or as a phone number"
       },
       "SiteIdentityLinkInput": {
         "type": "object",

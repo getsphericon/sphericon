@@ -11500,9 +11500,10 @@ type SiteContactsLookupParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
 	WorkspaceId EntityId
-	// The email address, as typed. The schema checks no format: the server trims and lowercases it, and
-	// refuses it (422) unless it is a single plain address.
-	Email string
+	// The email address or the phone number, as typed. The schema checks no format: the server reads a
+	// value with an `@` as an email address, trimmed and lowercased, and any other as a phone number with
+	// its country code, and refuses it (422) unless it is a single plain address or a valid number.
+	Address string
 }
 
 func unpackSiteContactsLookupParams(packed middleware.Parameters) (params SiteContactsLookupParams) {
@@ -11515,10 +11516,10 @@ func unpackSiteContactsLookupParams(packed middleware.Parameters) (params SiteCo
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "email",
+			Name: "address",
 			In:   "query",
 		}
-		params.Email = packed[key].(string)
+		params.Address = packed[key].(string)
 	}
 	return params
 }
@@ -11577,10 +11578,10 @@ func decodeSiteContactsLookupParams(args [1]string, argsEscaped bool, r *http.Re
 			Err:  err,
 		}
 	}
-	// Decode query: email.
+	// Decode query: address.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "email",
+			Name:    "address",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
@@ -11597,7 +11598,7 @@ func decodeSiteContactsLookupParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 
-				params.Email = c
+				params.Address = c
 				return nil
 			}); err != nil {
 				return err
@@ -11615,7 +11616,7 @@ func decodeSiteContactsLookupParams(args [1]string, argsEscaped bool, r *http.Re
 					MinNumericSet: false,
 					MaxNumeric:    0,
 					MaxNumericSet: false,
-				}).Validate(string(params.Email)); err != nil {
+				}).Validate(string(params.Address)); err != nil {
 					return errors.Wrap(err, "string")
 				}
 				return nil
@@ -11628,7 +11629,7 @@ func decodeSiteContactsLookupParams(args [1]string, argsEscaped bool, r *http.Re
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "email",
+			Name: "address",
 			In:   "query",
 			Err:  err,
 		}

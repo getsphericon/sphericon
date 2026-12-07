@@ -16,6 +16,7 @@ const (
 	ActionURL                          = "actionUrl"
 	Actions                            = "actions"
 	ActivatedAt                        = "activatedAt"
+	Address                            = "address"
 	AllowSend                          = "allowSend"
 	AllowSetup                         = "allowSetup"
 	Approve                            = "approve"

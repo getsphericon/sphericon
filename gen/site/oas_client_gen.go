@@ -682,8 +682,9 @@ type Invoker interface {
 	SiteContactsList(ctx context.Context, params SiteContactsListParams) (*SiteContactsListOK, error)
 	// SiteContactsLookup invokes SiteContacts_lookup operation.
 	//
-	// Look up what the Workspace holds for one email address (a Privacy request): counts only. An address
-	// nothing holds answers with zeros, not 404. Owner or admin only.
+	// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
+	// and the opt-outs, Suppressions and tracking refusals that still stand for it. An address nothing
+	// holds answers with zeros and empty lists, not 404. Owner or admin only.
 	//
 	// GET /workspaces/{workspaceId}/contacts/lookup
 	SiteContactsLookup(ctx context.Context, params SiteContactsLookupParams) (*SiteContactHoldings, error)
@@ -14816,8 +14817,9 @@ func (c *Client) sendSiteContactsList(ctx context.Context, params SiteContactsLi
 
 // SiteContactsLookup invokes SiteContacts_lookup operation.
 //
-// Look up what the Workspace holds for one email address (a Privacy request): counts only. An address
-// nothing holds answers with zeros, not 404. Owner or admin only.
+// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
+// and the opt-outs, Suppressions and tracking refusals that still stand for it. An address nothing
+// holds answers with zeros and empty lists, not 404. Owner or admin only.
 //
 // GET /workspaces/{workspaceId}/contacts/lookup
 func (c *Client) SiteContactsLookup(ctx context.Context, params SiteContactsLookupParams) (*SiteContactHoldings, error) {
@@ -14891,15 +14893,15 @@ func (c *Client) sendSiteContactsLookup(ctx context.Context, params SiteContacts
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "email" parameter.
+		// Encode "address" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "email",
+			Name:    "address",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			return e.EncodeValue(conv.StringToString(params.Email))
+			return e.EncodeValue(conv.StringToString(params.Address))
 		}); err != nil {
 			return res, errors.Wrap(err, "encode query")
 		}

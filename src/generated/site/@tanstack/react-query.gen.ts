@@ -3403,8 +3403,9 @@ export const siteContactsExportMutation = (options?: Partial<Options<SiteContact
 export const siteContactsLookupQueryKey = (options: Options<SiteContactsLookupData>) => createQueryKey('siteContactsLookup', options, false, ['Site Contacts']);
 
 /**
- * Look up what the Workspace holds for one email address (a Privacy request):
- * counts only. An address nothing holds answers with zeros, not 404. Owner or admin only.
+ * Look up what the Workspace holds for one email address or phone number (a Privacy request):
+ * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
+ * nothing holds answers with zeros and empty lists, not 404. Owner or admin only.
  */
 export const siteContactsLookupOptions = (options: Options<SiteContactsLookupData>) => queryOptions<SiteContactsLookupResponse, SiteContactsLookupError, SiteContactsLookupResponse, ReturnType<typeof siteContactsLookupQueryKey>>({
   queryFn: async ({ queryKey, signal }) => {

@@ -67,6 +67,36 @@
   workspace_id: 3
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Initech: ContactRefuser's opt-outs: of the archived Automation by a message's link, of everything
+# by a mailbox provider's one-click request, and of every text by a STOP.
+- id: 302 # fixture: UnsubscribeRefuserAutomation
+  channel: email
+  destination: rita@initech.test
+  sending_source: automation
+  automation_id: 302
+  via: link
+  contact_id: 302
+  workspace_id: 3
+  created_at: '2026-01-04 00:00:00'
+  updated_at: '2026-01-04 00:00:00'
+- id: 303 # fixture: UnsubscribeRefuserEverything
+  channel: email
+  destination: rita@initech.test
+  sending_source: everything
+  via: one_click
+  contact_id: 302
+  workspace_id: 3
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 304 # fixture: UnsubscribeRefuserSMS
+  channel: sms
+  destination: '+14155550302'
+  sending_source: everything
+  via: keyword
+  contact_id: 302
+  workspace_id: 3
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
 # Export subject (contact 800).
 - id: 800
   channel: email

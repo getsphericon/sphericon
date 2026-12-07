@@ -41673,22 +41673,41 @@ func (s *SiteContactCsvExportsDownloadOKHeaders) SetResponse(val SiteContactCsvE
 	s.Response = val
 }
 
-// What a Workspace holds for one email address, as counts only (a Privacy request lookup). Nothing
-// held is all zeros and `contactHeld: false`.
+// What a Workspace holds for one email address or phone number (a Privacy request lookup): counts, and
+// the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
+// zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash, the
+// form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,
+// Suppressions and tracking refusals are read, since Export and Erasure find a person by email
+// address.
 // Ref: #/components/schemas/SiteContactHoldings
 type SiteContactHoldings struct {
-	// Whether a Contact holds the address.
+	// How the address typed was read.
+	AddressKind SiteHoldingsAddressKind `json:"addressKind"`
+	// Whether a Contact holds the address; always false on a phone number.
 	ContactHeld bool `json:"contactHeld"`
-	// Events of the Contact holding the address, or carrying the address.
+	// Events of the Contact holding the address, or carrying the address; 0 on a phone number.
 	Events int32 `json:"events"`
-	// Delivery records (outbound messages) to the address.
+	// Delivery records (outbound messages) to the address; 0 on a phone number.
 	DeliveryRecords int32 `json:"deliveryRecords"`
-	// Unsubscribes on the address.
+	// Unsubscribes on the address or number.
 	Unsubscribes int32 `json:"unsubscribes"`
-	// Suppressions on the address.
+	// Suppressions on the address or number, lifted ones included.
 	Suppressions int32 `json:"suppressions"`
-	// Captured messages (Test inbox) sent to the address; a count, never their content.
+	// Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone
+	// number.
 	CapturedMessages int32 `json:"capturedMessages"`
+	// The opt-outs that stand for the address or number, oldest first.
+	StandingOptOuts []SiteHeldOptOut `json:"standingOptOuts"`
+	// The Suppressions that stand for the address or number (not lifted), oldest first.
+	ActiveSuppressions []SiteHeldSuppression `json:"activeSuppressions"`
+	// The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they
+	// were first recorded.
+	TrackingRefusals []SiteHeldTrackingRefusal `json:"trackingRefusals"`
+}
+
+// GetAddressKind returns the value of AddressKind.
+func (s *SiteContactHoldings) GetAddressKind() SiteHoldingsAddressKind {
+	return s.AddressKind
 }
 
 // GetContactHeld returns the value of ContactHeld.
@@ -41721,6 +41740,26 @@ func (s *SiteContactHoldings) GetCapturedMessages() int32 {
 	return s.CapturedMessages
 }
 
+// GetStandingOptOuts returns the value of StandingOptOuts.
+func (s *SiteContactHoldings) GetStandingOptOuts() []SiteHeldOptOut {
+	return s.StandingOptOuts
+}
+
+// GetActiveSuppressions returns the value of ActiveSuppressions.
+func (s *SiteContactHoldings) GetActiveSuppressions() []SiteHeldSuppression {
+	return s.ActiveSuppressions
+}
+
+// GetTrackingRefusals returns the value of TrackingRefusals.
+func (s *SiteContactHoldings) GetTrackingRefusals() []SiteHeldTrackingRefusal {
+	return s.TrackingRefusals
+}
+
+// SetAddressKind sets the value of AddressKind.
+func (s *SiteContactHoldings) SetAddressKind(val SiteHoldingsAddressKind) {
+	s.AddressKind = val
+}
+
 // SetContactHeld sets the value of ContactHeld.
 func (s *SiteContactHoldings) SetContactHeld(val bool) {
 	s.ContactHeld = val
@@ -41749,6 +41788,21 @@ func (s *SiteContactHoldings) SetSuppressions(val int32) {
 // SetCapturedMessages sets the value of CapturedMessages.
 func (s *SiteContactHoldings) SetCapturedMessages(val int32) {
 	s.CapturedMessages = val
+}
+
+// SetStandingOptOuts sets the value of StandingOptOuts.
+func (s *SiteContactHoldings) SetStandingOptOuts(val []SiteHeldOptOut) {
+	s.StandingOptOuts = val
+}
+
+// SetActiveSuppressions sets the value of ActiveSuppressions.
+func (s *SiteContactHoldings) SetActiveSuppressions(val []SiteHeldSuppression) {
+	s.ActiveSuppressions = val
+}
+
+// SetTrackingRefusals sets the value of TrackingRefusals.
+func (s *SiteContactHoldings) SetTrackingRefusals(val []SiteHeldTrackingRefusal) {
+	s.TrackingRefusals = val
 }
 
 // A CSV import of Contacts (ADR 0138): its file's facts, its mapping and how far its run is.
@@ -45075,6 +45129,187 @@ func (s *SiteForgotPasswordInput) GetEmail() EmailAddress {
 // SetEmail sets the value of Email.
 func (s *SiteForgotPasswordInput) SetEmail(val EmailAddress) {
 	s.Email = val
+}
+
+// An opt-out that stands for a looked-up address or number: what it is of, how and when the person
+// stopped.
+// Ref: #/components/schemas/SiteHeldOptOut
+type SiteHeldOptOut struct {
+	// The Channel the opt-out is on.
+	Channel ChannelStateChannel `json:"channel"`
+	// The Sending source opted out of.
+	SendingSource SendingSource `json:"sendingSource"`
+	// The name of the Automation of an `automation` source, archived or not; null on every other kind.
+	AutomationName NilString `json:"automationName"`
+	// How the person stopped; null on an opt-out recorded before every opt-out said how.
+	Via NilOptOutVia `json:"via"`
+	// When the opt-out was recorded.
+	OptedOutAt Timestamp `json:"optedOutAt"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteHeldOptOut) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *SiteHeldOptOut) GetSendingSource() SendingSource {
+	return s.SendingSource
+}
+
+// GetAutomationName returns the value of AutomationName.
+func (s *SiteHeldOptOut) GetAutomationName() NilString {
+	return s.AutomationName
+}
+
+// GetVia returns the value of Via.
+func (s *SiteHeldOptOut) GetVia() NilOptOutVia {
+	return s.Via
+}
+
+// GetOptedOutAt returns the value of OptedOutAt.
+func (s *SiteHeldOptOut) GetOptedOutAt() Timestamp {
+	return s.OptedOutAt
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteHeldOptOut) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *SiteHeldOptOut) SetSendingSource(val SendingSource) {
+	s.SendingSource = val
+}
+
+// SetAutomationName sets the value of AutomationName.
+func (s *SiteHeldOptOut) SetAutomationName(val NilString) {
+	s.AutomationName = val
+}
+
+// SetVia sets the value of Via.
+func (s *SiteHeldOptOut) SetVia(val NilOptOutVia) {
+	s.Via = val
+}
+
+// SetOptedOutAt sets the value of OptedOutAt.
+func (s *SiteHeldOptOut) SetOptedOutAt(val Timestamp) {
+	s.OptedOutAt = val
+}
+
+// A Suppression that stands for a looked-up address or number.
+// Ref: #/components/schemas/SiteHeldSuppression
+type SiteHeldSuppression struct {
+	// The Channel the Suppression is on.
+	Channel SuppressionChannel `json:"channel"`
+	// Why the destination is suppressed.
+	Reason SuppressionReason `json:"reason"`
+	// When the Suppression was recorded.
+	SuppressedAt Timestamp `json:"suppressedAt"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteHeldSuppression) GetChannel() SuppressionChannel {
+	return s.Channel
+}
+
+// GetReason returns the value of Reason.
+func (s *SiteHeldSuppression) GetReason() SuppressionReason {
+	return s.Reason
+}
+
+// GetSuppressedAt returns the value of SuppressedAt.
+func (s *SiteHeldSuppression) GetSuppressedAt() Timestamp {
+	return s.SuppressedAt
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteHeldSuppression) SetChannel(val SuppressionChannel) {
+	s.Channel = val
+}
+
+// SetReason sets the value of Reason.
+func (s *SiteHeldSuppression) SetReason(val SuppressionReason) {
+	s.Reason = val
+}
+
+// SetSuppressedAt sets the value of SuppressedAt.
+func (s *SiteHeldSuppression) SetSuppressedAt(val Timestamp) {
+	s.SuppressedAt = val
+}
+
+// An Engagement tracking refusal that stands for a looked-up address or number (ADR 0120). It carries
+// no time: its row is rewritten when its Destination changes form (an Erasure keeps a number by its
+// hash), so the time it holds is not the refusal's.
+// Ref: #/components/schemas/SiteHeldTrackingRefusal
+type SiteHeldTrackingRefusal struct {
+	// The Channel the refusal is on.
+	Channel EngagementTrackingChannel `json:"channel"`
+	// Who recorded the refusal.
+	Provenance EngagementTrackingProvenance `json:"provenance"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteHeldTrackingRefusal) GetChannel() EngagementTrackingChannel {
+	return s.Channel
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *SiteHeldTrackingRefusal) GetProvenance() EngagementTrackingProvenance {
+	return s.Provenance
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteHeldTrackingRefusal) SetChannel(val EngagementTrackingChannel) {
+	s.Channel = val
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *SiteHeldTrackingRefusal) SetProvenance(val EngagementTrackingProvenance) {
+	s.Provenance = val
+}
+
+// How a Privacy request lookup read the address typed: as an email address, or as a phone number.
+// Ref: #/components/schemas/SiteHoldingsAddressKind
+type SiteHoldingsAddressKind string
+
+const (
+	SiteHoldingsAddressKindEmailAddress SiteHoldingsAddressKind = "email_address"
+	SiteHoldingsAddressKindPhoneNumber  SiteHoldingsAddressKind = "phone_number"
+)
+
+// AllValues returns all SiteHoldingsAddressKind values.
+func (SiteHoldingsAddressKind) AllValues() []SiteHoldingsAddressKind {
+	return []SiteHoldingsAddressKind{
+		SiteHoldingsAddressKindEmailAddress,
+		SiteHoldingsAddressKindPhoneNumber,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteHoldingsAddressKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteHoldingsAddressKindEmailAddress:
+		return []byte(s), nil
+	case SiteHoldingsAddressKindPhoneNumber:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteHoldingsAddressKind) UnmarshalText(data []byte) error {
+	switch SiteHoldingsAddressKind(data) {
+	case SiteHoldingsAddressKindEmailAddress:
+		*s = SiteHoldingsAddressKindEmailAddress
+		return nil
+	case SiteHoldingsAddressKindPhoneNumber:
+		*s = SiteHoldingsAddressKindPhoneNumber
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // SiteIdentitiesUnlinkNoContent is response for SiteIdentitiesUnlink operation.

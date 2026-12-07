@@ -87,6 +87,7 @@ import (
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"time"
@@ -2357,6 +2358,34 @@ func (c *ConverterImpl) FrequencyCapToResource(source workspaces.FrequencyCap) s
 	siteapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return siteapiFrequencyCap
 }
+func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {
+	var siteapiSiteHeldOptOut site.SiteHeldOptOut
+	if source != nil {
+		siteapiSiteHeldOptOut.Channel = c.ChannelStateChannelToResource((*source).Channel)
+		siteapiSiteHeldOptOut.SendingSource = unsubscribeSendingSource(c, source)
+		siteapiSiteHeldOptOut.AutomationName = heldAutomationName((*source).Edges.Automation)
+		siteapiSiteHeldOptOut.Via = nilOptOutVia(c, (*source).Via)
+		siteapiSiteHeldOptOut.OptedOutAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiSiteHeldOptOut
+}
+func (c *ConverterImpl) HeldSuppressionToResource(source *ent.Suppression) site.SiteHeldSuppression {
+	var siteapiSiteHeldSuppression site.SiteHeldSuppression
+	if source != nil {
+		siteapiSiteHeldSuppression.Channel = c.SuppressionChannelToResource((*source).Channel)
+		siteapiSiteHeldSuppression.Reason = c.SuppressionReasonToResource((*source).Reason)
+		siteapiSiteHeldSuppression.SuppressedAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiSiteHeldSuppression
+}
+func (c *ConverterImpl) HeldTrackingRefusalToResource(source *ent.EngagementTrackingConsent) site.SiteHeldTrackingRefusal {
+	var siteapiSiteHeldTrackingRefusal site.SiteHeldTrackingRefusal
+	if source != nil {
+		siteapiSiteHeldTrackingRefusal.Channel = c.EngagementTrackingChannelToResource((*source).Channel)
+		siteapiSiteHeldTrackingRefusal.Provenance = c.EngagementTrackingProvenanceToResource((*source).Provenance)
+	}
+	return siteapiSiteHeldTrackingRefusal
+}
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) site.HoldReason {
 	var siteapiHoldReason site.HoldReason
 	switch source {
@@ -2389,6 +2418,41 @@ func (c *ConverterImpl) HoldToResource(source *ent.Hold) site.SiteWorkspaceHold 
 		siteapiSiteWorkspaceHold.ActionUrl = site.NewNilStringFromPtr((*source).ActionURL)
 	}
 	return siteapiSiteWorkspaceHold
+}
+func (c *ConverterImpl) HoldingsAddressKindToResource(source contacterasure.AddressKind) site.SiteHoldingsAddressKind {
+	var siteapiSiteHoldingsAddressKind site.SiteHoldingsAddressKind
+	switch source {
+	case contacterasure.AddressEmail:
+		siteapiSiteHoldingsAddressKind = site.SiteHoldingsAddressKindEmailAddress
+	case contacterasure.AddressPhone:
+		siteapiSiteHoldingsAddressKind = site.SiteHoldingsAddressKindPhoneNumber
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteHoldingsAddressKind
+}
+func (c *ConverterImpl) HoldingsToResource(source contacterasure.Holdings) site.SiteContactHoldings {
+	var siteapiSiteContactHoldings site.SiteContactHoldings
+	siteapiSiteContactHoldings.AddressKind = c.HoldingsAddressKindToResource(source.AddressKind)
+	siteapiSiteContactHoldings.ContactHeld = source.ContactHeld
+	siteapiSiteContactHoldings.Events = count(source.Events)
+	siteapiSiteContactHoldings.DeliveryRecords = count(source.DeliveryRecords)
+	siteapiSiteContactHoldings.Unsubscribes = count(source.Unsubscribes)
+	siteapiSiteContactHoldings.Suppressions = count(source.Suppressions)
+	siteapiSiteContactHoldings.CapturedMessages = count(source.CapturedMessages)
+	siteapiSiteContactHoldings.StandingOptOuts = make([]site.SiteHeldOptOut, len(source.OptOuts))
+	for i := 0; i < len(source.OptOuts); i++ {
+		siteapiSiteContactHoldings.StandingOptOuts[i] = c.HeldOptOutToResource(source.OptOuts[i])
+	}
+	siteapiSiteContactHoldings.ActiveSuppressions = make([]site.SiteHeldSuppression, len(source.ActiveSuppressions))
+	for j := 0; j < len(source.ActiveSuppressions); j++ {
+		siteapiSiteContactHoldings.ActiveSuppressions[j] = c.HeldSuppressionToResource(source.ActiveSuppressions[j])
+	}
+	siteapiSiteContactHoldings.TrackingRefusals = make([]site.SiteHeldTrackingRefusal, len(source.TrackingRefusals))
+	for k := 0; k < len(source.TrackingRefusals); k++ {
+		siteapiSiteContactHoldings.TrackingRefusals[k] = c.HeldTrackingRefusalToResource(source.TrackingRefusals[k])
+	}
+	return siteapiSiteContactHoldings
 }
 func (c *ConverterImpl) HoldsToResources(source []*ent.Hold) []site.SiteWorkspaceHold {
 	var siteapiSiteWorkspaceHoldList []site.SiteWorkspaceHold

@@ -3073,18 +3073,6 @@ export const zSiteContactCsvExportInput = z.strictObject({
 });
 
 /**
- * What a Workspace holds for one email address, as counts only (a Privacy request lookup). Nothing held is all zeros and `contactHeld: false`.
- */
-export const zSiteContactHoldings = z.object({
-  contactHeld: z.boolean(),
-  events: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  deliveryRecords: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  unsubscribes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  suppressions: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  capturedMessages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
-});
-
-/**
  * What an import would do with its saved mapping (ADR 0138): its first rows, and counts over the whole file
  */
 export const zSiteContactImportPreview = z.object({
@@ -3269,6 +3257,21 @@ export const zSiteEventReference = z.object({
 export const zSiteForgotPasswordInput = z.strictObject({
   email: zEmailAddress
 });
+
+/**
+ * An Engagement tracking refusal that stands for a looked-up address or number (ADR 0120). It
+ * carries no time: its row is rewritten when its Destination changes form (an Erasure keeps a
+ * number by its hash), so the time it holds is not the refusal's.
+ */
+export const zSiteHeldTrackingRefusal = z.object({
+  channel: zEngagementTrackingChannel,
+  provenance: zEngagementTrackingProvenance
+});
+
+/**
+ * How a Privacy request lookup read the address typed: as an email address, or as a phone number
+ */
+export const zSiteHoldingsAddressKind = z.enum(['email_address', 'phone_number']);
 
 /**
  * The provider to link, and the proof of identity a link asks for
@@ -6619,6 +6622,46 @@ export const zSiteEventResource = z.object({
   broadcast: zSiteEventBroadcastReference.nullable(),
   occurredAt: zTimestamp,
   createdAt: zTimestamp
+});
+
+/**
+ * An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped
+ */
+export const zSiteHeldOptOut = z.object({
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSource,
+  automationName: z.string().nullable(),
+  via: zOptOutVia.nullable(),
+  optedOutAt: zTimestamp
+});
+
+/**
+ * A Suppression that stands for a looked-up address or number
+ */
+export const zSiteHeldSuppression = z.object({
+  channel: zSuppressionChannel,
+  reason: zSuppressionReason,
+  suppressedAt: zTimestamp
+});
+
+/**
+ * What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,
+ * and the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
+ * zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,
+ * the form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,
+ * Suppressions and tracking refusals are read, since Export and Erasure find a person by email address.
+ */
+export const zSiteContactHoldings = z.object({
+  addressKind: zSiteHoldingsAddressKind,
+  contactHeld: z.boolean(),
+  events: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  deliveryRecords: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unsubscribes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  suppressions: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  capturedMessages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  standingOptOuts: z.array(zSiteHeldOptOut),
+  activeSuppressions: z.array(zSiteHeldSuppression),
+  trackingRefusals: z.array(zSiteHeldTrackingRefusal)
 });
 
 /**
@@ -10806,7 +10849,7 @@ export const zSiteContactsLookupPath = z.object({
 });
 
 export const zSiteContactsLookupQuery = z.object({
-  email: z.string().max(320)
+  address: z.string().max(320)
 });
 
 /**

@@ -17,6 +17,23 @@
   workspace_id: 2
   created_at: '2026-02-03 00:00:00'
   updated_at: '2026-02-03 00:00:00'
+# Initech: ContactRefuser's tracking refusals on email and sms, which outlive its Erasure (ADR 0120).
+- id: 3 # fixture: TrackingRefuserEmail
+  channel: email
+  destination: rita@initech.test
+  state: denied
+  provenance: page
+  workspace_id: 3
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'
+- id: 4 # fixture: TrackingRefuserSMS
+  channel: sms
+  destination: '+14155550302'
+  state: denied
+  provenance: manual
+  workspace_id: 3
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'
 # Vantage: the address that left one Automation refused tracking through an import.
 - id: 22321
   channel: email
