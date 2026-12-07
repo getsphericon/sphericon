@@ -5,11 +5,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
-import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
+import { FilterMultiSelect, FilterSelect, FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddSplitButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -113,33 +114,33 @@ function CountryFilter({
   )
 }
 
-// The Channel state picker of one Channel, beside the Tag: one of the states (ADR 0213).
+// The states a picker's values name; none picked is no filter.
+const pickedStates = (values: string[]) => {
+  const states = z.array(zChannelState).catch([]).parse(values)
+  return states.length > 0 ? states : undefined
+}
+
+// The Channel state picker of one Channel, beside the Tag: a Contact matches any of the states
+// picked (ADR 0213), so "opted out or suppressed" is one filter.
 function ChannelStateFilter({
   channel,
   value,
   onChange,
 }: {
   channel: ChannelStateChannel
-  value: ChannelState | undefined
-  onChange: (next: ChannelState | undefined) => void
+  value: ChannelState[] | undefined
+  onChange: (next: ChannelState[] | undefined) => void
 }) {
   const { t } = useTranslation()
   return (
-    <FilterSelect
+    <FilterMultiSelect
       clearable
       data={zChannelState.options.map((state) => ({
         value: state,
         label: t(($) => $.channelStates[state]),
       }))}
-      value={value ?? null}
-      onChange={(next) =>
-        onChange(
-          zChannelState
-            .optional()
-            .catch(undefined)
-            .parse(next ?? undefined),
-        )
-      }
+      value={value ?? []}
+      onChange={(next) => onChange(pickedStates(next))}
       placeholder={t(($) => $.contacts.channelStateFilters[channel])}
     />
   )
@@ -242,7 +243,9 @@ export function ContactsListPage() {
     emailOptedOutOfAutomationId,
     importId,
   } = search
-  const consentFiltered = Boolean(emailState || smsState || telegramState || emailOptedOutOf)
+  const consentFiltered = [emailState, smsState, telegramState, emailOptedOutOf].some(
+    (filter) => filter !== undefined,
+  )
   const navigate = useNavigate({ from: contactsRoute.fullPath })
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
@@ -254,9 +257,9 @@ export function ContactsListPage() {
     email?: string | undefined
     tag?: string | undefined
     country?: string | undefined
-    emailState?: ChannelState | undefined
-    smsState?: ChannelState | undefined
-    telegramState?: ChannelState | undefined
+    emailState?: ChannelState[] | undefined
+    smsState?: ChannelState[] | undefined
+    telegramState?: ChannelState[] | undefined
     emailOptedOutOf?: SendingSourceKind | undefined
     emailOptedOutOfAutomationId?: string | undefined
   }) => void navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })

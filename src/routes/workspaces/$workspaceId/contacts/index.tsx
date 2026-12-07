@@ -14,11 +14,11 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts/')({
     email: z.coerce.string().optional().catch(undefined),
     tag: z.coerce.string().optional().catch(undefined),
     country: z.string().optional().catch(undefined),
-    // A Channel state per Channel, and the Sending source an email address opted out of with its
-    // Automation (ADR 0213). The contract takes several states; the page picks one.
-    emailState: zChannelState.optional().catch(undefined),
-    smsState: zChannelState.optional().catch(undefined),
-    telegramState: zChannelState.optional().catch(undefined),
+    // The Channel states per Channel, any of which a Contact matches, and the Sending source an
+    // email address opted out of with its Automation (ADR 0213).
+    emailState: z.array(zChannelState).optional().catch(undefined),
+    smsState: z.array(zChannelState).optional().catch(undefined),
+    telegramState: z.array(zChannelState).optional().catch(undefined),
     emailOptedOutOf: zSendingSourceKind.optional().catch(undefined),
     emailOptedOutOfAutomationId: z.coerce.string().optional().catch(undefined),
     page: pageParam,

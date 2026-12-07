@@ -581,7 +581,7 @@ test('a Channel state and the source opted out of filter the request from the UR
 
   await screen.getByRole('combobox', { name: 'Email state' }).click()
   await screen.getByRole('option', { name: 'opted out' }).click()
-  await expect.poll(() => router.state.location.search).toEqual({ emailState: 'opted_out' })
+  await expect.poll(() => router.state.location.search).toEqual({ emailState: ['opted_out'] })
   await screen.getByRole('combobox', { name: 'Opted out of' }).click()
   await expect.element(screen.getByRole('option', { name: 'Welcome' })).toBeVisible()
   await screen.getByRole('option', { name: 'Old flow (archived)' }).click()
@@ -589,7 +589,7 @@ test('a Channel state and the source opted out of filter the request from the UR
   await expect
     .poll(() => router.state.location.search)
     .toEqual({
-      emailState: 'opted_out',
+      emailState: ['opted_out'],
       emailOptedOutOf: 'automation',
       emailOptedOutOfAutomationId: testId(7),
     })
@@ -604,6 +604,26 @@ test('a Channel state and the source opted out of filter the request from the UR
   // A consent filter that matches nothing offers to clear it, not to add a contact.
   await expect.element(screen.getByText('No contacts match')).toBeVisible()
   await expectAccessible()
+})
+
+test('a Channel state filter takes any of several states, the URL holding them as a list', async () => {
+  const requested: string[][] = []
+  worker.use(
+    handleSiteContactsList(({ request }) => {
+      requested.push(new URL(request.url).searchParams.getAll('smsState'))
+      return HttpResponse.json(page([]))
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('combobox', { name: 'SMS state' }).click()
+  await screen.getByRole('option', { name: 'opted out' }).click()
+  await screen.getByRole('option', { name: 'suppressed' }).click()
+
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ smsState: ['opted_out', 'suppressed'] })
+  await expect.poll(() => requested.at(-1)).toEqual(['opted_out', 'suppressed'])
 })
 
 test('the consent filters of the URL fill the filters and the export holds the filtered list', async () => {
@@ -622,15 +642,20 @@ test('the consent filters of the URL fill the filters and the export holds the f
     <ContactsListPage />,
     withSearch(LIST_ROUTE, {
       tag: 'vip',
-      telegramState: 'suppressed',
+      // The router writes a list into the URL as JSON.
+      telegramState: JSON.stringify(['suppressed']),
       emailOptedOutOf: 'automation',
       emailOptedOutOfAutomationId: testId(5),
     }),
   )
 
+  // The Telegram picker holds the state of the URL as picked: its option is the one selected of the
+  // three pickers' (each keeps its closed list in the page).
   await expect
-    .element(screen.getByRole('combobox', { name: 'Telegram state' }))
-    .toHaveValue('suppressed')
+    .element(
+      screen.getByRole('option', { name: 'suppressed', selected: true, includeHidden: true }),
+    )
+    .toBeInTheDocument()
   await expect
     .element(screen.getByRole('combobox', { name: 'Opted out of' }))
     .toHaveValue('Welcome')
