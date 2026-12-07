@@ -23,6 +23,21 @@ export type GeneralValues = z.input<typeof zSiteUpdateWorkspaceInput>
 // The values the parts below are typed by (withForm): the page's form holds the Workspace as read.
 const noWorkspace: GeneralValues = { name: '', postalAddress: null }
 
+// The advice of an update's answer on the postal code it saved (a code off its country's usual
+// format), for an address that still holds that code in that country.
+export function postalCodeAdvice(
+  saved: SiteWorkspaceUpdateResult | undefined,
+  address: Pick<SitePostalAddress, 'country' | 'postalCode'> | null,
+) {
+  const advised = saved?.workspace.postalAddress
+  return advised &&
+    address &&
+    advised.country === address.country &&
+    advised.postalCode === address.postalCode
+    ? saved.warnings['postalAddress.postalCode']
+    : undefined
+}
+
 // An address in a country just chosen: every field of the layout blank, as a read gives one.
 function blankAddress(country: string): SitePostalAddress {
   return {
@@ -45,8 +60,6 @@ const CountryFields = withForm({
   render: function Render({ form, country, saved }) {
     const { t } = useTranslation()
     const { data } = useSuspenseQuery(sitePostalAddressFormatsGetOptions({ path: { country } }))
-    const advised = saved?.workspace.postalAddress
-    const advice = saved?.warnings['postalAddress.postalCode']
 
     return data.fields.map((name) => {
       const label = t(($) => $.settings.postalAddressFields[name])
@@ -82,10 +95,8 @@ const CountryFields = withForm({
         <form.AppField key={name} name={`postalAddress.${name}`}>
           {(field) => {
             const warning =
-              name === 'postalCode' &&
-              advised?.country === country &&
-              advised.postalCode === field.state.value
-                ? advice
+              name === 'postalCode'
+                ? postalCodeAdvice(saved, { country, postalCode: field.state.value ?? '' })
                 : undefined
             return (
               <field.TextField

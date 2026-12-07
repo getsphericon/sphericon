@@ -456,6 +456,7 @@ test('choosing a country shows its postal address fields in layout order, with r
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   const dialog = await openSetting(screen, 'Edit postal address')
+  await expectAccessible()
   await expect.element(dialog.getByLabelText(/^Address line 1/)).not.toBeInTheDocument()
   await dialog.getByRole('combobox', { name: /^Country/ }).click()
   await screen.getByRole('option', { name: 'United States' }).click()

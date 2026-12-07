@@ -35,11 +35,11 @@ type RevenueValues = z.input<typeof zSiteUpdateRevenueSettingsInput>
 // settings as read with the one changed (ADR 0206), so the other goes back as it was.
 function RevenueForm({
   workspaceId,
-  part,
+  setting,
   onClose,
 }: {
   workspaceId: string
-  part: 'reportingCurrency' | 'attributionWindowDays'
+  setting: 'reportingCurrency' | 'attributionWindowDays'
   onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -69,7 +69,7 @@ function RevenueForm({
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          {part === 'reportingCurrency' ? (
+          {setting === 'reportingCurrency' ? (
             <form.AppField name="reportingCurrency">
               {(field) => (
                 <field.SelectField
@@ -124,7 +124,7 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
         editLabel={canEdit ? t(($) => $.settings.revenue.editCurrency) : undefined}
         errorTitle={errorTitle}
         renderForm={(close) => (
-          <RevenueForm workspaceId={workspaceId} part="reportingCurrency" onClose={close} />
+          <RevenueForm workspaceId={workspaceId} setting="reportingCurrency" onClose={close} />
         )}
       />
       <Setting
@@ -133,7 +133,7 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
         editLabel={canEdit ? t(($) => $.settings.revenue.editWindow) : undefined}
         errorTitle={errorTitle}
         renderForm={(close) => (
-          <RevenueForm workspaceId={workspaceId} part="attributionWindowDays" onClose={close} />
+          <RevenueForm workspaceId={workspaceId} setting="attributionWindowDays" onClose={close} />
         )}
       />
     </Stack>

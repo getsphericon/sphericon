@@ -1,3 +1,4 @@
+import { omit } from 'es-toolkit'
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
@@ -47,9 +48,8 @@ test('revenue:configure chooses the reporting currency in its modal', async () =
     handleSiteWorkspacesUpdateRevenueSettings(async ({ request }) => {
       const body = await request.json()
       bodies.push(body)
-      return stored.write((current) => ({
-        reportingCurrency: body.reportingCurrency ?? current.reportingCurrency,
-      }))
+      // The read revision is not a change: the store moves its own.
+      return stored.write(() => omit(body, ['revision']))
     }),
   )
   const { screen } = await renderWithRouter(
@@ -84,9 +84,8 @@ test('revenue:configure saves the attribution window before a currency is chosen
     handleSiteWorkspacesUpdateRevenueSettings(async ({ request }) => {
       const body = await request.json()
       bodies.push(body)
-      return stored.write((current) => ({
-        attributionWindowDays: body.attributionWindowDays ?? current.attributionWindowDays,
-      }))
+      // The read revision is not a change: the store moves its own.
+      return stored.write(() => omit(body, ['revision']))
     }),
   )
   const { screen } = await renderWithRouter(

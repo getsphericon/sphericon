@@ -33,7 +33,7 @@ import { can } from '../../../utils/permissions.ts'
 import { ControlGroupSection } from './ControlGroupSection.tsx'
 import { DangerZoneSection } from './DangerZoneSection.tsx'
 import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSection.tsx'
-import { PostalAddressFields } from './PostalAddressFields.tsx'
+import { PostalAddressFields, postalCodeAdvice } from './PostalAddressFields.tsx'
 import type { GeneralValues } from './PostalAddressFields.tsx'
 import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
@@ -42,36 +42,19 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 
 type TimezoneValues = z.input<typeof zSiteWorkspaceTimezoneInput>
 
-// The update's answer advises on the postal code it saved (a code off its country's usual format).
-const POSTAL_CODE_ADVICE = 'postalAddress.postalCode'
-
-// The advice of the last update on the postal code the Workspace holds, until that code changes.
-function postalCodeAdvice(
-  saved: SiteWorkspaceUpdateResult | undefined,
-  address: SitePostalAddress | null,
-) {
-  const advised = saved?.workspace.postalAddress
-  return advised &&
-    address &&
-    advised.country === address.country &&
-    advised.postalCode === address.postalCode
-    ? saved.warnings[POSTAL_CODE_ADVICE]
-    : undefined
-}
-
 // The Workspace's name or its postal address, each a setting of its own: the update sends the
-// Workspace as read with the one setting changed (ADR 0206), so the other goes back as it was.
+// Workspace as read with the one `setting` changed (ADR 0206), so the other goes back as it was.
 // Changing either needs workspace:update (ADR 0043). `onSaved` hands the update's answer to the
 // page, which shows its advice on the postal code once the modal is gone.
 function WorkspaceForm({
   workspaceId,
-  part,
+  setting,
   saved,
   onSaved,
   onClose,
 }: {
   workspaceId: string
-  part: 'name' | 'postalAddress'
+  setting: 'name' | 'postalAddress'
   saved: SiteWorkspaceUpdateResult | undefined
   onSaved: (saved: SiteWorkspaceUpdateResult) => void
   onClose: () => void
@@ -106,7 +89,7 @@ function WorkspaceForm({
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          {part === 'name' ? (
+          {setting === 'name' ? (
             <form.AppField name="name">
               {(field) => (
                 <field.TextField
@@ -182,20 +165,23 @@ function AddressLines({ address }: { address: SitePostalAddress }) {
     sitePostalAddressFormatsGetOptions({ path: { country: address.country } }),
   )
   const lines = format.fields
-    .map((name) =>
-      name === 'region'
-        ? (format.regions.find(({ code }) => code === address.region)?.name ?? address.region)
-        : address[name],
-    )
-    .filter((line) => line !== '')
+    .map((name) => ({
+      name,
+      line:
+        name === 'region'
+          ? (format.regions.find(({ code }) => code === address.region)?.name ?? address.region)
+          : address[name],
+    }))
+    .filter(({ line }) => line !== '')
   const country = countries.items.find(({ code }) => code === address.country)?.name
   return (
     <Stack gap={0}>
-      {[...lines, country ?? address.country].map((line) => (
-        <Text key={line} size="sm">
+      {lines.map(({ name, line }) => (
+        <Text key={name} size="sm">
           {line}
         </Text>
       ))}
+      <Text size="sm">{country ?? address.country}</Text>
     </Stack>
   )
 }
@@ -221,7 +207,7 @@ function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
         renderForm={(close) => (
           <WorkspaceForm
             workspaceId={workspaceId}
-            part="name"
+            setting="name"
             saved={saved}
             onSaved={setSaved}
             onClose={close}
@@ -249,7 +235,7 @@ function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
         renderForm={(close) => (
           <WorkspaceForm
             workspaceId={workspaceId}
-            part="postalAddress"
+            setting="postalAddress"
             saved={saved}
             onSaved={setSaved}
             onClose={close}
