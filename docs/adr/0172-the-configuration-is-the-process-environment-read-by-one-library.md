@@ -4,6 +4,8 @@ status: accepted
 
 # The configuration is the process environment, read by one library
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** `SPHERICON_EVENTS_RETENTION` and `SPHERICON_MESSAGES_RETENTION` are removed; the duration format stands.
+
 > Amends [[0060-an-instance-runs-in-one-mode]] (an empty `SPHERICON_ENV` no longer counts as
 > development, and `SPHERICON_MODE=saas` no longer refuses a start for want of the settings only a
 > deployment gives).

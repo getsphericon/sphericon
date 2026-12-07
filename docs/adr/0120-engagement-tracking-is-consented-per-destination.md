@@ -5,6 +5,8 @@ build: [1584, 1585, 1586, 1587, 1588, 1589, 1590, 1591, 1595]
 
 # Engagement tracking is consented per Destination, and an untracked message leaves the rates
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class; the refusal still reaches back to past opens and clicks.
+
 > **Amended by [[0123-engagement-history-is-unknown-for-an-untracked-destination]]:** a Condition's
 > count of engagement is unknown for a Destination that is not tracked, so refusing tracking never
 > reads as never opening.

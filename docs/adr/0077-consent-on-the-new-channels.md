@@ -12,6 +12,8 @@ status: accepted
 
 # Consent on the new Channels
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class: a consent Event is kept like any other.
+
 > **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:** besides
 > a Test send to the number its author types, the non-marketing message the app sends on Telegram
 > is the Preference page's fresh link, which the person asked for; on SMS the page sends none, so a

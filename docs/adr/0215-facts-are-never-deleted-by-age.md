@@ -22,21 +22,22 @@ page, and a window inherited by Rule Firings, Skipped entries, Notify rows, the 
 the receipts. With a short window, the SMS and Telegram Received figures dropped without a word.
 
 A Contact's history is what the app is for: Segments, Triggers, reports and the Contact's page all
-read it, as a customer data platform does. Marketing automation keeps it by default: Klaviyo has
-"no data retention limits"
+read it, as a customer data platform does. Marketing automation keeps it by default: Klaviyo states
+"We don't have any data retention limits"
 ([Klaviyo](https://developers.klaviyo.com/en/docs/using_data_in_klaviyo)), Customer.io evaluates
 segment conditions on data "no matter how old it is"
-([Customer.io](https://docs.customer.io/messaging/people/filtering-logs/)), and the open-source peers delete no
-identified person's events by age. Where a product caps history (an analytics or CDP plan tier), it
-caps it for cost.
+([Customer.io](https://docs.customer.io/messaging/people/filtering-logs/)), and the open-source
+peers delete no identified person's events by age. Where a product caps history (an analytics or CDP
+plan tier), it caps it for cost.
 
 ## Decisions
 
 - **No fact row is deleted by age.** Events, Outbound messages, Skipped entries, Rule Firings,
-  Notify and Notice rows, the Erasures stream and Suppressions stay until one of three removes them:
-  the Erasure of their Contact (ADR 0021), the Contact's refusal of engagement tracking, which
-  deletes past opens and clicks (ADR 0120), and the deletion of their Workspace. The Audit log keeps
-  the Enterprise retention a Workspace sets for it (ADR 0022).
+  Notify and Notice rows, the Erasures stream and Suppressions are never deleted for being old. What
+  else acts on them stays as decided: an Erasure deletes or anonymises what names its Contact (ADR
+  0021), a refusal of engagement tracking deletes the Contact's past opens and clicks (ADR 0120),
+  and the deletion of a Workspace erases its rows once its window ends (ADR 0043). The Audit log
+  keeps the Enterprise retention a Workspace sets for it (ADR 0022).
 - **Nothing is configurable about it.** `SPHERICON_EVENTS_RETENTION` and
   `SPHERICON_MESSAGES_RETENTION` and their jobs are removed, not defaulted to "forever": a window a
   Self-hoster may turn on would keep every horizon check in every report, for a mode nobody runs.
@@ -49,12 +50,12 @@ caps it for cost.
 - **Receipts end after 30 days**, a constant. A redelivered fact that has an Event is refused by
   `events (workspace_id, source_id)` for as long as the Event lives; a receipt matters only for a
   fact with no Event, and a provider redelivers within hours or days.
-- **Inbound text stays in its Event.** `sms.received` and `telegram.received` keep their text (cut at
-  `MaxReceivedText`), and Erasure deletes the Event with it.
-- **Counters kept for speed stay.** An On-site form's daily rollup (ADR 0095) and the open and
-  click stamps on an Outbound message (ADR 0053) stand on read speed, not on Events expiring.
-- **A Mailbox provider record is never deleted** (ADR 0185), and the job that fills it reads only the
-  delivery Events recorded since its last run, not every delivery Event each day.
+- **Inbound text stays in its Event.** `sms.received` and `telegram.received` keep their text (cut
+  at `MaxReceivedText`), and Erasure deletes the Event with it.
+- **Counters kept for speed stay.** An On-site form's daily rollup (ADR 0095) and the open and click
+  stamps on an Outbound message (ADR 0053) stand on read speed, not on Events expiring.
+- **A Mailbox provider record is never deleted** (ADR 0185), and the job that fills it reads only
+  the delivery Events recorded since its last run, not every delivery Event each day.
 - **`events` is not partitioned.** A unique key must hold the partition key, which breaks
   `source_id` deduplication, and partitioning gains most where old partitions are dropped. A slow
   query over the whole history gets an index first; at hundreds of millions of rows the question is
@@ -75,5 +76,6 @@ caps it for cost.
 - A Segment condition, a Trigger filter and every report read the whole history; the notes about a
   capped window leave the console and the contracts.
 - ADRs that cite either window are amended where they say so: 0009, 0021, 0044, 0045, 0053, 0054,
-  0064, 0095, 0098, 0114, 0125, 0127, 0129, 0130, 0131, 0136, 0141, 0151, 0153, 0162, 0185, 0189, 0191 and 0211.
-- Glossary: Retention, Withdrawal tombstone (removed), Skipped entry, Firing and Consent history.
+  0064, 0077, 0095, 0098, 0101, 0114, 0120, 0121, 0125, 0127, 0128, 0129, 0130, 0131, 0136, 0141,
+  0151, 0153, 0162, 0172, 0185, 0189, 0190, 0191 and 0211.
+- Glossary: Retention, Withdrawal tombstone (removed), Skipped entry, Discard and Consent history.

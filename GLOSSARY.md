@@ -291,8 +291,9 @@ _Avoid_: Backup, dump, contact export (that is the **CSV export**)
 **Retention**:
 How long a row is kept before it is deleted by age. Facts have none: an Event, an Outbound message,
 a Skipped entry, a Firing or a Suppression is never deleted by age, so a Segment condition, a
-Trigger and every report read the whole history; only Erasure, a Contact's refusal of engagement
-tracking (its past opens and clicks) and the deletion of the Workspace remove them. With the
+Trigger and every report read the whole history. An Erasure deletes or anonymises what names its
+Contact, a refusal of engagement tracking deletes the Contact's past opens and clicks, and the
+deletion of a Workspace removes its rows. With the
 Enterprise feature a Workspace sets how long its **Audit log** keeps an Audit entry, which is
 otherwise never deleted. Working rows that record no fact end by age (an unverified User, a Test
 inbox's Captured messages, a receipt of a redelivered fact).
@@ -1224,8 +1225,9 @@ kept, so what refers to it still shows its name and reports still count it. It i
 except a Workspace within its window. A row in **Live use** cannot be discarded. A kind nothing can
 refer to (a Template, a Brand kit, a Webhook endpoint, a Membership, an Invitation) is deleted
 outright, and so is a Tag unless it is in **Definition use**. Fact rows (Events, Outbound
-messages, Audit entries, Suppressions) are neither discarded nor deleted: only **Retention** and
-erasure remove them.
+messages, Audit entries, Suppressions) are neither discarded nor deleted by age: only an erasure (of a
+Contact or a Workspace), a refusal of engagement tracking and the Audit log's **Retention** act on
+them.
 _Avoid_: Archive, soft delete, trash, tombstone (a tombstone is what a removed row leaves: the row an
 erased Workspace leaves, a **User tombstone**)
 

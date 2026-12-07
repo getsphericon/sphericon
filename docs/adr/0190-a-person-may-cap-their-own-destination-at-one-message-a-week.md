@@ -6,6 +6,8 @@ terms: [Personal frequency cap]
 
 # A person may cap their own Destination at one marketing message a week
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class.
+
 > **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:**
 > clearing the cap takes the proof value only the page's verification constructs; a Merge records the
 > cap again on the Destination the survivor keeps, with the provenance `merge`, as it records a
