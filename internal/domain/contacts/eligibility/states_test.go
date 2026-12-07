@@ -30,6 +30,9 @@ import (
 // (fixtures/unsubscribes.yml, suppressions.yml, confirmations.yml).
 var matrixDay = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 
+// none is a Contact's standing on a Channel it has no Destination on.
+var none = eligibility.ChannelState{State: eligibility.StateNone}
+
 // statesOf reads the Channel states of every Contact of a Workspace in one call.
 func statesOf(t *testing.T, env *testhelper.TestEnv, ws int64) map[int64]eligibility.ContactStates {
 	t.Helper()
@@ -50,14 +53,17 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 	states := statesOf(t, env, fixtures.TyrellID)
 
 	assert.Equal(t, eligibility.ContactStates{
-		Email: eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanEmail, State: eligibility.StateMayReceive},
-		SMS:   eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanPhone, State: eligibility.StateNeedsConfirmation},
+		Email:    eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanEmail, State: eligibility.StateMayReceive},
+		SMS:      eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanPhone, State: eligibility.StateNeedsConfirmation},
+		Telegram: none,
 	}, states[fixtures.TyrellMatrixCleanID])
 	assert.Equal(t, eligibility.ContactStates{
 		Email: eligibility.ChannelState{
 			Destination: fixtures.TyrellMatrixSuppressedEmail, State: eligibility.StateSuppressed,
 			Suppression: &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay},
 		},
+		SMS:      none,
+		Telegram: none,
 	}, states[fixtures.TyrellMatrixSuppressedID])
 	assert.Equal(t, eligibility.ContactStates{
 		Email: eligibility.ChannelState{
@@ -69,6 +75,7 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 			OptOuts:      []eligibility.OptOut{{Scope: eligibility.SourceEverything, At: matrixDay}},
 			Confirmation: &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceImported, At: matrixDay},
 		},
+		Telegram: none,
 	}, states[fixtures.TyrellMatrixUnsubEverythingID])
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: fixtures.TyrellMatrixUnsubBroadcastsEmail, State: eligibility.StateOptedOut,
@@ -172,7 +179,7 @@ func TestChannelStatesOnTelegram(t *testing.T) {
 		Destination: "77407", State: eligibility.StateOptedOut,
 		OptOuts: []eligibility.OptOut{{Scope: eligibility.SourceBroadcasts, At: time.Date(2026, 2, 2, 0, 0, 0, 0, time.UTC)}},
 	}, states[fixtures.ContactLacunaStoppedID].Telegram)
-	assert.Equal(t, eligibility.ChannelState{}, states[fixtures.ContactLacunaAdaID].Telegram)
+	assert.Equal(t, none, states[fixtures.ContactLacunaAdaID].Telegram)
 }
 
 // stateOfReason is the Channel state each reason Send eligibility gives a Broadcast means, "" for

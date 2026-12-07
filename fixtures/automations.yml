@@ -1058,3 +1058,12 @@
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 12}}'
+# Vantage: the Automation one of its Contacts opted out of alone.
+- id: 2232 # fixture: AutomationVantageWelcome
+  revision: 1
+  name: Welcome
+  status: active
+  live_version_id: 2232
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

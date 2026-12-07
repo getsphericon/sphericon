@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -217,6 +218,9 @@ type Inputs interface {
 	EngagementTrackingByMember(source *siteapi.SiteRecordEngagementTrackingInput) engagementtracking.MemberInput
 	// goverter:enum:transform value
 	EngagementTrackingChannel(source siteapi.EngagementTrackingChannel) channels.Channel
+	// A Channel state is Send eligibility's (ADR 0213), member by member: see ChannelStateToResource.
+	// goverter:enum:transform value
+	ChannelStateIn(source siteapi.ChannelState) eligibility.State
 	// goverter:enum:transform value
 	EngagementTrackingState(source siteapi.EngagementTrackingState) engagementtrackingconsent.State
 	// Where an email Broadcast's Test send goes. OnlyTo is a Connection's (ADR 0132), which /site has

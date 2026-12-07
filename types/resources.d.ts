@@ -1038,6 +1038,13 @@ export default interface Resources {
       "webPush": "Web Push",
       "whatsApp": "WhatsApp"
     },
+    "channelStates": {
+      "may_receive": "may receive",
+      "needs_confirmation": "needs confirmation",
+      "none": "none",
+      "opted_out": "opted out",
+      "suppressed": "suppressed"
+    },
     "conditions": {
       "archivedSender": "{{name}} (archived)",
       "attributes": {
@@ -1066,6 +1073,15 @@ export default interface Resources {
         "value": "Value",
         "values": "Values"
       },
+      "channelStateFields": {
+        "email": "Email state",
+        "sms": "SMS state",
+        "telegram": "Telegram state"
+      },
+      "channelStateOperators": {
+        "is": "is one of",
+        "isNot": "is not one of"
+      },
       "eventOperators": {
         "atLeast": "at least (times)",
         "atMost": "at most (times)",
@@ -1075,9 +1091,7 @@ export default interface Resources {
       "fields": {
         "birthday": "Birthday",
         "property": "Event property",
-        "sms": "SMS",
-        "tag": "Tag",
-        "telegram": "Telegram"
+        "tag": "Tag"
       },
       "hasOperators": {
         "doesNotHave": "does not have",

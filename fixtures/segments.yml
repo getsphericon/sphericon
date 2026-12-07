@@ -62,7 +62,7 @@
 - id: 7400 # fixture: SegmentWithoutTelegram
   revision: 1
   name: Not on Telegram
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"telegram","operator":"doesNotHave"}]}'
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"is","states":["none"]}]}'
   workspace_id: 1
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
@@ -149,14 +149,14 @@
 - id: 7500 # fixture: SegmentTyrellTextable
   revision: 1
   name: Can be texted
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"sms","operator":"has"}]}'
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}'
   workspace_id: 56
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 7501 # fixture: SegmentTyrellUntextable
   revision: 1
   name: Cannot be texted
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"sms","operator":"doesNotHave"}]}'
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"isNot","states":["may_receive"]}]}'
   workspace_id: 56
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -308,14 +308,14 @@
 - id: 22001
   revision: 1
   name: SMS workshop subscribers
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"sms","operator":"has"}]}'
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}'
   workspace_id: 20
   created_at: '{{hoursAgo 240}}'
   updated_at: '{{hoursAgo 240}}'
 - id: 22002
   revision: 1
   name: Study club members on Telegram
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"telegram","operator":"has"}]}'
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"isNot","states":["none"]}]}'
   workspace_id: 20
   created_at: '{{hoursAgo 240}}'
   updated_at: '{{hoursAgo 240}}'

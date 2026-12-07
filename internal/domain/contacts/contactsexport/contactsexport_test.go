@@ -101,6 +101,24 @@ func TestADestinationOptedOutAndSuppressedShowsBoth(t *testing.T) {
 	assert.Equal(t, "2026-01-01T00:00:00Z", confirmed["email.confirmedAt"])
 }
 
+// A Contact without a Destination on a Channel, whose Channel state is none, has empty cells there.
+func TestAContactWithoutADestinationHasEmptyChannelCells(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	rows := export(t, env, env.DB.Scoped(fixtures.TyrellID), nil, contactsexport.ColumnEmail, contactsexport.ColumnSMSChannel)
+
+	phoneless := rowOf(t, rows, fixtures.TyrellMatrixSuppressedEmail)
+	assert.Equal(t, map[string]string{
+		"email":                 fixtures.TyrellMatrixSuppressedEmail,
+		"sms.state":             "",
+		"sms.optedOutScopes":    "",
+		"sms.optedOutAt":        "",
+		"sms.suppressionReason": "",
+		"sms.confirmation":      "",
+		"sms.confirmedAt":       "",
+	}, phoneless)
+}
+
 // A Segment's export holds its members only.
 func TestASegmentsExportHoldsItsMembers(t *testing.T) {
 	env := testhelper.Setup(t)

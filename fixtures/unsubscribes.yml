@@ -236,3 +236,60 @@
   workspace_id: 20
   created_at: '{{hoursAgo 30}}'
   updated_at: '{{hoursAgo 30}}'
+# Vantage: opted out of everything on every Channel, of Broadcasts and of one Automation alone.
+- id: 22321
+  channel: email
+  destination: everything@vantage.test
+  sending_source: everything
+  contact_id: 22323
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22322
+  channel: sms
+  destination: '+14155552323'
+  sending_source: everything
+  contact_id: 22323
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22323
+  channel: telegram
+  destination: '22323'
+  sending_source: everything
+  contact_id: 22323
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22324
+  channel: email
+  destination: broadcasts@vantage.test
+  sending_source: broadcasts
+  contact_id: 22324
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22325
+  channel: telegram
+  destination: '22324'
+  sending_source: broadcasts
+  contact_id: 22324
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22326
+  channel: email
+  destination: automation@vantage.test
+  sending_source: 'automation:2232'
+  contact_id: 22325
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22327
+  channel: telegram
+  destination: '22325'
+  sending_source: 'automation:2232'
+  contact_id: 22325
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -1074,3 +1074,11 @@
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 12}}'
+- id: 2232
+  automation_id: 2232
+  trigger_action: signed_up
+  version: 1
+  steps: '{"id":"22320000-0000-4000-8000-000000000000","steps":[{"id":"22320000-0000-4000-8000-000000000001","type":"wait","seconds":3600}]}'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

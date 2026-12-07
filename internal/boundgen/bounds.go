@@ -405,6 +405,11 @@ var Bounds = []Bound{
 	},
 	{Name: "ConditionWithinDays", Spec: site, Schema: "WithinLastTestInput", Property: "days"},
 	{
+		Name: "ConditionChannelStates", Doc: "are the Channel states a channelState leaf compares the Contact's with.",
+		Spec: site, Schema: "ChannelStateLeafInput", Property: "states",
+		Owners: []string{"internal/domain/contacts/condition"},
+	},
+	{
 		Name: "ConditionEventTimes", Doc: "is how many Events of an action a condition leaf counts.",
 		Spec: site, Schema: "EventLeafInput", Property: "times",
 		Owners: []string{"internal/domain/contacts/condition"},

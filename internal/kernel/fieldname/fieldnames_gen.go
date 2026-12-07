@@ -260,6 +260,7 @@ const (
 	SourceColumn                       = "sourceColumn"
 	StartedAt                          = "startedAt"
 	State                              = "state"
+	States                             = "states"
 	Stats                              = "stats"
 	Status                             = "status"
 	Step                               = "step"

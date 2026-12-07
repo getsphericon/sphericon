@@ -71,13 +71,6 @@ type tagLeaf struct {
 	test presenceTest
 }
 
-// reachLeaf tests whether the Contact can be reached on a Channel it is reached on by more than an
-// attribute: reach is that predicate (telegramReach, textable).
-type reachLeaf struct {
-	reach func() predicate.Contact
-	test  presenceTest
-}
-
 // customFieldLeaf tests the Custom field key by a text, presence, number, moment or withinLast
 // test. Whether the test fits the field's type is data, checked when the leaf compiles (fits).
 type customFieldLeaf struct {
@@ -128,8 +121,7 @@ type textTest struct {
 	value   string
 }
 
-// presenceTest asks whether a value is set (or a Tag, a Telegram Binding, an eligible phone had),
-// or not.
+// presenceTest asks whether a value is set (or a Tag had), or not.
 type presenceTest struct{ set bool }
 
 // numberTest compares a number with value by op, as its comparison says.
@@ -226,23 +218,25 @@ func decodeSkipping(g conditiontree.Group) group {
 }
 
 // entry is a stored entries[] item: a nested group or a leaf, as its `kind` says, with the fields
-// of every kind of leaf. Operator is a Tag, Telegram or SMS leaf's HasOperator or an event leaf's
-// EventCountOperator.
+// of every kind of leaf. Channel is an engagementTracking leaf's TrackingChannel or a channelState
+// leaf's StateChannel; Operator is a Tag leaf's HasOperator, a channelState leaf's
+// ChannelStateOperator or an event leaf's EventCountOperator.
 type entry struct {
-	Kind       conditiontree.Kind            `json:"kind"`
-	Attribute  conditiontree.Attribute       `json:"attribute"`
-	Channel    conditiontree.TrackingChannel `json:"channel"`
-	Name       string                        `json:"name"`
-	Operator   string                        `json:"operator"`
-	Key        string                        `json:"key"`
-	Of         *source                       `json:"of"`
-	Test       json.RawMessage               `json:"test"`
-	Action     string                        `json:"action"`
-	Times      *int                          `json:"times"`
-	WithinDays *int                          `json:"withinDays"`
-	Filter     *conditiontree.EventFilter    `json:"filter"`
-	Step       automationstep.ID             `json:"step"`
-	Engagement conditiontree.Engagement      `json:"engagement"`
+	Kind       conditiontree.Kind           `json:"kind"`
+	Attribute  conditiontree.Attribute      `json:"attribute"`
+	Channel    string                       `json:"channel"`
+	Name       string                       `json:"name"`
+	Operator   string                       `json:"operator"`
+	States     []conditiontree.ChannelState `json:"states"`
+	Key        string                       `json:"key"`
+	Of         *source                      `json:"of"`
+	Test       json.RawMessage              `json:"test"`
+	Action     string                       `json:"action"`
+	Times      *int                         `json:"times"`
+	WithinDays *int                         `json:"withinDays"`
+	Filter     *conditiontree.EventFilter   `json:"filter"`
+	Step       automationstep.ID            `json:"step"`
+	Engagement conditiontree.Engagement     `json:"engagement"`
 }
 
 // source is a property test's `of`: whose properties it reads, by its `kind`, and the name of the
@@ -306,18 +300,8 @@ func decodeEntry(raw json.RawMessage, p place, sub func(conditiontree.Group) (no
 			return nil, errors.New("tag name is required")
 		}
 		return tagLeaf{name: name, test: has}, nil
-	case conditiontree.KindTelegram:
-		has, err := hasOrNot(e.Operator)
-		if err != nil {
-			return nil, err
-		}
-		return reachLeaf{reach: telegramReach, test: has}, nil
-	case conditiontree.KindSms:
-		has, err := hasOrNot(e.Operator)
-		if err != nil {
-			return nil, err
-		}
-		return reachLeaf{reach: textable, test: has}, nil
+	case conditiontree.KindChannelState:
+		return decodeChannelState(e)
 	case conditiontree.KindEngagementTracking:
 		return decodeEngagementTracking(e)
 	case conditiontree.KindCustomField:
@@ -406,7 +390,7 @@ func decodePropertyTest(e entry) (string, propertyTest, error) {
 	return e.Key, pt, nil
 }
 
-// hasOrNot is the presence test of a Tag, Telegram or SMS leaf: has or doesNotHave.
+// hasOrNot is the presence test of a Tag leaf: has or doesNotHave.
 func hasOrNot(op string) (presenceTest, error) {
 	switch conditiontree.HasOperator(op) {
 	case conditiontree.Has:
