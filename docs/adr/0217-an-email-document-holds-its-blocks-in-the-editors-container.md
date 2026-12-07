@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR 0218 (an email is written in BlockNote, whose document has no container)
 build: done
 ---
 
