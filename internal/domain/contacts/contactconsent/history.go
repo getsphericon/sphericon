@@ -72,6 +72,22 @@ type held struct {
 	current     bool
 }
 
+// historyRead is what a Contact's Consent history and its opt-outs' messages are assembled from.
+type historyRead struct {
+	destinations map[channels.Channel][]held
+	// facts are the consent Events read back, by Channel and Destination, in the order they
+	// occurred; own the Contact's own among them, the Telegram ones' Destination found by
+	// telegramUser; telegramUnknown the entries of Telegram Events no Destination could be found for.
+	facts           map[destKey][]factEvent
+	own             []factEvent
+	telegramUnknown []HistoryEntry
+	optOuts         map[destKey][]*ent.Unsubscribe
+	confirmations   map[destKey][]*ent.Confirmation
+	suppressions    map[destKey][]*ent.Suppression
+	tracking        map[destKey][]*ent.EngagementTrackingConsent
+	stamps          map[destKey][]*ent.ConsentStamp
+}
+
 // histories is the Consent history of each Destination the Contact has or had on each Channel
 // (ADR 0141): the ones it holds now (current, on Telegram the chat that fares best first) and the
 // ones its consent rows or consent Events name. A Destination's facts are read by the Destination,
@@ -114,22 +130,6 @@ func (r *historyRead) histories() (map[channels.Channel][]DestinationHistory, er
 		out[ch] = hs
 	}
 	return out, nil
-}
-
-// historyRead is what a Contact's Consent history and its opt-outs' messages are assembled from.
-type historyRead struct {
-	destinations map[channels.Channel][]held
-	// facts are the consent Events read back, by Channel and Destination, in the order they
-	// occurred; own the Contact's own among them, the Telegram ones' Destination found by
-	// telegramUser; telegramUnknown the entries of Telegram Events no Destination could be found for.
-	facts           map[destKey][]factEvent
-	own             []factEvent
-	telegramUnknown []HistoryEntry
-	optOuts         map[destKey][]*ent.Unsubscribe
-	confirmations   map[destKey][]*ent.Confirmation
-	suppressions    map[destKey][]*ent.Suppression
-	tracking        map[destKey][]*ent.EngagementTrackingConsent
-	stamps          map[destKey][]*ent.ConsentStamp
 }
 
 // destKey names a Destination on a Channel.
@@ -209,9 +209,9 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 			r.own = append(r.own, fe)
 		}
 	}
-	for _, fe := range read {
-		if k := (destKey{fe.fact.Channel, fe.fact.Destination}); r.holds(k.channel, k.destination) {
-			r.facts[k] = append(r.facts[k], fe)
+	for i := range read {
+		if k := (destKey{read[i].fact.Channel, read[i].fact.Destination}); r.holds(k.channel, k.destination) {
+			r.facts[k] = append(r.facts[k], read[i])
 		}
 	}
 	if err := r.readRows(ctx, m.states, s); err != nil {
@@ -291,7 +291,7 @@ func (r *historyRead) readRows(ctx context.Context, states *eligibility.Module, 
 // optOutEvent is the latest of the Contact's own Events that opted destination out of src on ch;
 // nil when none is kept. An observation that changed nothing opted nothing out.
 func (r *historyRead) optOutEvent(ch channels.Channel, destination string, src sendingsource.Source) *ent.Event {
-	for i := len(r.own) - 1; i >= 0; i-- {
+	for i := range slices.Backward(r.own) {
 		f := r.own[i].fact
 		if f.Channel == ch && f.Kind == events.ConsentOptedOut && !f.ChangedNothing && f.Destination == destination &&
 			f.SendingSource != nil && *f.SendingSource == src {
