@@ -65,9 +65,9 @@ func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateIn
 }
 
 // linted lints each email step of the draft, else the live version, at any depth of its tree: the
-// version Publish arms. A step's body is stored rendered, so it is linted as it was written or as
-// its document rendered, as it goes out through its Integration (Outbound send's LintEmail); a step
-// that cannot render was refused by the save.
+// version Publish arms. A step's body is stored rendered from its document, so it is linted as it
+// goes out through its Integration (Outbound send's LintEmail); a step that cannot render was
+// refused by the save.
 func (v *Views) linted(ctx context.Context, s *ent.Scoped, a *ent.Automation) (EditorView, error) {
 	out := EditorView{Automation: a}
 	version := versioneddefinition.Base(a)

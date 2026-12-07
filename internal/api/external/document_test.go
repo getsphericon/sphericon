@@ -68,46 +68,6 @@ func TestExternalTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	assert.NotContains(t, upd.Body, "Hello")
 }
 
-func TestExternalTemplateBodyOnlyWriteStoresNoDocument(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-	ctx := t.Context()
-
-	res, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name: "Html", Body: externalapi.NewOptString("<p>Hi</p>"),
-	})
-	require.NoError(t, err)
-	assert.True(t, res.Doc.Null, "a body sent as HTML has no document")
-	row := env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
-	assert.Empty(t, row.Doc)
-	assert.Nil(t, row.EditorVersion)
-
-	// A body written over a document clears it.
-	id := entityIDString(fixtures.TemplateAuthoredID)
-	authored := env.DB.EmailTemplate.GetX(ctx, int64(id))
-	clr, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Revision: externalapi.Revision(authored.Revision), Body: externalapi.NewOptString("<p>Plain</p>")},
-		externalapi.TemplatesUpdateParams{ID: id})
-	require.NoError(t, err)
-	assert.True(t, clr.Doc.Null)
-	row = env.DB.EmailTemplate.GetX(ctx, int64(id))
-	assert.Empty(t, row.Doc)
-	assert.Nil(t, row.EditorVersion)
-	assert.Equal(t, "<p>Plain</p>", row.Body)
-}
-
-// /api writes a body or a document, not both: the console's body beside its document is a /site
-// rule (ADR 0206).
-func TestExternalTemplatesRefuseABodyAndADocumentTogether(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-
-	_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
-		Name: "Both", Body: externalapi.NewOptString("<p>x</p>"),
-		Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("x")),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-}
-
 func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
@@ -118,12 +78,6 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "level")
-
-	_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name: "Both", Body: externalapi.NewOptString("<p>x</p>"),
-		Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("x")),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 
 	// A document written under an injection is refused as any other invalid one: it names
 	// what is wrong with the document, never repairs it.
@@ -138,7 +92,7 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 	hostileRefused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, hostileRefused.Detail.Or(""), "absolute URL")
 
-	stored := env.DB.EmailTemplate.Query().Where(emailtemplate.NameIn("Bad", "Both", "Hostile")).IDsX(ctx)
+	stored := env.DB.EmailTemplate.Query().Where(emailtemplate.NameIn("Bad", "Hostile")).IDsX(ctx)
 	assert.Empty(t, stored, "nothing is stored")
 }
 
@@ -169,16 +123,6 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	r := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, r.Detail.Or(""), "level")
 	assert.Equal(t, stored, *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body, "nothing is stored")
-
-	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(authored.ID))),
-		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<p>x</p>"), Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("x"))}),
-	}, authored)
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-
-	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(authored.ID))), Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<p>Plain</p>")})},
-		authored)
-	require.NoError(t, err)
-	assert.Empty(t, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Doc)
 }
 
 // An external read-then-write keeps an email step's document: the step carries it on read, and
@@ -201,9 +145,8 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	assert.False(t, step.Doc.Null, "the step carries its document")
 	assert.Equal(t, emaildoc.EditorVersion(), step.EditorVersion.Value)
 
-	// Read, change the document, write it back (without the body).
-	written := resendEmailStep(t, step)
-	written.Body = externalapi.OptString{}
+	// Read, change the document, write it back: the body is read, never written.
+	written := resendEmailStep(step)
 	written.Doc = externalapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Second"))
 	upd, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(written)},
 		externalapi.AutomationsUpdateParams{ID: res.ID})
@@ -212,29 +155,27 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	assert.Contains(t, second.Body, "Second")
 	assert.False(t, second.Doc.Null)
 
-	// Writing the body with the document is refused, naming the step.
-	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(resendEmailStep(t, second))},
-		externalapi.AutomationsUpdateParams{ID: res.ID})
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refused.Detail.Or(""), fmt.Sprintf("step %s (email)", uuid.UUID(second.ID)))
-
-	// An invalid document refuses the save; the stored step is unchanged.
-	bad := resendEmailStep(t, second)
-	bad.Body = externalapi.OptString{}
+	// An invalid document refuses the save, naming the step; the stored step is unchanged.
+	bad := resendEmailStep(second)
 	bad.Doc = externalapi.NewOptNilEditorDocument(badHeadingDoc())
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(bad)},
 		externalapi.AutomationsUpdateParams{ID: res.ID})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	assert.Contains(t, refused.Detail.Or(""), fmt.Sprintf("step %s (email)", uuid.UUID(second.ID)))
 	stored := testhelper.LatestSteps(ctx, t, env.DB, int64(res.ID))
 	assert.Contains(t, stored.Steps[0].Payload.(automationstep.Email).Body, "Second")
 }
 
-// resendEmailStep is an email step read back as the step a write sends: the editor version is the
-// save's own, so it is left out.
-func resendEmailStep(t *testing.T, step externalapi.EmailStep) externalapi.EmailStepInput {
-	t.Helper()
-	step.EditorVersion = externalapi.OptString{}
-	return testhelper.Resend[externalapi.EmailStepInput](t, &step)
+// resendEmailStep is an email step read back as the step a write sends: its id, subject, document
+// and Integration. The body is the server's render and the editor version the save's own, so
+// neither is written (ADR 0216).
+func resendEmailStep(step externalapi.EmailStep) externalapi.EmailStepInput {
+	return externalapi.EmailStepInput{
+		ID:            externalapi.NewOptStepId(step.ID),
+		Subject:       step.Subject,
+		Doc:           externalapi.OptNilEditorDocument{Value: step.Doc.Value, Set: true, Null: step.Doc.Null},
+		IntegrationId: externalapi.OptNilEntityId{Value: step.IntegrationId.Value, Set: true, Null: step.IntegrationId.Null},
+	}
 }
 
 func TestExternalEmailLintTakesADocument(t *testing.T) {
@@ -242,21 +183,13 @@ func TestExternalEmailLintTakesADocument(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
 	ctx := t.Context()
 
-	res, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("Hi {{ first_name }}"))})
+	res, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: testhelper.ParagraphDoc("Hi {{ first_name }}")})
 	require.NoError(t, err)
 	assert.Empty(t, res.Errors)
 
-	got, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: externalapi.NewOptEditorDocument(badHeadingDoc())})
+	got, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: badHeadingDoc()})
 	require.NoError(t, err)
 	codes := lo.Map(got.Errors, func(f externalapi.LintFinding, _ int) externalapi.LintCode { return f.Code })
 	require.Equal(t, []externalapi.LintCode{externalapi.LintCodeInvalidContent}, codes)
 	assert.Contains(t, got.Errors[0].Detail.Or(""), "level")
-
-	_, err = c.EmailLintLint(ctx, &externalapi.LintEmailInput{
-		Body: externalapi.NewOptString("<p>x</p>"), Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("x")),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-
-	_, err = c.EmailLintLint(ctx, &externalapi.LintEmailInput{})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 }

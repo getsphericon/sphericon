@@ -359,19 +359,6 @@ func TestMCPToolCallReturnsTheAPIResult(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 }
 
-// A body an agent saves over MCP is stored as written, like one saved through the API (ADR 0118).
-func TestMCPStoresBodiesAsWritten(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesWrite))
-	body := `<p onclick="track()">Hi {{ first_name }}</p><form action="https://example.com/s"></form>`
-
-	res := call(t, s, "templates_create", map[string]any{"name": "As written", "body": body})
-	require.False(t, res.IsError, res.Text)
-	var created map[string]any
-	require.NoError(t, json.Unmarshal([]byte(res.Text), &created))
-	assert.Equal(t, wrapped(body), created["body"])
-}
-
 // An agent reads the Provider limit and 24-hour usage of the Integrations over MCP,
 // with the same scope the /api read needs.
 func TestMCPIntegrationsListReadsProviderLimitAndUsage(t *testing.T) {

@@ -8,8 +8,8 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
-import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { skippedEntriesListQuery } from '../../utils/listQueries.ts'
 
 /**
@@ -55,12 +55,7 @@ export function SkippedEntriesPage() {
             ? { ...textFilter.empty, title: t(($) => $.automations.noSkippedEntriesMatch) }
             : { title: t(($) => $.automations.noSkippedEntries) }
         }
-        onRowClick={(record) =>
-          void navigate({
-            to: contactsDetailRoute.to,
-            params: { workspaceId, contactId: record.contactId },
-          })
-        }
+        rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         columns={[
           {
             accessor: 'contactId',

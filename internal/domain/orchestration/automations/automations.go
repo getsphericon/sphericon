@@ -104,7 +104,6 @@ var (
 	// enrolls into the Automation (ADR 0126). The message names the Rules.
 	ErrDateTriggerEnrolledInto = validation.Conflict("automations: a rule enrolls into the automation", i18n.ErrorsAutomationDateTriggerEnrolledInto)
 
-	errBodyAndDoc = errors.New("automations: a step writes a body or a doc, not both")
 	// errEventWithoutTime: an Event handed to OnEvent without when it occurred.
 	errEventWithoutTime = errors.New("automations: the Event has no occurred_at")
 )
@@ -560,11 +559,10 @@ func (m *Module) checkDateFields(ctx context.Context, s *ent.Scoped, steps autom
 	return nil
 }
 
-// build renders every email step that holds a document to its body, in the same save (ADR 0040,
-// the Template rules): a step with a document and a body is refused, and a document that cannot
-// be rendered refuses the whole save, naming the step by its id and kind. A step with no document
-// is left as it is, so a body-only write stores no document. The steps are identified first
-// (identify), so every refusal of the save can name its Step.
+// build renders every email step's document to its body, in the same save (ADR 0040, the Template
+// rules): a document that cannot be rendered refuses the whole save, naming the step by its id and
+// kind. A step is its document (ADR 0216): one with none has nothing written, and an empty body.
+// The steps are identified first (identify), so every refusal of the save can name its Step.
 func (m *Module) build(ctx context.Context, written automationstep.Path) (automationstep.Path, error) {
 	steps, err := identify(written)
 	if err != nil {
@@ -572,17 +570,15 @@ func (m *Module) build(ctx context.Context, written automationstep.Path) (automa
 	}
 	return automationstep.Map(steps, func(_ int, st *automationstep.Step) (automationstep.Step, error) {
 		s, ok := st.Payload.(automationstep.Email)
-		if !ok || len(s.Doc) == 0 {
+		if !ok {
 			return *st, nil
 		}
-		var body *string
-		if s.Body != "" {
-			body = &s.Body
+		if len(s.Doc) == 0 {
+			s.Body, s.EditorVersion = "", ""
+			return automationstep.Step{ID: st.ID, Payload: s}, nil
 		}
-		c, err := emailrender.ResolveContent(ctx, m.renderer, &s.Subject, body, s.Doc, errBodyAndDoc)
+		c, err := emailrender.ResolveContent(ctx, m.renderer, &s.Subject, s.Doc)
 		switch {
-		case errors.Is(err, errBodyAndDoc):
-			return automationstep.Step{}, refuse(st, "write a body or a doc, not both")
 		case errors.Is(err, emailrender.ErrInvalidContent):
 			return automationstep.Step{}, refuse(st, validation.Message(err))
 		case err != nil:

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   siteTemplatesGetOptions,
@@ -31,14 +32,17 @@ const EDIT_ROUTE = routeMount(templatesEditRoute, {
   templateId: testId(7),
 })
 
-// A Template written as HTML, as /site reads it.
+// A Template as /site reads it: its document, and the body the server rendered from it (ADR 0216).
 const STORED = {
   id: testId(7),
   name: 'Welcome',
   subject: 'Hi',
-  body: '<p>x</p>',
-  doc: null,
-  editorVersion: null,
+  body: '<p>Welcome to the course</p>',
+  doc: {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Welcome to the course' }] }],
+  },
+  editorVersion: '1.8.15',
   authors: [],
   revision: 1,
   ...TIMESTAMPS,
@@ -81,7 +85,7 @@ test('creating a template sends the form as it is, refreshes the list and opens 
   await screen.getByLabelText('Subject').fill('Hi')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ name: 'Welcome', subject: 'Hi', body: '', doc: null }])
+  await expect.poll(() => bodies).toEqual([{ name: 'Welcome', subject: 'Hi', doc: null }])
   await expect.element(screen.getByText('Template created')).toBeInTheDocument()
   await expectAccessible()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
@@ -110,7 +114,7 @@ test('a blank name is refused under its field, and nothing is created', async ()
   await expect
     .element(screen.getByLabelText('Name', { exact: false }))
     .toHaveAttribute('aria-invalid', 'true')
-  expect(bodies).toEqual([{ name: '  ', subject: '', body: '', doc: null }])
+  expect(bodies).toEqual([{ name: '  ', subject: '', doc: null }])
   expect(router.state.location.pathname).toBe(CREATE_ROUTE.initialPath)
 })
 
@@ -196,7 +200,8 @@ test('leaving with changes asks, and after a Save leaving asks nothing', async (
     }),
   )
   const { screen, router } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-  await screen.getByLabelText('Body').fill('<p>Rewritten</p>')
+  await screen.getByText('Welcome to the course').click()
+  await userEvent.keyboard('{End}, rewritten')
   await screen.getByRole('link', { name: 'Cancel' }).click()
 
   await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()

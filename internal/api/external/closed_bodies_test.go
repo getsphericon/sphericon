@@ -29,6 +29,9 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 		{"in the content", func(body map[string]any) {
 			body["content"].(map[string]any)["subjct"] = "Hello"
 		}, "content.subjct"},
+		{"a body in the content, which is the render of its document (ADR 0216)", func(body map[string]any) {
+			body["content"].(map[string]any)["body"] = "<p>Hello</p>"
+		}, "content.body"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

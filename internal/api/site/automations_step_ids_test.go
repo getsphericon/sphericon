@@ -26,7 +26,7 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Ids", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(
-			siteapi.EmailStepInput{Subject: "Hi", Body: siteapi.NewOptString("<p>Hi</p>")},
+			siteapi.EmailStepInput{Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi"))},
 			siteapi.WaitStepInput{Seconds: 60},
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
@@ -45,7 +45,7 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 
 	resent := testhelper.SitePath(
 		siteapi.ApplyTagStepInput{Tag: "new"},
-		siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(ids[0]))), Subject: "Hi again", Body: siteapi.NewOptString("<p>Hi</p>")},
+		siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(ids[0]))), Subject: "Hi again", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi"))},
 		siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(ids[1]))), Seconds: 120},
 	)
 	resent.ID = siteapi.NewOptStepId(first.ID)

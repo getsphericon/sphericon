@@ -77,6 +77,12 @@ const NESTING: NestedOptions = {
   ],
 }
 
+// Tiptap places the handle at the top of the block's box (`left-start`), and the editor's blocks
+// carry their spacing as padding inside that box (a heading's 14px above its line), so the handle
+// stood above the text it moves. Centered on the block (`left`), it stands beside it. A constant:
+// the wrapper rebuilds its plugin when this object changes.
+const BESIDE_BLOCK: NonNullable<DragHandleProps['computePositionConfig']> = { placement: 'left' }
+
 // The handle beside the block under the pointer, as in Notion: drag it to move the block, click it
 // for the block's actions. The editor ships none (`@react-email/editor` 1.8), so it is Tiptap's own
 // DragHandle, the documented extension for the editor Tiptap builds on. The menu selects the block,
@@ -95,6 +101,7 @@ function BlockHandle({ editor }: { editor: Editor }) {
       onNodeChange={({ node, pos }) => {
         block.current = node ? { node, pos } : null
       }}
+      computePositionConfig={BESIDE_BLOCK}
     >
       <Menu
         position="bottom-start"

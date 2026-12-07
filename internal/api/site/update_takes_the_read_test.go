@@ -181,8 +181,10 @@ func TestSiteIntegrationUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	assert.JSONEq(t, string(stored), string(kept), "the redacted secret the read shows keeps the stored one")
 }
 
+// The draft's document is saved again and rendered by the editor's export, as the fixture's body
+// was, so the body reads back unchanged.
 func TestSiteEmailBroadcastUpdateTakesTheBroadcastAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.SetupWithTheEditorsExport(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	get := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
@@ -402,13 +404,14 @@ func TestSiteTemplateUpdateTakesATemplateWrittenInTheEditorAsRead(t *testing.T) 
 	assert.Equal(t, read.Subject, updated.Subject)
 }
 
-// A Template written as HTML reads a null document, which its update takes: the body is read.
-func TestSiteTemplateUpdateTakesATemplateWrittenAsHTMLAsRead(t *testing.T) {
+// A Template with nothing written yet reads a null document, which its update takes: the null
+// keeps it empty, and the edit of the subject is saved.
+func TestSiteTemplateUpdateTakesATemplateWithNoDocumentAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Html", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString("<p>First</p>"),
+		Name: "Unwritten", Subject: siteapi.NewOptString("Hi"),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	get := siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}
@@ -416,15 +419,15 @@ func TestSiteTemplateUpdateTakesATemplateWrittenAsHTMLAsRead(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, read.Doc.Null)
 	body := testhelper.Resend[siteapi.SiteUpdateTemplateInput](t, read)
-	body.Body = siteapi.NewOptString("<p>Second</p>")
+	body.Subject = siteapi.NewOptString("Hello")
 
 	updated, err := c.SiteTemplatesUpdate(ctx, &body, siteapi.SiteTemplatesUpdateParams(get))
 	require.NoError(t, err)
 
-	assert.Equal(t, "<p>Second</p>", updated.Body)
+	assert.Empty(t, updated.Body)
 	assert.True(t, updated.Doc.Null)
-	assert.Equal(t, "Html", updated.Name)
-	assert.Equal(t, "Hi", updated.Subject)
+	assert.Equal(t, "Unwritten", updated.Name)
+	assert.Equal(t, "Hello", updated.Subject)
 }
 
 func TestSiteMembershipUpdateTakesTheMembershipAsRead(t *testing.T) {

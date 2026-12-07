@@ -5547,12 +5547,6 @@ func (s AutomationStepInputSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Subject)
 			}
 			{
-				if s.Body.Set {
-					e.FieldStart("body")
-					s.Body.Encode(e)
-				}
-			}
-			{
 				if s.Doc.Set {
 					e.FieldStart("doc")
 					s.Doc.Encode(e)
@@ -26156,12 +26150,6 @@ func (s *EmailBroadcastContentInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Body.Set {
-			e.FieldStart("body")
-			s.Body.Encode(e)
-		}
-	}
-	{
 		if s.Doc.Set {
 			e.FieldStart("doc")
 			s.Doc.Encode(e)
@@ -26169,13 +26157,12 @@ func (s *EmailBroadcastContentInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEmailBroadcastContentInput = [6]string{
+var jsonFieldsNameOfEmailBroadcastContentInput = [5]string{
 	0: "channel",
 	1: "subject",
 	2: "fromName",
 	3: "fromEmail",
-	4: "body",
-	5: "doc",
+	4: "doc",
 }
 
 // Decode decodes EmailBroadcastContentInput from json.
@@ -26226,16 +26213,6 @@ func (s *EmailBroadcastContentInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"fromEmail\"")
-			}
-		case "body":
-			if err := func() error {
-				s.Body.Reset()
-				if err := s.Body.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
 			if err := func() error {
@@ -26555,12 +26532,6 @@ func (s *EmailStepInput) encodeFields(e *jx.Encoder) {
 		e.Str(s.Subject)
 	}
 	{
-		if s.Body.Set {
-			e.FieldStart("body")
-			s.Body.Encode(e)
-		}
-	}
-	{
 		if s.Doc.Set {
 			e.FieldStart("doc")
 			s.Doc.Encode(e)
@@ -26574,13 +26545,12 @@ func (s *EmailStepInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEmailStepInput = [6]string{
+var jsonFieldsNameOfEmailStepInput = [5]string{
 	0: "id",
 	1: "type",
 	2: "subject",
-	3: "body",
-	4: "doc",
-	5: "integrationId",
+	3: "doc",
+	4: "integrationId",
 }
 
 // Decode decodes EmailStepInput from json.
@@ -26623,16 +26593,6 @@ func (s *EmailStepInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
-			}
-		case "body":
-			if err := func() error {
-				s.Body.Reset()
-				if err := s.Body.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
 			if err := func() error {
@@ -41557,12 +41517,6 @@ func (s PathStepInputSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("subject")
 				e.Str(s.Subject)
-			}
-			{
-				if s.Body.Set {
-					e.FieldStart("body")
-					s.Body.Encode(e)
-				}
 			}
 			{
 				if s.Doc.Set {
@@ -67093,12 +67047,6 @@ func (s *SiteCreateTemplateInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Body.Set {
-			e.FieldStart("body")
-			s.Body.Encode(e)
-		}
-	}
-	{
 		if s.Doc.Set {
 			e.FieldStart("doc")
 			s.Doc.Encode(e)
@@ -67106,11 +67054,10 @@ func (s *SiteCreateTemplateInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteCreateTemplateInput = [4]string{
+var jsonFieldsNameOfSiteCreateTemplateInput = [3]string{
 	0: "name",
 	1: "subject",
-	2: "body",
-	3: "doc",
+	2: "doc",
 }
 
 // Decode decodes SiteCreateTemplateInput from json.
@@ -67141,16 +67088,6 @@ func (s *SiteCreateTemplateInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
-			}
-		case "body":
-			if err := func() error {
-				s.Body.Reset()
-				if err := s.Body.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
 			if err := func() error {
@@ -99754,12 +99691,6 @@ func (s *SiteUpdateTemplateInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Body.Set {
-			e.FieldStart("body")
-			s.Body.Encode(e)
-		}
-	}
-	{
 		if s.Doc.Set {
 			e.FieldStart("doc")
 			s.Doc.Encode(e)
@@ -99769,6 +99700,12 @@ func (s *SiteUpdateTemplateInput) encodeFields(e *jx.Encoder) {
 		if len(s.ID) != 0 {
 			e.FieldStart("id")
 			e.Raw(s.ID)
+		}
+	}
+	{
+		if len(s.Body) != 0 {
+			e.FieldStart("body")
+			e.Raw(s.Body)
 		}
 	}
 	{
@@ -99812,9 +99749,9 @@ func (s *SiteUpdateTemplateInput) encodeFields(e *jx.Encoder) {
 var jsonFieldsNameOfSiteUpdateTemplateInput = [11]string{
 	0:  "name",
 	1:  "subject",
-	2:  "body",
-	3:  "doc",
-	4:  "id",
+	2:  "doc",
+	3:  "id",
+	4:  "body",
 	5:  "editorVersion",
 	6:  "authors",
 	7:  "warnings",
@@ -99851,16 +99788,6 @@ func (s *SiteUpdateTemplateInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
 			}
-		case "body":
-			if err := func() error {
-				s.Body.Reset()
-				if err := s.Body.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"body\"")
-			}
 		case "doc":
 			if err := func() error {
 				s.Doc.Reset()
@@ -99881,6 +99808,17 @@ func (s *SiteUpdateTemplateInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "body":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Body = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "editorVersion":
 			if err := func() error {
@@ -105846,12 +105784,6 @@ func (s SplitPathStepInputSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("subject")
 				e.Str(s.Subject)
-			}
-			{
-				if s.Body.Set {
-					e.FieldStart("body")
-					s.Body.Encode(e)
-				}
 			}
 			{
 				if s.Doc.Set {

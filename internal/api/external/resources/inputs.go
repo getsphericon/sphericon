@@ -104,6 +104,7 @@ import (
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
 // goverter:extend documentIn
+// goverter:extend requiredDocumentIn
 // goverter:extend documentPatch
 // goverter:extend objectIn
 // goverter:extend objectPatch
@@ -216,8 +217,9 @@ type Inputs interface {
 	// A version's root path; each Step is picked by automationStepIn.
 	AutomationPath(source externalapi.AutomationPathInput) (automationstep.Path, error)
 	// The arms of a Step, which automationStepIn picks; the Step's id is the arm's, which it
-	// takes. The editor version is the save's own: the module renders the document and stamps it.
-	// goverter:ignore EditorVersion
+	// takes. The body and the editor version are the save's own: the module renders the document
+	// to the body and stamps it (ADR 0216).
+	// goverter:ignore Body EditorVersion
 	// goverter:map Doc | nilDocumentIn
 	EmailStepIn(source externalapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source externalapi.TelegramStepInput) automationstep.Telegram
@@ -807,15 +809,20 @@ func eventPropertiesIn(o externalapi.OptNilJsonObject) map[string]any {
 	return convert.NumberMap(o.Or(nil))
 }
 
-// documentIn is the editor document of a write as the JSON the modules render; nil when the
-// request names none.
-// nilDocumentIn is an email step's document: null, as absent, is a step written as HTML.
+// nilDocumentIn is an email step's document: null, as absent, is a step with nothing written.
 func nilDocumentIn(o externalapi.OptNilEditorDocument) json.RawMessage {
 	return convert.DocJSON(o.Value, o.Set && !o.Null)
 }
 
+// documentIn is the editor document of a write as the JSON the modules render; nil when the
+// request names none.
 func documentIn(o externalapi.OptEditorDocument) json.RawMessage {
 	return convert.DocJSON(o.Value, o.Set)
+}
+
+// requiredDocumentIn is a document the request must name: the message a lint reads.
+func requiredDocumentIn(d externalapi.EditorDocument) json.RawMessage {
+	return convert.DocJSON(d, true)
 }
 
 // documentPatch is the editor document of an update: an absent key keeps the stored document.

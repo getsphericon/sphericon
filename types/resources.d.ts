@@ -2058,8 +2058,6 @@ export default interface Resources {
       "inspector": "Styles",
       "label": "Message",
       "placeholder": "Write your message, or type / to add a heading, list or button",
-      "sourceHint": "This message was written as HTML, so it opens as source. Saving keeps it as HTML.",
-      "sourceLabel": "Body",
       "storageOff": "This instance has no storage for uploaded pictures, so a picture goes in by its URL or from the earlier uploads. Its operator can set storage up.",
       "uploadFailedTitle": "Picture not uploaded",
       "uploadRunning": "A picture is still uploading. Save once it shows in the message.",

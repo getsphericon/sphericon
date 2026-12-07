@@ -133,7 +133,6 @@ var (
 	ErrorsAutomationSenderUnknown                         = ID{key: "errors.automation_sender_unknown"}
 	ErrorsAutomationStepInvalid                           = ID{key: "errors.automation_step_invalid"}
 	ErrorsAutomationTriggerInvalid                        = ID{key: "errors.automation_trigger_invalid"}
-	ErrorsBodyAndDoc                                      = ID{key: "errors.body_and_doc"}
 	ErrorsBootstrapTokenInvalid                           = ID{key: "errors.bootstrap_token_invalid"}
 	ErrorsBrandkitFooter                                  = ID{key: "errors.brandkit_footer"}
 	ErrorsBrandkitLogo                                    = ID{key: "errors.brandkit_logo"}
@@ -302,7 +301,6 @@ var (
 	ErrorsLinkIdentityHostRequired                        = ID{key: "errors.link_identity_host_required"}
 	ErrorsLinkedIdentityLastSignIn                        = ID{key: "errors.linked_identity_last_sign_in"}
 	ErrorsLinkedIdentityNotFound                          = ID{key: "errors.linked_identity_not_found"}
-	ErrorsLintBodyOrDoc                                   = ID{key: "errors.lint_body_or_doc"}
 	ErrorsLoginChallengeInvalid                           = ID{key: "errors.login_challenge_invalid"}
 	ErrorsMemberNotFound                                  = ID{key: "errors.member_not_found"}
 	ErrorsNameEmpty                                       = ID{key: "errors.name_empty"}

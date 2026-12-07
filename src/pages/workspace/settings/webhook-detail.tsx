@@ -127,10 +127,14 @@ function WebhookDetail() {
               ),
           },
         ]}
-        rowExpansion={{
-          trigger: 'never',
-          expanded: { recordIds: expanded, onRecordIdsChange: setExpanded },
-          content: renderAttemptHistory,
+        // A delivery tried more than once opens its attempts under it, by a click on the row or
+        // its button.
+        rowClick={{
+          expand: {
+            expandable: ({ record }) => record.attempts.length > 1,
+            expanded: { recordIds: expanded, onRecordIdsChange: setExpanded },
+            content: renderAttemptHistory,
+          },
         }}
       />
     </Stack>

@@ -1,6 +1,6 @@
 import { Group, Menu, Stack } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconEye, IconPencil } from '@tabler/icons-react'
-import { useNavigate } from '@tanstack/react-router'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
@@ -8,6 +8,7 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteSegmentsArchiveMutation,
@@ -21,12 +22,12 @@ import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/seg
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { segmentsListQuery } from '../../utils/listQueries.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function SegmentsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = segmentsRoute.useParams()
-  const navigate = useNavigate()
+  const segmentDetail = (record: SiteSegmentResource) =>
+    linkOptions({ to: segmentsDetailRoute.to, params: { workspaceId, segmentId: record.id } })
 
   const archiveSegment = useResourceMutation({
     mutation: siteSegmentsArchiveMutation(),
@@ -91,17 +92,13 @@ export function SegmentsListPage() {
           ),
         }}
         empty={search ? textFilter.empty : empty}
-        onRowClick={(record) =>
-          void navigate({
-            to: segmentsDetailRoute.to,
-            params: { workspaceId, segmentId: record.id },
-          })
-        }
+        rowClick={{ link: segmentDetail }}
         columns={[
           {
             accessor: 'name',
             title: t(($) => $.segments.nameLabel),
-          } satisfies FieldColumn<SiteSegmentResource>,
+            render: (record) => <RowLink link={segmentDetail(record)}>{record.name}</RowLink>,
+          },
           {
             accessor: 'actions',
             title: t(($) => $.table.actions),

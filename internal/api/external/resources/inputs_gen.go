@@ -328,7 +328,6 @@ func (c *InputsImpl) EmailBroadcastContentIn(source external.EmailBroadcastConte
 	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
 	broadcastsEmailContentInput.FromName = nilStringPtrIn(source.FromName)
 	broadcastsEmailContentInput.FromEmail = nilEmailPtrIn(source.FromEmail)
-	broadcastsEmailContentInput.Body = stringPtrIn(source.Body)
 	broadcastsEmailContentInput.Doc = documentIn(source.Doc)
 	return broadcastsEmailContentInput
 }
@@ -337,7 +336,6 @@ func (c *InputsImpl) EmailBroadcastContentPatch(source external.EmailBroadcastCo
 	broadcastsEmailContentPatch.Subject = stringPatch(source.Subject)
 	broadcastsEmailContentPatch.FromName = nilStringPatch(source.FromName)
 	broadcastsEmailContentPatch.FromEmail = nilEmailPatch(source.FromEmail)
-	broadcastsEmailContentPatch.Body = stringPatch(source.Body)
 	broadcastsEmailContentPatch.Doc = documentPatch(source.Doc)
 	return broadcastsEmailContentPatch
 }
@@ -367,8 +365,7 @@ func (c *InputsImpl) EmailLint(source *external.LintEmailInput) emailtemplates.L
 	var emailtemplatesLintInput emailtemplates.LintInput
 	if source != nil {
 		emailtemplatesLintInput.Subject = stringIn((*source).Subject)
-		emailtemplatesLintInput.Body = stringPtrIn((*source).Body)
-		emailtemplatesLintInput.Doc = documentIn((*source).Doc)
+		emailtemplatesLintInput.Doc = requiredDocumentIn((*source).Doc)
 		emailtemplatesLintInput.FromEmail = emailIn((*source).FromEmail)
 	}
 	return emailtemplatesLintInput
@@ -377,7 +374,7 @@ func (c *InputsImpl) EmailStepIn(source external.EmailStepInput) automationstep.
 	var automationstepEmail automationstep.Email
 	automationstepEmail.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	automationstepEmail.Subject = source.Subject
-	automationstepEmail.Body = stringIn(source.Body)
+	// automationstepEmail.Body: ignore
 	automationstepEmail.Doc = nilDocumentIn(source.Doc)
 	// automationstepEmail.EditorVersion: ignore
 	return automationstepEmail
@@ -902,7 +899,6 @@ func (c *InputsImpl) TemplateCreate(source *external.CreateTemplateInput) emailt
 	if source != nil {
 		emailtemplatesCreateInput.Name = nameIn((*source).Name)
 		emailtemplatesCreateInput.Subject = stringPtrIn((*source).Subject)
-		emailtemplatesCreateInput.Body = stringPtrIn((*source).Body)
 		emailtemplatesCreateInput.Doc = documentIn((*source).Doc)
 	}
 	return emailtemplatesCreateInput
@@ -913,7 +909,6 @@ func (c *InputsImpl) TemplateUpdate(source *external.UpdateTemplateInput) emailt
 		emailtemplatesUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		emailtemplatesUpdateInput.Name = namePatch((*source).Name)
 		emailtemplatesUpdateInput.Subject = stringPatch((*source).Subject)
-		emailtemplatesUpdateInput.Body = stringPatch((*source).Body)
 		emailtemplatesUpdateInput.Doc = documentPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput

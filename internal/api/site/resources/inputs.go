@@ -201,12 +201,10 @@ type Inputs interface {
 	// goverter:ignore Flow Session
 	SigninCallback(source siteapi.SiteAuthSigninCallbackParams) signup.ProviderSignInInput
 
-	// A Template's body and document, as a create and an update carry them both (ADR 0206): while
-	// the document is set the server renders the body from it, so the body beside it is not read.
-	// goverter:map . Body | siteTemplateBodyIn
+	// A Template's document, from which the server renders its body (ADR 0216); the body an update
+	// takes with the read is not read (ADR 0206).
 	// goverter:map Doc | nilDocumentIn
 	TemplateCreate(source *siteapi.SiteCreateTemplateInput) emailtemplates.CreateInput
-	// goverter:map . Body | siteTemplateBodyPatch
 	// goverter:map Doc | nilDocumentPatch
 	TemplateUpdate(source *siteapi.SiteUpdateTemplateInput) emailtemplates.UpdateInput
 
@@ -261,11 +259,11 @@ type Inputs interface {
 	TelegramBroadcastUpdate(source *siteapi.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput
 
 	// The content of each Channel's update, written whole: each field is set, an empty sender clears
-	// it, and a document is written in place of the body it renders.
+	// it, and a document is written, from which the server renders the body; the body the content
+	// takes with the read is not read.
 	// goverter:map Subject | stringSet
 	// goverter:map FromName | emptyClears
 	// goverter:map FromEmail | emptyClears
-	// goverter:map . Body | siteBodyPatch
 	// goverter:map . Doc | siteDocPatch
 	SiteEmailBroadcastContentPatch(source siteapi.SiteEmailBroadcastContentInput) broadcasts.EmailContentPatch
 	// goverter:map Text | stringSet
@@ -397,12 +395,10 @@ type Inputs interface {
 	// A version's root path; each Step is picked by automationStepIn.
 	AutomationPath(source siteapi.AutomationPathInput) (automationstep.Path, error)
 	// The arms of a Step, which automationStepIn picks; the Step's id is the arm's, which it
-	// takes. The editor version is the save's own: the module renders the document and stamps it.
-	// A body written beside a document is not read: the server renders the body from the document
-	// (ADR 0206).
-	// goverter:ignore EditorVersion
+	// takes. The body and the editor version are the save's own: the module renders the document
+	// to the body and stamps it (ADR 0216).
+	// goverter:ignore Body EditorVersion
 	// goverter:map Doc | nilDocumentIn
-	// goverter:map . Body | emailStepBodyIn
 	EmailStepIn(source siteapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source siteapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source siteapi.SmsStepInput) automationstep.SMS
@@ -1155,24 +1151,8 @@ func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]tele
 	return patch.Set(lo.FromPtr(buttonsPtrIn(c, list)))
 }
 
-// siteTemplateBodyIn and siteTemplateBodyPatch are a Template's body: read beside a null or absent
-// document, and not read beside a document, which the server renders the body from.
-func siteTemplateBodyIn(in *siteapi.SiteCreateTemplateInput) *string {
-	if in.Doc.IsSet() && !in.Doc.IsNull() {
-		return nil
-	}
-	return in.Body.Ptr()
-}
-
-func siteTemplateBodyPatch(in *siteapi.SiteUpdateTemplateInput) patch.Field[string] {
-	if in.Doc.IsSet() && !in.Doc.IsNull() {
-		return patch.Keep[string]()
-	}
-	return stringPatch(in.Body)
-}
-
-// nilDocumentIn and nilDocumentPatch are a Template's document: null, as absent, is a Template
-// written as HTML, whose body says what it holds.
+// nilDocumentIn and nilDocumentPatch are a message's document: null, as absent, writes none, and
+// an update keeps the stored one.
 func nilDocumentIn(o siteapi.OptNilEditorDocument) json.RawMessage {
 	return convert.DocJSON(o.Value, o.Set && !o.Null)
 }
@@ -1184,24 +1164,7 @@ func nilDocumentPatch(o siteapi.OptNilEditorDocument) patch.Field[json.RawMessag
 	return patch.Set(convert.DocJSON(o.Value, true))
 }
 
-// emailStepBodyIn is an email step's body: beside a document the server renders it from the
-// document, so the body sent is not read.
-func emailStepBodyIn(e siteapi.EmailStepInput) string {
-	if e.Doc.Set && !e.Doc.Null {
-		return ""
-	}
-	return e.Body.Or("")
-}
-
-// siteBodyPatch and siteDocPatch are an email's body and document: while the document is set the
-// server renders the body from it, so the body beside it is not written.
-func siteBodyPatch(e siteapi.SiteEmailBroadcastContentInput) patch.Field[string] {
-	if e.Doc.Null {
-		return patch.Set(e.Body)
-	}
-	return patch.Keep[string]()
-}
-
+// siteDocPatch is an email's document: null keeps the stored one.
 func siteDocPatch(e siteapi.SiteEmailBroadcastContentInput) patch.Field[json.RawMessage] {
 	if e.Doc.Null {
 		return patch.Keep[json.RawMessage]()

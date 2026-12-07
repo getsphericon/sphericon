@@ -11,7 +11,6 @@ import {
   Modal,
   SimpleGrid,
   Stack,
-  Table,
   Text,
   VisuallyHidden,
 } from '@mantine/core'
@@ -36,6 +35,7 @@ import type * as z from 'zod'
 import { ActionOption } from '../../components/ActionName.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
 import { CredentialNote } from '../../components/CredentialNote.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
@@ -240,68 +240,15 @@ function targetFilter(filter: AuditFilter, { type, id }: AuditEntryResource['tar
   return withValue(withValue(filter, 'targetType', type), 'targetId', id)
 }
 
-// EntryRows is one entry; when it has details (a diff, a request, a client address), a chevron
-// expands them beneath the row so the list stays scannable. Its actor and target narrow the
-// log to their entries.
-function EntryRows({ entry, filter, onFilterChange }: FilterProps & { entry: AuditEntryResource }) {
-  const { formatDateTime } = useFormat()
-  const { t } = useTranslation()
-  const actorLabel = useActorLabel()
-  const [open, { toggle }] = useDisclosure(false)
-  const diff = entry.diff && Object.keys(entry.diff).length > 0 ? entry.diff : null
-  const expandable = Boolean(diff ?? entry.requestId ?? entry.ip)
+// entryDiff is the before/after of an entry's fields, null when it changed none.
+function entryDiff(entry: AuditEntryResource) {
+  return entry.diff && Object.keys(entry.diff).length > 0 ? entry.diff : null
+}
 
-  return (
-    <>
-      <Table.Tr>
-        <Table.Td>{formatDateTime(entry.occurredAt)}</Table.Td>
-        <Table.Td>
-          <FilterValue
-            next={withActor(filter, actorValue(entry.actor))}
-            onFilterChange={onFilterChange}
-          >
-            {actorLabel(entry.actor)}
-          </FilterValue>
-          {entry.credential ? <CredentialNote credential={entry.credential} /> : null}
-        </Table.Td>
-        <Table.Td>
-          <AuditActionName action={entry.action} />
-        </Table.Td>
-        <Table.Td>
-          <FilterValue next={targetFilter(filter, entry.target)} onFilterChange={onFilterChange}>
-            <TargetLabel entry={entry} />
-          </FilterValue>
-        </Table.Td>
-        <Table.Td>
-          {expandable ? (
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              aria-expanded={open}
-              aria-label={
-                open ? t(($) => $.settings.auditLog.collapse) : t(($) => $.settings.auditLog.expand)
-              }
-              onClick={toggle}
-            >
-              {open ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
-            </ActionIcon>
-          ) : null}
-        </Table.Td>
-      </Table.Tr>
-      {expandable && open ? (
-        <Table.Tr>
-          <Table.Td colSpan={5}>
-            <EntryDetails
-              entry={entry}
-              diff={diff}
-              filter={filter}
-              onFilterChange={onFilterChange}
-            />
-          </Table.Td>
-        </Table.Tr>
-      ) : null}
-    </>
-  )
+// hasDetails is whether an entry has details to open under its row: a diff, a request, a client
+// address.
+function hasDetails(entry: AuditEntryResource) {
+  return Boolean(entryDiff(entry) ?? entry.requestId ?? entry.ip)
 }
 
 function auditEntriesOptions(
@@ -332,6 +279,17 @@ function AuditEntries({
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   })
   const items = query.data.pages.flatMap((page) => page.items)
+  const { formatDateTime } = useFormat()
+  const actorLabel = useActorLabel()
+  const [expanded, setExpanded] = useState<string[]>([])
+  const renderDetails = ({ record }: { record: AuditEntryResource }) => (
+    <EntryDetails
+      entry={record}
+      diff={entryDiff(record)}
+      filter={filter}
+      onFilterChange={onFilterChange}
+    />
+  )
 
   if (items.length === 0) {
     return (
@@ -347,29 +305,90 @@ function AuditEntries({
 
   return (
     <>
-      <Table.ScrollContainer minWidth={640}>
-        <Table withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t(($) => $.settings.auditLog.time)}</Table.Th>
-              <Table.Th>{t(($) => $.settings.auditLog.actor)}</Table.Th>
-              <Table.Th>{t(($) => $.settings.auditLog.action)}</Table.Th>
-              <Table.Th>{t(($) => $.settings.auditLog.target)}</Table.Th>
-              <Table.Th w={40} />
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {items.map((entry) => (
-              <EntryRows
-                key={entry.id}
-                entry={entry}
-                filter={filter}
+      {/* An entry with details opens them under its row, by a click on the row or its chevron,
+          so the list stays scannable. Its actor and target narrow the log to their entries. */}
+      <DataTable
+        withTableBorder
+        records={items}
+        idAccessor="id"
+        rowClick={{
+          expand: {
+            expandable: ({ record }) => hasDetails(record),
+            allowMultiple: true,
+            expanded: { recordIds: expanded, onRecordIdsChange: setExpanded },
+            content: renderDetails,
+          },
+        }}
+        columns={[
+          {
+            accessor: 'occurredAt',
+            title: t(($) => $.settings.auditLog.time),
+            render: (entry) => formatDateTime(entry.occurredAt),
+          },
+          {
+            accessor: 'actor',
+            title: t(($) => $.settings.auditLog.actor),
+            render: (entry) => (
+              <>
+                <FilterValue
+                  next={withActor(filter, actorValue(entry.actor))}
+                  onFilterChange={onFilterChange}
+                >
+                  {actorLabel(entry.actor)}
+                </FilterValue>
+                {entry.credential ? <CredentialNote credential={entry.credential} /> : null}
+              </>
+            ),
+          },
+          {
+            accessor: 'action',
+            title: t(($) => $.settings.auditLog.action),
+            render: (entry) => <AuditActionName action={entry.action} />,
+          },
+          {
+            accessor: 'target',
+            title: t(($) => $.settings.auditLog.target),
+            render: (entry) => (
+              <FilterValue
+                next={targetFilter(filter, entry.target)}
                 onFilterChange={onFilterChange}
-              />
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
+              >
+                <TargetLabel entry={entry} />
+              </FilterValue>
+            ),
+          },
+          {
+            accessor: 'details',
+            title: '',
+            width: 40,
+            render: (entry) => {
+              if (!hasDetails(entry)) {
+                return null
+              }
+              const open = expanded.includes(entry.id)
+              return (
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  aria-expanded={open}
+                  aria-label={
+                    open
+                      ? t(($) => $.settings.auditLog.collapse)
+                      : t(($) => $.settings.auditLog.expand)
+                  }
+                  onClick={() =>
+                    setExpanded(
+                      open ? expanded.filter((id) => id !== entry.id) : [...expanded, entry.id],
+                    )
+                  }
+                >
+                  {open ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
+                </ActionIcon>
+              )
+            },
+          },
+        ]}
+      />
       <LoadMore
         query={query}
         label={t(($) => $.settings.auditLog.loadMore)}

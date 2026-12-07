@@ -155,7 +155,7 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{Name: "x"}, siteapi.SiteTemplatesCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	r2, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Fresh", Subject: siteapi.NewOptString("S"), Body: siteapi.NewOptString("<p></p>"),
+		Name: "Fresh", Subject: siteapi.NewOptString("S"), Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	created := r2

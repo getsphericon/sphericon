@@ -11,6 +11,7 @@ import type { ApiErrorLike } from '../utils/apiErrors.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { CenteredEmptyState } from './CenteredEmptyState.tsx'
 import { DataTable } from './DataTable.tsx'
+import type { RowClick } from './DataTable.tsx'
 import { PageHeader } from './PageHeader.tsx'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
@@ -42,8 +43,8 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
     description?: string
     action?: ReactNode
   }
-  // Opens the clicked row; the rows then highlight on hover.
-  onRowClick?: (record: TPage['items'][number]) => void
+  // What a click on a row does (DataTable's RowClick); a clickable row highlights on hover.
+  rowClick: NoInfer<RowClick<TPage['items'][number]>>
   // A list that is the whole page puts its page header here (Cloudscape's full-page table): the
   // collection's name is the page title with `add` (an AddButton, AddButtonLink or AddSplitButton) beside
   // it, so the table does not repeat the title. The view and search share the table toolbar.
@@ -108,7 +109,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   empty,
   loadErrorTitle,
   columns,
-  onRowClick,
+  rowClick,
   onPageChange,
   sort,
 }: Omit<PagedTableProps<TPage, TError, TKey>, 'collection' | 'pageHeader'>) {
@@ -147,10 +148,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
           withTableBorder
           // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
           striped
-          // A table wider than the page scrolls sideways; a keyboard reaches the scroll through its focus.
-          {...(onRowClick
-            ? { highlightOnHover: true, onRowClick: ({ record }) => onRowClick(record) }
-            : {})}
+          rowClick={rowClick}
           {...sortProps}
           records={items}
           columns={columns}

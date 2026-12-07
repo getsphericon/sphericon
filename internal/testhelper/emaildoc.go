@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"testing"
 
 	"github.com/go-faster/jx"
 
@@ -35,6 +36,15 @@ func Renderer() *emaildoc.Renderer {
 		return realRenderer()
 	}
 	return fakeRenderer()
+}
+
+// SetupWithTheEditorsExport is a test environment whose save paths and lint render a document with
+// the editor's own export (RendererEnv): for a test of what the export makes of a document, or one
+// that saves a fixture's document again and expects the fixture's body, which that export rendered.
+func SetupWithTheEditorsExport(t *testing.T, opts ...Option) *TestEnv {
+	t.Helper()
+	t.Setenv(RendererEnv, "goja")
+	return Setup(t, opts...)
 }
 
 // RealRenderer is the editor's own export, one runtime per test process, for a test that checks

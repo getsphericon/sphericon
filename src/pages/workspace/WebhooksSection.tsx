@@ -12,7 +12,7 @@ import {
 } from '@mantine/core'
 import { IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -21,8 +21,8 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { EventActionNames, EventActionOption } from '../../components/EventActionName.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -239,28 +239,22 @@ function WebhooksTable({
 }) {
   const { t } = useTranslation()
   const records = useSuspenseQuery(siteWebhooksListOptions({ path: { workspaceId } })).data.items
-  const navigate = useNavigate()
+  const webhookDetail = (record: { id: string }) =>
+    linkOptions({ to: webhookRoute.to, params: { workspaceId, webhookId: record.id } })
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
 
   return (
     <DataTable
       minHeight={records.length === 0 ? 200 : 0}
       withTableBorder
-      highlightOnHover
-      onRowClick={({ record }) =>
-        void navigate({ to: webhookRoute.to, params: { workspaceId, webhookId: record.id } })
-      }
+      rowClick={{ link: webhookDetail }}
       records={records}
       idAccessor="id"
       columns={[
         {
           accessor: 'url',
           title: t(($) => $.settings.webhooks.urlColumn),
-          render: (record) => (
-            <AnchorLink to={webhookRoute.to} params={{ workspaceId, webhookId: record.id }}>
-              {record.url}
-            </AnchorLink>
-          ),
+          render: (record) => <RowLink link={webhookDetail(record)}>{record.url}</RowLink>,
         },
         {
           accessor: 'eventTypes',

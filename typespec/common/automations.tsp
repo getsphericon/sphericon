@@ -76,11 +76,11 @@ model EmailStep {
   @untrusted
   subject: string;
 
-  /** Email body as HTML. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it */
+  /** Email body as HTML, the server's render of `doc`, empty while it is null. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it */
   @untrusted
   body: string;
 
-  /** The editor's JSON document the body was built from; null when the body was written as HTML */
+  /** The editor's JSON document the body is built from; null while nothing is written */
   @untrusted
   doc: EditorDocument | null;
 
@@ -101,10 +101,7 @@ model EmailStepInput {
   /** Email subject */
   subject: string;
 
-  /** Email body as HTML, bound as on a stored email Step. Writing only a body clears the Step's document. On /api, write it or `doc`, not both (both is a 422); /site ignores a body written beside a document, which the body is rendered from. */
-  body?: string;
-
-  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step written as HTML, its body. */
+  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step with nothing written yet. */
   doc?: EditorDocument | null;
 
   /** The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default */

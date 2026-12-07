@@ -44,8 +44,8 @@ export function MailboxProviderTable({
         {t(($) => $.mailboxProviders.note)}
       </Text>
       <DataTable
+        rowClick="none"
         withTableBorder
-        highlightOnHover
         records={rows}
         idAccessor={(row) => row.provider ?? 'notLookedUp'}
         columns={[

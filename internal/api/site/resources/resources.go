@@ -1370,7 +1370,7 @@ func jsonObject(m map[string]any) siteapi.NilJsonObject {
 }
 
 // editorDocument is a stored editor document (a Template's, a Broadcast's) as the opaque object of
-// the contract; a message written as HTML has none.
+// the contract; a message with nothing written has none.
 func editorDocument(doc json.RawMessage) siteapi.NilEditorDocument {
 	return convert.NilObject[siteapi.NilEditorDocument](convert.DocObject[siteapi.EditorDocument](doc))
 }

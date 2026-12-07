@@ -96,25 +96,6 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 		},
 		{
-			name: "body and document together", want: "write a body or a doc, not both",
-			site: func(c *siteapi.Client) error {
-				_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
-					Name:      "x",
-					Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString("<p>x</p>"), Doc: siteapi.NewOptEditorDocument(badDoc)}),
-					SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-				}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: ws})
-				return err
-			},
-			ext: func(c *externalapi.Client) error {
-				_, err := c.BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
-					Name:      "x",
-					Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<p>x</p>"), Doc: externalapi.NewOptEditorDocument(badDoc)}),
-					SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-				})
-				return err
-			},
-		},
-		{
 			name: "unknown segment", want: "segment not found",
 			site: func(c *siteapi.Client) error {
 				_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{

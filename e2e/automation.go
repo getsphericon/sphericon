@@ -17,8 +17,9 @@ import (
 type Automation struct {
 	TriggerEvent string
 	Subject      string
-	// Body is HTML.
-	Body string
+	// Text is the paragraph of the step's document; merge tags are allowed. The server renders the
+	// body from the document (ADR 0216).
+	Text string
 }
 
 // PublishAutomation creates an Automation with a single email step (no wait steps, so
@@ -28,7 +29,7 @@ func (w *Workspace) PublishAutomation(a Automation) externalapi.EntityId {
 	w.t.Helper()
 	return w.publishAutomation("email", externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
-		Steps:   rootPath(emailStep(externalapi.EmailStepInput{Subject: a.Subject, Body: externalapi.NewOptString(a.Body)})),
+		Steps:   rootPath(w.emailStep(a.Subject, a.Text)),
 	})
 }
 
@@ -54,36 +55,6 @@ func eventTrigger(action string) externalapi.AutomationTriggerInput {
 	)}
 }
 
-// AuthoredAutomation is what a scenario chooses about an Automation whose one email step is
-// written in the editor: its document is one paragraph of Text, and the server builds the body.
-type AuthoredAutomation struct {
-	TriggerEvent string
-	Subject      string
-	// Text is the paragraph of the step's document; merge tags are allowed.
-	Text string
-}
-
-// PublishAuthoredAutomation saves an Automation with a single email step that holds an editor
-// document through the external API and publishes it.
-func (w *Workspace) PublishAuthoredAutomation(a AuthoredAutomation) {
-	w.t.Helper()
-	doc, err := json.Marshal(map[string]any{
-		"type": "doc",
-		"content": []any{map[string]any{
-			"type":    "paragraph",
-			"content": []any{map[string]any{"type": "text", "text": a.Text}},
-		}},
-	})
-	require.NoError(w.t, err)
-	w.publishAutomation("authored", externalapi.CreateAutomationInput{
-		Trigger: eventTrigger(a.TriggerEvent),
-		Steps: rootPath(emailStep(externalapi.EmailStepInput{
-			Subject: a.Subject,
-			Doc:     externalapi.NewOptNilEditorDocument(editorDocument(w.t, doc)),
-		})),
-	})
-}
-
 // HTTPAutomation is what a scenario chooses about an Automation that calls a Hook and then
 // sends one email.
 type HTTPAutomation struct {
@@ -91,9 +62,9 @@ type HTTPAutomation struct {
 	Hook         *Hook
 	// Body is the Liquid JSON body of the HTTP step.
 	Body string
-	// Subject and Body of the email step that follows the HTTP step.
+	// Subject and the text of the email step that follows the HTTP step.
 	Subject   string
-	EmailBody string
+	EmailText string
 }
 
 // PublishHTTPAutomation creates an Automation whose first step POSTs to the Hook (signed
@@ -112,7 +83,7 @@ func (w *Workspace) PublishHTTPAutomation(a HTTPAutomation) {
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
 			externalapi.AutomationStepInput{OneOf: externalapi.NewHttpStepInputAutomationStepInputSum(httpStep)},
-			emailStep(externalapi.EmailStepInput{Subject: a.Subject, Body: externalapi.NewOptString(a.EmailBody)}),
+			w.emailStep(a.Subject, a.EmailText),
 		),
 	})
 }
@@ -138,7 +109,7 @@ func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.Entity
 		})},
 		ExitEvents: []externalapi.EventMatcherInput{{Action: a.ExitEvent}},
 		Steps: rootPath(
-			emailStep(externalapi.EmailStepInput{Subject: a.Subject, Body: externalapi.NewOptString(HTML("Thank you for your order"))}),
+			w.emailStep(a.Subject, "Thank you for your order"),
 			externalapi.AutomationStepInput{OneOf: externalapi.NewWaitStepInputAutomationStepInputSum(externalapi.WaitStepInput{
 				Type: externalapi.WaitStepInputTypeWait, Seconds: 30 * 24 * 3600,
 			})},
@@ -165,9 +136,15 @@ func rootPath(steps ...externalapi.AutomationStepInput) externalapi.OptAutomatio
 	return externalapi.NewOptAutomationPathInput(externalapi.AutomationPathInput{Steps: steps})
 }
 
-// emailStep is an email step as a member of the Step union.
-func emailStep(st externalapi.EmailStepInput) externalapi.AutomationStepInput {
-	return externalapi.AutomationStepInput{OneOf: externalapi.NewEmailStepInputAutomationStepInputSum(st)}
+// emailStep is an email step of the subject and a document of one paragraph of text, as a member
+// of the Step union.
+func (w *Workspace) emailStep(subject, text string) externalapi.AutomationStepInput {
+	return externalapi.AutomationStepInput{OneOf: externalapi.NewEmailStepInputAutomationStepInputSum(w.emailStepInput(subject, text))}
+}
+
+// emailStepInput is an email step of the subject and a document of one paragraph of text.
+func (w *Workspace) emailStepInput(subject, text string) externalapi.EmailStepInput {
+	return externalapi.EmailStepInput{Subject: subject, Doc: externalapi.NewOptNilEditorDocument(editorDocument(w.t, Paragraph(text)))}
 }
 
 // RecordEvent records an event for the Contact with the given email through the
@@ -240,29 +217,26 @@ func (w *Workspace) PublishBranchAutomation(a BranchAutomation) {
 	})
 	require.NoError(w.t, err)
 	cond := conditionOf[externalapi.BranchConditionInput](w.t, string(leaf))
-	email := func(subject string) externalapi.EmailStepInput {
-		return externalapi.EmailStepInput{Subject: subject, Body: externalapi.NewOptString(HTML(subject))}
-	}
 	branch := externalapi.BranchStepInput{
 		Type: externalapi.BranchStepInputTypeBranch,
 		Paths: []externalapi.BranchPathInput{{
 			Condition: cond,
-			Steps:     []externalapi.PathStepInput{{OneOf: externalapi.NewEmailStepInputPathStepInputSum(email(a.PathSubject))}},
+			Steps:     []externalapi.PathStepInput{{OneOf: externalapi.NewEmailStepInputPathStepInputSum(w.emailStepInput(a.PathSubject, a.PathSubject))}},
 		}},
-		Otherwise: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{emailStep(email(a.OtherwiseSubject))}},
+		Otherwise: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{w.emailStep(a.OtherwiseSubject, a.OtherwiseSubject)}},
 	}
 	w.publishAutomation("branch", externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
 			externalapi.AutomationStepInput{OneOf: externalapi.NewBranchStepInputAutomationStepInputSum(branch)},
-			emailStep(email(a.AfterSubject)),
+			w.emailStep(a.AfterSubject, a.AfterSubject),
 		),
 	})
 }
 
 // WaitForEventAutomation is what a scenario chooses about an Automation that waits for an Event
 // after it enrolls a Contact (ADR 0124): a Wait for event named Name on Awaited for Timeout, whose
-// arrived path sends ArrivedSubject with the text ArrivedBody, which may print the awaited Event as
+// arrived path sends ArrivedSubject with the text ArrivedText, which may print the awaited Event as
 // `{{ awaited.<Name>.properties.<key> }}` (ADR 0136), and whose timed out path sends
 // TimedOutSubject, then an email after it, AfterSubject, that both paths' Contacts receive.
 type WaitForEventAutomation struct {
@@ -271,7 +245,7 @@ type WaitForEventAutomation struct {
 	Awaited         string
 	Timeout         time.Duration
 	ArrivedSubject  string
-	ArrivedBody     string
+	ArrivedText     string
 	TimedOutSubject string
 	AfterSubject    string
 }
@@ -280,10 +254,6 @@ type WaitForEventAutomation struct {
 // API and publishes it. It returns its id.
 func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) externalapi.EntityId {
 	w.t.Helper()
-	emailWith := func(subject, body string) externalapi.AutomationStepInput {
-		return emailStep(externalapi.EmailStepInput{Subject: subject, Body: externalapi.NewOptString(HTML(body))})
-	}
-	email := func(subject string) externalapi.AutomationStepInput { return emailWith(subject, subject) }
 	wait := externalapi.WaitForEventStepInput{
 		Type:           externalapi.WaitForEventStepInputTypeWaitForEvent,
 		Name:           externalapi.StepName(a.Name),
@@ -291,14 +261,14 @@ func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) exte
 		Awaits: externalapi.WaitForEventAwaitsInput{OneOf: externalapi.NewAwaitedEventInputWaitForEventAwaitsInputSum(
 			externalapi.AwaitedEventInput{Kind: externalapi.AwaitedEventInputKindEvent, Matchers: []externalapi.EventMatcherInput{{Action: a.Awaited}}},
 		)},
-		Arrived:  externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{emailWith(a.ArrivedSubject, a.ArrivedBody)}},
-		TimedOut: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{email(a.TimedOutSubject)}},
+		Arrived:  externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{w.emailStep(a.ArrivedSubject, a.ArrivedText)}},
+		TimedOut: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{w.emailStep(a.TimedOutSubject, a.TimedOutSubject)}},
 	}
 	return w.publishAutomation("wait for event", externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
 			externalapi.AutomationStepInput{OneOf: externalapi.NewWaitForEventStepInputAutomationStepInputSum(wait)},
-			email(a.AfterSubject),
+			w.emailStep(a.AfterSubject, a.AfterSubject),
 		),
 	})
 }

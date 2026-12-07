@@ -10,6 +10,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -32,7 +33,7 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Spring",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello"), Body: siteapi.NewOptString(`<img src="https://cdn.example.com/a.png">`)}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello"), Doc: siteapi.NewOptEditorDocument(hiddenDoc())}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
@@ -47,9 +48,10 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 	assert.Equal(t, "Hello again", saved.Content.Subject)
 	assert.Equal(t, "Hello again", read.Content.Subject)
 	assert.Equal(t, siteapi.BroadcastStatusDraft, read.Status)
-	assert.True(t, read.EditorVersion.Null, "a body written as HTML has no editor version")
-	missingAlt := findings(read.Warnings)[siteapi.LintCodeMissingAlt]
-	assert.Equal(t, []string{`<img src="https://cdn.example.com/a.png">`}, missingAlt)
+	assert.Equal(t, emaildoc.EditorVersion(), read.EditorVersion.Value)
+	assert.Contains(t, read.Content.Body, hiddenText)
+	hidden := findings(read.Warnings)[siteapi.LintCodeHiddenCharacters]
+	assert.Equal(t, hiddenWarning, hidden)
 	keys := jsonKeys(t, read)
 	assert.NotContains(t, keys, "channel")
 }

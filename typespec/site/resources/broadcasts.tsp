@@ -59,11 +59,11 @@ model SiteEmailBroadcastContent {
   @maxLength(320)
   fromEmail: string;
 
-  /** HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one. */
+  /** HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null. A write's is ignored. */
   @untrusted
   body: string;
 
-  /** The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. A document that cannot be rendered is a 422 with the reason, and nothing is stored. */
+  /** The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null while nothing is written, and a write of null keeps the stored one. A document that cannot be rendered is a 422 with the reason, and nothing is stored. */
   @untrusted
   doc: EditorDocument | null;
 }

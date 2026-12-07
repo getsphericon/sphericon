@@ -16,7 +16,7 @@ import (
 
 // siteEmailStepVia is an email step through the Integration id names; an unset one is the default.
 func siteEmailStepVia(id siteapi.OptNilEntityId) siteapi.EmailStepInput {
-	return siteapi.EmailStepInput{Subject: "Hi", Body: siteapi.NewOptString("<p>Hi</p>"), IntegrationId: id}
+	return siteapi.EmailStepInput{Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi")), IntegrationId: id}
 }
 
 // Each email step names the Integration it sends through (ADR 0081): it is saved with the step and

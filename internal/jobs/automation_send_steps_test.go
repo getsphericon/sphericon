@@ -264,7 +264,7 @@ func TestASendStepKeepsItsFiguresAndKeysWhenAStepIsInsertedAboveIt(t *testing.T)
 	_, err := mod.Update(ctx, acme, fixtures.AutomationJobsEditableID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID)), Steps: new(automationstep.Root(
 		automationstep.New(automationstep.Wait{Seconds: 60}),
 		automationstep.New(automationstep.Wait{Seconds: 1}),
-		automationstep.Step{ID: editableEmailStepID, Payload: automationstep.Email{Subject: "Old steps", Body: "<p>old</p>"}},
+		automationstep.Step{ID: editableEmailStepID, Payload: automationstep.Email{Subject: "Old steps", Doc: paragraphDoc("old")}},
 	))})
 	require.NoError(t, err)
 	_, err = mod.Publish(ctx, acme, fixtures.AutomationJobsEditableID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID))

@@ -29,7 +29,7 @@ var (
 )
 
 func emailStep(id automationstep.ID) automationstep.Step {
-	return automationstep.Step{ID: id, Payload: automationstep.Email{Subject: "Hi", Body: "<p>Hi</p>"}}
+	return automationstep.Step{ID: id, Payload: automationstep.Email{Subject: "Hi", Doc: paragraph("Hi")}}
 }
 
 func smsStep(id automationstep.ID) automationstep.Step {

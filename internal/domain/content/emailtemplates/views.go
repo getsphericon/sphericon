@@ -55,8 +55,8 @@ func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateIn
 	return v.saved(ctx, s, tpl)
 }
 
-// saved lints what is stored: the body as it was written, or a document's rendered HTML. A message
-// that cannot render was refused by its save.
+// saved lints what is stored: the document's rendered HTML. A message that cannot render was
+// refused by its save.
 func (v *Views) saved(ctx context.Context, s *ent.Scoped, tpl *ent.EmailTemplate) (Saved, error) {
 	report, err := v.m.lint(ctx, s, emailrender.Message{Subject: tpl.Subject, Body: tpl.Body})
 	if err != nil {

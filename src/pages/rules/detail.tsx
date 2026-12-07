@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
-import { EventActionBadge, EventActionName } from '../../components/EventActionName.tsx'
+import { EventActionBadge, EventActionCell } from '../../components/EventActionName.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -26,6 +26,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { ruleFiringsListQuery } from '../../utils/listQueries.ts'
 import { ruleDraftActions } from './draftActions.ts'
 import { RuleStatusBadge } from './RuleStatusBadge.tsx'
@@ -155,6 +156,7 @@ function RuleDetail() {
         loadErrorTitle={t(($) => $.alerts.firingsLoadErrorTitle)}
         collection={t(($) => $.rules.firingsTitle)}
         empty={{ title: t(($) => $.rules.noFirings) }}
+        rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         columns={[
           {
             accessor: 'createdAt',
@@ -164,7 +166,7 @@ function RuleDetail() {
           {
             accessor: 'action',
             title: t(($) => $.rules.firingAction),
-            render: (record) => <EventActionName action={record.action} />,
+            render: (record) => <EventActionCell action={record.action} />,
           },
           {
             accessor: 'contactId',
