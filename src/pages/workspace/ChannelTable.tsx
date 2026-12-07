@@ -1,9 +1,10 @@
 import { CompositeChart } from '@mantine/charts'
 import { Stack, Text } from '@mantine/core'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import type {
   SiteAnalyticsChannel,
   SiteAnalyticsChannelFigures,
@@ -65,6 +66,12 @@ export function ChannelTable({
   const channelNames = useAnalyticsChannelNames()
   const { formatDay, formatNumber } = useFormat()
   const { totals } = overview
+  const channelReport = (row: (typeof overview.channels)[number]) =>
+    linkOptions({
+      to: analyticsReportRoutes[row.channel].to,
+      params: { workspaceId },
+      search: { range },
+    })
 
   const countColumn = (count: Count, title: string) => ({
     accessor: count,
@@ -95,20 +102,14 @@ export function ChannelTable({
         withTableBorder
         striped
         records={overview.channels}
+        rowClick={{ link: channelReport }}
         idAccessor="channel"
         columns={[
           {
             accessor: 'channel',
             title: t(($) => $.overview.channels.channel),
             render: (row) => (
-              <AnchorLink
-                to={analyticsReportRoutes[row.channel].to}
-                params={{ workspaceId }}
-                search={{ range }}
-                fw={500}
-              >
-                {channelNames[row.channel]}
-              </AnchorLink>
+              <RowLink link={channelReport(row)}>{channelNames[row.channel]}</RowLink>
             ),
             footer: t(($) => $.overview.channels.total),
           },

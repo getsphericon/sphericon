@@ -3,13 +3,14 @@ import { useDisclosure } from '@mantine/hooks'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { linkOptions, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { DataTable } from '../components/DataTable.tsx'
 import { AddButton, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { RowLink } from '../components/RowLink.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
 import { TableRefresh } from '../components/TableRefresh.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -174,12 +175,14 @@ function MoveButtons({
   )
 }
 
+const signupItem = (record: StaffSignupItemResource) =>
+  linkOptions({ to: consoleSignupItemRoute.to, params: { itemId: record.id } })
+
 // The Sign-up items in the order of the sign-up form; the page's boundary shows the load and its
 // failure. A reorder refetches the list under the rows already shown, so the table only says it
 // is fetching.
 function SignupItemsTable() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const itemsQuery = useSuspenseQuery(staffSignupItemsListOptions())
   const reorder = useResourceMutation({
     mutation: staffSignupItemsReorderMutation(),
@@ -191,7 +194,6 @@ function SignupItemsTable() {
     <DataTable
       minHeight={items.length > 0 ? 0 : 160}
       withTableBorder
-      highlightOnHover
       fetching={itemsQuery.isFetching}
       records={items}
       idAccessor="id"
@@ -211,7 +213,11 @@ function SignupItemsTable() {
         {
           accessor: 'title',
           title: t(($) => $.console.signupItems.columns.title),
-          render: (record) => <Text size="sm">{record.title}</Text>,
+          render: (record) => (
+            <Text size="sm">
+              <RowLink link={signupItem(record)}>{record.title}</RowLink>
+            </Text>
+          ),
         },
         {
           accessor: 'key',
@@ -245,9 +251,7 @@ function SignupItemsTable() {
             ),
         },
       ]}
-      onRowClick={({ record }) =>
-        void navigate({ to: consoleSignupItemRoute.to, params: { itemId: record.id } })
-      }
+      rowClick={{ link: signupItem }}
       emptyState={<EmptyState title={t(($) => $.console.signupItems.empty)} />}
     />
   )

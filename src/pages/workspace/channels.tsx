@@ -1,11 +1,15 @@
-import { Group, Stack, Table } from '@mantine/core'
+import { Group, Stack } from '@mantine/core'
 import { IconBrandWhatsapp, IconBrowser, IconDeviceMobile } from '@tabler/icons-react'
+import type { Icon } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
+import type { LinkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../components/DataTable.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteIntegrationsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -18,7 +22,17 @@ import { SettingsFrame } from './settings/SettingsFrame.tsx'
 
 const statusColors = { empty: 'gray', disabled: 'yellow', enabled: 'green', planned: 'blue' }
 
-function ChannelStatus({ status }: { status: keyof typeof statusColors }) {
+type ChannelState = keyof typeof statusColors
+
+interface ChannelRow {
+  key: string
+  label: string
+  icon: Icon
+  status: ChannelState
+  link: LinkOptions | null
+}
+
+function ChannelStatus({ status }: { status: ChannelState }) {
   const { t } = useTranslation()
   const labels = {
     empty: t(($) => $.channelDirectory.empty),
@@ -36,7 +50,28 @@ function ChannelStatus({ status }: { status: keyof typeof statusColors }) {
 function ChannelSettings({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
-  const navigate = Route.useNavigate()
+  // Each Channel the app sends on opens its settings; one still in development has none.
+  const rows: ChannelRow[] = [
+    ...zIntegrationChannel.options.map((channel) => {
+      const providers = data.filter((provider) => provider.channel === channel)
+      let status: ChannelState = 'empty'
+      if (providers.length > 0) {
+        status = providers.some((provider) => provider.enabled) ? 'enabled' : 'disabled'
+      }
+      return {
+        key: channel,
+        label: t(($) => $.settings.integrations.channels[channel]),
+        icon: channelIcons[channel],
+        status,
+        link: linkOptions({ to: channelRoutes[channel], params: { workspaceId } }),
+      }
+    }),
+    ...[
+      { key: 'webPush', label: t(($) => $.channelDirectory.webPush), icon: IconBrowser },
+      { key: 'whatsApp', label: t(($) => $.channelDirectory.whatsApp), icon: IconBrandWhatsapp },
+      { key: 'mobilePush', label: t(($) => $.channelDirectory.mobilePush), icon: IconDeviceMobile },
+    ].map((row) => ({ ...row, status: 'planned' as const, link: null })),
+  ]
   return (
     <SettingsFrame workspaceId={workspaceId} title={t(($) => $.nav.channels)}>
       {(workspace) => (
@@ -44,64 +79,31 @@ function ChannelSettings({ workspaceId }: { workspaceId: string }) {
           <TableRefresh
             queryKey={siteIntegrationsListOptions({ path: { workspaceId } }).queryKey}
           />
-          <Table striped withTableBorder verticalSpacing="sm" aria-label={t(($) => $.nav.channels)}>
-            <Table.Tbody>
-              {zIntegrationChannel.options.map((channel) => {
-                const providers = data.filter((provider) => provider.channel === channel)
-                const Icon = channelIcons[channel]
-                let status: keyof typeof statusColors = 'empty'
-                if (providers.length > 0) {
-                  status = providers.some((provider) => provider.enabled) ? 'enabled' : 'disabled'
-                }
-                return (
-                  <Table.Tr
-                    key={channel}
-                    data-hover
-                    styles={{ tr: { cursor: 'var(--mantine-cursor-type)' } }}
-                    onClick={() =>
-                      void navigate({ to: channelRoutes[channel], params: { workspaceId } })
-                    }
-                  >
-                    <Table.Td>
-                      <Group gap="xs" wrap="nowrap">
-                        <Icon size={18} aria-hidden />
-                        <AnchorLink
-                          c="inherit"
-                          fw={500}
-                          underline="never"
-                          onClick={(event) => event.stopPropagation()}
-                          to={channelRoutes[channel]}
-                          params={{ workspaceId }}
-                        >
-                          {t(($) => $.settings.integrations.channels[channel])}
-                        </AnchorLink>
-                      </Group>
-                    </Table.Td>
-                    <Table.Td>
-                      <ChannelStatus status={status} />
-                    </Table.Td>
-                  </Table.Tr>
-                )
-              })}
-              {[
-                { label: t(($) => $.channelDirectory.webPush), icon: IconBrowser },
-                { label: t(($) => $.channelDirectory.whatsApp), icon: IconBrandWhatsapp },
-                { label: t(($) => $.channelDirectory.mobilePush), icon: IconDeviceMobile },
-              ].map(({ label, icon: Icon }) => (
-                <Table.Tr key={label}>
-                  <Table.Td>
-                    <Group gap="xs" wrap="nowrap">
-                      <Icon size={18} aria-hidden />
-                      {label}
-                    </Group>
-                  </Table.Td>
-                  <Table.Td>
-                    <ChannelStatus status="planned" />
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
+          <DataTable
+            striped
+            withTableBorder
+            verticalSpacing="sm"
+            noHeader
+            aria-label={t(($) => $.nav.channels)}
+            idAccessor="key"
+            records={rows}
+            rowClick={{ link: (row) => row.link }}
+            columns={[
+              {
+                accessor: 'label',
+                render: ({ label, icon: Icon, link }) => (
+                  <Group gap="xs" wrap="nowrap">
+                    <Icon size={18} aria-hidden />
+                    <RowLink link={link}>{label}</RowLink>
+                  </Group>
+                ),
+              },
+              {
+                accessor: 'status',
+                render: ({ status }) => <ChannelStatus status={status} />,
+              },
+            ]}
+          />
           <SendCapSection sendCap={workspace.sendCap} />
         </Stack>
       )}

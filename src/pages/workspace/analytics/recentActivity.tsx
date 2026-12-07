@@ -1,5 +1,6 @@
 import { Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
@@ -8,7 +9,7 @@ import { EventActionCell } from '../../../components/EventActionName.tsx'
 import { FilterTextInput } from '../../../components/FilterInputs.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
-import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { RowLink } from '../../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteAnalyticsRecentActivityOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
@@ -33,6 +34,8 @@ function RecentActivity() {
   const { workspaceId } = Route.useParams()
   const { day } = Route.useSearch()
   const navigate = Route.useNavigate()
+  const contactHistory = (r: { contactId: string }) =>
+    linkOptions({ to: history.to, params: { workspaceId, contactId: r.contactId } })
   const { data } = useSuspenseQuery(
     siteAnalyticsRecentActivityOptions({ path: { workspaceId }, query: day ? { day } : {} }),
   )
@@ -54,15 +57,14 @@ function RecentActivity() {
         <DataTable
           idAccessor="contactId"
           records={data.items}
+          rowClick={{ link: contactHistory }}
           noRecordsText={t(($) => $.recentActivity.empty)}
           columns={[
             {
               accessor: 'contactLabel',
               title: t(($) => $.recentActivity.contact),
               render: (r) => (
-                <AnchorLink to={history.to} params={{ workspaceId, contactId: r.contactId }}>
-                  {r.contactLabel || r.contactId}
-                </AnchorLink>
+                <RowLink link={contactHistory(r)}>{r.contactLabel || r.contactId}</RowLink>
               ),
             },
             {

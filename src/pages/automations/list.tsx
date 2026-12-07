@@ -8,7 +8,7 @@ import {
   IconPlayerPause,
   IconUpload,
 } from '@tabler/icons-react'
-import { useNavigate } from '@tanstack/react-router'
+import { linkOptions, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -18,8 +18,9 @@ import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
@@ -123,6 +124,8 @@ export function AutomationsListPage() {
   const search = automationsRoute.useSearch()
   const { archived, name, state, sort, direction } = search
   const routeNavigate = automationsRoute.useNavigate()
+  const automationReport = (record: { id: string }) =>
+    linkOptions({ to: automationsReportRoute.to, params: { workspaceId, automationId: record.id } })
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
 
   // A change of the view, a filter or the order changes only its own keys of the search and
@@ -306,31 +309,13 @@ export function AutomationsListPage() {
           onChange: changeSort,
         }}
         empty={empty}
-        onRowClick={(record) =>
-          void navigate({
-            to: automationsReportRoute.to,
-            params: { workspaceId, automationId: record.id },
-          })
-        }
+        rowClick={{ link: automationReport }}
         columns={[
           {
             accessor: SiteAutomationsSort.NAME,
             title: t(($) => $.automations.nameLabel),
             sortable: true,
-            // The name is the link to the automation, so it is reachable by keyboard and opens in
-            // a new tab; it looks like the row's text, not underlined even on hover, since the whole row opens it.
-            render: (record) => (
-              <AnchorLink
-                inherit
-                c="inherit"
-                fw={500}
-                underline="never"
-                to={automationsReportRoute.to}
-                params={{ workspaceId, automationId: record.id }}
-              >
-                {record.name}
-              </AnchorLink>
-            ),
+            render: (record) => <RowLink link={automationReport(record)}>{record.name}</RowLink>,
           },
           {
             accessor: 'status',

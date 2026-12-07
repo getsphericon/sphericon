@@ -1,8 +1,10 @@
 import { Badge, Group, Stack, Text } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { siteCapturedMessagesDeleteAllMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -14,7 +16,6 @@ import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspac
 import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { capturedMessagesListQuery } from '../../utils/listQueries.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function CapturedMessagesListPage() {
   const { formatDateTime } = useFormat()
@@ -23,6 +24,8 @@ export function CapturedMessagesListPage() {
   const { t } = useTranslation()
   const { workspaceId } = capturedMessagesRoute.useParams()
   const navigate = capturedMessagesRoute.useNavigate()
+  const capturedMessage = (record: SiteCapturedMessageSummary) =>
+    linkOptions({ to: capturedMessageRoute.to, params: { workspaceId, messageId: record.id } })
   const textFilter = useTableSearch(
     search,
     t(($) => $.table.searchRecipientSubject),
@@ -74,17 +77,15 @@ export function CapturedMessagesListPage() {
           ),
         }}
         empty={search ? textFilter.empty : { title: t(($) => $.capturedMessages.noRecords) }}
-        onRowClick={(record) =>
-          void navigate({
-            to: capturedMessageRoute.to,
-            params: { workspaceId, messageId: record.id },
-          })
-        }
+        rowClick={{ link: capturedMessage }}
         columns={[
           {
             accessor: 'recipient',
             title: t(($) => $.capturedMessages.recipient),
-          } satisfies FieldColumn<SiteCapturedMessageSummary>,
+            render: (record) => (
+              <RowLink link={capturedMessage(record)}>{record.recipient}</RowLink>
+            ),
+          },
           {
             accessor: 'subject',
             title: t(($) => $.capturedMessages.subject),

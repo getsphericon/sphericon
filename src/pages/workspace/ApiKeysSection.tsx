@@ -54,6 +54,7 @@ function ApiKeysTable({
 
   return (
     <DataTable
+      rowClick="none"
       minHeight={records.length === 0 ? 200 : 0}
       withTableBorder
       records={records}

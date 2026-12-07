@@ -1,11 +1,14 @@
-import { Button, Drawer, Table, Text } from '@mantine/core'
+import { Button, Drawer, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteEnrollmentsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 
 /**
  * A button with the number of Enrollments an HTTP step failed, opening the reason each recorded.
@@ -51,34 +54,39 @@ export function FailedEnrollments({
             }).queryKey
           }
         />
-        <Table.ScrollContainer mt="md" minWidth={420}>
-          <Table>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>{t(($) => $.automations.failedEnrollmentContact)}</Table.Th>
-                <Table.Th>{t(($) => $.automations.failedEnrollmentReason)}</Table.Th>
-                <Table.Th>{t(($) => $.automations.failedEnrollmentResponse)}</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {failed.map(({ id, contactId, failure }) => (
-                <Table.Tr key={id}>
-                  <Table.Td>{contactId}</Table.Td>
-                  <Table.Td>
-                    {t(($) => $.automations.failureKind[failure.kind], {
-                      status: Number(failure.status),
-                    })}
-                  </Table.Td>
-                  <Table.Td>
-                    <Text size="sm" c="dimmed" lineClamp={2}>
-                      {failure.excerpt}
-                    </Text>
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </Table.ScrollContainer>
+        <DataTable
+          mt="md"
+          records={failed}
+          rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
+          columns={[
+            {
+              accessor: 'contactId',
+              title: t(($) => $.automations.failedEnrollmentContact),
+              render: (record) => (
+                <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
+                  {record.contactId}
+                </ContactProfileLink>
+              ),
+            },
+            {
+              accessor: 'reason',
+              title: t(($) => $.automations.failedEnrollmentReason),
+              render: ({ failure }) =>
+                t(($) => $.automations.failureKind[failure.kind], {
+                  status: Number(failure.status),
+                }),
+            },
+            {
+              accessor: 'response',
+              title: t(($) => $.automations.failedEnrollmentResponse),
+              render: ({ failure }) => (
+                <Text size="sm" c="dimmed" lineClamp={2}>
+                  {failure.excerpt}
+                </Text>
+              ),
+            },
+          ]}
+        />
       </Drawer>
     </>
   )

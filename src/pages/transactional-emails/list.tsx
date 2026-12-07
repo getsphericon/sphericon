@@ -10,9 +10,9 @@ import { useTableSearch } from '../../components/useTableSearch.tsx'
 import type { SiteTransactionalEmailStatus } from '../../generated/site/types.gen.ts'
 import { zSiteTransactionalEmailStatus } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { transactionalEmailsListQuery } from '../../utils/listQueries.ts'
 
 const STATUS_COLORS: Record<SiteTransactionalEmailStatus, string> = {
@@ -58,14 +58,7 @@ export function TransactionalEmailsListPage() {
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={transactionalEmailsListQuery(workspaceId, search)}
-        onRowClick={(record) => {
-          if (record.contactId) {
-            void pageNavigate({
-              to: contactRoute.to,
-              params: { workspaceId, contactId: record.contactId },
-            })
-          }
-        }}
+        rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         loadErrorTitle={t(($) => $.alerts.transactionalEmailsLoadErrorTitle)}
         collection={t(($) => $.transactionalEmails.title)}
         pageHeader={{
