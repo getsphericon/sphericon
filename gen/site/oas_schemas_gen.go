@@ -28504,6 +28504,136 @@ func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
 	return &v
 }
 
+// NewOptSendingSourceInput returns new OptSendingSourceInput with value set to v.
+func NewOptSendingSourceInput(v SendingSourceInput) OptSendingSourceInput {
+	return OptSendingSourceInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSendingSourceInput is optional SendingSourceInput.
+type OptSendingSourceInput struct {
+	Value SendingSourceInput
+	Set   bool
+}
+
+// IsSet returns true if OptSendingSourceInput was set.
+func (o OptSendingSourceInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSendingSourceInput) Reset() {
+	var v SendingSourceInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSendingSourceInput) SetTo(v SendingSourceInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSendingSourceInput) Get() (v SendingSourceInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSendingSourceInput) Or(d SendingSourceInput) SendingSourceInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSendingSourceInputFromPtr returns new OptSendingSourceInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptSendingSourceInputFromPtr(v *SendingSourceInput) OptSendingSourceInput {
+	if v == nil {
+		return OptSendingSourceInput{}
+	}
+	return NewOptSendingSourceInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSendingSourceInput) Ptr() *SendingSourceInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSendingSourceKind returns new OptSendingSourceKind with value set to v.
+func NewOptSendingSourceKind(v SendingSourceKind) OptSendingSourceKind {
+	return OptSendingSourceKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSendingSourceKind is optional SendingSourceKind.
+type OptSendingSourceKind struct {
+	Value SendingSourceKind
+	Set   bool
+}
+
+// IsSet returns true if OptSendingSourceKind was set.
+func (o OptSendingSourceKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSendingSourceKind) Reset() {
+	var v SendingSourceKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSendingSourceKind) SetTo(v SendingSourceKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSendingSourceKind) Get() (v SendingSourceKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSendingSourceKind) Or(d SendingSourceKind) SendingSourceKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSendingSourceKindFromPtr returns new OptSendingSourceKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptSendingSourceKindFromPtr(v *SendingSourceKind) OptSendingSourceKind {
+	if v == nil {
+		return OptSendingSourceKind{}
+	}
+	return NewOptSendingSourceKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSendingSourceKind) Ptr() *SendingSourceKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteAnalyticsRange returns new OptSiteAnalyticsRange with value set to v.
 func NewOptSiteAnalyticsRange(v SiteAnalyticsRange) OptSiteAnalyticsRange {
 	return OptSiteAnalyticsRange{
@@ -28887,6 +29017,71 @@ func NewOptSiteBroadcastsOrderFromPtr(v *SiteBroadcastsOrder) OptSiteBroadcastsO
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteBroadcastsOrder) Ptr() *SiteBroadcastsOrder {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteContactsFilterInput returns new OptSiteContactsFilterInput with value set to v.
+func NewOptSiteContactsFilterInput(v SiteContactsFilterInput) OptSiteContactsFilterInput {
+	return OptSiteContactsFilterInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteContactsFilterInput is optional SiteContactsFilterInput.
+type OptSiteContactsFilterInput struct {
+	Value SiteContactsFilterInput
+	Set   bool
+}
+
+// IsSet returns true if OptSiteContactsFilterInput was set.
+func (o OptSiteContactsFilterInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteContactsFilterInput) Reset() {
+	var v SiteContactsFilterInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteContactsFilterInput) SetTo(v SiteContactsFilterInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteContactsFilterInput) Get() (v SiteContactsFilterInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteContactsFilterInput) Or(d SiteContactsFilterInput) SiteContactsFilterInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteContactsFilterInputFromPtr returns new OptSiteContactsFilterInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteContactsFilterInputFromPtr(v *SiteContactsFilterInput) OptSiteContactsFilterInput {
+	if v == nil {
+		return OptSiteContactsFilterInput{}
+	}
+	return NewOptSiteContactsFilterInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteContactsFilterInput) Ptr() *SiteContactsFilterInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -35945,6 +36140,34 @@ func (s *SendingSource) SetAutomationId(val OptEntityId) {
 	s.AutomationId = val
 }
 
+// A Sending source a request names (ADR 0148).
+// Ref: #/components/schemas/SendingSourceInput
+type SendingSourceInput struct {
+	Kind SendingSourceKind `json:"kind"`
+	// The Automation of an `automation` source; absent on every other kind.
+	AutomationId OptEntityId `json:"automationId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SendingSourceInput) GetKind() SendingSourceKind {
+	return s.Kind
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *SendingSourceInput) GetAutomationId() OptEntityId {
+	return s.AutomationId
+}
+
+// SetKind sets the value of Kind.
+func (s *SendingSourceInput) SetKind(val SendingSourceKind) {
+	s.Kind = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *SendingSourceInput) SetAutomationId(val OptEntityId) {
+	s.AutomationId = val
+}
+
 // Ref: #/components/schemas/SendingSourceKind
 type SendingSourceKind string
 
@@ -41996,12 +42219,15 @@ func (s *SiteConnectionResource) SetCreatedAt(val Timestamp) {
 // SiteConnectionsDeleteNoContent is response for SiteConnectionsDelete operation.
 type SiteConnectionsDeleteNoContent struct{}
 
-// What to export: a segment's contacts, or all of them, with the columns chosen.
+// What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list,
+// with the columns chosen.
 // Ref: #/components/schemas/SiteContactCsvExportInput
 type SiteContactCsvExportInput struct {
 	// The segment whose contacts are exported, evaluated as the file is read; every contact of the
 	// workspace when absent.
 	SegmentId OptEntityId `json:"segmentId"`
+	// Narrows the contacts as the Contacts list's filter does, the segment's when one is named.
+	Filter OptSiteContactsFilterInput `json:"filter"`
 	// The columns, in the order the file has them; a column named twice comes once. At least one.
 	Columns []ContactCsvColumn `json:"columns"`
 }
@@ -42009,6 +42235,11 @@ type SiteContactCsvExportInput struct {
 // GetSegmentId returns the value of SegmentId.
 func (s *SiteContactCsvExportInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
+}
+
+// GetFilter returns the value of Filter.
+func (s *SiteContactCsvExportInput) GetFilter() OptSiteContactsFilterInput {
+	return s.Filter
 }
 
 // GetColumns returns the value of Columns.
@@ -42019,6 +42250,11 @@ func (s *SiteContactCsvExportInput) GetColumns() []ContactCsvColumn {
 // SetSegmentId sets the value of SegmentId.
 func (s *SiteContactCsvExportInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *SiteContactCsvExportInput) SetFilter(val OptSiteContactsFilterInput) {
+	s.Filter = val
 }
 
 // SetColumns sets the value of Columns.
@@ -42873,6 +43109,95 @@ func (s *SiteContactsExportOKApplicationOctetStreamHeaders) SetResponse(val Site
 }
 
 func (*SiteContactsExportOKApplicationOctetStreamHeaders) siteContactsExportRes() {}
+
+// The Contacts list's filter, as a CSV export of the filtered list carries it.
+// Ref: #/components/schemas/SiteContactsFilterInput
+type SiteContactsFilterInput struct {
+	// As the list's `email`.
+	Email OptString `json:"email"`
+	// As the list's `tag`.
+	Tag OptString `json:"tag"`
+	// As the list's `country`.
+	Country OptCountryCode `json:"country"`
+	// As the list's `emailState`.
+	EmailState []ChannelState `json:"emailState"`
+	// As the list's `smsState`.
+	SmsState []ChannelState `json:"smsState"`
+	// As the list's `telegramState`.
+	TelegramState []ChannelState `json:"telegramState"`
+	// As the list's `emailOptedOutOf` with its `emailOptedOutOfAutomationId`.
+	EmailOptedOutOf OptSendingSourceInput `json:"emailOptedOutOf"`
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteContactsFilterInput) GetEmail() OptString {
+	return s.Email
+}
+
+// GetTag returns the value of Tag.
+func (s *SiteContactsFilterInput) GetTag() OptString {
+	return s.Tag
+}
+
+// GetCountry returns the value of Country.
+func (s *SiteContactsFilterInput) GetCountry() OptCountryCode {
+	return s.Country
+}
+
+// GetEmailState returns the value of EmailState.
+func (s *SiteContactsFilterInput) GetEmailState() []ChannelState {
+	return s.EmailState
+}
+
+// GetSmsState returns the value of SmsState.
+func (s *SiteContactsFilterInput) GetSmsState() []ChannelState {
+	return s.SmsState
+}
+
+// GetTelegramState returns the value of TelegramState.
+func (s *SiteContactsFilterInput) GetTelegramState() []ChannelState {
+	return s.TelegramState
+}
+
+// GetEmailOptedOutOf returns the value of EmailOptedOutOf.
+func (s *SiteContactsFilterInput) GetEmailOptedOutOf() OptSendingSourceInput {
+	return s.EmailOptedOutOf
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteContactsFilterInput) SetEmail(val OptString) {
+	s.Email = val
+}
+
+// SetTag sets the value of Tag.
+func (s *SiteContactsFilterInput) SetTag(val OptString) {
+	s.Tag = val
+}
+
+// SetCountry sets the value of Country.
+func (s *SiteContactsFilterInput) SetCountry(val OptCountryCode) {
+	s.Country = val
+}
+
+// SetEmailState sets the value of EmailState.
+func (s *SiteContactsFilterInput) SetEmailState(val []ChannelState) {
+	s.EmailState = val
+}
+
+// SetSmsState sets the value of SmsState.
+func (s *SiteContactsFilterInput) SetSmsState(val []ChannelState) {
+	s.SmsState = val
+}
+
+// SetTelegramState sets the value of TelegramState.
+func (s *SiteContactsFilterInput) SetTelegramState(val []ChannelState) {
+	s.TelegramState = val
+}
+
+// SetEmailOptedOutOf sets the value of EmailOptedOutOf.
+func (s *SiteContactsFilterInput) SetEmailOptedOutOf(val OptSendingSourceInput) {
+	s.EmailOptedOutOf = val
+}
 
 // Paginated response.
 type SiteContactsListOK struct {

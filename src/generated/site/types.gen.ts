@@ -9528,13 +9528,17 @@ export type SiteConnectionResource = {
 };
 
 /**
- * What to export: a segment's contacts, or all of them, with the columns chosen
+ * What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen
  */
 export type SiteContactCsvExportInput = {
   /**
    * The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent
    */
   segmentId?: EntityId;
+  /**
+   * Narrows the contacts as the Contacts list's filter does, the segment's when one is named
+   */
+  filter?: SiteContactsFilterInput;
   /**
    * The columns, in the order the file has them; a column named twice comes once. At least one.
    */
@@ -9887,6 +9891,40 @@ export type SiteContactTimelinePoint = {
   day: string;
   action: string;
   count: number;
+};
+
+/**
+ * The Contacts list's filter, as a CSV export of the filtered list carries it
+ */
+export type SiteContactsFilterInput = {
+  /**
+   * As the list's `email`
+   */
+  email?: string;
+  /**
+   * As the list's `tag`
+   */
+  tag?: string;
+  /**
+   * As the list's `country`
+   */
+  country?: CountryCode;
+  /**
+   * As the list's `emailState`
+   */
+  emailState?: Array<ChannelState>;
+  /**
+   * As the list's `smsState`
+   */
+  smsState?: Array<ChannelState>;
+  /**
+   * As the list's `telegramState`
+   */
+  telegramState?: Array<ChannelState>;
+  /**
+   * As the list's `emailOptedOutOf` with its `emailOptedOutOfAutomationId`
+   */
+  emailOptedOutOf?: SendingSourceInput;
 };
 
 /**
@@ -18085,9 +18123,36 @@ export type SiteContactsListFilterCountry = CountryCode;
 export type SiteContactsListFilterEmail = string;
 
 /**
+ * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
+ * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
+ * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
+ */
+export type SiteContactsListFilterEmailOptedOutOf = SendingSourceKind;
+
+/**
+ * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
+ */
+export type SiteContactsListFilterEmailOptedOutOfAutomationId = EntityId;
+
+/**
+ * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+ */
+export type SiteContactsListFilterEmailState = Array<ChannelState>;
+
+/**
+ * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+ */
+export type SiteContactsListFilterSmsState = Array<ChannelState>;
+
+/**
  * Keeps the contacts that carry the Tag of this exact name
  */
 export type SiteContactsListFilterTag = string;
+
+/**
+ * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+ */
+export type SiteContactsListFilterTelegramState = Array<ChannelState>;
 
 /**
  * Unique identifier
@@ -23333,6 +23398,28 @@ export type SiteContactsListData = {
      * Keeps the contacts in this country
      */
     country?: CountryCode;
+    /**
+     * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+     */
+    emailState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+     */
+    smsState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+     */
+    telegramState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
+     * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
+     * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
+     */
+    emailOptedOutOf?: SendingSourceKind;
+    /**
+     * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
+     */
+    emailOptedOutOfAutomationId?: EntityId;
   };
   url: '/workspaces/{workspaceId}/contacts';
 };

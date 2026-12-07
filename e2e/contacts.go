@@ -3,9 +3,11 @@
 package e2e
 
 import (
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
 // ImportContacts upserts a Contact per email through the batch endpoint and returns their ids, in
@@ -50,4 +52,17 @@ func (w *Workspace) upsertContacts(items ...externalapi.UpsertContactInput) []ex
 	}
 	require.Equal(w.t, expectedIndexes, indexes)
 	return out.Results
+}
+
+// ContactsOptedOutOfAutomation lists, through the SPA's API, the Contacts the Contacts list shows
+// filtered by "Opted out of" the Automation, and returns their ids.
+func (w *Workspace) ContactsOptedOutOfAutomation(automationID externalapi.EntityId) []externalapi.EntityId {
+	w.t.Helper()
+	listed, err := w.site.SiteContactsList(w.t.Context(), siteapi.SiteContactsListParams{
+		WorkspaceId:                 w.workspaceID,
+		EmailOptedOutOf:             siteapi.NewOptSendingSourceKind(siteapi.SendingSourceKindAutomation),
+		EmailOptedOutOfAutomationId: siteapi.NewOptEntityId(siteapi.EntityId(automationID)),
+	})
+	require.NoError(w.t, err, "list the contacts opted out of the automation")
+	return lo.Map(listed.Items, func(c siteapi.SiteContactResource, _ int) externalapi.EntityId { return externalapi.EntityId(c.ID) })
 }

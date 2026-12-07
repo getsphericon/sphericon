@@ -175,3 +175,44 @@ func (w *Workspace) ImportRefusals(file string, at int, values ...string) *sitea
 		})}
 	})
 }
+
+// RequireEmailOptedOutOfAutomation reads the Contact's consent as its page does, through the SPA's
+// API, until its email address holds a standing opt-out of the Automation made by a message's link
+// that names the Automation's message, and returns the email Channel as the page shows it. The
+// opt-out is recorded asynchronously, so it is polled.
+func (w *Workspace) RequireEmailOptedOutOfAutomation(contactID, automationID externalapi.EntityId) siteapi.ChannelConsent {
+	w.t.Helper()
+	var email siteapi.ChannelConsent
+	eventually(w.t, func() (bool, error) {
+		read, err := w.site.SiteContactConsentsGet(w.t.Context(), siteapi.SiteContactConsentsGetParams{
+			WorkspaceId: w.workspaceID, ContactId: siteapi.EntityId(contactID),
+		})
+		if err != nil {
+			return false, err
+		}
+		var found bool
+		email, found = lo.Find(read.Channels, func(c siteapi.ChannelConsent) bool { return c.Channel == siteapi.ChannelStateChannelEmail })
+		return found && lo.ContainsBy(email.OptOuts, func(o siteapi.StandingOptOut) bool {
+			return o.SendingSource.Kind == siteapi.SendingSourceKindAutomation &&
+				o.SendingSource.AutomationId == siteapi.NewOptEntityId(siteapi.EntityId(automationID)) &&
+				o.Via == siteapi.NewNilOptOutVia(siteapi.OptOutViaLink) &&
+				!o.Message.Null && o.Message.Value.AutomationId == siteapi.NewNilEntityId(siteapi.EntityId(automationID))
+		}), nil
+	}, "the Contact's email never read as opted out of the Automation by its message's link")
+	return email
+}
+
+// RequireSkippedSend asserts, through the external API, that a send of the Automation to the
+// Contact with this email was Skipped for the reason: the Contact's data export lists its Outbound
+// message. The send runs asynchronously, so it is polled.
+func (w *Workspace) RequireSkippedSend(email string, automationID externalapi.EntityId, reason externalapi.SkippedReason) {
+	w.t.Helper()
+	eventually(w.t, func() (bool, error) {
+		doc, found, err := w.contactExport(email)
+		return found && lo.ContainsBy(doc.OutboundMessages, func(m externalapi.ContactExportOutboundMessage) bool {
+			return m.Status == "skipped" && m.SkippedReason == externalapi.NewNilSkippedReason(reason) &&
+				m.SendingSource.Value.Kind == externalapi.SendingSourceKindAutomation &&
+				m.SendingSource.Value.AutomationId == externalapi.NewOptEntityId(automationID)
+		}), err
+	}, "no send of the Automation to %s was Skipped as %s", email, reason)
+}

@@ -13,8 +13,11 @@ import {
   siteTransactionalEmailsListOptions,
 } from '../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  ChannelState,
+  SendingSourceKind,
   SiteAutomationsListData,
   SiteBroadcastsListData,
+  SiteContactsFilterInput,
   SiteContactsListData,
   SiteTransactionalEmailsListData,
 } from '../generated/site/types.gen.ts'
@@ -85,10 +88,17 @@ export const capturedMessagesListQuery = (workspaceId: string, search: TextSearc
     query: { ...paging(search, 20), ...(search.search && { search: search.search }) },
   })
 
-export const contactsListQuery = (
-  workspaceId: string,
-  search: Paged & Filters<Pick<Query<SiteContactsListData>, 'email' | 'tag' | 'country'>>,
-) =>
+// The Contacts list's search: its text, Tag and country filters, a Channel state per Channel and
+// the Sending source an email address opted out of with its Automation.
+type ContactsSearch = Filters<Pick<Query<SiteContactsListData>, 'email' | 'tag' | 'country'>> & {
+  emailState?: ChannelState | undefined
+  smsState?: ChannelState | undefined
+  telegramState?: ChannelState | undefined
+  emailOptedOutOf?: SendingSourceKind | undefined
+  emailOptedOutOfAutomationId?: string | undefined
+}
+
+export const contactsListQuery = (workspaceId: string, search: Paged & ContactsSearch) =>
   siteContactsListOptions({
     path: { workspaceId },
     query: {
@@ -96,8 +106,34 @@ export const contactsListQuery = (
       ...(search.email && { email: search.email }),
       ...(search.tag && { tag: search.tag }),
       ...(search.country && { country: search.country }),
+      ...(search.emailState && { emailState: [search.emailState] }),
+      ...(search.smsState && { smsState: [search.smsState] }),
+      ...(search.telegramState && { telegramState: [search.telegramState] }),
+      ...(search.emailOptedOutOf && { emailOptedOutOf: search.emailOptedOutOf }),
+      ...(search.emailOptedOutOfAutomationId && {
+        emailOptedOutOfAutomationId: search.emailOptedOutOfAutomationId,
+      }),
     },
   })
+
+// The Contacts list's filter as the CSV export of the filtered list carries it: the same Contacts
+// as the list query of the search.
+export const contactsExportFilter = (search: ContactsSearch): SiteContactsFilterInput => ({
+  ...(search.email && { email: search.email }),
+  ...(search.tag && { tag: search.tag }),
+  ...(search.country && { country: search.country }),
+  ...(search.emailState && { emailState: [search.emailState] }),
+  ...(search.smsState && { smsState: [search.smsState] }),
+  ...(search.telegramState && { telegramState: [search.telegramState] }),
+  ...(search.emailOptedOutOf && {
+    emailOptedOutOf: {
+      kind: search.emailOptedOutOf,
+      ...(search.emailOptedOutOfAutomationId && {
+        automationId: search.emailOptedOutOfAutomationId,
+      }),
+    },
+  }),
+})
 
 export const enrollmentsListQuery = (workspaceId: string, automationId: string, search: Paged) =>
   siteEnrollmentsListOptions({ path: { workspaceId, automationId }, query: paging(search) })

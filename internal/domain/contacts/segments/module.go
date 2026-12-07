@@ -266,13 +266,24 @@ func (s *Module) Contacts(ctx context.Context, ws *ent.Scoped, in ContactsInput)
 	return page(ctx, ws, pred, in.After, in.Limit, true)
 }
 
-// MembersInput names the Contacts Members reads: a stored Segment's, every Contact without one, a
-// page of PageSize at a time (the contract's default page size when below 1), with their Tags when
-// WithTags.
+// MembersInput names the Contacts Members reads: a stored Segment's, every Contact without one,
+// narrowed by Where, a page of PageSize at a time (the contract's default page size when below 1),
+// with their Tags when WithTags.
 type MembersInput struct {
 	SegmentID *int64
+	Where     []predicate.Contact
 	PageSize  int
 	WithTags  bool
+}
+
+// CountMembers counts the Contacts Members reads for in, now: an unknown Segment is ErrNotFound and
+// a Condition that does not compile ErrInvalidCondition.
+func (s *Module) CountMembers(ctx context.Context, ws *ent.Scoped, in MembersInput) (int, error) {
+	pred, err := s.matching(ctx, ws, in.SegmentID)
+	if err != nil {
+		return 0, err
+	}
+	return ws.Contact().Query().Where(pred).Where(in.Where...).Count(ctx)
 }
 
 // Members reads every page of the Contacts that Contacts reads, in ascending id: the Segment is
@@ -284,6 +295,7 @@ func (s *Module) Members(ctx context.Context, ws *ent.Scoped, in MembersInput) (
 	if err != nil {
 		return nil, err
 	}
+	pred = contact.And(append([]predicate.Contact{pred}, in.Where...)...)
 	return func(yield func([]*ent.Contact, error) bool) {
 		var after int64
 		for {

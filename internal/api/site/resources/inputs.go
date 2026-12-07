@@ -57,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -318,11 +319,31 @@ type Inputs interface {
 	// goverter:map Cursor | stringIn
 	// goverter:map Limit | limitIn
 	SegmentContactsPage(source siteapi.SiteSegmentContactsListParams) segments.PageInput
-	// The Contacts a CSV export takes and its columns (ADR 0138). The session is the request's,
-	// which the handler assigns.
+	// The Contacts a CSV export takes, narrowed by the Contacts list's filter, and its columns (ADR
+	// 0138). The session is the request's, which the handler assigns.
 	// goverter:map SegmentId SegmentID
+	// goverter:map Filter | contactsFilterIn
 	// goverter:ignore Session
-	ContactCsvExport(source *siteapi.SiteContactCsvExportInput) contactsexport.LinkInput
+	ContactCsvExport(source *siteapi.SiteContactCsvExportInput) (contactsexport.LinkInput, error)
+	// The Contacts list's filter: the Channel states member by member (ChannelStateIn), and the
+	// Sending source opted out of with its Automation, refused when the two disagree.
+	// goverter:map Email EmailContains
+	// goverter:map Country | countryIn
+	// goverter:map EmailState EmailStates
+	// goverter:map SmsState SMSStates
+	// goverter:map TelegramState TelegramStates
+	// goverter:map . EmailOptedOutOf | listOptedOutIn
+	ContactsListFilter(source siteapi.SiteContactsListParams) (contacts.Filter, error)
+	// The Contacts list's filter as a CSV export carries it, as ContactsListFilter.
+	// goverter:map Email EmailContains
+	// goverter:map Country | countryIn
+	// goverter:map EmailState EmailStates
+	// goverter:map SmsState SMSStates
+	// goverter:map TelegramState TelegramStates
+	// goverter:map EmailOptedOutOf | sendingSourceIn
+	ContactsFilter(source siteapi.SiteContactsFilterInput) (contacts.Filter, error)
+	// goverter:enum:transform value
+	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind
 	// goverter:enum:transform value
 	ContactCsvColumn(source siteapi.ContactCsvColumn) contactsexport.Column
 	// The link of a CSV export followed. The session is the request's, which the handler assigns.
@@ -579,6 +600,43 @@ func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return (
 func nilStringPtrIn(o siteapi.OptNilString) *string                   { return o.Ptr() }
 func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return (*string)(o.Ptr()) }
 func nilCountryIn(o siteapi.NilCountryCode) *string                   { return (*string)(o.Ptr()) }
+func countryIn(o siteapi.OptCountryCode) string                       { return string(o.Or("")) }
+
+// contactsFilterIn is the Contacts list's filter an export carries, none when it carries none.
+func contactsFilterIn(c Inputs, o siteapi.OptSiteContactsFilterInput) (contacts.Filter, error) {
+	v, ok := o.Get()
+	if !ok {
+		return contacts.Filter{}, nil
+	}
+	return c.ContactsFilter(v)
+}
+
+// listOptedOutIn is the Sending source the Contacts list's `emailOptedOutOf` names with its
+// Automation, the zero Source when it names none, or sendingsource.ErrInvalid for an `automation`
+// source without its Automation, another kind with one, or an Automation without a kind.
+func listOptedOutIn(c Inputs, p siteapi.SiteContactsListParams) (sendingsource.Source, error) {
+	automationID := entityIDPtrIn(p.EmailOptedOutOfAutomationId)
+	kind, ok := p.EmailOptedOutOf.Get()
+	if !ok {
+		if automationID == nil {
+			return sendingsource.Source{}, nil
+		}
+		// An Automation without a kind: Of refuses a kind that is none of the three.
+		return sendingsource.Of("", automationID)
+	}
+	return sendingsource.Of(c.SendingSourceKindIn(kind), automationID)
+}
+
+// sendingSourceIn is the Sending source a request names, the zero Source when it names none, or
+// sendingsource.ErrInvalid for an `automation` source without its Automation or another kind with
+// one.
+func sendingSourceIn(c Inputs, o siteapi.OptSendingSourceInput) (sendingsource.Source, error) {
+	v, ok := o.Get()
+	if !ok {
+		return sendingsource.Source{}, nil
+	}
+	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
+}
 func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
 	return intPtr(o)
 }
