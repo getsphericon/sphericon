@@ -41,7 +41,8 @@
 - id: 103 # fixture: UnsubscribeAutomationLeo
   channel: email
   destination: leo.devops@codebasics.dev
-  sending_source: 'automation:100'
+  sending_source: automation
+  automation_id: 100
   contact_id: 128
   workspace_id: 1
   created_at: '{{daysAgo 14}}'
@@ -112,7 +113,8 @@
 - id: 5502
   channel: email
   destination: unsub-automation@tyrell.test
-  sending_source: 'automation:7'
+  sending_source: automation
+  automation_id: 7
   contact_id: 5514
   workspace_id: 56
   created_at: '2026-01-01 00:00:00'
@@ -136,7 +138,8 @@
 - id: 5505
   channel: email
   destination: unsub-automation@lumon.test
-  sending_source: 'automation:7'
+  sending_source: automation
+  automation_id: 7
   contact_id: 5524
   workspace_id: 55
   created_at: '2026-01-01 00:00:00'

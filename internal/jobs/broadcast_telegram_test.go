@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -276,7 +276,7 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 
 	optOut := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(benChat)).OnlyX(ctx)
 	assert.Equal(t, channels.Telegram, optOut.Channel)
-	assert.Equal(t, eligibility.SourceBroadcasts, optOut.SendingSource)
+	assert.Equal(t, sendingsource.KindBroadcasts, optOut.SendingSource)
 	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"broadcastId": id, "via": events.UnsubscribedByLink})
 	assert.Equal(t, strconv.Itoa(fixtures.ContactLacunaBenID), fmt.Sprint(unsubscribed.Data["contactId"]))
 }

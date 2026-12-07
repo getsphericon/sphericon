@@ -55,8 +55,8 @@ model ExportMessageRow {
   /** The Template a transactional send referenced */
   template_id: EntityId | null;
 
-  /** The unsubscribe Sending source; absent for a transactional send */
-  sending_source: string | null;
+  /** The kind of the unsubscribe Sending source, whose Automation is `automation_id`; absent for a transactional or confirmation send */
+  sending_source: SendingSourceKind | null;
 
   /** Domain of the effective From address */
   sending_domain: string | null;

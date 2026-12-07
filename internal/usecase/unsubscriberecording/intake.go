@@ -6,13 +6,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -21,25 +21,24 @@ import (
 // widening is the evidence of consent the customer collected (the confirmations' Confirm, ADR 0077),
 // which never lifts an opt-out.
 
-// ErrUnknownAutomation refuses an automation:<id> source that names no Automation of this
-// Workspace.
+// ErrUnknownAutomation refuses an Automation's source that names no Automation of this Workspace.
 var ErrUnknownAutomation = validation.RefuseField(fieldname.SendingSource, "consent: unknown automation in sendingSource", i18n.ErrorsSendingSourceAutomationUnknown)
 
 // OptOutInput is an opt-out recorded by hand: the Channel, the destination that opted out and the
-// sending source it opted out of (empty is the Channel's default).
+// sending source it opted out of (the zero Source is the Channel's default).
 type OptOutInput struct {
 	Channel     channels.Channel
 	Destination string
-	Source      string
+	Source      sendingsource.Source
 }
 
 // OptOut records by hand, now, that the destination opted out on the Channel from a sending
 // source: on email Unsubscribe, on telegram the Channel stops' TelegramUnsubscribe, on sms their
-// SMSUnsubscribe. An empty source is the Channel's default: `broadcasts` on email, `everything` on
+// SMSUnsubscribe. The zero source is the Channel's default: `broadcasts` on email, `everything` on
 // telegram and sms, where a person stops all of the Workspace's messages. Idempotent.
 func (u *UseCase) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.Unsubscribe, error) {
 	hand := channelstop.HandStop{
-		Destination: in.Destination, Source: cmp.Or(in.Source, eligibility.SourceEverything), Via: events.UnsubscribedByManual,
+		Destination: in.Destination, Source: cmp.Or(in.Source, sendingsource.Everything()), Via: events.UnsubscribedByManual,
 	}
 	switch in.Channel {
 	case channels.Telegram:
@@ -48,14 +47,14 @@ func (u *UseCase) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*e
 		return u.stops.SMSUnsubscribe(ctx, s, hand)
 	case channels.Email:
 	}
-	return u.Unsubscribe(ctx, s, in.Destination, cmp.Or(in.Source, eligibility.SourceBroadcasts))
+	return u.Unsubscribe(ctx, s, in.Destination, cmp.Or(in.Source, sendingsource.Broadcasts()))
 }
 
 // Unsubscribe records by hand, now, an opt-out of an email address from a sending source (OptOut on
 // email), with the same effects as the unsubscribe link (RecordLink): the Channel stops' email
 // effects (StopEmailByHand, which attributes the event to the Contact whose address it is) and the
 // automation exit, atomically and idempotently. The address is checked first, then the source.
-func (u *UseCase) Unsubscribe(ctx context.Context, s *ent.Scoped, destination, source string) (*ent.Unsubscribe, error) {
+func (u *UseCase) Unsubscribe(ctx context.Context, s *ent.Scoped, destination string, source sendingsource.Source) (*ent.Unsubscribe, error) {
 	dest, err := unsubscribes.Destination(channels.Email, destination)
 	if err != nil {
 		return nil, err
@@ -71,15 +70,14 @@ func (u *UseCase) Unsubscribe(ctx context.Context, s *ent.Scoped, destination, s
 	return u.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channels.Email, Destination: dest, Source: source})
 }
 
-// checkSource holds source to the grammar of a sending source (eligibility.CheckSource, else
-// eligibility.ErrInvalidSource), and an `automation:<id>` source to an Automation of the Workspace,
-// archived or not (ErrUnknownAutomation): the Automations are above the opt-outs' context, so the
-// use case asks them.
-func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source string) error {
-	if err := eligibility.CheckSource(source); err != nil {
+// checkSource holds an Automation's source to an Automation of the Workspace, archived or not
+// (ErrUnknownAutomation), and refuses the zero Source (sendingsource.ErrInvalid): the Automations
+// are above the opt-outs' context, so the use case asks them.
+func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
+	if err := sendingsource.Required(source); err != nil {
 		return err
 	}
-	automationID, isAutomation := eligibility.ParseAutomationSource(source)
+	automationID, isAutomation := source.AutomationID()
 	if !isAutomation {
 		return nil
 	}

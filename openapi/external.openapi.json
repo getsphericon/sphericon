@@ -9721,7 +9721,12 @@
             "description": "The surface that asked for the send"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
             "description": "The Sending source of a Broadcast or Automation send; null for a Transactional or Test send"
           },
@@ -9829,7 +9834,12 @@
             "description": "The surface that asked for the send"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
             "description": "The Sending source of a Broadcast or Automation send; null for a Transactional or Test send"
           },
@@ -9943,7 +9953,12 @@
             "description": "The surface that asked for the send"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
             "description": "The Sending source of a Broadcast or Automation send; null for a Transactional or Test send"
           },
@@ -10698,9 +10713,14 @@
             "description": "Every address a message rendered once for several went to (a Telegram message to the\ncontact's chats), `destination` among them; null for a message to one"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
-            "description": "Sending source"
+            "description": "The unsubscribe Sending source; null for a transactional or confirmation message"
           },
           "sendingDomain": {
             "type": "string",
@@ -10991,7 +11011,11 @@
             "description": "Address the opt-out applies to"
           },
           "sendingSource": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "description": "The sending source (kind of mail) opted out of"
           },
           "via": {
@@ -11941,8 +11965,12 @@
             "description": "What opted out: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (stored in E.164). A Telegram opt-out covers every bot of the Workspace; an SMS opt-out covers every sender of the Workspace"
           },
           "sendingSource": {
-            "type": "string",
-            "description": "The sending source to opt out of: `broadcasts` (default), `automation:<id>`, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSourceInput"
+              }
+            ],
+            "description": "The sending source to opt out of: `broadcasts` (default), an Automation of the Workspace, archived or not, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel"
           }
         },
         "description": "Request body for recording an unsubscribe",
@@ -14527,9 +14555,13 @@
             "description": "The Template a transactional send referenced"
           },
           "sending_source": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSourceKind"
+              }
+            ],
             "nullable": true,
-            "description": "The unsubscribe Sending source; absent for a transactional send"
+            "description": "The kind of the unsubscribe Sending source, whose Automation is `automation_id`; absent for a transactional or confirmation send"
           },
           "sending_domain": {
             "type": "string",
@@ -18101,6 +18133,48 @@
         },
         "description": "The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has\nthree marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The\nWorkspace answers for its compliance: the app keeps no table of laws, and the defaults are not\nlegal advice."
       },
+      "SendingSource": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SendingSourceKind"
+          },
+          "automationId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Automation of an `automation` source; absent on every other kind"
+          }
+        },
+        "description": "A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id"
+      },
+      "SendingSourceInput": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SendingSourceKind"
+          },
+          "automationId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Automation of an `automation` source; absent on every other kind"
+          }
+        },
+        "description": "A Sending source a request names (ADR 0148)",
+        "additionalProperties": false
+      },
+      "SendingSourceKind": {
+        "type": "string",
+        "enum": ["everything", "broadcasts", "automation"],
+        "description": "What a Sending source is: every message of the Workspace on the Channel, the scope of a person who leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation (automation)"
+      },
       "SendingWindow": {
         "type": "object",
         "required": ["channel", "country", "hours"],
@@ -20365,8 +20439,12 @@
             "description": "Normalized destination: the lower-cased email address, the Telegram user id, or the phone number in E.164"
           },
           "sendingSource": {
-            "type": "string",
-            "description": "The sending source opted out of: `broadcasts`, `automation:<id>` or `everything`"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
+            "description": "The sending source opted out of"
           },
           "createdAt": {
             "allOf": [

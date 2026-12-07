@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -55,7 +56,7 @@ func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, w Window)
 		if err != nil {
 			return nil, err
 		}
-		current, err := s.Contact().Query().Where(eligibility.Audience(dest, eligibility.Marketing(eligibility.SourceBroadcasts))).Count(ctx)
+		current, err := s.Contact().Query().Where(eligibility.Audience(dest, eligibility.Marketing(sendingsource.Broadcasts()))).Count(ctx)
 		if err != nil {
 			return nil, err
 		}

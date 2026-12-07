@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -74,7 +75,7 @@ func optedOut(t *testing.T, env *testhelper.TestEnv, user int64) bool {
 	t.Helper()
 	return env.DB.Unsubscribe.Query().Where(
 		unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(strconv.FormatInt(user, 10)),
-		unsubscribe.SendingSource(eligibility.SourceEverything),
+		unsubscribes.FromSource(sendingsource.Everything()),
 	).ExistX(t.Context())
 }
 
@@ -227,7 +228,7 @@ func TestUnblockingTheBotAndAnyLaterStartLiftTheOptOut(t *testing.T) {
 
 			stillStopped := optedOut(t, env, optOutUser)
 			assert.False(t, stillStopped)
-			d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+			d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 			require.NoError(t, err)
 			assert.True(t, d.Eligible)
 		})
@@ -432,7 +433,7 @@ func TestARecordedOptOutByHandOnTelegramCoversTheUser(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ConsentChannelTelegram, created.Channel)
-	assert.Equal(t, eligibility.SourceEverything, created.SendingSource)
+	assert.Equal(t, externalapi.SendingSource{Kind: externalapi.SendingSourceKindEverything}, created.SendingSource)
 	stopped := optedOut(t, env, optOutUser)
 	assert.True(t, stopped)
 	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByManual})
@@ -534,7 +535,7 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).
 		SetContactID(fixtures.ContactBobID).SetDestination(strconv.Itoa(optOutUser)).ExecX(t.Context())
 	link := linktarget.Unsubscribe{
-		Channel: channels.Telegram, Source: eligibility.SourceEverything, Destination: strconv.Itoa(optOutUser),
+		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: strconv.Itoa(optOutUser),
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, BroadcastID: fixtures.BroadcastArchivedID,
 		OutboundMessageID: fixtures.OutboundMessageParkedClaimID,
 	}

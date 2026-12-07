@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // Module holds the consent stamp step of a Contact's Erasure. It holds nothing: every call takes
@@ -27,7 +28,7 @@ type EraseInput struct {
 	Channel     channels.Channel
 	Destination string
 	// Standing reports whether the opt-out of the Destination from source still stands.
-	Standing func(ctx context.Context, source string) (bool, error)
+	Standing func(ctx context.Context, source sendingsource.Source) (bool, error)
 	// TrackingDenied is whether a `denied` Engagement tracking consent of the Destination still
 	// stands (ADR 0120).
 	TrackingDenied bool
@@ -54,7 +55,11 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 		return fmt.Errorf("find consent stamps: %w", err)
 	}
 	for _, row := range rows {
-		stands, err := in.Standing(ctx, row.SendingSource)
+		source, err := sendingsource.Of(row.SendingSource, row.AutomationID)
+		if err != nil {
+			return fmt.Errorf("consent stamp %d: %w", row.ID, err)
+		}
+		stands, err := in.Standing(ctx, source)
 		if err != nil {
 			return err
 		}

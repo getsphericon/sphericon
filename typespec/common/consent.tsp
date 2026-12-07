@@ -37,6 +37,24 @@ enum OptOutVia {
   imported,
 }
 
+/** What a Sending source is: every message of the Workspace on the Channel, the scope of a person who leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation (automation) */
+enum SendingSourceKind {
+  everything,
+  broadcasts,
+  automation,
+}
+
+/** A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id */
+model SendingSource {
+  kind: SendingSourceKind;
+
+  /** The Automation of an `automation` source; absent on every other kind */
+  automationId?: EntityId;
+}
+
+/** A Sending source a request names (ADR 0148) */
+model SendingSourceInput is SendingSource;
+
 /** The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it carries */
 model SmsConfirmation {
   /** How the consent was obtained */

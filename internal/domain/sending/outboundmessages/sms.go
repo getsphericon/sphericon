@@ -195,7 +195,7 @@ func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentF
 		AutomationID:      f.req.automationID(),
 		OutboundMessageID: f.messageID,
 		Surface:           string(f.req.Kind()),
-		SendingSource:     f.req.source(),
+		SendingSource:     f.req.source().Kind(),
 		DedupID:           fmt.Sprintf("%s:%d", systemevent.SmsSent, f.messageID),
 	}
 	return pub.Publish(ctx, e)

@@ -50,8 +50,8 @@ model UnsubscribeResource {
   /** Normalized destination: the lower-cased email address, the Telegram user id, or the phone number in E.164 */
   destination: string;
 
-  /** The sending source opted out of: `broadcasts`, `automation:<id>` or `everything` */
-  sendingSource: string;
+  /** The sending source opted out of */
+  sendingSource: SendingSource;
 
   /** Creation timestamp */
   createdAt: Timestamp;
@@ -66,8 +66,8 @@ model CreateUnsubscribeInput {
   @maxLength(320)
   destination: string;
 
-  /** The sending source to opt out of: `broadcasts` (default), `automation:<id>`, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel */
-  sendingSource?: string;
+  /** The sending source to opt out of: `broadcasts` (default), an Automation of the Workspace, archived or not, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel */
+  sendingSource?: SendingSourceInput;
 }
 
 /** A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number that has one */

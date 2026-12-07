@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -29,6 +30,7 @@ type CapturedMessageQuery struct {
 	withWorkspace       *WorkspaceQuery
 	withIntegration     *IntegrationQuery
 	withOutboundMessage *OutboundMessageQuery
+	withAutomation      *AutomationQuery
 	modifiers           []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -125,6 +127,28 @@ func (_q *CapturedMessageQuery) QueryOutboundMessage() *OutboundMessageQuery {
 			sqlgraph.From(capturedmessage.Table, capturedmessage.FieldID, selector),
 			sqlgraph.To(outboundmessage.Table, outboundmessage.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, capturedmessage.OutboundMessageTable, capturedmessage.OutboundMessageColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAutomation chains the current query on the "automation" edge.
+func (_q *CapturedMessageQuery) QueryAutomation() *AutomationQuery {
+	query := (&AutomationClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(capturedmessage.Table, capturedmessage.FieldID, selector),
+			sqlgraph.To(automation.Table, automation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, capturedmessage.AutomationTable, capturedmessage.AutomationColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -327,6 +351,7 @@ func (_q *CapturedMessageQuery) Clone() *CapturedMessageQuery {
 		withWorkspace:       _q.withWorkspace.Clone(),
 		withIntegration:     _q.withIntegration.Clone(),
 		withOutboundMessage: _q.withOutboundMessage.Clone(),
+		withAutomation:      _q.withAutomation.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -364,6 +389,17 @@ func (_q *CapturedMessageQuery) WithOutboundMessage(opts ...func(*OutboundMessag
 		opt(query)
 	}
 	_q.withOutboundMessage = query
+	return _q
+}
+
+// WithAutomation tells the query-builder to eager-load the nodes that are connected to
+// the "automation" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *CapturedMessageQuery) WithAutomation(opts ...func(*AutomationQuery)) *CapturedMessageQuery {
+	query := (&AutomationClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAutomation = query
 	return _q
 }
 
@@ -445,10 +481,11 @@ func (_q *CapturedMessageQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	var (
 		nodes       = []*CapturedMessage{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			_q.withWorkspace != nil,
 			_q.withIntegration != nil,
 			_q.withOutboundMessage != nil,
+			_q.withAutomation != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -487,6 +524,12 @@ func (_q *CapturedMessageQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	if query := _q.withOutboundMessage; query != nil {
 		if err := _q.loadOutboundMessage(ctx, query, nodes, nil,
 			func(n *CapturedMessage, e *OutboundMessage) { n.Edges.OutboundMessage = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAutomation; query != nil {
+		if err := _q.loadAutomation(ctx, query, nodes, nil,
+			func(n *CapturedMessage, e *Automation) { n.Edges.Automation = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -583,6 +626,38 @@ func (_q *CapturedMessageQuery) loadOutboundMessage(ctx context.Context, query *
 	}
 	return nil
 }
+func (_q *CapturedMessageQuery) loadAutomation(ctx context.Context, query *AutomationQuery, nodes []*CapturedMessage, init func(*CapturedMessage), assign func(*CapturedMessage, *Automation)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*CapturedMessage)
+	for i := range nodes {
+		if nodes[i].AutomationID == nil {
+			continue
+		}
+		fk := *nodes[i].AutomationID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(automation.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "automation_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *CapturedMessageQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -620,6 +695,9 @@ func (_q *CapturedMessageQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withOutboundMessage != nil {
 			_spec.Node.AddColumnOnce(capturedmessage.FieldOutboundMessageID)
+		}
+		if _q.withAutomation != nil {
+			_spec.Node.AddColumnOnce(capturedmessage.FieldAutomationID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

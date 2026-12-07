@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -24,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -78,7 +78,7 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	confirmSMS(t, env, fixtures.ContactTexterPhone)
 	orderAt(t, env, fixtures.ContactTexterID, time.Now().Add(-2*time.Hour))
 	_, err = env.ExternalScoped(t, apitokens.ScopeContactsWrite).UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
-		Destination: fixtures.ContactTexterEmail, SendingSource: externalapi.NewOptString(eligibility.AutomationSource(created.ID)),
+		Destination: fixtures.ContactTexterEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Automation(created.ID)),
 	})
 	require.NoError(t, err)
 

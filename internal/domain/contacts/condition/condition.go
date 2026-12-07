@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -536,7 +537,7 @@ func present(p predicate.Contact, t presenceTest) predicate.Contact {
 // Evaluated live through the audience predicate, the rule's single definition. Every SMS opt-out
 // is of everything, so the Sending source named here changes nothing.
 func textable() predicate.Contact {
-	return eligibility.Reachable(eligibility.PhoneDestination(), eligibility.Marketing(eligibility.SourceBroadcasts))
+	return eligibility.Reachable(eligibility.PhoneDestination(), eligibility.Marketing(sendingsource.Broadcasts()))
 }
 
 // custom is a test of one Custom field. The key must be in the Workspace's catalogue (ADR 0006)

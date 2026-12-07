@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -26,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -98,7 +98,7 @@ func SMSNumber(destination string) (string, error) {
 type OptOut struct {
 	Channel     channels.Channel
 	Destination string
-	Source      string
+	Source      sendingsource.Source
 	// ContactID is the Contact the Destination belongs to, 0 when none does.
 	ContactID int64
 	// Via is how the person stopped, "" when the row does not say (on email the Event does).
@@ -123,7 +123,7 @@ type Change struct {
 // the Erasure's step (unsubscribesunchecked) rekeys to a hash only where no opt-out holds it.
 var _ = db.Declare(
 	db.Fault("unsubscribes_ws_channel_dest_source",
-		"Add and AddSMS insert ON CONFLICT (workspace_id, channel, destination, sending_source) DO NOTHING, and unsubscribesunchecked.EraseSMS rekeys a number to its hash under the Contact's Erasure only where no opt-out holds the hash"),
+		"Add and AddSMS insert ON CONFLICT (workspace_id, channel, destination, sending_source, automation_id) DO NOTHING, and unsubscribesunchecked.EraseSMS rekeys a number to its hash under the Contact's Erasure only where no opt-out holds the hash"),
 )
 
 // Add writes o unless it stands already, and returns the id of the row it wrote, 0 when it wrote
@@ -147,7 +147,8 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, erro
 	create := s.Unsubscribe().Create().
 		SetChannel(o.Channel).
 		SetDestination(o.Destination).
-		SetSendingSource(o.Source)
+		SetSendingSource(o.Source.Kind()).
+		SetNillableAutomationID(o.Source.AutomationRef())
 	contactID, err := m.locks.Referenced(ctx, s, o.ContactID)
 	if err != nil {
 		return Change{}, fmt.Errorf("lock the opt-out's contact: %w", err)
@@ -166,7 +167,7 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, erro
 // row it wrote, 0 when it wrote none.
 func insert(ctx context.Context, create *ent.UnsubscribeScopedCreate) (int64, error) {
 	id, err := create.
-		OnConflictColumns(unsubscribe.FieldWorkspaceID, unsubscribe.FieldChannel, unsubscribe.FieldDestination, unsubscribe.FieldSendingSource).
+		OnConflictColumns(unsubscribe.FieldWorkspaceID, unsubscribe.FieldChannel, unsubscribe.FieldDestination, unsubscribe.FieldSendingSource, unsubscribe.FieldAutomationID).
 		DoNothing().
 		ID(ctx)
 	added, err := db.Inserted(err)
@@ -183,7 +184,7 @@ func insert(ctx context.Context, create *ent.UnsubscribeScopedCreate) (int64, er
 type Key struct {
 	Channel     channels.Channel
 	Destination string
-	Source      string
+	Source      sendingsource.Source
 }
 
 // Get is the opt-out k names.
@@ -191,8 +192,23 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, k Key) (*ent.Unsubscrib
 	return s.Unsubscribe().Query().Where(
 		unsubscribe.ChannelEQ(k.Channel),
 		unsubscribe.DestinationEQ(k.Destination),
-		unsubscribe.SendingSourceEQ(k.Source),
+		FromSource(k.Source),
 	).Only(ctx)
+}
+
+// FromSource matches the opt-outs of the Sending source src: its kind, and the Automation of an
+// `automation` source or none of any other.
+func FromSource(src sendingsource.Source) predicate.Unsubscribe {
+	if id, ok := src.AutomationID(); ok {
+		return unsubscribe.And(unsubscribe.SendingSourceEQ(src.Kind()), unsubscribe.AutomationID(id))
+	}
+	return unsubscribe.And(unsubscribe.SendingSourceEQ(src.Kind()), unsubscribe.AutomationIDIsNil())
+}
+
+// SourceOf is the Sending source u opted out of, or sendingsource.ErrInvalid for a row whose kind
+// and Automation disagree, which no write of this module makes.
+func SourceOf(u *ent.Unsubscribe) (sendingsource.Source, error) {
+	return sendingsource.Of(u.SendingSource, u.AutomationID)
 }
 
 // AddSMSInput is a stop of a phone number from every text of the Workspace.
@@ -221,7 +237,7 @@ func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Cha
 	hashed, err := s.Unsubscribe().Query().Where(
 		unsubscribe.ChannelEQ(channels.SMS),
 		unsubscribe.DestinationEQ(phone.Hash(number)),
-		unsubscribe.SendingSourceEQ(eligibility.SourceEverything),
+		FromSource(sendingsource.Everything()),
 	).Exist(ctx)
 	if err != nil {
 		return Change{}, fmt.Errorf("find opt-out: %w", err)
@@ -232,7 +248,7 @@ func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Cha
 	create := s.Unsubscribe().Create().
 		SetChannel(channels.SMS).
 		SetDestination(number).
-		SetSendingSource(eligibility.SourceEverything).
+		SetSendingSource(sendingsource.KindEverything).
 		SetVia(in.Via)
 	var holder int64
 	c, err := m.locks.Reference(ctx, s, contact.Phone(number))
@@ -298,7 +314,7 @@ func everything(channel channels.Channel, destination string) []predicate.Unsubs
 	return []predicate.Unsubscribe{
 		unsubscribe.ChannelEQ(channel),
 		unsubscribe.DestinationIn(destkey.Keys(channel, destination)...),
-		unsubscribe.SendingSourceEQ(eligibility.SourceEverything),
+		FromSource(sendingsource.Everything()),
 	}
 }
 

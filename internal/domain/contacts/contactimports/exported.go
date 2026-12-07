@@ -13,11 +13,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -32,12 +32,12 @@ import (
 // as one of everything: a refusal comes back no narrower than it was.
 func exportedRefusals(channel channels.Channel) []csvimport.RefusalValue {
 	broadcasts := csvimport.RefusalBroadcasts
-	if !channelstop.AcceptsHand(channel, eligibility.SourceBroadcasts, events.UnsubscribedByImported) {
+	if !channelstop.AcceptsHand(channel, sendingsource.Broadcasts(), events.UnsubscribedByImported) {
 		broadcasts = csvimport.RefusalEverything
 	}
 	return []csvimport.RefusalValue{
-		{Value: eligibility.SourceEverything, Refusal: csvimport.RefusalEverything},
-		{Value: eligibility.SourceBroadcasts, Refusal: broadcasts},
+		{Value: sendingsource.Everything().String(), Refusal: csvimport.RefusalEverything},
+		{Value: sendingsource.Broadcasts().String(), Refusal: broadcasts},
 	}
 }
 

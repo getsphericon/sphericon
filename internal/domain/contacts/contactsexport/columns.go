@@ -184,7 +184,7 @@ func channelCells(ch channels.Channel) []cell {
 	return []cell{
 		part(PartState, func(st eligibility.ChannelState) string { return string(st.State) }),
 		part(PartOptedOutScopes, func(st eligibility.ChannelState) string {
-			return csvfile.List(lo.Map(st.OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope }))
+			return csvfile.List(lo.Map(st.OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope.String() }))
 		}),
 		part(PartOptedOutAt, func(st eligibility.ChannelState) string {
 			if len(st.OptOuts) == 0 {

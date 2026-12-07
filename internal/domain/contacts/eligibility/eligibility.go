@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -275,7 +276,7 @@ func BroadcastAudience(channel channels.Channel, integrationID int64) (predicate
 	if dest == nil {
 		return nil, fmt.Errorf("channel %q has no destination", channel)
 	}
-	return Audience(dest, Marketing(SourceBroadcasts)), nil
+	return Audience(dest, Marketing(sendingsource.Broadcasts())), nil
 }
 
 // UnconfirmedMailable matches the Contacts whose email address is mailable and holds no
@@ -288,7 +289,7 @@ func UnconfirmedMailable() predicate.Contact {
 	return func(s *sql.Selector) {
 		r := contactRef(s)
 		kept := []*sql.Predicate{sql.NotNull(s.C(contact.FieldEmail))}
-		for _, l := range layers(r, channels.Email, Marketing(SourceEverything)) {
+		for _, l := range layers(r, channels.Email, Marketing(sendingsource.Everything())) {
 			if l.reason == skipreason.Suppressed || l.reason == skipreason.UnsubscribedEverything {
 				kept = append(kept, sql.Not(l.blocks))
 			}
@@ -372,7 +373,7 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 	everything := layer{
 		reason: skipreason.UnsubscribedEverything,
 		state:  StateOptedOut,
-		blocks: sql.Exists(match(r, unsubscribes, channel, unsubscribe.FieldSendingSource, SourceEverything)),
+		blocks: sql.Exists(match(r, unsubscribes, channel, fromSource(sendingsource.Everything()))),
 	}
 	switch mode.Kind() {
 	case ModeTransactional, ModeConfirmationByPerson:
@@ -386,7 +387,7 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		layer{
 			reason: skipreason.UnsubscribedSource,
 			state:  StateOptedOut,
-			blocks: sql.Exists(match(r, unsubscribes, channel, unsubscribe.FieldSendingSource, mode.Source())),
+			blocks: sql.Exists(match(r, unsubscribes, channel, fromSource(mode.Source()))),
 		})
 	if r.contact != nil {
 		// Before the Channel's Confirmation, and before a Channel of Bindings returns: no marketing
@@ -420,9 +421,10 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 // match builds SELECT id FROM store WHERE workspace/destination/channel equal the
 // ref [AND extraCol = extraVal]. Columns of the store's own table are qualified
 // eagerly; the ref (outer) side is rendered lazily so the dialect is applied.
-func match(r ref, st store, channel channels.Channel, extra ...string) *sql.Selector {
+func match(r ref, st store, channel channels.Channel, where ...func(sub *sql.Selector) *sql.Predicate) *sql.Selector {
 	sub := sql.Select(st.id).From(sql.Table(st.table))
-	conds := []*sql.Predicate{
+	conds := make([]*sql.Predicate, 0, 3+len(st.liveWhenNull)+len(where))
+	conds = append(conds,
 		// raw sql: the right side is a column of the outer query (or a bound value) rendered at build
 		// time, a correlation ent predicates cannot name.
 		sql.P(func(b *sql.Builder) { b.WriteString(sub.C(st.workspace)).WriteString(" = "); r.workspace(b) }),
@@ -430,14 +432,26 @@ func match(r ref, st store, channel channels.Channel, extra ...string) *sql.Sele
 		// erased, by its hash, so an erased person's refusal holds when the number comes back.
 		destkey.Match(channel, func() string { return sub.C(st.destination) }, r.destination),
 		sql.EQ(sub.C(st.channel), string(channel)),
-	}
+	)
 	for _, col := range st.liveWhenNull {
 		conds = append(conds, sql.IsNull(sub.C(col)))
 	}
-	if len(extra) == 2 {
-		conds = append(conds, sql.EQ(sub.C(extra[0]), extra[1]))
+	for _, w := range where {
+		conds = append(conds, w(sub))
 	}
 	return sub.Where(sql.And(conds...))
+}
+
+// fromSource matches the opt-outs of the Sending source src: its kind, and the Automation of an
+// `automation` source or none of any other.
+func fromSource(src sendingsource.Source) func(sub *sql.Selector) *sql.Predicate {
+	return func(sub *sql.Selector) *sql.Predicate {
+		kind := sql.EQ(sub.C(unsubscribe.FieldSendingSource), string(src.Kind()))
+		if id, ok := src.AutomationID(); ok {
+			return sql.And(kind, sql.EQ(sub.C(unsubscribe.FieldAutomationID), id))
+		}
+		return sql.And(kind, sql.IsNull(sub.C(unsubscribe.FieldAutomationID)))
+	}
 }
 
 // requireConfirmed is true when the referenced workspace has confirmed opt-in on. It is an EXISTS,

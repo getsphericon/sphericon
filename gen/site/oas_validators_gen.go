@@ -4047,6 +4047,24 @@ func (s *ContactExportOutboundMessage) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if value, ok := s.SendingSource.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sendingSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.SkippedReason.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -4091,6 +4109,17 @@ func (s *ContactExportUnsubscribe) Validate() error {
 	}
 
 	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.SendingSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sendingSource",
+			Error: err,
+		})
+	}
 	if err := func() error {
 		if value, ok := s.Via.Get(); ok {
 			if err := func() error {
@@ -12904,6 +12933,42 @@ func (s *SendingDomainResource) Validate() error {
 	return nil
 }
 
+func (s *SendingSource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SendingSourceKind) Validate() error {
+	switch s {
+	case "everything":
+		return nil
+	case "broadcasts":
+		return nil
+	case "automation":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s SendingWindowChannel) Validate() error {
 	switch s {
 	case "sms":
@@ -15644,6 +15709,24 @@ func (s *SiteCapturedMessageResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.SendingSource.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sendingSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Headers == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -15685,6 +15768,24 @@ func (s *SiteCapturedMessageSummary) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "surface",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SendingSource.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sendingSource",
 			Error: err,
 		})
 	}

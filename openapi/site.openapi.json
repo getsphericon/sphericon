@@ -16332,9 +16332,14 @@
             "description": "Every address a message rendered once for several went to (a Telegram message to the\ncontact's chats), `destination` among them; null for a message to one"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
-            "description": "Sending source"
+            "description": "The unsubscribe Sending source; null for a transactional or confirmation message"
           },
           "sendingDomain": {
             "type": "string",
@@ -16625,7 +16630,11 @@
             "description": "Address the opt-out applies to"
           },
           "sendingSource": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "description": "The sending source (kind of mail) opted out of"
           },
           "via": {
@@ -22726,6 +22735,47 @@
         },
         "description": "The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has\nthree marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The\nWorkspace answers for its compliance: the app keeps no table of laws, and the defaults are not\nlegal advice."
       },
+      "SendingSource": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SendingSourceKind"
+          },
+          "automationId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Automation of an `automation` source; absent on every other kind"
+          }
+        },
+        "description": "A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id"
+      },
+      "SendingSourceInput": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SendingSourceKind"
+          },
+          "automationId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Automation of an `automation` source; absent on every other kind"
+          }
+        },
+        "description": "A Sending source a request names (ADR 0148)"
+      },
+      "SendingSourceKind": {
+        "type": "string",
+        "enum": ["everything", "broadcasts", "automation"],
+        "description": "What a Sending source is: every message of the Workspace on the Channel, the scope of a person who leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation (automation)"
+      },
       "SendingWindow": {
         "type": "object",
         "required": ["channel", "country", "hours"],
@@ -25685,7 +25735,12 @@
             "description": "The surface that asked for the send"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
             "description": "The Sending source of a Broadcast or Automation send; null for a Transactional or Test send"
           },
@@ -25789,7 +25844,12 @@
             "description": "The surface that asked for the send"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
             "description": "The Sending source of a Broadcast or Automation send; null for a Transactional or Test send"
           },
@@ -25898,7 +25958,12 @@
             "description": "The surface that asked for the send"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
             "description": "The Sending source of a Broadcast or Automation send; null for a Transactional or Test send"
           },

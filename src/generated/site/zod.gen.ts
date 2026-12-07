@@ -2194,6 +2194,31 @@ export const zSendingDomainMailFrom = z.object({
 });
 
 /**
+ * What a Sending source is: every message of the Workspace on the Channel, the scope of a person who leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation (automation)
+ */
+export const zSendingSourceKind = z.enum([
+  'everything',
+  'broadcasts',
+  'automation'
+]);
+
+/**
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id
+ */
+export const zSendingSource = z.object({
+  kind: zSendingSourceKind,
+  automationId: zEntityId.exactOptional()
+});
+
+/**
+ * A Sending source a request names (ADR 0148)
+ */
+export const zSendingSourceInput = z.object({
+  kind: zSendingSourceKind,
+  automationId: zEntityId.exactOptional()
+});
+
+/**
  * A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any
  * hour
  */
@@ -5741,7 +5766,7 @@ export const zContactExportOutboundMessage = z.object({
   channel: z.string(),
   destination: z.string(),
   destinations: z.array(z.string()).nullable(),
-  sendingSource: z.string().nullable(),
+  sendingSource: zSendingSource.nullable(),
   sendingDomain: z.string().nullable(),
   providerMessageId: z.string().nullable(),
   status: z.string(),
@@ -5795,7 +5820,7 @@ export const zContactExportUnsubscribe = z.object({
   id: zEntityId,
   channel: z.string(),
   destination: z.string(),
-  sendingSource: z.string(),
+  sendingSource: zSendingSource,
   via: zOptOutVia.nullable(),
   createdAt: zTimestamp
 });
@@ -6282,7 +6307,7 @@ export const zSiteCapturedMessageFields = z.object({
   integrationId: zEntityId,
   outboundMessageId: zEntityId.nullable(),
   surface: zCapturedMessageSurface,
-  sendingSource: z.string().nullable(),
+  sendingSource: zSendingSource.nullable(),
   recipient: z.string(),
   from: z.string(),
   fromName: z.string().nullable(),
@@ -6299,7 +6324,7 @@ export const zSiteCapturedMessageResource = z.object({
   integrationId: zEntityId,
   outboundMessageId: zEntityId.nullable(),
   surface: zCapturedMessageSurface,
-  sendingSource: z.string().nullable(),
+  sendingSource: zSendingSource.nullable(),
   recipient: z.string(),
   from: z.string(),
   fromName: z.string().nullable(),
@@ -6320,7 +6345,7 @@ export const zSiteCapturedMessageSummary = z.object({
   integrationId: zEntityId,
   outboundMessageId: zEntityId.nullable(),
   surface: zCapturedMessageSurface,
-  sendingSource: z.string().nullable(),
+  sendingSource: zSendingSource.nullable(),
   recipient: z.string(),
   from: z.string(),
   fromName: z.string().nullable(),

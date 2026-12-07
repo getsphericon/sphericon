@@ -16,12 +16,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -45,9 +45,9 @@ type TelegramStop struct {
 	At time.Time
 	// DedupKey is the key of the fact the stop came from: the events derive theirs from it.
 	DedupKey string
-	// Source is the sending source the user stopped: empty is `everything`, a stop in the chat;
-	// an import brings `broadcasts` too (TelegramUnsubscribe).
-	Source string
+	// Source is the sending source the user stopped: the zero Source is `everything`, a stop in
+	// the chat; an import brings `broadcasts` too (TelegramUnsubscribe).
+	Source sendingsource.Source
 }
 
 // StopTelegram records the opt-out of the user (its Source, `everything` by default, on Channel
@@ -72,7 +72,8 @@ func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 // The Automation the Event names is the source's.
 type TelegramLinkStop struct {
 	// Destination is the Telegram user id.
-	Destination, Source string
+	Destination string
+	Source      sendingsource.Source
 	// At is when the person followed the link (ADR 0154).
 	At                                        time.Time
 	ContactID, BroadcastID, OutboundMessageID int64
@@ -87,7 +88,7 @@ type TelegramLinkStop struct {
 // of everything, and a later click on the same link is a new opt-out with new Events. Run it
 // inside the bus transaction s is bound to.
 func (m *Module) StopTelegramByLink(ctx context.Context, s *ent.Scoped, in TelegramLinkStop) (TelegramStopped, error) {
-	automationID, _ := eligibility.ParseAutomationSource(in.Source)
+	automationID, _ := in.Source.AutomationID()
 	return m.stopTelegram(ctx, s, TelegramStop{
 		Destination: in.Destination, Source: in.Source, Via: events.UnsubscribedByLink, At: in.At,
 		ContactID: in.ContactID, BroadcastID: in.BroadcastID, AutomationID: automationID, OutboundMessageID: in.OutboundMessageID,
@@ -129,7 +130,7 @@ func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		contactIDs = append([]int64{st.ContactID}, contactIDs...)
 	}
 	o := unsubscribes.OptOut{
-		Channel: channels.Telegram, Destination: st.Destination, Source: cmp.Or(st.Source, eligibility.SourceEverything),
+		Channel: channels.Telegram, Destination: st.Destination, Source: cmp.Or(st.Source, sendingsource.Everything()),
 		// The ways of stopping (events.UnsubscribedBy*) are the row's own values.
 		Via: unsubscribe.Via(st.Via),
 		At:  consentstamps.Occurrence{At: st.At, IntegrationID: st.IntegrationID, Sequence: st.Sequence},

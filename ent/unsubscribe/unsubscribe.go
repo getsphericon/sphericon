@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 const (
@@ -28,6 +29,8 @@ const (
 	FieldDestination = "destination"
 	// FieldSendingSource holds the string denoting the sending_source field in the database.
 	FieldSendingSource = "sending_source"
+	// FieldAutomationID holds the string denoting the automation_id field in the database.
+	FieldAutomationID = "automation_id"
 	// FieldVia holds the string denoting the via field in the database.
 	FieldVia = "via"
 	// FieldContactID holds the string denoting the contact_id field in the database.
@@ -36,6 +39,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
 	EdgeContact = "contact"
+	// EdgeAutomation holds the string denoting the automation edge name in mutations.
+	EdgeAutomation = "automation"
 	// Table holds the table name of the unsubscribe in the database.
 	Table = "unsubscribes"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -52,6 +57,13 @@ const (
 	ContactInverseTable = "contacts"
 	// ContactColumn is the table column denoting the contact relation/edge.
 	ContactColumn = "contact_id"
+	// AutomationTable is the table that holds the automation relation/edge.
+	AutomationTable = "unsubscribes"
+	// AutomationInverseTable is the table name for the Automation entity.
+	// It exists in this package in order to avoid circular dependency with the "automation" package.
+	AutomationInverseTable = "automations"
+	// AutomationColumn is the table column denoting the automation relation/edge.
+	AutomationColumn = "automation_id"
 )
 
 // Columns holds all SQL columns for unsubscribe fields.
@@ -63,6 +75,7 @@ var Columns = []string{
 	FieldChannel,
 	FieldDestination,
 	FieldSendingSource,
+	FieldAutomationID,
 	FieldVia,
 	FieldContactID,
 }
@@ -86,8 +99,6 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	DestinationValidator func(string) error
-	// SendingSourceValidator is a validator for the "sending_source" field. It is called by the builders before save.
-	SendingSourceValidator func(string) error
 )
 
 const DefaultChannel channels.Channel = "email"
@@ -99,6 +110,16 @@ func ChannelValidator(c channels.Channel) error {
 		return nil
 	default:
 		return fmt.Errorf("unsubscribe: invalid enum value for channel field: %q", c)
+	}
+}
+
+// SendingSourceValidator is a validator for the "sending_source" field enum values. It is called by the builders before save.
+func SendingSourceValidator(ss sendingsource.Kind) error {
+	switch ss {
+	case "everything", "broadcasts", "automation":
+		return nil
+	default:
+		return fmt.Errorf("unsubscribe: invalid enum value for sending_source field: %q", ss)
 	}
 }
 
@@ -168,6 +189,11 @@ func BySendingSource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSendingSource, opts...).ToFunc()
 }
 
+// ByAutomationID orders the results by the automation_id field.
+func ByAutomationID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAutomationID, opts...).ToFunc()
+}
+
 // ByVia orders the results by the via field.
 func ByVia(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVia, opts...).ToFunc()
@@ -191,6 +217,13 @@ func ByContactField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newContactStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAutomationField orders the results by automation field.
+func ByAutomationField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAutomationStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -205,16 +238,26 @@ func newContactStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, ContactTable, ContactColumn),
 	)
 }
+func newAutomationStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AutomationInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, AutomationTable, AutomationColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace     = ""
-	ReadsOf_HasWorkspaceWith = "Workspace"
-	ReadsOf_ByWorkspaceField = "Workspace"
-	ReadsOf_HasContact       = ""
-	ReadsOf_HasContactWith   = "Contact"
-	ReadsOf_ByContactField   = "Contact"
+	ReadsOf_HasWorkspace      = ""
+	ReadsOf_HasWorkspaceWith  = "Workspace"
+	ReadsOf_ByWorkspaceField  = "Workspace"
+	ReadsOf_HasContact        = ""
+	ReadsOf_HasContactWith    = "Contact"
+	ReadsOf_ByContactField    = "Contact"
+	ReadsOf_HasAutomation     = ""
+	ReadsOf_HasAutomationWith = "Automation"
+	ReadsOf_ByAutomationField = "Automation"
 )
 
 // Values is every value of the Via enum, in the schema's order.

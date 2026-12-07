@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -138,13 +139,13 @@ func (_u *OutboundMessageUpdate) ClearContactID() *OutboundMessageUpdate {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (_u *OutboundMessageUpdate) SetSendingSource(v string) *OutboundMessageUpdate {
+func (_u *OutboundMessageUpdate) SetSendingSource(v sendingsource.Kind) *OutboundMessageUpdate {
 	_u.mutation.SetSendingSource(v)
 	return _u
 }
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableSendingSource(v *string) *OutboundMessageUpdate {
+func (_u *OutboundMessageUpdate) SetNillableSendingSource(v *sendingsource.Kind) *OutboundMessageUpdate {
 	if v != nil {
 		_u.SetSendingSource(*v)
 	}
@@ -966,6 +967,11 @@ func (_u *OutboundMessageUpdate) check() error {
 			return &ValidationError{Name: "channel", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.channel": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SendingSource(); ok {
+		if err := outboundmessage.SendingSourceValidator(v); err != nil {
+			return &ValidationError{Name: "sending_source", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.sending_source": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := outboundmessage.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.status": %w`, err)}
@@ -1034,10 +1040,10 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 		_spec.ClearField(outboundmessage.FieldDestinations, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.SendingSource(); ok {
-		_spec.SetField(outboundmessage.FieldSendingSource, field.TypeString, value)
+		_spec.SetField(outboundmessage.FieldSendingSource, field.TypeEnum, value)
 	}
 	if _u.mutation.SendingSourceCleared() {
-		_spec.ClearField(outboundmessage.FieldSendingSource, field.TypeString)
+		_spec.ClearField(outboundmessage.FieldSendingSource, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.SendingDomain(); ok {
 		_spec.SetField(outboundmessage.FieldSendingDomain, field.TypeString, value)
@@ -1640,13 +1646,13 @@ func (_u *OutboundMessageUpdateOne) ClearContactID() *OutboundMessageUpdateOne {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (_u *OutboundMessageUpdateOne) SetSendingSource(v string) *OutboundMessageUpdateOne {
+func (_u *OutboundMessageUpdateOne) SetSendingSource(v sendingsource.Kind) *OutboundMessageUpdateOne {
 	_u.mutation.SetSendingSource(v)
 	return _u
 }
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableSendingSource(v *string) *OutboundMessageUpdateOne {
+func (_u *OutboundMessageUpdateOne) SetNillableSendingSource(v *sendingsource.Kind) *OutboundMessageUpdateOne {
 	if v != nil {
 		_u.SetSendingSource(*v)
 	}
@@ -2481,6 +2487,11 @@ func (_u *OutboundMessageUpdateOne) check() error {
 			return &ValidationError{Name: "channel", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.channel": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SendingSource(); ok {
+		if err := outboundmessage.SendingSourceValidator(v); err != nil {
+			return &ValidationError{Name: "sending_source", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.sending_source": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := outboundmessage.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.status": %w`, err)}
@@ -2566,10 +2577,10 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 		_spec.ClearField(outboundmessage.FieldDestinations, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.SendingSource(); ok {
-		_spec.SetField(outboundmessage.FieldSendingSource, field.TypeString, value)
+		_spec.SetField(outboundmessage.FieldSendingSource, field.TypeEnum, value)
 	}
 	if _u.mutation.SendingSourceCleared() {
-		_spec.ClearField(outboundmessage.FieldSendingSource, field.TypeString)
+		_spec.ClearField(outboundmessage.FieldSendingSource, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.SendingDomain(); ok {
 		_spec.SetField(outboundmessage.FieldSendingDomain, field.TypeString, value)

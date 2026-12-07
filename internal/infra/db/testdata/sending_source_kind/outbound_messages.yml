@@ -1,0 +1,13 @@
+- id: 1
+  workspace_id: 1
+  kind: automation
+  idempotency_key: automation:1:a
+  automation_id: 5
+  sending_source: automation:5
+  claimed_at: '2026-01-01 00:00:00'
+- id: 2
+  workspace_id: 1
+  kind: broadcast
+  idempotency_key: broadcast:1
+  sending_source: broadcasts
+  claimed_at: '2026-01-01 00:00:00'

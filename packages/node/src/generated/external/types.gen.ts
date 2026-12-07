@@ -2220,7 +2220,7 @@ export type CapturedMessageFields = {
   /**
    * The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Normalized (lower-cased) recipient address
    */
@@ -2278,7 +2278,7 @@ export type CapturedMessageResource = {
   /**
    * The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Normalized (lower-cased) recipient address
    */
@@ -2344,7 +2344,7 @@ export type CapturedMessageSummary = {
   /**
    * The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Normalized (lower-cased) recipient address
    */
@@ -2872,9 +2872,9 @@ export type ContactExportOutboundMessage = {
    */
   destinations: Array<string> | null;
   /**
-   * Sending source
+   * The unsubscribe Sending source; null for a transactional or confirmation message
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Sending domain
    */
@@ -3055,7 +3055,7 @@ export type ContactExportUnsubscribe = {
   /**
    * The sending source (kind of mail) opted out of
    */
-  sendingSource: string;
+  sendingSource: SendingSource;
   /**
    * How the person stopped; null on email
    */
@@ -3592,9 +3592,9 @@ export type CreateUnsubscribeInput = {
    */
   destination: string;
   /**
-   * The sending source to opt out of: `broadcasts` (default), `automation:<id>`, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel
+   * The sending source to opt out of: `broadcasts` (default), an Automation of the Workspace, archived or not, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel
    */
-  sendingSource?: string;
+  sendingSource?: SendingSourceInput;
 };
 
 /**
@@ -5377,9 +5377,9 @@ export type ExportMessageRow = {
    */
   template_id: EntityId | null;
   /**
-   * The unsubscribe Sending source; absent for a transactional send
+   * The kind of the unsubscribe Sending source, whose Automation is `automation_id`; absent for a transactional or confirmation send
    */
-  sending_source: string | null;
+  sending_source: SendingSourceKind | null;
   /**
    * Domain of the effective From address
    */
@@ -7898,6 +7898,42 @@ export type SendingRules = {
 };
 
 /**
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id
+ */
+export type SendingSource = {
+  kind: SendingSourceKind;
+  /**
+   * The Automation of an `automation` source; absent on every other kind
+   */
+  automationId?: EntityId;
+};
+
+/**
+ * A Sending source a request names (ADR 0148)
+ */
+export type SendingSourceInput = {
+  kind: SendingSourceKind;
+  /**
+   * The Automation of an `automation` source; absent on every other kind
+   */
+  automationId?: EntityId;
+};
+
+/**
+ * What a Sending source is: every message of the Workspace on the Channel, the scope of a person who leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation (automation)
+ */
+export const SendingSourceKind = {
+  EVERYTHING: 'everything',
+  BROADCASTS: 'broadcasts',
+  AUTOMATION: 'automation'
+} as const;
+
+/**
+ * What a Sending source is: every message of the Workspace on the Channel, the scope of a person who leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation (automation)
+ */
+export type SendingSourceKind = typeof SendingSourceKind[keyof typeof SendingSourceKind];
+
+/**
  * One of the Workspace's Sending windows (ADR 0134): the hours of each day of the week, in the
  * recipient's local time, in which a marketing message on the Channel may go out; a day it does not
  * list stays closed. A window with a country is for the numbers of that country and outranks the
@@ -9474,9 +9510,9 @@ export type UnsubscribeResource = {
    */
   destination: string;
   /**
-   * The sending source opted out of: `broadcasts`, `automation:<id>` or `everything`
+   * The sending source opted out of
    */
-  sendingSource: string;
+  sendingSource: SendingSource;
   /**
    * Creation timestamp
    */

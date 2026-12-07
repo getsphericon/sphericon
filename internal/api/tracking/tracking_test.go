@@ -3,6 +3,7 @@ package tracking_test
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -17,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -142,14 +143,14 @@ func TestUnsubscribeEverythingInvalidatesConfirmation(t *testing.T) {
 	// A per-source (broadcasts) opt-out must NOT invalidate the confirmation.
 	post(unsubPath(t, tr, linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  eligibility.SourceBroadcasts, Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+		Source:  sendingsource.Broadcasts(), Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	}))
 	assert.True(t, confExists(), "per-source opt-out leaves the confirmation")
 
 	// The everything opt-out deletes the confirmation row.
 	post(unsubPath(t, tr, linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  eligibility.SourceEverything, Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+		Source:  sendingsource.Everything(), Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	}))
 	assert.False(t, confExists(), "everything opt-out invalidates the confirmation")
 }
@@ -208,7 +209,7 @@ func TestTrackingEndpoints(t *testing.T) {
 	// POST performs the opt-out.
 	uPath := unsubPath(t, tr, linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  eligibility.SourceBroadcasts, Destination: *c.Email,
+		Source:  sendingsource.Broadcasts(), Destination: *c.Email,
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, BroadcastID: b.ID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID,
 	})
 	optedOut := func() bool {
@@ -216,7 +217,7 @@ func TestTrackingEndpoints(t *testing.T) {
 			unsubscribe.WorkspaceID(fixtures.AcmeID),
 			unsubscribe.ChannelEQ(channels.Email),
 			unsubscribe.DestinationEQ(*c.Email),
-			unsubscribe.SendingSourceEQ(eligibility.SourceBroadcasts),
+			unsubscribes.FromSource(sendingsource.Broadcasts()),
 		).Exist(ctx)
 		require.NoError(t, err)
 		return ok
@@ -266,7 +267,7 @@ func TestUnsubscribeEventNamesTheEmailTheLinkWasIn(t *testing.T) {
 	tr := env.Tracker
 	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
 	target := linktarget.Unsubscribe{
-		Channel: channels.Email, Source: eligibility.SourceBroadcasts, Destination: *c.Email,
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: *c.Email,
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, OutboundMessageID: fixtures.OutboundMessageWelcomeID,
 	}
 
@@ -303,7 +304,7 @@ func TestUnsubscribeAutomationExitsEnrollment(t *testing.T) {
 	// POST performs the opt-out (GET only renders the confirm page — ADR 0012).
 	resp := post(unsubPath(t, tr, linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  eligibility.AutomationSource(a.ID), Destination: *c.Email,
+		Source:  sendingsource.Automation(a.ID), Destination: *c.Email,
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	}))
 	assert.Equal(t, http.StatusNoContent, resp.Code)
@@ -311,7 +312,7 @@ func TestUnsubscribeAutomationExitsEnrollment(t *testing.T) {
 	optedOut, err := env.DB.Unsubscribe.Query().Where(
 		unsubscribe.WorkspaceID(fixtures.AcmeID),
 		unsubscribe.DestinationEQ(*c.Email),
-		unsubscribe.SendingSourceEQ(eligibility.AutomationSource(a.ID)),
+		unsubscribes.FromSource(sendingsource.Automation(a.ID)),
 	).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, optedOut, "records the automation-scoped opt-out")
@@ -328,7 +329,7 @@ func TestUnsubscribeFromAnAutomationPublishesTheExitBeforeTheUnsubscribe(t *test
 
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, unsubPath(t, env.Tracker, linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  eligibility.AutomationSource(fixtures.AutomationTagOnEngagementID), Destination: *c.Email,
+		Source:  sendingsource.Automation(fixtures.AutomationTagOnEngagementID), Destination: *c.Email,
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	}), nil)
 	resp := env.Serve(req)
@@ -348,7 +349,7 @@ func TestUnsubscribeFromAKeyedAutomationExitsEveryEnrollment(t *testing.T) {
 
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, unsubPath(t, env.Tracker, linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  eligibility.AutomationSource(fixtures.AutomationOrderSeriesID), Destination: *c.Email,
+		Source:  sendingsource.Automation(fixtures.AutomationOrderSeriesID), Destination: *c.Email,
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	}), nil)
 	resp := env.Serve(req)
@@ -384,7 +385,7 @@ func TestUnsubscribeEverythingEscalation(t *testing.T) {
 	// URL in ?all=.
 	srcPath := unsubPath(t, tr, linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  eligibility.SourceBroadcasts, Destination: *c.Email,
+		Source:  sendingsource.Broadcasts(), Destination: *c.Email,
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, BroadcastID: b.ID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID,
 	})
 	resp := get(srcPath)
@@ -410,14 +411,14 @@ func TestUnsubscribeEverythingEscalation(t *testing.T) {
 	assert.Equal(t, http.StatusNoContent, post(evPath).Code)
 
 	// Both scopes now exist for the destination.
-	for _, src := range []string{eligibility.SourceBroadcasts, eligibility.SourceEverything} {
+	for _, src := range []sendingsource.Source{sendingsource.Broadcasts(), sendingsource.Everything()} {
 		exists, err := env.DB.Unsubscribe.Query().Where(
 			unsubscribe.WorkspaceID(fixtures.AcmeID),
 			unsubscribe.DestinationEQ(*c.Email),
-			unsubscribe.SendingSourceEQ(src),
+			unsubscribes.FromSource(src),
 		).Exist(ctx)
 		require.NoError(t, err)
-		assert.Truef(t, exists, "scope %q opt-out recorded", src)
+		assert.Truef(t, exists, "scope %q opt-out recorded", src.String())
 	}
 }
 

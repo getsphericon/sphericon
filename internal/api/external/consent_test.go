@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -34,7 +35,7 @@ func eligible(t *testing.T, env *testhelper.TestEnv, dest string, mode eligibili
 func TestExternalSuppressionsCreateNarrowsEligibility(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
-	broadcastsBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	broadcastsBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	require.True(t, broadcastsBefore.Eligible)
 	transactionalBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
 	require.True(t, transactionalBefore.Eligible)
@@ -44,7 +45,7 @@ func TestExternalSuppressionsCreateNarrowsEligibility(t *testing.T) {
 	assert.Equal(t, fixtures.ContactAliceEmail, created.Destination)
 	assert.Equal(t, externalapi.SuppressionReasonManual, created.Reason)
 
-	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.Equal(t, skipreason.Suppressed, broadcasts.Reason)
 	transactional := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
 	assert.False(t, transactional.Eligible, "suppression blocks transactional sends too")
@@ -82,17 +83,17 @@ func TestExternalSuppressionsCreateIsIdempotent(t *testing.T) {
 func TestExternalUnsubscribesCreateDefaultsToBroadcasts(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	broadcastsBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	broadcastsBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	require.True(t, broadcastsBefore.Eligible)
 
 	created, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: "Alice@Example.com"})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, created.Destination)
-	assert.Equal(t, eligibility.SourceBroadcasts, created.SendingSource)
+	assert.Equal(t, externalapi.SendingSource{Kind: externalapi.SendingSourceKindBroadcasts}, created.SendingSource)
 
-	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, broadcasts.Eligible)
-	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID)))
+	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)))
 	assert.True(t, welcomeSeries.Eligible)
 	transactional := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
 	assert.True(t, transactional.Eligible)
@@ -103,7 +104,7 @@ func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	in := &externalapi.CreateUnsubscribeInput{
 		Destination:   fixtures.ContactAliceEmail,
-		SendingSource: externalapi.NewOptString(eligibility.SourceEverything),
+		SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
 	}
 	for range 2 {
 		_, err := c.UnsubscribesCreate(t.Context(), in)
@@ -111,8 +112,8 @@ func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
 	}
 	sources, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Select(unsubscribe.FieldSendingSource).Strings(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []string{eligibility.SourceEverything}, sources)
-	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID)))
+	assert.Equal(t, []string{string(sendingsource.KindEverything)}, sources)
+	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)))
 	assert.False(t, welcomeSeries.Eligible)
 }
 
@@ -121,25 +122,41 @@ func TestExternalUnsubscribesCreateAutomationSource(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	in := &externalapi.CreateUnsubscribeInput{
 		Destination:   fixtures.ContactAliceEmail,
-		SendingSource: externalapi.NewOptString(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID)),
+		SendingSource: testhelper.SendingSourceIn(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)),
 	}
-	_, err := c.UnsubscribesCreate(t.Context(), in)
+	created, err := c.UnsubscribesCreate(t.Context(), in)
 	require.NoError(t, err)
-	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID)))
+	assert.Equal(t, externalapi.SendingSource{
+		Kind: externalapi.SendingSourceKindAutomation, AutomationId: externalapi.NewOptEntityId(fixtures.AutomationWelcomeSeriesID),
+	}, created.SendingSource)
+	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)))
 	assert.False(t, welcomeSeries.Eligible)
-	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	other := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID+1)))
+	assert.True(t, other.Eligible, "an opt-out of one Automation leaves the others")
+	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, broadcasts.Eligible)
 }
 
+// A source of no Automation, an `automation` source without its Automation and another kind with
+// one are refused, and nothing is written.
 func TestExternalUnsubscribesCreateRejectsUnknownSource(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	for _, src := range []string{"nonsense", "automation:999999", "automation:abc"} {
+	welcome := externalapi.NewOptEntityId(fixtures.AutomationWelcomeSeriesID)
+	for name, src := range map[string]externalapi.SendingSourceInput{
+		"no such automation":     {Kind: externalapi.SendingSourceKindAutomation, AutomationId: externalapi.NewOptEntityId(999999)},
+		"automation without one": {Kind: externalapi.SendingSourceKindAutomation},
+		"broadcasts with one":    {Kind: externalapi.SendingSourceKindBroadcasts, AutomationId: welcome},
+		"everything with one":    {Kind: externalapi.SendingSourceKindEverything, AutomationId: welcome},
+	} {
 		_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
-			Destination: fixtures.ContactAliceEmail, SendingSource: externalapi.NewOptString(src),
+			Destination: fixtures.ContactAliceEmail, SendingSource: externalapi.NewOptSendingSourceInput(src),
 		})
-		testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, src)
+		testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, name)
 	}
+	written, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, written)
 }
 
 func TestExternalConsentRequiresWriteScope(t *testing.T) {
@@ -149,7 +166,7 @@ func TestExternalConsentRequiresWriteScope(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, broadcasts.Eligible)
 }
 

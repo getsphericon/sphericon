@@ -9,7 +9,12 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
+
+// UnsubscribeSourceIndex is the Unsubscribe's key: one opt-out per (Channel, Destination, Sending
+// source).
+const UnsubscribeSourceIndex = "unsubscribes_ws_channel_dest_source"
 
 // Unsubscribe is a per-(workspace, channel, destination, sending source) opt-out
 // from marketing. It is keyed by destination — not by contact — so it survives
@@ -18,10 +23,9 @@ import (
 // is no positive subscription row and no "subscribed" flag on the Contact;
 // resubscribing deletes the row.
 //
-// The sending source is automatic, never hand-authored — it IS the sender:
-// "broadcasts" (shared by every broadcast), "automation:<id>" (one per
-// automation), and the reserved "everything" scope (the deliberate "leave
-// entirely" opt-out). A per-source unsubscribe never silently loses the whole
+// The sending source (sendingsource.Source) is automatic, never hand-authored — it IS the sender:
+// `broadcasts` (shared by every broadcast), `automation` with the Automation's id (one per
+// automation), and the reserved `everything` scope (the deliberate "leave entirely" opt-out). A per-source unsubscribe never silently loses the whole
 // contact. Distinct from Suppression: an unsubscribe is per-source and
 // toggleable, where Suppression is global and a compliance ratchet.
 type Unsubscribe struct {
@@ -50,10 +54,16 @@ func (Unsubscribe) Fields() []ent.Field {
 		// Contact whose phone it was is erased (ADR 0021).
 		field.String("destination").
 			NotEmpty(),
-		// The sending source the destination opted out of: "broadcasts",
-		// "automation:<id>", or the reserved "everything".
-		field.String("sending_source").
-			NotEmpty(),
+		// The kind of the sending source the destination opted out of: `broadcasts`, `automation`, or
+		// the reserved `everything`; an `automation` source names its Automation in automation_id,
+		// and no other kind does (sendingsource.Of, the one way a row is read back).
+		field.Enum("sending_source").
+			GoType(sendingsource.Kind("")),
+		// The Automation of an `automation` sending source; nil on every other kind. Automations
+		// are archived, never deleted (ADR 0100), so the reference outlives nothing.
+		field.Int64("automation_id").
+			Optional().
+			Nillable(),
 		// How the person stopped, for an opt-out made in a Channel other than email or recorded
 		// by hand there: a STOP keyword (or `/stop`), a message's unsubscribe button or link, a
 		// blocked bot, a send the provider refused because the number had opted out at the
@@ -77,6 +87,8 @@ func (Unsubscribe) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("contact", Contact.Type).Field("contact_id").Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull)),
+		edge.To("automation", Automation.Type).Field("automation_id").Unique().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
 }
 
@@ -85,12 +97,17 @@ func (Unsubscribe) Indexes() []ent.Index {
 		// One opt-out per (channel, destination, sending source) per workspace;
 		// lets the unsubscribe link upsert idempotently. Its leading columns also
 		// serve the layered eligibility check and display by (channel, destination).
-		index.Fields("workspace_id", "channel", "destination", "sending_source").
+		// Its NULLs count as one value (NullsNotDistinctIndexes): every source but an Automation's
+		// has no automation_id.
+		index.Fields("workspace_id", "channel", "destination", "sending_source", "automation_id").
 			Unique().
-			StorageKey("unsubscribes_ws_channel_dest_source"),
+			StorageKey(UnsubscribeSourceIndex),
 		// Erasure and contact lookups reach this table by contact; the contact foreign key's
 		// index (whole: a key's index cannot be partial).
 		index.Fields("workspace_id", "contact_id").
 			StorageKey("unsubscribes_workspace_id_contact_id"),
+		// The Automation foreign key's index.
+		index.Fields("workspace_id", "automation_id").
+			StorageKey("unsubscribes_workspace_id_automation_id"),
 	}
 }

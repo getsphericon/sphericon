@@ -138,6 +138,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
@@ -27598,7 +27599,7 @@ type CapturedMessageMutation struct {
 	created_at              *time.Time
 	updated_at              *time.Time
 	surface                 *capturedmessage.Surface
-	sending_source          *string
+	sending_source          *sendingsource.Kind
 	recipient               *string
 	from_email              *string
 	from_name               *string
@@ -27617,6 +27618,8 @@ type CapturedMessageMutation struct {
 	clearedintegration      bool
 	outbound_message        *int64
 	clearedoutbound_message bool
+	automation              *int64
+	clearedautomation       bool
 	done                    bool
 	oldValue                func(context.Context) (*CapturedMessage, error)
 	predicates              []predicate.CapturedMessage
@@ -27956,12 +27959,12 @@ func (m *CapturedMessageMutation) ResetSurface() {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (m *CapturedMessageMutation) SetSendingSource(s string) {
+func (m *CapturedMessageMutation) SetSendingSource(s sendingsource.Kind) {
 	m.sending_source = &s
 }
 
 // SendingSource returns the value of the "sending_source" field in the mutation.
-func (m *CapturedMessageMutation) SendingSource() (r string, exists bool) {
+func (m *CapturedMessageMutation) SendingSource() (r sendingsource.Kind, exists bool) {
 	v := m.sending_source
 	if v == nil {
 		return
@@ -27972,7 +27975,7 @@ func (m *CapturedMessageMutation) SendingSource() (r string, exists bool) {
 // OldSendingSource returns the old "sending_source" field's value of the CapturedMessage entity.
 // If the CapturedMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CapturedMessageMutation) OldSendingSource(ctx context.Context) (v *string, err error) {
+func (m *CapturedMessageMutation) OldSendingSource(ctx context.Context) (v *sendingsource.Kind, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldSendingSource is only allowed on UpdateOne operations")
 	}
@@ -28002,6 +28005,55 @@ func (m *CapturedMessageMutation) SendingSourceCleared() bool {
 func (m *CapturedMessageMutation) ResetSendingSource() {
 	m.sending_source = nil
 	delete(m.clearedFields, capturedmessage.FieldSendingSource)
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (m *CapturedMessageMutation) SetAutomationID(i int64) {
+	m.automation = &i
+}
+
+// AutomationID returns the value of the "automation_id" field in the mutation.
+func (m *CapturedMessageMutation) AutomationID() (r int64, exists bool) {
+	v := m.automation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutomationID returns the old "automation_id" field's value of the CapturedMessage entity.
+// If the CapturedMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CapturedMessageMutation) OldAutomationID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutomationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationID: %w", err)
+	}
+	return oldValue.AutomationID, nil
+}
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (m *CapturedMessageMutation) ClearAutomationID() {
+	m.automation = nil
+	m.clearedFields[capturedmessage.FieldAutomationID] = struct{}{}
+}
+
+// AutomationIDCleared returns if the "automation_id" field was cleared in this mutation.
+func (m *CapturedMessageMutation) AutomationIDCleared() bool {
+	_, ok := m.clearedFields[capturedmessage.FieldAutomationID]
+	return ok
+}
+
+// ResetAutomationID resets all changes to the "automation_id" field.
+func (m *CapturedMessageMutation) ResetAutomationID() {
+	m.automation = nil
+	delete(m.clearedFields, capturedmessage.FieldAutomationID)
 }
 
 // SetRecipient sets the "recipient" field.
@@ -28452,6 +28504,33 @@ func (m *CapturedMessageMutation) ResetOutboundMessage() {
 	m.clearedoutbound_message = false
 }
 
+// ClearAutomation clears the "automation" edge to the Automation entity.
+func (m *CapturedMessageMutation) ClearAutomation() {
+	m.clearedautomation = true
+	m.clearedFields[capturedmessage.FieldAutomationID] = struct{}{}
+}
+
+// AutomationCleared reports if the "automation" edge to the Automation entity was cleared.
+func (m *CapturedMessageMutation) AutomationCleared() bool {
+	return m.AutomationIDCleared() || m.clearedautomation
+}
+
+// AutomationIDs returns the "automation" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AutomationID instead. It exists only for internal usage by the builders.
+func (m *CapturedMessageMutation) AutomationIDs() (ids []int64) {
+	if id := m.automation; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAutomation resets all changes to the "automation" edge.
+func (m *CapturedMessageMutation) ResetAutomation() {
+	m.automation = nil
+	m.clearedautomation = false
+}
+
 // Where appends a list predicates to the CapturedMessageMutation builder.
 func (m *CapturedMessageMutation) Where(ps ...predicate.CapturedMessage) {
 	m.predicates = append(m.predicates, ps...)
@@ -28486,7 +28565,7 @@ func (m *CapturedMessageMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CapturedMessageMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 17)
 	if m.created_at != nil {
 		fields = append(fields, capturedmessage.FieldCreatedAt)
 	}
@@ -28507,6 +28586,9 @@ func (m *CapturedMessageMutation) Fields() []string {
 	}
 	if m.sending_source != nil {
 		fields = append(fields, capturedmessage.FieldSendingSource)
+	}
+	if m.automation != nil {
+		fields = append(fields, capturedmessage.FieldAutomationID)
 	}
 	if m.recipient != nil {
 		fields = append(fields, capturedmessage.FieldRecipient)
@@ -28557,6 +28639,8 @@ func (m *CapturedMessageMutation) Field(name string) (ent.Value, bool) {
 		return m.Surface()
 	case capturedmessage.FieldSendingSource:
 		return m.SendingSource()
+	case capturedmessage.FieldAutomationID:
+		return m.AutomationID()
 	case capturedmessage.FieldRecipient:
 		return m.Recipient()
 	case capturedmessage.FieldFromEmail:
@@ -28598,6 +28682,8 @@ func (m *CapturedMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldSurface(ctx)
 	case capturedmessage.FieldSendingSource:
 		return m.OldSendingSource(ctx)
+	case capturedmessage.FieldAutomationID:
+		return m.OldAutomationID(ctx)
 	case capturedmessage.FieldRecipient:
 		return m.OldRecipient(ctx)
 	case capturedmessage.FieldFromEmail:
@@ -28668,11 +28754,18 @@ func (m *CapturedMessageMutation) SetField(name string, value ent.Value) error {
 		m.SetSurface(v)
 		return nil
 	case capturedmessage.FieldSendingSource:
-		v, ok := value.(string)
+		v, ok := value.(sendingsource.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSendingSource(v)
+		return nil
+	case capturedmessage.FieldAutomationID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutomationID(v)
 		return nil
 	case capturedmessage.FieldRecipient:
 		v, ok := value.(string)
@@ -28776,6 +28869,9 @@ func (m *CapturedMessageMutation) ClearedFields() []string {
 	if m.FieldCleared(capturedmessage.FieldSendingSource) {
 		fields = append(fields, capturedmessage.FieldSendingSource)
 	}
+	if m.FieldCleared(capturedmessage.FieldAutomationID) {
+		fields = append(fields, capturedmessage.FieldAutomationID)
+	}
 	if m.FieldCleared(capturedmessage.FieldFromName) {
 		fields = append(fields, capturedmessage.FieldFromName)
 	}
@@ -28798,6 +28894,9 @@ func (m *CapturedMessageMutation) ClearField(name string) error {
 		return nil
 	case capturedmessage.FieldSendingSource:
 		m.ClearSendingSource()
+		return nil
+	case capturedmessage.FieldAutomationID:
+		m.ClearAutomationID()
 		return nil
 	case capturedmessage.FieldFromName:
 		m.ClearFromName()
@@ -28830,6 +28929,9 @@ func (m *CapturedMessageMutation) ResetField(name string) error {
 		return nil
 	case capturedmessage.FieldSendingSource:
 		m.ResetSendingSource()
+		return nil
+	case capturedmessage.FieldAutomationID:
+		m.ResetAutomationID()
 		return nil
 	case capturedmessage.FieldRecipient:
 		m.ResetRecipient()
@@ -28864,7 +28966,7 @@ func (m *CapturedMessageMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *CapturedMessageMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.workspace != nil {
 		edges = append(edges, capturedmessage.EdgeWorkspace)
 	}
@@ -28873,6 +28975,9 @@ func (m *CapturedMessageMutation) AddedEdges() []string {
 	}
 	if m.outbound_message != nil {
 		edges = append(edges, capturedmessage.EdgeOutboundMessage)
+	}
+	if m.automation != nil {
+		edges = append(edges, capturedmessage.EdgeAutomation)
 	}
 	return edges
 }
@@ -28893,13 +28998,17 @@ func (m *CapturedMessageMutation) AddedIDs(name string) []ent.Value {
 		if id := m.outbound_message; id != nil {
 			return []ent.Value{*id}
 		}
+	case capturedmessage.EdgeAutomation:
+		if id := m.automation; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *CapturedMessageMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	return edges
 }
 
@@ -28911,7 +29020,7 @@ func (m *CapturedMessageMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *CapturedMessageMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedworkspace {
 		edges = append(edges, capturedmessage.EdgeWorkspace)
 	}
@@ -28920,6 +29029,9 @@ func (m *CapturedMessageMutation) ClearedEdges() []string {
 	}
 	if m.clearedoutbound_message {
 		edges = append(edges, capturedmessage.EdgeOutboundMessage)
+	}
+	if m.clearedautomation {
+		edges = append(edges, capturedmessage.EdgeAutomation)
 	}
 	return edges
 }
@@ -28934,6 +29046,8 @@ func (m *CapturedMessageMutation) EdgeCleared(name string) bool {
 		return m.clearedintegration
 	case capturedmessage.EdgeOutboundMessage:
 		return m.clearedoutbound_message
+	case capturedmessage.EdgeAutomation:
+		return m.clearedautomation
 	}
 	return false
 }
@@ -28951,6 +29065,9 @@ func (m *CapturedMessageMutation) ClearEdge(name string) error {
 	case capturedmessage.EdgeOutboundMessage:
 		m.ClearOutboundMessage()
 		return nil
+	case capturedmessage.EdgeAutomation:
+		m.ClearAutomation()
+		return nil
 	}
 	return fmt.Errorf("unknown CapturedMessage unique edge %s", name)
 }
@@ -28967,6 +29084,9 @@ func (m *CapturedMessageMutation) ResetEdge(name string) error {
 		return nil
 	case capturedmessage.EdgeOutboundMessage:
 		m.ResetOutboundMessage()
+		return nil
+	case capturedmessage.EdgeAutomation:
+		m.ResetAutomation()
 		return nil
 	}
 	return fmt.Errorf("unknown CapturedMessage edge %s", name)
@@ -30836,7 +30956,7 @@ type ConsentStampMutation struct {
 	updated_at                      *time.Time
 	channel                         *channels.Channel
 	destination                     *string
-	sending_source                  *string
+	sending_source                  *sendingsource.Kind
 	opt_out_occurred_at             *time.Time
 	opt_out_integration_id          *int64
 	addopt_out_integration_id       *int64
@@ -30847,6 +30967,8 @@ type ConsentStampMutation struct {
 	clearedFields                   map[string]struct{}
 	workspace                       *int64
 	clearedworkspace                bool
+	automation                      *int64
+	clearedautomation               bool
 	done                            bool
 	oldValue                        func(context.Context) (*ConsentStamp, error)
 	predicates                      []predicate.ConsentStamp
@@ -31137,12 +31259,12 @@ func (m *ConsentStampMutation) ResetDestination() {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (m *ConsentStampMutation) SetSendingSource(s string) {
+func (m *ConsentStampMutation) SetSendingSource(s sendingsource.Kind) {
 	m.sending_source = &s
 }
 
 // SendingSource returns the value of the "sending_source" field in the mutation.
-func (m *ConsentStampMutation) SendingSource() (r string, exists bool) {
+func (m *ConsentStampMutation) SendingSource() (r sendingsource.Kind, exists bool) {
 	v := m.sending_source
 	if v == nil {
 		return
@@ -31153,7 +31275,7 @@ func (m *ConsentStampMutation) SendingSource() (r string, exists bool) {
 // OldSendingSource returns the old "sending_source" field's value of the ConsentStamp entity.
 // If the ConsentStamp object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConsentStampMutation) OldSendingSource(ctx context.Context) (v string, err error) {
+func (m *ConsentStampMutation) OldSendingSource(ctx context.Context) (v sendingsource.Kind, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldSendingSource is only allowed on UpdateOne operations")
 	}
@@ -31170,6 +31292,55 @@ func (m *ConsentStampMutation) OldSendingSource(ctx context.Context) (v string, 
 // ResetSendingSource resets all changes to the "sending_source" field.
 func (m *ConsentStampMutation) ResetSendingSource() {
 	m.sending_source = nil
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (m *ConsentStampMutation) SetAutomationID(i int64) {
+	m.automation = &i
+}
+
+// AutomationID returns the value of the "automation_id" field in the mutation.
+func (m *ConsentStampMutation) AutomationID() (r int64, exists bool) {
+	v := m.automation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutomationID returns the old "automation_id" field's value of the ConsentStamp entity.
+// If the ConsentStamp object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConsentStampMutation) OldAutomationID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutomationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationID: %w", err)
+	}
+	return oldValue.AutomationID, nil
+}
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (m *ConsentStampMutation) ClearAutomationID() {
+	m.automation = nil
+	m.clearedFields[consentstamp.FieldAutomationID] = struct{}{}
+}
+
+// AutomationIDCleared returns if the "automation_id" field was cleared in this mutation.
+func (m *ConsentStampMutation) AutomationIDCleared() bool {
+	_, ok := m.clearedFields[consentstamp.FieldAutomationID]
+	return ok
+}
+
+// ResetAutomationID resets all changes to the "automation_id" field.
+func (m *ConsentStampMutation) ResetAutomationID() {
+	m.automation = nil
+	delete(m.clearedFields, consentstamp.FieldAutomationID)
 }
 
 // SetOptOutOccurredAt sets the "opt_out_occurred_at" field.
@@ -31486,6 +31657,33 @@ func (m *ConsentStampMutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
+// ClearAutomation clears the "automation" edge to the Automation entity.
+func (m *ConsentStampMutation) ClearAutomation() {
+	m.clearedautomation = true
+	m.clearedFields[consentstamp.FieldAutomationID] = struct{}{}
+}
+
+// AutomationCleared reports if the "automation" edge to the Automation entity was cleared.
+func (m *ConsentStampMutation) AutomationCleared() bool {
+	return m.AutomationIDCleared() || m.clearedautomation
+}
+
+// AutomationIDs returns the "automation" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AutomationID instead. It exists only for internal usage by the builders.
+func (m *ConsentStampMutation) AutomationIDs() (ids []int64) {
+	if id := m.automation; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAutomation resets all changes to the "automation" edge.
+func (m *ConsentStampMutation) ResetAutomation() {
+	m.automation = nil
+	m.clearedautomation = false
+}
+
 // Where appends a list predicates to the ConsentStampMutation builder.
 func (m *ConsentStampMutation) Where(ps ...predicate.ConsentStamp) {
 	m.predicates = append(m.predicates, ps...)
@@ -31520,7 +31718,7 @@ func (m *ConsentStampMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ConsentStampMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, consentstamp.FieldCreatedAt)
 	}
@@ -31538,6 +31736,9 @@ func (m *ConsentStampMutation) Fields() []string {
 	}
 	if m.sending_source != nil {
 		fields = append(fields, consentstamp.FieldSendingSource)
+	}
+	if m.automation != nil {
+		fields = append(fields, consentstamp.FieldAutomationID)
 	}
 	if m.opt_out_occurred_at != nil {
 		fields = append(fields, consentstamp.FieldOptOutOccurredAt)
@@ -31574,6 +31775,8 @@ func (m *ConsentStampMutation) Field(name string) (ent.Value, bool) {
 		return m.Destination()
 	case consentstamp.FieldSendingSource:
 		return m.SendingSource()
+	case consentstamp.FieldAutomationID:
+		return m.AutomationID()
 	case consentstamp.FieldOptOutOccurredAt:
 		return m.OptOutOccurredAt()
 	case consentstamp.FieldOptOutIntegrationID:
@@ -31605,6 +31808,8 @@ func (m *ConsentStampMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldDestination(ctx)
 	case consentstamp.FieldSendingSource:
 		return m.OldSendingSource(ctx)
+	case consentstamp.FieldAutomationID:
+		return m.OldAutomationID(ctx)
 	case consentstamp.FieldOptOutOccurredAt:
 		return m.OldOptOutOccurredAt(ctx)
 	case consentstamp.FieldOptOutIntegrationID:
@@ -31660,11 +31865,18 @@ func (m *ConsentStampMutation) SetField(name string, value ent.Value) error {
 		m.SetDestination(v)
 		return nil
 	case consentstamp.FieldSendingSource:
-		v, ok := value.(string)
+		v, ok := value.(sendingsource.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSendingSource(v)
+		return nil
+	case consentstamp.FieldAutomationID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutomationID(v)
 		return nil
 	case consentstamp.FieldOptOutOccurredAt:
 		v, ok := value.(time.Time)
@@ -31758,6 +31970,9 @@ func (m *ConsentStampMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *ConsentStampMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(consentstamp.FieldAutomationID) {
+		fields = append(fields, consentstamp.FieldAutomationID)
+	}
 	if m.FieldCleared(consentstamp.FieldOptOutOccurredAt) {
 		fields = append(fields, consentstamp.FieldOptOutOccurredAt)
 	}
@@ -31787,6 +32002,9 @@ func (m *ConsentStampMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *ConsentStampMutation) ClearField(name string) error {
 	switch name {
+	case consentstamp.FieldAutomationID:
+		m.ClearAutomationID()
+		return nil
 	case consentstamp.FieldOptOutOccurredAt:
 		m.ClearOptOutOccurredAt()
 		return nil
@@ -31828,6 +32046,9 @@ func (m *ConsentStampMutation) ResetField(name string) error {
 	case consentstamp.FieldSendingSource:
 		m.ResetSendingSource()
 		return nil
+	case consentstamp.FieldAutomationID:
+		m.ResetAutomationID()
+		return nil
 	case consentstamp.FieldOptOutOccurredAt:
 		m.ResetOptOutOccurredAt()
 		return nil
@@ -31849,9 +32070,12 @@ func (m *ConsentStampMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ConsentStampMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.workspace != nil {
 		edges = append(edges, consentstamp.EdgeWorkspace)
+	}
+	if m.automation != nil {
+		edges = append(edges, consentstamp.EdgeAutomation)
 	}
 	return edges
 }
@@ -31864,13 +32088,17 @@ func (m *ConsentStampMutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case consentstamp.EdgeAutomation:
+		if id := m.automation; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ConsentStampMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	return edges
 }
 
@@ -31882,9 +32110,12 @@ func (m *ConsentStampMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ConsentStampMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedworkspace {
 		edges = append(edges, consentstamp.EdgeWorkspace)
+	}
+	if m.clearedautomation {
+		edges = append(edges, consentstamp.EdgeAutomation)
 	}
 	return edges
 }
@@ -31895,6 +32126,8 @@ func (m *ConsentStampMutation) EdgeCleared(name string) bool {
 	switch name {
 	case consentstamp.EdgeWorkspace:
 		return m.clearedworkspace
+	case consentstamp.EdgeAutomation:
+		return m.clearedautomation
 	}
 	return false
 }
@@ -31906,6 +32139,9 @@ func (m *ConsentStampMutation) ClearEdge(name string) error {
 	case consentstamp.EdgeWorkspace:
 		m.ClearWorkspace()
 		return nil
+	case consentstamp.EdgeAutomation:
+		m.ClearAutomation()
+		return nil
 	}
 	return fmt.Errorf("unknown ConsentStamp unique edge %s", name)
 }
@@ -31916,6 +32152,9 @@ func (m *ConsentStampMutation) ResetEdge(name string) error {
 	switch name {
 	case consentstamp.EdgeWorkspace:
 		m.ResetWorkspace()
+		return nil
+	case consentstamp.EdgeAutomation:
+		m.ResetAutomation()
 		return nil
 	}
 	return fmt.Errorf("unknown ConsentStamp edge %s", name)
@@ -70569,7 +70808,7 @@ type OutboundMessageMutation struct {
 	destination                  *string
 	destinations                 *[]string
 	appenddestinations           []string
-	sending_source               *string
+	sending_source               *sendingsource.Kind
 	sending_domain               *string
 	provider_message_id          *string
 	status                       *outboundmessage.Status
@@ -71111,12 +71350,12 @@ func (m *OutboundMessageMutation) ResetContactID() {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (m *OutboundMessageMutation) SetSendingSource(s string) {
+func (m *OutboundMessageMutation) SetSendingSource(s sendingsource.Kind) {
 	m.sending_source = &s
 }
 
 // SendingSource returns the value of the "sending_source" field in the mutation.
-func (m *OutboundMessageMutation) SendingSource() (r string, exists bool) {
+func (m *OutboundMessageMutation) SendingSource() (r sendingsource.Kind, exists bool) {
 	v := m.sending_source
 	if v == nil {
 		return
@@ -71127,7 +71366,7 @@ func (m *OutboundMessageMutation) SendingSource() (r string, exists bool) {
 // OldSendingSource returns the old "sending_source" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OutboundMessageMutation) OldSendingSource(ctx context.Context) (v *string, err error) {
+func (m *OutboundMessageMutation) OldSendingSource(ctx context.Context) (v *sendingsource.Kind, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldSendingSource is only allowed on UpdateOne operations")
 	}
@@ -73509,7 +73748,7 @@ func (m *OutboundMessageMutation) SetField(name string, value ent.Value) error {
 		m.SetContactID(v)
 		return nil
 	case outboundmessage.FieldSendingSource:
-		v, ok := value.(string)
+		v, ok := value.(sendingsource.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -104061,23 +104300,25 @@ func (m *TrackingHostChangeMutation) ResetEdge(name string) error {
 // UnsubscribeMutation represents an operation that mutates the Unsubscribe nodes in the graph.
 type UnsubscribeMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *int64
-	created_at       *time.Time
-	updated_at       *time.Time
-	channel          *channels.Channel
-	destination      *string
-	sending_source   *string
-	via              *unsubscribe.Via
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	contact          *int64
-	clearedcontact   bool
-	done             bool
-	oldValue         func(context.Context) (*Unsubscribe, error)
-	predicates       []predicate.Unsubscribe
+	op                Op
+	typ               string
+	id                *int64
+	created_at        *time.Time
+	updated_at        *time.Time
+	channel           *channels.Channel
+	destination       *string
+	sending_source    *sendingsource.Kind
+	via               *unsubscribe.Via
+	clearedFields     map[string]struct{}
+	workspace         *int64
+	clearedworkspace  bool
+	contact           *int64
+	clearedcontact    bool
+	automation        *int64
+	clearedautomation bool
+	done              bool
+	oldValue          func(context.Context) (*Unsubscribe, error)
+	predicates        []predicate.Unsubscribe
 }
 
 var _ ent.Mutation = (*UnsubscribeMutation)(nil)
@@ -104365,12 +104606,12 @@ func (m *UnsubscribeMutation) ResetDestination() {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (m *UnsubscribeMutation) SetSendingSource(s string) {
+func (m *UnsubscribeMutation) SetSendingSource(s sendingsource.Kind) {
 	m.sending_source = &s
 }
 
 // SendingSource returns the value of the "sending_source" field in the mutation.
-func (m *UnsubscribeMutation) SendingSource() (r string, exists bool) {
+func (m *UnsubscribeMutation) SendingSource() (r sendingsource.Kind, exists bool) {
 	v := m.sending_source
 	if v == nil {
 		return
@@ -104381,7 +104622,7 @@ func (m *UnsubscribeMutation) SendingSource() (r string, exists bool) {
 // OldSendingSource returns the old "sending_source" field's value of the Unsubscribe entity.
 // If the Unsubscribe object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UnsubscribeMutation) OldSendingSource(ctx context.Context) (v string, err error) {
+func (m *UnsubscribeMutation) OldSendingSource(ctx context.Context) (v sendingsource.Kind, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldSendingSource is only allowed on UpdateOne operations")
 	}
@@ -104398,6 +104639,55 @@ func (m *UnsubscribeMutation) OldSendingSource(ctx context.Context) (v string, e
 // ResetSendingSource resets all changes to the "sending_source" field.
 func (m *UnsubscribeMutation) ResetSendingSource() {
 	m.sending_source = nil
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (m *UnsubscribeMutation) SetAutomationID(i int64) {
+	m.automation = &i
+}
+
+// AutomationID returns the value of the "automation_id" field in the mutation.
+func (m *UnsubscribeMutation) AutomationID() (r int64, exists bool) {
+	v := m.automation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutomationID returns the old "automation_id" field's value of the Unsubscribe entity.
+// If the Unsubscribe object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnsubscribeMutation) OldAutomationID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutomationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationID: %w", err)
+	}
+	return oldValue.AutomationID, nil
+}
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (m *UnsubscribeMutation) ClearAutomationID() {
+	m.automation = nil
+	m.clearedFields[unsubscribe.FieldAutomationID] = struct{}{}
+}
+
+// AutomationIDCleared returns if the "automation_id" field was cleared in this mutation.
+func (m *UnsubscribeMutation) AutomationIDCleared() bool {
+	_, ok := m.clearedFields[unsubscribe.FieldAutomationID]
+	return ok
+}
+
+// ResetAutomationID resets all changes to the "automation_id" field.
+func (m *UnsubscribeMutation) ResetAutomationID() {
+	m.automation = nil
+	delete(m.clearedFields, unsubscribe.FieldAutomationID)
 }
 
 // SetVia sets the "via" field.
@@ -104552,6 +104842,33 @@ func (m *UnsubscribeMutation) ResetContact() {
 	m.clearedcontact = false
 }
 
+// ClearAutomation clears the "automation" edge to the Automation entity.
+func (m *UnsubscribeMutation) ClearAutomation() {
+	m.clearedautomation = true
+	m.clearedFields[unsubscribe.FieldAutomationID] = struct{}{}
+}
+
+// AutomationCleared reports if the "automation" edge to the Automation entity was cleared.
+func (m *UnsubscribeMutation) AutomationCleared() bool {
+	return m.AutomationIDCleared() || m.clearedautomation
+}
+
+// AutomationIDs returns the "automation" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AutomationID instead. It exists only for internal usage by the builders.
+func (m *UnsubscribeMutation) AutomationIDs() (ids []int64) {
+	if id := m.automation; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAutomation resets all changes to the "automation" edge.
+func (m *UnsubscribeMutation) ResetAutomation() {
+	m.automation = nil
+	m.clearedautomation = false
+}
+
 // Where appends a list predicates to the UnsubscribeMutation builder.
 func (m *UnsubscribeMutation) Where(ps ...predicate.Unsubscribe) {
 	m.predicates = append(m.predicates, ps...)
@@ -104586,7 +104903,7 @@ func (m *UnsubscribeMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UnsubscribeMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, unsubscribe.FieldCreatedAt)
 	}
@@ -104604,6 +104921,9 @@ func (m *UnsubscribeMutation) Fields() []string {
 	}
 	if m.sending_source != nil {
 		fields = append(fields, unsubscribe.FieldSendingSource)
+	}
+	if m.automation != nil {
+		fields = append(fields, unsubscribe.FieldAutomationID)
 	}
 	if m.via != nil {
 		fields = append(fields, unsubscribe.FieldVia)
@@ -104631,6 +104951,8 @@ func (m *UnsubscribeMutation) Field(name string) (ent.Value, bool) {
 		return m.Destination()
 	case unsubscribe.FieldSendingSource:
 		return m.SendingSource()
+	case unsubscribe.FieldAutomationID:
+		return m.AutomationID()
 	case unsubscribe.FieldVia:
 		return m.Via()
 	case unsubscribe.FieldContactID:
@@ -104656,6 +104978,8 @@ func (m *UnsubscribeMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldDestination(ctx)
 	case unsubscribe.FieldSendingSource:
 		return m.OldSendingSource(ctx)
+	case unsubscribe.FieldAutomationID:
+		return m.OldAutomationID(ctx)
 	case unsubscribe.FieldVia:
 		return m.OldVia(ctx)
 	case unsubscribe.FieldContactID:
@@ -104705,11 +105029,18 @@ func (m *UnsubscribeMutation) SetField(name string, value ent.Value) error {
 		m.SetDestination(v)
 		return nil
 	case unsubscribe.FieldSendingSource:
-		v, ok := value.(string)
+		v, ok := value.(sendingsource.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSendingSource(v)
+		return nil
+	case unsubscribe.FieldAutomationID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutomationID(v)
 		return nil
 	case unsubscribe.FieldVia:
 		v, ok := value.(unsubscribe.Via)
@@ -104758,6 +105089,9 @@ func (m *UnsubscribeMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *UnsubscribeMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(unsubscribe.FieldAutomationID) {
+		fields = append(fields, unsubscribe.FieldAutomationID)
+	}
 	if m.FieldCleared(unsubscribe.FieldVia) {
 		fields = append(fields, unsubscribe.FieldVia)
 	}
@@ -104778,6 +105112,9 @@ func (m *UnsubscribeMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *UnsubscribeMutation) ClearField(name string) error {
 	switch name {
+	case unsubscribe.FieldAutomationID:
+		m.ClearAutomationID()
+		return nil
 	case unsubscribe.FieldVia:
 		m.ClearVia()
 		return nil
@@ -104810,6 +105147,9 @@ func (m *UnsubscribeMutation) ResetField(name string) error {
 	case unsubscribe.FieldSendingSource:
 		m.ResetSendingSource()
 		return nil
+	case unsubscribe.FieldAutomationID:
+		m.ResetAutomationID()
+		return nil
 	case unsubscribe.FieldVia:
 		m.ResetVia()
 		return nil
@@ -104822,12 +105162,15 @@ func (m *UnsubscribeMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UnsubscribeMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, unsubscribe.EdgeWorkspace)
 	}
 	if m.contact != nil {
 		edges = append(edges, unsubscribe.EdgeContact)
+	}
+	if m.automation != nil {
+		edges = append(edges, unsubscribe.EdgeAutomation)
 	}
 	return edges
 }
@@ -104844,13 +105187,17 @@ func (m *UnsubscribeMutation) AddedIDs(name string) []ent.Value {
 		if id := m.contact; id != nil {
 			return []ent.Value{*id}
 		}
+	case unsubscribe.EdgeAutomation:
+		if id := m.automation; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UnsubscribeMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	return edges
 }
 
@@ -104862,12 +105209,15 @@ func (m *UnsubscribeMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UnsubscribeMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, unsubscribe.EdgeWorkspace)
 	}
 	if m.clearedcontact {
 		edges = append(edges, unsubscribe.EdgeContact)
+	}
+	if m.clearedautomation {
+		edges = append(edges, unsubscribe.EdgeAutomation)
 	}
 	return edges
 }
@@ -104880,6 +105230,8 @@ func (m *UnsubscribeMutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case unsubscribe.EdgeContact:
 		return m.clearedcontact
+	case unsubscribe.EdgeAutomation:
+		return m.clearedautomation
 	}
 	return false
 }
@@ -104894,6 +105246,9 @@ func (m *UnsubscribeMutation) ClearEdge(name string) error {
 	case unsubscribe.EdgeContact:
 		m.ClearContact()
 		return nil
+	case unsubscribe.EdgeAutomation:
+		m.ClearAutomation()
+		return nil
 	}
 	return fmt.Errorf("unknown Unsubscribe unique edge %s", name)
 }
@@ -104907,6 +105262,9 @@ func (m *UnsubscribeMutation) ResetEdge(name string) error {
 		return nil
 	case unsubscribe.EdgeContact:
 		m.ResetContact()
+		return nil
+	case unsubscribe.EdgeAutomation:
+		m.ResetAutomation()
 		return nil
 	}
 	return fmt.Errorf("unknown Unsubscribe edge %s", name)

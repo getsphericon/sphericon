@@ -2235,9 +2235,9 @@ export type ContactExportOutboundMessage = {
    */
   destinations: Array<string> | null;
   /**
-   * Sending source
+   * The unsubscribe Sending source; null for a transactional or confirmation message
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Sending domain
    */
@@ -2418,7 +2418,7 @@ export type ContactExportUnsubscribe = {
   /**
    * The sending source (kind of mail) opted out of
    */
-  sendingSource: string;
+  sendingSource: SendingSource;
   /**
    * How the person stopped; null on email
    */
@@ -6952,6 +6952,42 @@ export type SendingRules = {
 };
 
 /**
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id
+ */
+export type SendingSource = {
+  kind: SendingSourceKind;
+  /**
+   * The Automation of an `automation` source; absent on every other kind
+   */
+  automationId?: EntityId;
+};
+
+/**
+ * A Sending source a request names (ADR 0148)
+ */
+export type SendingSourceInput = {
+  kind: SendingSourceKind;
+  /**
+   * The Automation of an `automation` source; absent on every other kind
+   */
+  automationId?: EntityId;
+};
+
+/**
+ * What a Sending source is: every message of the Workspace on the Channel, the scope of a person who leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation (automation)
+ */
+export const SendingSourceKind = {
+  EVERYTHING: 'everything',
+  BROADCASTS: 'broadcasts',
+  AUTOMATION: 'automation'
+} as const;
+
+/**
+ * What a Sending source is: every message of the Workspace on the Channel, the scope of a person who leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation (automation)
+ */
+export type SendingSourceKind = typeof SendingSourceKind[keyof typeof SendingSourceKind];
+
+/**
  * One of the Workspace's Sending windows (ADR 0134): the hours of each day of the week, in the
  * recipient's local time, in which a marketing message on the Channel may go out; a day it does not
  * list stays closed. A window with a country is for the numbers of that country and outranks the
@@ -8944,7 +8980,7 @@ export type SiteCapturedMessageFields = {
   /**
    * The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Normalized (lower-cased) recipient address
    */
@@ -9002,7 +9038,7 @@ export type SiteCapturedMessageResource = {
   /**
    * The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Normalized (lower-cased) recipient address
    */
@@ -9068,7 +9104,7 @@ export type SiteCapturedMessageSummary = {
   /**
    * The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Normalized (lower-cased) recipient address
    */

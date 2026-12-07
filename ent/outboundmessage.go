@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -50,7 +51,7 @@ type OutboundMessage struct {
 	// ContactID holds the value of the "contact_id" field.
 	ContactID *int64 `json:"contact_id,omitempty"`
 	// SendingSource holds the value of the "sending_source" field.
-	SendingSource *string `json:"sending_source,omitempty"`
+	SendingSource *sendingsource.Kind `json:"sending_source,omitempty"`
 	// SendingDomain holds the value of the "sending_domain" field.
 	SendingDomain *string `json:"sending_domain,omitempty"`
 	// ProviderMessageID holds the value of the "provider_message_id" field.
@@ -368,8 +369,8 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field sending_source", values[i])
 			} else if value.Valid {
-				_m.SendingSource = new(string)
-				*_m.SendingSource = value.String
+				_m.SendingSource = new(sendingsource.Kind)
+				*_m.SendingSource = sendingsource.Kind(value.String)
 			}
 		case outboundmessage.FieldSendingDomain:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -719,7 +720,7 @@ func (_m *OutboundMessage) String() string {
 	builder.WriteString(", ")
 	if v := _m.SendingSource; v != nil {
 		builder.WriteString("sending_source=")
-		builder.WriteString(*v)
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.SendingDomain; v != nil {

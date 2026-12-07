@@ -11,11 +11,13 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // UnsubscribeUpdate is the builder for updating Unsubscribe entities.
@@ -81,16 +83,36 @@ func (_u *UnsubscribeUpdate) SetNillableDestination(v *string) *UnsubscribeUpdat
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (_u *UnsubscribeUpdate) SetSendingSource(v string) *UnsubscribeUpdate {
+func (_u *UnsubscribeUpdate) SetSendingSource(v sendingsource.Kind) *UnsubscribeUpdate {
 	_u.mutation.SetSendingSource(v)
 	return _u
 }
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableSendingSource(v *string) *UnsubscribeUpdate {
+func (_u *UnsubscribeUpdate) SetNillableSendingSource(v *sendingsource.Kind) *UnsubscribeUpdate {
 	if v != nil {
 		_u.SetSendingSource(*v)
 	}
+	return _u
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (_u *UnsubscribeUpdate) SetAutomationID(v int64) *UnsubscribeUpdate {
+	_u.mutation.SetAutomationID(v)
+	return _u
+}
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (_u *UnsubscribeUpdate) SetNillableAutomationID(v *int64) *UnsubscribeUpdate {
+	if v != nil {
+		_u.SetAutomationID(*v)
+	}
+	return _u
+}
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (_u *UnsubscribeUpdate) ClearAutomationID() *UnsubscribeUpdate {
+	_u.mutation.ClearAutomationID()
 	return _u
 }
 
@@ -144,6 +166,11 @@ func (_u *UnsubscribeUpdate) SetContact(v *Contact) *UnsubscribeUpdate {
 	return _u.SetContactID(v.ID)
 }
 
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (_u *UnsubscribeUpdate) SetAutomation(v *Automation) *UnsubscribeUpdate {
+	return _u.SetAutomationID(v.ID)
+}
+
 // Mutation returns the UnsubscribeMutation object of the builder.
 func (_u *UnsubscribeUpdate) Mutation() *UnsubscribeMutation {
 	return _u.mutation
@@ -158,6 +185,12 @@ func (_u *UnsubscribeUpdate) ClearWorkspace() *UnsubscribeUpdate {
 // ClearContact clears the "contact" edge to the Contact entity.
 func (_u *UnsubscribeUpdate) ClearContact() *UnsubscribeUpdate {
 	_u.mutation.ClearContact()
+	return _u
+}
+
+// ClearAutomation clears the "automation" edge to the Automation entity.
+func (_u *UnsubscribeUpdate) ClearAutomation() *UnsubscribeUpdate {
+	_u.mutation.ClearAutomation()
 	return _u
 }
 
@@ -253,7 +286,7 @@ func (_u *UnsubscribeUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		_spec.SetField(unsubscribe.FieldDestination, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.SendingSource(); ok {
-		_spec.SetField(unsubscribe.FieldSendingSource, field.TypeString, value)
+		_spec.SetField(unsubscribe.FieldSendingSource, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Via(); ok {
 		_spec.SetField(unsubscribe.FieldVia, field.TypeEnum, value)
@@ -312,6 +345,35 @@ func (_u *UnsubscribeUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AutomationCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   unsubscribe.AutomationTable,
+			Columns: []string{unsubscribe.AutomationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AutomationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   unsubscribe.AutomationTable,
+			Columns: []string{unsubscribe.AutomationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -390,16 +452,36 @@ func (_u *UnsubscribeUpdateOne) SetNillableDestination(v *string) *UnsubscribeUp
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (_u *UnsubscribeUpdateOne) SetSendingSource(v string) *UnsubscribeUpdateOne {
+func (_u *UnsubscribeUpdateOne) SetSendingSource(v sendingsource.Kind) *UnsubscribeUpdateOne {
 	_u.mutation.SetSendingSource(v)
 	return _u
 }
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableSendingSource(v *string) *UnsubscribeUpdateOne {
+func (_u *UnsubscribeUpdateOne) SetNillableSendingSource(v *sendingsource.Kind) *UnsubscribeUpdateOne {
 	if v != nil {
 		_u.SetSendingSource(*v)
 	}
+	return _u
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (_u *UnsubscribeUpdateOne) SetAutomationID(v int64) *UnsubscribeUpdateOne {
+	_u.mutation.SetAutomationID(v)
+	return _u
+}
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (_u *UnsubscribeUpdateOne) SetNillableAutomationID(v *int64) *UnsubscribeUpdateOne {
+	if v != nil {
+		_u.SetAutomationID(*v)
+	}
+	return _u
+}
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (_u *UnsubscribeUpdateOne) ClearAutomationID() *UnsubscribeUpdateOne {
+	_u.mutation.ClearAutomationID()
 	return _u
 }
 
@@ -453,6 +535,11 @@ func (_u *UnsubscribeUpdateOne) SetContact(v *Contact) *UnsubscribeUpdateOne {
 	return _u.SetContactID(v.ID)
 }
 
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (_u *UnsubscribeUpdateOne) SetAutomation(v *Automation) *UnsubscribeUpdateOne {
+	return _u.SetAutomationID(v.ID)
+}
+
 // Mutation returns the UnsubscribeMutation object of the builder.
 func (_u *UnsubscribeUpdateOne) Mutation() *UnsubscribeMutation {
 	return _u.mutation
@@ -467,6 +554,12 @@ func (_u *UnsubscribeUpdateOne) ClearWorkspace() *UnsubscribeUpdateOne {
 // ClearContact clears the "contact" edge to the Contact entity.
 func (_u *UnsubscribeUpdateOne) ClearContact() *UnsubscribeUpdateOne {
 	_u.mutation.ClearContact()
+	return _u
+}
+
+// ClearAutomation clears the "automation" edge to the Automation entity.
+func (_u *UnsubscribeUpdateOne) ClearAutomation() *UnsubscribeUpdateOne {
+	_u.mutation.ClearAutomation()
 	return _u
 }
 
@@ -592,7 +685,7 @@ func (_u *UnsubscribeUpdateOne) sqlSave(ctx context.Context) (_node *Unsubscribe
 		_spec.SetField(unsubscribe.FieldDestination, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.SendingSource(); ok {
-		_spec.SetField(unsubscribe.FieldSendingSource, field.TypeString, value)
+		_spec.SetField(unsubscribe.FieldSendingSource, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Via(); ok {
 		_spec.SetField(unsubscribe.FieldVia, field.TypeEnum, value)
@@ -651,6 +744,35 @@ func (_u *UnsubscribeUpdateOne) sqlSave(ctx context.Context) (_node *Unsubscribe
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AutomationCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   unsubscribe.AutomationTable,
+			Columns: []string{unsubscribe.AutomationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AutomationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   unsubscribe.AutomationTable,
+			Columns: []string{unsubscribe.AutomationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
