@@ -2,6 +2,7 @@ package broadcasts_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"slices"
 	"strings"
@@ -65,16 +66,18 @@ func TestCreateReportsErrors(t *testing.T) {
 
 func TestCreateMakesADraftWithTheGivenFields(t *testing.T) {
 	env := testhelper.Setup(t)
-	name, subject, body, from := "N", "S", "<p></p>", "a@"+fixtures.SendingDomainVerifiedDomain
+	name, subject, from := "N", "S", "a@"+fixtures.SendingDomainVerifiedDomain
+	doc := json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}`)
 
 	b, err := testhelper.Module[*broadcasts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Body: &body, FromEmail: &from}})
+		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: doc, FromEmail: &from}})
 	require.NoError(t, err)
 	assert.Equal(t, broadcast.StatusDraft, b.Status)
 	assert.Equal(t, "N", b.Name)
 	assert.Equal(t, channels.Email, b.Channel)
 	assert.Equal(t, "S", *b.Subject)
-	assert.Equal(t, "<p></p>", *b.Body)
+	assert.Contains(t, *b.Body, "Hello", "the render of the document")
+	assert.JSONEq(t, string(doc), string(b.Doc))
 	require.NotNil(t, b.FromEmail)
 	assert.Equal(t, from, *b.FromEmail)
 }

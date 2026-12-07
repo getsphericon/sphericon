@@ -4,6 +4,8 @@ status: accepted
 
 # A Rule is deleted, not archived
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** no retention removes a Firing.
+
 > Amended by [[0100-archive-is-not-discard]]: Delete always discards, a Rule with no Firings too, and
 > the field is `discardedAt`.
 

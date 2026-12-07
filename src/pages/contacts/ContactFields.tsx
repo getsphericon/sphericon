@@ -36,8 +36,15 @@ export const ContactFields = withForm({
         <form.AppField name="email">
           {(field) => <field.TextField label={t(($) => $.table.email)} />}
         </form.AppField>
+        {/* Digits typed without a dial code are read in the Contact's country, as the server reads
+            a number without its code. PhoneInput takes the country once, when it mounts. */}
         <form.AppField name="phone">
-          {(field) => <field.TextField label={t(($) => $.table.phone)} />}
+          {(field) => (
+            <field.PhoneField
+              label={t(($) => $.table.phone)}
+              {...(country ? { defaultCountry: country.toLowerCase() } : {})}
+            />
+          )}
         </form.AppField>
         <form.AppField name="firstName">
           {(field) => <field.TextField label={t(($) => $.table.firstName)} />}

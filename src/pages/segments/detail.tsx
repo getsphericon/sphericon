@@ -2,7 +2,6 @@ import { Group, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconDownload } from '@tabler/icons-react'
 import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
@@ -22,10 +21,10 @@ import {
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteContactResource } from '../../generated/site/types.gen.ts'
-import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { contactIdentifier, contactName } from '../../utils/contactName.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { can } from '../../utils/permissions.ts'
 import { suspenseInfinite } from '../../utils/suspenseInfinite.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
@@ -99,7 +98,6 @@ function contactsOptions(workspaceId: string, segmentId: string) {
 // boundary, each next one beneath the rows already shown.
 function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segmentId: string }) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const query = useSuspenseInfiniteQuery({
     ...contactsOptions(workspaceId, segmentId),
     // The empty cursor is the first Contact.
@@ -118,13 +116,7 @@ function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segm
         withTableBorder
         // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
         striped
-        highlightOnHover
-        onRowClick={({ record }) =>
-          void navigate({
-            to: contactsDetailRoute.to,
-            params: { workspaceId, contactId: record.id },
-          })
-        }
+        rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         records={records}
         columns={[
           {

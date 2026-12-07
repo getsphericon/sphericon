@@ -1,5 +1,5 @@
 ---
-status: superseded in part by ADR 0101 (there is no outbox to prune: domain events are River jobs)
+status: superseded by ADR 0215 (facts are never deleted by age); earlier in part by ADR 0101 (there is no outbox to prune: domain events are River jobs)
 ---
 
 # Event retention: analytical Events expire, evidentiary Events do not

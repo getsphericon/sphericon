@@ -733,7 +733,6 @@ func (c *InputsImpl) EmailBroadcastContentIn(source site.EmailBroadcastContentIn
 	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
 	broadcastsEmailContentInput.FromName = nilStringPtrIn(source.FromName)
 	broadcastsEmailContentInput.FromEmail = nilEmailPtrIn(source.FromEmail)
-	broadcastsEmailContentInput.Body = stringPtrIn(source.Body)
 	broadcastsEmailContentInput.Doc = documentIn(source.Doc)
 	return broadcastsEmailContentInput
 }
@@ -771,7 +770,7 @@ func (c *InputsImpl) EmailStepIn(source site.EmailStepInput) automationstep.Emai
 	var automationstepEmail automationstep.Email
 	automationstepEmail.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	automationstepEmail.Subject = source.Subject
-	automationstepEmail.Body = emailStepBodyIn(source)
+	// automationstepEmail.Body: ignore
 	automationstepEmail.Doc = nilDocumentIn(source.Doc)
 	// automationstepEmail.EditorVersion: ignore
 	return automationstepEmail
@@ -1555,7 +1554,6 @@ func (c *InputsImpl) SiteEmailBroadcastContentPatch(source site.SiteEmailBroadca
 	broadcastsEmailContentPatch.Subject = stringSet(source.Subject)
 	broadcastsEmailContentPatch.FromName = emptyClears(source.FromName)
 	broadcastsEmailContentPatch.FromEmail = emptyClears(source.FromEmail)
-	broadcastsEmailContentPatch.Body = siteBodyPatch(source)
 	broadcastsEmailContentPatch.Doc = siteDocPatch(source)
 	return broadcastsEmailContentPatch
 }
@@ -1747,7 +1745,6 @@ func (c *InputsImpl) TemplateCreate(source *site.SiteCreateTemplateInput) emailt
 	if source != nil {
 		emailtemplatesCreateInput.Name = nameIn((*source).Name)
 		emailtemplatesCreateInput.Subject = stringPtrIn((*source).Subject)
-		emailtemplatesCreateInput.Body = siteTemplateBodyIn(source)
 		emailtemplatesCreateInput.Doc = nilDocumentIn((*source).Doc)
 	}
 	return emailtemplatesCreateInput
@@ -1758,7 +1755,6 @@ func (c *InputsImpl) TemplateUpdate(source *site.SiteUpdateTemplateInput) emailt
 		emailtemplatesUpdateInput.Revision = noRevision((*source).Revision)
 		emailtemplatesUpdateInput.Name = namePatch((*source).Name)
 		emailtemplatesUpdateInput.Subject = stringPatch((*source).Subject)
-		emailtemplatesUpdateInput.Body = siteTemplateBodyPatch(source)
 		emailtemplatesUpdateInput.Doc = nilDocumentPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput

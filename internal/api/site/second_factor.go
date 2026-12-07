@@ -32,7 +32,7 @@ func (h *Handlers) SiteSecondFactorStartEnrollment(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteSecondFactorEnrollment{EnrollmentId: siteapi.EntityId(e.ID), Secret: e.Secret, OtpauthUri: e.URI, QrCode: e.QRCode}, nil
+	return &siteapi.SiteSecondFactorEnrollment{EnrollmentId: siteapi.EntityId(e.ID), Secret: e.Secret, OtpauthUri: e.URI}, nil
 }
 
 // SiteSecondFactorConfirmEnrollment activates the pending secret with the password

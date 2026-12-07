@@ -112,6 +112,7 @@ function MembersTable({
 
   return (
     <DataTable
+      rowClick="none"
       minHeight={members.length > 0 ? 0 : 200}
       withTableBorder
       records={members}

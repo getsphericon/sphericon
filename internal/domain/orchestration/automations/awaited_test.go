@@ -113,7 +113,7 @@ func (f awaitedFlow) run(t *testing.T) {
 func thanks() automationstep.Email {
 	return automationstep.Email{
 		Subject: "Thanks",
-		Body:    "<p>Thanks for [{{ awaited.purchase.properties.product }}] of [{{ awaited.purchase.action }}], since {{ event.action }} on {{ event.properties.plan }}</p>",
+		Doc:     paragraph("Thanks for [{{ awaited.purchase.properties.product }}] of [{{ awaited.purchase.action }}], since {{ event.action }} on {{ event.properties.plan }}"),
 	}
 }
 

@@ -67,7 +67,7 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 		Name: "Repeat order", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: repeatOrder}},
 		Entry: automations.Entry{Policy: automationversion.EntryPolicyAgain},
 		Steps: new(automationstep.Root(
-			automationstep.New(automationstep.Email{Subject: "Thanks", Body: "<p>Thanks for your order.</p>"}),
+			automationstep.New(automationstep.Email{Subject: "Thanks", Doc: paragraphDoc("Thanks for your order.")}),
 			automationstep.New(automationstep.ApplyTag{Tag: "repeat-buyer"}),
 			smsStep(account, "Your order is on its way"),
 		)),

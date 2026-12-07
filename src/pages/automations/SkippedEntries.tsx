@@ -1,40 +1,16 @@
 import { Stack } from '@mantine/core'
-import { IconPlayerSkipForward } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { FilterTextInput } from '../../components/FilterInputs.tsx'
-import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
-import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { skippedEntriesListQuery } from '../../utils/listQueries.ts'
-
-/** The link from an automation's report to the entries its entry checks refused. */
-export function SkippedEntriesLink({
-  workspaceId,
-  automationId,
-}: {
-  workspaceId: string
-  automationId: string
-}) {
-  const { t } = useTranslation()
-  return (
-    <ButtonLink
-      {...headerControl}
-      leftSection={<IconPlayerSkipForward size={14} aria-hidden />}
-      to={skippedEntriesRoute.to}
-      params={{ workspaceId, automationId }}
-    >
-      {t(($) => $.automations.skippedEntriesTitle)}
-    </ButtonLink>
-  )
-}
 
 /**
  * The entries the automation's entry checks refused, newest first, each with its reason, optionally
@@ -79,12 +55,7 @@ export function SkippedEntriesPage() {
             ? { ...textFilter.empty, title: t(($) => $.automations.noSkippedEntriesMatch) }
             : { title: t(($) => $.automations.noSkippedEntries) }
         }
-        onRowClick={(record) =>
-          void navigate({
-            to: contactsDetailRoute.to,
-            params: { workspaceId, contactId: record.contactId },
-          })
-        }
+        rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         columns={[
           {
             accessor: 'contactId',

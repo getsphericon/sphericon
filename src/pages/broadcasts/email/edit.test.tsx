@@ -285,22 +285,6 @@ test('a broadcast written in the editor opens clean: Send now asks without a Sav
   expect(saves).toEqual([])
 })
 
-test('a broadcast with no document opens as editable source', async () => {
-  serve('draft')
-  worker.use(
-    workspaces,
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json(broadcast('draft', { body: '<table><tr><td>Hi</td></tr></table>' })),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await expect
-    .element(screen.getByLabelText('Body'))
-    .toHaveValue('<table><tr><td>Hi</td></tr></table>')
-})
-
 test('a refused save shows the reason the server gave', async () => {
   serve('draft')
   worker.use(

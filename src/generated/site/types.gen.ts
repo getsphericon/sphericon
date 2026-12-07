@@ -3701,12 +3701,8 @@ export type CreateTemplateInput = {
    */
   subject?: string;
   /**
-   * HTML body with Liquid merge tags. Write this or `doc`, not both.
-   */
-  body?: string;
-  /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the
-   * body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
+   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
    */
   doc?: EditorDocument;
 };
@@ -4199,11 +4195,11 @@ export type EmailBroadcastContent = {
    */
   fromEmail: EmailAddress | null;
   /**
-   * HTML body with Liquid merge tags
+   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null
    */
   body: string;
   /**
-   * The editor's JSON document the body was built from; null when the body was written as HTML
+   * The editor's JSON document the body is built from; null while nothing is written
    */
   doc: EditorDocument | null;
   /**
@@ -4234,12 +4230,8 @@ export type EmailBroadcastContentInput = {
    */
   fromEmail?: EmailAddress | null;
   /**
-   * HTML body with Liquid merge tags. Writing only a body on update clears the stored document. Write this or `doc`, not both.
-   */
-  body?: string;
-  /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the
-   * body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
+   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
    */
   doc?: EditorDocument;
 };
@@ -4258,11 +4250,11 @@ export type EmailStep = {
    */
   subject: string;
   /**
-   * Email body as HTML. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it
+   * Email body as HTML, the server's render of `doc`, empty while it is null. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it
    */
   body: string;
   /**
-   * The editor's JSON document the body was built from; null when the body was written as HTML
+   * The editor's JSON document the body is built from; null while nothing is written
    */
   doc: EditorDocument | null;
   /**
@@ -4289,11 +4281,7 @@ export type EmailStepInput = {
    */
   subject: string;
   /**
-   * Email body as HTML, bound as on a stored email Step. Writing only a body clears the Step's document. On /api, write it or `doc`, not both (both is a 422); /site ignores a body written beside a document, which the body is rendered from.
-   */
-  body?: string;
-  /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step written as HTML, its body.
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step with nothing written yet.
    */
   doc?: EditorDocument | null;
   /**
@@ -10221,8 +10209,8 @@ export type SiteCreateTelegramBroadcastInput = {
 
 /**
  * Request body for creating a template from the console: the fields its form holds, a blank text
- * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`) or as HTML
- * (`body`, with a null `doc`); the server reads the one its kind uses and ignores the other.
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
+ * server renders its body.
  */
 export type SiteCreateTemplateInput = {
   /**
@@ -10234,11 +10222,7 @@ export type SiteCreateTemplateInput = {
    */
   subject?: string;
   /**
-   * HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one.
-   */
-  body?: string;
-  /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null for an empty template. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
    */
   doc?: EditorDocument | null;
 };
@@ -10418,11 +10402,11 @@ export type SiteEmailBroadcastContent = {
    */
   fromEmail: string;
   /**
-   * HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one.
+   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null. A write's is ignored.
    */
   body: string;
   /**
-   * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
+   * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null while nothing is written, and a write of null keeps the stored one. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
    */
   doc: EditorDocument | null;
 };
@@ -10449,11 +10433,11 @@ export type SiteEmailBroadcastContentInput = {
    */
   fromEmail: string;
   /**
-   * HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one.
+   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null. A write's is ignored.
    */
   body: string;
   /**
-   * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
+   * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null while nothing is written, and a write of null keeps the stored one. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
    */
   doc: EditorDocument | null;
 };
@@ -10688,11 +10672,11 @@ export type SiteEmailTemplateResource = {
    */
   subject: string;
   /**
-   * HTML body with Liquid merge tags
+   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null
    */
   body: string;
   /**
-   * The editor's JSON document the body was built from; null when the body was written as HTML
+   * The editor's JSON document the body is built from; null while nothing is written
    */
   doc: EditorDocument | null;
   /**
@@ -12815,10 +12799,6 @@ export type SiteSecondFactorEnrollment = {
    * The otpauth:// URI the QR code encodes
    */
   otpauthUri: string;
-  /**
-   * The QR code of the otpauth URI, as a PNG data URI
-   */
-  qrCode: string;
 };
 
 /**
@@ -15212,17 +15192,17 @@ export type SiteUpdateTemplateInput = {
    */
   subject?: string;
   /**
-   * HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one; written beside a null or absent `doc`, it clears the stored document.
-   */
-  body?: string;
-  /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null keeps the stored one. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
    */
   doc?: EditorDocument | null;
   /**
    * The resource's `id` as read: taken and ignored
    */
   id?: unknown;
+  /**
+   * The resource's `body` as read: taken and ignored
+   */
+  body?: unknown;
   /**
    * The resource's `editorVersion` as read: taken and ignored
    */
@@ -17258,12 +17238,8 @@ export type UpdateTemplateInput = {
    */
   subject?: string;
   /**
-   * HTML body. Writing only a body clears the stored document. Write this or `doc`, not both.
-   */
-  body?: string;
-  /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the
-   * body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
+   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
    */
   doc?: EditorDocument;
 };

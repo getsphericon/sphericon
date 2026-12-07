@@ -20,7 +20,7 @@ func TestOneClickUnsubscribeStopsTheNextBroadcast(t *testing.T) {
 	w.ImportContacts(multipartLeaver, urlEncodedLeaver, scanned)
 
 	first := "First " + uniq()
-	w.SendBroadcast(Broadcast{Subject: first, Body: HTML("First issue")})
+	w.SendBroadcast(Broadcast{Subject: first, Doc: Paragraph("First issue")})
 	toMultipart := w.Inbox.Wait(Match{To: multipartLeaver, Subject: first})
 	toURLEncoded := w.Inbox.Wait(Match{To: urlEncodedLeaver, Subject: first})
 	toScanned := w.Inbox.Wait(Match{To: scanned, Subject: first})
@@ -33,7 +33,7 @@ func TestOneClickUnsubscribeStopsTheNextBroadcast(t *testing.T) {
 	w.RequireUnsubscribed(urlEncodedLeaver)
 
 	second := "Second " + uniq()
-	w.SendBroadcast(Broadcast{Subject: second, Body: HTML("Second issue")})
+	w.SendBroadcast(Broadcast{Subject: second, Doc: Paragraph("Second issue")})
 	w.Inbox.Wait(Match{To: scanned, Subject: second}) // the send ran, and the scan opted nobody out
 	w.Inbox.RequireNone(Match{To: multipartLeaver, Subject: second}, Match{To: urlEncodedLeaver, Subject: second})
 	assert.NotEmpty(t, toMultipart.Header("List-Unsubscribe"))
@@ -48,7 +48,7 @@ func TestFooterUnsubscribeLinkStopsTheNextBroadcast(t *testing.T) {
 	w.ImportContacts(leaver, stayer)
 
 	first := "First " + uniq()
-	w.SendBroadcast(Broadcast{Subject: first, Body: HTML("First issue")})
+	w.SendBroadcast(Broadcast{Subject: first, Doc: Paragraph("First issue")})
 	toLeaver := w.Inbox.Wait(Match{To: leaver, Subject: first})
 	w.Inbox.Wait(Match{To: stayer, Subject: first})
 
@@ -56,7 +56,7 @@ func TestFooterUnsubscribeLinkStopsTheNextBroadcast(t *testing.T) {
 	w.RequireUnsubscribed(leaver)
 
 	second := "Second " + uniq()
-	w.SendBroadcast(Broadcast{Subject: second, Body: HTML("Second issue")})
+	w.SendBroadcast(Broadcast{Subject: second, Doc: Paragraph("Second issue")})
 	w.Inbox.Wait(Match{To: stayer, Subject: second})
 	w.Inbox.RequireNone(Match{To: leaver, Subject: second})
 }

@@ -4,6 +4,8 @@ status: superseded in part by ADR 0101 (queued work is River jobs: the outbox ro
 
 # GDPR erasure and subject-access export: delete is erasure, Events are the one append-only exception
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** there are no evidentiary or analytical Events: Erasure is one of the three things that remove an Event.
+
 > **Amended by [[0141-a-destinations-consent-history-is-read-from-its-evidentiary-events]]:**
 > the lookup by address also lists the opt-outs, Suppressions and tracking denials that outlive an
 > Erasure, matching a phone number by its hash.

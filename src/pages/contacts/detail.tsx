@@ -131,7 +131,6 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
         <DataTable
           minHeight={eventRecords.length === 0 ? 200 : 0}
           withTableBorder
-          highlightOnHover
           records={eventRecords}
           idAccessor="id"
           columns={[
@@ -146,7 +145,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
               render: (record) => <EventSummary workspaceId={workspaceId} event={record} />,
             },
           ]}
-          rowExpansion={{ content: renderEventDetails }}
+          rowClick={{ expand: { content: renderEventDetails } }}
           totalRecords={eventsTotal}
           paginationText={paginationText}
           recordsPerPage={EVENTS_PAGE_SIZE}

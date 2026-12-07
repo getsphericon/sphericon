@@ -5,6 +5,8 @@ build: [1550, 1553, 1554]
 
 # An Automation may enroll a Contact again, one Enrollment at a time
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Skipped entries are never deleted by age.
+
 > **Amended by [[0165-an-enrollment-key-runs-one-enrollment-per-value-of-a-trigger-property]]:**
 > a version with an Enrollment key allows one active Enrollment per value of a Trigger property.
 

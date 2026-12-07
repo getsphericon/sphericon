@@ -6,24 +6,21 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The hosts of a review reach an agent wrapped as data, and so does the URL as written of a link
-// whose host is decided per recipient (ADR 0132): whoever wrote the body chose them. Fixture: Acme's
-// draft Broadcast, whose Owner writes a body with a new host and a per-recipient link.
+// whose host is decided per recipient (ADR 0132): whoever wrote the message chose them. Fixture:
+// Acme's draft Broadcast, its stored body set to one with a new host and a per-recipient link,
+// which the editor's links render to.
 func TestTheReviewsHostsAndPerRecipientURLsReachAnAgentWrapped(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	id := int64(fixtures.BroadcastDraftID)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := john.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, john, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Body = `<p><a href="https://news.shopfront.io/">read</a><a href="https://{{ shop_host }}/offer">yours</a></p>`
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
-	require.NoError(t, err)
+	env.DB.Broadcast.UpdateOneID(id).
+		SetBody(`<p><a href="https://news.shopfront.io/">read</a><a href="https://{{ shop_host }}/offer">yours</a></p>`).
+		ExecX(t.Context())
 	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead))
 
 	res := call(t, s, "broadcasts_review", map[string]any{"id": testhelper.ID(id)})

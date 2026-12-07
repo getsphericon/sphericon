@@ -1,3 +1,4 @@
+import { omit } from 'es-toolkit'
 import { expect, test } from 'vitest'
 
 import { handleSiteIntegrationsList } from '../../generated/site/msw.gen.ts'
@@ -29,6 +30,10 @@ const SECOND: EmailStep = {
   integrationId: null,
   doc: null,
 }
+
+// The steps as a Save sends them: the document, never the body read beside it (ADR 0216).
+const FIRST_SENT = omit(FIRST, ['body'])
+const SECOND_SENT = omit(SECOND, ['body'])
 
 const INTEGRATIONS = [
   emailIntegration(testId(1), 'Primary SMTP', { isDefault: true }),
@@ -62,7 +67,7 @@ test('each email step picks its own Integration among the email ones, and saves 
   await screen.getByRole('option', { name: 'Mailgun relay' }).click()
   await save(screen)
 
-  await expect.poll(saved).toEqual([[{ ...FIRST, integrationId: testId(21) }, SECOND]])
+  await expect.poll(saved).toEqual([[{ ...FIRST_SENT, integrationId: testId(21) }, SECOND_SENT]])
 })
 
 test('a step loaded with its Integration shows it, and saving sends it back on that step only', async () => {
@@ -72,7 +77,7 @@ test('a step loaded with its Integration shows it, and saving sends it back on t
   await expect.element(await integrationPickerOf(screen, 'Bye')).toHaveValue('Workspace default')
   await save(screen)
 
-  await expect.poll(saved).toEqual([[{ ...FIRST, integrationId: testId(21) }, SECOND]])
+  await expect.poll(saved).toEqual([[{ ...FIRST_SENT, integrationId: testId(21) }, SECOND_SENT]])
 })
 
 test('choosing the default again saves the step without an Integration', async () => {
@@ -83,5 +88,5 @@ test('choosing the default again saves the step without an Integration', async (
   await screen.getByRole('option', { name: 'Workspace default' }).click()
   await save(screen)
 
-  await expect.poll(saved).toEqual([[FIRST]])
+  await expect.poll(saved).toEqual([[FIRST_SENT]])
 })

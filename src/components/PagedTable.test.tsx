@@ -77,6 +77,7 @@ async function renderTable(
 ) {
   const { screen } = await renderWithRouter(
     <PagedTable
+      rowClick="none"
       onPageChange={() => undefined}
       options={list.options}
       columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
@@ -178,6 +179,7 @@ test('a full-page list is its page header: the title, the add control, the toolb
   const list = source(3)
   const { screen } = await renderWithRouter(
     <PagedTable
+      rowClick="none"
       onPageChange={() => undefined}
       options={list.options}
       columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
@@ -255,6 +257,7 @@ async function renderArchivableList(live: Promise<RowsPage>) {
         <>
           <Button onClick={() => history.push('/list')}>{currentLabel}</Button>
           <PagedTable
+            rowClick="none"
             onPageChange={() => undefined}
             options={listQuery(archived)}
             columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}

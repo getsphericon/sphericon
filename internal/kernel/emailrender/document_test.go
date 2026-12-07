@@ -2,7 +2,6 @@ package emailrender_test
 
 import (
 	"context"
-	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -66,35 +65,26 @@ func TestFromDocumentSaysARenderThatCouldNotRunIsNotTheDocumentsFault(t *testing
 	require.NotErrorIs(t, err, emailrender.ErrInvalidContent)
 }
 
-var errBoth = errors.New("a body and a doc")
-
 func TestResolveContent(t *testing.T) {
 	doc := []byte(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}`)
-	body := "<p>plain</p>"
 
 	t.Run("a document is rendered to the body", func(t *testing.T) {
-		got, err := emailrender.ResolveContent(t.Context(), renderer, nil, nil, doc, errBoth)
+		got, err := emailrender.ResolveContent(t.Context(), renderer, nil, doc)
 		require.NoError(t, err)
 		require.NotNil(t, got.Authored)
 		require.NotNil(t, got.Body)
 		assert.Contains(t, *got.Body, "Hello")
 		assert.Equal(t, got.Authored.Body, *got.Body)
 	})
-	t.Run("a body is stored on its own", func(t *testing.T) {
-		got, err := emailrender.ResolveContent(t.Context(), renderer, nil, &body, nil, errBoth)
-		require.NoError(t, err)
-		assert.Nil(t, got.Authored)
-		require.NotNil(t, got.Body)
-		assert.Contains(t, *got.Body, "plain")
-	})
-	t.Run("neither leaves the content alone", func(t *testing.T) {
-		got, err := emailrender.ResolveContent(t.Context(), renderer, nil, nil, nil, errBoth)
+	t.Run("no document leaves the content alone", func(t *testing.T) {
+		got, err := emailrender.ResolveContent(t.Context(), renderer, nil, nil)
 		require.NoError(t, err)
 		assert.Nil(t, got.Authored)
 		assert.Nil(t, got.Body)
 	})
-	t.Run("both is the caller's refusal", func(t *testing.T) {
-		_, err := emailrender.ResolveContent(t.Context(), renderer, nil, &body, doc, errBoth)
-		require.ErrorIs(t, err, errBoth)
+	t.Run("no document still has its subject checked", func(t *testing.T) {
+		subject := "{% if %}"
+		_, err := emailrender.ResolveContent(t.Context(), renderer, &subject, nil)
+		require.ErrorIs(t, err, emailrender.ErrInvalidContent)
 	})
 }

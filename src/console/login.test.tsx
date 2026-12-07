@@ -45,7 +45,6 @@ test('first login shows the enrolment secret and confirms it with the first code
         enrolment: {
           secret: 'JBSWY3DPEHPK3PXP',
           uri: 'otpauth://totp/x',
-          qrCode: 'data:image/png;base64,AAAA',
         },
       },
     }),

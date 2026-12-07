@@ -1,11 +1,12 @@
 import { Group, Menu, Stack } from '@mantine/core'
 import { IconEye, IconTrash } from '@tabler/icons-react'
-import { useNavigate } from '@tanstack/react-router'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { siteTagsDeleteMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTagResource } from '../../generated/site/types.gen.ts'
@@ -15,7 +16,6 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { Route as tagsRoute } from '../../routes/workspaces/$workspaceId/tags/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { tagsListQuery } from '../../utils/listQueries.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function TagsListPage() {
   const { t } = useTranslation()
@@ -33,7 +33,8 @@ export function TagsListPage() {
       }),
   )
   const { workspaceId } = tagsRoute.useParams()
-  const navigate = useNavigate()
+  const taggedContacts = (record: SiteTagResource) =>
+    linkOptions({ to: contactsRoute.to, params: { workspaceId }, search: { tag: record.name } })
 
   const deleteTag = useDeleteResource({
     mutation: siteTagsDeleteMutation(),
@@ -60,18 +61,13 @@ export function TagsListPage() {
               }
         }
         // A Tag opens the list of the contacts that carry it.
-        onRowClick={(record) =>
-          void navigate({
-            to: contactsRoute.to,
-            params: { workspaceId },
-            search: { tag: record.name },
-          })
-        }
+        rowClick={{ link: taggedContacts }}
         columns={[
           {
             accessor: 'name',
             title: t(($) => $.tags.nameLabel),
-          } satisfies FieldColumn<SiteTagResource>,
+            render: (record) => <RowLink link={taggedContacts(record)}>{record.name}</RowLink>,
+          },
           {
             accessor: 'createdAt',
             title: t(($) => $.tags.createdAtLabel),

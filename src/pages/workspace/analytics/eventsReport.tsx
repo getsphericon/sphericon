@@ -1,11 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
-import { EventActionName } from '../../../components/EventActionName.tsx'
+import { EventActionCell, EventActionTitle } from '../../../components/EventActionName.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
-import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { RowLink } from '../../../components/RowLink.tsx'
 import {
   siteAnalyticsEventsOptions,
   siteAnalyticsEventsQueryKey,
@@ -38,27 +39,31 @@ function EventsReport() {
   const actions = useSuspenseQuery(
     siteAnalyticsEventsOptions({ path: { workspaceId }, query: { range } }),
   ).data.actions
+  const actionActivity = (record: (typeof actions)[number]) =>
+    linkOptions({
+      to: activityRoute.to,
+      params: { workspaceId },
+      search: { action: record.action },
+    })
 
   return actions.length === 0 ? (
     <CenteredEmptyState title={t(($) => $.analytics.events.empty)} />
   ) : (
     <DataTable
       withTableBorder
-      highlightOnHover
       records={actions}
+      rowClick={{ link: actionActivity }}
       idAccessor="action"
       columns={[
         {
           accessor: 'action',
           title: t(($) => $.analytics.events.action),
           render: (record) => (
-            <AnchorLink
-              to={activityRoute.to}
-              params={{ workspaceId }}
-              search={{ action: record.action }}
-            >
-              <EventActionName action={record.action} />
-            </AnchorLink>
+            <EventActionCell action={record.action}>
+              <RowLink link={actionActivity(record)}>
+                <EventActionTitle action={record.action} />
+              </RowLink>
+            </EventActionCell>
           ),
         },
         {

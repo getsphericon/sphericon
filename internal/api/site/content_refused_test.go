@@ -12,7 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Content that cannot render is refused where it is saved, with the reason (ADR 0040).
+// Content that cannot render is refused where it is saved, with the reason (ADR 0040): a document
+// whose text holds a broken Liquid tag renders to a body that cannot (ADR 0216).
 func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -20,18 +21,18 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Broken", Body: siteapi.NewOptString("<p>{% if %}</p>"),
+		Name: "Broken", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("{% if %}")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "render body")
 
 	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Broken",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString("<div><span>hi</div>")}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("{% if %}"))}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
 	refusedBroadcast := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refusedBroadcast.Detail.Or(""), "<span> is never closed")
+	assert.Contains(t, refusedBroadcast.Detail.Or(""), "render body")
 
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Subject = "{% if %}"
@@ -40,8 +41,8 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 
 	_, err = c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Broken", Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
-		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Body: siteapi.NewOptString("<p>hi</p></div>")}),
+		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("{% if %}"))}),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	refusedAutomation := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refusedAutomation.Detail.Or(""), "</div> closes nothing")
+	assert.Contains(t, refusedAutomation.Detail.Or(""), "render body")
 }

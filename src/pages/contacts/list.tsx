@@ -43,6 +43,7 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { withPage } from '../../searchSchemas.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
 import { contactsExportFilter, contactsListQuery } from '../../utils/listQueries.ts'
 import { can } from '../../utils/permissions.ts'
@@ -423,12 +424,7 @@ export function ContactsListPage() {
                 ),
               }
         }
-        onRowClick={(record) =>
-          void navigate({
-            to: contactsDetailRoute.to,
-            params: { workspaceId, contactId: record.id },
-          })
-        }
+        rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         columns={[
           {
             // Who the Contact is in one cell: the name, with the email under it; a Contact

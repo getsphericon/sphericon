@@ -6,6 +6,8 @@ terms: [Preference page, Public name]
 
 # A Preference page per Destination, and only the person lifts a refusal
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class.
+
 > **Amended below:** a return from `everything` on email from an older link goes through the
 > confirmation email, and the `preference` message carries every other widening; a link's age is its
 > message's; the page sends fresh links on email and Telegram only, and on SMS and web push narrows

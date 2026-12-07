@@ -59,7 +59,7 @@ export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour 
       <Text size="sm" c="dimmed">
         {t(($) => $.analytics.opensByHour.note)}
       </Text>
-      <ScrollArea viewportProps={{ tabIndex: 0 }}>
+      <ScrollArea viewportProps={{ tabIndex: 0 }} scrollFade="x">
         <MatrixChart
           aria-label={t(($) => $.analytics.nav.opensByHour)}
           data={data}

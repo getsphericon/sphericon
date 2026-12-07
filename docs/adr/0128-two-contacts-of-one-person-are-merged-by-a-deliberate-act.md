@@ -6,6 +6,8 @@ terms: [Merge]
 
 # Two Contacts of one person are merged by a deliberate act
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class: `contact.merged` is kept like any other.
+
 > **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:** a
 > Personal frequency cap (ADR 0190) is a narrowing and travels to the kept Destination as a refusal
 > does.

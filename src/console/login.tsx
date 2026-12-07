@@ -1,4 +1,4 @@
-import { Anchor, Button, Code, Group, Image, Stack, Text } from '@mantine/core'
+import { Anchor, Button, Code, Group, QRCode, Stack, Text } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -110,13 +110,7 @@ export function ConsoleLoginPage() {
 
         {enrolment ? (
           <Stack align="center" gap="xs">
-            <Image
-              src={enrolment.qrCode}
-              alt={t(($) => $.console.login.qrAlt)}
-              w={200}
-              h={200}
-              fit="contain"
-            />
+            <QRCode value={enrolment.uri} aria-label={t(($) => $.console.login.qrAlt)} />
             <Text size="sm" c="dimmed">
               {t(($) => $.console.login.secretLabel)}
             </Text>

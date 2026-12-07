@@ -12205,17 +12205,13 @@
             "type": "string",
             "description": "Default subject line"
           },
-          "body": {
-            "type": "string",
-            "description": "HTML body with Liquid merge tags. Write this or `doc`, not both."
-          },
           "doc": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/EditorDocument"
               }
             ],
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the\nbody from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server\nrenders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
           }
         },
         "description": "Request body for creating a template",
@@ -12988,7 +12984,7 @@
           },
           "body": {
             "type": "string",
-            "description": "HTML body with Liquid merge tags",
+            "description": "HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null",
             "x-untrusted": true
           },
           "doc": {
@@ -12999,7 +12995,7 @@
               }
             ],
             "nullable": true,
-            "description": "The editor's JSON document the body was built from; null when the body was written as HTML",
+            "description": "The editor's JSON document the body is built from; null while nothing is written",
             "x-untrusted": true
           },
           "editorVersion": {
@@ -13038,17 +13034,13 @@
             "nullable": true,
             "description": "Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it."
           },
-          "body": {
-            "type": "string",
-            "description": "HTML body with Liquid merge tags. Writing only a body on update clears the stored document. Write this or `doc`, not both."
-          },
           "doc": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/EditorDocument"
               }
             ],
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the\nbody from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server\nrenders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
           }
         },
         "description": "Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on\nupdate an omitted field keeps its value and null clears it.",
@@ -13286,7 +13278,7 @@
           },
           "body": {
             "type": "string",
-            "description": "Email body as HTML. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it",
+            "description": "Email body as HTML, the server's render of `doc`, empty while it is null. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it",
             "x-untrusted": true
           },
           "doc": {
@@ -13297,7 +13289,7 @@
               }
             ],
             "nullable": true,
-            "description": "The editor's JSON document the body was built from; null when the body was written as HTML",
+            "description": "The editor's JSON document the body is built from; null while nothing is written",
             "x-untrusted": true
           },
           "editorVersion": {
@@ -13337,10 +13329,6 @@
             "type": "string",
             "description": "Email subject"
           },
-          "body": {
-            "type": "string",
-            "description": "Email body as HTML, bound as on a stored email Step. Writing only a body clears the Step's document. On /api, write it or `doc`, not both (both is a 422); /site ignores a body written beside a document, which the body is rendered from."
-          },
           "doc": {
             "type": "object",
             "allOf": [
@@ -13349,7 +13337,7 @@
               }
             ],
             "nullable": true,
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step written as HTML, its body."
+            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step with nothing written yet."
           },
           "integrationId": {
             "type": "string",
@@ -15861,14 +15849,11 @@
       },
       "LintEmailInput": {
         "type": "object",
+        "required": ["doc"],
         "properties": {
           "subject": {
             "type": "string",
             "description": "Subject line, with Liquid merge tags"
-          },
-          "body": {
-            "type": "string",
-            "description": "HTML body with Liquid merge tags. Send this or `doc`, not both."
           },
           "doc": {
             "allOf": [
@@ -20256,7 +20241,7 @@
           },
           "body": {
             "type": "string",
-            "description": "HTML body with Liquid merge tags",
+            "description": "HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null",
             "x-untrusted": true
           },
           "doc": {
@@ -20267,7 +20252,7 @@
               }
             ],
             "nullable": true,
-            "description": "The editor's JSON document the body was built from; null when the body was written as HTML",
+            "description": "The editor's JSON document the body is built from; null while nothing is written",
             "x-untrusted": true
           },
           "editorVersion": {
@@ -21260,17 +21245,13 @@
             "type": "string",
             "description": "Default subject line"
           },
-          "body": {
-            "type": "string",
-            "description": "HTML body. Writing only a body clears the stored document. Write this or `doc`, not both."
-          },
           "doc": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/EditorDocument"
               }
             ],
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the\nbody from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server\nrenders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
           }
         },
         "description": "Request body for updating a template",

@@ -495,7 +495,6 @@ export default interface Resources {
       "endingActionLabel": "Event",
       "endingRemove": "Remove",
       "engagementHint": "Every open and click counts here, so a person who opens twice shows twice. Opens and clicks cover the Event retention window; delivered, bounced and complained do not.",
-      "engagementTitle": "Engagement",
       "enrolledAt": "Enrolled at",
       "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
       "enrollmentKeyLabel": "Enrollment key",
@@ -605,6 +604,47 @@ export default interface Resources {
       "removeUnknownPathTitle": "Remove the unknown path",
       "removeWithStepsConfirm": "Removing this {{label}} also removes the step it holds" | "Removing this {{label}} also removes the {{count, number}} steps it holds",
       "removeWithStepsTitle": "Remove {{label}}",
+      "report": {
+        "allFigures": "All figures",
+        "base": {
+          "attempts": "of entry attempts",
+          "ended": "of those that ended"
+        },
+        "byStep": "By step",
+        "byVersion": "By version",
+        "change": "Change",
+        "columns": {
+          "bar": "Share as a bar",
+          "base": "Over",
+          "count": "Count",
+          "figure": "Figure",
+          "share": "Share"
+        },
+        "enrolledContacts": "{{count, number}} contact" | "{{count, number}} contacts",
+        "enrollsOn": "Enrolls on",
+        "enrollsOnDate": "Enrolls on a date",
+        "exitedOrFailed": "Exited or failed",
+        "goal": "Goal",
+        "goalConversion": "Goal conversion",
+        "groups": {
+          "entry": "Entry",
+          "outcomes": "Outcomes",
+          "revenue": "Revenue"
+        },
+        "noClicks": "No click is recorded yet",
+        "noSends": "No step has sent a message yet",
+        "ofEnded": "{{part, number}} of {{whole, number}} ended",
+        "orders": "{{count, number}} order" | "{{count, number}} orders",
+        "pointChange": "{{change}} pp",
+        "range": "{{from}} – {{to}}, against the {{period}} before",
+        "refused": "Refused at entry",
+        "refusedCount": "{{count, number}} refused" | "{{count, number}} refused",
+        "seeRefused": "See the refused entries",
+        "tabs": {
+          "engagement": "Engagement · all time",
+          "liveVersion": "Live version"
+        }
+      },
       "results": {
         "averageDuration": "Average duration",
         "completed": "Completed",
@@ -632,8 +672,7 @@ export default interface Resources {
         "skippedMissed": "Skipped: reached more than 24 hours late",
         "skippedNoEnrollmentKey": "Skipped: no enrollment key",
         "skippedOnce": "Skipped: enrolled before",
-        "skippedSendLocked": "Skipped: the date was set by an agent that may not send",
-        "title": "Results"
+        "skippedSendLocked": "Skipped: the date was set by an agent that may not send"
       },
       "searchPlaceholder": "Search by name",
       "skippedEntriesContactFilter": "Contact ID",
@@ -2112,8 +2151,6 @@ export default interface Resources {
       "inspector": "Styles",
       "label": "Message",
       "placeholder": "Write your message, or type / to add a heading, list or button",
-      "sourceHint": "This message was written as HTML, so it opens as source. Saving keeps it as HTML.",
-      "sourceLabel": "Body",
       "storageOff": "This instance has no storage for uploaded pictures, so a picture goes in by its URL or from the earlier uploads. Its operator can set storage up.",
       "uploadFailedTitle": "Picture not uploaded",
       "uploadRunning": "A picture is still uploading. Save once it shows in the message.",

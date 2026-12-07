@@ -18,7 +18,7 @@ func TestACSVImportBringsContactsInAndStartsNothing(t *testing.T) {
 	w.PublishAutomation(Automation{
 		TriggerEvent: "contact.created",
 		Subject:      "Welcome aboard",
-		Body:         HTML("Glad to have you"),
+		Text:         "Glad to have you",
 	})
 
 	w.ImportCSV("email,first_name,tags\n"+imported+",Ann,\"vip, newsletter\"\n"+other+",Bob,\n", "From the old platform")
@@ -40,7 +40,7 @@ func TestACSVImportOfNewSignUpsStartsTheirAutomations(t *testing.T) {
 	w.PublishAutomation(Automation{
 		TriggerEvent: "contact.created",
 		Subject:      "Welcome aboard",
-		Body:         HTML("Glad to have you"),
+		Text:         "Glad to have you",
 	})
 
 	w.ImportCSVAsNewSignUps("email,first_name\n"+imported+",Ann\n", "Signed up elsewhere")
@@ -57,7 +57,7 @@ func TestAnImportedUnsubscribeKeepsABroadcastAway(t *testing.T) {
 	left, stayed := w.NewRecipient(), w.NewRecipient()
 
 	done := w.ImportRefusals("email,status\n"+left+",Unsubscribed\n"+stayed+",subscribed\n", 1, "unsubscribed")
-	w.SendBroadcast(Broadcast{Subject: "Spring news", Body: HTML("What is new this spring")})
+	w.SendBroadcast(Broadcast{Subject: "Spring news", Doc: Paragraph("What is new this spring")})
 
 	require.Equal(t, int32(1), done.Counts.OptedOut)
 	w.Inbox.Wait(Match{To: stayed, Subject: "Spring news"})
@@ -75,7 +75,7 @@ func TestAnExportImportsIntoAnotherWorkspaceAsItIs(t *testing.T) {
 	from.ImportRefusals("email,status,tags\n"+left+",unsubscribed,vip\n"+stayed+",subscribed,vip\n", 1, "unsubscribed")
 
 	done := to.ImportCSVAsProposed(from.ExportCSV())
-	to.SendBroadcast(Broadcast{Subject: "Moved house", Body: HTML("We moved to a new platform")})
+	to.SendBroadcast(Broadcast{Subject: "Moved house", Doc: Paragraph("We moved to a new platform")})
 
 	require.Equal(t, int32(1), done.Counts.OptedOut)
 	to.RequireImported(stayed, "vip")

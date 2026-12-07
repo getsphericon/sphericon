@@ -4,6 +4,8 @@ status: accepted
 
 # A domain event is a River job for each consumer that wants it
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** ADR 0019 is superseded whole: no Event is pruned by age.
+
 > **Extended by [[0116-the-event-journal-retains-explicit-anonymous-replay-inputs]]:** accepted
 > publications also leave journal metadata; explicitly retained anonymous report inputs can be
 > replayed for one consumer. The journal leaves delivery to River and restores no global cursor.

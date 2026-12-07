@@ -291,17 +291,15 @@ bodies.
 _Avoid_: Backup, dump, contact export (that is the **CSV export**)
 
 **Retention**:
-How long an Event is kept before it is deleted. Events split by purpose: **evidentiary** Events
-(consent proof such as `marketing.confirmed` and `sms.confirmed`, hard bounces and complaints, unsubscribes
-and the returns that lift them on every Channel, Telegram Bindings)
-are the audit and dispute record and are never deleted by age; **analytical** Events (opens, clicks,
-deliveries, customer-tracked actions) are deleted once older than the instance's retention window,
-so segment conditions cannot look back past it. **Outbound messages** have a window of their own:
-past it a finished **Broadcast**'s figures are frozen and its recipients and messages deleted, and an
-**Automation**'s old messages are counted into its figures and deleted, so no report changes (ADR
-0143). With the Enterprise feature a Workspace also sets
-how long its **Audit log** keeps an Audit entry, which is otherwise never deleted.
-_Avoid_: TTL, expiry, purge, archive
+How long a row is kept before it is deleted by age. Facts have none: an Event, an Outbound message,
+a Skipped entry, a Firing or a Suppression is never deleted by age, so a Segment condition, a
+Trigger and every report read the whole history. An Erasure deletes or anonymises what names its
+Contact, a refusal of engagement tracking deletes the Contact's past opens and clicks, and the
+deletion of a Workspace removes its rows. With the
+Enterprise feature a Workspace sets how long its **Audit log** keeps an Audit entry, which is
+otherwise never deleted. Working rows that record no fact end by age (an unverified User, a Test
+inbox's Captured messages, a receipt of a redelivered fact).
+_Avoid_: TTL, expiry, purge, archive, analytical or evidentiary Event (every Event is kept)
 
 **Condition**:
 A tree of tests (a combinator over nested groups) on a Contact's fields, custom fields, Tags, past
@@ -527,8 +525,8 @@ shared with SMS), a press on the message's unsubscribe button (a callback button
 payload `unsubscribe`, attributed to the Broadcast or Automation of the message when its provider
 message id resolves to an Outbound message) and blocking the bot, which Telegram reports by an update
 or by refusing a send. A `/start`, bare or with a token, and unblocking the bot lift it; a `/start`
-that lifts it and binds no chat anew records `telegram.resubscribed` for every Contact the user is
-Bound to, one that binds records `telegram.bound` (ADR 0211). A deactivated
+or an unblock that lifts it and binds no chat anew records `telegram.resubscribed` for every Contact
+the user is Bound to, a `/start` that binds records `telegram.bound` (ADR 0211). A deactivated
 user is no opt-out: the Binding goes (`telegram.unbound`). A stop from a Destination nobody is Bound to
 is still kept, and records nothing else.
 On WhatsApp, turning marketing messages off inside WhatsApp is such an opt-out, and turning them on
@@ -662,14 +660,6 @@ Workspace changes it) or `dont_track`, for the Workspaces whose regulators requi
 an open is measured. Turning it to `dont_track` withdraws the tracking of the messages already sent
 to every Destination with no `granted`, and keeps what was recorded of them.
 _Avoid_: Tracking mode, privacy mode
-
-**Withdrawal tombstone**:
-The id of an Outbound message whose tracking was withdrawn, which message retention keeps when it
-deletes the message, in the same transaction: the message's click Events stay as they were recorded,
-and the tombstone says a click of it credits no Order once the message is gone. Event retention
-deletes it with the Events by the same cutoff, as every click that names its message is older.
-_Avoid_: Withdrawn message (the message itself), tombstone alone (a **User tombstone** and the row an
-erased Workspace leaves are tombstones too)
 
 ### Sending
 
@@ -1036,7 +1026,7 @@ _Avoid_: Re-entry setting, frequency, recurrence (that is a date Trigger's)
 An entry into an Automation that its entry checks refused, recorded with the Contact, the triggering
 Event or the Rule Firing that tried, the reason (an active Enrollment at the Event's moment, `once`,
 and the reasons of the Entry policy) and the moment it would have begun. One per Automation and
-Event (or Firing); kept as long as the analytical Events and erased with its Contact. The
+Event (or Firing); never deleted by age and erased with its Contact. The
 Automation report counts them by reason. An Event its Trigger's filter misses is no entry and is not
 recorded.
 _Avoid_: Rejected enrollment, failed entry, skipped send (that is a send step's)
@@ -1189,8 +1179,8 @@ What one message on one Channel says, its shape fixed by the Channel and never s
 Channels: on email a subject plus a body of email-ready HTML; on SMS a text; on Telegram a
 formatted text with an optional image and link buttons; on web and mobile push a title, a text, a
 link and an optional image; on WhatsApp a WhatsApp template reference. Every Channel uses the same
-Liquid merge tags. An email's image is referenced by its address, never carried inside the email, and may be an **Image** of the Workspace's image library; the other Channels' images are https URLs. A Telegram text is Telegram's HTML subset (`b strong i em u ins s strike del a code pre tg-spoiler blockquote`, `a` with an http(s) `href` only): merge-tag values are HTML-escaped, then the whole text is sanitized to the subset and balanced, and its length is checked as written (Publish of an Automation and Schedule of a Broadcast refuse it, by the same rule) and as rendered (`content_too_long` fails that one message): 4096 characters, or 1024 when the message has an image, where the text is the image's caption. A Telegram message may also carry an `https` image (sent by `sendPhoto`), up to 8 link buttons (one per row, an inline keyboard) and a link-preview switch (on by default). `{{ unsubscribe_url }}` is a merge tag on Telegram: it renders a source-scoped unsubscribe link whose token names the Channel, so it opts the chat's Telegram user id out of that source on Telegram only and leaves email untouched. An SMS text is plain: merge-tag values are written as they are, nothing is appended to it, and `{{ unsubscribe_url }}` renders the same source-scoped link for the phone number on SMS only. An SMS text is counted as written in characters and segments (the parts it is sent in): GSM-7 is 160 characters in one segment or 153 per segment, with an extension character (`€ { } [ ] ~ | \ ^`) counting two; one character outside GSM-7 (any Cyrillic, any emoji) makes the whole text UCS-2, 70 or 67 per segment. The editor shows the count as the text is typed and flags a text longer than the provider sends, and a save refuses it: the provider's length limit is in characters of the text's encoding, counted the same way (Twilio's: 1,600 in GSM-7, 700 in UCS-2; it caps no number of segments). A Telegram Broadcast holds the same Message content as a Telegram step (text, image, link buttons, link preview, unsubscribe button): its columns are the step's fields. One shared editor edits it, in the Automation step and the Broadcast. On email, A body written in the editor is built from the editor's document, which is kept with it; a
-body that arrived as HTML (from the API) has no document and opens as source. On email a Template is the saved,
+Liquid merge tags. An email's image is referenced by its address, never carried inside the email, and may be an **Image** of the Workspace's image library; the other Channels' images are https URLs. A Telegram text is Telegram's HTML subset (`b strong i em u ins s strike del a code pre tg-spoiler blockquote`, `a` with an http(s) `href` only): merge-tag values are HTML-escaped, then the whole text is sanitized to the subset and balanced, and its length is checked as written (Publish of an Automation and Schedule of a Broadcast refuse it, by the same rule) and as rendered (`content_too_long` fails that one message): 4096 characters, or 1024 when the message has an image, where the text is the image's caption. A Telegram message may also carry an `https` image (sent by `sendPhoto`), up to 8 link buttons (one per row, an inline keyboard) and a link-preview switch (on by default). `{{ unsubscribe_url }}` is a merge tag on Telegram: it renders a source-scoped unsubscribe link whose token names the Channel, so it opts the chat's Telegram user id out of that source on Telegram only and leaves email untouched. An SMS text is plain: merge-tag values are written as they are, nothing is appended to it, and `{{ unsubscribe_url }}` renders the same source-scoped link for the phone number on SMS only. An SMS text is counted as written in characters and segments (the parts it is sent in): GSM-7 is 160 characters in one segment or 153 per segment, with an extension character (`€ { } [ ] ~ | \ ^`) counting two; one character outside GSM-7 (any Cyrillic, any emoji) makes the whole text UCS-2, 70 or 67 per segment. The editor shows the count as the text is typed and flags a text longer than the provider sends, and a save refuses it: the provider's length limit is in characters of the text's encoding, counted the same way (Twilio's: 1,600 in GSM-7, 700 in UCS-2; it caps no number of segments). A Telegram Broadcast holds the same Message content as a Telegram step (text, image, link buttons, link preview, unsubscribe button): its columns are the step's fields. One shared editor edits it, in the Automation step and the Broadcast. On email the message is the editor's document, written on every surface (ADR 0216), and its body
+is the HTML the server renders from it and keeps with it. On email a Template is the saved,
 named instance of it; a Broadcast and each email Automation send step each hold their own
 copy; a Transactional send renders a _referenced_ Template's content with per-call variables.
 The same value across surfaces — copied for marketing, referenced for transactional.
@@ -1240,10 +1230,11 @@ kept, so what refers to it still shows its name and reports still count it. It i
 except a Workspace within its window. A row in **Live use** cannot be discarded. A kind nothing can
 refer to (a Template, a Brand kit, a Webhook endpoint, a Membership, an Invitation) is deleted
 outright, and so is a Tag unless it is in **Definition use**. Fact rows (Events, Outbound
-messages, Audit entries, Suppressions) are neither discarded nor deleted: only Retention and erasure
-remove them.
+messages, Audit entries, Suppressions) are neither discarded nor deleted by age: only an erasure (of a
+Contact or a Workspace), a refusal of engagement tracking and the Audit log's **Retention** act on
+them.
 _Avoid_: Archive, soft delete, trash, tombstone (a tombstone is what a removed row leaves: the row an
-erased Workspace leaves, a **User tombstone**, a **Withdrawal tombstone**)
+erased Workspace leaves, a **User tombstone**)
 
 **Unchecked operation**:
 A write of a domain module whose check needs what the module may not call (a module of a higher
@@ -2037,7 +2028,7 @@ once; it asks nothing of the Users who signed up before, whom the operator tells
 _Avoid_: Policy page, terms URL
 
 **Consent history**:
-The time-ordered consent facts of one Destination, read from its evidentiary Events and kept rows
+The time-ordered consent facts of one Destination, read from its consent Events and kept rows
 (Confirmations with their evidence, Unsubscribes, returns, Suppressions, Engagement tracking consent)
 with its state on each Channel now; shown on the Contact's page for every Destination whose rows
 name it, past ones included, and, for what still stands, by the Privacy request lookup by address.

@@ -50,13 +50,10 @@ model LintEmailInput {
   /** Subject line, with Liquid merge tags */
   subject?: string;
 
-  /** HTML body with Liquid merge tags. Send this or `doc`, not both. */
-  body?: string;
-
   /** The editor's JSON document, an opaque object checked against the schema `email_schema`
    * returns. It is rendered to HTML as a save would, then linted. A document that cannot be
    * rendered is an error finding with the reason. */
-  doc?: EditorDocument;
+  doc: EditorDocument;
 
   /** The sender email address the message goes out with (a Broadcast's `fromEmail`, else its
    * integration's), checked as a sender: a no-reply address is a warning. Leave it out for a

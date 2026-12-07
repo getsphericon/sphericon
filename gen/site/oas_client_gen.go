@@ -305,10 +305,11 @@ type Invoker interface {
 	SiteAuthVerifyEmail(ctx context.Context, request *SiteVerifyEmailInput, params SiteAuthVerifyEmailParams) (*SiteVerifyEmailResultHeaders, error)
 	// SiteAutomationReportsGet invokes SiteAutomationReports_get operation.
 	//
-	// The opens and clicks of an automation's emails, with a count per clicked link, and its results over
-	// a period. The engagement figures are the automation's whole history: opens and clicks come from the
-	// `email.opened` and `email.clicked` Events, so they cover the Event retention window. The results are
-	// read from its enrollments for the chosen period and the one before it.
+	// The opens and clicks of an automation's messages, with a count per clicked link, and its results
+	// over a period. The engagement figures are the automation's whole history: opens come from the
+	// `email.opened` Events and clicks from the click Events of every Channel (`email.clicked`,
+	// `telegram.clicked`, `sms.clicked`), so they cover the Event retention window. The results are read
+	// from its enrollments for the chosen period and the one before it.
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/report
 	SiteAutomationReportsGet(ctx context.Context, params SiteAutomationReportsGetParams) (*AutomationReport, error)
@@ -422,8 +423,9 @@ type Invoker interface {
 	// SiteBroadcastLinksList invokes SiteBroadcastLinks_list operation.
 	//
 	// The links of a broadcast that were clicked, with a count each, most clicked first. The counts come
-	// from the `email.clicked` Events, so they cover the Event retention window; the unique click figure
-	// in the broadcast's stats does not.
+	// from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
+	// `sms.clicked`), so they cover the Event retention window; the unique click figure in the broadcast's
+	// stats does not.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/links
 	SiteBroadcastLinksList(ctx context.Context, params SiteBroadcastLinksListParams) (*SiteBroadcastLinkClicksList, error)
@@ -6747,10 +6749,11 @@ func (c *Client) sendSiteAuthVerifyEmail(ctx context.Context, request *SiteVerif
 
 // SiteAutomationReportsGet invokes SiteAutomationReports_get operation.
 //
-// The opens and clicks of an automation's emails, with a count per clicked link, and its results over
-// a period. The engagement figures are the automation's whole history: opens and clicks come from the
-// `email.opened` and `email.clicked` Events, so they cover the Event retention window. The results are
-// read from its enrollments for the chosen period and the one before it.
+// The opens and clicks of an automation's messages, with a count per clicked link, and its results
+// over a period. The engagement figures are the automation's whole history: opens come from the
+// `email.opened` Events and clicks from the click Events of every Channel (`email.clicked`,
+// `telegram.clicked`, `sms.clicked`), so they cover the Event retention window. The results are read
+// from its enrollments for the chosen period and the one before it.
 //
 // GET /workspaces/{workspaceId}/automations/{automationId}/report
 func (c *Client) SiteAutomationReportsGet(ctx context.Context, params SiteAutomationReportsGetParams) (*AutomationReport, error) {
@@ -9303,8 +9306,9 @@ func (c *Client) sendSiteBrandKitSave(ctx context.Context, request *SiteSaveBran
 // SiteBroadcastLinksList invokes SiteBroadcastLinks_list operation.
 //
 // The links of a broadcast that were clicked, with a count each, most clicked first. The counts come
-// from the `email.clicked` Events, so they cover the Event retention window; the unique click figure
-// in the broadcast's stats does not.
+// from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
+// `sms.clicked`), so they cover the Event retention window; the unique click figure in the broadcast's
+// stats does not.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/links
 func (c *Client) SiteBroadcastLinksList(ctx context.Context, params SiteBroadcastLinksListParams) (*SiteBroadcastLinkClicksList, error) {

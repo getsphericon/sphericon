@@ -162,7 +162,7 @@ export function StepPanel({
       component="section"
       aria-label={title}
     >
-      <ScrollArea h="100%">
+      <ScrollArea h="100%" scrollFade="y">
         <Group justify="space-between" wrap="nowrap" mb="md">
           <Title order={4}>{title}</Title>
           <Group gap="xs" wrap="nowrap">

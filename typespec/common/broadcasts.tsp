@@ -38,11 +38,8 @@ model EmailBroadcastContentInput {
   /** Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it. */
   fromEmail?: EmailAddress | null;
 
-  /** HTML body with Liquid merge tags. Writing only a body on update clears the stored document. Write this or `doc`, not both. */
-  body?: string;
-
-  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the
-   * body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored. */
+  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
+   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored. */
   doc?: EditorDocument;
 }
 
@@ -105,11 +102,11 @@ model EmailBroadcastContent {
   /** Sender email address (defaults to the integration's) */
   fromEmail: EmailAddress | null;
 
-  /** HTML body with Liquid merge tags */
+  /** HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null */
   @untrusted
   body: string;
 
-  /** The editor's JSON document the body was built from; null when the body was written as HTML */
+  /** The editor's JSON document the body is built from; null while nothing is written */
   @untrusted
   doc: EditorDocument | null;
 

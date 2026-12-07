@@ -28,7 +28,7 @@ func TestSiteAutomationsCRUDPublishAndDeactivate(t *testing.T) {
 		Name:    "Welcome series",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps: testhelper.SitePathEdit(
-			siteapi.EmailStepInput{Subject: "Hi", Body: siteapi.NewOptString("<p></p>")},
+			siteapi.EmailStepInput{Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi"))},
 			siteapi.WaitStepInput{Seconds: 3600},
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})

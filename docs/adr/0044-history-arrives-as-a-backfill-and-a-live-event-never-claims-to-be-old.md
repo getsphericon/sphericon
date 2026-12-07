@@ -4,6 +4,8 @@ status: accepted
 
 # History arrives as a Backfill, and a live Event never claims to be old
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events are never deleted by age, so a Backfilled history is kept like any other.
+
 A new setup has to bring the Events of its earlier system with it, and an Event that happened last
 year must not enroll an Automation or reach a webhook endpoint: a load of history would mail
 every Contact again. Marketing tools split here: Customer.io decides by the Event's age (older

@@ -194,16 +194,17 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 }
 
 // publishTelegramReturn records what a resumption that lifted the user's opt-out returns them by.
-// A `/start` that bound no chat anew records telegram.resubscribed for every Contact the user is
-// Bound to, on any bot (eachContact), as the stop recorded telegram.unsubscribed for each (ADR
-// 0211), each naming the bot started and occurring at at. A `/start` that bound the chat anew has
-// telegram.bound, its caller's, as the evidence, and an unblock records no return. Run it inside
-// the bus transaction of the observation.
+// A `/start` that bound no chat anew, or an unblock, records telegram.resubscribed for every
+// Contact the user is Bound to, on any bot (eachContact), as the stop recorded
+// telegram.unsubscribed for each (ADR 0211), each naming the bot asked and occurring at at. The
+// unblock counts as blocking counts as a stop, and restarting a blocked bot unblocks it before its
+// `/start`, which then lifts nothing. A `/start` that bound the chat anew has telegram.bound, its
+// caller's, as the evidence. Run it inside the bus transaction of the observation.
 func (m *Module) publishTelegramReturn(ctx context.Context, s *ent.Scoped, e *events.TelegramResumeObserved, at time.Time) error {
 	switch e.By {
-	case events.ResumedByStart:
+	case events.ResumedByStart, events.ResumedByUnblock:
 		return m.publishResubscribed(ctx, s, e, at)
-	case events.ResumedByBinding, events.ResumedByUnblock:
+	case events.ResumedByBinding:
 		return nil
 	}
 	return fmt.Errorf("telegram resumption %q is none of the known ones", e.By)

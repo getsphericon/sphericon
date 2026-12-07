@@ -1,6 +1,6 @@
 import { Group, Menu, Stack } from '@mantine/core'
 import { IconEye, IconPencil, IconPlayerPause, IconTrash, IconUpload } from '@tabler/icons-react'
-import { useNavigate } from '@tanstack/react-router'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionNames } from '../../components/EventActionName.tsx'
@@ -8,6 +8,7 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteRulesPublishMutation,
@@ -24,14 +25,14 @@ import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { rulesListQuery } from '../../utils/listQueries.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { RuleStatusBadge } from './RuleStatusBadge.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 export function RulesListPage() {
   const { t } = useTranslation()
   const { workspaceId } = rulesRoute.useParams()
-  const navigate = useNavigate()
+  const ruleDetail = (record: SiteRuleResource) =>
+    linkOptions({ to: rulesDetailRoute.to, params: { workspaceId, ruleId: record.id } })
 
   const publish = useResourceMutation({
     mutation: siteRulesPublishMutation(),
@@ -96,14 +97,13 @@ export function RulesListPage() {
                 ),
               }
         }
-        onRowClick={(record) =>
-          void navigate({ to: rulesDetailRoute.to, params: { workspaceId, ruleId: record.id } })
-        }
+        rowClick={{ link: ruleDetail }}
         columns={[
           {
             accessor: 'name',
             title: t(($) => $.rules.nameLabel),
-          } satisfies FieldColumn<SiteRuleResource>,
+            render: (record) => <RowLink link={ruleDetail(record)}>{record.name}</RowLink>,
+          },
           {
             // What the Rule reacts to: its live version, else the draft of one never published.
             accessor: 'live',

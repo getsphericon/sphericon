@@ -4,6 +4,8 @@ status: accepted
 
 # Mandatory SMS and Telegram consent reactions run in the publishing transaction
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** a receipt ends after 30 days, a constant, not with an Event window.
+
 > **Ordered by [[0154-consent-observations-apply-in-the-order-they-occurred]]:** distinct
 > observations apply in the order they occurred, an older one only joins the history, a tie goes to
 > the refusal.

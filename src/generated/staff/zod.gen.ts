@@ -182,8 +182,7 @@ export const zStaffDefaultSendCapInput = z.strictObject({
  */
 export const zStaffEnrolment = z.object({
   secret: z.string(),
-  uri: z.string(),
-  qrCode: z.string()
+  uri: z.string()
 });
 
 /**

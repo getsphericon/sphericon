@@ -54,8 +54,8 @@ function DeliverabilityReport() {
         {t(($) => $.analytics.deliverability.note)}
       </Text>
       <DataTable
+        rowClick="none"
         withTableBorder
-        highlightOnHover
         // A table wider than the page scrolls sideways; a keyboard reaches the scroll through its focus.
         records={domains}
         idAccessor="sendingDomainId"

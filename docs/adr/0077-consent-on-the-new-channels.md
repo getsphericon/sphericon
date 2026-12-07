@@ -5,12 +5,14 @@ status: accepted
 > **Amended by [[0155-a-whatsapp-user-id-is-a-second-key-of-the-phone-destination]]:** turning
 > marketing messages off inside WhatsApp is a Channel stop, and on again lifts it.
 
-> **Amended by [[0211-workspace-analytics-are-per-channel]]:** a `/start` that lifts a Telegram
-> opt-out without a new Binding records `telegram.resubscribed`; `sms.unsubscribed`,
+> **Amended by [[0211-workspace-analytics-are-per-channel]]:** a `/start` or an unblock that lifts
+> a Telegram opt-out without a new Binding records `telegram.resubscribed`; `sms.unsubscribed`,
 > `telegram.unsubscribed`, `telegram.bound` and `telegram.resubscribed` are kept like
 > `email.unsubscribed`.
 
 # Consent on the new Channels
+
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class: a consent Event is kept like any other.
 
 > **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:** besides
 > a Test send to the number its author types, the non-marketing message the app sends on Telegram

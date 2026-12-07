@@ -5,6 +5,8 @@ build: none
 
 # Email replies arrive through the provider's inbound route
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** a reply is an Event like any other, never deleted by age; its 1 KiB cut stands.
+
 > **Amended by [[0184-spf-is-the-integrations-and-is-shown-per-integration]]:** the Return-Path
 > stays the provider's when it sits on a subdomain the sender delegates to it (SES's custom MAIL FROM).
 

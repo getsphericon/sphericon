@@ -1,4 +1,4 @@
-import { Group, Input, Stack, Textarea } from '@mantine/core'
+import { Input } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -23,16 +23,10 @@ const VisualEditor = lazy(async () =>
   import('./VisualEditor.tsx').then((m) => ({ default: m.VisualEditor })),
 )
 
-// What an edit leaves behind: the document written in the editor, or the source text of a
-// message with no document. A caller stores one and clears the other.
-type MessageEdit = { doc: MessageDoc } | { body: string }
-
 export interface MessageEditorProps {
-  // The message as stored: its document, or null for a message that arrived as HTML.
+  // The message as stored: its document, or null for a message with nothing written yet.
   doc: MessageDoc | null
-  // The message's HTML. Shown (and edited) only for a message with no document.
-  body: string
-  onChange: (edit: MessageEdit) => void
+  onChange: (doc: MessageDoc) => void
   // What the surface binds beyond the Channel's tags: an Automation's message also binds `event`,
   // the Event its Enrollment began on (#752), and the Events earlier Wait for events arrived on (ADR
   // 0136).
@@ -41,23 +35,19 @@ export interface MessageEditorProps {
   actions?: ReactNode
 }
 
-// The visual editor for a message (ADR 0040), shared by every place that holds one. A message
-// with no document and a body opens as editable source and is never loaded into the editor,
-// which would drop what it does not model. The mode is decided once, when the editor mounts,
-// so clearing the source text does not flip it into the editor mid-typing.
+// The visual editor for a message (ADR 0040), shared by every place that holds one. A message is
+// always its document (ADR 0216): the server renders the body from it.
 export function MessageEditor({
   doc,
-  body,
   onChange,
   bound = NOTHING_BOUND,
   actions,
 }: MessageEditorProps) {
   const { t } = useTranslation()
-  const [asSource] = useState(() => doc === null && body !== '')
   const [initial] = useState(doc)
   const { workspaceId } = workspaceRoute.useParams()
   // Only a new message is authored in the Brand kit's palette.
-  const isNew = !asSource && initial === null
+  const isNew = initial === null
   const brandKit = useQuery({
     ...siteBrandKitGetOptions({ path: { workspaceId } }),
     enabled: isNew,
@@ -88,22 +78,6 @@ export function MessageEditor({
         }
       : { off: t(($) => $.messageEditor.storageOff) }
 
-  if (asSource) {
-    return (
-      <Stack gap="xs">
-        {actions ? <Group gap="xs">{actions}</Group> : null}
-        <Textarea
-          label={t(($) => $.messageEditor.sourceLabel)}
-          description={t(($) => $.messageEditor.sourceHint)}
-          autosize
-          minRows={12}
-          value={body}
-          onChange={(event) => onChange({ body: event.currentTarget.value })}
-        />
-      </Stack>
-    )
-  }
-
   return (
     <Input.Wrapper label={t(($) => $.messageEditor.label)}>
       {brandKit.isLoading ? (
@@ -117,7 +91,7 @@ export function MessageEditor({
             theme={theme}
             actions={actions}
             uploads={uploads}
-            onChange={(next) => onChange({ doc: next })}
+            onChange={onChange}
           />
         </Suspense>
       )}

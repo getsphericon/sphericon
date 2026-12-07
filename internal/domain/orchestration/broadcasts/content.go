@@ -38,24 +38,23 @@ type ContentPatch interface {
 }
 
 // EmailContentInput is the email content of a new Broadcast. A nil field takes its default: an
-// empty subject and body, and the Integration's From.
+// empty subject and message, and the Integration's From.
 type EmailContentInput struct {
 	Subject   *string
 	FromName  *string
 	FromEmail *string
-	Body      *string
-	// Doc is the editor's JSON document, empty when the Broadcast is written as HTML. The body is
-	// built from it in the same save (ADR 0040).
+	// Doc is the editor's JSON document, empty while nothing is written. The body is built from it
+	// in the same save (ADR 0040, ADR 0216).
 	Doc json.RawMessage
 }
 
 // Channel is email.
 func (EmailContentInput) Channel() channels.Channel { return channels.Email }
 
-// create resolves the body (from the document when one is written), stores it and
-// refuses a From that is not on a verified Sending domain.
+// create renders the body from the document when one is written, stores both and refuses a From
+// that is not on a verified Sending domain.
 func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped, q *ent.BroadcastScopedCreate) error {
-	resolved, err := emailrender.ResolveContent(ctx, m.renderer, c.Subject, c.Body, c.Doc, ErrBodyAndDoc)
+	resolved, err := emailrender.ResolveContent(ctx, m.renderer, c.Subject, c.Doc)
 	if err != nil {
 		return err
 	}
@@ -75,25 +74,24 @@ func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped,
 }
 
 // EmailContentPatch is an edit of an email draft's content: a field that keeps leaves the stored
-// value, a clear drops it. Subject, Body and Doc cannot be cleared; a Body alone clears the stored
-// document. FromName and FromEmail clear to the Integration's default.
+// value, a clear drops it. Subject and Doc cannot be cleared; a Doc is rendered to the body in the
+// same save. FromName and FromEmail clear to the Integration's default.
 type EmailContentPatch struct {
 	Subject   patch.Field[string]
 	FromName  patch.Field[string]
 	FromEmail patch.Field[string]
-	Body      patch.Field[string]
 	Doc       patch.Field[json.RawMessage]
 }
 
 // Channel is email.
 func (EmailContentPatch) Channel() channels.Channel { return channels.Email }
 
-// update resolves a written body or document as create does; a From set to a new value must be on
+// update renders a written document as create does; a From set to a new value must be on
 // a verified Sending domain, an unchanged one is not checked again. The From is read trimmed, and a
 // blank one goes back to the Integration's default (ADR 0206): the editor sends it as typed.
 func (c EmailContentPatch) update(ctx context.Context, m *Module, s *ent.Scoped, cur *ent.Broadcast, u *ent.BroadcastScopedUpdateOne) error {
 	doc, _ := c.Doc.Get()
-	resolved, err := emailrender.ResolveContent(ctx, m.renderer, c.Subject.Ptr(), c.Body.Ptr(), doc, ErrBodyAndDoc)
+	resolved, err := emailrender.ResolveContent(ctx, m.renderer, c.Subject.Ptr(), doc)
 	if err != nil {
 		return err
 	}
@@ -108,11 +106,8 @@ func (c EmailContentPatch) update(ctx context.Context, m *Module, s *ent.Scoped,
 	c.Subject.ApplySet(u.SetSubject)
 	fromName.Apply(u.SetFromName, u.ClearFromName)
 	fromEmail.Apply(u.SetFromEmail, u.ClearFromEmail)
-	switch {
-	case resolved.Authored != nil:
+	if resolved.Authored != nil {
 		u.SetDoc(doc).SetEditorVersion(resolved.Authored.EditorVersion)
-	case resolved.Body != nil:
-		u.ClearDoc().ClearEditorVersion()
 	}
 	return nil
 }

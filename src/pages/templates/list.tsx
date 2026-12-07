@@ -1,11 +1,13 @@
 import { Group, Menu, Stack } from '@mantine/core'
 import { IconPencil, IconTrash } from '@tabler/icons-react'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { siteTemplatesDeleteMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteEmailTemplateResource } from '../../generated/site/types.gen.ts'
@@ -32,6 +34,8 @@ export function TemplatesListPage() {
       }),
   )
   const { workspaceId } = templatesRoute.useParams()
+  const templateEditor = (record: SiteEmailTemplateResource) =>
+    linkOptions({ to: templatesEditRoute.to, params: { workspaceId, templateId: record.id } })
 
   const deleteTemplate = useDeleteResource({
     mutation: siteTemplatesDeleteMutation(),
@@ -74,11 +78,13 @@ export function TemplatesListPage() {
                 ),
               }
         }
+        rowClick={{ link: templateEditor }}
         columns={[
           {
             accessor: 'name',
             title: t(($) => $.templates.nameLabel),
-          } satisfies FieldColumn<SiteEmailTemplateResource>,
+            render: (record) => <RowLink link={templateEditor(record)}>{record.name}</RowLink>,
+          },
           {
             accessor: 'subject',
             title: t(($) => $.templates.subjectLabel),

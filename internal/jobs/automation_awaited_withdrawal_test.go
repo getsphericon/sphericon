@@ -120,7 +120,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	fs := &fakeSender{}
 	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
 	welcome := welcomeEmail()
-	thanks := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Email{Subject: "Thanks", Body: "<p>Clicked [{{ awaited.click.action }}]</p>"}}
+	thanks := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Email{Subject: "Thanks", Doc: paragraphDoc("Clicked [{{ awaited.click.action }}]")}}
 	clicks := publishedAwaiting(t, env, clickFlowTrigger, "click", systemevent.EmailClicked, []automationstep.Step{welcome}, []automationstep.Step{thanks})
 	purchases := publishedAwaiting(t, env, purchaseFlowTrigger, "purchase", "order.created", nil, nil)
 	alice := enrollOn(t, env, clock, clickFlowTrigger, clicks.automationID, fixtures.ContactAliceID)

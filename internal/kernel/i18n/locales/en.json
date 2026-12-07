@@ -310,7 +310,6 @@
   "errors.integration_revision_changed": "the integration changed since it was opened",
   "errors.integration_default_conflict": "a default provider already exists for this channel",
   "errors.integration_one_inbox": "a workspace has at most one Test inbox: use the one it has, or archive it first",
-  "errors.body_and_doc": "write a body or a doc, not both",
   "errors.already_member": "already a member",
   "errors.keep_one_owner": "the workspace must keep at least one owner",
   "errors.delete_user_only_owner": "you are the only owner of these workspaces: make another member an owner or delete each workspace first",
@@ -495,6 +494,5 @@
   "errors.oauth_client_unknown": "unknown client",
   "errors.oauth_request_invalid": "invalid authorization request",
   "errors.enrollment_not_found": "enrollment not found",
-  "errors.lint_body_or_doc": "send a body or a doc, not both and not neither",
   "errors.tracking_link_invalid": "invalid link"
 }

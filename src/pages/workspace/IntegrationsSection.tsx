@@ -28,6 +28,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -38,6 +39,7 @@ import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
@@ -59,7 +61,6 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
 import { InboundModal } from './InboundModal.tsx'
@@ -139,6 +140,11 @@ function IntegrationsList({
   const { data } = useSuspenseQuery(integrationsOptions(workspaceId))
   const records = channelFilter ? data.filter((record) => record.channel === channelFilter) : data
   const warnings = useProviderLimitWarnings()
+  // A row opens the form of its credentials, which a manager reaches and an inbox has none of.
+  const credentials = (record: SiteIntegrationResource) =>
+    canManage && record.config.kind !== 'inbox'
+      ? linkOptions({ to: credentialsRoute.to, params: { workspaceId, integrationId: record.id } })
+      : null
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
   const channelLabels: Record<IntegrationChannel, string> = {
     email: t(($) => $.settings.integrations.channels.email),
@@ -219,8 +225,12 @@ function IntegrationsList({
             withTableBorder
             records={rows}
             idAccessor="id"
+            rowClick={{ link: credentials }}
             columns={[
-              { accessor: 'name' } satisfies FieldColumn<(typeof records)[number]>,
+              {
+                accessor: 'name',
+                render: (record) => <RowLink link={credentials(record)}>{record.name}</RowLink>,
+              },
               {
                 accessor: 'provider',
                 title: t(($) => $.settings.integrations.providerLabel),

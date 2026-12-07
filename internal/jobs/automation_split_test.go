@@ -44,7 +44,7 @@ var (
 func fiftyFifty() automationstep.Step {
 	return automationstep.Step{ID: pinnedSplitID, Payload: automationstep.Split{Paths: []automationstep.SplitPath{
 		{ID: variantPathID, Weight: 50, Steps: []automationstep.Step{
-			automationstep.New(automationstep.Email{Subject: "Try this", Body: "<p>A variant.</p>"}),
+			automationstep.New(automationstep.Email{Subject: "Try this", Doc: paragraphDoc("A variant.")}),
 		}},
 		{ID: holdoutPathID, Weight: 50, Steps: []automationstep.Step{}},
 	}}}

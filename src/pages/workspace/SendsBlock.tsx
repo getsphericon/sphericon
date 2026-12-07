@@ -1,6 +1,6 @@
 import { Button, Card, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
@@ -10,6 +10,7 @@ import { AddButtonLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteAnalyticsOverviewOptions,
@@ -39,7 +40,11 @@ const when = (b: SiteBroadcastSummary) => (b.status === 'sent' ? b.sentAt : b.sc
 function SendsTable({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const { formatNumber, formatPercent } = useFormat()
-  const navigate = useNavigate()
+  const broadcastReport = (record: SiteBroadcastSummary) =>
+    linkOptions({
+      to: broadcastRoutes[record.channel].report,
+      params: { workspaceId, broadcastId: record.id },
+    })
   const [upcoming, sent, overview] = useSuspenseQueries({
     queries: [
       siteBroadcastsListOptions({
@@ -82,27 +87,14 @@ function SendsTable({ workspaceId }: { workspaceId: string }) {
           withTableBorder
           // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
           striped
-          highlightOnHover
-          onRowClick={({ record }) =>
-            void navigate({
-              to: broadcastRoutes[record.channel].report,
-              params: { workspaceId, broadcastId: record.id },
-            })
-          }
+          rowClick={{ link: broadcastReport }}
           records={records}
           idAccessor="id"
           columns={[
             {
               accessor: 'name',
               title: t(($) => $.overview.sends.broadcast),
-              render: (b) => (
-                <AnchorLink
-                  to={broadcastRoutes[b.channel].report}
-                  params={{ workspaceId, broadcastId: b.id }}
-                >
-                  {b.name}
-                </AnchorLink>
-              ),
+              render: (b) => <RowLink link={broadcastReport(b)}>{b.name}</RowLink>,
             },
             {
               accessor: 'channel',

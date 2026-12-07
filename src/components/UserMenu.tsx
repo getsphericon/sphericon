@@ -1,4 +1,4 @@
-import { Avatar, Box, Group, Menu, Text, UnstyledButton } from '@mantine/core'
+import { Avatar, Box, Group, Menu, Persona, UnstyledButton } from '@mantine/core'
 import {
   IconChevronDown,
   IconExternalLink,
@@ -79,24 +79,13 @@ export function UserMenu({ workspaceId }: { workspaceId?: string }) {
       <Menu.Dropdown>
         <MenuItemLink to={profileRoute.to} py="xs">
           {me ? (
-            <Group gap="sm" wrap="nowrap">
-              <Avatar radius="xl" size={36} color="initials" name={me.name} />
-              <div>
-                <Text size="sm" fw={500}>
-                  {me.name}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  {me.email}
-                </Text>
-              </div>
-            </Group>
+            <Persona size="sm" name={me.name} secondaryText={me.email} />
           ) : (
-            <Group gap="sm" wrap="nowrap">
-              <Avatar radius="xl" size={36} color="blue">
-                <IconUser size={18} />
-              </Avatar>
-              <Text size="sm">{t(($) => $.userMenu.profile)}</Text>
-            </Group>
+            <Persona
+              size="sm"
+              name={t(($) => $.userMenu.profile)}
+              avatar={{ color: 'blue', children: <IconUser size={18} /> }}
+            />
           )}
         </MenuItemLink>
         <Menu.Divider />

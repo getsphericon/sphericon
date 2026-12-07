@@ -132,11 +132,7 @@ func TestMCPInvalidAndHostileDocumentsAreRefusedAndStoreNothing(t *testing.T) {
 	require.True(t, res.IsError)
 	assert.Contains(t, res.Text, "422")
 
-	res = call(t, s, "templates_create", map[string]any{"name": "Both", "body": "<p>x</p>", "doc": hostile})
-	require.True(t, res.IsError)
-	assert.Contains(t, res.Text, "not both")
-
-	templates := workspace.EmailTemplate().Query().Where(emailtemplate.NameIn("Hostile", "Both")).IDsX(t.Context())
+	templates := workspace.EmailTemplate().Query().Where(emailtemplate.Name("Hostile")).IDsX(t.Context())
 	assert.Empty(t, templates)
 	broadcasts := workspace.Broadcast().Query().Where(broadcast.Name("Hostile")).IDsX(t.Context())
 	assert.Empty(t, broadcasts)

@@ -126,6 +126,7 @@ function ConnectionsTable({ workspaceId }: { workspaceId: string }) {
 
   return (
     <DataTable
+      rowClick="none"
       minHeight={records.length === 0 ? 160 : 0}
       withTableBorder
       records={records}

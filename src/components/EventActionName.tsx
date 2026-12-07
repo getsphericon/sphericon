@@ -1,14 +1,31 @@
 import { Badge, Tooltip } from '@mantine/core'
 import type { MantineColor } from '@mantine/core'
 import { Fragment } from 'react'
+import type { ReactNode } from 'react'
 
 import { useEventActionLabel } from '../hooks/useEventActionLabel.ts'
-import { ActionName, ActionOption } from './ActionName.tsx'
+import { ActionCell, ActionName, ActionOption, ActionTitle } from './ActionName.tsx'
 
 // EventActionName shows an Event action by its words; a system action keeps its code on hover, the
 // name the API, segments and webhooks know it by.
 export function EventActionName({ action }: { action: string }) {
   return <ActionName action={action} label={useEventActionLabel()(action)} />
+}
+
+// EventActionCell shows an Event action in a table's cell (ActionCell): a System event by its words
+// with its code under them, a customer's own action by its code. `children` replaces the first line,
+// an EventActionTitle in a link.
+export function EventActionCell({ action, children }: { action: string; children?: ReactNode }) {
+  return (
+    <ActionCell action={action} label={useEventActionLabel()(action)}>
+      {children}
+    </ActionCell>
+  )
+}
+
+// EventActionTitle is the first line of an EventActionCell, for a cell that wraps it in a link.
+export function EventActionTitle({ action }: { action: string }) {
+  return <ActionTitle action={action} label={useEventActionLabel()(action)} />
 }
 
 // EventActionNames shows several actions in a row, separated by commas.

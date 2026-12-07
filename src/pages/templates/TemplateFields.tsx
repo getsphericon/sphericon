@@ -9,24 +9,23 @@ import { zSiteUpdateTemplateInput } from '../../generated/site/zod.gen.ts'
 // The Template the form edits is the /site Template as it is (ADR 0203, ADR 0206): an edit starts
 // from the read Template and a create from its blanks, and Save sends the values as they are. The
 // update's schema checks them: it takes the read's members the form does not edit (the id, the
-// authors, the warnings, the revision, the timestamps) and the server ignores them. Each field the
-// form edits is in every read, so the form holds all four, where an update may leave one out.
+// authors, the warnings, the revision, the timestamps, the rendered body) and the server ignores
+// them. Each field the form edits is in every read, so the form holds all three, where an update
+// may leave one out.
 export const templateUpdate = zSiteUpdateTemplateInput.required({
   name: true,
   subject: true,
-  body: true,
   doc: true,
 })
 export type TemplateValues = z.input<typeof templateUpdate>
 
 // A new Template: a blank name and subject, and no document yet, which the editor makes once the
 // message is written in it.
-export const blankTemplate: TemplateValues = { name: '', subject: '', body: '', doc: null }
+export const blankTemplate: TemplateValues = { name: '', subject: '', doc: null }
 
 // The fields of a Template, which its create page and its edit page both render in a form of their
-// own. The message is written in the editor (its document, from which the server builds the body)
-// or as HTML (its body, with no document): the form sends both, and the server reads the one the
-// Template's kind uses (ADR 0206).
+// own. The message is written in the editor: its document, from which the server builds the body
+// (ADR 0216).
 export const TemplateFields = withForm({
   defaultValues: blankTemplate,
   validators: { onChange: templateUpdate },
@@ -40,29 +39,10 @@ export const TemplateFields = withForm({
         <form.AppField name="subject">
           {(field) => <field.TextField label={t(($) => $.templates.subjectLabel)} />}
         </form.AppField>
-        {/* One editor writes two fields: a document, or the HTML of a message with none. */}
         <form.AppField name="doc">
           {(doc) => (
             <>
-              <form.AppField name="body">
-                {(body) => (
-                  <>
-                    <MessageEditor
-                      doc={doc.state.value}
-                      body={body.state.value}
-                      onChange={(edit) => {
-                        if ('doc' in edit) {
-                          doc.handleChange(edit.doc)
-                        } else {
-                          doc.handleChange(null)
-                          body.handleChange(edit.body)
-                        }
-                      }}
-                    />
-                    <body.ErrorText />
-                  </>
-                )}
-              </form.AppField>
+              <MessageEditor doc={doc.state.value} onChange={doc.handleChange} />
               <doc.ErrorText />
             </>
           )}

@@ -18,7 +18,7 @@ func TestBroadcastToImportedContactsIsDelivered(t *testing.T) {
 	w.ImportContacts(to)
 	w.SendBroadcast(Broadcast{
 		Subject: "Hello from e2e",
-		Body:    HTML(`Welcome aboard, friend <a href="https://example.com/start">Get started</a>`),
+		Doc:     ParagraphWithLink("Welcome aboard, friend ", "Get started", "https://example.com/start"),
 	})
 	msg := w.Inbox.Wait(Match{To: to})
 
@@ -49,7 +49,7 @@ func TestBroadcastTextPartCarriesTrackedLinkAndUnsubscribe(t *testing.T) {
 	w.ImportContacts(to)
 	w.SendBroadcast(Broadcast{
 		Subject: "Text part " + uniq(),
-		Body:    HTML(`Welcome aboard <a href="https://example.com/start">Get started</a>`),
+		Doc:     ParagraphWithLink("Welcome aboard ", "Get started", "https://example.com/start"),
 	})
 	msg := w.Inbox.Wait(Match{To: to})
 
@@ -62,9 +62,9 @@ func TestBroadcastTextPartCarriesTrackedLinkAndUnsubscribe(t *testing.T) {
 	assert.Equal(t, 1, unsubscribeLinks, "the unsubscribe link, once")
 }
 
-// A body arrives as it was written (ADR 0118), and a first name that holds markup is shown as text:
-// a Contact's data is escaped where the body writes it.
-func TestBroadcastArrivesAsWrittenWithTheContactDataEscaped(t *testing.T) {
+// A first name that holds markup is shown as text: a Contact's data is escaped where the message
+// writes it.
+func TestBroadcastArrivesWithTheContactDataEscaped(t *testing.T) {
 	t.Parallel()
 	w := env.NewWorkspace(t).Ready()
 	to := w.NewRecipient()
@@ -72,17 +72,13 @@ func TestBroadcastArrivesAsWrittenWithTheContactDataEscaped(t *testing.T) {
 	w.ImportContactNamed(to, `<img src=x onerror=alert(1)>Eve`)
 	w.SendBroadcast(Broadcast{
 		Subject: "Hello {{ first_name }}",
-		Body: HTML(`Hi {{ first_name }} <a href="https://example.com/ok" class="cta" onclick="track()">fine</a>`) +
-			`<form action="https://example.com/survey"></form>`,
+		Doc:     Paragraph("Hi {{ first_name }}"),
 	})
 	msg := w.Inbox.Wait(Match{To: to})
 
 	assert.Equal(t, `Hello <img src=x onerror=alert(1)>Eve`, msg.Subject, "the subject is plain text")
 	assert.Contains(t, msg.HTML, "Hi &lt;img src=x onerror=alert(1)&gt;Eve", "markup in a name is shown as text")
 	assert.NotContains(t, msg.HTML, "<img src=x")
-	assert.Contains(t, msg.HTML, `onclick="track()"`, "the author's markup is kept")
-	assert.Contains(t, msg.HTML, `<form action="https://example.com/survey">`)
-	assert.Contains(t, msg.HTML, "fine</a>")
 }
 
 // A Broadcast written in the editor arrives as the message the server built from its document:
@@ -117,7 +113,7 @@ func TestTestSendBeforeAnyDomainReachesTheOwnerFromTheSystemSender(t *testing.T)
 	t.Parallel()
 	w := env.NewWorkspace(t) // no Integration, no Sending domain
 
-	from := w.RequestTestSend(Broadcast{Subject: "Preview me", Body: HTML("Early look at the product"), WithoutFrom: true})
+	from := w.RequestTestSend(Broadcast{Subject: "Preview me", Doc: Paragraph("Early look at the product"), WithoutFrom: true})
 	msg := w.Inbox.Wait(Match{To: w.OwnerEmail})
 
 	assert.Equal(t, SystemSenderFrom, from, "the answer names the From it used")

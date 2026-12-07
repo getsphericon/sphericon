@@ -255,7 +255,6 @@ func TestAFirstLoginEnrolsATOTPAndOnlyTheConfirmingCodeStartsASession(t *testing
 	enrolment := res.Enrolment.Value
 	assert.NotEmpty(t, enrolment.Secret)
 	assert.True(t, strings.HasPrefix(enrolment.URI, "otpauth://totp/"))
-	assert.True(t, strings.HasPrefix(enrolment.QrCode, "data:image/png;base64,"))
 
 	requireProblem(t, errOf(h.secondStep(t, res.Challenge, "000000")), http.StatusUnauthorized)
 	again := h.challenge(t, fixtures.StaffFreshEmail, fixtures.StaffFreshPassword)

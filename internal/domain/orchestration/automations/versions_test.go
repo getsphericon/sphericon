@@ -129,9 +129,10 @@ func TestEditingALiveAutomationWritesADraftAndEnrollsOnTheLiveVersion(t *testing
 }
 
 // Saving the live steps again, with their ids, creates no draft: steps compare in the form a
-// version stores them.
+// version stores them. An email step's document is rendered again by the editor's export, as the
+// fixture's body was.
 func TestSavingUnchangedStepsStoresNothing(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.SetupWithTheEditorsExport(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)

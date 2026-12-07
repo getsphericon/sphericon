@@ -200,9 +200,10 @@ interface SiteAutomations
 @tag("Site Automations")
 namespace SiteAutomationReports {
   /**
-   * The opens and clicks of an automation's emails, with a count per clicked link, and its results
-   * over a period. The engagement figures are the automation's whole history: opens and clicks come
-   * from the `email.opened` and `email.clicked` Events, so they cover the Event retention window.
+   * The opens and clicks of an automation's messages, with a count per clicked link, and its
+   * results over a period. The engagement figures are the automation's whole history: opens come
+   * from the `email.opened` Events and clicks from the click Events of every Channel
+   * (`email.clicked`, `telegram.clicked`, `sms.clicked`), so they cover the Event retention window.
    * The results are read from its enrollments for the chosen period and the one before it.
    */
   @get

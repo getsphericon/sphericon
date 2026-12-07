@@ -7274,12 +7274,6 @@ func (s AutomationStepInputSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Subject)
 			}
 			{
-				if s.Body.Set {
-					e.FieldStart("body")
-					s.Body.Encode(e)
-				}
-			}
-			{
 				if s.Doc.Set {
 					e.FieldStart("doc")
 					s.Doc.Encode(e)
@@ -24335,12 +24329,6 @@ func (s *CreateTemplateInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Body.Set {
-			e.FieldStart("body")
-			s.Body.Encode(e)
-		}
-	}
-	{
 		if s.Doc.Set {
 			e.FieldStart("doc")
 			s.Doc.Encode(e)
@@ -24348,11 +24336,10 @@ func (s *CreateTemplateInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateTemplateInput = [4]string{
+var jsonFieldsNameOfCreateTemplateInput = [3]string{
 	0: "name",
 	1: "subject",
-	2: "body",
-	3: "doc",
+	2: "doc",
 }
 
 // Decode decodes CreateTemplateInput from json.
@@ -24383,16 +24370,6 @@ func (s *CreateTemplateInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
-			}
-		case "body":
-			if err := func() error {
-				s.Body.Reset()
-				if err := s.Body.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
 			if err := func() error {
@@ -28590,12 +28567,6 @@ func (s *EmailBroadcastContentInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Body.Set {
-			e.FieldStart("body")
-			s.Body.Encode(e)
-		}
-	}
-	{
 		if s.Doc.Set {
 			e.FieldStart("doc")
 			s.Doc.Encode(e)
@@ -28603,13 +28574,12 @@ func (s *EmailBroadcastContentInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEmailBroadcastContentInput = [6]string{
+var jsonFieldsNameOfEmailBroadcastContentInput = [5]string{
 	0: "channel",
 	1: "subject",
 	2: "fromName",
 	3: "fromEmail",
-	4: "body",
-	5: "doc",
+	4: "doc",
 }
 
 // Decode decodes EmailBroadcastContentInput from json.
@@ -28660,16 +28630,6 @@ func (s *EmailBroadcastContentInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"fromEmail\"")
-			}
-		case "body":
-			if err := func() error {
-				s.Body.Reset()
-				if err := s.Body.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
 			if err := func() error {
@@ -29872,12 +29832,6 @@ func (s *EmailStepInput) encodeFields(e *jx.Encoder) {
 		e.Str(s.Subject)
 	}
 	{
-		if s.Body.Set {
-			e.FieldStart("body")
-			s.Body.Encode(e)
-		}
-	}
-	{
 		if s.Doc.Set {
 			e.FieldStart("doc")
 			s.Doc.Encode(e)
@@ -29891,13 +29845,12 @@ func (s *EmailStepInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEmailStepInput = [6]string{
+var jsonFieldsNameOfEmailStepInput = [5]string{
 	0: "id",
 	1: "type",
 	2: "subject",
-	3: "body",
-	4: "doc",
-	5: "integrationId",
+	3: "doc",
+	4: "integrationId",
 }
 
 // Decode decodes EmailStepInput from json.
@@ -29940,16 +29893,6 @@ func (s *EmailStepInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
-			}
-		case "body":
-			if err := func() error {
-				s.Body.Reset()
-				if err := s.Body.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
 			if err := func() error {
@@ -39389,16 +39332,8 @@ func (s *LintEmailInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Body.Set {
-			e.FieldStart("body")
-			s.Body.Encode(e)
-		}
-	}
-	{
-		if s.Doc.Set {
-			e.FieldStart("doc")
-			s.Doc.Encode(e)
-		}
+		e.FieldStart("doc")
+		s.Doc.Encode(e)
 	}
 	{
 		if s.FromEmail.Set {
@@ -39408,11 +39343,10 @@ func (s *LintEmailInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfLintEmailInput = [4]string{
+var jsonFieldsNameOfLintEmailInput = [3]string{
 	0: "subject",
-	1: "body",
-	2: "doc",
-	3: "fromEmail",
+	1: "doc",
+	2: "fromEmail",
 }
 
 // Decode decodes LintEmailInput from json.
@@ -39420,6 +39354,7 @@ func (s *LintEmailInput) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode LintEmailInput to nil")
 	}
+	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -39433,19 +39368,9 @@ func (s *LintEmailInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
 			}
-		case "body":
-			if err := func() error {
-				s.Body.Reset()
-				if err := s.Body.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"body\"")
-			}
 		case "doc":
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				s.Doc.Reset()
 				if err := s.Doc.Decode(d); err != nil {
 					return err
 				}
@@ -39469,6 +39394,38 @@ func (s *LintEmailInput) Decode(d *jx.Decoder) error {
 		return nil
 	}); err != nil {
 		return errors.Wrap(err, "decode LintEmailInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000010,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfLintEmailInput) {
+					name = jsonFieldsNameOfLintEmailInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
 	}
 
 	return nil
@@ -46775,12 +46732,6 @@ func (s PathStepInputSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("subject")
 				e.Str(s.Subject)
-			}
-			{
-				if s.Body.Set {
-					e.FieldStart("body")
-					s.Body.Encode(e)
-				}
 			}
 			{
 				if s.Doc.Set {
@@ -62808,12 +62759,6 @@ func (s SplitPathStepInputSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Subject)
 			}
 			{
-				if s.Body.Set {
-					e.FieldStart("body")
-					s.Body.Encode(e)
-				}
-			}
-			{
 				if s.Doc.Set {
 					e.FieldStart("doc")
 					s.Doc.Encode(e)
@@ -71834,12 +71779,6 @@ func (s *UpdateTemplateInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Body.Set {
-			e.FieldStart("body")
-			s.Body.Encode(e)
-		}
-	}
-	{
 		if s.Doc.Set {
 			e.FieldStart("doc")
 			s.Doc.Encode(e)
@@ -71847,12 +71786,11 @@ func (s *UpdateTemplateInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfUpdateTemplateInput = [5]string{
+var jsonFieldsNameOfUpdateTemplateInput = [4]string{
 	0: "revision",
 	1: "name",
 	2: "subject",
-	3: "body",
-	4: "doc",
+	3: "doc",
 }
 
 // Decode decodes UpdateTemplateInput from json.
@@ -71893,16 +71831,6 @@ func (s *UpdateTemplateInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
-			}
-		case "body":
-			if err := func() error {
-				s.Body.Reset()
-				if err := s.Body.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
 			if err := func() error {

@@ -53,19 +53,19 @@ func TestSiteBroadcastsSaveADocumentWithItsBody(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotEmpty(t, env.DB.Broadcast.GetX(ctx, int64(res.ID)).Doc)
 
-	// A null document writes the body as HTML and clears the document and its editor version.
-	cleared, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(res.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Body = "<p>Plain</p>"
+	// A null document keeps the stored one and the body built from it; the body the content
+	// takes with the read is not read (ADR 0216).
+	kept, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(res.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.Content.Body = "<p>Stale</p>"
 		in.Content.Doc = siteapi.NilEditorDocument{Null: true}
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
-	clr := cleared
-	assert.True(t, clr.Content.Doc.Null, "the response carries no document")
-	assert.True(t, clr.EditorVersion.Null)
+	assert.False(t, kept.Content.Doc.Null, "the response carries the document")
+	assert.Contains(t, kept.Content.Body, "Second")
+	assert.NotContains(t, kept.Content.Body, "Stale")
 	row = env.DB.Broadcast.GetX(ctx, int64(res.ID))
-	assert.Empty(t, row.Doc)
-	assert.Nil(t, row.EditorVersion)
-	assert.Equal(t, "<p>Plain</p>", *row.Body)
+	assert.JSONEq(t, `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Second"}]}]}`, string(row.Doc))
+	require.NotNil(t, row.EditorVersion)
 }
 
 func TestSiteBroadcastsRefuseADocumentThatCannotBeRendered(t *testing.T) {
@@ -97,42 +97,6 @@ func TestSiteBroadcastsRefuseADocumentThatCannotBeRendered(t *testing.T) {
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, draft.Name, after.Name, "nothing is stored")
 	assert.Equal(t, draft.Body, after.Body)
-}
-
-// A create carries a body or a document, never both. An update writes the content whole (ADR 0203),
-// so it carries both: the document wins and the body is rendered from it.
-func TestSiteBroadcastsBodyBesideADocument(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:      "Both",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString("<p>x</p>"), Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("x"))}),
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-
-	res, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Body = "<p>Stale body</p>"
-		in.Content.Doc = siteapi.NewNilEditorDocument(testhelper.ParagraphDoc("From the document"))
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
-	require.NoError(t, err)
-	assert.Contains(t, res.Content.Body, "From the document")
-	assert.NotContains(t, res.Content.Body, "Stale body")
-	assert.False(t, res.Content.Doc.Null, "the document is stored")
-}
-
-func TestSiteBroadcastsWithoutADocumentStayHTMLOnly(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
-	require.NoError(t, err)
-	res := got
-	assert.True(t, res.Content.Doc.Null)
-	assert.Empty(t, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Doc)
 }
 
 // A Broadcast written in the editor is previewed from the body the server built: the test send

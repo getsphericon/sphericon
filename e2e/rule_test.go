@@ -35,7 +35,7 @@ func TestCollectedEventMakesARuleTagAndEnrollTheContact(t *testing.T) {
 	automation := w.PublishAutomation(Automation{
 		TriggerEvent: "e2e.never_recorded",
 		Subject:      "Enrolled by a rule",
-		Body:         HTML("A Rule enrolled you"),
+		Text:         "A Rule enrolled you",
 	})
 	w.PublishRule(Rule{TriggerEvent: "e2e.pricing_viewed", Tag: "e2e-interested", EnrollIn: automation})
 

@@ -6,6 +6,8 @@ terms: [Score]
 
 # A Score is computed from Events and attributes, never kept as a counter
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** there is no Event retention to cap a Score window.
+
 > **Amended by [[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]:**
 > a Trigger on `contact.score_reached` filters on `score`; the Rule that enrolls on one Score is
 > no longer needed.

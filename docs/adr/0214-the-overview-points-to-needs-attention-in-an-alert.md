@@ -18,15 +18,18 @@ state the person has to know about now, which an open item of Needs attention is
 
 ## Decision
 
-- **The pointer is an alert**: Mantine's `Alert` in the theme's colour with an info icon, the same
-  whatever the severity of the items, holding the one sentence with the count ("3 things need your
-  attention") and a link to the page ("Review").
+- **The pointer is an alert**: Mantine's `Alert`, yellow in its `outline` variant with a warning
+  icon, the same whatever the severity of the items, holding the one sentence with the count ("3
+  things need your attention") and a link to the page ("Review").
 - The rest of ADR 0209 stands: the sentence names no item, the count is the page's rows, the alert
   is absent while nothing is open, and severity reaches the console as the page's order alone.
 
 ## Considered options
 
 - **The plain sentence of ADR 0209**: rejected, it does not read as something to act on.
+- **The theme's colour with an info icon** (the alert's default): rejected, its blue fill is the
+  colour of the selected item of the navigation beside it, and an open item is a problem, not
+  information.
 - **A colour by severity** (yellow or red while an item blocks sending): rejected for the reason
   ADR 0209 gives, it alarms a marketer over a disabled Webhook endpoint as much as over stopped
   mail.

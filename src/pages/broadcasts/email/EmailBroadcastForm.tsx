@@ -174,7 +174,6 @@ export const EmailBroadcastForm = withForm({
         form.setFieldValue('content', {
           ...form.getFieldValue('content'),
           ...(tpl.subject && { subject: tpl.subject }),
-          body: tpl.body,
           doc: tpl.doc,
         })
       },
@@ -185,7 +184,7 @@ export const EmailBroadcastForm = withForm({
 
     // It replaces what is written, so a message that has content asks first.
     const applyTemplate = (id: string, name: string) => {
-      if (content.body === '' && content.doc === null) {
+      if (content.doc === null) {
         copy.mutate(id)
         return
       }
@@ -278,15 +277,8 @@ export const EmailBroadcastForm = withForm({
           key={copy.data === undefined ? 'read' : copy.submittedAt}
           actions={templateMenu}
           doc={content.doc}
-          body={content.body}
-          // A message written in the email editor is its document, from which the server renders
-          // the body; one written as HTML is its body, with no document.
-          onChange={(edit) =>
-            form.setFieldValue('content', {
-              ...content,
-              ...('doc' in edit ? { doc: edit.doc } : { doc: null, body: edit.body }),
-            })
-          }
+          // A message is its document, from which the server renders the body (ADR 0216).
+          onChange={(doc) => form.setFieldValue('content', { ...content, doc })}
         />
         <LintWarnings warnings={props.warnings} />
       </BroadcastShell>

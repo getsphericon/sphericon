@@ -35,9 +35,9 @@ func TestOpeningAndFollowingALinkOfACapturedMessageIsTrackedLikeAnyOther(t *test
 		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.IntegrationGlobexInboxID)})
 	require.NoError(t, err)
 
-	_, err = jane.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, jane, fixtures.GlobexID, fixtures.BroadcastGlobexID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Body = `<p>Read <a href="https://dest.test/a">this</a>.</p>`
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
+	// The test renderer writes no links, so the body with one is stored as a save would render it.
+	err = env.DB.Scoped(fixtures.GlobexID).Broadcast().UpdateOneID(fixtures.BroadcastGlobexID).
+		SetBody(`<p>Read <a href="https://dest.test/a">this</a>.</p>`).Exec(ctx)
 	require.NoError(t, err)
 
 	_, err = jane.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(siteapi.EntityId(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{

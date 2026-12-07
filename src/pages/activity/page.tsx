@@ -156,7 +156,6 @@ export function ActivityPage() {
         <DataTable
           minHeight={records.length === 0 ? 200 : 0}
           withTableBorder
-          highlightOnHover
           records={records}
           idAccessor="id"
           columns={[
@@ -221,7 +220,7 @@ export function ActivityPage() {
                 ) : null,
             },
           ]}
-          rowExpansion={{ content: renderEventDetails }}
+          rowClick={{ expand: { content: renderEventDetails } }}
           totalRecords={totalItems}
           paginationText={paginationText}
           recordsPerPage={PAGE_SIZE}

@@ -6,6 +6,8 @@ terms: [Set field, Enroll step, Notify]
 
 # An Automation sets a field, enrolls elsewhere and notifies Members
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Notify and Notice rows are never deleted by age.
+
 > **Amended below:** a Notify is a Notice of ADR 0105: it writes a Notify row and publishes an event
 > that Notice delivery answers; the hourly cap counts the rows with no lock of its own; Erasure deletes
 > the rows and every Notice not yet sent that names the Contact.

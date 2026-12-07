@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Code, Group, Image, SimpleGrid, Stack, Text } from '@mantine/core'
+import { Alert, Badge, Button, Code, Group, QRCode, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -113,7 +113,7 @@ function Enrollment({
     <SaveForm form={form} pending={confirming}>
       <Stack>
         <Text size="sm">{t(($) => $.security.scanHint)}</Text>
-        <Image src={enrollment.qrCode} alt={t(($) => $.security.qrAlt)} w={200} h={200} />
+        <QRCode value={enrollment.otpauthUri} aria-label={t(($) => $.security.qrAlt)} />
         <Text size="sm">{t(($) => $.security.keyHint)}</Text>
         <Group gap="xs">
           <Code>{enrollment.secret}</Code>

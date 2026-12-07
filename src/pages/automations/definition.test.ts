@@ -31,6 +31,13 @@ const STEPS: AutomationStep[] = [
   { id: stepId(14), type: 'remove_tag', tag: 'lead' },
 ]
 
+// STEPS as a Save sends them: an email step sends its document, never the body the server
+// rendered from it (ADR 0216).
+const STEP_INPUTS = [
+  { id: stepId(11), type: 'email', subject: 'Hello', integrationId: null, doc: null },
+  ...STEPS.slice(1),
+]
+
 // A version on the event, with no exit and no goal event, holding the steps.
 function version(steps: AutomationStep[], action = 'email.opened'): AutomationVersion {
   return {
@@ -62,9 +69,9 @@ test('a stored version round-trips through the flow, each Step and the path keep
     filterIncomplete: false,
     exitEvents: [],
     goalEvent: null,
-    steps: { sends: { id: ROOT, steps: STEPS } },
+    steps: { sends: { id: ROOT, steps: STEP_INPUTS } },
   })
-  expect(pathInputOf(flowOf(version(STEPS)))).toEqual({ id: ROOT, steps: STEPS })
+  expect(pathInputOf(flowOf(version(STEPS)))).toEqual({ id: ROOT, steps: STEP_INPUTS })
 })
 
 test('a send step opens as it is read and saves as its form holds it', () => {
@@ -293,7 +300,7 @@ test('a Wait for event on an open or click round-trips, with its unknown path or
   const flow = flowOf(version([...STEPS, onOpen, onClick]))
 
   expect(holdsKept(flow)).toBe(false)
-  expect(pathInputOf(flow)).toEqual({ id: ROOT, steps: [...STEPS, onOpen, onClick] })
+  expect(pathInputOf(flow)).toEqual({ id: ROOT, steps: [...STEP_INPUTS, onOpen, onClick] })
 })
 
 // A Wait until (ADR 0126) round-trips in each of its forms, every Step keeping its id.
@@ -387,9 +394,9 @@ test('a date Trigger round-trips, its offset as days before or after', () => {
   })
 })
 
-// The server renders the body of a step written in the editor from its document and does not read
-// the body sent beside it: the step is saved as it is read.
-test('an email step written in the editor saves its document beside the body it was read with', () => {
+// The server renders an email step's body from its document (ADR 0216): a Save sends the document
+// as it was read, and never the body read beside it.
+test('an email step saves its document, not the body it was read with', () => {
   const doc = { type: 'doc', content: [{ type: 'paragraph' }] }
   const stored: AutomationStep = {
     id: stepId(11),
@@ -406,7 +413,6 @@ test('an email step written in the editor saves its document beside the body it 
       id: stepId(11),
       type: 'email',
       subject: 'Hi',
-      body: '<p>built by the server</p>',
       doc,
       integrationId: null,
     },
@@ -523,7 +529,13 @@ test('each email step keeps the Integration it names, and one that names none se
     },
   ]
 
-  expect(pathInputOf(flowOf(version(steps)))).toEqual({ id: ROOT, steps })
+  expect(pathInputOf(flowOf(version(steps)))).toEqual({
+    id: ROOT,
+    steps: [
+      { id: stepId(11), type: 'email', integrationId: testId(21), subject: 'A', doc: null },
+      { id: stepId(12), type: 'email', subject: 'B', integrationId: null, doc: null },
+    ],
+  })
 })
 
 test("the saved snapshot changes with the name, the trigger, the steps or a step's Integration", () => {

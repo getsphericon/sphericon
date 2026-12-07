@@ -10,97 +10,182 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-var update = flag.Bool("update", false, "rewrite the body of every fixture row that holds a document from its render")
+var update = flag.Bool("update", false, "rewrite the body of every fixture message from the render of its document")
 
-// Fixtures load without the save path, so a row with a document carries a committed body. Every
-// such body must be what the real renderer makes of the row's document (ADR 0040): a dependency
-// update that changes the export fails here, and -update rewrites the rows.
+// Fixtures load without the save path, so every email message carries its document and a
+// committed body. The body must be what the real renderer makes of the document (ADR 0040): a
+// dependency update that changes the export fails here, and -update rewrites the bodies.
 func TestFixtureTemplateBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	rows := env.DB.EmailTemplate.Query().Where(emailtemplate.DocNotNil()).AllX(ctx)
-	require.NotEmpty(t, rows, "a fixture Template is written in the editor")
+	rows := env.DB.EmailTemplate.Query().AllX(ctx)
+	require.NotEmpty(t, rows)
 
 	messages := make([]authored, 0, len(rows))
 	for _, row := range rows {
-		messages = append(messages, authored{id: row.ID, subject: row.Subject, doc: row.Doc, version: row.EditorVersion, body: row.Body})
+		messages = append(messages, authored{id: row.ID, doc: row.Doc, version: lo.FromPtr(row.EditorVersion), body: row.Body})
 	}
-	requireBodiesAreRenders(t, "email_templates.yml", messages)
+	rewriteBodies(t, "email_templates.yml", requireBodiesAreRenders(t, "email_templates.yml", messages))
 }
 
 func TestFixtureBroadcastBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	rows := env.DB.Broadcast.Query().Where(broadcast.DocNotNil()).AllX(ctx)
-	require.NotEmpty(t, rows, "a fixture Broadcast is written in the editor")
+	rows := env.DB.Broadcast.Query().Where(broadcast.ChannelEQ(channels.Email)).AllX(ctx)
+	require.NotEmpty(t, rows)
 
 	messages := make([]authored, 0, len(rows))
 	for _, row := range rows {
-		messages = append(messages, authored{id: row.ID, subject: *row.Subject, doc: row.Doc, version: row.EditorVersion, body: *row.Body})
+		require.NotNil(t, row.Body, "broadcasts.yml row %d has no body", row.ID)
+		messages = append(messages, authored{id: row.ID, doc: row.Doc, version: lo.FromPtr(row.EditorVersion), body: *row.Body})
 	}
-	requireBodiesAreRenders(t, "broadcasts.yml", messages)
+	rewriteBodies(t, "broadcasts.yml", requireBodiesAreRenders(t, "broadcasts.yml", messages))
 }
 
-// authored is a fixture row that holds a document, whatever table it sits in.
+// An Automation's email Step keeps its document and body in the version's Steps (ADR 0040 point
+// 11), which -update rewrites in place.
+func TestFixtureAutomationStepBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+
+	messages := emailSteps(env.DB.AutomationVersion.Query().AllX(ctx))
+	require.NotEmpty(t, messages)
+	rewriteStepBodies(t, requireBodiesAreRenders(t, "automation_versions.yml", messages))
+}
+
+// authored is a fixture email message, whatever table it sits in; id is its row's.
 type authored struct {
 	id      int64
-	subject string
 	doc     json.RawMessage
-	version *string
+	version string
 	body    string
 }
 
-func requireBodiesAreRenders(t *testing.T, file string, messages []authored) {
-	t.Helper()
-	ctx := t.Context()
-	rewrites := map[int64]string{}
-	for _, m := range messages {
-		got, err := emailrender.FromDocument(ctx, testhelper.RealRenderer(), &m.subject, m.doc)
-		require.NoError(t, err, "%s row %d", file, m.id)
-		require.NotNil(t, m.version, "%s row %d", file, m.id)
-		require.Equal(t, emaildoc.EditorVersion(), *m.version, "%s row %d: the fixture names the editor version of the bundle", file, m.id)
-		if m.body != got.Body {
-			rewrites[m.id] = got.Body
+// emailSteps are the email Steps of the versions, each under its version's row.
+func emailSteps(versions []*ent.AutomationVersion) []authored {
+	var out []authored
+	for _, v := range versions {
+		for _, st := range automationstep.All(v.Steps) {
+			if email, ok := st.Payload.(automationstep.Email); ok {
+				out = append(out, authored{id: v.ID, doc: email.Doc, version: email.EditorVersion, body: email.Body})
+			}
 		}
 	}
-
-	if *update && len(rewrites) > 0 {
-		rewriteFixtureBodies(t, file, rewrites)
-		return
-	}
-	require.Empty(t, slices.Sorted(maps.Keys(rewrites)), "these rows of %s have a body that is not the render of their document (rerun with -update)", file)
+	return out
 }
 
-// rewriteFixtureBodies replaces the `body:` line of each named row in the fixture file
-// with the new body, as a double-quoted YAML scalar (a JSON string is one).
-func rewriteFixtureBodies(t *testing.T, file string, bodies map[int64]string) {
+// rewrite is a body that is not the render of its message's document, and the render.
+type rewrite struct {
+	id       int64
+	old, new string
+}
+
+// requireBodiesAreRenders checks that every message holds a document of the bundle's editor and
+// that its body is the document's render. With -update it returns the bodies to rewrite instead
+// of failing on them.
+func requireBodiesAreRenders(t *testing.T, file string, messages []authored) []rewrite {
 	t.Helper()
+	ctx := t.Context()
+	var rewrites []rewrite
+	for _, m := range messages {
+		require.NotEmpty(t, m.doc, "%s row %d: an email message is written in the editor (ADR 0040)", file, m.id)
+		got, err := emailrender.FromDocument(ctx, testhelper.RealRenderer(), nil, m.doc)
+		require.NoError(t, err, "%s row %d", file, m.id)
+		require.Equal(t, emaildoc.EditorVersion(), m.version, "%s row %d: the fixture names the editor version of the bundle", file, m.id)
+		if m.body != got.Body {
+			rewrites = append(rewrites, rewrite{id: m.id, old: m.body, new: got.Body})
+		}
+	}
+	if !*update {
+		ids := map[int64]bool{}
+		for _, r := range rewrites {
+			ids[r.id] = true
+		}
+		require.Empty(t, slices.Sorted(maps.Keys(ids)), "these rows of %s have a body that is not the render of its document (rerun with -update)", file)
+	}
+	return rewrites
+}
+
+// rewriteBodies replaces the `body:` line of each named row in the fixture file with the new
+// body, as a double-quoted YAML scalar (a JSON string is one).
+func rewriteBodies(t *testing.T, file string, rewrites []rewrite) {
+	t.Helper()
+	if len(rewrites) == 0 {
+		return
+	}
 	path := filepath.Join("..", "..", "fixtures", file)
 	src, err := os.ReadFile(path)
 	require.NoError(t, err)
 
-	for id, body := range bodies {
-		var quoted bytes.Buffer
-		enc := json.NewEncoder(&quoted)
-		enc.SetEscapeHTML(false)
-		require.NoError(t, enc.Encode(body))
-
-		row := regexp.MustCompile(`(?s)(- id: ` + strconv.FormatInt(id, 10) + `\b.*?\n  body: )[^\n]*`)
-		require.True(t, row.Match(src), "row %d has no body line in %s", id, file)
-		src = row.ReplaceAll(src, append([]byte("${1}"), bytes.TrimRight(quoted.Bytes(), "\n")...))
+	for _, r := range rewrites {
+		row := regexp.MustCompile(`(?s)(- id: ` + strconv.FormatInt(r.id, 10) + `\b.*?\n  body: )[^\n]*`)
+		require.True(t, row.Match(src), "row %d has no body line in %s", r.id, file)
+		body := spelled(jsonString(t, r.new))
+		src = row.ReplaceAllFunc(src, func(line []byte) []byte {
+			return append(row.FindSubmatch(line)[1], body...)
+		})
 	}
 	require.NoError(t, os.WriteFile(path, src, 0o644))
+}
+
+// rewriteStepBodies replaces the body of each email Step in the steps of its version's row. The
+// steps are a JSON string inside a single-quoted YAML scalar.
+func rewriteStepBodies(t *testing.T, rewrites []rewrite) {
+	t.Helper()
+	if len(rewrites) == 0 {
+		return
+	}
+	path := filepath.Join("..", "..", "fixtures", "automation_versions.yml")
+	src, err := os.ReadFile(path)
+	require.NoError(t, err)
+
+	for _, r := range rewrites {
+		row := regexp.MustCompile(`(?s)- id: ` + strconv.FormatInt(r.id, 10) + `\b.*?\n  steps: '[^\n]*`)
+		found := row.Find(src)
+		require.NotNil(t, found, "row %d has no steps line in automation_versions.yml", r.id)
+		single := func(s string) []byte { return []byte(spelled(strings.ReplaceAll(s, "'", "''"))) }
+		old, next := single(`"body":`+jsonString(t, r.old)), single(`"body":`+jsonString(t, r.new))
+		require.True(t, bytes.Contains(found, old), "row %d: a Step's body is not spelled as expected", r.id)
+		src = bytes.Replace(src, found, bytes.ReplaceAll(found, old, next), 1)
+	}
+	require.NoError(t, os.WriteFile(path, src, 0o644))
+}
+
+func jsonString(t *testing.T, s string) string {
+	t.Helper()
+	var quoted bytes.Buffer
+	enc := json.NewEncoder(&quoted)
+	enc.SetEscapeHTML(false)
+	require.NoError(t, enc.Encode(s))
+	return strings.TrimRight(quoted.String(), "\n")
+}
+
+var liquidTag = regexp.MustCompile(`\{\{[^{}]*\}\}`)
+
+// spelled writes each Liquid tag of a fixture value as a template action that prints it, since
+// the loader runs every fixture file as a Go template first.
+func spelled(s string) string {
+	return liquidTag.ReplaceAllStringFunc(s, func(tag string) string {
+		if strings.Contains(tag, `"`) {
+			return "{{`" + tag + "`}}"
+		}
+		return `{{ "` + tag + `" }}`
+	})
 }

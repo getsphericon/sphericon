@@ -5,6 +5,8 @@ build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 
 # Workspace analytics are per Channel
 
+> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so the flow does not rest on a kept list.
+
 > Applies [[0210-a-broadcasts-pages-and-contract-are-per-channel]] to the analytics section and the
 > Workspace overview. Amends [[0053-delivery-and-engagement-events-cover-every-send]] and
 > [[0073-the-overview-leads-with-what-needs-attention]] (the overview's open and click rates become
@@ -78,9 +80,11 @@ click-to-open can exceed 1 (#2206, fixed on its own by restricting the cohort to
   There is no number of the Contacts reachable on any Channel.
 - **The flow survives Event retention.** `sms.unsubscribed`, `telegram.unsubscribed`,
   `telegram.bound` and the new `telegram.resubscribed` are kept like `email.unsubscribed` and
-  `sms.confirmed`: they are evidence of consent. A `/start` that lifts a Telegram opt-out without a
-  new Binding records `telegram.resubscribed`, as a fresh confirmation link records
-  `email.resubscribed`; until now it recorded nothing, and the flow would show only the leaving.
+  `sms.confirmed`: they are evidence of consent. A `/start` or an unblock that lifts a Telegram
+  opt-out without a new Binding records `telegram.resubscribed`, as a fresh confirmation link
+  records `email.resubscribed`; until now it recorded nothing, and the flow would show only the
+  leaving. The unblock counts because blocking the bot records `telegram.unsubscribed`, and because
+  restarting a blocked bot unblocks it before its `/start`, which then has nothing to lift.
 - **Revenue stays one total, split by Channel.** `credited` and `creditedOrders` are split by the
   Channel of the click an Order is credited to, which the credit stores beside the message it names
   (`credited_channel`): the message is deleted with age (ADR 0143), and the Channel is known when

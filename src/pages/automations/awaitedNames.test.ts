@@ -44,8 +44,17 @@ function waitFor(
   }
 }
 
-function email(id: number, body: string): AutomationStep {
-  return { id: stepId(id), type: 'email', subject: 'Thanks', body, integrationId: null, doc: null }
+// An email step whose message is one paragraph of the text: its document (ADR 0216), with the body
+// the server rendered from it left out of what the Step is read for.
+function email(id: number, text: string): AutomationStep {
+  return {
+    id: stepId(id),
+    type: 'email',
+    subject: 'Thanks',
+    body: '',
+    integrationId: null,
+    doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] },
+  }
 }
 
 const TAG: AutomationStep = { id: stepId(90), type: 'apply_tag', tag: 'vip' }
@@ -113,7 +122,7 @@ test('a Wait for event whose name is blank or of the wrong form is offered to no
 test('a Step using a name a path before it skips is warned of, one past it on every path is not', () => {
   const root = rootOf([
     branch(10, [waitFor(20, 'purchase')]),
-    email(30, '<p>{{ awaited.purchase.properties.product }}</p>'),
+    email(30, '{{ awaited.purchase.properties.product }}'),
     waitFor(40, 'booking', {
       arrived: [email(50, '{{awaited.booking.action}}')],
       timedOut: [email(51, '{{ awaited.booking.action }}')],
