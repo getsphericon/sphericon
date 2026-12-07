@@ -73,7 +73,7 @@ func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *in
 }
 
 // LintEmail is the lint of an email as it goes out (ADR 0040, ADR 0188): its subject and body
-// against the Workspace's Brand kit, with the From it goes out with through the Integration
+// with the Workspace's Brand kit (the colors of text and the footer, ADR 0218), with the From it goes out with through the Integration
 // integrationID names (EmailFrom: its own, else the Integration's) checked as its sender. A Broadcast
 // and an Automation's email step are linted by it; a message that cannot render is the report's
 // Error.
