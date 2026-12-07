@@ -5,6 +5,7 @@ import { beforeEach, expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 
 import {
+  handleSiteAutomationsGet,
   handleSiteAutomationsList,
   handleSiteContactCsvExportsCreate,
   handleSiteContactImportsGet,
@@ -648,4 +649,25 @@ test('the consent filters of the URL fill the filters and the export holds the f
       emailOptedOutOf: { kind: 'automation', automationId: testId(5) },
     })
   expect(sent[0]?.segmentId).toBeUndefined()
+})
+
+test('an Automation of the URL past the listed ones still shows its name', async () => {
+  serveAutomations()
+  worker.use(
+    handleSiteContactsList({ body: page([ALICE]) }),
+    handleSiteAutomationsGet({
+      body: automationNamed(testId(9), 'Far flow', TIMESTAMPS.createdAt),
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, {
+      emailOptedOutOf: 'automation',
+      emailOptedOutOfAutomationId: testId(9),
+    }),
+  )
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Opted out of' }))
+    .toHaveValue('Far flow (archived)')
 })

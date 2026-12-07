@@ -20,6 +20,7 @@ import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
+  siteAutomationsGetOptions,
   siteAutomationsListOptions,
   siteContactsListQueryKey,
   siteTagsListOptions,
@@ -180,6 +181,21 @@ function OptedOutOfFilter({
       label: t(($) => $.contacts.archivedAutomation, { name: row.name }),
     })),
   ]
+  // The Automation of the URL is always an option, as the Tag of the URL is: one past the first
+  // page of either list still shows its name.
+  const picked = value?.kind === 'automation' ? value.automationId : undefined
+  const pickedListed = automations.some((option) => option.value === `automation:${picked}`)
+  const pickedRead = useQuery({
+    ...siteAutomationsGetOptions({ path: { workspaceId, id: picked ?? '' } }),
+    enabled: picked !== undefined && live.isSuccess && archived.isSuccess && !pickedListed,
+  })
+  if (picked !== undefined && !pickedListed && pickedRead.data) {
+    const { name, archivedAt } = pickedRead.data
+    automations.push({
+      value: `automation:${picked}`,
+      label: archivedAt ? t(($) => $.contacts.archivedAutomation, { name }) : name,
+    })
+  }
   const data = [
     { value: 'everything', label: t(($) => $.contacts.sendingSourceEverything) },
     { value: 'broadcasts', label: t(($) => $.contacts.sendingSourceBroadcasts) },
