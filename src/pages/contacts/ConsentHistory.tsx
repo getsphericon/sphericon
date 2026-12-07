@@ -47,7 +47,8 @@ export function ConsentHistory({ workspaceId, history }: Props) {
           {t(($) => $.contacts.historyTitle)}
         </Button>
       </Group>
-      <Collapse expanded={opened}>
+      {/* Closed, the history is unmounted: its names are read by id, and a closed history reads none. */}
+      <Collapse expanded={opened} keepMounted={false}>
         <Stack>
           {history.map((destination) => (
             <DestinationHistory
