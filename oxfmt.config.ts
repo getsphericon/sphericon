@@ -21,6 +21,8 @@ export default defineConfig({
     'internal/server/assets',
     'internal/kernel/emaildoc/assets',
     'internal/kernel/emaildoc/testdata/golden',
+    // Written by the golden test of the render (go test -update), byte for byte.
+    'internal/kernel/emailblocks/testdata/golden.html',
     // Written by the recorder of the recorded Telegram tests (mise run record:telegram).
     'internal/infra/messaging/telegram/testdata/recorded',
     'charts/*/templates',
