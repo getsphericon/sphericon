@@ -654,3 +654,18 @@
   workspace_id: 20
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 720}}'
+# Vantage: the bot its Contacts' Telegram chats are bound through.
+- id: 2232 # fixture: IntegrationVantageTelegram
+  revision: 1
+  ingest_key: omik_test_integrationvantagetelegram
+  name: Vantage bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"2232:AAfixturetokenvantagebot000000000000\",\"bot_id\":2232,\"username\":\"vantage_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-vantage-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

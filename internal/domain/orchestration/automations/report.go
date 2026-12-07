@@ -36,6 +36,8 @@ type Report struct {
 	// Captured counts the messages that went through a sender delivering nowhere outside (a Test
 	// inbox): captured, not delivered.
 	Captured int
+	// Unsubscribed counts the unsubscribes recorded through the Automation on each Channel.
+	Unsubscribed Unsubscribed
 	// Revenue is the Orders credited to the Automation and their net revenue in the Reporting
 	// currency (ADR 0064), nil Currency until it is chosen.
 	Revenue orders.Revenue
@@ -91,6 +93,40 @@ type StepFigures struct {
 	RevenuePerRecipient orders.PerRecipient
 }
 
+// Unsubscribed is the <channel>.unsubscribed Events that name an Automation, on each Channel it
+// sends on, over its whole history: they are kept whatever their age (ADR 0019), and an Erasure
+// clears the Automation from an erased Contact's Events.
+type Unsubscribed struct {
+	Email, SMS, Telegram int
+}
+
+// unsubscribedThrough counts the <channel>.unsubscribed Events that name the Automation id, by
+// Channel.
+func unsubscribedThrough(ctx context.Context, s *ent.Scoped, id int64) (Unsubscribed, error) {
+	var rows []struct {
+		Action string `json:"action"`
+		Count  int    `json:"count"`
+	}
+	err := s.Event().Query().
+		Where(event.AutomationID(id), event.ActionIn(systemevent.EmailUnsubscribed, systemevent.SmsUnsubscribed, systemevent.TelegramUnsubscribed)).
+		GroupBy(event.FieldAction).Aggregate(ent.Count()).Scan(ctx, &rows)
+	if err != nil {
+		return Unsubscribed{}, err
+	}
+	var out Unsubscribed
+	for _, row := range rows {
+		switch row.Action {
+		case systemevent.EmailUnsubscribed:
+			out.Email = row.Count
+		case systemevent.SmsUnsubscribed:
+			out.SMS = row.Count
+		case systemevent.TelegramUnsubscribed:
+			out.Telegram = row.Count
+		}
+	}
+	return out, nil
+}
+
 // VersionStepFigures is StepFigures for one send Step of one version; Version is the version's
 // number.
 type VersionStepFigures struct {
@@ -138,6 +174,10 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if err != nil {
 		return Report{}, err
 	}
+	unsubscribed, err := unsubscribedThrough(ctx, s, id)
+	if err != nil {
+		return Report{}, err
+	}
 	revenue, err := m.revenues.CreditedToAutomations(ctx, s, id)
 	if err != nil {
 		return Report{}, err
@@ -159,6 +199,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	}
 	report := Report{
 		Clicks: linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
+		Unsubscribed:        unsubscribed,
 		RevenuePerRecipient: revenue.PerRecipient(tracked.Where(sentBy(id)), id),
 	}
 	for _, row := range opens {

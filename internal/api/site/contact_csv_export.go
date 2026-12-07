@@ -9,10 +9,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/seqreader"
 )
 
-// SiteContactCsvExportsCreate asks for the CSV export of a Segment's Contacts, or of all of them
-// (ADR 0138), and answers with its one-time link, bound to the request's session.
+// SiteContactCsvExportsCreate asks for the CSV export of a Segment's Contacts, or of all of them,
+// narrowed by the Contacts list's filter (ADR 0138), and answers with its one-time link, bound to the request's session.
 func (h *Handlers) SiteContactCsvExportsCreate(ctx context.Context, req *siteapi.SiteContactCsvExportInput, _ siteapi.SiteContactCsvExportsCreateParams) (*siteapi.SiteContactCsvExportLink, error) {
-	in := inputs.ContactCsvExport(req)
+	in, err := inputs.ContactCsvExport(req)
+	if err != nil {
+		return nil, err
+	}
 	in.Session = auth.GetSiteAuth(ctx).Token
 	link, err := h.contactsExport.Link(ctx, workspaceScope(ctx), in)
 	if err != nil {

@@ -61,6 +61,32 @@
   workspace_id: 3
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Initech: ContactRefuser's active Suppressions on email and sms, and a lifted one no lookup lists.
+- id: 302 # fixture: SuppressionRefuserEmail
+  channel: email
+  destination: rita@initech.test
+  reason: complaint
+  contact_id: 302
+  workspace_id: 3
+  created_at: '2026-01-06 00:00:00'
+  updated_at: '2026-01-06 00:00:00'
+- id: 303 # fixture: SuppressionRefuserSMS
+  channel: sms
+  destination: '+14155550302'
+  reason: manual
+  contact_id: 302
+  workspace_id: 3
+  created_at: '2026-01-06 00:00:00'
+  updated_at: '2026-01-06 00:00:00'
+- id: 304 # fixture: SuppressionRefuserLifted
+  channel: email
+  destination: rita@initech.test
+  reason: bounce
+  contact_id: 302
+  workspace_id: 3
+  lifted_at: '2026-01-03 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-03 00:00:00'
 # Export subject (contact 800).
 - id: 800
   channel: email
@@ -184,3 +210,39 @@
   workspace_id: 96
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-02 00:00:00'
+# Vantage: its suppressed Contact on every Channel.
+- id: 22321
+  channel: email
+  destination: suppressed@vantage.test
+  reason: manual
+  contact_id: 22322
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22322
+  channel: sms
+  destination: '+14155552322'
+  reason: manual
+  contact_id: 22322
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22323
+  channel: telegram
+  destination: '22322'
+  reason: manual
+  contact_id: 22322
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Vantage: the reachable address bounced once, and the Suppression was lifted the next day, which
+# its Consent history shows (ADR 0141).
+- id: 22324
+  channel: email
+  destination: reachable@vantage.test
+  reason: bounce
+  contact_id: 22321
+  lifted_at: '2026-01-05 00:00:00'
+  workspace_id: 2232
+  created_at: '2026-01-04 00:00:00'
+  updated_at: '2026-01-05 00:00:00'

@@ -2,6 +2,7 @@ import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { omit } from 'es-toolkit'
 import { z } from 'zod'
 
+import { zChannelState, zSendingSourceKind } from '../../../../generated/site/zod.gen.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { contactsListQuery } from '../../../../utils/listQueries.ts'
 import { preload } from '../../../../utils/preload.ts'
@@ -13,6 +14,13 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts/')({
     email: z.coerce.string().optional().catch(undefined),
     tag: z.coerce.string().optional().catch(undefined),
     country: z.string().optional().catch(undefined),
+    // The Channel states per Channel, any of which a Contact matches, and the Sending source an
+    // email address opted out of with its Automation (ADR 0213).
+    emailState: z.array(zChannelState).optional().catch(undefined),
+    smsState: z.array(zChannelState).optional().catch(undefined),
+    telegramState: z.array(zChannelState).optional().catch(undefined),
+    emailOptedOutOf: zSendingSourceKind.optional().catch(undefined),
+    emailOptedOutOfAutomationId: z.coerce.string().optional().catch(undefined),
     page: pageParam,
     importId: z.coerce.string().optional().catch(undefined),
   }),

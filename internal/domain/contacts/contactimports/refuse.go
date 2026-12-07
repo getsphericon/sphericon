@@ -11,13 +11,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -86,9 +86,9 @@ func (b batchRun) record(ctx context.Context, s *ent.Scoped, f refusalFact, dest
 		err := b.m.suppressions.Add(ctx, s, suppressions.Entry{Channel: f.channel, Destination: dest, Reason: entsuppression.ReasonManual, ContactID: contactID})
 		return err == nil, err
 	}
-	in := channelstop.HandStop{Destination: dest, Source: eligibility.SourceEverything, Via: events.UnsubscribedByImported, At: f.at}
+	in := channelstop.HandStop{Destination: dest, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: f.at}
 	if f.refusal == csvimport.RefusalBroadcasts {
-		in.Source = eligibility.SourceBroadcasts
+		in.Source = sendingsource.Broadcasts()
 	}
 	optOut, err := b.m.stops.Unsubscribe(ctx, s, f.channel, in)
 	if ent.IsNotFound(err) {

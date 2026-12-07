@@ -32,9 +32,11 @@ import (
 	site "github.com/getsphericon/sphericon/gen/site"
 	condition "github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	contactconsent "github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	contactimports "github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	contacts "github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	contactsexport "github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
+	eligibility "github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -79,11 +81,13 @@ import (
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	sendingsource "github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	smsrender "github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"time"
@@ -661,6 +665,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 	siteapiAutomationReport.Bounced = count(source.Bounced)
 	siteapiAutomationReport.Complained = count(source.Complained)
 	siteapiAutomationReport.Captured = count(source.Captured)
+	siteapiAutomationReport.Unsubscribed = c.automationsUnsubscribedToSiteapiAutomationUnsubscribed(source.Unsubscribed)
 	siteapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
 	siteapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	siteapiAutomationReport.Links = c.LinkClicksToResource(source.Links)
@@ -1094,7 +1099,7 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) s
 		siteapiSiteCapturedMessageResource.IntegrationId = site.EntityId((*source).IntegrationID)
 		siteapiSiteCapturedMessageResource.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		siteapiSiteCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
-		siteapiSiteCapturedMessageResource.SendingSource = site.NewNilStringFromPtr((*source).SendingSource)
+		siteapiSiteCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
 		siteapiSiteCapturedMessageResource.Recipient = (*source).Recipient
 		siteapiSiteCapturedMessageResource.From = (*source).FromEmail
 		siteapiSiteCapturedMessageResource.FromName = site.NewNilStringFromPtr((*source).FromName)
@@ -1125,7 +1130,7 @@ func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) si
 		siteapiSiteCapturedMessageSummary.IntegrationId = site.EntityId((*source).IntegrationID)
 		siteapiSiteCapturedMessageSummary.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		siteapiSiteCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
-		siteapiSiteCapturedMessageSummary.SendingSource = site.NewNilStringFromPtr((*source).SendingSource)
+		siteapiSiteCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
 		siteapiSiteCapturedMessageSummary.Recipient = (*source).Recipient
 		siteapiSiteCapturedMessageSummary.From = (*source).FromEmail
 		siteapiSiteCapturedMessageSummary.FromName = site.NewNilStringFromPtr((*source).FromName)
@@ -1151,6 +1156,59 @@ func (c *ConverterImpl) CapturedMessagesToSummaries(source []*ent.CapturedMessag
 		siteapiSiteCapturedMessageSummaryList[i] = c.CapturedMessageToSummary(source[i])
 	}
 	return siteapiSiteCapturedMessageSummaryList
+}
+func (c *ConverterImpl) ChannelConsentToResource(source contactconsent.Channel) site.ChannelConsent {
+	var siteapiChannelConsent site.ChannelConsent
+	siteapiChannelConsent.Channel = c.ChannelStateChannelToResource(source.Channel)
+	siteapiChannelConsent.Destination = site.NewNilStringFromPtr(source.Destination)
+	siteapiChannelConsent.State = c.ChannelStateToResource(source.State)
+	siteapiChannelConsent.Confirmation = nilDestinationConfirmation(c, source.Confirmation)
+	siteapiChannelConsent.Suppression = nilDestinationSuppression(c, source.Suppression)
+	siteapiChannelConsent.OptOuts = make([]site.StandingOptOut, len(source.OptOuts))
+	for i := 0; i < len(source.OptOuts); i++ {
+		siteapiChannelConsent.OptOuts[i] = c.StandingOptOutToResource(source.OptOuts[i])
+	}
+	siteapiChannelConsent.EngagementTracking = make([]site.EngagementTrackingConsent, len(source.EngagementTracking))
+	for j := 0; j < len(source.EngagementTracking); j++ {
+		siteapiChannelConsent.EngagementTracking[j] = c.EngagementTrackingConsentToResource(source.EngagementTracking[j])
+	}
+	siteapiChannelConsent.History = make([]site.DestinationConsentHistory, len(source.History))
+	for k := 0; k < len(source.History); k++ {
+		siteapiChannelConsent.History[k] = c.DestinationConsentHistoryToResource(source.History[k])
+	}
+	return siteapiChannelConsent
+}
+func (c *ConverterImpl) ChannelStateChannelToResource(source channels.Channel) site.ChannelStateChannel {
+	var siteapiChannelStateChannel site.ChannelStateChannel
+	switch source {
+	case channels.Email:
+		siteapiChannelStateChannel = site.ChannelStateChannelEmail
+	case channels.SMS:
+		siteapiChannelStateChannel = site.ChannelStateChannelSMS
+	case channels.Telegram:
+		siteapiChannelStateChannel = site.ChannelStateChannelTelegram
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiChannelStateChannel
+}
+func (c *ConverterImpl) ChannelStateToResource(source eligibility.State) site.ChannelState {
+	var siteapiChannelState site.ChannelState
+	switch source {
+	case eligibility.StateMayReceive:
+		siteapiChannelState = site.ChannelStateMayReceive
+	case eligibility.StateNeedsConfirmation:
+		siteapiChannelState = site.ChannelStateNeedsConfirmation
+	case eligibility.StateNone:
+		siteapiChannelState = site.ChannelStateNone
+	case eligibility.StateOptedOut:
+		siteapiChannelState = site.ChannelStateOptedOut
+	case eligibility.StateSuppressed:
+		siteapiChannelState = site.ChannelStateSuppressed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiChannelState
 }
 func (c *ConverterImpl) CnameRecordToResource(source trackingdomains.Record) site.CnameRecord {
 	var siteapiCnameRecord site.CnameRecord
@@ -1271,21 +1329,57 @@ func (c *ConverterImpl) ConnectionsToResources(source []*ent.ApiToken) []site.Si
 	}
 	return siteapiSiteConnectionResourceList
 }
+func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) site.ConsentHistoryEntry {
+	var siteapiConsentHistoryEntry site.ConsentHistoryEntry
+	siteapiConsentHistoryEntry.Kind = c.ConsentHistoryKindToResource(source.Kind)
+	siteapiConsentHistoryEntry.OccurredAt = timestamp(source.OccurredAt)
+	siteapiConsentHistoryEntry.ChangedNothing = source.ChangedNothing
+	siteapiConsentHistoryEntry.Provenance = nilConfirmationProvenance(c, source.Provenance)
+	siteapiConsentHistoryEntry.Wording = site.NewNilStringFromPtr(source.Wording)
+	siteapiConsentHistoryEntry.Source = site.NewNilStringFromPtr(source.EvidenceSource)
+	siteapiConsentHistoryEntry.Brand = site.NewNilStringFromPtr(source.Brand)
+	siteapiConsentHistoryEntry.SendingSource = nilSourceToResource(c, source.SendingSource)
+	siteapiConsentHistoryEntry.Via = nilOptOutVia(c, source.Via)
+	siteapiConsentHistoryEntry.Message = nilOptOutMessage(c, source.Message)
+	siteapiConsentHistoryEntry.SuppressionReason = nilSuppressionReason(c, source.SuppressionReason)
+	siteapiConsentHistoryEntry.TrackingProvenance = nilEngagementTrackingProvenance(c, source.TrackingProvenance)
+	return siteapiConsentHistoryEntry
+}
+func (c *ConverterImpl) ConsentHistoryKindToResource(source contactconsent.HistoryKind) site.ConsentHistoryKind {
+	var siteapiConsentHistoryKind site.ConsentHistoryKind
+	switch source {
+	case contactconsent.HistoryConfirmed:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindConfirmed
+	case contactconsent.HistoryOptedOut:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindOptedOut
+	case contactconsent.HistoryReturned:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindReturned
+	case contactconsent.HistorySuppressed:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindSuppressed
+	case contactconsent.HistorySuppressionLifted:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindSuppressionLifted
+	case contactconsent.HistoryTrackingDenied:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindTrackingDenied
+	case contactconsent.HistoryTrackingGranted:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindTrackingGranted
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConsentHistoryKind
+}
+func (c *ConverterImpl) ContactConsentToResource(source contactconsent.Consent) site.ContactConsent {
+	var siteapiContactConsent site.ContactConsent
+	siteapiContactConsent.Channels = make([]site.ChannelConsent, len(source.Channels))
+	for i := 0; i < len(source.Channels); i++ {
+		siteapiContactConsent.Channels[i] = c.ChannelConsentToResource(source.Channels[i])
+	}
+	return siteapiContactConsent
+}
 func (c *ConverterImpl) ContactCsvExportLink(source contactsexport.Link) *site.SiteContactCsvExportLink {
 	var siteapiSiteContactCsvExportLink site.SiteContactCsvExportLink
 	siteapiSiteContactCsvExportLink.URL = contactCsvExportURL(source)
 	siteapiSiteContactCsvExportLink.ExpiresAt = timestamp(source.ExpiresAt)
 	return &siteapiSiteContactCsvExportLink
-}
-func (c *ConverterImpl) ContactEngagementTrackingToResource(source engagementtracking.ContactConsents) site.ContactEngagementTracking {
-	var siteapiContactEngagementTracking site.ContactEngagementTracking
-	if source.Destinations != nil {
-		siteapiContactEngagementTracking.Destinations = make([]site.EngagementTrackingConsent, len(source.Destinations))
-		for i := 0; i < len(source.Destinations); i++ {
-			siteapiContactEngagementTracking.Destinations[i] = c.EngagementTrackingConsentToResource(source.Destinations[i])
-		}
-	}
-	return siteapiContactEngagementTracking
 }
 func (c *ConverterImpl) ContactExportSourceToResource(source contact.Source) site.ContactExportSource {
 	var siteapiContactExportSource site.ContactExportSource
@@ -1835,6 +1929,31 @@ func (c *ConverterImpl) DeletedWorkspaceToResource(source *ent.Workspace) site.S
 	}
 	return siteapiSiteDeletedWorkspaceResource
 }
+func (c *ConverterImpl) DestinationConfirmationToResource(source eligibility.ConfirmationFact) site.DestinationConfirmation {
+	var siteapiDestinationConfirmation site.DestinationConfirmation
+	siteapiDestinationConfirmation.Provenance = c.ConfirmationProvenanceToResource(source.Provenance)
+	siteapiDestinationConfirmation.Wording = site.NewNilStringFromPtr(source.Wording)
+	siteapiDestinationConfirmation.Source = site.NewNilStringFromPtr(source.Source)
+	siteapiDestinationConfirmation.Brand = site.NewNilStringFromPtr(source.Brand)
+	siteapiDestinationConfirmation.ConfirmedAt = timestamp(source.At)
+	return siteapiDestinationConfirmation
+}
+func (c *ConverterImpl) DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) site.DestinationConsentHistory {
+	var siteapiDestinationConsentHistory site.DestinationConsentHistory
+	siteapiDestinationConsentHistory.Destination = site.NewNilStringFromPtr(source.Destination)
+	siteapiDestinationConsentHistory.Current = source.Current
+	siteapiDestinationConsentHistory.Entries = make([]site.ConsentHistoryEntry, len(source.Entries))
+	for i := 0; i < len(source.Entries); i++ {
+		siteapiDestinationConsentHistory.Entries[i] = c.ConsentHistoryEntryToResource(source.Entries[i])
+	}
+	return siteapiDestinationConsentHistory
+}
+func (c *ConverterImpl) DestinationSuppressionToResource(source eligibility.SuppressionFact) site.DestinationSuppression {
+	var siteapiDestinationSuppression site.DestinationSuppression
+	siteapiDestinationSuppression.Reason = c.SuppressionReasonToResource(source.Reason)
+	siteapiDestinationSuppression.SuppressedAt = timestamp(source.At)
+	return siteapiDestinationSuppression
+}
 func (c *ConverterImpl) DnsRecordToResource(source sendingdomains.Record) site.DnsRecord {
 	var siteapiDnsRecord site.DnsRecord
 	siteapiDnsRecord.Type = dnsRecordType(source)
@@ -2288,6 +2407,34 @@ func (c *ConverterImpl) FrequencyCapToResource(source workspaces.FrequencyCap) s
 	siteapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return siteapiFrequencyCap
 }
+func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {
+	var siteapiSiteHeldOptOut site.SiteHeldOptOut
+	if source != nil {
+		siteapiSiteHeldOptOut.Channel = c.ChannelStateChannelToResource((*source).Channel)
+		siteapiSiteHeldOptOut.SendingSource = unsubscribeSendingSource(c, source)
+		siteapiSiteHeldOptOut.AutomationName = heldAutomationName((*source).Edges.Automation)
+		siteapiSiteHeldOptOut.Via = nilOptOutVia(c, (*source).Via)
+		siteapiSiteHeldOptOut.OptedOutAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiSiteHeldOptOut
+}
+func (c *ConverterImpl) HeldSuppressionToResource(source *ent.Suppression) site.SiteHeldSuppression {
+	var siteapiSiteHeldSuppression site.SiteHeldSuppression
+	if source != nil {
+		siteapiSiteHeldSuppression.Channel = c.SuppressionChannelToResource((*source).Channel)
+		siteapiSiteHeldSuppression.Reason = c.SuppressionReasonToResource((*source).Reason)
+		siteapiSiteHeldSuppression.SuppressedAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiSiteHeldSuppression
+}
+func (c *ConverterImpl) HeldTrackingRefusalToResource(source *ent.EngagementTrackingConsent) site.SiteHeldTrackingRefusal {
+	var siteapiSiteHeldTrackingRefusal site.SiteHeldTrackingRefusal
+	if source != nil {
+		siteapiSiteHeldTrackingRefusal.Channel = c.EngagementTrackingChannelToResource((*source).Channel)
+		siteapiSiteHeldTrackingRefusal.Provenance = c.EngagementTrackingProvenanceToResource((*source).Provenance)
+	}
+	return siteapiSiteHeldTrackingRefusal
+}
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) site.HoldReason {
 	var siteapiHoldReason site.HoldReason
 	switch source {
@@ -2320,6 +2467,41 @@ func (c *ConverterImpl) HoldToResource(source *ent.Hold) site.SiteWorkspaceHold 
 		siteapiSiteWorkspaceHold.ActionUrl = site.NewNilStringFromPtr((*source).ActionURL)
 	}
 	return siteapiSiteWorkspaceHold
+}
+func (c *ConverterImpl) HoldingsAddressKindToResource(source contacterasure.AddressKind) site.SiteHoldingsAddressKind {
+	var siteapiSiteHoldingsAddressKind site.SiteHoldingsAddressKind
+	switch source {
+	case contacterasure.AddressEmail:
+		siteapiSiteHoldingsAddressKind = site.SiteHoldingsAddressKindEmailAddress
+	case contacterasure.AddressPhone:
+		siteapiSiteHoldingsAddressKind = site.SiteHoldingsAddressKindPhoneNumber
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteHoldingsAddressKind
+}
+func (c *ConverterImpl) HoldingsToResource(source contacterasure.Holdings) site.SiteContactHoldings {
+	var siteapiSiteContactHoldings site.SiteContactHoldings
+	siteapiSiteContactHoldings.AddressKind = c.HoldingsAddressKindToResource(source.AddressKind)
+	siteapiSiteContactHoldings.ContactHeld = source.ContactHeld
+	siteapiSiteContactHoldings.Events = count(source.Events)
+	siteapiSiteContactHoldings.DeliveryRecords = count(source.DeliveryRecords)
+	siteapiSiteContactHoldings.Unsubscribes = count(source.Unsubscribes)
+	siteapiSiteContactHoldings.Suppressions = count(source.Suppressions)
+	siteapiSiteContactHoldings.CapturedMessages = count(source.CapturedMessages)
+	siteapiSiteContactHoldings.StandingOptOuts = make([]site.SiteHeldOptOut, len(source.OptOuts))
+	for i := 0; i < len(source.OptOuts); i++ {
+		siteapiSiteContactHoldings.StandingOptOuts[i] = c.HeldOptOutToResource(source.OptOuts[i])
+	}
+	siteapiSiteContactHoldings.ActiveSuppressions = make([]site.SiteHeldSuppression, len(source.ActiveSuppressions))
+	for j := 0; j < len(source.ActiveSuppressions); j++ {
+		siteapiSiteContactHoldings.ActiveSuppressions[j] = c.HeldSuppressionToResource(source.ActiveSuppressions[j])
+	}
+	siteapiSiteContactHoldings.TrackingRefusals = make([]site.SiteHeldTrackingRefusal, len(source.TrackingRefusals))
+	for k := 0; k < len(source.TrackingRefusals); k++ {
+		siteapiSiteContactHoldings.TrackingRefusals[k] = c.HeldTrackingRefusalToResource(source.TrackingRefusals[k])
+	}
+	return siteapiSiteContactHoldings
 }
 func (c *ConverterImpl) HoldsToResources(source []*ent.Hold) []site.SiteWorkspaceHold {
 	var siteapiSiteWorkspaceHoldList []site.SiteWorkspaceHold
@@ -2846,6 +3028,12 @@ func (c *ConverterImpl) NumberOperatorToResource(source conditiontree.NumberOper
 	}
 	return siteapiNumberOperator
 }
+func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) site.OptOutMessage {
+	var siteapiOptOutMessage site.OptOutMessage
+	siteapiOptOutMessage.BroadcastId = nilEntityID(source.BroadcastID)
+	siteapiOptOutMessage.AutomationId = nilEntityID(source.AutomationID)
+	return siteapiOptOutMessage
+}
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) site.OptOutVia {
 	var siteapiOptOutVia site.OptOutVia
 	switch source {
@@ -2861,6 +3049,8 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) site.OptOutV
 		siteapiOptOutVia = site.OptOutViaLink
 	case unsubscribe.ViaManual:
 		siteapiOptOutVia = site.OptOutViaManual
+	case unsubscribe.ViaOneClick:
+		siteapiOptOutVia = site.OptOutViaOneClick
 	case unsubscribe.ViaRefusedSend:
 		siteapiOptOutVia = site.OptOutViaRefusedSend
 	default:
@@ -2916,7 +3106,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) sit
 				siteapiContactExportOutboundMessage.Destinations[i] = (*source).Destinations[i]
 			}
 		}
-		siteapiContactExportOutboundMessage.SendingSource = site.NewNilStringFromPtr((*source).SendingSource)
+		siteapiContactExportOutboundMessage.SendingSource = outboundMessageSendingSource(c, source)
 		siteapiContactExportOutboundMessage.SendingDomain = site.NewNilStringFromPtr((*source).SendingDomain)
 		siteapiContactExportOutboundMessage.ProviderMessageId = site.NewNilStringFromPtr((*source).ProviderMessageID)
 		siteapiContactExportOutboundMessage.Status = string((*source).Status)
@@ -3748,6 +3938,20 @@ func (c *ConverterImpl) SendingRulesToResource(source workspaces.SendingRules) s
 	siteapiSiteSendingRulesResource.Revision = revision(source.Revision)
 	return siteapiSiteSendingRulesResource
 }
+func (c *ConverterImpl) SendingSourceKindToResource(source sendingsource.Kind) site.SendingSourceKind {
+	var siteapiSendingSourceKind site.SendingSourceKind
+	switch source {
+	case sendingsource.KindAutomation:
+		siteapiSendingSourceKind = site.SendingSourceKindAutomation
+	case sendingsource.KindBroadcasts:
+		siteapiSendingSourceKind = site.SendingSourceKindBroadcasts
+	case sendingsource.KindEverything:
+		siteapiSendingSourceKind = site.SendingSourceKindEverything
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSendingSourceKind
+}
 func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) site.SendingWindowChannel {
 	var siteapiSendingWindowChannel site.SendingWindowChannel
 	switch source {
@@ -4133,6 +4337,14 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (site.
 		}
 	}
 	return siteapiSplitStep, nil
+}
+func (c *ConverterImpl) StandingOptOutToResource(source contactconsent.OptOut) site.StandingOptOut {
+	var siteapiStandingOptOut site.StandingOptOut
+	siteapiStandingOptOut.SendingSource = sourceToResource(c, source.Source)
+	siteapiStandingOptOut.OptedOutAt = timestamp(source.At)
+	siteapiStandingOptOut.Via = nilOptOutVia(c, source.Via)
+	siteapiStandingOptOut.Message = nilOptOutMessage(c, source.Message)
+	return siteapiStandingOptOut
 }
 func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) site.TelegramStartLinkResource {
 	var siteapiTelegramStartLinkResource site.TelegramStartLinkResource
@@ -4545,7 +4757,7 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.Contac
 		siteapiContactExportUnsubscribe.ID = site.EntityId((*source).ID)
 		siteapiContactExportUnsubscribe.Channel = string((*source).Channel)
 		siteapiContactExportUnsubscribe.Destination = (*source).Destination
-		siteapiContactExportUnsubscribe.SendingSource = (*source).SendingSource
+		siteapiContactExportUnsubscribe.SendingSource = unsubscribeSendingSource(c, source)
 		siteapiContactExportUnsubscribe.Via = nilOptOutVia(c, (*source).Via)
 		siteapiContactExportUnsubscribe.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -4984,6 +5196,13 @@ func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(sou
 	siteapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	siteapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiAutomationStepFigures
+}
+func (c *ConverterImpl) automationsUnsubscribedToSiteapiAutomationUnsubscribed(source automations.Unsubscribed) site.AutomationUnsubscribed {
+	var siteapiAutomationUnsubscribed site.AutomationUnsubscribed
+	siteapiAutomationUnsubscribed.Email = count(source.Email)
+	siteapiAutomationUnsubscribed.SMS = count(source.SMS)
+	siteapiAutomationUnsubscribed.Telegram = count(source.Telegram)
+	return siteapiAutomationUnsubscribed
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) site.AutomationWaitUntilFigures {
 	var siteapiAutomationWaitUntilFigures site.AutomationWaitUntilFigures

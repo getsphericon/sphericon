@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -53,7 +54,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 	row, err := env.DB.Suppression.Get(ctx, int64(res.ID))
 	require.NoError(t, err)
 	assert.NotNil(t, row.LiftedAt, "the lifted row stays with its lift time")
-	verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: "blocked@example.com", Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+	verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: "blocked@example.com", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.True(t, verdict.Eligible, "a lifted destination receives mail again")
 

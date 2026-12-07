@@ -531,6 +531,15 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections
 	SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams) ([]SiteConnectionResource, error)
+	// SiteContactConsentsGet implements SiteContactConsents_get operation.
+	//
+	// Read the contact's consent on every Channel it has a Destination on: the Channel state, the
+	// Confirmation with its evidence, the Suppression, every standing opt-out with its Sending source,
+	// when, how and the message it answered, the Engagement tracking consent, and the Consent history of
+	// each Destination, past ones included, as the API's consent read of a contact gives them.
+	//
+	// GET /workspaces/{workspaceId}/contacts/{contactId}/consent
+	SiteContactConsentsGet(ctx context.Context, params SiteContactConsentsGetParams) (*ContactConsent, error)
 	// SiteContactCsvExportsCreate implements SiteContactCsvExports_create operation.
 	//
 	// Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
@@ -611,6 +620,17 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contact-imports
 	SiteContactImportsUpload(ctx context.Context, req SiteContactImportsUploadReq, params SiteContactImportsUploadParams) (*SiteContactImport, error)
+	// SiteContactOptOutsCreate implements SiteContactOptOuts_create operation.
+	//
+	// Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
+	// Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out
+	// of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the Telegram
+	// user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact has no
+	// Destination on the Channel, for a source the Channel does not take, and for an Automation that is
+	// archived, sends no email or is not the Workspace's. Answers the contact's consent after it.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
+	SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) (*ContactConsent, error)
 	// SiteContactsCreate implements SiteContacts_create operation.
 	//
 	// Create a resource from the site UI.
@@ -654,8 +674,9 @@ type Handler interface {
 	SiteContactsList(ctx context.Context, params SiteContactsListParams) (*SiteContactsListOK, error)
 	// SiteContactsLookup implements SiteContacts_lookup operation.
 	//
-	// Look up what the Workspace holds for one email address (a Privacy request): counts only. An address
-	// nothing holds answers with zeros, not 404. Owner or admin only.
+	// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
+	// and the opt-outs, Suppressions and tracking refusals that still stand for it. An address nothing
+	// holds answers with zeros and empty lists, not 404. Owner or admin only.
 	//
 	// GET /workspaces/{workspaceId}/contacts/lookup
 	SiteContactsLookup(ctx context.Context, params SiteContactsLookupParams) (*SiteContactHoldings, error)
@@ -737,14 +758,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
 	SiteEngagementTrackingCreate(ctx context.Context, req *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingCreateParams) (*EngagementTrackingObservationResult, error)
-	// SiteEngagementTrackingGet implements SiteEngagementTracking_get operation.
-	//
-	// Read whether each Destination of a contact (its email address, its phone, the Telegram user of each
-	// of its chats) is tracked: the consent recorded with who recorded it, or `default` where none is,
-	// with what the Workspace's default means now.
-	//
-	// GET /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
-	SiteEngagementTrackingGet(ctx context.Context, params SiteEngagementTrackingGetParams) (*ContactEngagementTracking, error)
 	// SiteEnrollmentsGet implements SiteEnrollments_get operation.
 	//
 	// Get one Enrollment of an Automation.
@@ -1461,19 +1474,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
 	SiteSmsConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSmsConsentsConfirmParams) (*SmsConsent, error)
-	// SiteSmsConsentsGet implements SiteSmsConsents_get operation.
-	//
-	// Read the SMS Confirmation and opt-out of a contact's phone.
-	//
-	// GET /workspaces/{workspaceId}/contacts/{contactId}/sms-consent
-	SiteSmsConsentsGet(ctx context.Context, params SiteSmsConsentsGetParams) (*SmsConsent, error)
-	// SiteSmsConsentsOptOut implements SiteSmsConsents_optOut operation.
-	//
-	// Record an SMS opt-out that reached you by another route (an email, a call): the contact's number
-	// gets no more texts from the Workspace. Idempotent. 422 when the contact has no phone.
-	//
-	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-opt-outs
-	SiteSmsConsentsOptOut(ctx context.Context, params SiteSmsConsentsOptOutParams) (*SmsConsent, error)
 	// SiteSuppressionsCreate implements SiteSuppressions_create operation.
 	//
 	// Manually suppress an address (reason = manual; idempotent per address). Owners and admins only.

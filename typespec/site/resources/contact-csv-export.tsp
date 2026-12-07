@@ -11,8 +11,7 @@ namespace Sphericon;
  * its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,
  * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
  * A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
- * `<channel>.state` (`may_receive`, `needs_confirmation`, `opted_out`, `suppressed`, empty for no
- * destination), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
+ * `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
  * `everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),
  * `<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and
  * `<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an
@@ -40,10 +39,13 @@ enum ContactCsvColumn {
   telegramChannel,
 }
 
-/** What to export: a segment's contacts, or all of them, with the columns chosen */
+/** What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen */
 model SiteContactCsvExportInput {
   /** The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent */
   segmentId?: EntityId;
+
+  /** Narrows the contacts as the Contacts list's filter does, the segment's when one is named */
+  filter?: SiteContactsFilterInput;
 
   /** The columns, in the order the file has them; a column named twice comes once. At least one. */
   columns: ContactCsvColumn[];

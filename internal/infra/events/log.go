@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -29,6 +30,9 @@ type LogFilter struct {
 	// Email matches case-insensitively: Contact emails are stored as entered, but collect
 	// ingestion lowercases Event emails, so an exact match would miss tracked Events.
 	Email string
+	// BroadcastID and AutomationID select the Events that name the Broadcast or the Automation
+	// (their own columns, which an Erasure clears from an erased Contact's Events).
+	BroadcastID, AutomationID *int64
 	// IncludeMachine lists the opens and clicks made by software too (ADR 0053); by default
 	// they stay in the log and out of the page.
 	IncludeMachine bool
@@ -45,6 +49,12 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 	}
 	if f.Email != "" {
 		q = q.Where(event.EmailEqualFold(f.Email))
+	}
+	if f.BroadcastID != nil {
+		q = q.Where(event.BroadcastID(*f.BroadcastID))
+	}
+	if f.AutomationID != nil {
+		q = q.Where(event.AutomationID(*f.AutomationID))
 	}
 	if !f.IncludeMachine {
 		// The machine column is the projection's (Projection.Machine), set by an open or a click
@@ -96,6 +106,22 @@ func OutboundMessageID(e *ent.Event) (int64, bool) {
 		return 0, false
 	}
 	return messageIDOf(e)
+}
+
+// UnsubscribedSource is the Sending source an email.unsubscribed Event says the address left: its
+// `sendingSource` property, with the Event's Automation for an `automation` source. False for any
+// other Event and for one that names no valid source. sms.unsubscribed and telegram.unsubscribed
+// carry none.
+func UnsubscribedSource(e *ent.Event) (sendingsource.Source, bool) {
+	if e.Action != systemevent.EmailUnsubscribed {
+		return sendingsource.Source{}, false
+	}
+	kind, ok := textOf(e, sendingSourceProperty)
+	if !ok {
+		return sendingsource.Source{}, false
+	}
+	src, err := sendingsource.Of(sendingsource.Kind(kind), e.AutomationID)
+	return src, err == nil
 }
 
 // ClickedMessageID is the Outbound message a click Event (systemevent.ClickActions) was on, from the id the

@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -31,14 +31,14 @@ func TestEmailLinkAfterErasureRecordsAnUnlinkedOptOutAndEvent(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 	target := linktarget.Unsubscribe{
-		Channel: channels.Email, Source: eligibility.SourceEverything, Destination: fixtures.ContactErasableEmail,
+		Channel: channels.Email, Source: sendingsource.Everything(), Destination: fixtures.ContactErasableEmail,
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID,
 	}
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
 	require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: externalapi.EntityId(target.ContactID)}))
 	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
 
-	optOut := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribe.SendingSource(target.Source)).OnlyX(ctx)
+	optOut := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(target.Source)).OnlyX(ctx)
 	assert.Nil(t, optOut.ContactID)
 	logged := s.Event().Query().Where(event.Action(systemevent.EmailUnsubscribed), event.Email(target.Destination)).OnlyX(ctx)
 	assert.Nil(t, logged.ContactID)
@@ -58,7 +58,7 @@ func TestAcceptedAttributionSurvivesErasureInEitherHandlingOrder(t *testing.T) {
 			s := env.DB.Scoped(fixtures.InitechID)
 			u := testhelper.Module[*unsubscriberecording.UseCase](env)
 			target := linktarget.Unsubscribe{
-				Channel: channels.Email, Source: eligibility.SourceEverything,
+				Channel: channels.Email, Source: sendingsource.Everything(),
 				Destination: fixtures.ContactErasableEmail, WorkspaceID: fixtures.InitechID,
 				ContactID: fixtures.ContactErasableID, BroadcastID: fixtures.BroadcastInitechID,
 				OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID,
@@ -99,7 +99,7 @@ func TestSMSLinkPropagatesMandatorySubscriberConstraintFailures(t *testing.T) {
 	})
 	u := testhelper.Module[*unsubscriberecording.UseCase](env)
 	scope := env.DB.Scoped(fixtures.AcmeID)
-	err := u.RecordLink(t.Context(), scope, linktarget.Unsubscribe{Channel: channels.SMS, Source: eligibility.SourceEverything, WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactTexterPhone})
+	err := u.RecordLink(t.Context(), scope, linktarget.Unsubscribe{Channel: channels.SMS, Source: sendingsource.Everything(), WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactTexterPhone})
 	require.ErrorIs(t, err, failure)
 	row, err := unsubscribes.New().SMSOptOut(t.Context(), scope, fixtures.ContactTexterPhone)
 	require.NoError(t, err)

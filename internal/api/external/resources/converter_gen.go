@@ -26,8 +26,9 @@ import (
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	external "github.com/getsphericon/sphericon/gen/external"
 	condition "github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	contactconsent "github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	contacts "github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	eligibility "github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -65,6 +66,7 @@ import (
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	sendingsource "github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -390,6 +392,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 	externalapiAutomationReport.Bounced = count(source.Bounced)
 	externalapiAutomationReport.Complained = count(source.Complained)
 	externalapiAutomationReport.Captured = count(source.Captured)
+	externalapiAutomationReport.Unsubscribed = c.automationsUnsubscribedToExternalapiAutomationUnsubscribed(source.Unsubscribed)
 	externalapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
 	externalapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	if source.Links != nil {
@@ -815,7 +818,7 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) e
 		externalapiCapturedMessageResource.IntegrationId = external.EntityId((*source).IntegrationID)
 		externalapiCapturedMessageResource.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		externalapiCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
-		externalapiCapturedMessageResource.SendingSource = external.NewNilStringFromPtr((*source).SendingSource)
+		externalapiCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
 		externalapiCapturedMessageResource.Recipient = (*source).Recipient
 		externalapiCapturedMessageResource.From = (*source).FromEmail
 		externalapiCapturedMessageResource.FromName = external.NewNilStringFromPtr((*source).FromName)
@@ -846,7 +849,7 @@ func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) ex
 		externalapiCapturedMessageSummary.IntegrationId = external.EntityId((*source).IntegrationID)
 		externalapiCapturedMessageSummary.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		externalapiCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
-		externalapiCapturedMessageSummary.SendingSource = external.NewNilStringFromPtr((*source).SendingSource)
+		externalapiCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
 		externalapiCapturedMessageSummary.Recipient = (*source).Recipient
 		externalapiCapturedMessageSummary.From = (*source).FromEmail
 		externalapiCapturedMessageSummary.FromName = external.NewNilStringFromPtr((*source).FromName)
@@ -872,6 +875,59 @@ func (c *ConverterImpl) CapturedMessagesToSummaries(source []*ent.CapturedMessag
 		externalapiCapturedMessageSummaryList[i] = c.CapturedMessageToSummary(source[i])
 	}
 	return externalapiCapturedMessageSummaryList
+}
+func (c *ConverterImpl) ChannelConsentToResource(source contactconsent.Channel) external.ChannelConsent {
+	var externalapiChannelConsent external.ChannelConsent
+	externalapiChannelConsent.Channel = c.ChannelStateChannelToResource(source.Channel)
+	externalapiChannelConsent.Destination = external.NewNilStringFromPtr(source.Destination)
+	externalapiChannelConsent.State = c.ChannelStateToResource(source.State)
+	externalapiChannelConsent.Confirmation = nilDestinationConfirmation(c, source.Confirmation)
+	externalapiChannelConsent.Suppression = nilDestinationSuppression(c, source.Suppression)
+	externalapiChannelConsent.OptOuts = make([]external.StandingOptOut, len(source.OptOuts))
+	for i := 0; i < len(source.OptOuts); i++ {
+		externalapiChannelConsent.OptOuts[i] = c.StandingOptOutToResource(source.OptOuts[i])
+	}
+	externalapiChannelConsent.EngagementTracking = make([]external.EngagementTrackingConsent, len(source.EngagementTracking))
+	for j := 0; j < len(source.EngagementTracking); j++ {
+		externalapiChannelConsent.EngagementTracking[j] = c.EngagementTrackingConsentToResource(source.EngagementTracking[j])
+	}
+	externalapiChannelConsent.History = make([]external.DestinationConsentHistory, len(source.History))
+	for k := 0; k < len(source.History); k++ {
+		externalapiChannelConsent.History[k] = c.DestinationConsentHistoryToResource(source.History[k])
+	}
+	return externalapiChannelConsent
+}
+func (c *ConverterImpl) ChannelStateChannelToResource(source channels.Channel) external.ChannelStateChannel {
+	var externalapiChannelStateChannel external.ChannelStateChannel
+	switch source {
+	case channels.Email:
+		externalapiChannelStateChannel = external.ChannelStateChannelEmail
+	case channels.SMS:
+		externalapiChannelStateChannel = external.ChannelStateChannelSMS
+	case channels.Telegram:
+		externalapiChannelStateChannel = external.ChannelStateChannelTelegram
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiChannelStateChannel
+}
+func (c *ConverterImpl) ChannelStateToResource(source eligibility.State) external.ChannelState {
+	var externalapiChannelState external.ChannelState
+	switch source {
+	case eligibility.StateMayReceive:
+		externalapiChannelState = external.ChannelStateMayReceive
+	case eligibility.StateNeedsConfirmation:
+		externalapiChannelState = external.ChannelStateNeedsConfirmation
+	case eligibility.StateNone:
+		externalapiChannelState = external.ChannelStateNone
+	case eligibility.StateOptedOut:
+		externalapiChannelState = external.ChannelStateOptedOut
+	case eligibility.StateSuppressed:
+		externalapiChannelState = external.ChannelStateSuppressed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiChannelState
 }
 func (c *ConverterImpl) CnameRecordToResource(source trackingdomains.Record) external.CnameRecord {
 	var externalapiCnameRecord external.CnameRecord
@@ -959,6 +1015,44 @@ func (c *ConverterImpl) ConsentChannelToResource(source channels.Channel) extern
 	}
 	return externalapiConsentChannel
 }
+func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) external.ConsentHistoryEntry {
+	var externalapiConsentHistoryEntry external.ConsentHistoryEntry
+	externalapiConsentHistoryEntry.Kind = c.ConsentHistoryKindToResource(source.Kind)
+	externalapiConsentHistoryEntry.OccurredAt = timestamp(source.OccurredAt)
+	externalapiConsentHistoryEntry.ChangedNothing = source.ChangedNothing
+	externalapiConsentHistoryEntry.Provenance = nilConfirmationProvenance(c, source.Provenance)
+	externalapiConsentHistoryEntry.Wording = external.NewNilStringFromPtr(source.Wording)
+	externalapiConsentHistoryEntry.Source = external.NewNilStringFromPtr(source.EvidenceSource)
+	externalapiConsentHistoryEntry.Brand = external.NewNilStringFromPtr(source.Brand)
+	externalapiConsentHistoryEntry.SendingSource = nilSourceToResource(c, source.SendingSource)
+	externalapiConsentHistoryEntry.Via = nilOptOutVia(c, source.Via)
+	externalapiConsentHistoryEntry.Message = nilOptOutMessage(c, source.Message)
+	externalapiConsentHistoryEntry.SuppressionReason = nilSuppressionReason(c, source.SuppressionReason)
+	externalapiConsentHistoryEntry.TrackingProvenance = nilEngagementTrackingProvenance(c, source.TrackingProvenance)
+	return externalapiConsentHistoryEntry
+}
+func (c *ConverterImpl) ConsentHistoryKindToResource(source contactconsent.HistoryKind) external.ConsentHistoryKind {
+	var externalapiConsentHistoryKind external.ConsentHistoryKind
+	switch source {
+	case contactconsent.HistoryConfirmed:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindConfirmed
+	case contactconsent.HistoryOptedOut:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindOptedOut
+	case contactconsent.HistoryReturned:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindReturned
+	case contactconsent.HistorySuppressed:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindSuppressed
+	case contactconsent.HistorySuppressionLifted:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindSuppressionLifted
+	case contactconsent.HistoryTrackingDenied:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindTrackingDenied
+	case contactconsent.HistoryTrackingGranted:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindTrackingGranted
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConsentHistoryKind
+}
 func (c *ConverterImpl) ContactBatchWarning(source contacts.Warning) external.ContactBatchWarning {
 	var externalapiContactBatchWarning external.ContactBatchWarning
 	switch source {
@@ -985,15 +1079,13 @@ func (c *ConverterImpl) ContactBatchWarnings(source []contacts.Warning) []extern
 	}
 	return externalapiContactBatchWarningList
 }
-func (c *ConverterImpl) ContactEngagementTrackingToResource(source engagementtracking.ContactConsents) external.ContactEngagementTracking {
-	var externalapiContactEngagementTracking external.ContactEngagementTracking
-	if source.Destinations != nil {
-		externalapiContactEngagementTracking.Destinations = make([]external.EngagementTrackingConsent, len(source.Destinations))
-		for i := 0; i < len(source.Destinations); i++ {
-			externalapiContactEngagementTracking.Destinations[i] = c.EngagementTrackingConsentToResource(source.Destinations[i])
-		}
+func (c *ConverterImpl) ContactConsentToResource(source contactconsent.Consent) external.ContactConsent {
+	var externalapiContactConsent external.ContactConsent
+	externalapiContactConsent.Channels = make([]external.ChannelConsent, len(source.Channels))
+	for i := 0; i < len(source.Channels); i++ {
+		externalapiContactConsent.Channels[i] = c.ChannelConsentToResource(source.Channels[i])
 	}
-	return externalapiContactEngagementTracking
+	return externalapiContactConsent
 }
 func (c *ConverterImpl) ContactExportSourceToResource(source contact.Source) external.ContactExportSource {
 	var externalapiContactExportSource external.ContactExportSource
@@ -1196,6 +1288,31 @@ func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) exte
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiDeferralCause
+}
+func (c *ConverterImpl) DestinationConfirmationToResource(source eligibility.ConfirmationFact) external.DestinationConfirmation {
+	var externalapiDestinationConfirmation external.DestinationConfirmation
+	externalapiDestinationConfirmation.Provenance = c.ConfirmationProvenanceToResource(source.Provenance)
+	externalapiDestinationConfirmation.Wording = external.NewNilStringFromPtr(source.Wording)
+	externalapiDestinationConfirmation.Source = external.NewNilStringFromPtr(source.Source)
+	externalapiDestinationConfirmation.Brand = external.NewNilStringFromPtr(source.Brand)
+	externalapiDestinationConfirmation.ConfirmedAt = timestamp(source.At)
+	return externalapiDestinationConfirmation
+}
+func (c *ConverterImpl) DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) external.DestinationConsentHistory {
+	var externalapiDestinationConsentHistory external.DestinationConsentHistory
+	externalapiDestinationConsentHistory.Destination = external.NewNilStringFromPtr(source.Destination)
+	externalapiDestinationConsentHistory.Current = source.Current
+	externalapiDestinationConsentHistory.Entries = make([]external.ConsentHistoryEntry, len(source.Entries))
+	for i := 0; i < len(source.Entries); i++ {
+		externalapiDestinationConsentHistory.Entries[i] = c.ConsentHistoryEntryToResource(source.Entries[i])
+	}
+	return externalapiDestinationConsentHistory
+}
+func (c *ConverterImpl) DestinationSuppressionToResource(source eligibility.SuppressionFact) external.DestinationSuppression {
+	var externalapiDestinationSuppression external.DestinationSuppression
+	externalapiDestinationSuppression.Reason = c.SuppressionReasonToResource(source.Reason)
+	externalapiDestinationSuppression.SuppressedAt = timestamp(source.At)
+	return externalapiDestinationSuppression
 }
 func (c *ConverterImpl) DnsRecordToResource(source sendingdomains.Record) external.DnsRecord {
 	var externalapiDnsRecord external.DnsRecord
@@ -1857,6 +1974,12 @@ func (c *ConverterImpl) NumberOperatorToResource(source conditiontree.NumberOper
 	}
 	return externalapiNumberOperator
 }
+func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) external.OptOutMessage {
+	var externalapiOptOutMessage external.OptOutMessage
+	externalapiOptOutMessage.BroadcastId = nilEntityID(source.BroadcastID)
+	externalapiOptOutMessage.AutomationId = nilEntityID(source.AutomationID)
+	return externalapiOptOutMessage
+}
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.OptOutVia {
 	var externalapiOptOutVia external.OptOutVia
 	switch source {
@@ -1872,6 +1995,8 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.Opt
 		externalapiOptOutVia = external.OptOutViaLink
 	case unsubscribe.ViaManual:
 		externalapiOptOutVia = external.OptOutViaManual
+	case unsubscribe.ViaOneClick:
+		externalapiOptOutVia = external.OptOutViaOneClick
 	case unsubscribe.ViaRefusedSend:
 		externalapiOptOutVia = external.OptOutViaRefusedSend
 	default:
@@ -1892,7 +2017,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 				externalapiContactExportOutboundMessage.Destinations[i] = (*source).Destinations[i]
 			}
 		}
-		externalapiContactExportOutboundMessage.SendingSource = external.NewNilStringFromPtr((*source).SendingSource)
+		externalapiContactExportOutboundMessage.SendingSource = outboundMessageSendingSource(c, source)
 		externalapiContactExportOutboundMessage.SendingDomain = external.NewNilStringFromPtr((*source).SendingDomain)
 		externalapiContactExportOutboundMessage.ProviderMessageId = external.NewNilStringFromPtr((*source).ProviderMessageID)
 		externalapiContactExportOutboundMessage.Status = string((*source).Status)
@@ -2438,6 +2563,20 @@ func (c *ConverterImpl) SendingRulesToResource(source workspaces.SendingRules) e
 	}
 	return externalapiSendingRules
 }
+func (c *ConverterImpl) SendingSourceKindToResource(source sendingsource.Kind) external.SendingSourceKind {
+	var externalapiSendingSourceKind external.SendingSourceKind
+	switch source {
+	case sendingsource.KindAutomation:
+		externalapiSendingSourceKind = external.SendingSourceKindAutomation
+	case sendingsource.KindBroadcasts:
+		externalapiSendingSourceKind = external.SendingSourceKindBroadcasts
+	case sendingsource.KindEverything:
+		externalapiSendingSourceKind = external.SendingSourceKindEverything
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSendingSourceKind
+}
 func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) external.SendingWindowChannel {
 	var externalapiSendingWindowChannel external.SendingWindowChannel
 	switch source {
@@ -2592,24 +2731,6 @@ func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.S
 	}
 	return externalapiSmsBroadcastResource
 }
-func (c *ConverterImpl) SmsConfirmationToResource(source *ent.Confirmation) external.SmsConfirmation {
-	var externalapiSmsConfirmation external.SmsConfirmation
-	if source != nil {
-		externalapiSmsConfirmation.Provenance = c.ConfirmationProvenanceToResource((*source).Provenance)
-		externalapiSmsConfirmation.Wording = external.NewNilStringFromPtr((*source).Wording)
-		externalapiSmsConfirmation.Source = external.NewNilStringFromPtr((*source).Source)
-		externalapiSmsConfirmation.Brand = external.NewNilStringFromPtr((*source).Brand)
-		externalapiSmsConfirmation.ConfirmedAt = timestamp((*source).CreatedAt)
-	}
-	return externalapiSmsConfirmation
-}
-func (c *ConverterImpl) SmsConsentToResource(source confirmations.ContactSMS) external.SmsConsent {
-	var externalapiSmsConsent external.SmsConsent
-	externalapiSmsConsent.Phone = external.NewNilStringFromPtr(source.Phone)
-	externalapiSmsConsent.Confirmation = nilSmsConfirmation(c, source.Confirmation)
-	externalapiSmsConsent.OptOut = nilSmsOptOut(c, source.OptOut)
-	return externalapiSmsConsent
-}
 func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) external.SmsFromKind {
 	var externalapiSmsFromKind external.SmsFromKind
 	switch source {
@@ -2623,14 +2744,6 @@ func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) exte
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiSmsFromKind
-}
-func (c *ConverterImpl) SmsOptOutToResource(source *confirmations.SMSOptOut) external.SmsOptOut {
-	var externalapiSmsOptOut external.SmsOptOut
-	if source != nil {
-		externalapiSmsOptOut.Via = c.OptOutViaToResource((*source).Via)
-		externalapiSmsOptOut.OptedOutAt = timestamp((*source).OptedOutAt)
-	}
-	return externalapiSmsOptOut
 }
 func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) external.SmsStep {
 	var externalapiSmsStep external.SmsStep
@@ -2726,6 +2839,14 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (exter
 		}
 	}
 	return externalapiSplitStep, nil
+}
+func (c *ConverterImpl) StandingOptOutToResource(source contactconsent.OptOut) external.StandingOptOut {
+	var externalapiStandingOptOut external.StandingOptOut
+	externalapiStandingOptOut.SendingSource = sourceToResource(c, source.Source)
+	externalapiStandingOptOut.OptedOutAt = timestamp(source.At)
+	externalapiStandingOptOut.Via = nilOptOutVia(c, source.Via)
+	externalapiStandingOptOut.Message = nilOptOutMessage(c, source.Message)
+	return externalapiStandingOptOut
 }
 func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) external.TelegramStartLinkResource {
 	var externalapiTelegramStartLinkResource external.TelegramStartLinkResource
@@ -3012,7 +3133,7 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) external.Co
 		externalapiContactExportUnsubscribe.ID = external.EntityId((*source).ID)
 		externalapiContactExportUnsubscribe.Channel = string((*source).Channel)
 		externalapiContactExportUnsubscribe.Destination = (*source).Destination
-		externalapiContactExportUnsubscribe.SendingSource = (*source).SendingSource
+		externalapiContactExportUnsubscribe.SendingSource = unsubscribeSendingSource(c, source)
 		externalapiContactExportUnsubscribe.Via = nilOptOutVia(c, (*source).Via)
 		externalapiContactExportUnsubscribe.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -3024,7 +3145,7 @@ func (c *ConverterImpl) UnsubscribeToResource(source *ent.Unsubscribe) external.
 		externalapiUnsubscribeResource.ID = external.EntityId((*source).ID)
 		externalapiUnsubscribeResource.Channel = c.ConsentChannelToResource((*source).Channel)
 		externalapiUnsubscribeResource.Destination = (*source).Destination
-		externalapiUnsubscribeResource.SendingSource = (*source).SendingSource
+		externalapiUnsubscribeResource.SendingSource = unsubscribeSendingSource(c, source)
 		externalapiUnsubscribeResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiUnsubscribeResource
@@ -3246,6 +3367,13 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	externalapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return externalapiAutomationStepFigures
+}
+func (c *ConverterImpl) automationsUnsubscribedToExternalapiAutomationUnsubscribed(source automations.Unsubscribed) external.AutomationUnsubscribed {
+	var externalapiAutomationUnsubscribed external.AutomationUnsubscribed
+	externalapiAutomationUnsubscribed.Email = count(source.Email)
+	externalapiAutomationUnsubscribed.SMS = count(source.SMS)
+	externalapiAutomationUnsubscribed.Telegram = count(source.Telegram)
+	return externalapiAutomationUnsubscribed
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) external.AutomationWaitUntilFigures {
 	var externalapiAutomationWaitUntilFigures external.AutomationWaitUntilFigures

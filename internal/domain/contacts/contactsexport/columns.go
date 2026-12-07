@@ -49,8 +49,8 @@ const (
 const (
 	// CustomFieldPrefix begins the header of a Custom field, followed by its key.
 	CustomFieldPrefix = "customFields."
-	// PartState is the Destination's state as a Broadcast meets it (eligibility.State): may_receive,
-	// needs_confirmation, opted_out, suppressed, or "" with no Destination.
+	// PartState is the Destination's state as a Broadcast meets it (eligibility.State, the contract's
+	// ChannelState): may_receive, needs_confirmation, opted_out, suppressed, or "" for none.
 	PartState = "state"
 	// PartOptedOutScopes is the scopes the Destination opted out of, one CSV record (csvfile.List):
 	// everything, broadcasts, automation:<id>.
@@ -182,9 +182,15 @@ func channelCells(ch channels.Channel) []cell {
 		}}
 	}
 	return []cell{
-		part(PartState, func(st eligibility.ChannelState) string { return string(st.State) }),
+		part(PartState, func(st eligibility.ChannelState) string {
+			// No Destination is an empty cell, as the import reads it (ADR 0213).
+			if st.State == eligibility.StateNone {
+				return ""
+			}
+			return string(st.State)
+		}),
 		part(PartOptedOutScopes, func(st eligibility.ChannelState) string {
-			return csvfile.List(lo.Map(st.OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope }))
+			return csvfile.List(lo.Map(st.OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope.String() }))
 		}),
 		part(PartOptedOutAt, func(st eligibility.ChannelState) string {
 			if len(st.OptOuts) == 0 {

@@ -39,8 +39,13 @@ const segment: SegmentConditionInput = {
     { kind: 'attribute', attribute: 'city', test: { kind: 'presence', operator: 'notSet' } },
     { kind: 'birthday', test: { kind: 'withinLast', days: 7 } },
     { kind: 'tag', name: 'vip', operator: 'doesNotHave' },
-    { kind: 'telegram', operator: 'has' },
-    { kind: 'sms', operator: 'doesNotHave' },
+    { kind: 'channelState', channel: 'telegram', operator: 'isNot', states: ['none'] },
+    {
+      kind: 'channelState',
+      channel: 'email',
+      operator: 'is',
+      states: ['opted_out', 'suppressed'],
+    },
     {
       kind: 'engagementTracking',
       channel: 'email',
@@ -483,16 +488,26 @@ test('a rule on a field that names no subject is dropped', () => {
   expect(unknownField.entries).toEqual([])
 })
 
-test('a Tag, Telegram or SMS rule is dropped unless it is had or not had', () => {
+test('a Tag rule is dropped unless it is had or not had', () => {
   const tagContains = toDraft(alone('tag', 'contains', 'vip'))
-  const telegramSet = toDraft(alone('telegram', 'set', ''))
-  const smsPerformed = toDraft(alone('sms', 'performed', ''))
   const tagHad = toDraft(alone('tag', 'has', 'vip'))
 
   expect(tagContains.entries).toEqual([])
-  expect(telegramSet.entries).toEqual([])
-  expect(smsPerformed.entries).toEqual([])
   expect(tagHad.entries).toEqual([{ kind: 'tag', name: 'vip', operator: 'has' }])
+})
+
+test('a Channel state rule is dropped until a state is picked, and keeps only the states the contract names', () => {
+  const nonePicked = toDraft(alone('channelState:sms', 'is', ''))
+  const otherOperator = toDraft(alone('channelState:sms', 'has', ['may_receive']))
+  const unknownChannel = toDraft(alone('channelState:push', 'is', ['may_receive']))
+  const joined = toDraft(alone('channelState:sms', 'isNot', 'none,may_receive,reachable'))
+
+  expect(nonePicked.entries).toEqual([])
+  expect(otherOperator.entries).toEqual([])
+  expect(unknownChannel.entries).toEqual([])
+  expect(joined.entries).toEqual([
+    { kind: 'channelState', channel: 'sms', operator: 'isNot', states: ['none', 'may_receive'] },
+  ])
 })
 
 test('a property rule is dropped when its operator names no test a property takes, its key with it', () => {

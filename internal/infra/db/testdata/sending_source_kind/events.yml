@@ -1,0 +1,8 @@
+- id: 1
+  workspace_id: 1
+  action: email.sent
+  properties: '{"sendingSource": "automation:5", "automationId": 5}'
+- id: 2
+  workspace_id: 1
+  action: email.sent
+  properties: '{"sendingSource": "broadcasts"}'

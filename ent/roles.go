@@ -1277,6 +1277,9 @@ const (
 	RoleOf_CapturedMessageClient_QueryOutboundMessage  = RoleRead
 	RoleOf_CapturedMessage_QueryOutboundMessage        = RoleRead
 	RoleOf_CapturedMessageQuery_QueryOutboundMessage   = RoleRead
+	RoleOf_CapturedMessageClient_QueryAutomation       = RoleRead
+	RoleOf_CapturedMessage_QueryAutomation             = RoleRead
+	RoleOf_CapturedMessageQuery_QueryAutomation        = RoleRead
 	RoleOf_CapturedMessage_Update                      = RoleStart
 	RoleOf_CapturedMessageCreate_OnConflict            = RoleStart
 	RoleOf_CapturedMessageCreate_OnConflictColumns     = RoleStart
@@ -1469,6 +1472,9 @@ const (
 	RoleOf_ConsentStampClient_QueryWorkspace        = RoleRead
 	RoleOf_ConsentStamp_QueryWorkspace              = RoleRead
 	RoleOf_ConsentStampQuery_QueryWorkspace         = RoleRead
+	RoleOf_ConsentStampClient_QueryAutomation       = RoleRead
+	RoleOf_ConsentStamp_QueryAutomation             = RoleRead
+	RoleOf_ConsentStampQuery_QueryAutomation        = RoleRead
 	RoleOf_ConsentStamp_Update                      = RoleStart
 	RoleOf_ConsentStampCreate_OnConflict            = RoleStart
 	RoleOf_ConsentStampCreate_OnConflictColumns     = RoleStart
@@ -6302,6 +6308,9 @@ const (
 	RoleOf_UnsubscribeClient_QueryContact          = RoleRead
 	RoleOf_Unsubscribe_QueryContact                = RoleRead
 	RoleOf_UnsubscribeQuery_QueryContact           = RoleRead
+	RoleOf_UnsubscribeClient_QueryAutomation       = RoleRead
+	RoleOf_Unsubscribe_QueryAutomation             = RoleRead
+	RoleOf_UnsubscribeQuery_QueryAutomation        = RoleRead
 	RoleOf_Unsubscribe_Update                      = RoleStart
 	RoleOf_UnsubscribeCreate_OnConflict            = RoleStart
 	RoleOf_UnsubscribeCreate_OnConflictColumns     = RoleStart

@@ -4,21 +4,24 @@
 // It sits below both, so recording one does not import the tokens.
 package linktarget
 
-import "github.com/getsphericon/sphericon/internal/kernel/channels"
+import (
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+)
 
 // Unsubscribe is the self-describing payload an unsubscribe link carries. The
 // opt-out is destination-keyed (ADR 0001), so the link records against the
 // destination directly — no contact-row lookup, and it survives the contact being
 // deleted between send and click. BroadcastID is set only for broadcast sends
-// (for per-broadcast attribution); Source is the sending-source string the opt-out
-// is scoped to ("broadcasts" / "automation:<id>" / "everything"). Channel is the Channel the
+// (for per-broadcast attribution); Source is the Sending source the opt-out
+// is scoped to (`broadcasts`, an Automation's, `everything`). Channel is the Channel the
 // opt-out is recorded on: a link in a Telegram message unsubscribes on Telegram only (ADR 0077),
 // and Destination is that Channel's (the email address, the Telegram user id). OutboundMessageID is
 // the message the link sits in, 0 for an opt-out made without a received message. Attribution
 // uses that delivery record rather than the Contact, so it survives Erasure anonymously.
 type Unsubscribe struct {
 	Channel           channels.Channel
-	Source            string
+	Source            sendingsource.Source
 	Destination       string
 	WorkspaceID       int64
 	ContactID         int64

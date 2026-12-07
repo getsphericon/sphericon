@@ -17,7 +17,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -29,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -263,7 +263,7 @@ func TestMarketingCarriesFooterAndOneClickHeader(t *testing.T) {
 	assert.Contains(t, msg.ListUnsubscribeURL, "/e/u/", "RFC 8058 one-click URL")
 	row := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
 	require.NotNil(t, row.SendingSource)
-	assert.Equal(t, eligibility.SourceBroadcasts, *row.SendingSource)
+	assert.Equal(t, sendingsource.KindBroadcasts, *row.SendingSource)
 	require.NotNil(t, row.ContactID)
 	assert.Equal(t, int64(fixtures.ContactAliceID), *row.ContactID)
 	require.NotNil(t, row.AppOrigin, "the origin its links were built on, for `sphericon doctor` (ADR 0036)")

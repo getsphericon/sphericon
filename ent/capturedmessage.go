@@ -10,11 +10,13 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // CapturedMessage is the model entity for the CapturedMessage schema.
@@ -35,7 +37,9 @@ type CapturedMessage struct {
 	// Surface holds the value of the "surface" field.
 	Surface capturedmessage.Surface `json:"surface,omitempty"`
 	// SendingSource holds the value of the "sending_source" field.
-	SendingSource *string `json:"sending_source,omitempty"`
+	SendingSource *sendingsource.Kind `json:"sending_source,omitempty"`
+	// AutomationID holds the value of the "automation_id" field.
+	AutomationID *int64 `json:"automation_id,omitempty"`
 	// Recipient holds the value of the "recipient" field.
 	Recipient string `json:"recipient,omitempty"`
 	// FromEmail holds the value of the "from_email" field.
@@ -68,9 +72,11 @@ type CapturedMessageEdges struct {
 	Integration *Integration `json:"integration,omitempty"`
 	// OutboundMessage holds the value of the outbound_message edge.
 	OutboundMessage *OutboundMessage `json:"outbound_message,omitempty"`
+	// Automation holds the value of the automation edge.
+	Automation *Automation `json:"automation,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -106,6 +112,17 @@ func (e CapturedMessageEdges) OutboundMessageOrErr() (*OutboundMessage, error) {
 	return nil, &NotLoadedError{edge: "outbound_message"}
 }
 
+// AutomationOrErr returns the Automation value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e CapturedMessageEdges) AutomationOrErr() (*Automation, error) {
+	if e.Automation != nil {
+		return e.Automation, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: automation.Label}
+	}
+	return nil, &NotLoadedError{edge: "automation"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*CapturedMessage) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -115,7 +132,7 @@ func (*CapturedMessage) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case capturedmessage.FieldFromUnverified:
 			values[i] = new(sql.NullBool)
-		case capturedmessage.FieldID, capturedmessage.FieldWorkspaceID, capturedmessage.FieldIntegrationID, capturedmessage.FieldOutboundMessageID:
+		case capturedmessage.FieldID, capturedmessage.FieldWorkspaceID, capturedmessage.FieldIntegrationID, capturedmessage.FieldOutboundMessageID, capturedmessage.FieldAutomationID:
 			values[i] = new(sql.NullInt64)
 		case capturedmessage.FieldSurface, capturedmessage.FieldSendingSource, capturedmessage.FieldRecipient, capturedmessage.FieldFromEmail, capturedmessage.FieldFromName, capturedmessage.FieldSubject, capturedmessage.FieldHTML, capturedmessage.FieldText:
 			values[i] = new(sql.NullString)
@@ -183,8 +200,15 @@ func (_m *CapturedMessage) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field sending_source", values[i])
 			} else if value.Valid {
-				_m.SendingSource = new(string)
-				*_m.SendingSource = value.String
+				_m.SendingSource = new(sendingsource.Kind)
+				*_m.SendingSource = sendingsource.Kind(value.String)
+			}
+		case capturedmessage.FieldAutomationID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field automation_id", values[i])
+			} else if value.Valid {
+				_m.AutomationID = new(int64)
+				*_m.AutomationID = value.Int64
 			}
 		case capturedmessage.FieldRecipient:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -273,6 +297,11 @@ func (_m *CapturedMessage) QueryOutboundMessage() *OutboundMessageQuery {
 	return NewCapturedMessageClient(_m.config).QueryOutboundMessage(_m)
 }
 
+// QueryAutomation queries the "automation" edge of the CapturedMessage entity.
+func (_m *CapturedMessage) QueryAutomation() *AutomationQuery {
+	return NewCapturedMessageClient(_m.config).QueryAutomation(_m)
+}
+
 // Update returns a builder for updating this CapturedMessage.
 // Note that you need to call CapturedMessage.Unwrap() before calling this method if this CapturedMessage
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -318,7 +347,12 @@ func (_m *CapturedMessage) String() string {
 	builder.WriteString(", ")
 	if v := _m.SendingSource; v != nil {
 		builder.WriteString("sending_source=")
-		builder.WriteString(*v)
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.AutomationID; v != nil {
+		builder.WriteString("automation_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	builder.WriteString("recipient=")

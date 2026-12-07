@@ -174,6 +174,7 @@ var (
 	ErrorsConsentSourceEmpty                              = ID{key: "errors.consent_source_empty"}
 	ErrorsConsentSuperseded                               = ID{key: "errors.consent_superseded"}
 	ErrorsConsentWordingEmpty                             = ID{key: "errors.consent_wording_empty"}
+	ErrorsContactDestinationMissing                       = ID{key: "errors.contact_destination_missing"}
 	ErrorsContactEmailMissing                             = ID{key: "errors.contact_email_missing"}
 	ErrorsContactExportIdentifier                         = ID{key: "errors.contact_export_identifier"}
 	ErrorsContactExportNoColumns                          = ID{key: "errors.contact_export_no_columns"}
@@ -371,6 +372,7 @@ var (
 	ErrorsPresetParamsInvalid                             = ID{key: "errors.preset_params_invalid"}
 	ErrorsPresetParamsWithoutPreset                       = ID{key: "errors.preset_params_without_preset"}
 	ErrorsPresetUnknown                                   = ID{key: "errors.preset_unknown"}
+	ErrorsPrivacyAddressInvalid                           = ID{key: "errors.privacy_address_invalid"}
 	ErrorsPrivacyEmailInvalid                             = ID{key: "errors.privacy_email_invalid"}
 	ErrorsRegionalFormatMalformed                         = ID{key: "errors.regional_format_malformed"}
 	ErrorsReportDayInvalid                                = ID{key: "errors.report_day_invalid"}
@@ -409,6 +411,7 @@ var (
 	ErrorsSendingRuleChannelUnknown                       = ID{key: "errors.sending_rule_channel_unknown"}
 	ErrorsSendingRuleCountryOffPhone                      = ID{key: "errors.sending_rule_country_off_phone"}
 	ErrorsSendingRuleRepeated                             = ID{key: "errors.sending_rule_repeated"}
+	ErrorsSendingSourceAutomationSendsNoEmail             = ID{key: "errors.sending_source_automation_sends_no_email"}
 	ErrorsSendingSourceAutomationUnknown                  = ID{key: "errors.sending_source_automation_unknown"}
 	ErrorsSendingSourceInvalid                            = ID{key: "errors.sending_source_invalid"}
 	ErrorsSendingSourceSms                                = ID{key: "errors.sending_source_sms"}

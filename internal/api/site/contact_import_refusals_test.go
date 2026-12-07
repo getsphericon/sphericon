@@ -17,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -29,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -83,7 +85,7 @@ func TestAnImportedUnsubscribeOptsOutTheListedValuesOnly(t *testing.T) {
 
 	assert.Equal(t, siteapi.ContactImportCounts{Processed: 4, Created: 4, OptedOut: 2}, done.Counts)
 	assert.Equal(t, eligibility.StateOptedOut, states["ann.moved@example.com"].State)
-	assert.Equal(t, []string{eligibility.SourceEverything}, lo.Map(states["ann.moved@example.com"].OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope }))
+	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, lo.Map(states["ann.moved@example.com"].OptOuts, func(o eligibility.OptOut, _ int) sendingsource.Source { return o.Scope }))
 	assert.Equal(t, eligibility.StateOptedOut, states["carl.moved@example.com"].State)
 	assert.Equal(t, eligibility.StateMayReceive, states["bob.moved@example.com"].State)
 	assert.Equal(t, eligibility.StateMayReceive, states["dora.moved@example.com"].State)
@@ -91,6 +93,13 @@ func TestAnImportedUnsubscribeOptsOutTheListedValuesOnly(t *testing.T) {
 	for _, e := range unsubscribed {
 		assert.Equal(t, events.UnsubscribedByImported, e.Properties["via"])
 		assert.True(t, events.WasHistory(e), "the import's history mark holds it back as a trigger")
+	}
+	for _, a := range []string{"ann.moved@example.com", "carl.moved@example.com"} {
+		read := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{
+			WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactByEmail(t, env, a).ID),
+		}, siteapi.ChannelStateChannelEmail)
+		assert.Equal(t, []siteapi.NilOptOutVia{siteapi.NewNilOptOutVia(siteapi.OptOutViaImported)},
+			lo.Map(read.OptOuts, func(o siteapi.StandingOptOut, _ int) siteapi.NilOptOutVia { return o.Via }), "the consent read says it too, of %s", a)
 	}
 }
 
@@ -164,7 +173,7 @@ func TestAnImportedBounceSuppressesAndABroadcastsOptOutIsNarrow(t *testing.T) {
 	assert.Equal(t, eligibility.StateSuppressed, states["ann.moved@example.com"].State)
 	require.NotNil(t, states["ann.moved@example.com"].Suppression)
 	assert.Equal(t, entsuppression.ReasonManual, states["ann.moved@example.com"].Suppression.Reason)
-	assert.Equal(t, []string{eligibility.SourceBroadcasts}, lo.Map(states["bob.moved@example.com"].OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope }))
+	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, lo.Map(states["bob.moved@example.com"].OptOuts, func(o eligibility.OptOut, _ int) sendingsource.Source { return o.Scope }))
 }
 
 // A Telegram refusal is recorded at the Bindings of the Contact its row writes, and on Telegram
@@ -195,11 +204,11 @@ func TestAnImportedTelegramRefusalIsRecordedAtTheContactsBindings(t *testing.T) 
 	assert.Equal(t, int32(1), done.Counts.OptedOut)
 	assert.Equal(t, int32(1), done.Counts.Suppressed)
 	assert.Equal(t, int32(1), done.ReportRows, "the row whose Contact has no Binding")
-	assert.Equal(t, []string{eligibility.SourceBroadcasts}, lo.Map(states[liam.ID].Telegram.OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope }))
+	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, lo.Map(states[liam.ID].Telegram.OptOuts, func(o eligibility.OptOut, _ int) sendingsource.Source { return o.Scope }))
 	assert.NotNil(t, states[liam.ID].Telegram.Suppression, "the Suppression is of the Telegram user")
 	assert.Nil(t, states[liam.ID].Email.Suppression, "no other Channel is suppressed")
 	assert.Nil(t, states[liam.ID].SMS.Suppression, "no other Channel is suppressed")
-	assert.NotContains(t, lo.Map(states[liam.ID].Email.OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope }), eligibility.SourceBroadcasts)
+	assert.NotContains(t, lo.Map(states[liam.ID].Email.OptOuts, func(o eligibility.OptOut, _ int) sendingsource.Source { return o.Scope }), sendingsource.Broadcasts())
 }
 
 // A mapping that records a Suppression needs suppressions:manage, at saving and at the run; one
@@ -258,8 +267,8 @@ func TestAnImportedUnsubscribeIsOrderedByItsTime(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	left := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
 	_, err := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
-		testhelper.Module[*channelstop.Module](env), func() time.Time { return left }).
-		Unsubscribe(ctx, acme, fixtures.ContactAliceEmail, eligibility.SourceEverything)
+		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), func() time.Time { return left }).
+		Unsubscribe(ctx, acme, fixtures.ContactAliceEmail, sendingsource.Everything())
 	require.NoError(t, err)
 	require.NoError(t, confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(24 * time.Hour) }).
 		RecordConfirmation(ctx, acme, linktarget.Confirmation{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Destination: fixtures.ContactAliceEmail}, ""))
@@ -279,8 +288,8 @@ func TestAnImportedUnsubscribeIsOrderedByItsTime(t *testing.T) {
 	assert.NotEqual(t, eligibility.StateOptedOut, states[fixtures.ContactAliceEmail].State, "the return came after")
 	assert.Empty(t, states[fixtures.ContactAliceEmail].OptOuts)
 	assert.Equal(t, int32(2), done.Counts.OptedOut, "the opt-out the return came after is not counted")
-	annScopes := lo.Map(states["ann.moved@example.com"].OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope })
-	require.Equal(t, []string{eligibility.SourceEverything}, annScopes)
+	annScopes := lo.Map(states["ann.moved@example.com"].OptOuts, func(o eligibility.OptOut, _ int) sendingsource.Source { return o.Scope })
+	require.Equal(t, []sendingsource.Source{sendingsource.Everything()}, annScopes)
 	assert.False(t, states["ann.moved@example.com"].OptOuts[0].At.Before(before.Add(-time.Second)), "stamped now")
 	assert.Equal(t, eligibility.StateOptedOut, states["bob.moved@example.com"].State)
 	assert.Equal(t, int32(2), done.Counts.Dropped)
@@ -293,7 +302,7 @@ func TestAnImportedConsentIsAnImportedConfirmationThatLiftsNothing(t *testing.T)
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, acme, fixtures.ContactAliceEmail, eligibility.SourceEverything)
+	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, acme, fixtures.ContactAliceEmail, sendingsource.Everything())
 	require.NoError(t, err)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	imp := uploaded(t, owner, "email,opted in,form\nann.moved@example.com,Yes,signup page\n"+fixtures.ContactAliceEmail+",yes,signup page\nbob.moved@example.com,no,signup page\ndora.moved@example.com,\"yes, no\",signup page\n")

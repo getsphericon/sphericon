@@ -18,7 +18,7 @@ import {
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { EmailBroadcastReportPage } from './report.tsx'
 
@@ -116,6 +116,24 @@ test('renders the key figures above a table of every figure', async () => {
     )
   await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
+})
+
+// From the unsubscribe count to the people who unsubscribed (ADR 0213): the Activity page shows the
+// Broadcast's email unsubscribes.
+test('links its unsubscribe count to its email unsubscribes on the Activity page', async () => {
+  worker.use(
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  const link = screen.getByRole('row', { name: /^Unsubscribed/ }).getByRole('link', { name: '3' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toEqual({
+    path: '/workspaces/101/activity',
+    search: { action: 'email.unsubscribed', broadcastId: testId(5) },
+  })
 })
 
 // The subject is left out where it only repeats the name above it.

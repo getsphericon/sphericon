@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -132,13 +133,13 @@ func (_c *OutboundMessageCreate) SetNillableContactID(v *int64) *OutboundMessage
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (_c *OutboundMessageCreate) SetSendingSource(v string) *OutboundMessageCreate {
+func (_c *OutboundMessageCreate) SetSendingSource(v sendingsource.Kind) *OutboundMessageCreate {
 	_c.mutation.SetSendingSource(v)
 	return _c
 }
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableSendingSource(v *string) *OutboundMessageCreate {
+func (_c *OutboundMessageCreate) SetNillableSendingSource(v *sendingsource.Kind) *OutboundMessageCreate {
 	if v != nil {
 		_c.SetSendingSource(*v)
 	}
@@ -792,6 +793,11 @@ func (_c *OutboundMessageCreate) check() error {
 			return &ValidationError{Name: "channel", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.channel": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.SendingSource(); ok {
+		if err := outboundmessage.SendingSourceValidator(v); err != nil {
+			return &ValidationError{Name: "sending_source", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.sending_source": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "OutboundMessage.status"`)}
 	}
@@ -892,7 +898,7 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 		_node.Destinations = value
 	}
 	if value, ok := _c.mutation.SendingSource(); ok {
-		_spec.SetField(outboundmessage.FieldSendingSource, field.TypeString, value)
+		_spec.SetField(outboundmessage.FieldSendingSource, field.TypeEnum, value)
 		_node.SendingSource = &value
 	}
 	if value, ok := _c.mutation.SendingDomain(); ok {
@@ -1327,7 +1333,7 @@ func (u *OutboundMessageUpsert) ClearContactID() *OutboundMessageUpsert {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (u *OutboundMessageUpsert) SetSendingSource(v string) *OutboundMessageUpsert {
+func (u *OutboundMessageUpsert) SetSendingSource(v sendingsource.Kind) *OutboundMessageUpsert {
 	u.Set(outboundmessage.FieldSendingSource, v)
 	return u
 }
@@ -2041,7 +2047,7 @@ func (u *OutboundMessageUpsertOne) ClearContactID() *OutboundMessageUpsertOne {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (u *OutboundMessageUpsertOne) SetSendingSource(v string) *OutboundMessageUpsertOne {
+func (u *OutboundMessageUpsertOne) SetSendingSource(v sendingsource.Kind) *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.SetSendingSource(v)
 	})
@@ -3012,7 +3018,7 @@ func (u *OutboundMessageUpsertBulk) ClearContactID() *OutboundMessageUpsertBulk 
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (u *OutboundMessageUpsertBulk) SetSendingSource(v string) *OutboundMessageUpsertBulk {
+func (u *OutboundMessageUpsertBulk) SetSendingSource(v sendingsource.Kind) *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.SetSendingSource(v)
 	})

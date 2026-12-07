@@ -3,23 +3,22 @@ import { beforeEach, expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
 import {
-  handleSiteConfirmationRequestsCreate,
+  handleSiteContactConsentsGet,
   handleSiteContactsDelete,
   handleSiteContactsExport,
   handleSiteContactsGet,
   handleSiteEngagementTrackingCreate,
-  handleSiteEngagementTrackingGet,
   handleSiteEventsList,
   handleSiteEventsContactTimeline,
   handleSiteIntegrationsList,
   handleSiteSmsConsentsConfirm,
-  handleSiteSmsConsentsGet,
-  handleSiteSmsConsentsOptOut,
+  handleSiteContactOptOutsCreate,
   handleSiteTelegramIssueStartLink,
   handleSiteTelegramListBindings,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
+  ChannelConsent,
   EngagementTrackingConsent,
   Permission,
   SiteContactResource,
@@ -32,13 +31,15 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { recordDownloads } from '../../test/downloads.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
+  channelConsent,
+  NO_CONSENT,
   page,
   testId,
   workspace as workspacePayload,
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
-import { recording, requestTarget } from '../../test/recording.ts'
+import { recording } from '../../test/recording.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -78,8 +79,7 @@ beforeEach(() => {
     holding([]),
     handleSiteEventsContactTimeline({ body: { days: [], points: [] } }),
     handleSiteTelegramListBindings({ body: [] }),
-    handleSiteSmsConsentsGet({ body: { phone: null, confirmation: null, optOut: null } }),
-    handleSiteEngagementTrackingGet({ body: { destinations: [] } }),
+    handleSiteContactConsentsGet({ body: NO_CONSENT }),
     handleSiteIntegrationsList({ body: [] }),
   )
 })
@@ -171,6 +171,41 @@ test('lists the contact events and filters them by contact id', async () => {
   expect(requestedContactId).toBe(testId(9))
   await screen.getByText('page.viewed').click()
   await expect.element(screen.getByText('"/pricing"', { exact: true })).toBeVisible()
+})
+
+test("the contact's events say what an unsubscribe left and by which email", async () => {
+  worker.use(
+    handleSiteContactsGet({ body: { ...ADA, customFields: null } }),
+    handleSiteEventsList({
+      body: page([
+        {
+          id: 'e1',
+          subjectId: 's1',
+          contactId: testId(9),
+          email: 'ada@example.com',
+          action: 'email.unsubscribed',
+          properties: { sendingSource: 'automation', automationId: testId(7) },
+          emailSubject: 'Day 2: your first lesson',
+          tag: null,
+          customField: null,
+          automation: { id: testId(7), name: 'Onboarding' },
+          broadcast: null,
+          occurredAt: NOW,
+          createdAt: NOW,
+        },
+      ]),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<ContactEventsPage />, EVENTS_ROUTE)
+
+  await expect
+    .element(
+      screen.getByRole('row', {
+        name: /Unsubscribed from "Onboarding" by "Day 2: your first lesson"/,
+      }),
+    )
+    .toBeVisible()
 })
 
 const eventsBySwitch = (requested: (string | null)[]) =>
@@ -417,52 +452,6 @@ test('contacts:erase erases a contact only after confirming the irreversible act
     .toBe(routeMount(contactsRoute, { workspaceId: '101' }).initialPath)
 })
 
-test('a member sends a confirmation request after confirming, and is told the email is on its way', async () => {
-  const asked: string[] = []
-  worker.use(
-    handleSiteContactsGet({ body: ADA }),
-    NO_EVENTS,
-    holding([]),
-    handleSiteConfirmationRequestsCreate(({ params }) => {
-      asked.push(params.contactId)
-      return HttpResponse.json({ status: 'accepted' }, { status: 202 })
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await expect
-    .element(screen.getByRole('button', { name: 'Send confirmation request' }))
-    .not.toBeInTheDocument()
-  await screen.getByRole('tab', { name: 'Channels' }).click()
-  await screen
-    .getByRole('row', { name: /Email ada@example.com/ })
-    .getByRole('button', { name: 'Send confirmation request' })
-    .click()
-  expect(asked).toEqual([])
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
-  await expectAccessible()
-  await screen
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Send confirmation request' })
-    .click()
-
-  await expect.poll(() => asked).toEqual([testId(9)])
-  await expect.element(screen.getByText('The confirmation email is on its way')).toBeInTheDocument()
-})
-
-test('a contact with no email has no confirmation request', async () => {
-  worker.use(handleSiteContactsGet({ body: { ...ADA, email: '' } }), NO_EVENTS, holding([]))
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await screen.getByRole('tab', { name: 'Channels' }).click()
-  await expect.element(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Send confirmation request' }))
-    .not.toBeInTheDocument()
-})
-
 test('exporting a contact saves the document under the filename the server suggested', async () => {
   const saved = recordDownloads()
   worker.use(
@@ -580,24 +569,72 @@ test('lists the Telegram chats of the contact and copies a start link', async ()
   expect(bodies).toEqual([{ integrationId: testId(9) }])
 })
 
+test("records an opt-out of the contact's Telegram from its section, after confirming", async () => {
+  const optOuts: unknown[] = []
+  worker.use(
+    handleSiteContactsGet({ body: ADA }),
+    NO_EVENTS,
+    handleSiteTelegramListBindings({
+      body: [
+        {
+          id: testId(1),
+          integrationId: testId(9),
+          integrationName: 'Acme bot',
+          botUsername: 'acme_bot',
+          boundAt: NOW,
+        },
+      ],
+    }),
+    handleSiteContactConsentsGet({
+      body: { channels: [channelConsent({ channel: 'telegram', destination: '70001' })] },
+    }),
+    handleSiteContactOptOutsCreate(recording(optOuts, { channels: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('tab', { name: 'Channels' }).click()
+  await expect.element(screen.getByText('@acme_bot')).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Record opt-out' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/Only the person can undo an opt-out/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Record opt-out' }).click()
+
+  await expect.element(screen.getByText('Opt-out recorded')).toBeInTheDocument()
+  expect(optOuts).toEqual([{ channel: 'telegram', sendingSource: { kind: 'everything' } }])
+})
+
 const TEXTER: SiteContactResource = { ...ADA, phone: '+14155550810' }
+
+// The consent read of the texter: its phone's SMS entry, with the fields given.
+function texterConsent(fields: Partial<ChannelConsent>) {
+  return handleSiteContactConsentsGet({
+    body: {
+      channels: [channelConsent({ channel: 'sms', destination: '+14155550810', ...fields })],
+    },
+  })
+}
 
 test('shows the SMS consent of the contact phone with its evidence, and its opt-out', async () => {
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
-    handleSiteSmsConsentsGet({
-      body: {
-        phone: '+14155550810',
-        confirmation: {
-          provenance: 'imported',
-          wording: 'Text me offers from Acme',
-          source: 'checkout form',
-          brand: 'Acme',
-          confirmedAt: NOW,
-        },
-        optOut: { via: 'keyword', optedOutAt: NOW },
+    texterConsent({
+      state: 'opted_out',
+      confirmation: {
+        provenance: 'imported',
+        wording: 'Text me offers from Acme',
+        source: 'checkout form',
+        brand: 'Acme',
+        confirmedAt: NOW,
       },
+      optOuts: [
+        {
+          sendingSource: { kind: 'everything' },
+          optedOutAt: NOW,
+          via: 'keyword',
+          message: null,
+        },
+      ],
     }),
   )
 
@@ -613,21 +650,34 @@ test('shows the SMS consent of the contact phone with its evidence, and its opt-
   expect(screen.getByRole('button', { name: 'Record opt-out' }).query()).toBeNull()
 })
 
-test('records SMS consent with its evidence and an SMS opt-out', async () => {
-  const consents: unknown[] = []
-  const optOutRequests: string[] = []
+test('an SMS opt-out recorded before the way was kept says nothing of how', async () => {
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
-    handleSiteSmsConsentsGet({ body: { confirmation: null, optOut: null, phone: '+14155550810' } }),
-    handleSiteSmsConsentsConfirm(recording(consents, { phone: '+14155550810' })),
-    handleSiteSmsConsentsOptOut(({ request }) => {
-      optOutRequests.push(requestTarget(request))
-      return HttpResponse.json({
-        phone: '+14155550810',
-        optOut: { via: 'manual', optedOutAt: NOW },
-      })
+    texterConsent({
+      state: 'opted_out',
+      optOuts: [
+        { sendingSource: { kind: 'everything' }, optedOutAt: NOW, via: null, message: null },
+      ],
     }),
+  )
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('tab', { name: 'Channels' }).click()
+
+  await expect.element(screen.getByText(/^Opted out of SMS on/)).toBeInTheDocument()
+  expect(screen.getByText(/^How they opted out/).query()).toBeNull()
+})
+
+test('records SMS consent with its evidence and an SMS opt-out of everything', async () => {
+  const consents: unknown[] = []
+  const optOuts: unknown[] = []
+  worker.use(
+    handleSiteContactsGet({ body: TEXTER }),
+    NO_EVENTS,
+    texterConsent({ state: 'needs_confirmation' }),
+    handleSiteSmsConsentsConfirm(recording(consents, { phone: '+14155550810' })),
+    handleSiteContactOptOutsCreate(recording(optOuts, { channels: [] })),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -641,31 +691,28 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
   await screen.getByRole('dialog').getByRole('button', { name: 'Record consent' }).click()
   await expect.element(screen.getByText('SMS consent recorded')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Record opt-out' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/Only the person can undo an opt-out/)).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
+  await dialog.getByRole('button', { name: 'Record opt-out' }).click()
 
-  await expect.element(screen.getByText('SMS opt-out recorded')).toBeInTheDocument()
+  await expect.element(screen.getByText('Opt-out recorded')).toBeInTheDocument()
   // The evidence goes as typed: the server trims it.
   expect(consents).toEqual([{ wording: '  Text me offers  ', source: 'phone call', brand: 'Acme' }])
-  expect(optOutRequests).toEqual([`POST /site/workspaces/101/contacts/${testId(9)}/sms-opt-outs`])
+  expect(optOuts).toEqual([{ channel: 'sms', sendingSource: { kind: 'everything' } }])
 })
 
 test('a consent texted with START carries no evidence, so its evidence rows show a dash', async () => {
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
-    handleSiteSmsConsentsGet({
-      body: {
-        optOut: null,
-        phone: '+14155550810',
-        confirmation: {
-          wording: null,
-          source: null,
-          brand: null,
-          provenance: 'keyword',
-          confirmedAt: NOW,
-        },
+    texterConsent({
+      confirmation: {
+        wording: null,
+        source: null,
+        brand: null,
+        provenance: 'keyword',
+        confirmedAt: NOW,
       },
     }),
   )
@@ -690,8 +737,8 @@ const ADA_TRACKING: EngagementTrackingConsent = {
 }
 
 function tracking(consent: Partial<EngagementTrackingConsent>) {
-  return handleSiteEngagementTrackingGet({
-    body: { destinations: [{ ...ADA_TRACKING, ...consent }] },
+  return handleSiteContactConsentsGet({
+    body: { channels: [channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...consent }] })] },
   })
 }
 
@@ -784,8 +831,10 @@ test('a grant the server refuses over a refusal recorded meanwhile says why and 
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
-    handleSiteEngagementTrackingGet(() =>
-      HttpResponse.json({ destinations: [{ ...ADA_TRACKING, ...standing }] }),
+    handleSiteContactConsentsGet(() =>
+      HttpResponse.json({
+        channels: [channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...standing }] })],
+      }),
     ),
     handleSiteEngagementTrackingCreate(() => {
       standing = { state: 'denied', provenance: 'imported', effective: 'dont_track' }

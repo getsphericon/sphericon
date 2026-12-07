@@ -86,6 +86,9 @@ model SiteAutomationsListFilter {
   /** Keeps the automations in this state */
   @query state?: SiteAutomationState;
 
+  /** true keeps the automations whose live version has an email step, in any of its paths */
+  @query sendsEmail?: boolean;
+
   /** What the list is ordered by; the default is createdAt */
   @query sort?: SiteAutomationsSort;
 

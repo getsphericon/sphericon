@@ -1140,6 +1140,18 @@ model AutomationResults {
   series: AutomationResultsPoint[];
 }
 
+/** An automation's unsubscribes on each Channel it sends on */
+model AutomationUnsubscribed {
+  /** `email.unsubscribed` Events that name the automation */
+  email: int32;
+
+  /** `sms.unsubscribed` Events that name the automation */
+  sms: int32;
+
+  /** `telegram.unsubscribed` Events that name the automation */
+  telegram: int32;
+}
+
 /** An automation's engagement figures over its whole history and its results over a period */
 model AutomationReport {
   /** Human opens recorded on the automation's emails, every open counted */
@@ -1162,6 +1174,11 @@ model AutomationReport {
 
   /** Messages that went through a Test inbox: captured, not delivered; they count as delivered too */
   captured: int32;
+
+  /** The unsubscribes recorded through the automation on each Channel, over its whole history: its
+   * `<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's
+   * Events, so their unsubscribes no longer count here */
+  unsubscribed: AutomationUnsubscribed;
 
   /** Orders credited to the automation and their net revenue, over its whole history (ADR 0064) */
   revenue: MessageRevenue;

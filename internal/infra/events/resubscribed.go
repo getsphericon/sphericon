@@ -3,6 +3,7 @@ package events
 import (
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -13,12 +14,12 @@ const ResubscribedViaConfirmation = "confirmation"
 // EmailResubscribed is the person's return to a Sending source of email they had left
 // (email.resubscribed): the opt-out of Source is lifted, Via says how. It occurred at ObservedAt.
 type EmailResubscribed struct {
-	WorkspaceID int64     `json:"workspaceId"`
-	ContactID   int64     `json:"contactId"`
-	Email       string    `json:"email"`
-	Source      string    `json:"source"`
-	Via         string    `json:"via"`
-	ObservedAt  time.Time `json:"observedAt"`
+	WorkspaceID int64              `json:"workspaceId"`
+	ContactID   int64              `json:"contactId"`
+	Email       string             `json:"email"`
+	Source      sendingsource.Kind `json:"source"`
+	Via         string             `json:"via"`
+	ObservedAt  time.Time          `json:"observedAt"`
 }
 
 func (*EmailResubscribed) EventName() string            { return systemevent.EmailResubscribed }

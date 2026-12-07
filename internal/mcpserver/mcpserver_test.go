@@ -74,11 +74,11 @@ var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_email_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review", "broadcasts_sms_get", "broadcasts_telegram_get",
-		"captured_messages_get", "captured_messages_list", "contacts_get", "contacts_list", "custom_fields_list",
-		"email_schema", "engagement_tracking_get_for_contact", "enrollments_get", "enrollments_list", "events_actions_list",
+		"captured_messages_get", "captured_messages_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_list",
+		"email_schema", "enrollments_get", "enrollments_list", "events_actions_list",
 		"integrations_get", "integrations_list", "presets_list", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
-		"sms_consents_get", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "tracking_domains_list",
+		"tags_list", "tags_list_for_contact", "templates_get", "templates_list", "tracking_domains_list",
 		"webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get",
 		"automations_dry_run_http_step", "contacts_export", "email_lint", "rules_dry_run", "segments_preview",
 	}
@@ -542,7 +542,7 @@ func TestMCPConsentOnlyNarrows(t *testing.T) {
 
 	res := call(t, s, "unsubscribes_create", map[string]any{"destination": fixtures.ContactAliceEmail})
 	require.False(t, res.IsError, res.Text)
-	assert.Contains(t, res.Text, `"sendingSource":"broadcasts"`)
+	assert.Contains(t, res.Text, `"sendingSource":{"kind":"broadcasts"}`)
 
 	res = call(t, s, "suppressions_create", map[string]any{"destination": fixtures.ContactAliceEmail})
 	require.False(t, res.IsError, res.Text)

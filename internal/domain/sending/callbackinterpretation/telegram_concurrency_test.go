@@ -10,13 +10,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -53,7 +53,7 @@ func TestSimultaneousTelegramSTOPCallbacksConsumeOneObservation(t *testing.T) {
 	committed := testhelper.Receive(t, done, "first callback commits")
 	require.NoError(t, committed)
 	require.NoError(t, results["duplicate"])
-	stopped, err := unsubscribes.New().Get(t.Context(), scope, unsubscribes.Key{Channel: channels.Telegram, Destination: fixtures.BindingLiamDestination, Source: eligibility.SourceEverything})
+	stopped, err := unsubscribes.New().Get(t.Context(), scope, unsubscribes.Key{Channel: channels.Telegram, Destination: fixtures.BindingLiamDestination, Source: sendingsource.Everything()})
 	require.NoError(t, err)
 	require.NotNil(t, stopped)
 	transition, err := scope.Event().Query().Where(event.Action(systemevent.TelegramUnsubscribed), event.ContactID(fixtures.ContactLiamID)).Only(t.Context())

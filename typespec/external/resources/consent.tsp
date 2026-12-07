@@ -50,8 +50,8 @@ model UnsubscribeResource {
   /** Normalized destination: the lower-cased email address, the Telegram user id, or the phone number in E.164 */
   destination: string;
 
-  /** The sending source opted out of: `broadcasts`, `automation:<id>` or `everything` */
-  sendingSource: string;
+  /** The sending source opted out of */
+  sendingSource: SendingSource;
 
   /** Creation timestamp */
   createdAt: Timestamp;
@@ -66,8 +66,8 @@ model CreateUnsubscribeInput {
   @maxLength(320)
   destination: string;
 
-  /** The sending source to opt out of: `broadcasts` (default), `automation:<id>`, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel */
-  sendingSource?: string;
+  /** The sending source to opt out of: `broadcasts` (default), an Automation of the Workspace, archived or not, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel */
+  sendingSource?: SendingSourceInput;
 }
 
 /** A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number that has one */
@@ -214,18 +214,25 @@ namespace ConfirmationRequests {
     | Problem;
 }
 
-@route("/contacts/{contactId}/sms-consent")
+@route("/contacts/{contactId}/consent")
 @tag("Consent")
-namespace SmsConsents {
+namespace ContactConsents {
   /**
-   * Read whether a contact's phone may be texted: its SMS Confirmation (when and how the number
-   * consented, with the wording, source and brand it carries) and its opt-out from every SMS of the
-   * Workspace (when, and how the person stopped). Both are keyed by the number, so they follow the
-   * phone the contact has now.
+   * Read a contact's consent on every Channel it has a Destination on: its email address, its
+   * phone, and on Telegram the chat that fares best. Per Channel: the Channel state as a Broadcast
+   * meets it, the Confirmation (when and how the Destination consented, with the wording, source
+   * and brand an import or the API brought), the Suppression that stands, every opt-out that
+   * stands (the Sending source, when, how the person stopped, and the Broadcast or Automation of
+   * the message whose link or button they used), and the Engagement tracking consent of each
+   * Destination. An opt-out of one Automation is listed though the state reads `may_receive`. Each
+   * Channel also gives the Consent history of every Destination whose consent facts are kept, the
+   * ones the contact no longer holds (an email address an update replaced) included, in time order;
+   * a Channel the contact has no Destination on now but had one reads `none` with its history alone.
+   * Read this before recording an opt-out, so as not to record one that already stands.
    */
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op get(@path contactId: EntityId): SmsConsent | Problem;
+  op get(@path contactId: EntityId): ContactConsent | Problem;
 }
 
 /** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported` */
@@ -260,18 +267,5 @@ namespace EngagementTracking {
   @effect(Effect.change)
   op create(@body body: RecordEngagementTrackingInput):
     | EngagementTrackingObservationResult
-    | Problem;
-
-  /**
-   * Read whether each Destination of a contact (its email address, its phone, the Telegram user
-   * of each of its chats) is tracked: the consent
-   * recorded with who recorded it, or `default` where none is, with what it means now. The consent
-   * is keyed by the Destination, so it follows the address and the phone the contact has now.
-   */
-  @route("/contacts/{contactId}/engagement-tracking")
-  @get
-  @requiresScopes(#[ApiTokenScope.contactsRead])
-  op getForContact(@path contactId: EntityId):
-    | ContactEngagementTracking
     | Problem;
 }

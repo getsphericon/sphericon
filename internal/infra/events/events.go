@@ -26,6 +26,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -465,20 +466,20 @@ type EmailEngagement struct {
 	// The envelope an Outbound send stamps on email.sent (ADR 0015, ADR 0011):
 	// which surface sent it, under which Sending source and Sending domain, and the
 	// ids that tie the Event back to the Outbound message and the provider's copy.
-	Surface           string `json:"surface,omitempty"`
-	SendingSource     string `json:"sendingSource,omitempty"`
-	SendingDomain     string `json:"sendingDomain,omitempty"`
-	AutomationID      int64  `json:"automationId,omitempty"`
-	OutboundMessageID int64  `json:"outboundMessageId,omitempty"`
-	ProviderMessageID string `json:"providerMessageId,omitempty"`
+	Surface           string             `json:"surface,omitempty"`
+	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
+	SendingDomain     string             `json:"sendingDomain,omitempty"`
+	AutomationID      int64              `json:"automationId,omitempty"`
+	OutboundMessageID int64              `json:"outboundMessageId,omitempty"`
+	ProviderMessageID string             `json:"providerMessageId,omitempty"`
 	// The version and the Step of the Automation message an open or a click is about (ADR 0122),
 	// as the message holds them: a credit the click earns names its Step (ADR 0191).
 	AutomationStep *automationstep.Sent `json:"automationStep,omitempty"`
 	// Captured is set when the send went through a sender that delivers nowhere outside (a
 	// Test inbox): Activity says "captured, not delivered".
 	Captured bool `json:"captured,omitempty"`
-	// Via is how the person unsubscribed, on email.unsubscribed: one of UnsubscribedBy* (the row of
-	// an email opt-out says none).
+	// Via is how the person unsubscribed, on email.unsubscribed: one of UnsubscribedBy*, as the
+	// opt-out's row says.
 	Via string `json:"via,omitempty"`
 }
 
@@ -493,7 +494,7 @@ func (e *EmailEngagement) Project() Projection {
 	setNonZero(props, "broadcastId", e.BroadcastID)
 	setNonZero(props, "url", e.URL)
 	setNonZero(props, "surface", e.Surface)
-	setNonZero(props, "sendingSource", e.SendingSource)
+	setNonZero(props, sendingSourceProperty, e.SendingSource)
 	setNonZero(props, "sendingDomain", e.SendingDomain)
 	setNonZero(props, "providerMessageId", e.ProviderMessageID)
 	setNonZero(props, "automationId", e.AutomationID)
@@ -536,11 +537,11 @@ type EmailDelivery struct {
 	// matched it.
 	ProviderMessageID string `json:"providerMessageId,omitempty"`
 	// The Outbound message the notice was linked to, and where that message came from.
-	OutboundMessageID int64  `json:"outboundMessageId,omitempty"`
-	Surface           string `json:"surface,omitempty"`
-	SendingSource     string `json:"sendingSource,omitempty"`
-	BroadcastID       int64  `json:"broadcastId,omitempty"`
-	AutomationID      int64  `json:"automationId,omitempty"`
+	OutboundMessageID int64              `json:"outboundMessageId,omitempty"`
+	Surface           string             `json:"surface,omitempty"`
+	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
+	BroadcastID       int64              `json:"broadcastId,omitempty"`
+	AutomationID      int64              `json:"automationId,omitempty"`
 	// DedupID is the stable upstream id (e.g. SNS messageId + recipient) used as
 	// part of the Event's namespaced source identity, so a provider redelivery is a repeat.
 	DedupID string `json:"dedupId,omitempty"`
@@ -561,7 +562,7 @@ func (e *EmailDelivery) Project() Projection {
 	setNonZero(props, "reason", e.Reason)
 	setNonZero(props, "providerMessageId", e.ProviderMessageID)
 	setNonZero(props, "surface", e.Surface)
-	setNonZero(props, "sendingSource", e.SendingSource)
+	setNonZero(props, sendingSourceProperty, e.SendingSource)
 	setNonZero(props, outboundMessageIDProperty, e.OutboundMessageID)
 	setNonZero(props, "broadcastId", e.BroadcastID)
 	setNonZero(props, "automationId", e.AutomationID)

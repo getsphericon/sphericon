@@ -11,11 +11,13 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // CapturedMessageCreate is the builder for creating a CapturedMessage entity.
@@ -87,15 +89,29 @@ func (_c *CapturedMessageCreate) SetSurface(v capturedmessage.Surface) *Captured
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (_c *CapturedMessageCreate) SetSendingSource(v string) *CapturedMessageCreate {
+func (_c *CapturedMessageCreate) SetSendingSource(v sendingsource.Kind) *CapturedMessageCreate {
 	_c.mutation.SetSendingSource(v)
 	return _c
 }
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (_c *CapturedMessageCreate) SetNillableSendingSource(v *string) *CapturedMessageCreate {
+func (_c *CapturedMessageCreate) SetNillableSendingSource(v *sendingsource.Kind) *CapturedMessageCreate {
 	if v != nil {
 		_c.SetSendingSource(*v)
+	}
+	return _c
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (_c *CapturedMessageCreate) SetAutomationID(v int64) *CapturedMessageCreate {
+	_c.mutation.SetAutomationID(v)
+	return _c
+}
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (_c *CapturedMessageCreate) SetNillableAutomationID(v *int64) *CapturedMessageCreate {
+	if v != nil {
+		_c.SetAutomationID(*v)
 	}
 	return _c
 }
@@ -191,6 +207,11 @@ func (_c *CapturedMessageCreate) SetOutboundMessage(v *OutboundMessage) *Capture
 	return _c.SetOutboundMessageID(v.ID)
 }
 
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (_c *CapturedMessageCreate) SetAutomation(v *Automation) *CapturedMessageCreate {
+	return _c.SetAutomationID(v.ID)
+}
+
 // Mutation returns the CapturedMessageMutation object of the builder.
 func (_c *CapturedMessageCreate) Mutation() *CapturedMessageMutation {
 	return _c.mutation
@@ -260,6 +281,11 @@ func (_c *CapturedMessageCreate) check() error {
 	if v, ok := _c.mutation.Surface(); ok {
 		if err := capturedmessage.SurfaceValidator(v); err != nil {
 			return &ValidationError{Name: "surface", err: fmt.Errorf(`ent: validator failed for field "CapturedMessage.surface": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.SendingSource(); ok {
+		if err := capturedmessage.SendingSourceValidator(v); err != nil {
+			return &ValidationError{Name: "sending_source", err: fmt.Errorf(`ent: validator failed for field "CapturedMessage.sending_source": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Recipient(); !ok {
@@ -348,7 +374,7 @@ func (_c *CapturedMessageCreate) createSpec() (*CapturedMessage, *sqlgraph.Creat
 		_node.Surface = value
 	}
 	if value, ok := _c.mutation.SendingSource(); ok {
-		_spec.SetField(capturedmessage.FieldSendingSource, field.TypeString, value)
+		_spec.SetField(capturedmessage.FieldSendingSource, field.TypeEnum, value)
 		_node.SendingSource = &value
 	}
 	if value, ok := _c.mutation.Recipient(); ok {
@@ -436,6 +462,23 @@ func (_c *CapturedMessageCreate) createSpec() (*CapturedMessage, *sqlgraph.Creat
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.OutboundMessageID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AutomationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   capturedmessage.AutomationTable,
+			Columns: []string{capturedmessage.AutomationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.AutomationID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -560,6 +603,9 @@ func (u *CapturedMessageUpsertOne) UpdateNewValues() *CapturedMessageUpsertOne {
 		}
 		if _, exists := u.create.mutation.SendingSource(); exists {
 			s.SetIgnore(capturedmessage.FieldSendingSource)
+		}
+		if _, exists := u.create.mutation.AutomationID(); exists {
+			s.SetIgnore(capturedmessage.FieldAutomationID)
 		}
 		if _, exists := u.create.mutation.Recipient(); exists {
 			s.SetIgnore(capturedmessage.FieldRecipient)
@@ -861,6 +907,9 @@ func (u *CapturedMessageUpsertBulk) UpdateNewValues() *CapturedMessageUpsertBulk
 			}
 			if _, exists := b.mutation.SendingSource(); exists {
 				s.SetIgnore(capturedmessage.FieldSendingSource)
+			}
+			if _, exists := b.mutation.AutomationID(); exists {
+				s.SetIgnore(capturedmessage.FieldAutomationID)
 			}
 			if _, exists := b.mutation.Recipient(); exists {
 				s.SetIgnore(capturedmessage.FieldRecipient)

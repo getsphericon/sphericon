@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -131,7 +132,7 @@ func TestATokenThatDoesNotStandBindsNothing(t *testing.T) {
 	forged, err := messagetoken.New("another-secret", "https://app.test", time.Now).LinkIdentityToken(bob, time.Now())
 	require.NoError(t, err)
 	unsubscribe, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
-		Channel: channels.Email, Source: "broadcasts", Destination: fixtures.ContactBobEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID,
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactBobEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID,
 	})
 	require.NoError(t, err)
 	confirm, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: fixtures.ContactBobEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID})

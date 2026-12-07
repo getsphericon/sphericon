@@ -44,8 +44,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -74,6 +75,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -323,8 +325,12 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilStepID
 // goverter:extend nilSendCap
 // goverter:extend nilOptOutVia
-// goverter:extend nilSmsConfirmation
-// goverter:extend nilSmsOptOut
+// goverter:extend nilDestinationConfirmation
+// goverter:extend nilDestinationSuppression
+// goverter:extend nilOptOutMessage
+// goverter:extend nilConfirmationProvenance
+// goverter:extend nilSuppressionReason
+// goverter:extend nilSourceToResource
 // goverter:extend nilEngagementTrackingProvenance
 // goverter:extend nilHoldReason
 // goverter:extend nilEmailAddress
@@ -677,14 +683,14 @@ type Converter interface {
 	// goverter:map IntegrationID IntegrationId
 	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
-	// goverter:map SendingSource SendingSource | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
+	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToResource(source *ent.CapturedMessage) externalapi.CapturedMessageResource
 	// The list leaves the content out.
 	// goverter:map FromEmail From
 	// goverter:map IntegrationID IntegrationId
 	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
-	// goverter:map SendingSource SendingSource | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
+	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToSummary(source *ent.CapturedMessage) externalapi.CapturedMessageSummary
 	// goverter:useEmptyOnNil:slice
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []externalapi.CapturedMessageSummary
@@ -861,17 +867,39 @@ type Converter interface {
 	AuditTargetToResource(source auditlog.View) externalapi.AuditTarget
 
 	SuppressionToResource(source *ent.Suppression) externalapi.SuppressionResource
+	// goverter:map . SendingSource | unsubscribeSendingSource
 	UnsubscribeToResource(source *ent.Unsubscribe) externalapi.UnsubscribeResource
 	ConfirmationToResource(source *ent.Confirmation) externalapi.ConfirmationResource
-	SmsConsentToResource(source confirmations.ContactSMS) externalapi.SmsConsent
-	SmsOptOutToResource(source *confirmations.SMSOptOut) externalapi.SmsOptOut
-	// goverter:map CreatedAt ConfirmedAt
-	SmsConfirmationToResource(source *ent.Confirmation) externalapi.SmsConfirmation
 
 	// The Engagement tracking consent of a Destination (ADR 0120), and what an observation did.
 	EngagementTrackingConsentToResource(source engagementtracking.Consent) externalapi.EngagementTrackingConsent
-	ContactEngagementTrackingToResource(source engagementtracking.ContactConsents) externalapi.ContactEngagementTracking
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) externalapi.EngagementTrackingObservationResult
+	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).
+	// goverter:useEmptyOnNil:slice
+	ContactConsentToResource(source contactconsent.Consent) externalapi.ContactConsent
+	// goverter:useEmptyOnNil:slice
+	ChannelConsentToResource(source contactconsent.Channel) externalapi.ChannelConsent
+	// A Channel state is Send eligibility's (ADR 0213): the two enums hold the same members, so one
+	// added on either side alone fails generation.
+	// goverter:enum:transform value
+	ChannelStateToResource(source eligibility.State) externalapi.ChannelState
+	// goverter:enum:transform value
+	ChannelStateChannelToResource(source channels.Channel) externalapi.ChannelStateChannel
+	// goverter:map At ConfirmedAt
+	DestinationConfirmationToResource(source eligibility.ConfirmationFact) externalapi.DestinationConfirmation
+	// goverter:map At SuppressedAt
+	DestinationSuppressionToResource(source eligibility.SuppressionFact) externalapi.DestinationSuppression
+	// goverter:map Source SendingSource | sourceToResource
+	// goverter:map At OptedOutAt
+	StandingOptOutToResource(source contactconsent.OptOut) externalapi.StandingOptOut
+	OptOutMessageToResource(source contactconsent.Message) externalapi.OptOutMessage
+	// A Destination's Consent history (ADR 0141), past Destinations included.
+	// goverter:useEmptyOnNil:slice
+	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) externalapi.DestinationConsentHistory
+	// goverter:map EvidenceSource Source
+	ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) externalapi.ConsentHistoryEntry
+	// goverter:enum:transform value
+	ConsentHistoryKindToResource(source contactconsent.HistoryKind) externalapi.ConsentHistoryKind
 	// goverter:enum:transform value
 	EngagementTrackingChannelToResource(source channels.Channel) externalapi.EngagementTrackingChannel
 	// goverter:enum:transform value
@@ -890,9 +918,11 @@ type Converter interface {
 	VisitorToExport(source *ent.Visitor) externalapi.ContactExportVisitor
 	// goverter:map . Properties | eventProperties
 	EventToExport(source *ent.Event) externalapi.ContactExportEvent
+	// goverter:map . SendingSource | unsubscribeSendingSource
 	UnsubscribeToExport(source *ent.Unsubscribe) externalapi.ContactExportUnsubscribe
 	SuppressionToExport(source *ent.Suppression) externalapi.ContactExportSuppression
 	ConfirmationToExport(source *ent.Confirmation) externalapi.ContactExportConfirmation
+	// goverter:map . SendingSource | outboundMessageSendingSource
 	OutboundMessageToExport(source *ent.OutboundMessage) externalapi.ContactExportOutboundMessage
 	BroadcastRecipientToExport(source *ent.BroadcastRecipient) externalapi.ContactExportBroadcastRecipient
 
@@ -1029,6 +1059,8 @@ type Converter interface {
 	TrackingReasonToResource(source trackingdomain.Reason) externalapi.TrackingReason
 	// goverter:enum:transform value
 	SkippedReasonToResource(source skipreason.Reason) externalapi.SkippedReason
+	// goverter:enum:transform value
+	SendingSourceKindToResource(source sendingsource.Kind) externalapi.SendingSourceKind
 	// goverter:enum:transform value
 	DeferralCauseToResource(source deferralcause.Cause) externalapi.DeferralCause
 	// goverter:map Member Reason
@@ -1533,22 +1565,6 @@ func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAct
 	})
 }
 
-// nilSmsConfirmation is absent exactly when the phone has no SMS Confirmation.
-func nilSmsConfirmation(c Converter, v *ent.Confirmation) externalapi.NilSmsConfirmation {
-	if v == nil {
-		return externalapi.NilSmsConfirmation{Null: true}
-	}
-	return externalapi.NewNilSmsConfirmation(c.SmsConfirmationToResource(v))
-}
-
-// nilSmsOptOut is absent exactly when the phone has no SMS opt-out.
-func nilSmsOptOut(c Converter, v *confirmations.SMSOptOut) externalapi.NilSmsOptOut {
-	if v == nil {
-		return externalapi.NilSmsOptOut{Null: true}
-	}
-	return externalapi.NewNilSmsOptOut(c.SmsOptOutToResource(v))
-}
-
 func nilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.NilOptOutVia {
 	return convert.NilVia[externalapi.NilOptOutVia](v, c.OptOutViaToResource)
 }
@@ -1731,4 +1747,78 @@ func attentionWebhookEndpointType(needsattentionreport.ObjectType) externalapi.A
 
 func workspaceAddress(c Converter, ws *ent.Workspace) externalapi.NilPostalAddress {
 	return convert.NilVia[externalapi.NilPostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
+}
+
+// sendingSource is a Sending source as the contract shows it: its kind, and the Automation of an
+// `automation` source.
+func sendingSource(c Converter, kind sendingsource.Kind, automationID *int64) externalapi.SendingSource {
+	return externalapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID)}
+}
+
+// nilSendingSource is the Sending source of a message, null for one that carries none.
+func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64) externalapi.NilSendingSource {
+	if kind == nil {
+		return externalapi.NilSendingSource{Null: true}
+	}
+	return externalapi.NewNilSendingSource(sendingSource(c, *kind, automationID))
+}
+
+// unsubscribeSendingSource is the Sending source an opt-out is of.
+func unsubscribeSendingSource(c Converter, u *ent.Unsubscribe) externalapi.SendingSource {
+	return sendingSource(c, u.SendingSource, u.AutomationID)
+}
+
+// outboundMessageSendingSource is the Sending source of a message: an Automation's names the
+// message's own Automation.
+func outboundMessageSendingSource(c Converter, m *ent.OutboundMessage) externalapi.NilSendingSource {
+	if m.SendingSource == nil || *m.SendingSource != sendingsource.KindAutomation {
+		return nilSendingSource(c, m.SendingSource, nil)
+	}
+	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+}
+
+// capturedMessageSendingSource is the Sending source of a captured message, null for one of a
+// Transactional or Test send.
+func capturedMessageSendingSource(c Converter, m *ent.CapturedMessage) externalapi.NilSendingSource {
+	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+}
+
+// nilDestinationConfirmation is null exactly when the Destination holds no Confirmation.
+func nilDestinationConfirmation(c Converter, v *eligibility.ConfirmationFact) externalapi.NilDestinationConfirmation {
+	return convert.NilVia[externalapi.NilDestinationConfirmation](v, c.DestinationConfirmationToResource)
+}
+
+// nilDestinationSuppression is null exactly when no Suppression stands on the Destination.
+func nilDestinationSuppression(c Converter, v *eligibility.SuppressionFact) externalapi.NilDestinationSuppression {
+	return convert.NilVia[externalapi.NilDestinationSuppression](v, c.DestinationSuppressionToResource)
+}
+
+// nilOptOutMessage is null exactly when the opt-out's Event names no message.
+func nilOptOutMessage(c Converter, v *contactconsent.Message) externalapi.NilOptOutMessage {
+	return convert.NilVia[externalapi.NilOptOutMessage](v, c.OptOutMessageToResource)
+}
+
+// sourceToResource is a Sending source as the contract shows it.
+func sourceToResource(c Converter, src sendingsource.Source) externalapi.SendingSource {
+	automationID, isAutomation := src.AutomationID()
+	if !isAutomation {
+		return sendingSource(c, src.Kind(), nil)
+	}
+	return sendingSource(c, src.Kind(), &automationID)
+}
+
+func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) externalapi.NilConfirmationProvenance {
+	return convert.NilVia[externalapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
+}
+
+func nilSuppressionReason(c Converter, v *suppression.Reason) externalapi.NilSuppressionReason {
+	return convert.NilVia[externalapi.NilSuppressionReason](v, c.SuppressionReasonToResource)
+}
+
+// nilSourceToResource is a Sending source as the contract shows it, null where none is named.
+func nilSourceToResource(c Converter, v *sendingsource.Source) externalapi.NilSendingSource {
+	if v == nil {
+		return externalapi.NilSendingSource{Null: true}
+	}
+	return externalapi.NewNilSendingSource(sourceToResource(c, *v))
 }

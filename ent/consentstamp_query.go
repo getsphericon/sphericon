@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -20,12 +21,13 @@ import (
 // ConsentStampQuery is the builder for querying ConsentStamp entities.
 type ConsentStampQuery struct {
 	config
-	ctx           *QueryContext
-	order         []consentstamp.OrderOption
-	inters        []Interceptor
-	predicates    []predicate.ConsentStamp
-	withWorkspace *WorkspaceQuery
-	modifiers     []func(*sql.Selector)
+	ctx            *QueryContext
+	order          []consentstamp.OrderOption
+	inters         []Interceptor
+	predicates     []predicate.ConsentStamp
+	withWorkspace  *WorkspaceQuery
+	withAutomation *AutomationQuery
+	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -77,6 +79,28 @@ func (_q *ConsentStampQuery) QueryWorkspace() *WorkspaceQuery {
 			sqlgraph.From(consentstamp.Table, consentstamp.FieldID, selector),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, consentstamp.WorkspaceTable, consentstamp.WorkspaceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAutomation chains the current query on the "automation" edge.
+func (_q *ConsentStampQuery) QueryAutomation() *AutomationQuery {
+	query := (&AutomationClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(consentstamp.Table, consentstamp.FieldID, selector),
+			sqlgraph.To(automation.Table, automation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, consentstamp.AutomationTable, consentstamp.AutomationColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -271,12 +295,13 @@ func (_q *ConsentStampQuery) Clone() *ConsentStampQuery {
 		return nil
 	}
 	return &ConsentStampQuery{
-		config:        _q.config,
-		ctx:           _q.ctx.Clone(),
-		order:         append([]consentstamp.OrderOption{}, _q.order...),
-		inters:        append([]Interceptor{}, _q.inters...),
-		predicates:    append([]predicate.ConsentStamp{}, _q.predicates...),
-		withWorkspace: _q.withWorkspace.Clone(),
+		config:         _q.config,
+		ctx:            _q.ctx.Clone(),
+		order:          append([]consentstamp.OrderOption{}, _q.order...),
+		inters:         append([]Interceptor{}, _q.inters...),
+		predicates:     append([]predicate.ConsentStamp{}, _q.predicates...),
+		withWorkspace:  _q.withWorkspace.Clone(),
+		withAutomation: _q.withAutomation.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -292,6 +317,17 @@ func (_q *ConsentStampQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) *Conse
 		opt(query)
 	}
 	_q.withWorkspace = query
+	return _q
+}
+
+// WithAutomation tells the query-builder to eager-load the nodes that are connected to
+// the "automation" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ConsentStampQuery) WithAutomation(opts ...func(*AutomationQuery)) *ConsentStampQuery {
+	query := (&AutomationClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAutomation = query
 	return _q
 }
 
@@ -373,8 +409,9 @@ func (_q *ConsentStampQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*ConsentStamp{}
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [2]bool{
 			_q.withWorkspace != nil,
+			_q.withAutomation != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -404,6 +441,12 @@ func (_q *ConsentStampQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
+	if query := _q.withAutomation; query != nil {
+		if err := _q.loadAutomation(ctx, query, nodes, nil,
+			func(n *ConsentStamp, e *Automation) { n.Edges.Automation = e }); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
 }
 
@@ -429,6 +472,38 @@ func (_q *ConsentStampQuery) loadWorkspace(ctx context.Context, query *Workspace
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "workspace_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *ConsentStampQuery) loadAutomation(ctx context.Context, query *AutomationQuery, nodes []*ConsentStamp, init func(*ConsentStamp), assign func(*ConsentStamp, *Automation)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*ConsentStamp)
+	for i := range nodes {
+		if nodes[i].AutomationID == nil {
+			continue
+		}
+		fk := *nodes[i].AutomationID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(automation.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "automation_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -467,6 +542,9 @@ func (_q *ConsentStampQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withWorkspace != nil {
 			_spec.Node.AddColumnOnce(consentstamp.FieldWorkspaceID)
+		}
+		if _q.withAutomation != nil {
+			_spec.Node.AddColumnOnce(consentstamp.FieldAutomationID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

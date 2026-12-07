@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 
@@ -14,8 +15,26 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func trackingParams(contactID int64) siteapi.SiteEngagementTrackingGetParams {
-	return siteapi.SiteEngagementTrackingGetParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID)}
+func trackingParams(contactID int64) siteapi.SiteContactConsentsGetParams {
+	return siteapi.SiteContactConsentsGetParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID)}
+}
+
+// pageTracking is the Engagement tracking consent of each Destination of a Contact, in the order the
+// Contact's page lists them.
+type pageTracking struct {
+	Destinations []siteapi.EngagementTrackingConsent
+}
+
+// readTracking reads the Engagement tracking consent of a Contact's Destinations from its consent
+// read, as the Contact's page does.
+func readTracking(ctx context.Context, c *siteapi.Client, params siteapi.SiteContactConsentsGetParams) (*pageTracking, error) {
+	read, err := c.SiteContactConsentsGet(ctx, params)
+	if err != nil {
+		return nil, err
+	}
+	return &pageTracking{Destinations: lo.FlatMap(read.Channels, func(ch siteapi.ChannelConsent, _ int) []siteapi.EngagementTrackingConsent {
+		return ch.EngagementTracking
+	})}, nil
 }
 
 func trackingRecordParams(contactID int64) siteapi.SiteEngagementTrackingCreateParams {
@@ -37,11 +56,11 @@ func TestAMemberRecordsARefusalOfTrackingOnTheContactCard(t *testing.T) {
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
 
-	before, err := member.SiteEngagementTrackingGet(ctx, trackingParams(fixtures.ContactAliceID))
+	before, err := readTracking(ctx, member, trackingParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
 	recorded, err := member.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactAliceEmail, siteapi.EngagementTrackingStateDenied), trackingRecordParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
-	after, err := member.SiteEngagementTrackingGet(ctx, trackingParams(fixtures.ContactAliceID))
+	after, err := readTracking(ctx, member, trackingParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
 
 	beforeDestinations := consentDestinations(before.Destinations)
@@ -71,7 +90,7 @@ func TestAMembersGrantAppliesWhereNothingStandsAndIsAConflictOverARefusal(t *tes
 	_, err = member.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactAliceEmail, siteapi.EngagementTrackingStateDenied), trackingRecordParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
 	_, regrant := member.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactAliceEmail, siteapi.EngagementTrackingStateGranted), trackingRecordParams(fixtures.ContactAliceID))
-	read, err := member.SiteEngagementTrackingGet(ctx, trackingParams(fixtures.ContactAliceID))
+	read, err := readTracking(ctx, member, trackingParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.EngagementTrackingReadingGranted, granted.Consent.State)
@@ -92,9 +111,9 @@ func TestTrackingConsentOnTheCardIsTheContactsOwnAndNotFoundInAnotherWorkspace(t
 	ctx := t.Context()
 
 	_, notHers := owner.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactBobEmail, siteapi.EngagementTrackingStateDenied), trackingRecordParams(fixtures.ContactAliceID))
-	_, foreignRead := owner.SiteEngagementTrackingGet(ctx, trackingParams(fixtures.TyrellMatrixConfirmedID))
+	_, foreignRead := readTracking(ctx, owner, trackingParams(fixtures.TyrellMatrixConfirmedID))
 	_, foreignWrite := owner.SiteEngagementTrackingCreate(ctx, trackingOfEmail(fixtures.ContactAliceEmail, siteapi.EngagementTrackingStateDenied), trackingRecordParams(fixtures.TyrellMatrixConfirmedID))
-	bob, err := owner.SiteEngagementTrackingGet(ctx, trackingParams(fixtures.ContactBobID))
+	bob, err := readTracking(ctx, owner, trackingParams(fixtures.ContactBobID))
 	require.NoError(t, err)
 
 	testhelper.SiteRefusal(t, notHers, http.StatusUnprocessableEntity)
@@ -113,7 +132,7 @@ func consentDestinations(consents []siteapi.EngagementTrackingConsent) []string 
 // destinationsOnCard is the Channel and Destination of each consent the card lists for a Contact.
 func destinationsOnCard(t *testing.T, member *siteapi.Client, contactID int64) map[siteapi.EngagementTrackingChannel]string {
 	t.Helper()
-	read, err := member.SiteEngagementTrackingGet(t.Context(), trackingParams(contactID))
+	read, err := readTracking(t.Context(), member, trackingParams(contactID))
 	require.NoError(t, err)
 	out := map[siteapi.EngagementTrackingChannel]string{}
 	for _, d := range read.Destinations {

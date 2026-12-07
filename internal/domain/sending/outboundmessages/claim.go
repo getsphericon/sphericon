@@ -312,8 +312,9 @@ func (m *Module) newMessage(s *ent.Scoped, req Request, dest string, g gateResul
 	if g.as.sendingDomain != "" {
 		create.SetSendingDomain(g.as.sendingDomain)
 	}
-	if req.source() != "" {
-		create.SetSendingSource(req.source())
+	if src := req.source(); !src.IsZero() {
+		// An Automation's source names the message's own Automation, which its Ref stamps.
+		create.SetSendingSource(src.Kind())
 	}
 	if contactID := req.contactID(); contactID != 0 {
 		create.SetContactID(contactID)

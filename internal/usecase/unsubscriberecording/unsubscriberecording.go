@@ -12,8 +12,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -32,18 +32,20 @@ type UseCase struct {
 	automations *automations.Module
 	unsubs      *unsubscribes.Module
 	stops       *channelstop.Module
+	consent     *contactconsent.Module
 	now         func() time.Time
 }
 
 // New builds the unsubscribe use case over the bus, Outbound send, which reads the Broadcast or
 // Automation a text came from, the Automations, whose Enrollment an unsubscribe from one exits,
 // the opt-outs, which an opt-out by hand is read back from, the Channel stops, which record an
-// opt-out on email, telegram and sms with its contacts effects, and the Instance clock.
+// opt-out on email, telegram and sms with its contacts effects, the consent read, which a
+// Contact's opt-out from its page answers, and the Instance clock.
 func New(bus *events.Bus, out *outboundmessages.Module, enrollments *automations.Module, unsubs *unsubscribes.Module,
-	stops *channelstop.Module, now func() time.Time,
+	stops *channelstop.Module, consent *contactconsent.Module, now func() time.Time,
 ) *UseCase {
 	return &UseCase{
-		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, now: now,
+		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, consent: consent, now: now,
 	}
 }
 
@@ -61,10 +63,18 @@ func (u *UseCase) RecordLink(ctx context.Context, s *ent.Scoped, target linktarg
 	return u.record(ctx, s, target, stop{via: events.UnsubscribedByLink, at: u.now()})
 }
 
-// stop is how and when an opt-out recorded through the link's effects was made: by the link or by
-// hand through the API, now.
+// RecordOneClick is RecordLink for a mailbox provider's one-click request on an email's
+// `List-Unsubscribe` link (RFC 8058): the same effects, the opt-out made `one_click`. A token of
+// another Channel, which no `List-Unsubscribe` header carries, records as its link does.
+func (u *UseCase) RecordOneClick(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) error {
+	return u.record(ctx, s, target, stop{via: events.UnsubscribedByOneClick, at: u.now()})
+}
+
+// stop is how and when an opt-out recorded through the link's effects was made: by the link, by a
+// one-click request or by hand through the API, now.
 type stop struct {
-	// via is one of events.UnsubscribedBy*, which email.unsubscribed carries.
+	// via is one of events.UnsubscribedBy*, which an email opt-out's row and email.unsubscribed
+	// carry; a Telegram or SMS link records `link` whatever it says.
 	via string
 	at  time.Time
 	// byHand is an opt-out made by another route than a link: it names the Contact whose address
@@ -75,7 +85,7 @@ type stop struct {
 // record is RecordLink for an opt-out made as st says.
 func (u *UseCase) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, st stop) error {
 	target.Destination = emailcase.Of(target.Destination)
-	if target.Destination == "" || target.WorkspaceID == 0 || target.Source == "" || target.Channel == "" {
+	if target.Destination == "" || target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
 		return nil
 	}
 	// The Workspace comes from the signed unsubscribe token (no membership or api
@@ -123,13 +133,17 @@ func (u *UseCase) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publ
 	return u.stops.PublishEmailStop(ctx, sc, stopped)
 }
 
-// stopTelegram records the opt-out of a Telegram link with the Channel stops' Telegram effects (on
-// email the email.unsubscribed Event says how, on Telegram the row does) and adds the effects above
-// contacts (exitAndAttribute) before the telegram.unsubscribed of every Contact the user is Bound
-// to, in the transaction sc is bound to.
+// stopTelegram records the opt-out of a Telegram link with the Channel stops' Telegram effects (the
+// row and telegram.unsubscribed say `link`, and the Event names the bot the message went out
+// through) and adds the effects above contacts (exitAndAttribute) before the telegram.unsubscribed
+// of every Contact the user is Bound to, in the transaction sc is bound to.
 func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, st stop) error {
+	origin, err := u.out.FindOrigin(ctx, sc, target.OutboundMessageID)
+	if err != nil {
+		return err
+	}
 	stopped, err := u.stops.StopTelegramByLink(ctx, sc, channelstop.TelegramLinkStop{
-		Destination: target.Destination, Source: target.Source, At: st.at,
+		Destination: target.Destination, Source: target.Source, At: st.at, IntegrationID: origin.IntegrationID,
 		ContactID: target.ContactID, BroadcastID: target.BroadcastID, OutboundMessageID: target.OutboundMessageID,
 	})
 	if err != nil || !stopped.Recorded() {
@@ -146,7 +160,7 @@ func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.P
 // Automation exits its active Enrollment (two effects from one action), and one by a link in a
 // message is attributed to it.
 func (u *UseCase) exitAndAttribute(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, at time.Time) error {
-	if automationID, isAutomation := eligibility.ParseAutomationSource(target.Source); isAutomation && target.ContactID != 0 {
+	if automationID, isAutomation := target.Source.AutomationID(); isAutomation && target.ContactID != 0 {
 		if _, err := u.automations.Exit(ctx, sc, automationID, target.ContactID); err != nil {
 			return err
 		}

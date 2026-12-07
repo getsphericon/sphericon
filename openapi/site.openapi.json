@@ -3802,6 +3802,9 @@
             "$ref": "#/components/parameters/SiteAutomationsListFilter.state"
           },
           {
+            "$ref": "#/components/parameters/SiteAutomationsListFilter.sendsEmail"
+          },
+          {
             "$ref": "#/components/parameters/SiteAutomationsListFilter.sort"
           },
           {
@@ -6718,6 +6721,21 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.country"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.emailState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.smsState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.telegramState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.emailOptedOutOf"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.emailOptedOutOfAutomationId"
           }
         ],
         "responses": {
@@ -6931,16 +6949,16 @@
     "/workspaces/{workspaceId}/contacts/lookup": {
       "get": {
         "operationId": "SiteContacts_lookup",
-        "description": "Look up what the Workspace holds for one email address (a Privacy request):\ncounts only. An address nothing holds answers with zeros, not 404. Owner or admin only.",
+        "description": "Look up what the Workspace holds for one email address or phone number (a Privacy request):\ncounts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address\nnothing holds answers with zeros and empty lists, not 404. Owner or admin only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteContactResourceParentKey"
           },
           {
-            "name": "email",
+            "name": "address",
             "in": "query",
             "required": true,
-            "description": "The email address, as typed. The schema checks no format: the server trims and lowercases\nit, and refuses it (422) unless it is a single plain address.",
+            "description": "The email address or the phone number, as typed. The schema checks no format: the server\nreads a value with an `@` as an email address, trimmed and lowercased, and any other as a\nphone number with its country code, and refuses it (422) unless it is a single plain address\nor a valid number.",
             "schema": {
               "type": "string",
               "maxLength": 320
@@ -7083,10 +7101,10 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking": {
+    "/workspaces/{workspaceId}/contacts/{contactId}/consent": {
       "get": {
-        "operationId": "SiteEngagementTracking_get",
-        "description": "Read whether each Destination of a contact (its email address, its phone, the Telegram user\nof each of its chats) is tracked: the consent\nrecorded with who recorded it, or `default` where none is, with what the Workspace's default\nmeans now",
+        "operationId": "SiteContactConsents_get",
+        "description": "Read the contact's consent on every Channel it has a Destination on: the Channel state, the\nConfirmation with its evidence, the Suppression, every standing opt-out with its Sending\nsource, when, how and the message it answered, the Engagement tracking consent, and the\nConsent history of each Destination, past ones included, as the API's consent read of a\ncontact gives them",
         "parameters": [
           {
             "name": "workspaceId",
@@ -7111,7 +7129,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ContactEngagementTracking"
+                  "$ref": "#/components/schemas/ContactConsent"
                 }
               }
             }
@@ -7127,9 +7145,11 @@
             }
           }
         },
-        "tags": ["Site engagement tracking"],
+        "tags": ["Site Consent"],
         "x-required-permissions": []
-      },
+      }
+    },
+    "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking": {
       "post": {
         "operationId": "SiteEngagementTracking_create",
         "description": "Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of\nthe contact's Destinations, as `manual`, now. A `denied` always applies and is kept in the\nimmutable `<channel>.engagement_tracking_denied` event; a `granted` is refused with a conflict over\na standing `denied`: only the person can lift a refusal. 422 when the Destination is not the\ncontact's.",
@@ -7180,6 +7200,64 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SiteRecordEngagementTrackingInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/contacts/{contactId}/opt-outs": {
+      "post": {
+        "operationId": "SiteContactOptOuts_create",
+        "description": "Record an opt-out the contact made by another route (a call, a reply) of its Destination on a\nChannel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out\nof an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the\nTelegram user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact\nhas no Destination on the Channel, for a source the Channel does not take, and for an Automation\nthat is archived, sends no email or is not the Workspace's. Answers the contact's consent after it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "contactId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactConsent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Consent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactOptOutInput"
               }
             }
           }
@@ -7242,102 +7320,6 @@
             }
           }
         },
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/contacts/{contactId}/sms-consent": {
-      "get": {
-        "operationId": "SiteSmsConsents_get",
-        "description": "Read the SMS Confirmation and opt-out of a contact's phone",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SmsConsent"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site SMS consent"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/contacts/{contactId}/sms-opt-outs": {
-      "post": {
-        "operationId": "SiteSmsConsents_optOut",
-        "description": "Record an SMS opt-out that reached you by another route (an email, a call): the contact's\nnumber gets no more texts from the Workspace. Idempotent. 422 when the contact has no phone.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SmsConsent"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site SMS consent"],
         "x-required-permissions": []
       }
     },
@@ -8209,6 +8191,26 @@
             "description": "Filter by the email associated with the event",
             "schema": {
               "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "broadcastId",
+            "in": "query",
+            "required": false,
+            "description": "Filter by the Broadcast whose message the event is about",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          },
+          {
+            "name": "automationId",
+            "in": "query",
+            "required": false,
+            "description": "Filter by the Automation the event is about (an Enrollment's, or the one whose message it\nis about)",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
             },
             "explode": false
           },
@@ -12681,6 +12683,16 @@
         },
         "explode": false
       },
+      "SiteAutomationsListFilter.sendsEmail": {
+        "name": "sendsEmail",
+        "in": "query",
+        "required": false,
+        "description": "true keeps the automations whose live version has an email step, in any of its paths",
+        "schema": {
+          "type": "boolean"
+        },
+        "explode": false
+      },
       "SiteAutomationsListFilter.sort": {
         "name": "sort",
         "in": "query",
@@ -12881,6 +12893,50 @@
         },
         "explode": false
       },
+      "SiteContactsListFilter.emailOptedOutOf": {
+        "name": "emailOptedOutOf",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending\nsource: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived\nones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.",
+        "schema": {
+          "$ref": "#/components/schemas/SendingSourceKind"
+        },
+        "explode": false
+      },
+      "SiteContactsListFilter.emailOptedOutOfAutomationId": {
+        "name": "emailOptedOutOfAutomationId",
+        "in": "query",
+        "required": false,
+        "description": "The Automation of an `automation` `emailOptedOutOf`; absent with every other kind",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        },
+        "explode": false
+      },
+      "SiteContactsListFilter.emailState": {
+        "name": "emailState",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts whose `ChannelState` on email is one of these; every state when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ChannelState"
+          }
+        }
+      },
+      "SiteContactsListFilter.smsState": {
+        "name": "smsState",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ChannelState"
+          }
+        }
+      },
       "SiteContactsListFilter.tag": {
         "name": "tag",
         "in": "query",
@@ -12890,6 +12946,18 @@
           "type": "string"
         },
         "explode": false
+      },
+      "SiteContactsListFilter.telegramState": {
+        "name": "telegramState",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ChannelState"
+          }
+        }
       },
       "SiteCustomFieldResourceKey.id": {
         "name": "id",
@@ -14127,6 +14195,7 @@
           "bounced",
           "complained",
           "captured",
+          "unsubscribed",
           "revenue",
           "revenuePerRecipient",
           "links",
@@ -14177,6 +14246,14 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that went through a Test inbox: captured, not delivered; they count as delivered too"
+          },
+          "unsubscribed": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationUnsubscribed"
+              }
+            ],
+            "description": "The unsubscribes recorded through the automation on each Channel, over its whole history: its\n`<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's\nEvents, so their unsubscribes no longer count here"
           },
           "revenue": {
             "allOf": [
@@ -14650,6 +14727,28 @@
         },
         "description": "What enrolls a Contact in an automation, by `kind`: an Event matcher or a date"
       },
+      "AutomationUnsubscribed": {
+        "type": "object",
+        "required": ["email", "sms", "telegram"],
+        "properties": {
+          "email": {
+            "type": "integer",
+            "format": "int32",
+            "description": "`email.unsubscribed` Events that name the automation"
+          },
+          "sms": {
+            "type": "integer",
+            "format": "int32",
+            "description": "`sms.unsubscribed` Events that name the automation"
+          },
+          "telegram": {
+            "type": "integer",
+            "format": "int32",
+            "description": "`telegram.unsubscribed` Events that name the automation"
+          }
+        },
+        "description": "An automation's unsubscribes on each Channel it sends on"
+      },
       "AutomationVersion": {
         "type": "object",
         "required": ["number", "trigger", "exitEvents", "goalEvent", "steps"],
@@ -15116,10 +15215,7 @@
             "$ref": "#/components/schemas/TagLeaf"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeaf"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeaf"
+            "$ref": "#/components/schemas/ChannelStateLeaf"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
@@ -15143,8 +15239,7 @@
             "attribute": "#/components/schemas/AttributeLeaf",
             "birthday": "#/components/schemas/BirthdayLeaf",
             "tag": "#/components/schemas/TagLeaf",
-            "telegram": "#/components/schemas/TelegramLeaf",
-            "sms": "#/components/schemas/SmsLeaf",
+            "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
@@ -15171,10 +15266,7 @@
             "$ref": "#/components/schemas/TagLeafInput"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeafInput"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeafInput"
+            "$ref": "#/components/schemas/ChannelStateLeafInput"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
@@ -15198,8 +15290,7 @@
             "attribute": "#/components/schemas/AttributeLeafInput",
             "birthday": "#/components/schemas/BirthdayLeafInput",
             "tag": "#/components/schemas/TagLeafInput",
-            "telegram": "#/components/schemas/TelegramLeafInput",
-            "sms": "#/components/schemas/SmsLeafInput",
+            "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
@@ -15732,6 +15823,170 @@
         "enum": ["broadcast", "automation", "transactional", "confirmation", "test"],
         "description": "The surface that asked for the send a Captured message belongs to"
       },
+      "ChannelConsent": {
+        "type": "object",
+        "required": [
+          "channel",
+          "destination",
+          "state",
+          "confirmation",
+          "suppression",
+          "optOuts",
+          "engagementTracking",
+          "history"
+        ],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateChannel"
+              }
+            ],
+            "description": "The Channel"
+          },
+          "destination": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best; null when the Contact has none on the Channel now and only its history is read"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelState"
+              }
+            ],
+            "description": "The Destination's standing as a Broadcast meets it; `none` on an entry of history only"
+          },
+          "confirmation": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DestinationConfirmation"
+              }
+            ],
+            "nullable": true,
+            "description": "The Destination's Confirmation; null when it holds none"
+          },
+          "suppression": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DestinationSuppression"
+              }
+            ],
+            "nullable": true,
+            "description": "The Suppression standing on the Destination; null when none stands"
+          },
+          "optOuts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandingOptOut"
+            },
+            "description": "Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out of one Automation is listed though the state reads `may_receive`"
+          },
+          "engagementTracking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EngagementTrackingConsent"
+            },
+            "description": "The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram` the Telegram user of each of its chats"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DestinationConsentHistory"
+            },
+            "description": "The Consent history of each Destination whose consent rows or consent Events name it, the current one first, then past ones by their latest fact"
+          }
+        },
+        "description": "A Contact's consent on one Channel it has, or had, a Destination on"
+      },
+      "ChannelState": {
+        "type": "string",
+        "enum": ["none", "may_receive", "needs_confirmation", "opted_out", "suppressed"],
+        "description": "A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a\nDestination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where\nthe Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or\nof Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it\n`may_receive`. On Telegram a Contact reads as the chat that fares best."
+      },
+      "ChannelStateChannel": {
+        "type": "string",
+        "enum": ["email", "sms", "telegram"],
+        "description": "A Channel a Contact has a Channel state on"
+      },
+      "ChannelStateLeaf": {
+        "type": "object",
+        "required": ["kind", "channel", "operator", "states"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["channelState"]
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateChannel"
+              }
+            ],
+            "description": "The Channel whose state is tested"
+          },
+          "operator": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateOperator"
+              }
+            ],
+            "description": "Whether the state is one of the states, or none of them"
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelState"
+            },
+            "minItems": 1,
+            "description": "The states compared with"
+          }
+        },
+        "description": "A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets\nit: is holds where the state is one of `states`, isNot where it is none of them, so a test and its\nnegation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram\na Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a\nTelegram chat bound `telegram isNot none`."
+      },
+      "ChannelStateLeafInput": {
+        "type": "object",
+        "required": ["kind", "channel", "operator", "states"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["channelState"]
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateChannel"
+              }
+            ],
+            "description": "The Channel whose state is tested"
+          },
+          "operator": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateOperator"
+              }
+            ],
+            "description": "Whether the state is one of the states, or none of them"
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelState"
+            },
+            "minItems": 1,
+            "description": "The states compared with"
+          }
+        },
+        "description": "A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets\nit: is holds where the state is one of `states`, isNot where it is none of them, so a test and its\nnegation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram\na Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a\nTelegram chat bound `telegram isNot none`.",
+        "additionalProperties": false
+      },
+      "ChannelStateOperator": {
+        "type": "string",
+        "enum": ["is", "isNot"],
+        "description": "Whether a Contact's Channel state is one of the states named, or none of them"
+      },
       "CnameRecord": {
         "type": "object",
         "required": ["type", "host", "target"],
@@ -15808,6 +16063,133 @@
         "description": "The evidence of consent collected outside sphericon (ADR 0077), kept in the immutable `sms.confirmed` Event to answer a proof request",
         "additionalProperties": false
       },
+      "ConsentHistoryEntry": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "changedNothing",
+          "provenance",
+          "wording",
+          "source",
+          "brand",
+          "sendingSource",
+          "via",
+          "message",
+          "suppressionReason",
+          "trackingProvenance"
+        ],
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConsentHistoryKind"
+              }
+            ],
+            "description": "What the fact is"
+          },
+          "occurredAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When it occurred"
+          },
+          "changedNothing": {
+            "type": "boolean",
+            "description": "An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect"
+          },
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmationProvenance"
+              }
+            ],
+            "nullable": true,
+            "description": "How a Confirmation was obtained; null on every other kind"
+          },
+          "wording": {
+            "type": "string",
+            "nullable": true,
+            "description": "The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one",
+            "x-untrusted": true
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where a Confirmation's consent was collected, as an import or the API brought it; null without one",
+            "x-untrusted": true
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true,
+            "description": "The brand a Confirmation's evidence names, as an import or the API brought it; null without one",
+            "x-untrusted": true
+          },
+          "sendingSource": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
+            "nullable": true,
+            "description": "The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which"
+          },
+          "via": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptOutVia"
+              }
+            ],
+            "nullable": true,
+            "description": "How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say"
+          },
+          "message": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptOutMessage"
+              }
+            ],
+            "nullable": true,
+            "description": "The message whose link or button an opt-out used; null when it names none"
+          },
+          "suppressionReason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuppressionReason"
+              }
+            ],
+            "nullable": true,
+            "description": "Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind"
+          },
+          "trackingProvenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EngagementTrackingProvenance"
+              }
+            ],
+            "nullable": true,
+            "description": "Who recorded an Engagement tracking consent; null on every other kind"
+          }
+        },
+        "description": "One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest"
+      },
+      "ConsentHistoryKind": {
+        "type": "string",
+        "enum": [
+          "confirmed",
+          "opted_out",
+          "returned",
+          "suppressed",
+          "suppression_lifted",
+          "tracking_granted",
+          "tracking_denied"
+        ],
+        "description": "What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied"
+      },
       "ContactAttribute": {
         "type": "string",
         "enum": [
@@ -15822,6 +16204,20 @@
           "city"
         ],
         "description": "A text attribute of a Contact"
+      },
+      "ContactConsent": {
+        "type": "object",
+        "required": ["channels"],
+        "properties": {
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelConsent"
+            },
+            "description": "One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history"
+          }
+        },
+        "description": "A Contact's consent on every Channel it has, or had, a Destination on"
       },
       "ContactCsvColumn": {
         "type": "string",
@@ -15846,21 +16242,7 @@
           "smsChannel",
           "telegramChannel"
         ],
-        "description": "A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (`may_receive`, `needs_confirmation`, `opted_out`, `suppressed`, empty for no\ndestination), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an\nexport maps onto an import by itself."
-      },
-      "ContactEngagementTracking": {
-        "type": "object",
-        "required": ["destinations"],
-        "properties": {
-          "destinations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EngagementTrackingConsent"
-            },
-            "description": "One entry per Destination of the contact; empty when it has none"
-          }
-        },
-        "description": "The Engagement tracking consent of each Destination of a contact: its email address, its phone, and the Telegram user of each of its chats"
+        "description": "A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an\nexport maps onto an import by itself."
       },
       "ContactExportBroadcastRecipient": {
         "type": "object",
@@ -16326,9 +16708,14 @@
             "description": "Every address a message rendered once for several went to (a Telegram message to the\ncontact's chats), `destination` among them; null for a message to one"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
-            "description": "Sending source"
+            "description": "The unsubscribe Sending source; null for a transactional or confirmation message"
           },
           "sendingDomain": {
             "type": "string",
@@ -16619,7 +17006,11 @@
             "description": "Address the opt-out applies to"
           },
           "sendingSource": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "description": "The sending source (kind of mail) opted out of"
           },
           "via": {
@@ -16629,7 +17020,7 @@
               }
             ],
             "nullable": true,
-            "description": "How the person stopped; null on email"
+            "description": "How the person stopped; null on an opt-out recorded before every opt-out said how"
           },
           "createdAt": {
             "allOf": [
@@ -17689,6 +18080,30 @@
         "enum": ["disposable_email", "role_email"],
         "description": "A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and\n`role_email` are ADR 0117's verdicts on its address."
       },
+      "ContactOptOutInput": {
+        "type": "object",
+        "required": ["channel", "sendingSource"],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateChannel"
+              }
+            ],
+            "description": "The Channel of the contact's Destination that opted out"
+          },
+          "sendingSource": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSourceInput"
+              }
+            ],
+            "description": "The Sending source the person left: on `email` `broadcasts`, `everything` or an unarchived Automation of the Workspace whose live version has an email step; on `sms` and `telegram` `everything` only"
+          }
+        },
+        "description": "An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page",
+        "additionalProperties": false
+      },
       "ControlGroupComparison": {
         "type": "object",
         "required": ["controlGroup", "rest", "difference", "lower", "upper"],
@@ -18582,6 +18997,93 @@
           }
         },
         "description": "How many sends wait now for one cause"
+      },
+      "DestinationConfirmation": {
+        "type": "object",
+        "required": ["provenance", "wording", "source", "brand", "confirmedAt"],
+        "properties": {
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmationProvenance"
+              }
+            ],
+            "description": "How the consent was obtained"
+          },
+          "wording": {
+            "type": "string",
+            "nullable": true,
+            "description": "The consent wording the person was shown, as an import or the API brought it; null when the Confirmation carries no evidence",
+            "x-untrusted": true
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where the consent was collected, as an import or the API brought it; null when the Confirmation carries no evidence",
+            "x-untrusted": true
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true,
+            "description": "The brand the person agreed to hear from, as an import or the API brought it; null when the Confirmation carries no evidence",
+            "x-untrusted": true
+          },
+          "confirmedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the person consented"
+          }
+        },
+        "description": "The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an imported one carries"
+      },
+      "DestinationConsentHistory": {
+        "type": "object",
+        "required": ["destination", "current", "entries"],
+        "properties": {
+          "destination": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for facts of a Telegram user the Contact has no chat with and no row names"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Whether the Contact holds the Destination now: false for an address an Update replaced or a key a Merge dropped"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentHistoryEntry"
+            },
+            "description": "The Destination's facts in the order they occurred"
+          }
+        },
+        "description": "The Consent history of one Destination of the Contact's on a Channel, current or past"
+      },
+      "DestinationSuppression": {
+        "type": "object",
+        "required": ["reason", "suppressedAt"],
+        "properties": {
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuppressionReason"
+              }
+            ],
+            "description": "Why the Destination is suppressed"
+          },
+          "suppressedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the Suppression was made"
+          }
+        },
+        "description": "The Suppression standing on a Destination: why, and since when"
       },
       "DnsRecord": {
         "type": "object",
@@ -19993,7 +20495,7 @@
       "HasOperator": {
         "type": "string",
         "enum": ["has", "doesNotHave"],
-        "description": "Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted"
+        "description": "Whether a Contact has a Tag"
       },
       "HexColor": {
         "type": "string",
@@ -20764,10 +21266,46 @@
         },
         "description": "An open rate and the confidence in its signal"
       },
+      "OptOutMessage": {
+        "type": "object",
+        "required": ["broadcastId", "automationId"],
+        "properties": {
+          "broadcastId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The Broadcast whose message the person answered; null when the message was an Automation's"
+          },
+          "automationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The Automation whose message the person answered; null when the message was a Broadcast's"
+          }
+        },
+        "description": "The message an opt-out answered, by its Broadcast or its Automation"
+      },
       "OptOutVia": {
         "type": "string",
-        "enum": ["keyword", "button", "block", "link", "refused_send", "manual", "imported"],
-        "description": "How a person stopped on a Channel other than email (ADR 0077): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link (link), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)"
+        "enum": [
+          "keyword",
+          "button",
+          "block",
+          "link",
+          "one_click",
+          "refused_send",
+          "manual",
+          "imported"
+        ],
+        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)"
       },
       "PathStep": {
         "type": "object",
@@ -21843,10 +22381,7 @@
             "$ref": "#/components/schemas/TagLeaf"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeaf"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeaf"
+            "$ref": "#/components/schemas/ChannelStateLeaf"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
@@ -21867,8 +22402,7 @@
             "attribute": "#/components/schemas/AttributeLeaf",
             "birthday": "#/components/schemas/BirthdayLeaf",
             "tag": "#/components/schemas/TagLeaf",
-            "telegram": "#/components/schemas/TelegramLeaf",
-            "sms": "#/components/schemas/SmsLeaf",
+            "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
@@ -21894,10 +22428,7 @@
             "$ref": "#/components/schemas/TagLeafInput"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeafInput"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeafInput"
+            "$ref": "#/components/schemas/ChannelStateLeafInput"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
@@ -21918,8 +22449,7 @@
             "attribute": "#/components/schemas/AttributeLeafInput",
             "birthday": "#/components/schemas/BirthdayLeafInput",
             "tag": "#/components/schemas/TagLeafInput",
-            "telegram": "#/components/schemas/TelegramLeafInput",
-            "sms": "#/components/schemas/SmsLeafInput",
+            "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
@@ -22311,10 +22841,7 @@
             "$ref": "#/components/schemas/TagLeaf"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeaf"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeaf"
+            "$ref": "#/components/schemas/ChannelStateLeaf"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
@@ -22332,8 +22859,7 @@
             "attribute": "#/components/schemas/AttributeLeaf",
             "birthday": "#/components/schemas/BirthdayLeaf",
             "tag": "#/components/schemas/TagLeaf",
-            "telegram": "#/components/schemas/TelegramLeaf",
-            "sms": "#/components/schemas/SmsLeaf",
+            "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
@@ -22358,10 +22884,7 @@
             "$ref": "#/components/schemas/TagLeafInput"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeafInput"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeafInput"
+            "$ref": "#/components/schemas/ChannelStateLeafInput"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
@@ -22379,8 +22902,7 @@
             "attribute": "#/components/schemas/AttributeLeafInput",
             "birthday": "#/components/schemas/BirthdayLeafInput",
             "tag": "#/components/schemas/TagLeafInput",
-            "telegram": "#/components/schemas/TelegramLeafInput",
-            "sms": "#/components/schemas/SmsLeafInput",
+            "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
@@ -22707,6 +23229,47 @@
           }
         },
         "description": "The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has\nthree marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The\nWorkspace answers for its compliance: the app keeps no table of laws, and the defaults are not\nlegal advice."
+      },
+      "SendingSource": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SendingSourceKind"
+          },
+          "automationId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Automation of an `automation` source; absent on every other kind"
+          }
+        },
+        "description": "A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id"
+      },
+      "SendingSourceInput": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SendingSourceKind"
+          },
+          "automationId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Automation of an `automation` source; absent on every other kind"
+          }
+        },
+        "description": "A Sending source a request names (ADR 0148)",
+        "additionalProperties": false
+      },
+      "SendingSourceKind": {
+        "type": "string",
+        "enum": ["everything", "broadcasts", "automation"]
       },
       "SendingWindow": {
         "type": "object",
@@ -25655,7 +26218,12 @@
             "description": "The surface that asked for the send"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
             "description": "The Sending source of a Broadcast or Automation send; null for a Transactional or Test send"
           },
@@ -25759,7 +26327,12 @@
             "description": "The surface that asked for the send"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
             "description": "The Sending source of a Broadcast or Automation send; null for a Transactional or Test send"
           },
@@ -25868,7 +26441,12 @@
             "description": "The surface that asked for the send"
           },
           "sendingSource": {
-            "type": "string",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
             "nullable": true,
             "description": "The Sending source of a Broadcast or Automation send; null for a Transactional or Test send"
           },
@@ -26062,6 +26640,14 @@
             ],
             "description": "The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent"
           },
+          "filter": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteContactsFilterInput"
+              }
+            ],
+            "description": "Narrows the contacts as the Contacts list's filter does, the segment's when one is named"
+          },
           "columns": {
             "type": "array",
             "items": {
@@ -26070,7 +26656,7 @@
             "description": "The columns, in the order the file has them; a column named twice comes once. At least one."
           }
         },
-        "description": "What to export: a segment's contacts, or all of them, with the columns chosen",
+        "description": "What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen",
         "additionalProperties": false
       },
       "SiteContactCsvExportLink": {
@@ -26286,45 +26872,78 @@
       "SiteContactHoldings": {
         "type": "object",
         "required": [
+          "addressKind",
           "contactHeld",
           "events",
           "deliveryRecords",
           "unsubscribes",
           "suppressions",
-          "capturedMessages"
+          "capturedMessages",
+          "standingOptOuts",
+          "activeSuppressions",
+          "trackingRefusals"
         ],
         "properties": {
+          "addressKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteHoldingsAddressKind"
+              }
+            ],
+            "description": "How the address typed was read"
+          },
           "contactHeld": {
             "type": "boolean",
-            "description": "Whether a Contact holds the address"
+            "description": "Whether a Contact holds the address; always false on a phone number"
           },
           "events": {
             "type": "integer",
             "format": "int32",
-            "description": "Events of the Contact holding the address, or carrying the address"
+            "description": "Events of the Contact holding the address, or carrying the address; 0 on a phone number"
           },
           "deliveryRecords": {
             "type": "integer",
             "format": "int32",
-            "description": "Delivery records (outbound messages) to the address"
+            "description": "Delivery records (outbound messages) to the address; 0 on a phone number"
           },
           "unsubscribes": {
             "type": "integer",
             "format": "int32",
-            "description": "Unsubscribes on the address"
+            "description": "Unsubscribes on the address or number"
           },
           "suppressions": {
             "type": "integer",
             "format": "int32",
-            "description": "Suppressions on the address"
+            "description": "Suppressions on the address or number, lifted ones included"
           },
           "capturedMessages": {
             "type": "integer",
             "format": "int32",
-            "description": "Captured messages (Test inbox) sent to the address; a count, never their content"
+            "description": "Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number"
+          },
+          "standingOptOuts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteHeldOptOut"
+            },
+            "description": "The opt-outs that stand for the address or number, oldest first"
+          },
+          "activeSuppressions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteHeldSuppression"
+            },
+            "description": "The Suppressions that stand for the address or number (not lifted), oldest first"
+          },
+          "trackingRefusals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteHeldTrackingRefusal"
+            },
+            "description": "The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they were first recorded"
           }
         },
-        "description": "What a Workspace holds for one email address, as counts only (a Privacy request lookup). Nothing held is all zeros and `contactHeld: false`."
+        "description": "What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,\nand the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all\nzeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,\nthe form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,\nSuppressions and tracking refusals are read, since Export and Erasure find a person by email address."
       },
       "SiteContactImport": {
         "type": "object",
@@ -26674,6 +27293,58 @@
             "format": "int32"
           }
         }
+      },
+      "SiteContactsFilterInput": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "As the list's `email`"
+          },
+          "tag": {
+            "type": "string",
+            "description": "As the list's `tag`"
+          },
+          "country": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountryCode"
+              }
+            ],
+            "description": "As the list's `country`"
+          },
+          "emailState": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelState"
+            },
+            "description": "As the list's `emailState`"
+          },
+          "smsState": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelState"
+            },
+            "description": "As the list's `smsState`"
+          },
+          "telegramState": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelState"
+            },
+            "description": "As the list's `telegramState`"
+          },
+          "emailOptedOutOf": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSourceInput"
+              }
+            ],
+            "description": "As the list's `emailOptedOutOf` with its `emailOptedOutOfAutomationId`"
+          }
+        },
+        "description": "The Contacts list's filter, as a CSV export of the filtered list carries it",
+        "additionalProperties": false
       },
       "SiteControlGroupResource": {
         "type": "object",
@@ -28205,6 +28876,110 @@
         },
         "description": "Request a password-reset link (always accepted; no account enumeration)",
         "additionalProperties": false
+      },
+      "SiteHeldOptOut": {
+        "type": "object",
+        "required": ["channel", "sendingSource", "automationName", "via", "optedOutAt"],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateChannel"
+              }
+            ],
+            "description": "The Channel the opt-out is on"
+          },
+          "sendingSource": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
+            "description": "The Sending source opted out of"
+          },
+          "automationName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name of the Automation of an `automation` source, archived or not; null on every other kind"
+          },
+          "via": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptOutVia"
+              }
+            ],
+            "nullable": true,
+            "description": "How the person stopped; null on an opt-out recorded before every opt-out said how"
+          },
+          "optedOutAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the opt-out was recorded"
+          }
+        },
+        "description": "An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped"
+      },
+      "SiteHeldSuppression": {
+        "type": "object",
+        "required": ["channel", "reason", "suppressedAt"],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuppressionChannel"
+              }
+            ],
+            "description": "The Channel the Suppression is on"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuppressionReason"
+              }
+            ],
+            "description": "Why the destination is suppressed"
+          },
+          "suppressedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the Suppression was recorded"
+          }
+        },
+        "description": "A Suppression that stands for a looked-up address or number"
+      },
+      "SiteHeldTrackingRefusal": {
+        "type": "object",
+        "required": ["channel", "provenance"],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EngagementTrackingChannel"
+              }
+            ],
+            "description": "The Channel the refusal is on"
+          },
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EngagementTrackingProvenance"
+              }
+            ],
+            "description": "Who recorded the refusal"
+          }
+        },
+        "description": "An Engagement tracking refusal that stands for a looked-up address or number (ADR 0120). It\ncarries no time: its row is rewritten when its Destination changes form (an Erasure keeps a\nnumber by its hash), so the time it holds is not the refusal's."
+      },
+      "SiteHoldingsAddressKind": {
+        "type": "string",
+        "enum": ["email_address", "phone_number"],
+        "description": "How a Privacy request lookup read the address typed: as an email address, or as a phone number"
       },
       "SiteIdentityLinkInput": {
         "type": "object",
@@ -35019,45 +35794,6 @@
         "enum": ["number", "alphanumeric", "messagingService"],
         "description": "What an SMS integration's messages go out from"
       },
-      "SmsLeaf": {
-        "type": "object",
-        "required": ["kind", "operator"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sms"]
-          },
-          "operator": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HasOperator"
-              }
-            ],
-            "description": "Has one or does not"
-          }
-        },
-        "description": "A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no\nSMS opt-out or Suppression"
-      },
-      "SmsLeafInput": {
-        "type": "object",
-        "required": ["kind", "operator"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sms"]
-          },
-          "operator": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HasOperator"
-              }
-            ],
-            "description": "Has one or does not"
-          }
-        },
-        "description": "A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no\nSMS opt-out or Suppression",
-        "additionalProperties": false
-      },
       "SmsOptOut": {
         "type": "object",
         "required": ["via", "optedOutAt"],
@@ -35472,6 +36208,48 @@
         "description": "A Split, as a request writes it. Its paths' weights sum to 100.",
         "additionalProperties": false
       },
+      "StandingOptOut": {
+        "type": "object",
+        "required": ["sendingSource", "optedOutAt", "via", "message"],
+        "properties": {
+          "sendingSource": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
+            "description": "The Sending source opted out of"
+          },
+          "optedOutAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the person opted out"
+          },
+          "via": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptOutVia"
+              }
+            ],
+            "nullable": true,
+            "description": "How the person stopped; null on an opt-out recorded before the way was kept"
+          },
+          "message": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptOutMessage"
+              }
+            ],
+            "nullable": true,
+            "description": "The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named"
+          }
+        },
+        "description": "An opt-out that stands on a Destination: the Sending source the person left, when, how, and the message it answered"
+      },
       "StateOperator": {
         "type": "string",
         "enum": ["eq", "neq"],
@@ -35794,45 +36572,6 @@
           }
         },
         "description": "A Telegram bot of the Workspace's own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon"
-      },
-      "TelegramLeaf": {
-        "type": "object",
-        "required": ["kind", "operator"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["telegram"]
-          },
-          "operator": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HasOperator"
-              }
-            ],
-            "description": "Has one or does not"
-          }
-        },
-        "description": "A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor"
-      },
-      "TelegramLeafInput": {
-        "type": "object",
-        "required": ["kind", "operator"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["telegram"]
-          },
-          "operator": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HasOperator"
-              }
-            ],
-            "description": "Has one or does not"
-          }
-        },
-        "description": "A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor",
-        "additionalProperties": false
       },
       "TelegramStartLinkResource": {
         "type": "object",
@@ -36841,10 +37580,7 @@
             "$ref": "#/components/schemas/TagLeaf"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeaf"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeaf"
+            "$ref": "#/components/schemas/ChannelStateLeaf"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
@@ -36865,8 +37601,7 @@
             "attribute": "#/components/schemas/AttributeLeaf",
             "birthday": "#/components/schemas/BirthdayLeaf",
             "tag": "#/components/schemas/TagLeaf",
-            "telegram": "#/components/schemas/TelegramLeaf",
-            "sms": "#/components/schemas/SmsLeaf",
+            "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
@@ -36892,10 +37627,7 @@
             "$ref": "#/components/schemas/TagLeafInput"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeafInput"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeafInput"
+            "$ref": "#/components/schemas/ChannelStateLeafInput"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
@@ -36916,8 +37648,7 @@
             "attribute": "#/components/schemas/AttributeLeafInput",
             "birthday": "#/components/schemas/BirthdayLeafInput",
             "tag": "#/components/schemas/TagLeafInput",
-            "telegram": "#/components/schemas/TelegramLeafInput",
-            "sms": "#/components/schemas/SmsLeafInput",
+            "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",

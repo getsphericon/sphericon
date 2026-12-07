@@ -1,5 +1,4 @@
 import { EmptyState, Button, Badge, Group, Stack, Switch, Tabs, Title } from '@mantine/core'
-import { IconSend } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -10,7 +9,6 @@ import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
-import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -24,13 +22,10 @@ import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteContactsGetOptions,
   siteEventsListOptions,
-  siteConfirmationRequestsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteContactResource, SiteEventResource } from '../../generated/site/types.gen.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
@@ -44,6 +39,7 @@ import { formatPhone } from '../../utils/phone.ts'
 import { AttributeTable } from './AttributeTable.tsx'
 import { ContactActionItems } from './ContactActionItems.tsx'
 import { ContactTimeline } from './ContactTimeline.tsx'
+import { EmailSection } from './EmailSection.tsx'
 import { SmsSection } from './SmsSection.tsx'
 import { TelegramSection } from './TelegramSection.tsx'
 import { TrackingSection } from './TrackingSection.tsx'
@@ -54,40 +50,6 @@ const EVENTS_PAGE_SIZE = 10
 interface ContactParams {
   workspaceId: string
   contactId: string
-}
-
-function ConfirmationRequestButton({ workspaceId, contactId }: ContactParams) {
-  const { t } = useTranslation()
-  const confirm = useConfirmation()
-  // A confirmation email of double opt-in (ADR 0013): sent by a job, or nothing when the address is
-  // confirmed already, which the answer says.
-  const confirmationRequest = useResourceMutation({
-    mutation: siteConfirmationRequestsCreateMutation(),
-    invalidate: false,
-    successMessage: (data) =>
-      data.status === 'confirmed'
-        ? t(($) => $.contacts.confirmationRequestConfirmed)
-        : t(($) => $.contacts.confirmationRequestSent),
-    errorTitle: t(($) => $.contacts.confirmationRequestError),
-  })
-
-  return (
-    <Button
-      {...headerControl}
-      leftSection={<IconSend size={14} aria-hidden />}
-      loading={confirmationRequest.isPending}
-      onClick={() =>
-        confirm({
-          title: t(($) => $.contacts.confirmationRequestConfirmTitle),
-          description: t(($) => $.contacts.confirmationRequestConfirmDescription),
-          confirmLabel: t(($) => $.contacts.confirmationRequest),
-          onConfirm: () => confirmationRequest.mutate({ path: { workspaceId, contactId } }),
-        })
-      }
-    >
-      {t(($) => $.contacts.confirmationRequest)}
-    </Button>
-  )
 }
 
 // Edit and the Actions menu as one button group, the same at every width: a contact has no state
@@ -283,7 +245,6 @@ export function ContactChannelsPage() {
               {
                 label: t(($) => $.table.email),
                 value: contact.email,
-                action: contact.email && <ConfirmationRequestButton {...params} />,
               },
               {
                 label: t(($) => $.table.phone),
@@ -291,6 +252,8 @@ export function ContactChannelsPage() {
               },
             ]}
           />
+          <EmailSection workspaceId={params.workspaceId} contactId={params.contactId} />
+
           <TrackingSection workspaceId={params.workspaceId} contactId={params.contactId} />
 
           <SmsSection workspaceId={params.workspaceId} contactId={params.contactId} />

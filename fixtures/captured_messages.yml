@@ -20,7 +20,7 @@
 - id: 2 # fixture: CapturedMessageGlobexNewsletter
   integration_id: 902
   surface: broadcast
-  sending_source: newsletter
+  sending_source: broadcasts
   recipient: grace@globex.test
   from_email: news@globex.test
   subject: This month at Globex
@@ -110,7 +110,7 @@
 - id: 21002
   integration_id: 21001
   surface: broadcast
-  sending_source: spring-launch
+  sending_source: broadcasts
   recipient: sofia.marino@northwind.example
   from_email: hello@mail.brightpath.localhost
   from_name: Brightpath
@@ -126,7 +126,8 @@
 - id: 21003
   integration_id: 21001
   surface: automation
-  sending_source: welcome-series
+  sending_source: automation
+  automation_id: 20001
   recipient: liam.chen@adatum.example
   from_email: hello@mail.brightpath.localhost
   from_name: Brightpath
@@ -172,7 +173,7 @@
 - id: 21006
   integration_id: 21001
   surface: broadcast
-  sending_source: weekly-digest
+  sending_source: broadcasts
   recipient: pavel.novak@adatum.example
   from_email: hello@mail.brightpath.localhost
   from_name: Brightpath

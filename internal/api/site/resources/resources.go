@@ -40,9 +40,11 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -92,6 +94,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
@@ -99,6 +102,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
@@ -120,6 +124,12 @@ import (
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
 // goverter:extend nilStepID
 // goverter:extend nilOptOutVia
+// goverter:extend nilDestinationConfirmation
+// goverter:extend nilDestinationSuppression
+// goverter:extend nilOptOutMessage
+// goverter:extend nilConfirmationProvenance
+// goverter:extend nilSuppressionReason
+// goverter:extend nilSourceToResource
 // goverter:extend nilEngagementTrackingProvenance
 // goverter:extend nilHoldReason
 // goverter:extend omitEmpty
@@ -308,6 +318,10 @@ type Converter interface {
 	SendingWindowToResource(source workspaces.SendingWindow) siteapi.SiteSendingWindow
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) siteapi.FrequencyCapChannel
+	// A Channel state is Send eligibility's (ADR 0213): the two enums hold the same members, so one
+	// added on either side alone fails generation, here or in ChannelStateIn.
+	// goverter:enum:transform value
+	ChannelStateToResource(source eligibility.State) siteapi.ChannelState
 	// Only SMS has a Sending window (workspaces.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
@@ -699,6 +713,22 @@ type Converter interface {
 	SuppressionToResource(source *ent.Suppression) siteapi.SiteSuppressionResource
 	// goverter:useEmptyOnNil:slice
 	SuppressionsToResources(source []*ent.Suppression) []siteapi.SiteSuppressionResource
+	// A Privacy request lookup (ADR 0141): its counts, and the refusals that stand for the address,
+	// which carry no Destination, so a phone number looked up is never in the answer.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map OptOuts StandingOptOuts
+	HoldingsToResource(source contacterasure.Holdings) siteapi.SiteContactHoldings
+	// goverter:enum:transform value
+	HoldingsAddressKindToResource(source contacterasure.AddressKind) siteapi.SiteHoldingsAddressKind
+	// goverter:map . SendingSource | unsubscribeSendingSource
+	// goverter:map Edges.Automation AutomationName | heldAutomationName
+	// goverter:map CreatedAt OptedOutAt
+	HeldOptOutToResource(source *ent.Unsubscribe) siteapi.SiteHeldOptOut
+	// goverter:map CreatedAt SuppressedAt
+	HeldSuppressionToResource(source *ent.Suppression) siteapi.SiteHeldSuppression
+	HeldTrackingRefusalToResource(source *ent.EngagementTrackingConsent) siteapi.SiteHeldTrackingRefusal
+	// goverter:enum:transform value
+	ChannelStateChannelToResource(source channels.Channel) siteapi.ChannelStateChannel
 	// goverter:useEmptyOnNil:slice
 	ConditionTestsToResource(source condition.Tests) siteapi.CustomFieldConditionTests
 	// goverter:enum:transform value
@@ -771,8 +801,27 @@ type Converter interface {
 	SmsConsentToResource(source confirmations.ContactSMS) siteapi.SmsConsent
 	// The Engagement tracking consent of a Destination (ADR 0120), and what an observation did.
 	EngagementTrackingConsentToResource(source engagementtracking.Consent) siteapi.EngagementTrackingConsent
-	ContactEngagementTrackingToResource(source engagementtracking.ContactConsents) siteapi.ContactEngagementTracking
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) siteapi.EngagementTrackingObservationResult
+	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).
+	// goverter:useEmptyOnNil:slice
+	ContactConsentToResource(source contactconsent.Consent) siteapi.ContactConsent
+	// goverter:useEmptyOnNil:slice
+	ChannelConsentToResource(source contactconsent.Channel) siteapi.ChannelConsent
+	// goverter:map At ConfirmedAt
+	DestinationConfirmationToResource(source eligibility.ConfirmationFact) siteapi.DestinationConfirmation
+	// goverter:map At SuppressedAt
+	DestinationSuppressionToResource(source eligibility.SuppressionFact) siteapi.DestinationSuppression
+	// goverter:map Source SendingSource | sourceToResource
+	// goverter:map At OptedOutAt
+	StandingOptOutToResource(source contactconsent.OptOut) siteapi.StandingOptOut
+	OptOutMessageToResource(source contactconsent.Message) siteapi.OptOutMessage
+	// A Destination's Consent history (ADR 0141), past Destinations included.
+	// goverter:useEmptyOnNil:slice
+	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) siteapi.DestinationConsentHistory
+	// goverter:map EvidenceSource Source
+	ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) siteapi.ConsentHistoryEntry
+	// goverter:enum:transform value
+	ConsentHistoryKindToResource(source contactconsent.HistoryKind) siteapi.ConsentHistoryKind
 	// goverter:enum:transform value
 	EngagementTrackingChannelToResource(source channels.Channel) siteapi.EngagementTrackingChannel
 	// goverter:enum:transform value
@@ -812,14 +861,14 @@ type Converter interface {
 	// goverter:map IntegrationID IntegrationId
 	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
-	// goverter:map SendingSource SendingSource | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToResource(source *ent.CapturedMessage) siteapi.SiteCapturedMessageResource
 	// The list leaves the content out.
 	// goverter:map FromEmail From
 	// goverter:map IntegrationID IntegrationId
 	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
-	// goverter:map SendingSource SendingSource | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToSummary(source *ent.CapturedMessage) siteapi.SiteCapturedMessageSummary
 	// goverter:useEmptyOnNil:slice
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []siteapi.SiteCapturedMessageSummary
@@ -1039,9 +1088,11 @@ type Converter interface {
 	VisitorToExport(source *ent.Visitor) siteapi.ContactExportVisitor
 	// goverter:map . Properties | eventProperties
 	EventToExport(source *ent.Event) siteapi.ContactExportEvent
+	// goverter:map . SendingSource | unsubscribeSendingSource
 	UnsubscribeToExport(source *ent.Unsubscribe) siteapi.ContactExportUnsubscribe
 	SuppressionToExport(source *ent.Suppression) siteapi.ContactExportSuppression
 	ConfirmationToExport(source *ent.Confirmation) siteapi.ContactExportConfirmation
+	// goverter:map . SendingSource | outboundMessageSendingSource
 	OutboundMessageToExport(source *ent.OutboundMessage) siteapi.ContactExportOutboundMessage
 	BroadcastRecipientToExport(source *ent.BroadcastRecipient) siteapi.ContactExportBroadcastRecipient
 
@@ -1203,6 +1254,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	SkippedReasonToResource(source skipreason.Reason) siteapi.SkippedReason
 	// goverter:enum:transform value
+	SendingSourceKindToResource(source sendingsource.Kind) siteapi.SendingSourceKind
+	// goverter:enum:transform value
 	DeferralCauseToResource(source deferralcause.Cause) siteapi.DeferralCause
 	// goverter:map Member Reason
 	SkippedReasonCountToResource(source closedset.Count[skipreason.Reason]) siteapi.SkippedReasonCount
@@ -1280,6 +1333,15 @@ func providerLimitSource(c Converter, v providerlimit.Source) siteapi.NilProvide
 		return siteapi.NilProviderLimitSource{Null: true}
 	}
 	return siteapi.NewNilProviderLimitSource(c.ProviderLimitSourceToResource(v))
+}
+
+// heldAutomationName is the name of the Automation an opt-out is of, loaded archived or not; null on
+// an opt-out of no Automation.
+func heldAutomationName(a *ent.Automation) siteapi.NilString {
+	if a == nil {
+		return siteapi.NilString{Null: true}
+	}
+	return siteapi.NewNilString(a.Name)
 }
 
 // nilEventReference is null on an Event that names no such record.
@@ -2268,4 +2330,78 @@ func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []siteapi.Aut
 
 func workspaceAddress(c Converter, ws *ent.Workspace) siteapi.NilSitePostalAddress {
 	return convert.NilVia[siteapi.NilSitePostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
+}
+
+// sendingSource is a Sending source as the contract shows it: its kind, and the Automation of an
+// `automation` source.
+func sendingSource(c Converter, kind sendingsource.Kind, automationID *int64) siteapi.SendingSource {
+	return siteapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID)}
+}
+
+// nilSendingSource is the Sending source of a message, null for one that carries none.
+func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64) siteapi.NilSendingSource {
+	if kind == nil {
+		return siteapi.NilSendingSource{Null: true}
+	}
+	return siteapi.NewNilSendingSource(sendingSource(c, *kind, automationID))
+}
+
+// unsubscribeSendingSource is the Sending source an opt-out is of.
+func unsubscribeSendingSource(c Converter, u *ent.Unsubscribe) siteapi.SendingSource {
+	return sendingSource(c, u.SendingSource, u.AutomationID)
+}
+
+// outboundMessageSendingSource is the Sending source of a message: an Automation's names the
+// message's own Automation.
+func outboundMessageSendingSource(c Converter, m *ent.OutboundMessage) siteapi.NilSendingSource {
+	if m.SendingSource == nil || *m.SendingSource != sendingsource.KindAutomation {
+		return nilSendingSource(c, m.SendingSource, nil)
+	}
+	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+}
+
+// capturedMessageSendingSource is the Sending source of a captured message, null for one of a
+// Transactional or Test send.
+func capturedMessageSendingSource(c Converter, m *ent.CapturedMessage) siteapi.NilSendingSource {
+	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+}
+
+// nilDestinationConfirmation is null exactly when the Destination holds no Confirmation.
+func nilDestinationConfirmation(c Converter, v *eligibility.ConfirmationFact) siteapi.NilDestinationConfirmation {
+	return convert.NilVia[siteapi.NilDestinationConfirmation](v, c.DestinationConfirmationToResource)
+}
+
+// nilDestinationSuppression is null exactly when no Suppression stands on the Destination.
+func nilDestinationSuppression(c Converter, v *eligibility.SuppressionFact) siteapi.NilDestinationSuppression {
+	return convert.NilVia[siteapi.NilDestinationSuppression](v, c.DestinationSuppressionToResource)
+}
+
+// nilOptOutMessage is null exactly when the opt-out's Event names no message.
+func nilOptOutMessage(c Converter, v *contactconsent.Message) siteapi.NilOptOutMessage {
+	return convert.NilVia[siteapi.NilOptOutMessage](v, c.OptOutMessageToResource)
+}
+
+// sourceToResource is a Sending source as the contract shows it.
+func sourceToResource(c Converter, src sendingsource.Source) siteapi.SendingSource {
+	automationID, isAutomation := src.AutomationID()
+	if !isAutomation {
+		return sendingSource(c, src.Kind(), nil)
+	}
+	return sendingSource(c, src.Kind(), &automationID)
+}
+
+func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) siteapi.NilConfirmationProvenance {
+	return convert.NilVia[siteapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
+}
+
+func nilSuppressionReason(c Converter, v *suppression.Reason) siteapi.NilSuppressionReason {
+	return convert.NilVia[siteapi.NilSuppressionReason](v, c.SuppressionReasonToResource)
+}
+
+// nilSourceToResource is a Sending source as the contract shows it, null where none is named.
+func nilSourceToResource(c Converter, v *sendingsource.Source) siteapi.NilSendingSource {
+	if v == nil {
+		return siteapi.NilSendingSource{Null: true}
+	}
+	return siteapi.NewNilSendingSource(sourceToResource(c, *v))
 }

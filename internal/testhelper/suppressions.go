@@ -2,10 +2,11 @@ package testhelper
 
 import (
 	"context"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // SuppressDestination puts a destination of Acme on the Suppression list by re-opening the
@@ -33,7 +34,7 @@ func (env *TestEnv) SuppressNumber(ctx context.Context, number string) {
 // that row instead of creating one.
 func (env *TestEnv) UnsubscribeFromBroadcasts(ctx context.Context, destination string) {
 	err := env.DB.Scoped(fixtures.AcmeID).Unsubscribe().UpdateOneID(fixtures.UnsubscribeAutomationLeoID).
-		SetDestination(destination).SetSendingSource(eligibility.SourceBroadcasts).Exec(ctx)
+		SetDestination(destination).SetSendingSource(sendingsource.KindBroadcasts).ClearAutomationID().Exec(ctx)
 	if err != nil {
 		panic(err)
 	}
@@ -48,4 +49,14 @@ func (env *TestEnv) UnsubscribeFromEverything(ctx context.Context, destination s
 	if err != nil {
 		panic(err)
 	}
+}
+
+// SendingSourceIn is src as a request to the external API names it: its kind, and an Automation's
+// id.
+func SendingSourceIn(src sendingsource.Source) externalapi.OptSendingSourceInput {
+	in := externalapi.SendingSourceInput{Kind: externalapi.SendingSourceKind(src.Kind())}
+	if id, ok := src.AutomationID(); ok {
+		in.AutomationId = externalapi.NewOptEntityId(externalapi.EntityId(id))
+	}
+	return externalapi.NewOptSendingSourceInput(in)
 }

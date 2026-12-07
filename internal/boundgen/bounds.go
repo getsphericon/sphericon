@@ -405,6 +405,11 @@ var Bounds = []Bound{
 	},
 	{Name: "ConditionWithinDays", Spec: site, Schema: "WithinLastTestInput", Property: "days"},
 	{
+		Name: "ConditionChannelStates", Doc: "are the Channel states a channelState leaf compares the Contact's with.",
+		Spec: site, Schema: "ChannelStateLeafInput", Property: "states",
+		Owners: []string{"internal/domain/contacts/condition"},
+	},
+	{
 		Name: "ConditionEventTimes", Doc: "is how many Events of an action a condition leaf counts.",
 		Spec: site, Schema: "EventLeafInput", Property: "times",
 		Owners: []string{"internal/domain/contacts/condition"},
@@ -445,7 +450,7 @@ var TransportOnly = []TransportBound{
 		Spec: site, Schema: "PersonalTokenLifetimeDays",
 		Doc: "is how many days a Personal token lasts, a number the module turns into its expiry and never stores.",
 	},
-	{Spec: site, Operation: "SiteContacts_lookup", Parameter: email, Doc: "is the address a read looks a Contact up by."},
+	{Spec: site, Operation: "SiteContacts_lookup", Parameter: "address", Doc: "is the address or number a read looks what is held up by."},
 	{Spec: site, Operation: "SiteContacts_erase", Parameter: email, Doc: "is the address an erasure finds its Contact by; it writes no address."},
 	{Spec: service, Parameter: "UsagePeriodQuery", Doc: "is the period a read of the usage covers."},
 	{Spec: service, Operation: "ServiceTrackingHostFeed_list", Parameter: limit, Doc: "is the size of a page of a /changes read."},

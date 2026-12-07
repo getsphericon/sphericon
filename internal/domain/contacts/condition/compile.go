@@ -3,7 +3,6 @@ package condition
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
 
@@ -26,8 +25,8 @@ func (l tagLeaf) compile(context.Context, *compiler) (predicate.Contact, error) 
 	return tagRule(l), nil
 }
 
-func (l reachLeaf) compile(context.Context, *compiler) (predicate.Contact, error) {
-	return present(l.reach(), l.test), nil
+func (l channelStateLeaf) compile(context.Context, *compiler) (predicate.Contact, error) {
+	return l.contact(), nil
 }
 
 func (l engagementTrackingLeaf) compile(context.Context, *compiler) (predicate.Contact, error) {
@@ -49,8 +48,3 @@ func (l propertyLeaf) compile(_ context.Context, c *compiler) (predicate.Contact
 func (l stepMessageLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
 	return c.stepMessage(l), nil
 }
-
-// telegramReach is a Binding on a Telegram Integration of the Workspace. A Visitor's Binding is no
-// Contact's (ADR 0171). Evaluated live; a Binding exists only for a Telegram Integration and goes
-// with it, so the existence of one is the test.
-func telegramReach() predicate.Contact { return contact.HasBindings() }

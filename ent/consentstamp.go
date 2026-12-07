@@ -9,9 +9,11 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // ConsentStamp is the model entity for the ConsentStamp schema.
@@ -30,7 +32,9 @@ type ConsentStamp struct {
 	// Destination holds the value of the "destination" field.
 	Destination string `json:"destination,omitempty"`
 	// SendingSource holds the value of the "sending_source" field.
-	SendingSource string `json:"sending_source,omitempty"`
+	SendingSource sendingsource.Kind `json:"sending_source,omitempty"`
+	// AutomationID holds the value of the "automation_id" field.
+	AutomationID *int64 `json:"automation_id,omitempty"`
 	// OptOutOccurredAt holds the value of the "opt_out_occurred_at" field.
 	OptOutOccurredAt *time.Time `json:"opt_out_occurred_at,omitempty"`
 	// OptOutIntegrationID holds the value of the "opt_out_integration_id" field.
@@ -51,9 +55,11 @@ type ConsentStamp struct {
 type ConsentStampEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// Automation holds the value of the automation edge.
+	Automation *Automation `json:"automation,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -67,12 +73,23 @@ func (e ConsentStampEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
+// AutomationOrErr returns the Automation value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ConsentStampEdges) AutomationOrErr() (*Automation, error) {
+	if e.Automation != nil {
+		return e.Automation, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: automation.Label}
+	}
+	return nil, &NotLoadedError{edge: "automation"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*ConsentStamp) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case consentstamp.FieldID, consentstamp.FieldWorkspaceID, consentstamp.FieldOptOutIntegrationID, consentstamp.FieldOptOutSequence:
+		case consentstamp.FieldID, consentstamp.FieldWorkspaceID, consentstamp.FieldAutomationID, consentstamp.FieldOptOutIntegrationID, consentstamp.FieldOptOutSequence:
 			values[i] = new(sql.NullInt64)
 		case consentstamp.FieldChannel, consentstamp.FieldDestination, consentstamp.FieldSendingSource:
 			values[i] = new(sql.NullString)
@@ -133,7 +150,14 @@ func (_m *ConsentStamp) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field sending_source", values[i])
 			} else if value.Valid {
-				_m.SendingSource = value.String
+				_m.SendingSource = sendingsource.Kind(value.String)
+			}
+		case consentstamp.FieldAutomationID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field automation_id", values[i])
+			} else if value.Valid {
+				_m.AutomationID = new(int64)
+				*_m.AutomationID = value.Int64
 			}
 		case consentstamp.FieldOptOutOccurredAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -188,6 +212,11 @@ func (_m *ConsentStamp) QueryWorkspace() *WorkspaceQuery {
 	return NewConsentStampClient(_m.config).QueryWorkspace(_m)
 }
 
+// QueryAutomation queries the "automation" edge of the ConsentStamp entity.
+func (_m *ConsentStamp) QueryAutomation() *AutomationQuery {
+	return NewConsentStampClient(_m.config).QueryAutomation(_m)
+}
+
 // Update returns a builder for updating this ConsentStamp.
 // Note that you need to call ConsentStamp.Unwrap() before calling this method if this ConsentStamp
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -227,7 +256,12 @@ func (_m *ConsentStamp) String() string {
 	builder.WriteString(_m.Destination)
 	builder.WriteString(", ")
 	builder.WriteString("sending_source=")
-	builder.WriteString(_m.SendingSource)
+	builder.WriteString(fmt.Sprintf("%v", _m.SendingSource))
+	builder.WriteString(", ")
+	if v := _m.AutomationID; v != nil {
+		builder.WriteString("automation_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.OptOutOccurredAt; v != nil {
 		builder.WriteString("opt_out_occurred_at=")

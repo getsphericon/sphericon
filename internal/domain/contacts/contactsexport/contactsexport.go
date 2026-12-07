@@ -1,5 +1,5 @@
-// Package contactsexport is the CSV export of a Segment's Contacts, or of all of them, with each
-// Channel's state (ADR 0138): a Member asks for it with the columns chosen and gets a one-time link
+// Package contactsexport is the CSV export of a Segment's Contacts, or of all of them, narrowed by
+// the Contacts list's filter (contacts.Filter), with each Channel's state (ADR 0138): a Member asks for it with the columns chosen and gets a one-time link
 // (downloadlinks); the browser follows it, and the file is written as it is read, a page of
 // Contacts at a time through the Segment cursor (segments.Members) and the Channel-state read
 // (eligibility.ChannelStates), with no job and no file kept. Its headers are the CSV import's
@@ -17,12 +17,14 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -61,18 +63,58 @@ func New(bus *events.Bus, segs *segments.Module, elig *eligibility.Module, links
 	return &Module{bus: bus, segments: segs, eligibility: elig, links: links, now: now}
 }
 
-// LinkInput is an export to ask for: a Segment's Contacts (nil for all of them), the columns in
-// the order the file has them, and the session token of the request, which alone follows the link.
+// LinkInput is an export to ask for: a Segment's Contacts (nil for all of them) narrowed by the
+// Contacts list's filter, the columns in the order the file has them, and the session token of the
+// request, which alone follows the link.
 type LinkInput struct {
 	SegmentID *int64
+	Filter    contacts.Filter
 	Columns   []Column
 	Session   string
 }
 
 // payload is what a link of the export reads.
 type payload struct {
-	SegmentID *int64   `json:"segmentId,omitempty"`
-	Columns   []Column `json:"columns"`
+	SegmentID *int64        `json:"segmentId,omitempty"`
+	Filter    filterPayload `json:"filter,omitzero"`
+	Columns   []Column      `json:"columns"`
+}
+
+// filterPayload is the Contacts list's filter as a link carries it: the Sending source as its
+// stored kind and Automation, read back through sendingsource.Of.
+type filterPayload struct {
+	EmailContains          string              `json:"emailContains,omitempty"`
+	Tag                    string              `json:"tag,omitempty"`
+	Country                string              `json:"country,omitempty"`
+	EmailStates            []eligibility.State `json:"emailStates,omitempty"`
+	SMSStates              []eligibility.State `json:"smsStates,omitempty"`
+	TelegramStates         []eligibility.State `json:"telegramStates,omitempty"`
+	OptedOutOfKind         sendingsource.Kind  `json:"optedOutOfKind,omitempty"`
+	OptedOutOfAutomationID *int64              `json:"optedOutOfAutomationId,omitempty"`
+}
+
+// filterPayloadOf is the payload of the filter f.
+func filterPayloadOf(f contacts.Filter) filterPayload {
+	return filterPayload{
+		EmailContains: f.EmailContains, Tag: f.Tag, Country: f.Country,
+		EmailStates: f.EmailStates, SMSStates: f.SMSStates, TelegramStates: f.TelegramStates,
+		OptedOutOfKind: f.EmailOptedOutOf.Kind(), OptedOutOfAutomationID: f.EmailOptedOutOf.AutomationRef(),
+	}
+}
+
+// filter is the filter the payload carries; a source that no longer reads is
+// sendingsource.ErrInvalid, which no link this module issued holds.
+func (p filterPayload) filter() (contacts.Filter, error) {
+	f := contacts.Filter{
+		EmailContains: p.EmailContains, Tag: p.Tag, Country: p.Country,
+		EmailStates: p.EmailStates, SMSStates: p.SMSStates, TelegramStates: p.TelegramStates,
+	}
+	if p.OptedOutOfKind == "" {
+		return f, nil
+	}
+	src, err := sendingsource.Of(p.OptedOutOfKind, p.OptedOutOfAutomationID)
+	f.EmailOptedOutOf = src
+	return f, err
 }
 
 // Link is the one-time link of an export: its Workspace, the token it carries and when it lapses.
@@ -97,7 +139,7 @@ func (m *Module) Link(ctx context.Context, s *ent.Scoped, in LinkInput) (Link, e
 	link, err := m.links.Issue(ctx, s, downloadlinks.IssueInput{
 		Purpose: downloadlinks.PurposeContactsExport,
 		Session: in.Session,
-		Payload: payload{SegmentID: in.SegmentID, Columns: cols},
+		Payload: payload{SegmentID: in.SegmentID, Filter: filterPayloadOf(in.Filter), Columns: cols},
 	})
 	if err != nil {
 		return Link{}, err
@@ -163,7 +205,8 @@ func (m *Module) Open(ctx context.Context, s *ent.Scoped, in OpenInput) (Downloa
 }
 
 // auditEntry is the Audit entry of the export p: its Segment as the target (the Contacts as a
-// whole without one), its columns and how many rows the file holds as its stream starts.
+// whole without one), its columns and how many rows the file holds as its stream starts, under its
+// filter.
 func (m *Module) auditEntry(ctx context.Context, s *ent.Scoped, p payload) (*events.AuditEntry, error) {
 	entry := &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(),
@@ -171,22 +214,22 @@ func (m *Module) auditEntry(ctx context.Context, s *ent.Scoped, p payload) (*eve
 		Action:      events.ActionContactExport,
 		TargetType:  contact.Label,
 	}
-	var counts segments.Counts
-	var err error
 	if p.SegmentID != nil {
-		seg, getErr := m.segments.Get(ctx, s, *p.SegmentID)
-		if getErr != nil {
-			return nil, refusal(getErr)
+		seg, err := m.segments.Get(ctx, s, *p.SegmentID)
+		if err != nil {
+			return nil, refusal(err)
 		}
 		entry.TargetType, entry.TargetID, entry.TargetName = segment.Label, strconv.FormatInt(seg.ID, 10), seg.Name
-		counts, err = m.segments.Preview(ctx, s, segments.PreviewInput{Condition: &seg.Condition})
-	} else {
-		counts, err = m.segments.Preview(ctx, s, segments.PreviewInput{})
 	}
+	f, err := p.Filter.filter()
+	if err != nil {
+		return nil, err
+	}
+	rows, err := m.segments.CountMembers(ctx, s, segments.MembersInput{SegmentID: p.SegmentID, Where: f.Where()})
 	if err != nil {
 		return nil, refusal(err)
 	}
-	entry.Diff = map[string]any{DiffColumns: p.Columns, DiffRows: counts.Count}
+	entry.Diff = map[string]any{DiffColumns: p.Columns, DiffRows: rows}
 	return entry, nil
 }
 
@@ -224,7 +267,12 @@ func (m *Module) chunks(ctx context.Context, s *ent.Scoped, p payload) iter.Seq2
 		if !yield([][]string{layout.header()}, nil) {
 			return
 		}
-		pages, err := m.segments.Members(ctx, s, segments.MembersInput{SegmentID: p.SegmentID, PageSize: pageSize, WithTags: layout.tags})
+		f, err := p.Filter.filter()
+		if err != nil {
+			yield(nil, err)
+			return
+		}
+		pages, err := m.segments.Members(ctx, s, segments.MembersInput{SegmentID: p.SegmentID, Where: f.Where(), PageSize: pageSize, WithTags: layout.tags})
 		if err != nil {
 			yield(nil, refusal(err))
 			return

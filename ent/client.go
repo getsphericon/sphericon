@@ -4290,6 +4290,22 @@ func (c *CapturedMessageClient) QueryOutboundMessage(_m *CapturedMessage) *Outbo
 	return query
 }
 
+// QueryAutomation queries the automation edge of a CapturedMessage.
+func (c *CapturedMessageClient) QueryAutomation(_m *CapturedMessage) *AutomationQuery {
+	query := (&AutomationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(capturedmessage.Table, capturedmessage.FieldID, id),
+			sqlgraph.To(automation.Table, automation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, capturedmessage.AutomationTable, capturedmessage.AutomationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *CapturedMessageClient) Hooks() []Hook {
 	return c.hooks.CapturedMessage
@@ -4762,6 +4778,22 @@ func (c *ConsentStampClient) QueryWorkspace(_m *ConsentStamp) *WorkspaceQuery {
 			sqlgraph.From(consentstamp.Table, consentstamp.FieldID, id),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, consentstamp.WorkspaceTable, consentstamp.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAutomation queries the automation edge of a ConsentStamp.
+func (c *ConsentStampClient) QueryAutomation(_m *ConsentStamp) *AutomationQuery {
+	query := (&AutomationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(consentstamp.Table, consentstamp.FieldID, id),
+			sqlgraph.To(automation.Table, automation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, consentstamp.AutomationTable, consentstamp.AutomationColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -17170,6 +17202,22 @@ func (c *UnsubscribeClient) QueryContact(_m *Unsubscribe) *ContactQuery {
 			sqlgraph.From(unsubscribe.Table, unsubscribe.FieldID, id),
 			sqlgraph.To(contact.Table, contact.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, unsubscribe.ContactTable, unsubscribe.ContactColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAutomation queries the automation edge of a Unsubscribe.
+func (c *UnsubscribeClient) QueryAutomation(_m *Unsubscribe) *AutomationQuery {
+	query := (&AutomationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(unsubscribe.Table, unsubscribe.FieldID, id),
+			sqlgraph.To(automation.Table, automation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, unsubscribe.AutomationTable, unsubscribe.AutomationColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

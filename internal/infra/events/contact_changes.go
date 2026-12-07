@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -121,6 +122,10 @@ const fieldKeyProperty = "key"
 // of a send is about.
 const outboundMessageIDProperty = "outboundMessageId"
 
+// sendingSourceProperty is the key of the Event property naming the kind of the Sending source a
+// send was made under, or an email opt-out left.
+const sendingSourceProperty = "sendingSource"
+
 // ReceivedText is a message's text as a received Event keeps it: cut at MaxReceivedText bytes,
 // never inside a character.
 func ReceivedText(s string) string {
@@ -163,17 +168,17 @@ func (e *TelegramReceived) Project() Projection {
 // from is named when there is one. Each Channel's send is its own Event on these facts: SmsSent,
 // TelegramSent.
 type messageSent struct {
-	WorkspaceID       int64  `json:"workspaceId"`
-	ContactID         int64  `json:"contactId"`
-	Email             string `json:"email,omitempty"`
-	IntegrationID     int64  `json:"integrationId,omitempty"`
-	Destination       string `json:"destination"`
-	BroadcastID       int64  `json:"broadcastId,omitempty"`
-	AutomationID      int64  `json:"automationId,omitempty"`
-	OutboundMessageID int64  `json:"outboundMessageId"`
-	Surface           string `json:"surface,omitempty"`
-	SendingSource     string `json:"sendingSource,omitempty"`
-	DedupID           string `json:"dedupId,omitempty"`
+	WorkspaceID       int64              `json:"workspaceId"`
+	ContactID         int64              `json:"contactId"`
+	Email             string             `json:"email,omitempty"`
+	IntegrationID     int64              `json:"integrationId,omitempty"`
+	Destination       string             `json:"destination"`
+	BroadcastID       int64              `json:"broadcastId,omitempty"`
+	AutomationID      int64              `json:"automationId,omitempty"`
+	OutboundMessageID int64              `json:"outboundMessageId"`
+	Surface           string             `json:"surface,omitempty"`
+	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
+	DedupID           string             `json:"dedupId,omitempty"`
 }
 
 // project is the send's Event row, as the action names it.
@@ -183,7 +188,7 @@ func (e *messageSent) project(action string) Projection {
 	setNonZero(props, "broadcastId", e.BroadcastID)
 	setNonZero(props, "automationId", e.AutomationID)
 	setNonZero(props, "surface", e.Surface)
-	setNonZero(props, "sendingSource", e.SendingSource)
+	setNonZero(props, sendingSourceProperty, e.SendingSource)
 	return Projection{
 		Subject: e.Email, Action: action, Email: e.Email, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Properties: props,
@@ -219,19 +224,19 @@ func (e *SmsSent) Project() Projection { return (*messageSent)(e).project(system
 // an undelivered text (Twilio's ErrorCode), "" when it gave none. The Broadcast or Automation the
 // text came from is named when there is one.
 type SmsDelivery struct {
-	Action            string `json:"action"` // sms.delivered|sms.undelivered
-	WorkspaceID       int64  `json:"workspaceId"`
-	ContactID         int64  `json:"contactId"`
-	Email             string `json:"email,omitempty"`
-	IntegrationID     int64  `json:"integrationId,omitempty"`
-	Destination       string `json:"destination"`
-	ErrorCode         string `json:"errorCode,omitempty"`
-	BroadcastID       int64  `json:"broadcastId,omitempty"`
-	AutomationID      int64  `json:"automationId,omitempty"`
-	OutboundMessageID int64  `json:"outboundMessageId"`
-	Surface           string `json:"surface,omitempty"`
-	SendingSource     string `json:"sendingSource,omitempty"`
-	DedupID           string `json:"dedupId,omitempty"`
+	Action            string             `json:"action"` // sms.delivered|sms.undelivered
+	WorkspaceID       int64              `json:"workspaceId"`
+	ContactID         int64              `json:"contactId"`
+	Email             string             `json:"email,omitempty"`
+	IntegrationID     int64              `json:"integrationId,omitempty"`
+	Destination       string             `json:"destination"`
+	ErrorCode         string             `json:"errorCode,omitempty"`
+	BroadcastID       int64              `json:"broadcastId,omitempty"`
+	AutomationID      int64              `json:"automationId,omitempty"`
+	OutboundMessageID int64              `json:"outboundMessageId"`
+	Surface           string             `json:"surface,omitempty"`
+	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
+	DedupID           string             `json:"dedupId,omitempty"`
 }
 
 func (e *SmsDelivery) EventName() string { return e.Action }
@@ -242,7 +247,7 @@ func (e *SmsDelivery) Project() Projection {
 	props := map[string]any{"destination": e.Destination, outboundMessageIDProperty: e.OutboundMessageID}
 	setNonZero(props, "errorCode", e.ErrorCode)
 	setNonZero(props, "surface", e.Surface)
-	setNonZero(props, "sendingSource", e.SendingSource)
+	setNonZero(props, sendingSourceProperty, e.SendingSource)
 	setNonZero(props, "integrationId", e.IntegrationID)
 	setNonZero(props, "broadcastId", e.BroadcastID)
 	setNonZero(props, "automationId", e.AutomationID)
@@ -329,9 +334,13 @@ const (
 	// UnsubscribedByBlock is the person blocking the bot, which Telegram reported by an update or
 	// by refusing a send.
 	UnsubscribedByBlock = "block"
-	// UnsubscribedByLink is a click on the `unsubscribe_url` link of a message, scoped to its source.
+	// UnsubscribedByLink is a click on the `unsubscribe_url` link of a message, scoped to its source:
+	// on email the opt-out made on the page that link leads to.
 	UnsubscribedByLink = "link"
-	// UnsubscribedByManual is an opt-out recorded by hand, through the API.
+	// UnsubscribedByOneClick is a mailbox provider's one-click request on an email's
+	// `List-Unsubscribe` link (`List-Unsubscribe-Post`, RFC 8058).
+	UnsubscribedByOneClick = "one_click"
+	// UnsubscribedByManual is an opt-out recorded by hand, through the app or the API.
 	UnsubscribedByManual = "manual"
 	// UnsubscribedByImported is an opt-out an import brought from another platform (ADR 0138).
 	UnsubscribedByImported = "imported"
@@ -340,8 +349,9 @@ const (
 )
 
 // TelegramUnsubscribed is a Contact's Channel-wide Telegram opt-out (telegram.unsubscribed), recorded
-// with the opt-out in one transaction. Via says how, IntegrationID names the bot it came through,
-// and the Broadcast or Automation of the message a button was pressed on is named when it resolves.
+// with the opt-out in one transaction. Via says how, IntegrationID names the bot it came through (a
+// link's, the bot its message went out through), and the Broadcast or Automation of the message a
+// button was pressed on is named when it resolves.
 // DedupID is unique per Contact, so a redelivery records nothing twice.
 type TelegramUnsubscribed struct {
 	WorkspaceID   int64  `json:"workspaceId"`

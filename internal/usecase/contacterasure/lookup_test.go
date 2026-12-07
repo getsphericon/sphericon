@@ -28,16 +28,18 @@ func TestLookupReadsAPaddedAddressInAnotherCaseAsTheAddress(t *testing.T) {
 	assert.Equal(t, want, got)
 }
 
-// Whatever the address rule refuses, a blank address or one that is no plain address, a lookup
-// refuses as ErrInvalidEmail.
-func TestLookupRefusesWhatTheAddressRuleRefusesAsAnInvalidEmail(t *testing.T) {
+// Whatever is neither a plain address nor a phone number, a blank value, a named address or a number
+// without its country code, a lookup refuses as ErrInvalidAddress.
+func TestLookupRefusesWhatIsNeitherAnAddressNorANumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	erasure := testhelper.Module[*contacterasure.UseCase](env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	_, blankErr := erasure.Lookup(t.Context(), acme, "  ")
 	_, namedErr := erasure.Lookup(t.Context(), acme, "Alice <"+fixtures.ContactAliceEmail+">")
+	_, localErr := erasure.Lookup(t.Context(), acme, "(415) 555-0100")
 
-	require.ErrorIs(t, blankErr, contacterasure.ErrInvalidEmail)
-	require.ErrorIs(t, namedErr, contacterasure.ErrInvalidEmail)
+	require.ErrorIs(t, blankErr, contacterasure.ErrInvalidAddress)
+	require.ErrorIs(t, namedErr, contacterasure.ErrInvalidAddress)
+	require.ErrorIs(t, localErr, contacterasure.ErrInvalidAddress)
 }

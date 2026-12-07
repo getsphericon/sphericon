@@ -23,8 +23,8 @@ const (
 		{"kind":"birthday","test":{"kind":"moment","operator":"before","at":"2000-01-02T03:04:05Z"}},
 		{"kind":"tag","name":"vip","operator":"has"},
 		{"kind":"group","combinator":"or","not":true,"entries":[
-			{"kind":"telegram","operator":"doesNotHave"},
-			{"kind":"sms","operator":"has"},
+			{"kind":"channelState","channel":"telegram","operator":"is","states":["none"]},
+			{"kind":"channelState","channel":"sms","operator":"isNot","states":["may_receive","needs_confirmation"]},
 			{"kind":"engagementTracking","channel":"telegram","test":{"kind":"presence","operator":"notSet"}},
 			{"kind":"engagementTracking","channel":"email","test":{"kind":"text","operator":"eq","value":"denied"}},
 			{"kind":"customField","key":"courses_completed","test":{"kind":"number","operator":"gte","value":2.5}},

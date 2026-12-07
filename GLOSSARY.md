@@ -276,8 +276,10 @@ is not blocked; surviving opt-outs still apply to them. The Workspace is the con
 the processor, so Erasure is a Workspace action, never a data-subject self-service form. A request
 names a person by address, so the Workspace's owners and admins can also start it from an address
 (a **Privacy request**), even when no Contact holds that address any more: then only the delivery
-records of the address are anonymized. A Privacy request starts with a lookup that shows counts
-only, never content (Captured messages are counted too); "nothing held" is a valid result (zeros, not a not-found). Erase is offered
+records of the address are anonymized. A Privacy request starts with a lookup that shows counts,
+never content (Captured messages are counted too), and lists the opt-outs, active Suppressions and
+Engagement tracking refusals that still stand for the address (ADR 0141); a phone number is looked
+up by its hash too and never shown back. "Nothing held" is a valid result (zeros, not a not-found). Erase is offered
 only while a Contact or delivery records hold the address: opt-outs alone are not erasable.
 _Avoid_: Anonymization (that is only what happens to the delivery rows), forget, purge (purge is
 bulk retention policy, a separate concern)
@@ -547,7 +549,10 @@ On email the opt-out is offered two ways with **identical scope**: the visible f
 ADR 0012), both carrying the same source-scoped token; a mailbox provider's one-click button never
 reaches the `everything` scope. The endpoint is **method-split for safety**: `GET` renders the
 **Preference page** and changes nothing, `POST` performs the opt-out — so link scanners and security
-proxies that GET every email link cannot silently unsubscribe a live subscriber.
+proxies that GET every email link cannot silently unsubscribe a live subscriber. An email
+Unsubscribe keeps how the person stopped as well (`via`: `link` from the page the footer link leads
+to, `one_click` from the header's request, `manual`, `imported`), which `email.unsubscribed` carries;
+it is not personal data and outlives an Erasure with the row (ADR 0213).
 _Avoid_: Opt-out flag, status
 
 **Unsubscribe recording**:
@@ -1001,7 +1006,7 @@ terminal state:
 It ends at the moment it reaches that state, and the Automation report counts its outcome on that
 moment's Report day and its duration from when it began.
 An unsubscribe from the Automation has two
-effects from one action — it records the durable opt-out (scope `automation:<id>`) _and_ moves
+effects from one action — it records the durable opt-out (its Sending source the Automation) _and_ moves
 the active Enrollment to `exited`, whichever Channel it came from; an exit event likewise exits
 the Enrollment. An Enrollment that begins after the unsubscribe has its sends Skipped and runs its
 other Steps. Any other reason a send step's message is Skipped (no Destination on its Channel, an

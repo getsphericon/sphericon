@@ -345,6 +345,22 @@ type Handler interface {
 	//
 	// POST /confirmations
 	ConfirmationsCreate(ctx context.Context, req *CreateConfirmationInput) (*ConfirmationResource, error)
+	// ContactConsentsGet implements ContactConsents_get operation.
+	//
+	// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and
+	// on Telegram the chat that fares best. Per Channel: the Channel state as a Broadcast meets it, the
+	// Confirmation (when and how the Destination consented, with the wording, source and brand an import
+	// or the API brought), the Suppression that stands, every opt-out that stands (the Sending source,
+	// when, how the person stopped, and the Broadcast or Automation of the message whose link or button
+	// they used), and the Engagement tracking consent of each Destination. An opt-out of one Automation is
+	// listed though the state reads `may_receive`. Each Channel also gives the Consent history of every
+	// Destination whose consent facts are kept, the ones the contact no longer holds (an email address an
+	// update replaced) included, in time order; a Channel the contact has no Destination on now but had
+	// one reads `none` with its history alone. Read this before recording an opt-out, so as not to record
+	// one that already stands.
+	//
+	// GET /contacts/{contactId}/consent
+	ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsent, error)
 	// ContactsBatchUpsert implements ContactsBatch_upsert operation.
 	//
 	// Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
@@ -460,15 +476,6 @@ type Handler interface {
 	//
 	// POST /engagement-tracking-consents
 	EngagementTrackingCreate(ctx context.Context, req *RecordEngagementTrackingInput) (*EngagementTrackingObservationResult, error)
-	// EngagementTrackingGetForContact implements EngagementTracking_getForContact operation.
-	//
-	// Read whether each Destination of a contact (its email address, its phone, the Telegram user of each
-	// of its chats) is tracked: the consent recorded with who recorded it, or `default` where none is,
-	// with what it means now. The consent is keyed by the Destination, so it follows the address and the
-	// phone the contact has now.
-	//
-	// GET /contacts/{contactId}/engagement-tracking
-	EngagementTrackingGetForContact(ctx context.Context, params EngagementTrackingGetForContactParams) (*ContactEngagementTracking, error)
 	// EnrollmentsGet implements Enrollments_get operation.
 	//
 	// Get one Enrollment of an Automation. Needs the enrollments:read scope.
@@ -754,15 +761,6 @@ type Handler interface {
 	//
 	// GET /automations/{automationId}/skipped-entries
 	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntriesListOK, error)
-	// SmsConsentsGet implements SmsConsents_get operation.
-	//
-	// Read whether a contact's phone may be texted: its SMS Confirmation (when and how the number
-	// consented, with the wording, source and brand it carries) and its opt-out from every SMS of the
-	// Workspace (when, and how the person stopped). Both are keyed by the number, so they follow the phone
-	// the contact has now.
-	//
-	// GET /contacts/{contactId}/sms-consent
-	SmsConsentsGet(ctx context.Context, params SmsConsentsGetParams) (*SmsConsent, error)
 	// SuppressionsCreate implements Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an

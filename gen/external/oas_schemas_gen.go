@@ -3490,6 +3490,10 @@ type AutomationReport struct {
 	Complained int32 `json:"complained"`
 	// Messages that went through a Test inbox: captured, not delivered; they count as delivered too.
 	Captured int32 `json:"captured"`
+	// The unsubscribes recorded through the automation on each Channel, over its whole history: its
+	// `<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's Events,
+	// so their unsubscribes no longer count here.
+	Unsubscribed AutomationUnsubscribed `json:"unsubscribed"`
 	// Orders credited to the automation and their net revenue, over its whole history (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
 	// The automation's attributed revenue over its tracked messages on every channel, over its whole
@@ -3552,6 +3556,11 @@ func (s *AutomationReport) GetComplained() int32 {
 // GetCaptured returns the value of Captured.
 func (s *AutomationReport) GetCaptured() int32 {
 	return s.Captured
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AutomationReport) GetUnsubscribed() AutomationUnsubscribed {
+	return s.Unsubscribed
 }
 
 // GetRevenue returns the value of Revenue.
@@ -3627,6 +3636,11 @@ func (s *AutomationReport) SetComplained(val int32) {
 // SetCaptured sets the value of Captured.
 func (s *AutomationReport) SetCaptured(val int32) {
 	s.Captured = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AutomationReport) SetUnsubscribed(val AutomationUnsubscribed) {
+	s.Unsubscribed = val
 }
 
 // SetRevenue sets the value of Revenue.
@@ -5093,6 +5107,47 @@ func NewDateTriggerAutomationTriggerSum(v DateTrigger) AutomationTriggerSum {
 	return s
 }
 
+// An automation's unsubscribes on each Channel it sends on.
+// Ref: #/components/schemas/AutomationUnsubscribed
+type AutomationUnsubscribed struct {
+	// `email.unsubscribed` Events that name the automation.
+	Email int32 `json:"email"`
+	// `sms.unsubscribed` Events that name the automation.
+	SMS int32 `json:"sms"`
+	// `telegram.unsubscribed` Events that name the automation.
+	Telegram int32 `json:"telegram"`
+}
+
+// GetEmail returns the value of Email.
+func (s *AutomationUnsubscribed) GetEmail() int32 {
+	return s.Email
+}
+
+// GetSMS returns the value of SMS.
+func (s *AutomationUnsubscribed) GetSMS() int32 {
+	return s.SMS
+}
+
+// GetTelegram returns the value of Telegram.
+func (s *AutomationUnsubscribed) GetTelegram() int32 {
+	return s.Telegram
+}
+
+// SetEmail sets the value of Email.
+func (s *AutomationUnsubscribed) SetEmail(val int32) {
+	s.Email = val
+}
+
+// SetSMS sets the value of SMS.
+func (s *AutomationUnsubscribed) SetSMS(val int32) {
+	s.SMS = val
+}
+
+// SetTelegram sets the value of Telegram.
+func (s *AutomationUnsubscribed) SetTelegram(val int32) {
+	s.Telegram = val
+}
+
 // One version of an automation's definition: what publishing makes it do (ADR 0065).
 // Ref: #/components/schemas/AutomationVersion
 type AutomationVersion struct {
@@ -6517,8 +6572,7 @@ type BranchConditionNodeInputSum struct {
 	AttributeLeafInput          AttributeLeafInput
 	BirthdayLeafInput           BirthdayLeafInput
 	TagLeafInput                TagLeafInput
-	TelegramLeafInput           TelegramLeafInput
-	SmsLeafInput                SmsLeafInput
+	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
@@ -6535,8 +6589,7 @@ const (
 	AttributeLeafInputBranchConditionNodeInputSum          BranchConditionNodeInputSumType = "attribute"
 	BirthdayLeafInputBranchConditionNodeInputSum           BranchConditionNodeInputSumType = "birthday"
 	TagLeafInputBranchConditionNodeInputSum                BranchConditionNodeInputSumType = "tag"
-	TelegramLeafInputBranchConditionNodeInputSum           BranchConditionNodeInputSumType = "telegram"
-	SmsLeafInputBranchConditionNodeInputSum                BranchConditionNodeInputSumType = "sms"
+	ChannelStateLeafInputBranchConditionNodeInputSum       BranchConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputBranchConditionNodeInputSum BranchConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputBranchConditionNodeInputSum        BranchConditionNodeInputSumType = "customField"
 	EventLeafInputBranchConditionNodeInputSum              BranchConditionNodeInputSumType = "event"
@@ -6564,14 +6617,9 @@ func (s BranchConditionNodeInputSum) IsTagLeafInput() bool {
 	return s.Type == TagLeafInputBranchConditionNodeInputSum
 }
 
-// IsTelegramLeafInput reports whether BranchConditionNodeInputSum is TelegramLeafInput.
-func (s BranchConditionNodeInputSum) IsTelegramLeafInput() bool {
-	return s.Type == TelegramLeafInputBranchConditionNodeInputSum
-}
-
-// IsSmsLeafInput reports whether BranchConditionNodeInputSum is SmsLeafInput.
-func (s BranchConditionNodeInputSum) IsSmsLeafInput() bool {
-	return s.Type == SmsLeafInputBranchConditionNodeInputSum
+// IsChannelStateLeafInput reports whether BranchConditionNodeInputSum is ChannelStateLeafInput.
+func (s BranchConditionNodeInputSum) IsChannelStateLeafInput() bool {
+	return s.Type == ChannelStateLeafInputBranchConditionNodeInputSum
 }
 
 // IsEngagementTrackingLeafInput reports whether BranchConditionNodeInputSum is EngagementTrackingLeafInput.
@@ -6683,45 +6731,24 @@ func NewTagLeafInputBranchConditionNodeInputSum(v TagLeafInput) BranchConditionN
 	return s
 }
 
-// SetTelegramLeafInput sets BranchConditionNodeInputSum to TelegramLeafInput.
-func (s *BranchConditionNodeInputSum) SetTelegramLeafInput(v TelegramLeafInput) {
-	s.Type = TelegramLeafInputBranchConditionNodeInputSum
-	s.TelegramLeafInput = v
+// SetChannelStateLeafInput sets BranchConditionNodeInputSum to ChannelStateLeafInput.
+func (s *BranchConditionNodeInputSum) SetChannelStateLeafInput(v ChannelStateLeafInput) {
+	s.Type = ChannelStateLeafInputBranchConditionNodeInputSum
+	s.ChannelStateLeafInput = v
 }
 
-// GetTelegramLeafInput returns TelegramLeafInput and true boolean if BranchConditionNodeInputSum is TelegramLeafInput.
-func (s BranchConditionNodeInputSum) GetTelegramLeafInput() (v TelegramLeafInput, ok bool) {
-	if !s.IsTelegramLeafInput() {
+// GetChannelStateLeafInput returns ChannelStateLeafInput and true boolean if BranchConditionNodeInputSum is ChannelStateLeafInput.
+func (s BranchConditionNodeInputSum) GetChannelStateLeafInput() (v ChannelStateLeafInput, ok bool) {
+	if !s.IsChannelStateLeafInput() {
 		return v, false
 	}
-	return s.TelegramLeafInput, true
+	return s.ChannelStateLeafInput, true
 }
 
-// NewTelegramLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from TelegramLeafInput.
-func NewTelegramLeafInputBranchConditionNodeInputSum(v TelegramLeafInput) BranchConditionNodeInputSum {
+// NewChannelStateLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from ChannelStateLeafInput.
+func NewChannelStateLeafInputBranchConditionNodeInputSum(v ChannelStateLeafInput) BranchConditionNodeInputSum {
 	var s BranchConditionNodeInputSum
-	s.SetTelegramLeafInput(v)
-	return s
-}
-
-// SetSmsLeafInput sets BranchConditionNodeInputSum to SmsLeafInput.
-func (s *BranchConditionNodeInputSum) SetSmsLeafInput(v SmsLeafInput) {
-	s.Type = SmsLeafInputBranchConditionNodeInputSum
-	s.SmsLeafInput = v
-}
-
-// GetSmsLeafInput returns SmsLeafInput and true boolean if BranchConditionNodeInputSum is SmsLeafInput.
-func (s BranchConditionNodeInputSum) GetSmsLeafInput() (v SmsLeafInput, ok bool) {
-	if !s.IsSmsLeafInput() {
-		return v, false
-	}
-	return s.SmsLeafInput, true
-}
-
-// NewSmsLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from SmsLeafInput.
-func NewSmsLeafInputBranchConditionNodeInputSum(v SmsLeafInput) BranchConditionNodeInputSum {
-	var s BranchConditionNodeInputSum
-	s.SetSmsLeafInput(v)
+	s.SetChannelStateLeafInput(v)
 	return s
 }
 
@@ -6838,8 +6865,7 @@ type BranchConditionNodeSum struct {
 	AttributeLeaf          AttributeLeaf
 	BirthdayLeaf           BirthdayLeaf
 	TagLeaf                TagLeaf
-	TelegramLeaf           TelegramLeaf
-	SmsLeaf                SmsLeaf
+	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
@@ -6856,8 +6882,7 @@ const (
 	AttributeLeafBranchConditionNodeSum          BranchConditionNodeSumType = "attribute"
 	BirthdayLeafBranchConditionNodeSum           BranchConditionNodeSumType = "birthday"
 	TagLeafBranchConditionNodeSum                BranchConditionNodeSumType = "tag"
-	TelegramLeafBranchConditionNodeSum           BranchConditionNodeSumType = "telegram"
-	SmsLeafBranchConditionNodeSum                BranchConditionNodeSumType = "sms"
+	ChannelStateLeafBranchConditionNodeSum       BranchConditionNodeSumType = "channelState"
 	EngagementTrackingLeafBranchConditionNodeSum BranchConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafBranchConditionNodeSum        BranchConditionNodeSumType = "customField"
 	EventLeafBranchConditionNodeSum              BranchConditionNodeSumType = "event"
@@ -6883,13 +6908,10 @@ func (s BranchConditionNodeSum) IsBirthdayLeaf() bool {
 // IsTagLeaf reports whether BranchConditionNodeSum is TagLeaf.
 func (s BranchConditionNodeSum) IsTagLeaf() bool { return s.Type == TagLeafBranchConditionNodeSum }
 
-// IsTelegramLeaf reports whether BranchConditionNodeSum is TelegramLeaf.
-func (s BranchConditionNodeSum) IsTelegramLeaf() bool {
-	return s.Type == TelegramLeafBranchConditionNodeSum
+// IsChannelStateLeaf reports whether BranchConditionNodeSum is ChannelStateLeaf.
+func (s BranchConditionNodeSum) IsChannelStateLeaf() bool {
+	return s.Type == ChannelStateLeafBranchConditionNodeSum
 }
-
-// IsSmsLeaf reports whether BranchConditionNodeSum is SmsLeaf.
-func (s BranchConditionNodeSum) IsSmsLeaf() bool { return s.Type == SmsLeafBranchConditionNodeSum }
 
 // IsEngagementTrackingLeaf reports whether BranchConditionNodeSum is EngagementTrackingLeaf.
 func (s BranchConditionNodeSum) IsEngagementTrackingLeaf() bool {
@@ -6998,45 +7020,24 @@ func NewTagLeafBranchConditionNodeSum(v TagLeaf) BranchConditionNodeSum {
 	return s
 }
 
-// SetTelegramLeaf sets BranchConditionNodeSum to TelegramLeaf.
-func (s *BranchConditionNodeSum) SetTelegramLeaf(v TelegramLeaf) {
-	s.Type = TelegramLeafBranchConditionNodeSum
-	s.TelegramLeaf = v
+// SetChannelStateLeaf sets BranchConditionNodeSum to ChannelStateLeaf.
+func (s *BranchConditionNodeSum) SetChannelStateLeaf(v ChannelStateLeaf) {
+	s.Type = ChannelStateLeafBranchConditionNodeSum
+	s.ChannelStateLeaf = v
 }
 
-// GetTelegramLeaf returns TelegramLeaf and true boolean if BranchConditionNodeSum is TelegramLeaf.
-func (s BranchConditionNodeSum) GetTelegramLeaf() (v TelegramLeaf, ok bool) {
-	if !s.IsTelegramLeaf() {
+// GetChannelStateLeaf returns ChannelStateLeaf and true boolean if BranchConditionNodeSum is ChannelStateLeaf.
+func (s BranchConditionNodeSum) GetChannelStateLeaf() (v ChannelStateLeaf, ok bool) {
+	if !s.IsChannelStateLeaf() {
 		return v, false
 	}
-	return s.TelegramLeaf, true
+	return s.ChannelStateLeaf, true
 }
 
-// NewTelegramLeafBranchConditionNodeSum returns new BranchConditionNodeSum from TelegramLeaf.
-func NewTelegramLeafBranchConditionNodeSum(v TelegramLeaf) BranchConditionNodeSum {
+// NewChannelStateLeafBranchConditionNodeSum returns new BranchConditionNodeSum from ChannelStateLeaf.
+func NewChannelStateLeafBranchConditionNodeSum(v ChannelStateLeaf) BranchConditionNodeSum {
 	var s BranchConditionNodeSum
-	s.SetTelegramLeaf(v)
-	return s
-}
-
-// SetSmsLeaf sets BranchConditionNodeSum to SmsLeaf.
-func (s *BranchConditionNodeSum) SetSmsLeaf(v SmsLeaf) {
-	s.Type = SmsLeafBranchConditionNodeSum
-	s.SmsLeaf = v
-}
-
-// GetSmsLeaf returns SmsLeaf and true boolean if BranchConditionNodeSum is SmsLeaf.
-func (s BranchConditionNodeSum) GetSmsLeaf() (v SmsLeaf, ok bool) {
-	if !s.IsSmsLeaf() {
-		return v, false
-	}
-	return s.SmsLeaf, true
-}
-
-// NewSmsLeafBranchConditionNodeSum returns new BranchConditionNodeSum from SmsLeaf.
-func NewSmsLeafBranchConditionNodeSum(v SmsLeaf) BranchConditionNodeSum {
-	var s BranchConditionNodeSum
-	s.SetSmsLeaf(v)
+	s.SetChannelStateLeaf(v)
 	return s
 }
 
@@ -9011,7 +9012,7 @@ type CapturedMessageResource struct {
 	// The surface that asked for the send.
 	Surface CapturedMessageSurface `json:"surface"`
 	// The Sending source of a Broadcast or Automation send; null for a Transactional or Test send.
-	SendingSource NilString `json:"sendingSource"`
+	SendingSource NilSendingSource `json:"sendingSource"`
 	// Normalized (lower-cased) recipient address.
 	Recipient string `json:"recipient"`
 	// The From address as it was, not rewritten.
@@ -9056,7 +9057,7 @@ func (s *CapturedMessageResource) GetSurface() CapturedMessageSurface {
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *CapturedMessageResource) GetSendingSource() NilString {
+func (s *CapturedMessageResource) GetSendingSource() NilSendingSource {
 	return s.SendingSource
 }
 
@@ -9131,7 +9132,7 @@ func (s *CapturedMessageResource) SetSurface(val CapturedMessageSurface) {
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *CapturedMessageResource) SetSendingSource(val NilString) {
+func (s *CapturedMessageResource) SetSendingSource(val NilSendingSource) {
 	s.SendingSource = val
 }
 
@@ -9197,7 +9198,7 @@ type CapturedMessageSummary struct {
 	// The surface that asked for the send.
 	Surface CapturedMessageSurface `json:"surface"`
 	// The Sending source of a Broadcast or Automation send; null for a Transactional or Test send.
-	SendingSource NilString `json:"sendingSource"`
+	SendingSource NilSendingSource `json:"sendingSource"`
 	// Normalized (lower-cased) recipient address.
 	Recipient string `json:"recipient"`
 	// The From address as it was, not rewritten.
@@ -9234,7 +9235,7 @@ func (s *CapturedMessageSummary) GetSurface() CapturedMessageSurface {
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *CapturedMessageSummary) GetSendingSource() NilString {
+func (s *CapturedMessageSummary) GetSendingSource() NilSendingSource {
 	return s.SendingSource
 }
 
@@ -9289,7 +9290,7 @@ func (s *CapturedMessageSummary) SetSurface(val CapturedMessageSurface) {
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *CapturedMessageSummary) SetSendingSource(val NilString) {
+func (s *CapturedMessageSummary) SetSendingSource(val NilSendingSource) {
 	s.SendingSource = val
 }
 
@@ -9455,6 +9456,453 @@ func (s *CapturedMessagesListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *CapturedMessagesListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// A Contact's consent on one Channel it has, or had, a Destination on.
+// Ref: #/components/schemas/ChannelConsent
+type ChannelConsent struct {
+	// The Channel.
+	Channel ChannelStateChannel `json:"channel"`
+	// The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on
+	// `telegram` the Telegram user id of the chat that fares best; null when the Contact has none on the
+	// Channel now and only its history is read.
+	Destination NilString `json:"destination"`
+	// The Destination's standing as a Broadcast meets it; `none` on an entry of history only.
+	State ChannelState `json:"state"`
+	// The Destination's Confirmation; null when it holds none.
+	Confirmation NilDestinationConfirmation `json:"confirmation"`
+	// The Suppression standing on the Destination; null when none stands.
+	Suppression NilDestinationSuppression `json:"suppression"`
+	// Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out
+	// of one Automation is listed though the state reads `may_receive`.
+	OptOuts []StandingOptOut `json:"optOuts"`
+	// The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram`
+	// the Telegram user of each of its chats.
+	EngagementTracking []EngagementTrackingConsent `json:"engagementTracking"`
+	// The Consent history of each Destination whose consent rows or consent Events name it, the current
+	// one first, then past ones by their latest fact.
+	History []DestinationConsentHistory `json:"history"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *ChannelConsent) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetDestination returns the value of Destination.
+func (s *ChannelConsent) GetDestination() NilString {
+	return s.Destination
+}
+
+// GetState returns the value of State.
+func (s *ChannelConsent) GetState() ChannelState {
+	return s.State
+}
+
+// GetConfirmation returns the value of Confirmation.
+func (s *ChannelConsent) GetConfirmation() NilDestinationConfirmation {
+	return s.Confirmation
+}
+
+// GetSuppression returns the value of Suppression.
+func (s *ChannelConsent) GetSuppression() NilDestinationSuppression {
+	return s.Suppression
+}
+
+// GetOptOuts returns the value of OptOuts.
+func (s *ChannelConsent) GetOptOuts() []StandingOptOut {
+	return s.OptOuts
+}
+
+// GetEngagementTracking returns the value of EngagementTracking.
+func (s *ChannelConsent) GetEngagementTracking() []EngagementTrackingConsent {
+	return s.EngagementTracking
+}
+
+// GetHistory returns the value of History.
+func (s *ChannelConsent) GetHistory() []DestinationConsentHistory {
+	return s.History
+}
+
+// SetChannel sets the value of Channel.
+func (s *ChannelConsent) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *ChannelConsent) SetDestination(val NilString) {
+	s.Destination = val
+}
+
+// SetState sets the value of State.
+func (s *ChannelConsent) SetState(val ChannelState) {
+	s.State = val
+}
+
+// SetConfirmation sets the value of Confirmation.
+func (s *ChannelConsent) SetConfirmation(val NilDestinationConfirmation) {
+	s.Confirmation = val
+}
+
+// SetSuppression sets the value of Suppression.
+func (s *ChannelConsent) SetSuppression(val NilDestinationSuppression) {
+	s.Suppression = val
+}
+
+// SetOptOuts sets the value of OptOuts.
+func (s *ChannelConsent) SetOptOuts(val []StandingOptOut) {
+	s.OptOuts = val
+}
+
+// SetEngagementTracking sets the value of EngagementTracking.
+func (s *ChannelConsent) SetEngagementTracking(val []EngagementTrackingConsent) {
+	s.EngagementTracking = val
+}
+
+// SetHistory sets the value of History.
+func (s *ChannelConsent) SetHistory(val []DestinationConsentHistory) {
+	s.History = val
+}
+
+// A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
+// Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
+// the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or of
+// Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
+// `may_receive`. On Telegram a Contact reads as the chat that fares best.
+// Ref: #/components/schemas/ChannelState
+type ChannelState string
+
+const (
+	ChannelStateNone              ChannelState = "none"
+	ChannelStateMayReceive        ChannelState = "may_receive"
+	ChannelStateNeedsConfirmation ChannelState = "needs_confirmation"
+	ChannelStateOptedOut          ChannelState = "opted_out"
+	ChannelStateSuppressed        ChannelState = "suppressed"
+)
+
+// AllValues returns all ChannelState values.
+func (ChannelState) AllValues() []ChannelState {
+	return []ChannelState{
+		ChannelStateNone,
+		ChannelStateMayReceive,
+		ChannelStateNeedsConfirmation,
+		ChannelStateOptedOut,
+		ChannelStateSuppressed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChannelState) MarshalText() ([]byte, error) {
+	switch s {
+	case ChannelStateNone:
+		return []byte(s), nil
+	case ChannelStateMayReceive:
+		return []byte(s), nil
+	case ChannelStateNeedsConfirmation:
+		return []byte(s), nil
+	case ChannelStateOptedOut:
+		return []byte(s), nil
+	case ChannelStateSuppressed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChannelState) UnmarshalText(data []byte) error {
+	switch ChannelState(data) {
+	case ChannelStateNone:
+		*s = ChannelStateNone
+		return nil
+	case ChannelStateMayReceive:
+		*s = ChannelStateMayReceive
+		return nil
+	case ChannelStateNeedsConfirmation:
+		*s = ChannelStateNeedsConfirmation
+		return nil
+	case ChannelStateOptedOut:
+		*s = ChannelStateOptedOut
+		return nil
+	case ChannelStateSuppressed:
+		*s = ChannelStateSuppressed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Channel a Contact has a Channel state on.
+// Ref: #/components/schemas/ChannelStateChannel
+type ChannelStateChannel string
+
+const (
+	ChannelStateChannelEmail    ChannelStateChannel = "email"
+	ChannelStateChannelSMS      ChannelStateChannel = "sms"
+	ChannelStateChannelTelegram ChannelStateChannel = "telegram"
+)
+
+// AllValues returns all ChannelStateChannel values.
+func (ChannelStateChannel) AllValues() []ChannelStateChannel {
+	return []ChannelStateChannel{
+		ChannelStateChannelEmail,
+		ChannelStateChannelSMS,
+		ChannelStateChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChannelStateChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case ChannelStateChannelEmail:
+		return []byte(s), nil
+	case ChannelStateChannelSMS:
+		return []byte(s), nil
+	case ChannelStateChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChannelStateChannel) UnmarshalText(data []byte) error {
+	switch ChannelStateChannel(data) {
+	case ChannelStateChannelEmail:
+		*s = ChannelStateChannelEmail
+		return nil
+	case ChannelStateChannelSMS:
+		*s = ChannelStateChannelSMS
+		return nil
+	case ChannelStateChannelTelegram:
+		*s = ChannelStateChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets it:
+// is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+// negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+// a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+// Telegram chat bound `telegram isNot none`.
+// Ref: #/components/schemas/ChannelStateLeaf
+type ChannelStateLeaf struct {
+	Kind ChannelStateLeafKind `json:"kind"`
+	// The Channel whose state is tested.
+	Channel ChannelStateChannel `json:"channel"`
+	// Whether the state is one of the states, or none of them.
+	Operator ChannelStateOperator `json:"operator"`
+	// The states compared with.
+	States []ChannelState `json:"states"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ChannelStateLeaf) GetKind() ChannelStateLeafKind {
+	return s.Kind
+}
+
+// GetChannel returns the value of Channel.
+func (s *ChannelStateLeaf) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetOperator returns the value of Operator.
+func (s *ChannelStateLeaf) GetOperator() ChannelStateOperator {
+	return s.Operator
+}
+
+// GetStates returns the value of States.
+func (s *ChannelStateLeaf) GetStates() []ChannelState {
+	return s.States
+}
+
+// SetKind sets the value of Kind.
+func (s *ChannelStateLeaf) SetKind(val ChannelStateLeafKind) {
+	s.Kind = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ChannelStateLeaf) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *ChannelStateLeaf) SetOperator(val ChannelStateOperator) {
+	s.Operator = val
+}
+
+// SetStates sets the value of States.
+func (s *ChannelStateLeaf) SetStates(val []ChannelState) {
+	s.States = val
+}
+
+// A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets it:
+// is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+// negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+// a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+// Telegram chat bound `telegram isNot none`.
+// Ref: #/components/schemas/ChannelStateLeafInput
+type ChannelStateLeafInput struct {
+	Kind ChannelStateLeafInputKind `json:"kind"`
+	// The Channel whose state is tested.
+	Channel ChannelStateChannel `json:"channel"`
+	// Whether the state is one of the states, or none of them.
+	Operator ChannelStateOperator `json:"operator"`
+	// The states compared with.
+	States []ChannelState `json:"states"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ChannelStateLeafInput) GetKind() ChannelStateLeafInputKind {
+	return s.Kind
+}
+
+// GetChannel returns the value of Channel.
+func (s *ChannelStateLeafInput) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetOperator returns the value of Operator.
+func (s *ChannelStateLeafInput) GetOperator() ChannelStateOperator {
+	return s.Operator
+}
+
+// GetStates returns the value of States.
+func (s *ChannelStateLeafInput) GetStates() []ChannelState {
+	return s.States
+}
+
+// SetKind sets the value of Kind.
+func (s *ChannelStateLeafInput) SetKind(val ChannelStateLeafInputKind) {
+	s.Kind = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ChannelStateLeafInput) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *ChannelStateLeafInput) SetOperator(val ChannelStateOperator) {
+	s.Operator = val
+}
+
+// SetStates sets the value of States.
+func (s *ChannelStateLeafInput) SetStates(val []ChannelState) {
+	s.States = val
+}
+
+type ChannelStateLeafInputKind string
+
+const (
+	ChannelStateLeafInputKindChannelState ChannelStateLeafInputKind = "channelState"
+)
+
+// AllValues returns all ChannelStateLeafInputKind values.
+func (ChannelStateLeafInputKind) AllValues() []ChannelStateLeafInputKind {
+	return []ChannelStateLeafInputKind{
+		ChannelStateLeafInputKindChannelState,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChannelStateLeafInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ChannelStateLeafInputKindChannelState:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChannelStateLeafInputKind) UnmarshalText(data []byte) error {
+	switch ChannelStateLeafInputKind(data) {
+	case ChannelStateLeafInputKindChannelState:
+		*s = ChannelStateLeafInputKindChannelState
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type ChannelStateLeafKind string
+
+const (
+	ChannelStateLeafKindChannelState ChannelStateLeafKind = "channelState"
+)
+
+// AllValues returns all ChannelStateLeafKind values.
+func (ChannelStateLeafKind) AllValues() []ChannelStateLeafKind {
+	return []ChannelStateLeafKind{
+		ChannelStateLeafKindChannelState,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChannelStateLeafKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ChannelStateLeafKindChannelState:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChannelStateLeafKind) UnmarshalText(data []byte) error {
+	switch ChannelStateLeafKind(data) {
+	case ChannelStateLeafKindChannelState:
+		*s = ChannelStateLeafKindChannelState
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Whether a Contact's Channel state is one of the states named, or none of them.
+// Ref: #/components/schemas/ChannelStateOperator
+type ChannelStateOperator string
+
+const (
+	ChannelStateOperatorIs    ChannelStateOperator = "is"
+	ChannelStateOperatorIsNot ChannelStateOperator = "isNot"
+)
+
+// AllValues returns all ChannelStateOperator values.
+func (ChannelStateOperator) AllValues() []ChannelStateOperator {
+	return []ChannelStateOperator{
+		ChannelStateOperatorIs,
+		ChannelStateOperatorIsNot,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChannelStateOperator) MarshalText() ([]byte, error) {
+	switch s {
+	case ChannelStateOperatorIs:
+		return []byte(s), nil
+	case ChannelStateOperatorIsNot:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChannelStateOperator) UnmarshalText(data []byte) error {
+	switch ChannelStateOperator(data) {
+	case ChannelStateOperatorIs:
+		*s = ChannelStateOperatorIs
+		return nil
+	case ChannelStateOperatorIsNot:
+		*s = ChannelStateOperatorIsNot
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // The CNAME record to publish: `host` must point at `target`.
@@ -9857,6 +10305,239 @@ func (s *ConsentChannel) UnmarshalText(data []byte) error {
 	}
 }
 
+// One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are
+// set on the kinds they describe and null on the rest.
+// Ref: #/components/schemas/ConsentHistoryEntry
+type ConsentHistoryEntry struct {
+	// What the fact is.
+	Kind ConsentHistoryKind `json:"kind"`
+	// When it occurred.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded
+	// at its own time, with no effect.
+	ChangedNothing bool `json:"changedNothing"`
+	// How a Confirmation was obtained; null on every other kind.
+	Provenance NilConfirmationProvenance `json:"provenance"`
+	// The consent wording a Confirmation's evidence carries, as an import or the API brought it; null
+	// without one.
+	Wording NilString `json:"wording"`
+	// Where a Confirmation's consent was collected, as an import or the API brought it; null without one.
+	Source NilString `json:"source"`
+	// The brand a Confirmation's evidence names, as an import or the API brought it; null without one.
+	Brand NilString `json:"brand"`
+	// The Sending source of an opt-out or a return; null on every other kind, and on an email observation
+	// that changed nothing, which does not say which.
+	SendingSource NilSendingSource `json:"sendingSource"`
+	// How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say.
+	Via NilOptOutVia `json:"via"`
+	// The message whose link or button an opt-out used; null when it names none.
+	Message NilOptOutMessage `json:"message"`
+	// Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind.
+	SuppressionReason NilSuppressionReason `json:"suppressionReason"`
+	// Who recorded an Engagement tracking consent; null on every other kind.
+	TrackingProvenance NilEngagementTrackingProvenance `json:"trackingProvenance"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ConsentHistoryEntry) GetKind() ConsentHistoryKind {
+	return s.Kind
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ConsentHistoryEntry) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetChangedNothing returns the value of ChangedNothing.
+func (s *ConsentHistoryEntry) GetChangedNothing() bool {
+	return s.ChangedNothing
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *ConsentHistoryEntry) GetProvenance() NilConfirmationProvenance {
+	return s.Provenance
+}
+
+// GetWording returns the value of Wording.
+func (s *ConsentHistoryEntry) GetWording() NilString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *ConsentHistoryEntry) GetSource() NilString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *ConsentHistoryEntry) GetBrand() NilString {
+	return s.Brand
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *ConsentHistoryEntry) GetSendingSource() NilSendingSource {
+	return s.SendingSource
+}
+
+// GetVia returns the value of Via.
+func (s *ConsentHistoryEntry) GetVia() NilOptOutVia {
+	return s.Via
+}
+
+// GetMessage returns the value of Message.
+func (s *ConsentHistoryEntry) GetMessage() NilOptOutMessage {
+	return s.Message
+}
+
+// GetSuppressionReason returns the value of SuppressionReason.
+func (s *ConsentHistoryEntry) GetSuppressionReason() NilSuppressionReason {
+	return s.SuppressionReason
+}
+
+// GetTrackingProvenance returns the value of TrackingProvenance.
+func (s *ConsentHistoryEntry) GetTrackingProvenance() NilEngagementTrackingProvenance {
+	return s.TrackingProvenance
+}
+
+// SetKind sets the value of Kind.
+func (s *ConsentHistoryEntry) SetKind(val ConsentHistoryKind) {
+	s.Kind = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ConsentHistoryEntry) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetChangedNothing sets the value of ChangedNothing.
+func (s *ConsentHistoryEntry) SetChangedNothing(val bool) {
+	s.ChangedNothing = val
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *ConsentHistoryEntry) SetProvenance(val NilConfirmationProvenance) {
+	s.Provenance = val
+}
+
+// SetWording sets the value of Wording.
+func (s *ConsentHistoryEntry) SetWording(val NilString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *ConsentHistoryEntry) SetSource(val NilString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *ConsentHistoryEntry) SetBrand(val NilString) {
+	s.Brand = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *ConsentHistoryEntry) SetSendingSource(val NilSendingSource) {
+	s.SendingSource = val
+}
+
+// SetVia sets the value of Via.
+func (s *ConsentHistoryEntry) SetVia(val NilOptOutVia) {
+	s.Via = val
+}
+
+// SetMessage sets the value of Message.
+func (s *ConsentHistoryEntry) SetMessage(val NilOptOutMessage) {
+	s.Message = val
+}
+
+// SetSuppressionReason sets the value of SuppressionReason.
+func (s *ConsentHistoryEntry) SetSuppressionReason(val NilSuppressionReason) {
+	s.SuppressionReason = val
+}
+
+// SetTrackingProvenance sets the value of TrackingProvenance.
+func (s *ConsentHistoryEntry) SetTrackingProvenance(val NilEngagementTrackingProvenance) {
+	s.TrackingProvenance = val
+}
+
+// What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a
+// Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent
+// granted or denied.
+// Ref: #/components/schemas/ConsentHistoryKind
+type ConsentHistoryKind string
+
+const (
+	ConsentHistoryKindConfirmed         ConsentHistoryKind = "confirmed"
+	ConsentHistoryKindOptedOut          ConsentHistoryKind = "opted_out"
+	ConsentHistoryKindReturned          ConsentHistoryKind = "returned"
+	ConsentHistoryKindSuppressed        ConsentHistoryKind = "suppressed"
+	ConsentHistoryKindSuppressionLifted ConsentHistoryKind = "suppression_lifted"
+	ConsentHistoryKindTrackingGranted   ConsentHistoryKind = "tracking_granted"
+	ConsentHistoryKindTrackingDenied    ConsentHistoryKind = "tracking_denied"
+)
+
+// AllValues returns all ConsentHistoryKind values.
+func (ConsentHistoryKind) AllValues() []ConsentHistoryKind {
+	return []ConsentHistoryKind{
+		ConsentHistoryKindConfirmed,
+		ConsentHistoryKindOptedOut,
+		ConsentHistoryKindReturned,
+		ConsentHistoryKindSuppressed,
+		ConsentHistoryKindSuppressionLifted,
+		ConsentHistoryKindTrackingGranted,
+		ConsentHistoryKindTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConsentHistoryKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ConsentHistoryKindConfirmed:
+		return []byte(s), nil
+	case ConsentHistoryKindOptedOut:
+		return []byte(s), nil
+	case ConsentHistoryKindReturned:
+		return []byte(s), nil
+	case ConsentHistoryKindSuppressed:
+		return []byte(s), nil
+	case ConsentHistoryKindSuppressionLifted:
+		return []byte(s), nil
+	case ConsentHistoryKindTrackingGranted:
+		return []byte(s), nil
+	case ConsentHistoryKindTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConsentHistoryKind) UnmarshalText(data []byte) error {
+	switch ConsentHistoryKind(data) {
+	case ConsentHistoryKindConfirmed:
+		*s = ConsentHistoryKindConfirmed
+		return nil
+	case ConsentHistoryKindOptedOut:
+		*s = ConsentHistoryKindOptedOut
+		return nil
+	case ConsentHistoryKindReturned:
+		*s = ConsentHistoryKindReturned
+		return nil
+	case ConsentHistoryKindSuppressed:
+		*s = ConsentHistoryKindSuppressed
+		return nil
+	case ConsentHistoryKindSuppressionLifted:
+		*s = ConsentHistoryKindSuppressionLifted
+		return nil
+	case ConsentHistoryKindTrackingGranted:
+		*s = ConsentHistoryKindTrackingGranted
+		return nil
+	case ConsentHistoryKindTrackingDenied:
+		*s = ConsentHistoryKindTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A text attribute of a Contact.
 // Ref: #/components/schemas/ContactAttribute
 type ContactAttribute string
@@ -10116,22 +10797,23 @@ func (s *ContactBatchWarning) UnmarshalText(data []byte) error {
 	}
 }
 
-// The Engagement tracking consent of each Destination of a contact: its email address, its phone, and
-// the Telegram user of each of its chats.
-// Ref: #/components/schemas/ContactEngagementTracking
-type ContactEngagementTracking struct {
-	// One entry per Destination of the contact; empty when it has none.
-	Destinations []EngagementTrackingConsent `json:"destinations"`
+// A Contact's consent on every Channel it has, or had, a Destination on.
+// Ref: #/components/schemas/ContactConsent
+type ContactConsent struct {
+	// One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in
+	// the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no
+	// Destination on now reads `none` with only its history.
+	Channels []ChannelConsent `json:"channels"`
 }
 
-// GetDestinations returns the value of Destinations.
-func (s *ContactEngagementTracking) GetDestinations() []EngagementTrackingConsent {
-	return s.Destinations
+// GetChannels returns the value of Channels.
+func (s *ContactConsent) GetChannels() []ChannelConsent {
+	return s.Channels
 }
 
-// SetDestinations sets the value of Destinations.
-func (s *ContactEngagementTracking) SetDestinations(val []EngagementTrackingConsent) {
-	s.Destinations = val
+// SetChannels sets the value of Channels.
+func (s *ContactConsent) SetChannels(val []ChannelConsent) {
+	s.Channels = val
 }
 
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
@@ -10808,8 +11490,8 @@ type ContactExportOutboundMessage struct {
 	// Every address a message rendered once for several went to (a Telegram message to the contact's
 	// chats), `destination` among them; null for a message to one.
 	Destinations []string `json:"destinations"`
-	// Sending source.
-	SendingSource NilString `json:"sendingSource"`
+	// The unsubscribe Sending source; null for a transactional or confirmation message.
+	SendingSource NilSendingSource `json:"sendingSource"`
 	// Sending domain.
 	SendingDomain NilString `json:"sendingDomain"`
 	// The provider's message id.
@@ -10889,7 +11571,7 @@ func (s *ContactExportOutboundMessage) GetDestinations() []string {
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *ContactExportOutboundMessage) GetSendingSource() NilString {
+func (s *ContactExportOutboundMessage) GetSendingSource() NilSendingSource {
 	return s.SendingSource
 }
 
@@ -11034,7 +11716,7 @@ func (s *ContactExportOutboundMessage) SetDestinations(val []string) {
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *ContactExportOutboundMessage) SetSendingSource(val NilString) {
+func (s *ContactExportOutboundMessage) SetSendingSource(val NilSendingSource) {
 	s.SendingSource = val
 }
 
@@ -11338,8 +12020,8 @@ type ContactExportUnsubscribe struct {
 	// Address the opt-out applies to.
 	Destination string `json:"destination"`
 	// The sending source (kind of mail) opted out of.
-	SendingSource string `json:"sendingSource"`
-	// How the person stopped; null on email.
+	SendingSource SendingSource `json:"sendingSource"`
+	// How the person stopped; null on an opt-out recorded before every opt-out said how.
 	Via NilOptOutVia `json:"via"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -11361,7 +12043,7 @@ func (s *ContactExportUnsubscribe) GetDestination() string {
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *ContactExportUnsubscribe) GetSendingSource() string {
+func (s *ContactExportUnsubscribe) GetSendingSource() SendingSource {
 	return s.SendingSource
 }
 
@@ -11391,7 +12073,7 @@ func (s *ContactExportUnsubscribe) SetDestination(val string) {
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *ContactExportUnsubscribe) SetSendingSource(val string) {
+func (s *ContactExportUnsubscribe) SetSendingSource(val SendingSource) {
 	s.SendingSource = val
 }
 
@@ -12813,10 +13495,10 @@ type CreateUnsubscribeInput struct {
 	// number with its country code on `sms` (stored in E.164). A Telegram opt-out covers every bot of the
 	// Workspace; an SMS opt-out covers every sender of the Workspace.
 	Destination string `json:"destination"`
-	// The sending source to opt out of: `broadcasts` (default), `automation:<id>`, or `everything` (leave
-	// entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all
-	// of the Workspace's messages on the Channel.
-	SendingSource OptString `json:"sendingSource"`
+	// The sending source to opt out of: `broadcasts` (default), an Automation of the Workspace, archived
+	// or not, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is
+	// accepted: a person stops all of the Workspace's messages on the Channel.
+	SendingSource OptSendingSourceInput `json:"sendingSource"`
 }
 
 // GetChannel returns the value of Channel.
@@ -12830,7 +13512,7 @@ func (s *CreateUnsubscribeInput) GetDestination() string {
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *CreateUnsubscribeInput) GetSendingSource() OptString {
+func (s *CreateUnsubscribeInput) GetSendingSource() OptSendingSourceInput {
 	return s.SendingSource
 }
 
@@ -12845,7 +13527,7 @@ func (s *CreateUnsubscribeInput) SetDestination(val string) {
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *CreateUnsubscribeInput) SetSendingSource(val OptString) {
+func (s *CreateUnsubscribeInput) SetSendingSource(val OptSendingSourceInput) {
 	s.SendingSource = val
 }
 
@@ -14302,6 +14984,147 @@ func (s *DeferralCauseCount) SetCause(val DeferralCause) {
 // SetCount sets the value of Count.
 func (s *DeferralCauseCount) SetCount(val int32) {
 	s.Count = val
+}
+
+// The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an
+// imported one carries.
+// Ref: #/components/schemas/DestinationConfirmation
+type DestinationConfirmation struct {
+	// How the consent was obtained.
+	Provenance ConfirmationProvenance `json:"provenance"`
+	// The consent wording the person was shown, as an import or the API brought it; null when the
+	// Confirmation carries no evidence.
+	Wording NilString `json:"wording"`
+	// Where the consent was collected, as an import or the API brought it; null when the Confirmation
+	// carries no evidence.
+	Source NilString `json:"source"`
+	// The brand the person agreed to hear from, as an import or the API brought it; null when the
+	// Confirmation carries no evidence.
+	Brand NilString `json:"brand"`
+	// When the person consented.
+	ConfirmedAt Timestamp `json:"confirmedAt"`
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *DestinationConfirmation) GetProvenance() ConfirmationProvenance {
+	return s.Provenance
+}
+
+// GetWording returns the value of Wording.
+func (s *DestinationConfirmation) GetWording() NilString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *DestinationConfirmation) GetSource() NilString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *DestinationConfirmation) GetBrand() NilString {
+	return s.Brand
+}
+
+// GetConfirmedAt returns the value of ConfirmedAt.
+func (s *DestinationConfirmation) GetConfirmedAt() Timestamp {
+	return s.ConfirmedAt
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *DestinationConfirmation) SetProvenance(val ConfirmationProvenance) {
+	s.Provenance = val
+}
+
+// SetWording sets the value of Wording.
+func (s *DestinationConfirmation) SetWording(val NilString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *DestinationConfirmation) SetSource(val NilString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *DestinationConfirmation) SetBrand(val NilString) {
+	s.Brand = val
+}
+
+// SetConfirmedAt sets the value of ConfirmedAt.
+func (s *DestinationConfirmation) SetConfirmedAt(val Timestamp) {
+	s.ConfirmedAt = val
+}
+
+// The Consent history of one Destination of the Contact's on a Channel, current or past.
+// Ref: #/components/schemas/DestinationConsentHistory
+type DestinationConsentHistory struct {
+	// The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for
+	// facts of a Telegram user the Contact has no chat with and no row names.
+	Destination NilString `json:"destination"`
+	// Whether the Contact holds the Destination now: false for an address an Update replaced or a key a
+	// Merge dropped.
+	Current bool `json:"current"`
+	// The Destination's facts in the order they occurred.
+	Entries []ConsentHistoryEntry `json:"entries"`
+}
+
+// GetDestination returns the value of Destination.
+func (s *DestinationConsentHistory) GetDestination() NilString {
+	return s.Destination
+}
+
+// GetCurrent returns the value of Current.
+func (s *DestinationConsentHistory) GetCurrent() bool {
+	return s.Current
+}
+
+// GetEntries returns the value of Entries.
+func (s *DestinationConsentHistory) GetEntries() []ConsentHistoryEntry {
+	return s.Entries
+}
+
+// SetDestination sets the value of Destination.
+func (s *DestinationConsentHistory) SetDestination(val NilString) {
+	s.Destination = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *DestinationConsentHistory) SetCurrent(val bool) {
+	s.Current = val
+}
+
+// SetEntries sets the value of Entries.
+func (s *DestinationConsentHistory) SetEntries(val []ConsentHistoryEntry) {
+	s.Entries = val
+}
+
+// The Suppression standing on a Destination: why, and since when.
+// Ref: #/components/schemas/DestinationSuppression
+type DestinationSuppression struct {
+	// Why the Destination is suppressed.
+	Reason SuppressionReason `json:"reason"`
+	// When the Suppression was made.
+	SuppressedAt Timestamp `json:"suppressedAt"`
+}
+
+// GetReason returns the value of Reason.
+func (s *DestinationSuppression) GetReason() SuppressionReason {
+	return s.Reason
+}
+
+// GetSuppressedAt returns the value of SuppressedAt.
+func (s *DestinationSuppression) GetSuppressedAt() Timestamp {
+	return s.SuppressedAt
+}
+
+// SetReason sets the value of Reason.
+func (s *DestinationSuppression) SetReason(val SuppressionReason) {
+	s.Reason = val
+}
+
+// SetSuppressedAt sets the value of SuppressedAt.
+func (s *DestinationSuppression) SetSuppressedAt(val Timestamp) {
+	s.SuppressedAt = val
 }
 
 // A TXT record the caller publishes: a Sending domain's DKIM key, or a Tracking domain's ownership.
@@ -18696,7 +19519,7 @@ type FrequencyCapMaxMessages int32
 
 type FrequencyCapPeriodMinutes int32
 
-// Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted.
+// Whether a Contact has a Tag.
 // Ref: #/components/schemas/HasOperator
 type HasOperator string
 
@@ -21581,6 +22404,72 @@ func (o NilBool) Ptr() *bool {
 	return &v
 }
 
+// NewNilConfirmationProvenance returns new NilConfirmationProvenance with value set to v.
+func NewNilConfirmationProvenance(v ConfirmationProvenance) NilConfirmationProvenance {
+	return NilConfirmationProvenance{
+		Value: v,
+	}
+}
+
+// NilConfirmationProvenance is nullable ConfirmationProvenance.
+type NilConfirmationProvenance struct {
+	Value ConfirmationProvenance
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilConfirmationProvenance) SetTo(v ConfirmationProvenance) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilConfirmationProvenance) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilConfirmationProvenance) SetToNull() {
+	o.Null = true
+	var v ConfirmationProvenance
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilConfirmationProvenance) Get() (v ConfirmationProvenance, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilConfirmationProvenance) Or(d ConfirmationProvenance) ConfirmationProvenance {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilConfirmationProvenanceFromPtr returns new NilConfirmationProvenance with value set to *v.
+//
+// A nil v is null.
+func NewNilConfirmationProvenanceFromPtr(v *ConfirmationProvenance) NilConfirmationProvenance {
+	if v == nil {
+		return NilConfirmationProvenance{
+			Null: true,
+		}
+	}
+	return NewNilConfirmationProvenance(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilConfirmationProvenance) Ptr() *ConfirmationProvenance {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilCountryCode returns new NilCountryCode with value set to v.
 func NewNilCountryCode(v CountryCode) NilCountryCode {
 	return NilCountryCode{
@@ -21772,6 +22661,138 @@ func NewNilDateFromPtr(v *time.Time) NilDate {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilDate) Ptr() *time.Time {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilDestinationConfirmation returns new NilDestinationConfirmation with value set to v.
+func NewNilDestinationConfirmation(v DestinationConfirmation) NilDestinationConfirmation {
+	return NilDestinationConfirmation{
+		Value: v,
+	}
+}
+
+// NilDestinationConfirmation is nullable DestinationConfirmation.
+type NilDestinationConfirmation struct {
+	Value DestinationConfirmation
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilDestinationConfirmation) SetTo(v DestinationConfirmation) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilDestinationConfirmation) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilDestinationConfirmation) SetToNull() {
+	o.Null = true
+	var v DestinationConfirmation
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilDestinationConfirmation) Get() (v DestinationConfirmation, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilDestinationConfirmation) Or(d DestinationConfirmation) DestinationConfirmation {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilDestinationConfirmationFromPtr returns new NilDestinationConfirmation with value set to *v.
+//
+// A nil v is null.
+func NewNilDestinationConfirmationFromPtr(v *DestinationConfirmation) NilDestinationConfirmation {
+	if v == nil {
+		return NilDestinationConfirmation{
+			Null: true,
+		}
+	}
+	return NewNilDestinationConfirmation(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilDestinationConfirmation) Ptr() *DestinationConfirmation {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilDestinationSuppression returns new NilDestinationSuppression with value set to v.
+func NewNilDestinationSuppression(v DestinationSuppression) NilDestinationSuppression {
+	return NilDestinationSuppression{
+		Value: v,
+	}
+}
+
+// NilDestinationSuppression is nullable DestinationSuppression.
+type NilDestinationSuppression struct {
+	Value DestinationSuppression
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilDestinationSuppression) SetTo(v DestinationSuppression) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilDestinationSuppression) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilDestinationSuppression) SetToNull() {
+	o.Null = true
+	var v DestinationSuppression
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilDestinationSuppression) Get() (v DestinationSuppression, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilDestinationSuppression) Or(d DestinationSuppression) DestinationSuppression {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilDestinationSuppressionFromPtr returns new NilDestinationSuppression with value set to *v.
+//
+// A nil v is null.
+func NewNilDestinationSuppressionFromPtr(v *DestinationSuppression) NilDestinationSuppression {
+	if v == nil {
+		return NilDestinationSuppression{
+			Null: true,
+		}
+	}
+	return NewNilDestinationSuppression(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilDestinationSuppression) Ptr() *DestinationSuppression {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -22901,6 +23922,72 @@ func (o NilOpenRate) Ptr() *OpenRate {
 	return &v
 }
 
+// NewNilOptOutMessage returns new NilOptOutMessage with value set to v.
+func NewNilOptOutMessage(v OptOutMessage) NilOptOutMessage {
+	return NilOptOutMessage{
+		Value: v,
+	}
+}
+
+// NilOptOutMessage is nullable OptOutMessage.
+type NilOptOutMessage struct {
+	Value OptOutMessage
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOptOutMessage) SetTo(v OptOutMessage) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOptOutMessage) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOptOutMessage) SetToNull() {
+	o.Null = true
+	var v OptOutMessage
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOptOutMessage) Get() (v OptOutMessage, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOptOutMessage) Or(d OptOutMessage) OptOutMessage {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOptOutMessageFromPtr returns new NilOptOutMessage with value set to *v.
+//
+// A nil v is null.
+func NewNilOptOutMessageFromPtr(v *OptOutMessage) NilOptOutMessage {
+	if v == nil {
+		return NilOptOutMessage{
+			Null: true,
+		}
+	}
+	return NewNilOptOutMessage(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilOptOutMessage) Ptr() *OptOutMessage {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilOptOutVia returns new NilOptOutVia with value set to v.
 func NewNilOptOutVia(v OptOutVia) NilOptOutVia {
 	return NilOptOutVia{
@@ -23363,6 +24450,72 @@ func (o NilSendingDomainMailFrom) Ptr() *SendingDomainMailFrom {
 	return &v
 }
 
+// NewNilSendingSource returns new NilSendingSource with value set to v.
+func NewNilSendingSource(v SendingSource) NilSendingSource {
+	return NilSendingSource{
+		Value: v,
+	}
+}
+
+// NilSendingSource is nullable SendingSource.
+type NilSendingSource struct {
+	Value SendingSource
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSendingSource) SetTo(v SendingSource) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSendingSource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSendingSource) SetToNull() {
+	o.Null = true
+	var v SendingSource
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSendingSource) Get() (v SendingSource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSendingSource) Or(d SendingSource) SendingSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSendingSourceFromPtr returns new NilSendingSource with value set to *v.
+//
+// A nil v is null.
+func NewNilSendingSourceFromPtr(v *SendingSource) NilSendingSource {
+	if v == nil {
+		return NilSendingSource{
+			Null: true,
+		}
+	}
+	return NewNilSendingSource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSendingSource) Ptr() *SendingSource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSesConfigurationSetName returns new NilSesConfigurationSetName with value set to v.
 func NewNilSesConfigurationSetName(v SesConfigurationSetName) NilSesConfigurationSetName {
 	return NilSesConfigurationSetName{
@@ -23495,138 +24648,6 @@ func (o NilSkippedReason) Ptr() *SkippedReason {
 	return &v
 }
 
-// NewNilSmsConfirmation returns new NilSmsConfirmation with value set to v.
-func NewNilSmsConfirmation(v SmsConfirmation) NilSmsConfirmation {
-	return NilSmsConfirmation{
-		Value: v,
-	}
-}
-
-// NilSmsConfirmation is nullable SmsConfirmation.
-type NilSmsConfirmation struct {
-	Value SmsConfirmation
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSmsConfirmation) SetTo(v SmsConfirmation) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSmsConfirmation) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSmsConfirmation) SetToNull() {
-	o.Null = true
-	var v SmsConfirmation
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSmsConfirmation) Get() (v SmsConfirmation, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSmsConfirmation) Or(d SmsConfirmation) SmsConfirmation {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSmsConfirmationFromPtr returns new NilSmsConfirmation with value set to *v.
-//
-// A nil v is null.
-func NewNilSmsConfirmationFromPtr(v *SmsConfirmation) NilSmsConfirmation {
-	if v == nil {
-		return NilSmsConfirmation{
-			Null: true,
-		}
-	}
-	return NewNilSmsConfirmation(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSmsConfirmation) Ptr() *SmsConfirmation {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewNilSmsOptOut returns new NilSmsOptOut with value set to v.
-func NewNilSmsOptOut(v SmsOptOut) NilSmsOptOut {
-	return NilSmsOptOut{
-		Value: v,
-	}
-}
-
-// NilSmsOptOut is nullable SmsOptOut.
-type NilSmsOptOut struct {
-	Value SmsOptOut
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSmsOptOut) SetTo(v SmsOptOut) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSmsOptOut) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSmsOptOut) SetToNull() {
-	o.Null = true
-	var v SmsOptOut
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSmsOptOut) Get() (v SmsOptOut, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSmsOptOut) Or(d SmsOptOut) SmsOptOut {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSmsOptOutFromPtr returns new NilSmsOptOut with value set to *v.
-//
-// A nil v is null.
-func NewNilSmsOptOutFromPtr(v *SmsOptOut) NilSmsOptOut {
-	if v == nil {
-		return NilSmsOptOut{
-			Null: true,
-		}
-	}
-	return NewNilSmsOptOut(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSmsOptOut) Ptr() *SmsOptOut {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilStepId returns new NilStepId with value set to v.
 func NewNilStepId(v StepId) NilStepId {
 	return NilStepId{
@@ -23752,6 +24773,72 @@ func NewNilStringFromPtr(v *string) NilString {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilString) Ptr() *string {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSuppressionReason returns new NilSuppressionReason with value set to v.
+func NewNilSuppressionReason(v SuppressionReason) NilSuppressionReason {
+	return NilSuppressionReason{
+		Value: v,
+	}
+}
+
+// NilSuppressionReason is nullable SuppressionReason.
+type NilSuppressionReason struct {
+	Value SuppressionReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSuppressionReason) SetTo(v SuppressionReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSuppressionReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSuppressionReason) SetToNull() {
+	o.Null = true
+	var v SuppressionReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSuppressionReason) Get() (v SuppressionReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSuppressionReason) Or(d SuppressionReason) SuppressionReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSuppressionReasonFromPtr returns new NilSuppressionReason with value set to *v.
+//
+// A nil v is null.
+func NewNilSuppressionReasonFromPtr(v *SuppressionReason) NilSuppressionReason {
+	if v == nil {
+		return NilSuppressionReason{
+			Null: true,
+		}
+	}
+	return NewNilSuppressionReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSuppressionReason) Ptr() *SuppressionReason {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -27778,11 +28865,41 @@ func (o OptNilTimestamp) Ptr() *Timestamp {
 	return &v
 }
 
-// How a person stopped on a Channel other than email (ADR 0077): a STOP keyword or `/stop` (keyword),
-// a message's unsubscribe button (button) or link (link), a blocked bot (block), a send the provider
-// refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand
-// in the app or through the API, which reached the Workspace by another route (manual), or one brought
-// by an import from another platform (imported).
+// The message an opt-out answered, by its Broadcast or its Automation.
+// Ref: #/components/schemas/OptOutMessage
+type OptOutMessage struct {
+	// The Broadcast whose message the person answered; null when the message was an Automation's.
+	BroadcastId NilEntityId `json:"broadcastId"`
+	// The Automation whose message the person answered; null when the message was a Broadcast's.
+	AutomationId NilEntityId `json:"automationId"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *OptOutMessage) GetBroadcastId() NilEntityId {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *OptOutMessage) GetAutomationId() NilEntityId {
+	return s.AutomationId
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *OptOutMessage) SetBroadcastId(val NilEntityId) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *OptOutMessage) SetAutomationId(val NilEntityId) {
+	s.AutomationId = val
+}
+
+// How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a
+// message's unsubscribe button (button) or link, on email the page that link leads to (link), a
+// mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked
+// bot (block), a send the provider refused because the person had stopped at the provider
+// (refused_send), an opt-out recorded by hand in the app or through the API, which reached the
+// Workspace by another route (manual), or one brought by an import from another platform (imported).
 // Ref: #/components/schemas/OptOutVia
 type OptOutVia string
 
@@ -27791,6 +28908,7 @@ const (
 	OptOutViaButton      OptOutVia = "button"
 	OptOutViaBlock       OptOutVia = "block"
 	OptOutViaLink        OptOutVia = "link"
+	OptOutViaOneClick    OptOutVia = "one_click"
 	OptOutViaRefusedSend OptOutVia = "refused_send"
 	OptOutViaManual      OptOutVia = "manual"
 	OptOutViaImported    OptOutVia = "imported"
@@ -27803,6 +28921,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaButton,
 		OptOutViaBlock,
 		OptOutViaLink,
+		OptOutViaOneClick,
 		OptOutViaRefusedSend,
 		OptOutViaManual,
 		OptOutViaImported,
@@ -27819,6 +28938,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaBlock:
 		return []byte(s), nil
 	case OptOutViaLink:
+		return []byte(s), nil
+	case OptOutViaOneClick:
 		return []byte(s), nil
 	case OptOutViaRefusedSend:
 		return []byte(s), nil
@@ -27845,6 +28966,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaLink:
 		*s = OptOutViaLink
+		return nil
+	case OptOutViaOneClick:
+		*s = OptOutViaOneClick
 		return nil
 	case OptOutViaRefusedSend:
 		*s = OptOutViaRefusedSend
@@ -28243,6 +29367,71 @@ func NewOptSegmentConditionInputFromPtr(v *SegmentConditionInput) OptSegmentCond
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSendingSourceInput returns new OptSendingSourceInput with value set to v.
+func NewOptSendingSourceInput(v SendingSourceInput) OptSendingSourceInput {
+	return OptSendingSourceInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSendingSourceInput is optional SendingSourceInput.
+type OptSendingSourceInput struct {
+	Value SendingSourceInput
+	Set   bool
+}
+
+// IsSet returns true if OptSendingSourceInput was set.
+func (o OptSendingSourceInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSendingSourceInput) Reset() {
+	var v SendingSourceInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSendingSourceInput) SetTo(v SendingSourceInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSendingSourceInput) Get() (v SendingSourceInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSendingSourceInput) Or(d SendingSourceInput) SendingSourceInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSendingSourceInputFromPtr returns new OptSendingSourceInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptSendingSourceInputFromPtr(v *SendingSourceInput) OptSendingSourceInput {
+	if v == nil {
+		return OptSendingSourceInput{}
+	}
+	return NewOptSendingSourceInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSendingSourceInput) Ptr() *SendingSourceInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -32119,8 +33308,7 @@ type RuleConditionNodeInputSum struct {
 	AttributeLeafInput          AttributeLeafInput
 	BirthdayLeafInput           BirthdayLeafInput
 	TagLeafInput                TagLeafInput
-	TelegramLeafInput           TelegramLeafInput
-	SmsLeafInput                SmsLeafInput
+	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
@@ -32136,8 +33324,7 @@ const (
 	AttributeLeafInputRuleConditionNodeInputSum          RuleConditionNodeInputSumType = "attribute"
 	BirthdayLeafInputRuleConditionNodeInputSum           RuleConditionNodeInputSumType = "birthday"
 	TagLeafInputRuleConditionNodeInputSum                RuleConditionNodeInputSumType = "tag"
-	TelegramLeafInputRuleConditionNodeInputSum           RuleConditionNodeInputSumType = "telegram"
-	SmsLeafInputRuleConditionNodeInputSum                RuleConditionNodeInputSumType = "sms"
+	ChannelStateLeafInputRuleConditionNodeInputSum       RuleConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputRuleConditionNodeInputSum RuleConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputRuleConditionNodeInputSum        RuleConditionNodeInputSumType = "customField"
 	EventLeafInputRuleConditionNodeInputSum              RuleConditionNodeInputSumType = "event"
@@ -32164,14 +33351,9 @@ func (s RuleConditionNodeInputSum) IsTagLeafInput() bool {
 	return s.Type == TagLeafInputRuleConditionNodeInputSum
 }
 
-// IsTelegramLeafInput reports whether RuleConditionNodeInputSum is TelegramLeafInput.
-func (s RuleConditionNodeInputSum) IsTelegramLeafInput() bool {
-	return s.Type == TelegramLeafInputRuleConditionNodeInputSum
-}
-
-// IsSmsLeafInput reports whether RuleConditionNodeInputSum is SmsLeafInput.
-func (s RuleConditionNodeInputSum) IsSmsLeafInput() bool {
-	return s.Type == SmsLeafInputRuleConditionNodeInputSum
+// IsChannelStateLeafInput reports whether RuleConditionNodeInputSum is ChannelStateLeafInput.
+func (s RuleConditionNodeInputSum) IsChannelStateLeafInput() bool {
+	return s.Type == ChannelStateLeafInputRuleConditionNodeInputSum
 }
 
 // IsEngagementTrackingLeafInput reports whether RuleConditionNodeInputSum is EngagementTrackingLeafInput.
@@ -32278,45 +33460,24 @@ func NewTagLeafInputRuleConditionNodeInputSum(v TagLeafInput) RuleConditionNodeI
 	return s
 }
 
-// SetTelegramLeafInput sets RuleConditionNodeInputSum to TelegramLeafInput.
-func (s *RuleConditionNodeInputSum) SetTelegramLeafInput(v TelegramLeafInput) {
-	s.Type = TelegramLeafInputRuleConditionNodeInputSum
-	s.TelegramLeafInput = v
+// SetChannelStateLeafInput sets RuleConditionNodeInputSum to ChannelStateLeafInput.
+func (s *RuleConditionNodeInputSum) SetChannelStateLeafInput(v ChannelStateLeafInput) {
+	s.Type = ChannelStateLeafInputRuleConditionNodeInputSum
+	s.ChannelStateLeafInput = v
 }
 
-// GetTelegramLeafInput returns TelegramLeafInput and true boolean if RuleConditionNodeInputSum is TelegramLeafInput.
-func (s RuleConditionNodeInputSum) GetTelegramLeafInput() (v TelegramLeafInput, ok bool) {
-	if !s.IsTelegramLeafInput() {
+// GetChannelStateLeafInput returns ChannelStateLeafInput and true boolean if RuleConditionNodeInputSum is ChannelStateLeafInput.
+func (s RuleConditionNodeInputSum) GetChannelStateLeafInput() (v ChannelStateLeafInput, ok bool) {
+	if !s.IsChannelStateLeafInput() {
 		return v, false
 	}
-	return s.TelegramLeafInput, true
+	return s.ChannelStateLeafInput, true
 }
 
-// NewTelegramLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from TelegramLeafInput.
-func NewTelegramLeafInputRuleConditionNodeInputSum(v TelegramLeafInput) RuleConditionNodeInputSum {
+// NewChannelStateLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from ChannelStateLeafInput.
+func NewChannelStateLeafInputRuleConditionNodeInputSum(v ChannelStateLeafInput) RuleConditionNodeInputSum {
 	var s RuleConditionNodeInputSum
-	s.SetTelegramLeafInput(v)
-	return s
-}
-
-// SetSmsLeafInput sets RuleConditionNodeInputSum to SmsLeafInput.
-func (s *RuleConditionNodeInputSum) SetSmsLeafInput(v SmsLeafInput) {
-	s.Type = SmsLeafInputRuleConditionNodeInputSum
-	s.SmsLeafInput = v
-}
-
-// GetSmsLeafInput returns SmsLeafInput and true boolean if RuleConditionNodeInputSum is SmsLeafInput.
-func (s RuleConditionNodeInputSum) GetSmsLeafInput() (v SmsLeafInput, ok bool) {
-	if !s.IsSmsLeafInput() {
-		return v, false
-	}
-	return s.SmsLeafInput, true
-}
-
-// NewSmsLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from SmsLeafInput.
-func NewSmsLeafInputRuleConditionNodeInputSum(v SmsLeafInput) RuleConditionNodeInputSum {
-	var s RuleConditionNodeInputSum
-	s.SetSmsLeafInput(v)
+	s.SetChannelStateLeafInput(v)
 	return s
 }
 
@@ -32412,8 +33573,7 @@ type RuleConditionNodeSum struct {
 	AttributeLeaf          AttributeLeaf
 	BirthdayLeaf           BirthdayLeaf
 	TagLeaf                TagLeaf
-	TelegramLeaf           TelegramLeaf
-	SmsLeaf                SmsLeaf
+	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
@@ -32429,8 +33589,7 @@ const (
 	AttributeLeafRuleConditionNodeSum          RuleConditionNodeSumType = "attribute"
 	BirthdayLeafRuleConditionNodeSum           RuleConditionNodeSumType = "birthday"
 	TagLeafRuleConditionNodeSum                RuleConditionNodeSumType = "tag"
-	TelegramLeafRuleConditionNodeSum           RuleConditionNodeSumType = "telegram"
-	SmsLeafRuleConditionNodeSum                RuleConditionNodeSumType = "sms"
+	ChannelStateLeafRuleConditionNodeSum       RuleConditionNodeSumType = "channelState"
 	EngagementTrackingLeafRuleConditionNodeSum RuleConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafRuleConditionNodeSum        RuleConditionNodeSumType = "customField"
 	EventLeafRuleConditionNodeSum              RuleConditionNodeSumType = "event"
@@ -32455,13 +33614,10 @@ func (s RuleConditionNodeSum) IsBirthdayLeaf() bool {
 // IsTagLeaf reports whether RuleConditionNodeSum is TagLeaf.
 func (s RuleConditionNodeSum) IsTagLeaf() bool { return s.Type == TagLeafRuleConditionNodeSum }
 
-// IsTelegramLeaf reports whether RuleConditionNodeSum is TelegramLeaf.
-func (s RuleConditionNodeSum) IsTelegramLeaf() bool {
-	return s.Type == TelegramLeafRuleConditionNodeSum
+// IsChannelStateLeaf reports whether RuleConditionNodeSum is ChannelStateLeaf.
+func (s RuleConditionNodeSum) IsChannelStateLeaf() bool {
+	return s.Type == ChannelStateLeafRuleConditionNodeSum
 }
-
-// IsSmsLeaf reports whether RuleConditionNodeSum is SmsLeaf.
-func (s RuleConditionNodeSum) IsSmsLeaf() bool { return s.Type == SmsLeafRuleConditionNodeSum }
 
 // IsEngagementTrackingLeaf reports whether RuleConditionNodeSum is EngagementTrackingLeaf.
 func (s RuleConditionNodeSum) IsEngagementTrackingLeaf() bool {
@@ -32565,45 +33721,24 @@ func NewTagLeafRuleConditionNodeSum(v TagLeaf) RuleConditionNodeSum {
 	return s
 }
 
-// SetTelegramLeaf sets RuleConditionNodeSum to TelegramLeaf.
-func (s *RuleConditionNodeSum) SetTelegramLeaf(v TelegramLeaf) {
-	s.Type = TelegramLeafRuleConditionNodeSum
-	s.TelegramLeaf = v
+// SetChannelStateLeaf sets RuleConditionNodeSum to ChannelStateLeaf.
+func (s *RuleConditionNodeSum) SetChannelStateLeaf(v ChannelStateLeaf) {
+	s.Type = ChannelStateLeafRuleConditionNodeSum
+	s.ChannelStateLeaf = v
 }
 
-// GetTelegramLeaf returns TelegramLeaf and true boolean if RuleConditionNodeSum is TelegramLeaf.
-func (s RuleConditionNodeSum) GetTelegramLeaf() (v TelegramLeaf, ok bool) {
-	if !s.IsTelegramLeaf() {
+// GetChannelStateLeaf returns ChannelStateLeaf and true boolean if RuleConditionNodeSum is ChannelStateLeaf.
+func (s RuleConditionNodeSum) GetChannelStateLeaf() (v ChannelStateLeaf, ok bool) {
+	if !s.IsChannelStateLeaf() {
 		return v, false
 	}
-	return s.TelegramLeaf, true
+	return s.ChannelStateLeaf, true
 }
 
-// NewTelegramLeafRuleConditionNodeSum returns new RuleConditionNodeSum from TelegramLeaf.
-func NewTelegramLeafRuleConditionNodeSum(v TelegramLeaf) RuleConditionNodeSum {
+// NewChannelStateLeafRuleConditionNodeSum returns new RuleConditionNodeSum from ChannelStateLeaf.
+func NewChannelStateLeafRuleConditionNodeSum(v ChannelStateLeaf) RuleConditionNodeSum {
 	var s RuleConditionNodeSum
-	s.SetTelegramLeaf(v)
-	return s
-}
-
-// SetSmsLeaf sets RuleConditionNodeSum to SmsLeaf.
-func (s *RuleConditionNodeSum) SetSmsLeaf(v SmsLeaf) {
-	s.Type = SmsLeafRuleConditionNodeSum
-	s.SmsLeaf = v
-}
-
-// GetSmsLeaf returns SmsLeaf and true boolean if RuleConditionNodeSum is SmsLeaf.
-func (s RuleConditionNodeSum) GetSmsLeaf() (v SmsLeaf, ok bool) {
-	if !s.IsSmsLeaf() {
-		return v, false
-	}
-	return s.SmsLeaf, true
-}
-
-// NewSmsLeafRuleConditionNodeSum returns new RuleConditionNodeSum from SmsLeaf.
-func NewSmsLeafRuleConditionNodeSum(v SmsLeaf) RuleConditionNodeSum {
-	var s RuleConditionNodeSum
-	s.SetSmsLeaf(v)
+	s.SetChannelStateLeaf(v)
 	return s
 }
 
@@ -33853,8 +34988,7 @@ type SegmentConditionNodeInputSum struct {
 	AttributeLeafInput          AttributeLeafInput
 	BirthdayLeafInput           BirthdayLeafInput
 	TagLeafInput                TagLeafInput
-	TelegramLeafInput           TelegramLeafInput
-	SmsLeafInput                SmsLeafInput
+	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
@@ -33869,8 +35003,7 @@ const (
 	AttributeLeafInputSegmentConditionNodeInputSum          SegmentConditionNodeInputSumType = "attribute"
 	BirthdayLeafInputSegmentConditionNodeInputSum           SegmentConditionNodeInputSumType = "birthday"
 	TagLeafInputSegmentConditionNodeInputSum                SegmentConditionNodeInputSumType = "tag"
-	TelegramLeafInputSegmentConditionNodeInputSum           SegmentConditionNodeInputSumType = "telegram"
-	SmsLeafInputSegmentConditionNodeInputSum                SegmentConditionNodeInputSumType = "sms"
+	ChannelStateLeafInputSegmentConditionNodeInputSum       SegmentConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputSegmentConditionNodeInputSum SegmentConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputSegmentConditionNodeInputSum        SegmentConditionNodeInputSumType = "customField"
 	EventLeafInputSegmentConditionNodeInputSum              SegmentConditionNodeInputSumType = "event"
@@ -33896,14 +35029,9 @@ func (s SegmentConditionNodeInputSum) IsTagLeafInput() bool {
 	return s.Type == TagLeafInputSegmentConditionNodeInputSum
 }
 
-// IsTelegramLeafInput reports whether SegmentConditionNodeInputSum is TelegramLeafInput.
-func (s SegmentConditionNodeInputSum) IsTelegramLeafInput() bool {
-	return s.Type == TelegramLeafInputSegmentConditionNodeInputSum
-}
-
-// IsSmsLeafInput reports whether SegmentConditionNodeInputSum is SmsLeafInput.
-func (s SegmentConditionNodeInputSum) IsSmsLeafInput() bool {
-	return s.Type == SmsLeafInputSegmentConditionNodeInputSum
+// IsChannelStateLeafInput reports whether SegmentConditionNodeInputSum is ChannelStateLeafInput.
+func (s SegmentConditionNodeInputSum) IsChannelStateLeafInput() bool {
+	return s.Type == ChannelStateLeafInputSegmentConditionNodeInputSum
 }
 
 // IsEngagementTrackingLeafInput reports whether SegmentConditionNodeInputSum is EngagementTrackingLeafInput.
@@ -34005,45 +35133,24 @@ func NewTagLeafInputSegmentConditionNodeInputSum(v TagLeafInput) SegmentConditio
 	return s
 }
 
-// SetTelegramLeafInput sets SegmentConditionNodeInputSum to TelegramLeafInput.
-func (s *SegmentConditionNodeInputSum) SetTelegramLeafInput(v TelegramLeafInput) {
-	s.Type = TelegramLeafInputSegmentConditionNodeInputSum
-	s.TelegramLeafInput = v
+// SetChannelStateLeafInput sets SegmentConditionNodeInputSum to ChannelStateLeafInput.
+func (s *SegmentConditionNodeInputSum) SetChannelStateLeafInput(v ChannelStateLeafInput) {
+	s.Type = ChannelStateLeafInputSegmentConditionNodeInputSum
+	s.ChannelStateLeafInput = v
 }
 
-// GetTelegramLeafInput returns TelegramLeafInput and true boolean if SegmentConditionNodeInputSum is TelegramLeafInput.
-func (s SegmentConditionNodeInputSum) GetTelegramLeafInput() (v TelegramLeafInput, ok bool) {
-	if !s.IsTelegramLeafInput() {
+// GetChannelStateLeafInput returns ChannelStateLeafInput and true boolean if SegmentConditionNodeInputSum is ChannelStateLeafInput.
+func (s SegmentConditionNodeInputSum) GetChannelStateLeafInput() (v ChannelStateLeafInput, ok bool) {
+	if !s.IsChannelStateLeafInput() {
 		return v, false
 	}
-	return s.TelegramLeafInput, true
+	return s.ChannelStateLeafInput, true
 }
 
-// NewTelegramLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from TelegramLeafInput.
-func NewTelegramLeafInputSegmentConditionNodeInputSum(v TelegramLeafInput) SegmentConditionNodeInputSum {
+// NewChannelStateLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from ChannelStateLeafInput.
+func NewChannelStateLeafInputSegmentConditionNodeInputSum(v ChannelStateLeafInput) SegmentConditionNodeInputSum {
 	var s SegmentConditionNodeInputSum
-	s.SetTelegramLeafInput(v)
-	return s
-}
-
-// SetSmsLeafInput sets SegmentConditionNodeInputSum to SmsLeafInput.
-func (s *SegmentConditionNodeInputSum) SetSmsLeafInput(v SmsLeafInput) {
-	s.Type = SmsLeafInputSegmentConditionNodeInputSum
-	s.SmsLeafInput = v
-}
-
-// GetSmsLeafInput returns SmsLeafInput and true boolean if SegmentConditionNodeInputSum is SmsLeafInput.
-func (s SegmentConditionNodeInputSum) GetSmsLeafInput() (v SmsLeafInput, ok bool) {
-	if !s.IsSmsLeafInput() {
-		return v, false
-	}
-	return s.SmsLeafInput, true
-}
-
-// NewSmsLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from SmsLeafInput.
-func NewSmsLeafInputSegmentConditionNodeInputSum(v SmsLeafInput) SegmentConditionNodeInputSum {
-	var s SegmentConditionNodeInputSum
-	s.SetSmsLeafInput(v)
+	s.SetChannelStateLeafInput(v)
 	return s
 }
 
@@ -34118,8 +35225,7 @@ type SegmentConditionNodeSum struct {
 	AttributeLeaf          AttributeLeaf
 	BirthdayLeaf           BirthdayLeaf
 	TagLeaf                TagLeaf
-	TelegramLeaf           TelegramLeaf
-	SmsLeaf                SmsLeaf
+	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
@@ -34134,8 +35240,7 @@ const (
 	AttributeLeafSegmentConditionNodeSum          SegmentConditionNodeSumType = "attribute"
 	BirthdayLeafSegmentConditionNodeSum           SegmentConditionNodeSumType = "birthday"
 	TagLeafSegmentConditionNodeSum                SegmentConditionNodeSumType = "tag"
-	TelegramLeafSegmentConditionNodeSum           SegmentConditionNodeSumType = "telegram"
-	SmsLeafSegmentConditionNodeSum                SegmentConditionNodeSumType = "sms"
+	ChannelStateLeafSegmentConditionNodeSum       SegmentConditionNodeSumType = "channelState"
 	EngagementTrackingLeafSegmentConditionNodeSum SegmentConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafSegmentConditionNodeSum        SegmentConditionNodeSumType = "customField"
 	EventLeafSegmentConditionNodeSum              SegmentConditionNodeSumType = "event"
@@ -34159,13 +35264,10 @@ func (s SegmentConditionNodeSum) IsBirthdayLeaf() bool {
 // IsTagLeaf reports whether SegmentConditionNodeSum is TagLeaf.
 func (s SegmentConditionNodeSum) IsTagLeaf() bool { return s.Type == TagLeafSegmentConditionNodeSum }
 
-// IsTelegramLeaf reports whether SegmentConditionNodeSum is TelegramLeaf.
-func (s SegmentConditionNodeSum) IsTelegramLeaf() bool {
-	return s.Type == TelegramLeafSegmentConditionNodeSum
+// IsChannelStateLeaf reports whether SegmentConditionNodeSum is ChannelStateLeaf.
+func (s SegmentConditionNodeSum) IsChannelStateLeaf() bool {
+	return s.Type == ChannelStateLeafSegmentConditionNodeSum
 }
-
-// IsSmsLeaf reports whether SegmentConditionNodeSum is SmsLeaf.
-func (s SegmentConditionNodeSum) IsSmsLeaf() bool { return s.Type == SmsLeafSegmentConditionNodeSum }
 
 // IsEngagementTrackingLeaf reports whether SegmentConditionNodeSum is EngagementTrackingLeaf.
 func (s SegmentConditionNodeSum) IsEngagementTrackingLeaf() bool {
@@ -34266,45 +35368,24 @@ func NewTagLeafSegmentConditionNodeSum(v TagLeaf) SegmentConditionNodeSum {
 	return s
 }
 
-// SetTelegramLeaf sets SegmentConditionNodeSum to TelegramLeaf.
-func (s *SegmentConditionNodeSum) SetTelegramLeaf(v TelegramLeaf) {
-	s.Type = TelegramLeafSegmentConditionNodeSum
-	s.TelegramLeaf = v
+// SetChannelStateLeaf sets SegmentConditionNodeSum to ChannelStateLeaf.
+func (s *SegmentConditionNodeSum) SetChannelStateLeaf(v ChannelStateLeaf) {
+	s.Type = ChannelStateLeafSegmentConditionNodeSum
+	s.ChannelStateLeaf = v
 }
 
-// GetTelegramLeaf returns TelegramLeaf and true boolean if SegmentConditionNodeSum is TelegramLeaf.
-func (s SegmentConditionNodeSum) GetTelegramLeaf() (v TelegramLeaf, ok bool) {
-	if !s.IsTelegramLeaf() {
+// GetChannelStateLeaf returns ChannelStateLeaf and true boolean if SegmentConditionNodeSum is ChannelStateLeaf.
+func (s SegmentConditionNodeSum) GetChannelStateLeaf() (v ChannelStateLeaf, ok bool) {
+	if !s.IsChannelStateLeaf() {
 		return v, false
 	}
-	return s.TelegramLeaf, true
+	return s.ChannelStateLeaf, true
 }
 
-// NewTelegramLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from TelegramLeaf.
-func NewTelegramLeafSegmentConditionNodeSum(v TelegramLeaf) SegmentConditionNodeSum {
+// NewChannelStateLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from ChannelStateLeaf.
+func NewChannelStateLeafSegmentConditionNodeSum(v ChannelStateLeaf) SegmentConditionNodeSum {
 	var s SegmentConditionNodeSum
-	s.SetTelegramLeaf(v)
-	return s
-}
-
-// SetSmsLeaf sets SegmentConditionNodeSum to SmsLeaf.
-func (s *SegmentConditionNodeSum) SetSmsLeaf(v SmsLeaf) {
-	s.Type = SmsLeafSegmentConditionNodeSum
-	s.SmsLeaf = v
-}
-
-// GetSmsLeaf returns SmsLeaf and true boolean if SegmentConditionNodeSum is SmsLeaf.
-func (s SegmentConditionNodeSum) GetSmsLeaf() (v SmsLeaf, ok bool) {
-	if !s.IsSmsLeaf() {
-		return v, false
-	}
-	return s.SmsLeaf, true
-}
-
-// NewSmsLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from SmsLeaf.
-func NewSmsLeafSegmentConditionNodeSum(v SmsLeaf) SegmentConditionNodeSum {
-	var s SegmentConditionNodeSum
-	s.SetSmsLeaf(v)
+	s.SetChannelStateLeaf(v)
 	return s
 }
 
@@ -35304,6 +36385,112 @@ func (s *SendingRules) SetFrequencyCaps(val []FrequencyCap) {
 // SetSendingWindows sets the value of SendingWindows.
 func (s *SendingRules) SetSendingWindows(val []SendingWindow) {
 	s.SendingWindows = val
+}
+
+// A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
+// id.
+// Ref: #/components/schemas/SendingSource
+type SendingSource struct {
+	Kind SendingSourceKind `json:"kind"`
+	// The Automation of an `automation` source; absent on every other kind.
+	AutomationId OptEntityId `json:"automationId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SendingSource) GetKind() SendingSourceKind {
+	return s.Kind
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *SendingSource) GetAutomationId() OptEntityId {
+	return s.AutomationId
+}
+
+// SetKind sets the value of Kind.
+func (s *SendingSource) SetKind(val SendingSourceKind) {
+	s.Kind = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *SendingSource) SetAutomationId(val OptEntityId) {
+	s.AutomationId = val
+}
+
+// A Sending source a request names (ADR 0148).
+// Ref: #/components/schemas/SendingSourceInput
+type SendingSourceInput struct {
+	Kind SendingSourceKind `json:"kind"`
+	// The Automation of an `automation` source; absent on every other kind.
+	AutomationId OptEntityId `json:"automationId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SendingSourceInput) GetKind() SendingSourceKind {
+	return s.Kind
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *SendingSourceInput) GetAutomationId() OptEntityId {
+	return s.AutomationId
+}
+
+// SetKind sets the value of Kind.
+func (s *SendingSourceInput) SetKind(val SendingSourceKind) {
+	s.Kind = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *SendingSourceInput) SetAutomationId(val OptEntityId) {
+	s.AutomationId = val
+}
+
+// Ref: #/components/schemas/SendingSourceKind
+type SendingSourceKind string
+
+const (
+	SendingSourceKindEverything SendingSourceKind = "everything"
+	SendingSourceKindBroadcasts SendingSourceKind = "broadcasts"
+	SendingSourceKindAutomation SendingSourceKind = "automation"
+)
+
+// AllValues returns all SendingSourceKind values.
+func (SendingSourceKind) AllValues() []SendingSourceKind {
+	return []SendingSourceKind{
+		SendingSourceKindEverything,
+		SendingSourceKindBroadcasts,
+		SendingSourceKindAutomation,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSourceKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSourceKindEverything:
+		return []byte(s), nil
+	case SendingSourceKindBroadcasts:
+		return []byte(s), nil
+	case SendingSourceKindAutomation:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSourceKind) UnmarshalText(data []byte) error {
+	switch SendingSourceKind(data) {
+	case SendingSourceKindEverything:
+		*s = SendingSourceKindEverything
+		return nil
+	case SendingSourceKindBroadcasts:
+		*s = SendingSourceKindBroadcasts
+		return nil
+	case SendingSourceKindAutomation:
+		*s = SendingSourceKindAutomation
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // One of the Workspace's Sending windows (ADR 0134): the hours of each day of the week, in the
@@ -36593,114 +37780,6 @@ func (s *SmsBroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it
-// carries.
-// Ref: #/components/schemas/SmsConfirmation
-type SmsConfirmation struct {
-	// How the consent was obtained.
-	Provenance ConfirmationProvenance `json:"provenance"`
-	// The consent wording the person was shown; null when the confirmation carries no evidence.
-	Wording NilString `json:"wording"`
-	// Where the consent was collected; null when the confirmation carries no evidence.
-	Source NilString `json:"source"`
-	// The brand the person agreed to hear from; null when the confirmation carries no evidence.
-	Brand NilString `json:"brand"`
-	// When the consent was recorded.
-	ConfirmedAt Timestamp `json:"confirmedAt"`
-}
-
-// GetProvenance returns the value of Provenance.
-func (s *SmsConfirmation) GetProvenance() ConfirmationProvenance {
-	return s.Provenance
-}
-
-// GetWording returns the value of Wording.
-func (s *SmsConfirmation) GetWording() NilString {
-	return s.Wording
-}
-
-// GetSource returns the value of Source.
-func (s *SmsConfirmation) GetSource() NilString {
-	return s.Source
-}
-
-// GetBrand returns the value of Brand.
-func (s *SmsConfirmation) GetBrand() NilString {
-	return s.Brand
-}
-
-// GetConfirmedAt returns the value of ConfirmedAt.
-func (s *SmsConfirmation) GetConfirmedAt() Timestamp {
-	return s.ConfirmedAt
-}
-
-// SetProvenance sets the value of Provenance.
-func (s *SmsConfirmation) SetProvenance(val ConfirmationProvenance) {
-	s.Provenance = val
-}
-
-// SetWording sets the value of Wording.
-func (s *SmsConfirmation) SetWording(val NilString) {
-	s.Wording = val
-}
-
-// SetSource sets the value of Source.
-func (s *SmsConfirmation) SetSource(val NilString) {
-	s.Source = val
-}
-
-// SetBrand sets the value of Brand.
-func (s *SmsConfirmation) SetBrand(val NilString) {
-	s.Brand = val
-}
-
-// SetConfirmedAt sets the value of ConfirmedAt.
-func (s *SmsConfirmation) SetConfirmedAt(val Timestamp) {
-	s.ConfirmedAt = val
-}
-
-// Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both
-// keyed by the number.
-// Ref: #/components/schemas/SmsConsent
-type SmsConsent struct {
-	// The contact's phone in E.164; null when it has none, and then nothing else is.
-	Phone NilString `json:"phone"`
-	// The phone's SMS Confirmation; null when the number never consented, and a text does not go to it.
-	Confirmation NilSmsConfirmation `json:"confirmation"`
-	// The phone's opt-out of every SMS of the Workspace; null while it has none.
-	OptOut NilSmsOptOut `json:"optOut"`
-}
-
-// GetPhone returns the value of Phone.
-func (s *SmsConsent) GetPhone() NilString {
-	return s.Phone
-}
-
-// GetConfirmation returns the value of Confirmation.
-func (s *SmsConsent) GetConfirmation() NilSmsConfirmation {
-	return s.Confirmation
-}
-
-// GetOptOut returns the value of OptOut.
-func (s *SmsConsent) GetOptOut() NilSmsOptOut {
-	return s.OptOut
-}
-
-// SetPhone sets the value of Phone.
-func (s *SmsConsent) SetPhone(val NilString) {
-	s.Phone = val
-}
-
-// SetConfirmation sets the value of Confirmation.
-func (s *SmsConsent) SetConfirmation(val NilSmsConfirmation) {
-	s.Confirmation = val
-}
-
-// SetOptOut sets the value of OptOut.
-func (s *SmsConsent) SetOptOut(val NilSmsOptOut) {
-	s.OptOut = val
-}
-
 // What an SMS integration's messages go out from.
 // Ref: #/components/schemas/SmsFromKind
 type SmsFromKind string
@@ -36749,163 +37828,6 @@ func (s *SmsFromKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no SMS
-// opt-out or Suppression.
-// Ref: #/components/schemas/SmsLeaf
-type SmsLeaf struct {
-	Kind SmsLeafKind `json:"kind"`
-	// Has one or does not.
-	Operator HasOperator `json:"operator"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SmsLeaf) GetKind() SmsLeafKind {
-	return s.Kind
-}
-
-// GetOperator returns the value of Operator.
-func (s *SmsLeaf) GetOperator() HasOperator {
-	return s.Operator
-}
-
-// SetKind sets the value of Kind.
-func (s *SmsLeaf) SetKind(val SmsLeafKind) {
-	s.Kind = val
-}
-
-// SetOperator sets the value of Operator.
-func (s *SmsLeaf) SetOperator(val HasOperator) {
-	s.Operator = val
-}
-
-// A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no SMS
-// opt-out or Suppression.
-// Ref: #/components/schemas/SmsLeafInput
-type SmsLeafInput struct {
-	Kind SmsLeafInputKind `json:"kind"`
-	// Has one or does not.
-	Operator HasOperator `json:"operator"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SmsLeafInput) GetKind() SmsLeafInputKind {
-	return s.Kind
-}
-
-// GetOperator returns the value of Operator.
-func (s *SmsLeafInput) GetOperator() HasOperator {
-	return s.Operator
-}
-
-// SetKind sets the value of Kind.
-func (s *SmsLeafInput) SetKind(val SmsLeafInputKind) {
-	s.Kind = val
-}
-
-// SetOperator sets the value of Operator.
-func (s *SmsLeafInput) SetOperator(val HasOperator) {
-	s.Operator = val
-}
-
-type SmsLeafInputKind string
-
-const (
-	SmsLeafInputKindSMS SmsLeafInputKind = "sms"
-)
-
-// AllValues returns all SmsLeafInputKind values.
-func (SmsLeafInputKind) AllValues() []SmsLeafInputKind {
-	return []SmsLeafInputKind{
-		SmsLeafInputKindSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsLeafInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsLeafInputKindSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsLeafInputKind) UnmarshalText(data []byte) error {
-	switch SmsLeafInputKind(data) {
-	case SmsLeafInputKindSMS:
-		*s = SmsLeafInputKindSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SmsLeafKind string
-
-const (
-	SmsLeafKindSMS SmsLeafKind = "sms"
-)
-
-// AllValues returns all SmsLeafKind values.
-func (SmsLeafKind) AllValues() []SmsLeafKind {
-	return []SmsLeafKind{
-		SmsLeafKindSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsLeafKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsLeafKindSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsLeafKind) UnmarshalText(data []byte) error {
-	switch SmsLeafKind(data) {
-	case SmsLeafKindSMS:
-		*s = SmsLeafKindSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped.
-// Ref: #/components/schemas/SmsOptOut
-type SmsOptOut struct {
-	// How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link),
-	// a send Twilio refused because the number had texted STOP to the sender there (refused_send),
-	// recorded by hand (manual), or brought by an import (imported).
-	Via OptOutVia `json:"via"`
-	// When the phone opted out.
-	OptedOutAt Timestamp `json:"optedOutAt"`
-}
-
-// GetVia returns the value of Via.
-func (s *SmsOptOut) GetVia() OptOutVia {
-	return s.Via
-}
-
-// GetOptedOutAt returns the value of OptedOutAt.
-func (s *SmsOptOut) GetOptedOutAt() Timestamp {
-	return s.OptedOutAt
-}
-
-// SetVia sets the value of Via.
-func (s *SmsOptOut) SetVia(val OptOutVia) {
-	s.Via = val
-}
-
-// SetOptedOutAt sets the value of OptedOutAt.
-func (s *SmsOptOut) SetOptedOutAt(val Timestamp) {
-	s.OptedOutAt = val
 }
 
 // A Step that sends an SMS through the Integration it names.
@@ -38304,6 +39226,61 @@ func (s *SplitStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+// An opt-out that stands on a Destination: the Sending source the person left, when, how, and the
+// message it answered.
+// Ref: #/components/schemas/StandingOptOut
+type StandingOptOut struct {
+	// The Sending source opted out of.
+	SendingSource SendingSource `json:"sendingSource"`
+	// When the person opted out.
+	OptedOutAt Timestamp `json:"optedOutAt"`
+	// How the person stopped; null on an opt-out recorded before the way was kept.
+	Via NilOptOutVia `json:"via"`
+	// The message whose link or button the person used; null for an opt-out recorded by hand or imported,
+	// made another way, or whose message is no longer named.
+	Message NilOptOutMessage `json:"message"`
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *StandingOptOut) GetSendingSource() SendingSource {
+	return s.SendingSource
+}
+
+// GetOptedOutAt returns the value of OptedOutAt.
+func (s *StandingOptOut) GetOptedOutAt() Timestamp {
+	return s.OptedOutAt
+}
+
+// GetVia returns the value of Via.
+func (s *StandingOptOut) GetVia() NilOptOutVia {
+	return s.Via
+}
+
+// GetMessage returns the value of Message.
+func (s *StandingOptOut) GetMessage() NilOptOutMessage {
+	return s.Message
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *StandingOptOut) SetSendingSource(val SendingSource) {
+	s.SendingSource = val
+}
+
+// SetOptedOutAt sets the value of OptedOutAt.
+func (s *StandingOptOut) SetOptedOutAt(val Timestamp) {
+	s.OptedOutAt = val
+}
+
+// SetVia sets the value of Via.
+func (s *StandingOptOut) SetVia(val NilOptOutVia) {
+	s.Via = val
+}
+
+// SetMessage sets the value of Message.
+func (s *StandingOptOut) SetMessage(val NilOptOutMessage) {
+	s.Message = val
+}
+
 // How a test of a Contact's Engagement tracking consent compares it with a state: it reads as the
 // state, or it does not.
 // Ref: #/components/schemas/StateOperator
@@ -39584,130 +40561,6 @@ func (s *TelegramConfigKind) UnmarshalText(data []byte) error {
 	switch TelegramConfigKind(data) {
 	case TelegramConfigKindTelegram:
 		*s = TelegramConfigKindTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor.
-// Ref: #/components/schemas/TelegramLeaf
-type TelegramLeaf struct {
-	Kind TelegramLeafKind `json:"kind"`
-	// Has one or does not.
-	Operator HasOperator `json:"operator"`
-}
-
-// GetKind returns the value of Kind.
-func (s *TelegramLeaf) GetKind() TelegramLeafKind {
-	return s.Kind
-}
-
-// GetOperator returns the value of Operator.
-func (s *TelegramLeaf) GetOperator() HasOperator {
-	return s.Operator
-}
-
-// SetKind sets the value of Kind.
-func (s *TelegramLeaf) SetKind(val TelegramLeafKind) {
-	s.Kind = val
-}
-
-// SetOperator sets the value of Operator.
-func (s *TelegramLeaf) SetOperator(val HasOperator) {
-	s.Operator = val
-}
-
-// A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor.
-// Ref: #/components/schemas/TelegramLeafInput
-type TelegramLeafInput struct {
-	Kind TelegramLeafInputKind `json:"kind"`
-	// Has one or does not.
-	Operator HasOperator `json:"operator"`
-}
-
-// GetKind returns the value of Kind.
-func (s *TelegramLeafInput) GetKind() TelegramLeafInputKind {
-	return s.Kind
-}
-
-// GetOperator returns the value of Operator.
-func (s *TelegramLeafInput) GetOperator() HasOperator {
-	return s.Operator
-}
-
-// SetKind sets the value of Kind.
-func (s *TelegramLeafInput) SetKind(val TelegramLeafInputKind) {
-	s.Kind = val
-}
-
-// SetOperator sets the value of Operator.
-func (s *TelegramLeafInput) SetOperator(val HasOperator) {
-	s.Operator = val
-}
-
-type TelegramLeafInputKind string
-
-const (
-	TelegramLeafInputKindTelegram TelegramLeafInputKind = "telegram"
-)
-
-// AllValues returns all TelegramLeafInputKind values.
-func (TelegramLeafInputKind) AllValues() []TelegramLeafInputKind {
-	return []TelegramLeafInputKind{
-		TelegramLeafInputKindTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelegramLeafInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case TelegramLeafInputKindTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelegramLeafInputKind) UnmarshalText(data []byte) error {
-	switch TelegramLeafInputKind(data) {
-	case TelegramLeafInputKindTelegram:
-		*s = TelegramLeafInputKindTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type TelegramLeafKind string
-
-const (
-	TelegramLeafKindTelegram TelegramLeafKind = "telegram"
-)
-
-// AllValues returns all TelegramLeafKind values.
-func (TelegramLeafKind) AllValues() []TelegramLeafKind {
-	return []TelegramLeafKind{
-		TelegramLeafKindTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelegramLeafKind) MarshalText() ([]byte, error) {
-	switch s {
-	case TelegramLeafKindTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelegramLeafKind) UnmarshalText(data []byte) error {
-	switch TelegramLeafKind(data) {
-	case TelegramLeafKindTelegram:
-		*s = TelegramLeafKindTelegram
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -41173,8 +42026,8 @@ type UnsubscribeResource struct {
 	// Normalized destination: the lower-cased email address, the Telegram user id, or the phone number in
 	// E.164.
 	Destination string `json:"destination"`
-	// The sending source opted out of: `broadcasts`, `automation:<id>` or `everything`.
-	SendingSource string `json:"sendingSource"`
+	// The sending source opted out of.
+	SendingSource SendingSource `json:"sendingSource"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -41195,7 +42048,7 @@ func (s *UnsubscribeResource) GetDestination() string {
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *UnsubscribeResource) GetSendingSource() string {
+func (s *UnsubscribeResource) GetSendingSource() SendingSource {
 	return s.SendingSource
 }
 
@@ -41220,7 +42073,7 @@ func (s *UnsubscribeResource) SetDestination(val string) {
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *UnsubscribeResource) SetSendingSource(val string) {
+func (s *UnsubscribeResource) SetSendingSource(val SendingSource) {
 	s.SendingSource = val
 }
 
@@ -42839,8 +43692,7 @@ type WaitForEventConditionNodeInputSum struct {
 	AttributeLeafInput            AttributeLeafInput
 	BirthdayLeafInput             BirthdayLeafInput
 	TagLeafInput                  TagLeafInput
-	TelegramLeafInput             TelegramLeafInput
-	SmsLeafInput                  SmsLeafInput
+	ChannelStateLeafInput         ChannelStateLeafInput
 	EngagementTrackingLeafInput   EngagementTrackingLeafInput
 	CustomFieldLeafInput          CustomFieldLeafInput
 	EventLeafInput                EventLeafInput
@@ -42856,8 +43708,7 @@ const (
 	AttributeLeafInputWaitForEventConditionNodeInputSum            WaitForEventConditionNodeInputSumType = "attribute"
 	BirthdayLeafInputWaitForEventConditionNodeInputSum             WaitForEventConditionNodeInputSumType = "birthday"
 	TagLeafInputWaitForEventConditionNodeInputSum                  WaitForEventConditionNodeInputSumType = "tag"
-	TelegramLeafInputWaitForEventConditionNodeInputSum             WaitForEventConditionNodeInputSumType = "telegram"
-	SmsLeafInputWaitForEventConditionNodeInputSum                  WaitForEventConditionNodeInputSumType = "sms"
+	ChannelStateLeafInputWaitForEventConditionNodeInputSum         WaitForEventConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputWaitForEventConditionNodeInputSum   WaitForEventConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputWaitForEventConditionNodeInputSum          WaitForEventConditionNodeInputSumType = "customField"
 	EventLeafInputWaitForEventConditionNodeInputSum                WaitForEventConditionNodeInputSumType = "event"
@@ -42884,14 +43735,9 @@ func (s WaitForEventConditionNodeInputSum) IsTagLeafInput() bool {
 	return s.Type == TagLeafInputWaitForEventConditionNodeInputSum
 }
 
-// IsTelegramLeafInput reports whether WaitForEventConditionNodeInputSum is TelegramLeafInput.
-func (s WaitForEventConditionNodeInputSum) IsTelegramLeafInput() bool {
-	return s.Type == TelegramLeafInputWaitForEventConditionNodeInputSum
-}
-
-// IsSmsLeafInput reports whether WaitForEventConditionNodeInputSum is SmsLeafInput.
-func (s WaitForEventConditionNodeInputSum) IsSmsLeafInput() bool {
-	return s.Type == SmsLeafInputWaitForEventConditionNodeInputSum
+// IsChannelStateLeafInput reports whether WaitForEventConditionNodeInputSum is ChannelStateLeafInput.
+func (s WaitForEventConditionNodeInputSum) IsChannelStateLeafInput() bool {
+	return s.Type == ChannelStateLeafInputWaitForEventConditionNodeInputSum
 }
 
 // IsEngagementTrackingLeafInput reports whether WaitForEventConditionNodeInputSum is EngagementTrackingLeafInput.
@@ -42998,45 +43844,24 @@ func NewTagLeafInputWaitForEventConditionNodeInputSum(v TagLeafInput) WaitForEve
 	return s
 }
 
-// SetTelegramLeafInput sets WaitForEventConditionNodeInputSum to TelegramLeafInput.
-func (s *WaitForEventConditionNodeInputSum) SetTelegramLeafInput(v TelegramLeafInput) {
-	s.Type = TelegramLeafInputWaitForEventConditionNodeInputSum
-	s.TelegramLeafInput = v
+// SetChannelStateLeafInput sets WaitForEventConditionNodeInputSum to ChannelStateLeafInput.
+func (s *WaitForEventConditionNodeInputSum) SetChannelStateLeafInput(v ChannelStateLeafInput) {
+	s.Type = ChannelStateLeafInputWaitForEventConditionNodeInputSum
+	s.ChannelStateLeafInput = v
 }
 
-// GetTelegramLeafInput returns TelegramLeafInput and true boolean if WaitForEventConditionNodeInputSum is TelegramLeafInput.
-func (s WaitForEventConditionNodeInputSum) GetTelegramLeafInput() (v TelegramLeafInput, ok bool) {
-	if !s.IsTelegramLeafInput() {
+// GetChannelStateLeafInput returns ChannelStateLeafInput and true boolean if WaitForEventConditionNodeInputSum is ChannelStateLeafInput.
+func (s WaitForEventConditionNodeInputSum) GetChannelStateLeafInput() (v ChannelStateLeafInput, ok bool) {
+	if !s.IsChannelStateLeafInput() {
 		return v, false
 	}
-	return s.TelegramLeafInput, true
+	return s.ChannelStateLeafInput, true
 }
 
-// NewTelegramLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from TelegramLeafInput.
-func NewTelegramLeafInputWaitForEventConditionNodeInputSum(v TelegramLeafInput) WaitForEventConditionNodeInputSum {
+// NewChannelStateLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from ChannelStateLeafInput.
+func NewChannelStateLeafInputWaitForEventConditionNodeInputSum(v ChannelStateLeafInput) WaitForEventConditionNodeInputSum {
 	var s WaitForEventConditionNodeInputSum
-	s.SetTelegramLeafInput(v)
-	return s
-}
-
-// SetSmsLeafInput sets WaitForEventConditionNodeInputSum to SmsLeafInput.
-func (s *WaitForEventConditionNodeInputSum) SetSmsLeafInput(v SmsLeafInput) {
-	s.Type = SmsLeafInputWaitForEventConditionNodeInputSum
-	s.SmsLeafInput = v
-}
-
-// GetSmsLeafInput returns SmsLeafInput and true boolean if WaitForEventConditionNodeInputSum is SmsLeafInput.
-func (s WaitForEventConditionNodeInputSum) GetSmsLeafInput() (v SmsLeafInput, ok bool) {
-	if !s.IsSmsLeafInput() {
-		return v, false
-	}
-	return s.SmsLeafInput, true
-}
-
-// NewSmsLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from SmsLeafInput.
-func NewSmsLeafInputWaitForEventConditionNodeInputSum(v SmsLeafInput) WaitForEventConditionNodeInputSum {
-	var s WaitForEventConditionNodeInputSum
-	s.SetSmsLeafInput(v)
+	s.SetChannelStateLeafInput(v)
 	return s
 }
 
@@ -43132,8 +43957,7 @@ type WaitForEventConditionNodeSum struct {
 	AttributeLeaf            AttributeLeaf
 	BirthdayLeaf             BirthdayLeaf
 	TagLeaf                  TagLeaf
-	TelegramLeaf             TelegramLeaf
-	SmsLeaf                  SmsLeaf
+	ChannelStateLeaf         ChannelStateLeaf
 	EngagementTrackingLeaf   EngagementTrackingLeaf
 	CustomFieldLeaf          CustomFieldLeaf
 	EventLeaf                EventLeaf
@@ -43149,8 +43973,7 @@ const (
 	AttributeLeafWaitForEventConditionNodeSum            WaitForEventConditionNodeSumType = "attribute"
 	BirthdayLeafWaitForEventConditionNodeSum             WaitForEventConditionNodeSumType = "birthday"
 	TagLeafWaitForEventConditionNodeSum                  WaitForEventConditionNodeSumType = "tag"
-	TelegramLeafWaitForEventConditionNodeSum             WaitForEventConditionNodeSumType = "telegram"
-	SmsLeafWaitForEventConditionNodeSum                  WaitForEventConditionNodeSumType = "sms"
+	ChannelStateLeafWaitForEventConditionNodeSum         WaitForEventConditionNodeSumType = "channelState"
 	EngagementTrackingLeafWaitForEventConditionNodeSum   WaitForEventConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafWaitForEventConditionNodeSum          WaitForEventConditionNodeSumType = "customField"
 	EventLeafWaitForEventConditionNodeSum                WaitForEventConditionNodeSumType = "event"
@@ -43177,14 +44000,9 @@ func (s WaitForEventConditionNodeSum) IsTagLeaf() bool {
 	return s.Type == TagLeafWaitForEventConditionNodeSum
 }
 
-// IsTelegramLeaf reports whether WaitForEventConditionNodeSum is TelegramLeaf.
-func (s WaitForEventConditionNodeSum) IsTelegramLeaf() bool {
-	return s.Type == TelegramLeafWaitForEventConditionNodeSum
-}
-
-// IsSmsLeaf reports whether WaitForEventConditionNodeSum is SmsLeaf.
-func (s WaitForEventConditionNodeSum) IsSmsLeaf() bool {
-	return s.Type == SmsLeafWaitForEventConditionNodeSum
+// IsChannelStateLeaf reports whether WaitForEventConditionNodeSum is ChannelStateLeaf.
+func (s WaitForEventConditionNodeSum) IsChannelStateLeaf() bool {
+	return s.Type == ChannelStateLeafWaitForEventConditionNodeSum
 }
 
 // IsEngagementTrackingLeaf reports whether WaitForEventConditionNodeSum is EngagementTrackingLeaf.
@@ -43291,45 +44109,24 @@ func NewTagLeafWaitForEventConditionNodeSum(v TagLeaf) WaitForEventConditionNode
 	return s
 }
 
-// SetTelegramLeaf sets WaitForEventConditionNodeSum to TelegramLeaf.
-func (s *WaitForEventConditionNodeSum) SetTelegramLeaf(v TelegramLeaf) {
-	s.Type = TelegramLeafWaitForEventConditionNodeSum
-	s.TelegramLeaf = v
+// SetChannelStateLeaf sets WaitForEventConditionNodeSum to ChannelStateLeaf.
+func (s *WaitForEventConditionNodeSum) SetChannelStateLeaf(v ChannelStateLeaf) {
+	s.Type = ChannelStateLeafWaitForEventConditionNodeSum
+	s.ChannelStateLeaf = v
 }
 
-// GetTelegramLeaf returns TelegramLeaf and true boolean if WaitForEventConditionNodeSum is TelegramLeaf.
-func (s WaitForEventConditionNodeSum) GetTelegramLeaf() (v TelegramLeaf, ok bool) {
-	if !s.IsTelegramLeaf() {
+// GetChannelStateLeaf returns ChannelStateLeaf and true boolean if WaitForEventConditionNodeSum is ChannelStateLeaf.
+func (s WaitForEventConditionNodeSum) GetChannelStateLeaf() (v ChannelStateLeaf, ok bool) {
+	if !s.IsChannelStateLeaf() {
 		return v, false
 	}
-	return s.TelegramLeaf, true
+	return s.ChannelStateLeaf, true
 }
 
-// NewTelegramLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from TelegramLeaf.
-func NewTelegramLeafWaitForEventConditionNodeSum(v TelegramLeaf) WaitForEventConditionNodeSum {
+// NewChannelStateLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from ChannelStateLeaf.
+func NewChannelStateLeafWaitForEventConditionNodeSum(v ChannelStateLeaf) WaitForEventConditionNodeSum {
 	var s WaitForEventConditionNodeSum
-	s.SetTelegramLeaf(v)
-	return s
-}
-
-// SetSmsLeaf sets WaitForEventConditionNodeSum to SmsLeaf.
-func (s *WaitForEventConditionNodeSum) SetSmsLeaf(v SmsLeaf) {
-	s.Type = SmsLeafWaitForEventConditionNodeSum
-	s.SmsLeaf = v
-}
-
-// GetSmsLeaf returns SmsLeaf and true boolean if WaitForEventConditionNodeSum is SmsLeaf.
-func (s WaitForEventConditionNodeSum) GetSmsLeaf() (v SmsLeaf, ok bool) {
-	if !s.IsSmsLeaf() {
-		return v, false
-	}
-	return s.SmsLeaf, true
-}
-
-// NewSmsLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from SmsLeaf.
-func NewSmsLeafWaitForEventConditionNodeSum(v SmsLeaf) WaitForEventConditionNodeSum {
-	var s WaitForEventConditionNodeSum
-	s.SetSmsLeaf(v)
+	s.SetChannelStateLeaf(v)
 	return s
 }
 

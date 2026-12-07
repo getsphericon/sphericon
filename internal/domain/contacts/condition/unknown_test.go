@@ -40,7 +40,7 @@ func TestAConditionCanBeUnknownWhenItCountsAnEngagement(t *testing.T) {
 	for name, g := range map[string]conditiontree.Group{
 		"the empty Condition":                                    conditiontree.Empty(),
 		"a count of another kind":                                opsGroup(eventLeaf("signup", "atLeast", 1, 0), negated(eventLeaf(systemevent.EmailSent, "atLeast", 1, 0))),
-		"tests on the Contact":                                   opsGroup(attribute("email", text("eq", "a@example.com")), tagLeaf("vip", "has"), opsGroup(telegram("has"))),
+		"tests on the Contact":                                   opsGroup(attribute("email", text("eq", "a@example.com")), tagLeaf("vip", "has"), opsGroup(channelState("telegram", "isNot", "none"))),
 		"a triggering Event's property named like an engagement": opsGroup(property(systemevent.EmailOpened, text("eq", "x"))),
 	} {
 		unknown := condition.CanBeUnknown(g)

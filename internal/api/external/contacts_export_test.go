@@ -87,7 +87,7 @@ func TestExternalContactsExportByIDReturnsTheFullBundle(t *testing.T) {
 	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.EmailSent, systemevent.MarketingConfirmed}, actions)
 
 	unsubscribed := lo.Map(doc.Unsubscribes, func(u externalapi.ContactExportUnsubscribe, _ int) string {
-		return u.Destination + " " + u.SendingSource
+		return u.Destination + " " + string(u.SendingSource.Kind)
 	})
 	assert.Equal(t, []string{fixtures.ContactExportSubjectEmail + " broadcasts"}, unsubscribed)
 	suppressed := lo.Map(doc.Suppressions, func(s externalapi.ContactExportSuppression, _ int) string { return s.Destination + " " + s.Reason })
@@ -131,7 +131,9 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 	covered(reflect.TypeFor[externalapi.ContactExportEvent](), event.Columns, "workspace_id", "contact_id", "updated_at",
 		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
 		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
-	covered(reflect.TypeFor[externalapi.ContactExportUnsubscribe](), unsubscribe.Columns, "workspace_id", "contact_id", "updated_at")
+	// The Automation an opt-out names is exported inside its sendingSource, not as a field of its own.
+	covered(reflect.TypeFor[externalapi.ContactExportUnsubscribe](), unsubscribe.Columns, "workspace_id", "contact_id", "updated_at",
+		unsubscribe.FieldAutomationID)
 	covered(reflect.TypeFor[externalapi.ContactExportSuppression](), suppression.Columns, "workspace_id", "contact_id", "updated_at")
 	covered(reflect.TypeFor[externalapi.ContactExportConfirmation](), confirmation.Columns, "workspace_id", "contact_id", "updated_at")
 	covered(reflect.TypeFor[externalapi.ContactExportOutboundMessage](), outboundmessage.Columns,
@@ -195,7 +197,7 @@ func TestExternalContactsExportEmptyMembersAreArrays(t *testing.T) {
 	assert.Contains(t, string(raw), `"visitors":[]`, "an empty member is an array, never null")
 	assert.Contains(t, string(raw), `"tags":[]`)
 	unsubscribed := lo.Map(doc.Unsubscribes, func(u externalapi.ContactExportUnsubscribe, _ int) string {
-		return u.Destination + " " + u.SendingSource
+		return u.Destination + " " + string(u.SendingSource.Kind)
 	})
 	assert.Equal(t, []string{fixtures.ContactBobEmail + " broadcasts"}, unsubscribed, "bob's broadcasts opt-out belongs to his Destination")
 }

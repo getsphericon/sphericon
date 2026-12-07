@@ -2,6 +2,7 @@ package server_test
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -16,12 +17,12 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -67,7 +68,7 @@ func TestTrackingHostScopesLinkPathsToItsWorkspace(t *testing.T) {
 	unsubFor := func(ws int64) string {
 		full, err := tr.UnsubscribeURL(linktarget.Unsubscribe{
 			Channel: channels.Email,
-			Source:  eligibility.SourceBroadcasts, Destination: "pat@umbrella.test", WorkspaceID: ws,
+			Source:  sendingsource.Broadcasts(), Destination: "pat@umbrella.test", WorkspaceID: ws,
 		})
 		require.NoError(t, err)
 		_, token, _ := strings.Cut(full, "/e/u/")
@@ -88,7 +89,7 @@ func TestTrackingHostScopesLinkPathsToItsWorkspace(t *testing.T) {
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	ok, err := env.DB.Unsubscribe.Query().Where(
 		unsubscribe.WorkspaceID(fixtures.UmbrellaID), unsubscribe.DestinationEQ("pat@umbrella.test"),
-		unsubscribe.SendingSourceEQ(eligibility.SourceBroadcasts),
+		unsubscribes.FromSource(sendingsource.Broadcasts()),
 	).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, ok)

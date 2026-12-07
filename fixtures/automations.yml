@@ -1058,3 +1058,47 @@
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 12}}'
+# Ledger (workspace 1555): the Automation its Events name.
+- id: 15560 # fixture: AutomationLedger
+  revision: 1
+  name: Ledger welcome
+  status: inactive
+  live_version_id: 15560
+  workspace_id: 1555
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Vantage: the Automation one of its Contacts opted out of alone.
+- id: 2232 # fixture: AutomationVantageWelcome
+  revision: 1
+  name: Welcome
+  status: active
+  live_version_id: 2232
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Vantage: an Automation whose one email step is inside a Split's path.
+- id: 2233 # fixture: AutomationVantageSplitEmail
+  revision: 1
+  name: Split welcome
+  status: active
+  live_version_id: 2233
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# The eligibility matrix (Lumon 55, Tyrell 56): the Automation its opt-out of one Automation names.
+- id: 5550 # fixture: AutomationLumonMatrix
+  revision: 1
+  name: Matrix welcome
+  status: inactive
+  draft_version_id: 5550
+  workspace_id: 55
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 5551 # fixture: AutomationTyrellMatrix
+  revision: 1
+  name: Matrix welcome
+  status: inactive
+  draft_version_id: 5551
+  workspace_id: 56
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -37,7 +37,7 @@ import {
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { linkTarget, routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
 import { AutomationReportPage } from './report.tsx'
@@ -159,6 +159,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
         bounced: 4,
         complained: 5,
         captured: 8,
+        unsubscribed: { email: 2, sms: 0, telegram: 1 },
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
         revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
         links: [
@@ -202,6 +203,23 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   await expect.element(screen.getByText('5', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Captured, not delivered')).toBeInTheDocument()
   await expect.element(screen.getByText('8', { exact: true })).toBeInTheDocument()
+  // The unsubscribes on each Channel lead to the people who unsubscribed (ADR 0213); a Channel
+  // none unsubscribed on has no link.
+  const unsubscribed = screen.getByRole('article', { name: 'Unsubscribed', exact: true })
+  await expect.element(unsubscribed.getByText('3', { exact: true })).toBeVisible()
+  const email = unsubscribed.getByRole('link', { name: 'Email: 2' })
+  const telegram = unsubscribed.getByRole('link', { name: 'Telegram: 1' })
+  await expect.element(email).toBeVisible()
+  await expect.element(telegram).toBeVisible()
+  expect(linkTarget(email.element())).toEqual({
+    path: '/workspaces/101/activity',
+    search: { action: 'email.unsubscribed', automationId: testId(1) },
+  })
+  expect(linkTarget(telegram.element())).toEqual({
+    path: '/workspaces/101/activity',
+    search: { action: 'telegram.unsubscribed', automationId: testId(1) },
+  })
+  await expect.element(unsubscribed.getByRole('link', { name: /^SMS/ })).not.toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Clicked links' }).click()
   await expect.element(screen.getByText('https://dest.test/a')).toBeVisible()
   await expect.element(screen.getByText('https://dest.test/b')).toBeVisible()

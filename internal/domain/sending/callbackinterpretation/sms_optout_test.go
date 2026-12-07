@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -79,7 +80,7 @@ func confirmNumber(t *testing.T, env *testhelper.TestEnv, number string) {
 // textable is Send-eligibility's decision for a marketing text to the number.
 func textable(t *testing.T, env *testhelper.TestEnv, number string) eligibility.Decision {
 	t.Helper()
-	dec, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+	dec, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	return dec
 }
@@ -121,7 +122,7 @@ func TestASTOPFromAContactsNumberOptsTheNumberOutOfEverySMS(t *testing.T) {
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
 	stop := optOutOf(t, env, knownNumber)
 	require.NotNil(t, stop)
-	assert.Equal(t, eligibility.SourceEverything, stop.SendingSource)
+	assert.Equal(t, sendingsource.KindEverything, stop.SendingSource)
 	assert.Equal(t, unsubscribe.ViaKeyword, lo.FromPtr(stop.Via))
 	assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(stop.ContactID))
 	consent := smsConfirmationOf(t, env, knownNumber)

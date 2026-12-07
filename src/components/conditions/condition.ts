@@ -4,6 +4,9 @@ import type { RuleGroupType, RuleType } from 'react-querybuilder'
 import * as z from 'zod'
 
 import {
+  ChannelState,
+  ChannelStateChannel,
+  ChannelStateOperator,
   ConditionCombinator,
   ContactAttribute,
   EngagementTrackingChannel,
@@ -27,6 +30,7 @@ import type {
   BranchPropertyLeafInput,
   BranchConditionInput,
   BranchConditionNode,
+  ChannelStateLeafInput,
   CustomFieldLeafInput,
   EngagementTrackingLeafInput,
   EventFilter,
@@ -44,10 +48,8 @@ import type {
   SegmentCondition,
   SegmentConditionInput,
   SentByLeafInput,
-  SmsLeafInput,
   StepMessageLeafInput,
   TagLeafInput,
-  TelegramLeafInput,
   TextTestInput,
   WaitForEventCondition,
   WaitForEventConditionInput,
@@ -103,20 +105,19 @@ export const emptyGroup = {
 } satisfies SegmentCondition & RuleCondition
 
 // The builder's fields, by the subject a leaf tests. A Contact attribute is its own name; the
-// birthday, a Tag, Telegram, SMS and the triggering Event's property are one field each (a Tag's
-// name and a property's key are typed in the value); a Custom field and an event action are one
-// field per key, named by kind and key so a Custom field keyed like an attribute stays apart, and so
-// is an Engagement tracking consent, one field per Channel.
+// birthday, a Tag and the triggering Event's property are one field each (a Tag's name and a
+// property's key are typed in the value); a Custom field and an event action are one field per key,
+// named by kind and key so a Custom field keyed like an attribute stays apart, and so are an
+// Engagement tracking consent and a Channel state, one field per Channel.
 export const subjectFields = {
   birthday: 'birthday',
   tag: 'tag',
-  telegram: 'telegram',
-  sms: 'sms',
   property: 'property',
 } as const
 const customFieldIdPrefix = 'customField:'
 const eventFieldPrefix = 'event:'
 const trackingFieldPrefix = 'engagementTracking:'
+const channelStateFieldPrefix = 'channelState:'
 const sentByFieldPrefix = 'sentBy:'
 const stepMessageFieldPrefix = 'stepMessage:'
 const awaitedFieldPrefix = 'awaited:'
@@ -202,6 +203,12 @@ export function trackingFieldId(channel: EngagementTrackingChannel): string {
   return `${trackingFieldPrefix}${channel}`
 }
 
+// channelStateFieldId is the field of the Channel state on channel (ADR 0213), whose value holds the
+// states it is or is not one of.
+export function channelStateFieldId(channel: ChannelStateChannel): string {
+  return `${channelStateFieldPrefix}${channel}`
+}
+
 // byName reads a name as a value of a generated enum, or as undefined.
 function byName<T extends string>(values: Record<string, T>) {
   return new Map<string, T>(Object.values(values).map((value) => [value, value]))
@@ -209,6 +216,9 @@ function byName<T extends string>(values: Record<string, T>) {
 
 const attributeByName = byName(ContactAttribute)
 const trackingChannelByName = byName(EngagementTrackingChannel)
+const stateChannelByName = byName(ChannelStateChannel)
+const channelStateByName = byName(ChannelState)
+const channelStateOperatorByName = byName(ChannelStateOperator)
 
 // An event leaf is edited as a builder rule on the field "event:<action>" whose value holds the
 // count and the window. "Performed" and "not performed" are the builder's presets over the leaf:
@@ -441,11 +451,12 @@ function toRule(
     case 'tag':
       rule = { field: subjectFields.tag, operator: node.operator, value: node.name }
       break
-    case 'telegram':
-      rule = { field: subjectFields.telegram, operator: node.operator, value: '' }
-      break
-    case 'sms':
-      rule = { field: subjectFields.sms, operator: node.operator, value: '' }
+    case 'channelState':
+      rule = {
+        field: channelStateFieldId(node.channel),
+        operator: node.operator,
+        value: [...node.states],
+      }
       break
     case 'engagementTracking':
       rule = { field: trackingFieldId(node.channel), ...testRule(node.test, timeZone) }
@@ -514,8 +525,7 @@ type NodeDraft =
   | Tested<AttributeLeafInput>
   | Tested<BirthdayLeafInput>
   | TagLeafInput
-  | TelegramLeafInput
-  | SmsLeafInput
+  | ChannelStateLeafInput
   | Tested<EngagementTrackingLeafInput>
   | Tested<CustomFieldLeafInput>
   | (Omit<Blank<EventLeafInput, 'times'>, 'filter'> & { filter?: ConditionDraft })
@@ -630,6 +640,35 @@ function toHaveLeaf(rule: RuleType, leaf: (operator: HasOperator) => NodeDraft):
   return operator === undefined ? [] : [leaf(operator)]
 }
 
+// namesOf reads a multiselect's value as the names it picks: it hands them out as a list, or as
+// one comma-separated text.
+function namesOf(value: unknown): unknown[] {
+  if (Array.isArray(value)) {
+    return value
+  }
+  return typeof value === 'string' ? value.split(',') : []
+}
+
+// statesOf reads a builder value as the Channel states it picks. A name the contract does not hold
+// is no state.
+function statesOf(value: unknown): ChannelState[] {
+  return namesOf(value).flatMap((name) => {
+    const state = typeof name === 'string' ? channelStateByName.get(name.trim()) : undefined
+    return state === undefined ? [] : [state]
+  })
+}
+
+// toChannelStateLeaf reads a builder rule as the test that the Contact's state on the Channel its
+// field names is, or is not, one of the states picked; nothing until one is picked.
+function toChannelStateLeaf(rule: RuleType): NodeDraft[] {
+  const channel = stateChannelByName.get(rule.field.slice(channelStateFieldPrefix.length))
+  const operator = channelStateOperatorByName.get(rule.operator)
+  const states = statesOf(rule.value)
+  return channel === undefined || operator === undefined || states.length === 0
+    ? []
+    : [{ kind: 'channelState', channel, operator, states }]
+}
+
 function toPropertyLeaf(rule: RuleType, timeZone?: string): NodeDraft[] {
   const { key, value } = propertyValue(rule.value)
   const test = takes(leafTests.property, toTest(rule.operator, value, timeZone))
@@ -659,8 +698,7 @@ const leaves: Record<LeafKind, (rule: RuleType, timeZone?: string) => NodeDraft[
   event: (rule) => toEventLeaf(eventActionOf(rule.field), rule),
   tag: (rule) =>
     toHaveLeaf(rule, (operator) => ({ kind: 'tag', name: textOf(rule.value), operator })),
-  telegram: (rule) => toHaveLeaf(rule, (operator) => ({ kind: 'telegram', operator })),
-  sms: (rule) => toHaveLeaf(rule, (operator) => ({ kind: 'sms', operator })),
+  channelState: toChannelStateLeaf,
   property: toPropertyLeaf,
   sentBy: toSentByLeaf,
   stepMessage: toStepMessageLeaf,
@@ -703,6 +741,9 @@ export function leafKindOf(field: string): LeafKind | undefined {
   }
   if (field.startsWith(trackingFieldPrefix)) {
     return 'engagementTracking'
+  }
+  if (field.startsWith(channelStateFieldPrefix)) {
+    return 'channelState'
   }
   if (field.startsWith(sentByFieldPrefix)) {
     return 'sentBy'

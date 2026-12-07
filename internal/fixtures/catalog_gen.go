@@ -415,6 +415,16 @@ const (
 	AutomationLacunaSmsCartUntrackedVersionID = 7743
 	// AutomationLacunaSmsCartVersionID is from fixtures/automation_versions.
 	AutomationLacunaSmsCartVersionID = 7742
+	// AutomationLedgerID is from fixtures/automations.
+	AutomationLedgerID = 15560
+	// AutomationLedgerName is from fixtures/automations.
+	AutomationLedgerName = "Ledger welcome"
+	// AutomationLedgerVersionID is from fixtures/automation_versions.
+	AutomationLedgerVersionID = 15560
+	// AutomationLumonMatrixID is from fixtures/automations.
+	AutomationLumonMatrixID = 5550
+	// AutomationLumonMatrixName is from fixtures/automations.
+	AutomationLumonMatrixName = "Matrix welcome"
 	// AutomationMeridianArchivedDraftVersionID is from fixtures/automation_versions.
 	AutomationMeridianArchivedDraftVersionID = 7409
 	// AutomationMeridianArchivedID is from fixtures/automations.
@@ -799,6 +809,18 @@ const (
 	AutomationTagOnEngagementName = "Tag on engagement"
 	// AutomationTagOnEngagementVersionID is from fixtures/automation_versions.
 	AutomationTagOnEngagementVersionID = 104
+	// AutomationTyrellMatrixID is from fixtures/automations.
+	AutomationTyrellMatrixID = 5551
+	// AutomationTyrellMatrixName is from fixtures/automations.
+	AutomationTyrellMatrixName = "Matrix welcome"
+	// AutomationVantageSplitEmailID is from fixtures/automations.
+	AutomationVantageSplitEmailID = 2233
+	// AutomationVantageSplitEmailName is from fixtures/automations.
+	AutomationVantageSplitEmailName = "Split welcome"
+	// AutomationVantageWelcomeID is from fixtures/automations.
+	AutomationVantageWelcomeID = 2232
+	// AutomationVantageWelcomeName is from fixtures/automations.
+	AutomationVantageWelcomeName = "Welcome"
 	// AutomationWelcomeSeriesDraftVersionID is from fixtures/automation_versions.
 	AutomationWelcomeSeriesDraftVersionID = 1001
 	// AutomationWelcomeSeriesID is from fixtures/automations.
@@ -1083,6 +1105,12 @@ const (
 	BroadcastLacunaTelegramUnsubscribeID = 7915
 	// BroadcastLacunaTelegramUnsubscribeName is from fixtures/broadcasts.
 	BroadcastLacunaTelegramUnsubscribeName = "Lacuna Telegram unsubscribe"
+	// BroadcastLedgerID is from fixtures/broadcasts.
+	BroadcastLedgerID = 15560
+	// BroadcastLedgerName is from fixtures/broadcasts.
+	BroadcastLedgerName = "Ledger sale"
+	// BroadcastLedgerSubject is from fixtures/broadcasts.
+	BroadcastLedgerSubject = "Ledger sale"
 	// BroadcastMercadoID is from fixtures/broadcasts.
 	BroadcastMercadoID = 7202
 	// BroadcastMercadoName is from fixtures/broadcasts.
@@ -1371,6 +1399,10 @@ const (
 	ConfirmationTyrellSmsDestination = "+14155551515"
 	// ConfirmationTyrellSmsID is from fixtures/confirmations.
 	ConfirmationTyrellSmsID = 5504
+	// ConfirmationVantageImportedDestination is from fixtures/confirmations.
+	ConfirmationVantageImportedDestination = "automation@vantage.test"
+	// ConfirmationVantageImportedID is from fixtures/confirmations.
+	ConfirmationVantageImportedID = 22328
 	// ContactAliceEmail is from fixtures/contacts.
 	ContactAliceEmail = "alice@example.com"
 	// ContactAliceID is from fixtures/contacts.
@@ -1575,6 +1607,8 @@ const (
 	ContactLacunaSuppressedID = 7745
 	// ContactLacunaSuppressedPhone is from fixtures/contacts.
 	ContactLacunaSuppressedPhone = "+16175557745"
+	// ContactLacunaTwoBotsID is from fixtures/contacts.
+	ContactLacunaTwoBotsID = 7756
 	// ContactLacunaTwoChatsID is from fixtures/contacts.
 	ContactLacunaTwoChatsID = 7750
 	// ContactLacunaUnconfirmedID is from fixtures/contacts.
@@ -1637,6 +1671,12 @@ const (
 	ContactQuahogQuinnEmail = "quinn@quahog.test"
 	// ContactQuahogQuinnID is from fixtures/contacts.
 	ContactQuahogQuinnID = 7650
+	// ContactRefuserEmail is from fixtures/contacts.
+	ContactRefuserEmail = "rita@initech.test"
+	// ContactRefuserID is from fixtures/contacts.
+	ContactRefuserID = 302
+	// ContactRefuserPhone is from fixtures/contacts.
+	ContactRefuserPhone = "+14155550302"
 	// ContactSoukBuyerEmail is from fixtures/contacts.
 	ContactSoukBuyerEmail = "buyer@souk.test"
 	// ContactSoukBuyerID is from fixtures/contacts.
@@ -2139,6 +2179,56 @@ const (
 	EventHTTPDemoEmail = "payment.failed@codebasics.dev"
 	// EventHTTPDemoID is from fixtures/events.
 	EventHTTPDemoID = 20420
+	// EventLedgerAutomationClickedAction is from fixtures/events.
+	EventLedgerAutomationClickedAction = "email.clicked"
+	// EventLedgerAutomationClickedEmail is from fixtures/events.
+	EventLedgerAutomationClickedEmail = "bo@ledger.test"
+	// EventLedgerAutomationClickedID is from fixtures/events.
+	EventLedgerAutomationClickedID = 15562
+	// EventLedgerAutomationClickedURL is from fixtures/events.
+	EventLedgerAutomationClickedURL = "https://ledger.test/"
+	// EventLedgerAutomationEmailUnsubscribedAction is from fixtures/events.
+	EventLedgerAutomationEmailUnsubscribedAction = "email.unsubscribed"
+	// EventLedgerAutomationEmailUnsubscribedEmail is from fixtures/events.
+	EventLedgerAutomationEmailUnsubscribedEmail = "bo@ledger.test"
+	// EventLedgerAutomationEmailUnsubscribedID is from fixtures/events.
+	EventLedgerAutomationEmailUnsubscribedID = 15563
+	// EventLedgerAutomationSmsUnsubscribedAction is from fixtures/events.
+	EventLedgerAutomationSmsUnsubscribedAction = "sms.unsubscribed"
+	// EventLedgerAutomationSmsUnsubscribedID is from fixtures/events.
+	EventLedgerAutomationSmsUnsubscribedID = 15564
+	// EventLedgerAutomationSmsUnsubscribedPhone is from fixtures/events.
+	EventLedgerAutomationSmsUnsubscribedPhone = "+14155515564"
+	// EventLedgerAutomationTelegramUnsubscribedAction is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedAction = "telegram.unsubscribed"
+	// EventLedgerAutomationTelegramUnsubscribedAgainAction is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedAgainAction = "telegram.unsubscribed"
+	// EventLedgerAutomationTelegramUnsubscribedAgainEmail is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedAgainEmail = "di@ledger.test"
+	// EventLedgerAutomationTelegramUnsubscribedAgainID is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedAgainID = 15566
+	// EventLedgerAutomationTelegramUnsubscribedEmail is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedEmail = "cy@ledger.test"
+	// EventLedgerAutomationTelegramUnsubscribedID is from fixtures/events.
+	EventLedgerAutomationTelegramUnsubscribedID = 15565
+	// EventLedgerBroadcastOpenedAction is from fixtures/events.
+	EventLedgerBroadcastOpenedAction = "email.opened"
+	// EventLedgerBroadcastOpenedEmail is from fixtures/events.
+	EventLedgerBroadcastOpenedEmail = "ann@ledger.test"
+	// EventLedgerBroadcastOpenedID is from fixtures/events.
+	EventLedgerBroadcastOpenedID = 15560
+	// EventLedgerBroadcastUnsubscribedAction is from fixtures/events.
+	EventLedgerBroadcastUnsubscribedAction = "email.unsubscribed"
+	// EventLedgerBroadcastUnsubscribedEmail is from fixtures/events.
+	EventLedgerBroadcastUnsubscribedEmail = "ann@ledger.test"
+	// EventLedgerBroadcastUnsubscribedID is from fixtures/events.
+	EventLedgerBroadcastUnsubscribedID = 15561
+	// EventLedgerUnsubscribedByHandAction is from fixtures/events.
+	EventLedgerUnsubscribedByHandAction = "email.unsubscribed"
+	// EventLedgerUnsubscribedByHandEmail is from fixtures/events.
+	EventLedgerUnsubscribedByHandEmail = "ed@ledger.test"
+	// EventLedgerUnsubscribedByHandID is from fixtures/events.
+	EventLedgerUnsubscribedByHandID = 15567
 	// EventLinkClickBroadcastPricingAction is from fixtures/events.
 	EventLinkClickBroadcastPricingAction = "email.clicked"
 	// EventLinkClickBroadcastPricingID is from fixtures/events.
@@ -2409,6 +2499,24 @@ const (
 	EventUmbrellaMachineOpenWithdrawnEmail = "withdrawn@umbrella.test"
 	// EventUmbrellaMachineOpenWithdrawnID is from fixtures/events.
 	EventUmbrellaMachineOpenWithdrawnID = 60036
+	// EventUnsubscribedArchivedAutomationAction is from fixtures/events.
+	EventUnsubscribedArchivedAutomationAction = "email.unsubscribed"
+	// EventUnsubscribedArchivedAutomationEmail is from fixtures/events.
+	EventUnsubscribedArchivedAutomationEmail = "feed.names@example.com"
+	// EventUnsubscribedArchivedAutomationID is from fixtures/events.
+	EventUnsubscribedArchivedAutomationID = 20445
+	// EventVantageUnsubscribedByHandAction is from fixtures/events.
+	EventVantageUnsubscribedByHandAction = "email.unsubscribed"
+	// EventVantageUnsubscribedByHandEmail is from fixtures/events.
+	EventVantageUnsubscribedByHandEmail = "broadcasts@vantage.test"
+	// EventVantageUnsubscribedByHandID is from fixtures/events.
+	EventVantageUnsubscribedByHandID = 22321
+	// EventVantageUnsubscribedByLinkAction is from fixtures/events.
+	EventVantageUnsubscribedByLinkAction = "email.unsubscribed"
+	// EventVantageUnsubscribedByLinkEmail is from fixtures/events.
+	EventVantageUnsubscribedByLinkEmail = "automation@vantage.test"
+	// EventVantageUnsubscribedByLinkID is from fixtures/events.
+	EventVantageUnsubscribedByLinkID = 22322
 	// EventWayneComplainedYahooHostedAction is from fixtures/events.
 	EventWayneComplainedYahooHostedAction = "email.complained"
 	// EventWayneComplainedYahooHostedEmail is from fixtures/events.
@@ -3029,6 +3137,14 @@ const (
 	IntegrationUmbrellaInboxName = "Test inbox"
 	// IntegrationUmbrellaInboxProvider is from fixtures/integrations.
 	IntegrationUmbrellaInboxProvider = "inbox"
+	// IntegrationVantageTelegramID is from fixtures/integrations.
+	IntegrationVantageTelegramID = 2232
+	// IntegrationVantageTelegramIngestKey is from fixtures/integrations.
+	IntegrationVantageTelegramIngestKey = "omik_test_integrationvantagetelegram"
+	// IntegrationVantageTelegramName is from fixtures/integrations.
+	IntegrationVantageTelegramName = "Vantage bot"
+	// IntegrationVantageTelegramProvider is from fixtures/integrations.
+	IntegrationVantageTelegramProvider = "telegram"
 	// InvitationAcmeAliceMemberEmail is from fixtures/invitations.
 	InvitationAcmeAliceMemberEmail = "alice@acme.test"
 	// InvitationAcmeAliceMemberID is from fixtures/invitations.
@@ -3263,6 +3379,22 @@ const (
 	LacunaOwnerLenaName = "Lena"
 	// LacunaOwnerLenaPassword is from fixtures/users.
 	LacunaOwnerLenaPassword = "password"
+	// LedgerCollectKey is from fixtures/workspaces.
+	LedgerCollectKey = "omck_test_ledger_collect_key"
+	// LedgerID is from fixtures/workspaces.
+	LedgerID = 1555
+	// LedgerLenaMembershipID is from fixtures/memberships.
+	LedgerLenaMembershipID = 15560
+	// LedgerName is from fixtures/workspaces.
+	LedgerName = "Ledger"
+	// LedgerOwnerLenaEmail is from fixtures/users.
+	LedgerOwnerLenaEmail = "lena@ledger.test"
+	// LedgerOwnerLenaID is from fixtures/users.
+	LedgerOwnerLenaID = 15560
+	// LedgerOwnerLenaName is from fixtures/users.
+	LedgerOwnerLenaName = "Lena"
+	// LedgerOwnerLenaPassword is from fixtures/users.
+	LedgerOwnerLenaPassword = "password"
 	// LumonCollectKey is from fixtures/workspaces.
 	LumonCollectKey = "omck_test_lumon_collect_key"
 	// LumonID is from fixtures/workspaces.
@@ -4671,6 +4803,18 @@ const (
 	SuppressionLumonSuppressedDestination = "suppressed@lumon.test"
 	// SuppressionLumonSuppressedID is from fixtures/suppressions.
 	SuppressionLumonSuppressedID = 5503
+	// SuppressionRefuserEmailDestination is from fixtures/suppressions.
+	SuppressionRefuserEmailDestination = "rita@initech.test"
+	// SuppressionRefuserEmailID is from fixtures/suppressions.
+	SuppressionRefuserEmailID = 302
+	// SuppressionRefuserLiftedDestination is from fixtures/suppressions.
+	SuppressionRefuserLiftedDestination = "rita@initech.test"
+	// SuppressionRefuserLiftedID is from fixtures/suppressions.
+	SuppressionRefuserLiftedID = 304
+	// SuppressionRefuserSMSDestination is from fixtures/suppressions.
+	SuppressionRefuserSMSDestination = "+14155550302"
+	// SuppressionRefuserSMSID is from fixtures/suppressions.
+	SuppressionRefuserSMSID = 303
 	// SuppressionTyrellConfirmedSuppressedDestination is from fixtures/suppressions.
 	SuppressionTyrellConfirmedSuppressedDestination = "confirmed-suppressed@tyrell.test"
 	// SuppressionTyrellConfirmedSuppressedID is from fixtures/suppressions.
@@ -4839,6 +4983,14 @@ const (
 	TrackingDomainServingHost = "t.umbrella.test"
 	// TrackingDomainServingID is from fixtures/tracking_domains.
 	TrackingDomainServingID = 10
+	// TrackingRefuserEmailDestination is from fixtures/engagement_tracking_consents.
+	TrackingRefuserEmailDestination = "rita@initech.test"
+	// TrackingRefuserEmailID is from fixtures/engagement_tracking_consents.
+	TrackingRefuserEmailID = 3
+	// TrackingRefuserSMSDestination is from fixtures/engagement_tracking_consents.
+	TrackingRefuserSMSDestination = "+14155550302"
+	// TrackingRefuserSMSID is from fixtures/engagement_tracking_consents.
+	TrackingRefuserSMSID = 4
 	// TyrellCollectKey is from fixtures/workspaces.
 	TyrellCollectKey = "omck_test_tyrell_collect_key"
 	// TyrellID is from fixtures/workspaces.
@@ -4951,6 +5103,18 @@ const (
 	UnsubscribeLacunaStoppedDestination = "77407"
 	// UnsubscribeLacunaStoppedID is from fixtures/unsubscribes.
 	UnsubscribeLacunaStoppedID = 7740
+	// UnsubscribeRefuserAutomationDestination is from fixtures/unsubscribes.
+	UnsubscribeRefuserAutomationDestination = "rita@initech.test"
+	// UnsubscribeRefuserAutomationID is from fixtures/unsubscribes.
+	UnsubscribeRefuserAutomationID = 302
+	// UnsubscribeRefuserEverythingDestination is from fixtures/unsubscribes.
+	UnsubscribeRefuserEverythingDestination = "rita@initech.test"
+	// UnsubscribeRefuserEverythingID is from fixtures/unsubscribes.
+	UnsubscribeRefuserEverythingID = 303
+	// UnsubscribeRefuserSMSDestination is from fixtures/unsubscribes.
+	UnsubscribeRefuserSMSDestination = "+14155550302"
+	// UnsubscribeRefuserSMSID is from fixtures/unsubscribes.
+	UnsubscribeRefuserSMSID = 304
 	// UnsubscribeTexterConfirmedBroadcastsDestination is from fixtures/unsubscribes.
 	UnsubscribeTexterConfirmedBroadcastsDestination = "+13125557504"
 	// UnsubscribeTexterConfirmedBroadcastsID is from fixtures/unsubscribes.
@@ -4963,6 +5127,14 @@ const (
 	UnsubscribeTyrellTransactionalDestination = "txn-both@tyrell.test"
 	// UnsubscribeTyrellTransactionalID is from fixtures/unsubscribes.
 	UnsubscribeTyrellTransactionalID = 5506
+	// UnsubscribeVantageAutomationByLinkDestination is from fixtures/unsubscribes.
+	UnsubscribeVantageAutomationByLinkDestination = "automation@vantage.test"
+	// UnsubscribeVantageAutomationByLinkID is from fixtures/unsubscribes.
+	UnsubscribeVantageAutomationByLinkID = 22326
+	// UnsubscribeVantageBroadcastsByHandDestination is from fixtures/unsubscribes.
+	UnsubscribeVantageBroadcastsByHandDestination = "broadcasts@vantage.test"
+	// UnsubscribeVantageBroadcastsByHandID is from fixtures/unsubscribes.
+	UnsubscribeVantageBroadcastsByHandID = 22324
 	// VandelayArtMembershipID is from fixtures/memberships.
 	VandelayArtMembershipID = 14
 	// VandelayCollectKey is from fixtures/workspaces.
@@ -4989,6 +5161,54 @@ const (
 	VandelayOwnerCosmoName = "Cosmo"
 	// VandelayOwnerCosmoPassword is from fixtures/users.
 	VandelayOwnerCosmoPassword = "password"
+	// VantageCollectKey is from fixtures/workspaces.
+	VantageCollectKey = "omck_test_vantage_collect_key"
+	// VantageID is from fixtures/workspaces.
+	VantageID = 2232
+	// VantageName is from fixtures/workspaces.
+	VantageName = "Vantage"
+	// VantageOptedOutAutomationEmail is from fixtures/contacts.
+	VantageOptedOutAutomationEmail = "automation@vantage.test"
+	// VantageOptedOutAutomationID is from fixtures/contacts.
+	VantageOptedOutAutomationID = 22325
+	// VantageOptedOutBroadcastsEmail is from fixtures/contacts.
+	VantageOptedOutBroadcastsEmail = "broadcasts@vantage.test"
+	// VantageOptedOutBroadcastsID is from fixtures/contacts.
+	VantageOptedOutBroadcastsID = 22324
+	// VantageOptedOutEverythingEmail is from fixtures/contacts.
+	VantageOptedOutEverythingEmail = "everything@vantage.test"
+	// VantageOptedOutEverythingID is from fixtures/contacts.
+	VantageOptedOutEverythingID = 22323
+	// VantageOptedOutEverythingPhone is from fixtures/contacts.
+	VantageOptedOutEverythingPhone = "+14155552323"
+	// VantageOwnerVeraEmail is from fixtures/users.
+	VantageOwnerVeraEmail = "vera@vantage.test"
+	// VantageOwnerVeraID is from fixtures/users.
+	VantageOwnerVeraID = 2232
+	// VantageOwnerVeraName is from fixtures/users.
+	VantageOwnerVeraName = "Vera"
+	// VantageOwnerVeraPassword is from fixtures/users.
+	VantageOwnerVeraPassword = "password"
+	// VantageReachableEmail is from fixtures/contacts.
+	VantageReachableEmail = "reachable@vantage.test"
+	// VantageReachableID is from fixtures/contacts.
+	VantageReachableID = 22321
+	// VantageReachablePhone is from fixtures/contacts.
+	VantageReachablePhone = "+14155552321"
+	// VantageSuppressedEmail is from fixtures/contacts.
+	VantageSuppressedEmail = "suppressed@vantage.test"
+	// VantageSuppressedID is from fixtures/contacts.
+	VantageSuppressedID = 22322
+	// VantageSuppressedPhone is from fixtures/contacts.
+	VantageSuppressedPhone = "+14155552322"
+	// VantageUnconfirmedEmail is from fixtures/contacts.
+	VantageUnconfirmedEmail = "unconfirmed@vantage.test"
+	// VantageUnconfirmedID is from fixtures/contacts.
+	VantageUnconfirmedID = 22326
+	// VantageUnconfirmedPhone is from fixtures/contacts.
+	VantageUnconfirmedPhone = "+14155552326"
+	// VantageVeraMembershipID is from fixtures/memberships.
+	VantageVeraMembershipID = 2232
 	// VehementAdminAdaEmail is from fixtures/users.
 	VehementAdminAdaEmail = "ada@vehement.test"
 	// VehementAdminAdaID is from fixtures/users.

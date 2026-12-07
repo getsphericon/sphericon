@@ -14,6 +14,8 @@ import (
 	"cmp"
 	"context"
 	"crypto"
+
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // EmailMessage is the channel-specific payload for email sends. HTML is used
@@ -50,7 +52,7 @@ type EmailMessage struct {
 type Origin struct {
 	OutboundMessageID int64
 	Surface           Surface
-	Source            string
+	Source            sendingsource.Source
 }
 
 // Surface is the part of the product that asked for a send. Its values are those of the

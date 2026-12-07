@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // ID filters vertices based on their ID field.
@@ -80,9 +81,9 @@ func OutboundMessageID(v int64) predicate.CapturedMessage {
 	return predicate.CapturedMessage(sql.FieldEQ(FieldOutboundMessageID, v))
 }
 
-// SendingSource applies equality check predicate on the "sending_source" field. It's identical to SendingSourceEQ.
-func SendingSource(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldEQ(FieldSendingSource, v))
+// AutomationID applies equality check predicate on the "automation_id" field. It's identical to AutomationIDEQ.
+func AutomationID(v int64) predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldEQ(FieldAutomationID, v))
 }
 
 // Recipient applies equality check predicate on the "recipient" field. It's identical to RecipientEQ.
@@ -291,58 +292,33 @@ func SurfaceNotIn(vs ...Surface) predicate.CapturedMessage {
 }
 
 // SendingSourceEQ applies the EQ predicate on the "sending_source" field.
-func SendingSourceEQ(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldEQ(FieldSendingSource, v))
+func SendingSourceEQ(v sendingsource.Kind) predicate.CapturedMessage {
+	vc := v
+	return predicate.CapturedMessage(sql.FieldEQ(FieldSendingSource, vc))
 }
 
 // SendingSourceNEQ applies the NEQ predicate on the "sending_source" field.
-func SendingSourceNEQ(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldNEQ(FieldSendingSource, v))
+func SendingSourceNEQ(v sendingsource.Kind) predicate.CapturedMessage {
+	vc := v
+	return predicate.CapturedMessage(sql.FieldNEQ(FieldSendingSource, vc))
 }
 
 // SendingSourceIn applies the In predicate on the "sending_source" field.
-func SendingSourceIn(vs ...string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldIn(FieldSendingSource, vs...))
+func SendingSourceIn(vs ...sendingsource.Kind) predicate.CapturedMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.CapturedMessage(sql.FieldIn(FieldSendingSource, v...))
 }
 
 // SendingSourceNotIn applies the NotIn predicate on the "sending_source" field.
-func SendingSourceNotIn(vs ...string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldNotIn(FieldSendingSource, vs...))
-}
-
-// SendingSourceGT applies the GT predicate on the "sending_source" field.
-func SendingSourceGT(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldGT(FieldSendingSource, v))
-}
-
-// SendingSourceGTE applies the GTE predicate on the "sending_source" field.
-func SendingSourceGTE(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldGTE(FieldSendingSource, v))
-}
-
-// SendingSourceLT applies the LT predicate on the "sending_source" field.
-func SendingSourceLT(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldLT(FieldSendingSource, v))
-}
-
-// SendingSourceLTE applies the LTE predicate on the "sending_source" field.
-func SendingSourceLTE(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldLTE(FieldSendingSource, v))
-}
-
-// SendingSourceContains applies the Contains predicate on the "sending_source" field.
-func SendingSourceContains(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldContains(FieldSendingSource, v))
-}
-
-// SendingSourceHasPrefix applies the HasPrefix predicate on the "sending_source" field.
-func SendingSourceHasPrefix(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldHasPrefix(FieldSendingSource, v))
-}
-
-// SendingSourceHasSuffix applies the HasSuffix predicate on the "sending_source" field.
-func SendingSourceHasSuffix(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldHasSuffix(FieldSendingSource, v))
+func SendingSourceNotIn(vs ...sendingsource.Kind) predicate.CapturedMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.CapturedMessage(sql.FieldNotIn(FieldSendingSource, v...))
 }
 
 // SendingSourceIsNil applies the IsNil predicate on the "sending_source" field.
@@ -355,14 +331,34 @@ func SendingSourceNotNil() predicate.CapturedMessage {
 	return predicate.CapturedMessage(sql.FieldNotNull(FieldSendingSource))
 }
 
-// SendingSourceEqualFold applies the EqualFold predicate on the "sending_source" field.
-func SendingSourceEqualFold(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldEqualFold(FieldSendingSource, v))
+// AutomationIDEQ applies the EQ predicate on the "automation_id" field.
+func AutomationIDEQ(v int64) predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldEQ(FieldAutomationID, v))
 }
 
-// SendingSourceContainsFold applies the ContainsFold predicate on the "sending_source" field.
-func SendingSourceContainsFold(v string) predicate.CapturedMessage {
-	return predicate.CapturedMessage(sql.FieldContainsFold(FieldSendingSource, v))
+// AutomationIDNEQ applies the NEQ predicate on the "automation_id" field.
+func AutomationIDNEQ(v int64) predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldNEQ(FieldAutomationID, v))
+}
+
+// AutomationIDIn applies the In predicate on the "automation_id" field.
+func AutomationIDIn(vs ...int64) predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldIn(FieldAutomationID, vs...))
+}
+
+// AutomationIDNotIn applies the NotIn predicate on the "automation_id" field.
+func AutomationIDNotIn(vs ...int64) predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldNotIn(FieldAutomationID, vs...))
+}
+
+// AutomationIDIsNil applies the IsNil predicate on the "automation_id" field.
+func AutomationIDIsNil() predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldIsNull(FieldAutomationID))
+}
+
+// AutomationIDNotNil applies the NotNil predicate on the "automation_id" field.
+func AutomationIDNotNil() predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldNotNull(FieldAutomationID))
 }
 
 // RecipientEQ applies the EQ predicate on the "recipient" field.
@@ -836,6 +832,29 @@ func HasOutboundMessage() predicate.CapturedMessage {
 func HasOutboundMessageWith(preds ...predicate.OutboundMessage) predicate.CapturedMessage {
 	return predicate.CapturedMessage(func(s *sql.Selector) {
 		step := newOutboundMessageStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAutomation applies the HasEdge predicate on the "automation" edge.
+func HasAutomation() predicate.CapturedMessage {
+	return predicate.CapturedMessage(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, AutomationTable, AutomationColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAutomationWith applies the HasEdge predicate on the "automation" edge with a given conditions (other predicates).
+func HasAutomationWith(preds ...predicate.Automation) predicate.CapturedMessage {
+	return predicate.CapturedMessage(func(s *sql.Selector) {
+		step := newAutomationStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

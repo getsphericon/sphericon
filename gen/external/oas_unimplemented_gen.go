@@ -491,6 +491,25 @@ func (UnimplementedHandler) ConfirmationsCreate(ctx context.Context, req *Create
 	return r, ht.ErrNotImplemented
 }
 
+// ContactConsentsGet implements ContactConsents_get operation.
+//
+// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and
+// on Telegram the chat that fares best. Per Channel: the Channel state as a Broadcast meets it, the
+// Confirmation (when and how the Destination consented, with the wording, source and brand an import
+// or the API brought), the Suppression that stands, every opt-out that stands (the Sending source,
+// when, how the person stopped, and the Broadcast or Automation of the message whose link or button
+// they used), and the Engagement tracking consent of each Destination. An opt-out of one Automation is
+// listed though the state reads `may_receive`. Each Channel also gives the Consent history of every
+// Destination whose consent facts are kept, the ones the contact no longer holds (an email address an
+// update replaced) included, in time order; a Channel the contact has no Destination on now but had
+// one reads `none` with its history alone. Read this before recording an opt-out, so as not to record
+// one that already stands.
+//
+// GET /contacts/{contactId}/consent
+func (UnimplementedHandler) ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (r *ContactConsent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ContactsBatchUpsert implements ContactsBatch_upsert operation.
 //
 // Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
@@ -645,18 +664,6 @@ func (UnimplementedHandler) EmailsSend(ctx context.Context, req *SendTransaction
 //
 // POST /engagement-tracking-consents
 func (UnimplementedHandler) EngagementTrackingCreate(ctx context.Context, req *RecordEngagementTrackingInput) (r *EngagementTrackingObservationResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// EngagementTrackingGetForContact implements EngagementTracking_getForContact operation.
-//
-// Read whether each Destination of a contact (its email address, its phone, the Telegram user of each
-// of its chats) is tracked: the consent recorded with who recorded it, or `default` where none is,
-// with what it means now. The consent is keyed by the Destination, so it follows the address and the
-// phone the contact has now.
-//
-// GET /contacts/{contactId}/engagement-tracking
-func (UnimplementedHandler) EngagementTrackingGetForContact(ctx context.Context, params EngagementTrackingGetForContactParams) (r *ContactEngagementTracking, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1071,18 +1078,6 @@ func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params Sen
 //
 // GET /automations/{automationId}/skipped-entries
 func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntriesListOK, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SmsConsentsGet implements SmsConsents_get operation.
-//
-// Read whether a contact's phone may be texted: its SMS Confirmation (when and how the number
-// consented, with the wording, source and brand it carries) and its opt-out from every SMS of the
-// Workspace (when, and how the person stopped). Both are keyed by the number, so they follow the phone
-// the contact has now.
-//
-// GET /contacts/{contactId}/sms-consent
-func (UnimplementedHandler) SmsConsentsGet(ctx context.Context, params SmsConsentsGetParams) (r *SmsConsent, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

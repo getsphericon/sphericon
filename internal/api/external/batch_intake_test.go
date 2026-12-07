@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -23,7 +24,7 @@ import (
 func emailDecision(t *testing.T, env *testhelper.TestEnv, address string) eligibility.Decision {
 	t.Helper()
 	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{
-		Channel: channels.Email, Destination: address, Mode: eligibility.Marketing(eligibility.SourceBroadcasts),
+		Channel: channels.Email, Destination: address, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 	})
 	require.NoError(t, err)
 	return d
@@ -53,7 +54,7 @@ func upsertOne(t *testing.T, c *externalapi.Client, item *externalapi.UpsertCont
 func optOutOfEverything(t *testing.T, c *externalapi.Client, address string) {
 	t.Helper()
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
-		Destination: address, SendingSource: externalapi.NewOptString(eligibility.SourceEverything),
+		Destination: address, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
 	})
 	require.NoError(t, err)
 }

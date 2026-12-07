@@ -456,6 +456,18 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Initech: ContactRefuser refused on email and sms (opt-outs, active Suppressions, tracking
+# refusals; see the "ContactRefuser" blocks in the other fixture files), which a Privacy request
+# lookup lists once its Erasure has run (ADR 0141).
+- id: 302 # fixture: ContactRefuser
+  source: manual
+  revision: 1
+  email: rita@initech.test
+  phone: '+14155550302'
+  first_name: Rita
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Subject-access export subject (ADR 0021): one Acme Contact with every kind of
 # dependent row (see the "export subject" blocks in the other fixture files).
 - id: 800 # fixture: ContactExportSubject
@@ -2112,6 +2124,13 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 7756 # fixture: ContactLacunaTwoBots
+  source: manual
+  revision: 1
+  first_name: Dee
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 
 # Halcyon (workspace 99): the Contact the send-lock tests write about, enrolled in the course.
 - id: 9900 # fixture: ContactHalcyonIda
@@ -2152,3 +2171,53 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # {{end}}
+# Vantage (ADR 0213): reachable on every Channel; suppressed on every Channel; opted out of
+# everything on every Channel; opted out of Broadcasts by email and on Telegram, with no phone; opted
+# out of one Automation alone by email and on Telegram, which leaves both reachable; and with an
+# address and a phone and no Confirmation of either, which both need, and no Telegram chat.
+- id: 22321 # fixture: VantageReachable
+  source: manual
+  revision: 1
+  email: reachable@vantage.test
+  phone: '+14155552321'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22322 # fixture: VantageSuppressed
+  source: manual
+  revision: 1
+  email: suppressed@vantage.test
+  phone: '+14155552322'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22323 # fixture: VantageOptedOutEverything
+  source: manual
+  revision: 1
+  email: everything@vantage.test
+  phone: '+14155552323'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22324 # fixture: VantageOptedOutBroadcasts
+  source: manual
+  revision: 1
+  email: broadcasts@vantage.test
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22325 # fixture: VantageOptedOutAutomation
+  source: manual
+  revision: 1
+  email: automation@vantage.test
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22326 # fixture: VantageUnconfirmed
+  source: manual
+  revision: 1
+  email: unconfirmed@vantage.test
+  phone: '+14155552326'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

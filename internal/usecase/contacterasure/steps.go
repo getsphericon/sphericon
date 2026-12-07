@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // detachOptOuts keeps the Unsubscribe and active Suppression rows, which are keyed by
@@ -54,7 +55,7 @@ func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Targ
 		numbers = append(numbers, t.Phone)
 	}
 	for _, number := range lo.Uniq(numbers) {
-		standing := func(ctx context.Context, _ string) (bool, error) {
+		standing := func(ctx context.Context, _ sendingsource.Source) (bool, error) {
 			optOut, err := u.unsubs.SMSOptOut(ctx, s, number)
 			return optOut != nil, err
 		}
@@ -82,7 +83,7 @@ func (u *UseCase) trackingDenied(ctx context.Context, s *ent.Scoped, channel cha
 // eraseStampsOf erases the stamps of destination on channel but the time of a stop whose opt-out,
 // kept by the Destination, still stands, and that of a tracking refusal the Erasure keeps.
 func (u *UseCase) eraseStampsOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) error {
-	standing := func(ctx context.Context, source string) (bool, error) {
+	standing := func(ctx context.Context, source sendingsource.Source) (bool, error) {
 		_, err := u.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channel, Destination: destination, Source: source})
 		if ent.IsNotFound(err) {
 			return false, nil

@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -119,9 +120,11 @@ import (
 // goverter:extend enrollmentStatusIn
 type Inputs interface {
 	// The Channel defaults to email, which the handler picks with ConsentChannel and assigns.
-	// goverter:map SendingSource Source
+	// goverter:map SendingSource Source | sendingSourceIn
 	// goverter:ignore Channel
-	OptOut(source *externalapi.CreateUnsubscribeInput) unsubscriberecording.OptOutInput
+	OptOut(source *externalapi.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error)
+	// goverter:enum:transform value
+	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind
 
 	TemplateCreate(source *externalapi.CreateTemplateInput) emailtemplates.CreateInput
 	TemplateUpdate(source *externalapi.UpdateTemplateInput) emailtemplates.UpdateInput
@@ -319,6 +322,21 @@ type Inputs interface {
 // consentIn is the email or SMS consent a batch item carries, nil when it carries none.
 func consentIn(c Inputs, o externalapi.OptImportedConsentEvidence) *confirmations.Evidence {
 	return convert.PtrVia(o, c.ConsentEvidence)
+}
+
+// sendingSourceIn is the Sending source a request names, the zero Source when it names none (the
+// Channel's default), or sendingsource.ErrInvalid for an `automation` source without its
+// Automation or another kind with one.
+func sendingSourceIn(c Inputs, o externalapi.OptSendingSourceInput) (sendingsource.Source, error) {
+	v, ok := o.Get()
+	if !ok {
+		return sendingsource.Source{}, nil
+	}
+	var automationID *int64
+	if id, ok := v.AutomationId.Get(); ok {
+		automationID = new(int64(id))
+	}
+	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), automationID)
 }
 
 // engagementTrackingIn is the Engagement tracking consent a batch item carries, none when it

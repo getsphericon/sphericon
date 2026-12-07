@@ -172,7 +172,7 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 		return messaging.EmailMessage{}, contentError{err}
 	}
 	out := messaging.EmailMessage{Subject: email.Subject, HTML: email.HTML}
-	if req.source() == "" && !tracked {
+	if req.source().IsZero() && !tracked {
 		// Transactional, untracked: no unsubscribe, no tracking; the text part is the rendered HTML's.
 		out.Text = emailrender.HTMLToText(out.HTML)
 		return out, nil
@@ -196,7 +196,7 @@ func (m *Module) layerTracking(ctx context.Context, s *ent.Scoped, req Request, 
 	if err != nil {
 		return messaging.EmailMessage{}, err
 	}
-	if req.source() == "" {
+	if req.source().IsZero() {
 		// A tracked Transactional send: pixel and rewritten links, no footer, no header (ADR 0053).
 		html, err := tr.Instrument(out.HTML, messagetoken.Message{WorkspaceID: s.WorkspaceID(), ID: messageID})
 		if err != nil {
@@ -332,7 +332,7 @@ func (a emailAdapter) publishSent(ctx context.Context, pub events.Publisher, f s
 		BroadcastID:       f.req.broadcastID(),
 		DedupID:           fmt.Sprintf("email.sent:%d", f.messageID),
 		Surface:           string(f.req.Kind()),
-		SendingSource:     f.req.source(),
+		SendingSource:     f.req.source().Kind(),
 		SendingDomain:     f.as.sendingDomain,
 		AutomationID:      f.req.automationID(),
 		OutboundMessageID: f.messageID,
@@ -355,7 +355,7 @@ func (a emailAdapter) publishSent(ctx context.Context, pub events.Publisher, f s
 		DedupID:           fmt.Sprintf("%s:%d/%s", systemevent.EmailDelivered, f.messageID, f.dest),
 		OutboundMessageID: f.messageID,
 		Surface:           string(f.req.Kind()),
-		SendingSource:     f.req.source(),
+		SendingSource:     f.req.source().Kind(),
 		BroadcastID:       f.req.broadcastID(),
 		AutomationID:      f.req.automationID(),
 		Captured:          f.captured,

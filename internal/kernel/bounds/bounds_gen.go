@@ -523,6 +523,12 @@ const (
 	ConditionWithinDaysMin = 1
 )
 
+// ConditionChannelStates are the Channel states a channelState leaf compares the Contact's with.
+// From site ChannelStateLeafInput.states.
+const (
+	ConditionChannelStatesMinItems = 1
+)
+
 // ConditionEventTimes is how many Events of an action a condition leaf counts.
 // From site EventLeafInput.times.
 const (
@@ -677,6 +683,7 @@ var Owners = map[string][]string{
 	"TagStepTagMinLength":                   {"AutomationVersion"},
 	"AwaitedMatchersMinItems":               {"AutomationVersion"},
 	"ConditionWithinDaysMin":                {"internal/domain/contacts/condition"},
+	"ConditionChannelStatesMinItems":        {"internal/domain/contacts/condition"},
 	"ConditionEventTimesMin":                {"internal/domain/contacts/condition"},
 	"SigningSecretPattern":                  {"internal/infra/httpcall"},
 	"CurrencyCodePattern":                   {"Workspace"},

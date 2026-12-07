@@ -6,6 +6,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
 // Each mailbox provider's encoding of the one-click POST opts its recipient out; a scanner that
@@ -56,4 +59,37 @@ func TestFooterUnsubscribeLinkStopsTheNextBroadcast(t *testing.T) {
 	w.SendBroadcast(Broadcast{Subject: second, Doc: Paragraph("Second issue")})
 	w.Inbox.Wait(Match{To: stayer, Subject: second})
 	w.Inbox.RequireNone(Match{To: leaver, Subject: second})
+}
+
+// An opt-out of one Automation by its email's link is seen where a member looks (ADR 0213): the
+// Contact's email section still reads that a Broadcast reaches the address, with a row naming the
+// Automation, the link and the message it answered, and the Contacts list filtered by "Opted out
+// of" that Automation finds the Contact alone. The Automation's next send to the address is
+// Skipped, while a Broadcast still reaches it.
+func TestAnOptOutOfAnAutomationIsSeenOnTheContactAndInTheListAndSkipsOnlyItsSends(t *testing.T) {
+	t.Parallel()
+	w := env.NewWorkspace(t).Ready()
+	leaver, stayer := w.NewRecipient(), w.NewRecipient()
+	contactIDs := w.ImportContacts(leaver, stayer)
+	// Keyed by order (ADR 0165): a second order begins a new Enrollment though the opt-out ended
+	// the first one, so the Automation sends to the address again.
+	automationID := w.PublishKeyedAutomation(KeyedAutomation{
+		TriggerEvent: "e2e.order_placed", Key: "order_id", ExitEvent: "e2e.order_cancelled",
+		Subject: "Order {{ event.properties.order_id }} confirmed",
+	})
+
+	w.RecordEventWith(leaver, "e2e.order_placed", map[string]string{"order_id": "A-1"})
+	w.UnsubscribeFromFooter(w.Inbox.Wait(Match{To: leaver, Subject: "Order A-1 confirmed"}))
+
+	email := w.RequireEmailOptedOutOfAutomation(contactIDs[0], automationID)
+	assert.Equal(t, siteapi.ChannelStateMayReceive, email.State, "an opt-out of one Automation leaves Broadcasts")
+	assert.Equal(t, []externalapi.EntityId{contactIDs[0]}, w.ContactsOptedOutOfAutomation(automationID))
+
+	w.RecordEventWith(leaver, "e2e.order_placed", map[string]string{"order_id": "B-2"})
+	w.RequireSkippedSend(leaver, automationID, externalapi.SkippedReasonUnsubscribedSource)
+	w.Inbox.RequireNone(Match{To: leaver, Subject: "Order B-2 confirmed"})
+
+	news := "News " + uniq()
+	w.SendBroadcast(Broadcast{Subject: news, Doc: Paragraph("Still on the list")})
+	w.Inbox.Wait(Match{To: leaver, Subject: news})
 }

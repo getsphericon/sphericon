@@ -3,26 +3,38 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteContactCsvExportsCreateMutation } from '../generated/site/@tanstack/react-query.gen.ts'
-import type { ContactCsvColumn } from '../generated/site/types.gen.ts'
+import type { ContactCsvColumn, SiteContactsFilterInput } from '../generated/site/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { csvExportGroups, everyCsvColumn } from '../utils/contactCsvExport.ts'
 
-// ContactCsvExportModal asks for the CSV export of a Segment's Contacts, or of all of them, with the
-// columns the Member chooses (ADR 0138). The answer is a one-time link the browser follows, so the
-// file streams to disk as the server writes it, never through the page.
+// ContactCsvExportModal asks for the CSV export of a Segment's Contacts, or of all of them narrowed
+// by the Contacts list's filter, with the columns the Member chooses (ADR 0138). The answer is a
+// one-time link the browser follows, so the file streams to disk as the server writes it, never
+// through the page.
 export function ContactCsvExportModal({
   workspaceId,
   segmentId,
+  filter,
   opened,
   onClose,
 }: {
   workspaceId: string
   // The Segment whose Contacts are exported; every Contact of the Workspace without one.
   segmentId?: string
+  // The Contacts list's filter: the file holds the Contacts the list shows.
+  filter?: SiteContactsFilterInput
   opened: boolean
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  const filtered = Object.keys(filter ?? {}).length > 0
+  // What the file holds: a Segment's Contacts, the Contacts the list shows, or every one.
+  let description: string = t(($) => $.contactCsvExport.allDescription)
+  if (segmentId) {
+    description = t(($) => $.contactCsvExport.segmentDescription)
+  } else if (filtered) {
+    description = t(($) => $.contactCsvExport.filteredDescription)
+  }
   const [columns, setColumns] = useState<ContactCsvColumn[]>(everyCsvColumn)
   const groupTitles = {
     keys: t(($) => $.contactCsvExport.groups.keys),
@@ -46,9 +58,7 @@ export function ContactCsvExportModal({
     <Modal opened={opened} onClose={onClose} title={t(($) => $.contactCsvExport.title)} size="lg">
       <Stack>
         <Text size="sm" c="dimmed">
-          {segmentId
-            ? t(($) => $.contactCsvExport.segmentDescription)
-            : t(($) => $.contactCsvExport.allDescription)}
+          {description}
         </Text>
         <Checkbox.Group
           value={columns}
@@ -85,7 +95,11 @@ export function ContactCsvExportModal({
             onClick={() =>
               exportMutation.mutate({
                 path: { workspaceId },
-                body: { columns, ...(segmentId ? { segmentId } : {}) },
+                body: {
+                  columns,
+                  ...(segmentId ? { segmentId } : {}),
+                  ...(filtered && filter ? { filter } : {}),
+                },
               })
             }
           >

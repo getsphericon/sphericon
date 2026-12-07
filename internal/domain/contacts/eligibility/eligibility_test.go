@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -42,7 +43,7 @@ func decide(t *testing.T, env *testhelper.TestEnv, ws int64, destination string,
 func TestCheckEligibleByDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d := decide(t, env, fixtures.AcmeID, "fresh@example.com", eligibility.Marketing(eligibility.SourceBroadcasts))
+	d := decide(t, env, fixtures.AcmeID, "fresh@example.com", eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, d.Eligible)
 	assert.Empty(t, d.Reason)
 }
@@ -50,7 +51,7 @@ func TestCheckEligibleByDefault(t *testing.T) {
 func TestCheckSuppressed(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d := decide(t, env, fixtures.TyrellID, fixtures.SuppressionTyrellSuppressedDestination, eligibility.Marketing(eligibility.SourceBroadcasts))
+	d := decide(t, env, fixtures.TyrellID, fixtures.SuppressionTyrellSuppressedDestination, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, d.Eligible)
 	assert.Equal(t, skipreason.Suppressed, d.Reason)
 }
@@ -59,9 +60,9 @@ func TestCheckSuppressed(t *testing.T) {
 func TestLiftedSuppressionDoesNotBlock(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d := decide(t, env, fixtures.AcmeID, fixtures.ContactLiftedEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	d := decide(t, env, fixtures.AcmeID, fixtures.ContactLiftedEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, d.Eligible, "the fixture's lifted destination is mailable")
-	kept := inAudience(t, env, fixtures.AcmeID, fixtures.ContactLiftedID, eligibility.Marketing(eligibility.SourceBroadcasts))
+	kept := inAudience(t, env, fixtures.AcmeID, fixtures.ContactLiftedID, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, kept, "an audience keeps the contact of a lifted destination")
 }
 
@@ -85,17 +86,17 @@ func TestCheckTransactionalRespectsSuppression(t *testing.T) {
 func TestCheckUnsubscribedEverything(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubEverythingEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	d := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubEverythingEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.Equal(t, skipreason.UnsubscribedEverything, d.Reason)
 }
 
 func TestCheckUnsubscribedFromOneSourceOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	src := eligibility.AutomationSource(7)
+	src := sendingsource.Automation(fixtures.AutomationTyrellMatrixID)
 
 	fromSource := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubAutomationEmail, eligibility.Marketing(src))
 	assert.Equal(t, skipreason.UnsubscribedSource, fromSource.Reason)
-	fromBroadcasts := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubAutomationEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	fromBroadcasts := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubAutomationEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, fromBroadcasts.Eligible, "eligible for a different source")
 }
 
@@ -105,9 +106,9 @@ func TestCheckUnsubscribedFromOneSourceOnly(t *testing.T) {
 func TestConfirmationGateNoopWhenOff(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixCleanEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	d := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixCleanEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, d.Eligible, "no confirmation required when the gate is off")
-	kept := inAudience(t, env, fixtures.TyrellID, fixtures.TyrellMatrixCleanID, eligibility.Marketing(eligibility.SourceBroadcasts))
+	kept := inAudience(t, env, fixtures.TyrellID, fixtures.TyrellMatrixCleanID, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, kept, "unconfirmed contact still in the audience when the gate is off")
 }
 
@@ -116,10 +117,10 @@ func TestConfirmationGateNoopWhenOff(t *testing.T) {
 func TestConfirmationGateBlocksUnconfirmed(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, d.Eligible)
 	assert.Equal(t, skipreason.Unconfirmed, d.Reason)
-	kept := inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanID, eligibility.Marketing(eligibility.SourceBroadcasts))
+	kept := inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanID, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, kept, "unconfirmed contact excluded from the audience")
 }
 
@@ -127,9 +128,9 @@ func TestConfirmationGateBlocksUnconfirmed(t *testing.T) {
 func TestConfirmationGateAdmitsConfirmed(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, d.Eligible)
-	kept := inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedID, eligibility.Marketing(eligibility.SourceBroadcasts))
+	kept := inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedID, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, kept, "confirmed contact included in the audience")
 }
 
@@ -138,7 +139,7 @@ func TestConfirmationGateAdmitsConfirmed(t *testing.T) {
 func TestConfirmationDoesNotOverrideNegatives(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedSuppressedEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedSuppressedEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, d.Eligible)
 	assert.Equal(t, skipreason.Suppressed, d.Reason, "negatives dominate the confirmation")
 }
@@ -147,7 +148,7 @@ func TestConfirmationDoesNotOverrideNegatives(t *testing.T) {
 func TestCheckFoldsCase(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d := decide(t, env, fixtures.TyrellID, "  "+strings.ToUpper(fixtures.TyrellMatrixSuppressedEmail)+"  ", eligibility.Marketing(eligibility.SourceBroadcasts))
+	d := decide(t, env, fixtures.TyrellID, "  "+strings.ToUpper(fixtures.TyrellMatrixSuppressedEmail)+"  ", eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, d.Eligible, "input is normalized before lookup")
 }
 
@@ -198,18 +199,18 @@ func TestPredicateAndCheckAgree(t *testing.T) {
 			fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubEverythingEmail, fixtures.TyrellMatrixUnsubBroadcastsEmail,
 			fixtures.TyrellMatrixUnsubAutomationEmail, fixtures.TyrellMatrixConfirmedEmail,
 		}},
-		"gate off, broadcasts": {fixtures.TyrellID, eligibility.Marketing(eligibility.SourceBroadcasts), []string{
+		"gate off, broadcasts": {fixtures.TyrellID, eligibility.Marketing(sendingsource.Broadcasts()), []string{
 			fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubAutomationEmail, fixtures.TyrellMatrixConfirmedEmail,
 		}},
-		"gate off, automation": {fixtures.TyrellID, eligibility.Marketing(eligibility.AutomationSource(7)), []string{
+		"gate off, automation": {fixtures.TyrellID, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationTyrellMatrixID)), []string{
 			fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubBroadcastsEmail, fixtures.TyrellMatrixConfirmedEmail,
 		}},
 		"gate on, transactional": {fixtures.LumonID, eligibility.Transactional(), []string{
 			fixtures.LumonMatrixCleanEmail, fixtures.LumonMatrixUnsubEverythingEmail, fixtures.LumonMatrixUnsubBroadcastsEmail,
 			fixtures.LumonMatrixUnsubAutomationEmail, fixtures.LumonMatrixConfirmedEmail,
 		}},
-		"gate on, broadcasts": {fixtures.LumonID, eligibility.Marketing(eligibility.SourceBroadcasts), []string{fixtures.LumonMatrixConfirmedEmail}},
-		"gate on, automation": {fixtures.LumonID, eligibility.Marketing(eligibility.AutomationSource(7)), []string{fixtures.LumonMatrixConfirmedEmail}},
+		"gate on, broadcasts": {fixtures.LumonID, eligibility.Marketing(sendingsource.Broadcasts()), []string{fixtures.LumonMatrixConfirmedEmail}},
+		"gate on, automation": {fixtures.LumonID, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationLumonMatrixID)), []string{fixtures.LumonMatrixConfirmedEmail}},
 	} {
 		byCheck, byPredicate := matrixEligibility(t, env, tc.ws, tc.mode)
 		assert.ElementsMatch(t, tc.want, byCheck, "%s: point Check", name)
@@ -223,17 +224,17 @@ func TestCheckOnTelegramAsksNoConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	d, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.LumonID), eligibility.CheckInput{Channel: channels.Telegram, Destination: "70001", Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+	d, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.LumonID), eligibility.CheckInput{Channel: channels.Telegram, Destination: "70001", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 
 	require.NoError(t, err)
 	assert.True(t, d.Eligible)
-	email := decide(t, env, fixtures.LumonID, "nobody@example.com", eligibility.Marketing(eligibility.SourceBroadcasts))
+	email := decide(t, env, fixtures.LumonID, "nobody@example.com", eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, email.Eligible, "email there does ask for one")
 }
 
 // smsMatrix returns the matrix phones of a Workspace that the point Check on sms admits and the
 // phones of the Contacts the batch Predicate keeps, for one source.
-func smsMatrix(t *testing.T, env *testhelper.TestEnv, ws int64, phones []string, source string) (byCheck, byPredicate []string) {
+func smsMatrix(t *testing.T, env *testhelper.TestEnv, ws int64, phones []string, source sendingsource.Source) (byCheck, byPredicate []string) {
 	t.Helper()
 	ctx := t.Context()
 	s := env.DB.Scoped(ws)
@@ -268,7 +269,7 @@ func TestSMSRequiresAConfirmationWhateverTheEmailSetting(t *testing.T) {
 		"gate on": {fixtures.LumonID, []string{fixtures.LumonMatrixCleanPhone, fixtures.LumonMatrixUnsubEverythingPhone, fixtures.LumonMatrixConfirmedPhone},
 			[]string{fixtures.LumonMatrixConfirmedPhone}},
 	} {
-		byCheck, byPredicate := smsMatrix(t, env, tc.ws, tc.phones, eligibility.SourceBroadcasts)
+		byCheck, byPredicate := smsMatrix(t, env, tc.ws, tc.phones, sendingsource.Broadcasts())
 		assert.ElementsMatch(t, tc.want, byCheck, "%s: point Check", name)
 		assert.ElementsMatch(t, tc.want, byPredicate, "%s: batch Predicate", name)
 	}
@@ -280,9 +281,9 @@ func TestSMSReasons(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.TyrellID)
 
-	unconfirmed, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.TyrellMatrixCleanPhone, Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+	unconfirmed, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.TyrellMatrixCleanPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
-	optedOut, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.TyrellMatrixUnsubEverythingPhone, Mode: eligibility.Marketing(eligibility.AutomationSource(7))})
+	optedOut, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.TyrellMatrixUnsubEverythingPhone, Mode: eligibility.Marketing(sendingsource.Automation(7))})
 	require.NoError(t, err)
 
 	assert.Equal(t, skipreason.Unconfirmed, unconfirmed.Reason)
@@ -312,15 +313,15 @@ func TestBindingAudienceReachesTheContactsBoundOnTheIntegration(t *testing.T) {
 		mode        eligibility.Mode
 		want        []int64
 	}{
-		"broadcasts on the bot": {fixtures.IntegrationLacunaTelegramID, eligibility.Marketing(eligibility.SourceBroadcasts), []int64{
+		"broadcasts on the bot": {fixtures.IntegrationLacunaTelegramID, eligibility.Marketing(sendingsource.Broadcasts()), []int64{
 			fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaFayID, fixtures.ContactLacunaEveID,
 		}},
 		"transactional on the bot": {fixtures.IntegrationLacunaTelegramID, eligibility.Transactional(), []int64{
 			fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaFayID, fixtures.ContactLacunaEveID,
 			fixtures.ContactLacunaStoppedID,
 		}},
-		"broadcasts on the other bot": {fixtures.IntegrationLacunaOtherTelegramID, eligibility.Marketing(eligibility.SourceBroadcasts), []int64{fixtures.ContactLacunaOtherBotID}},
-		"no Integration":              {0, eligibility.Marketing(eligibility.SourceBroadcasts), nil},
+		"broadcasts on the other bot": {fixtures.IntegrationLacunaOtherTelegramID, eligibility.Marketing(sendingsource.Broadcasts()), []int64{fixtures.ContactLacunaOtherBotID}},
+		"no Integration":              {0, eligibility.Marketing(sendingsource.Broadcasts()), nil},
 	} {
 		got := bindingAudience(t, env, tc.integration, tc.mode)
 
@@ -341,10 +342,10 @@ func TestSMSOptOutKeptUnderTheNumbersHashStillBlocks(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 1, hashed)
 
-	d, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.TyrellMatrixUnsubEverythingPhone, Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+	d, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.TyrellMatrixUnsubEverythingPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	byCheck, byPredicate := smsMatrix(t, env, fixtures.TyrellID,
-		[]string{fixtures.TyrellMatrixUnsubEverythingPhone, fixtures.TyrellMatrixConfirmedPhone}, eligibility.SourceBroadcasts)
+		[]string{fixtures.TyrellMatrixUnsubEverythingPhone, fixtures.TyrellMatrixConfirmedPhone}, sendingsource.Broadcasts())
 
 	assert.Equal(t, skipreason.UnsubscribedEverything, d.Reason)
 	assert.Equal(t, []string{fixtures.TyrellMatrixConfirmedPhone}, byCheck)

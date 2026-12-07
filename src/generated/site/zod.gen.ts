@@ -344,6 +344,15 @@ export const zAutomationSkippedCounts = z.object({
 export const zAutomationStatus = z.enum(['active', 'inactive']);
 
 /**
+ * An automation's unsubscribes on each Channel it sends on
+ */
+export const zAutomationUnsubscribed = z.object({
+  email: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  sms: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  telegram: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * The Contact's date of birth, a date field every Contact has
  */
 export const zBirthdayDateField = z.object({
@@ -397,6 +406,63 @@ export const zCapturedMessageSurface = z.enum([
 ]);
 
 /**
+ * A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
+ * Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
+ * the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or
+ * of Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
+ * `may_receive`. On Telegram a Contact reads as the chat that fares best.
+ */
+export const zChannelState = z.enum([
+  'none',
+  'may_receive',
+  'needs_confirmation',
+  'opted_out',
+  'suppressed'
+]);
+
+/**
+ * A Channel a Contact has a Channel state on
+ */
+export const zChannelStateChannel = z.enum([
+  'email',
+  'sms',
+  'telegram'
+]);
+
+/**
+ * Whether a Contact's Channel state is one of the states named, or none of them
+ */
+export const zChannelStateOperator = z.enum(['is', 'isNot']);
+
+/**
+ * A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`.
+ */
+export const zChannelStateLeaf = z.object({
+  kind: z.enum(['channelState']),
+  channel: zChannelStateChannel,
+  operator: zChannelStateOperator,
+  states: z.array(zChannelState).min(1)
+});
+
+/**
+ * A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`.
+ */
+export const zChannelStateLeafInput = z.strictObject({
+  kind: z.enum(['channelState']),
+  channel: zChannelStateChannel,
+  operator: zChannelStateOperator,
+  states: z.array(zChannelState).min(1)
+});
+
+/**
  * The CNAME record to publish: `host` must point at `target`
  */
 export const zCnameRecord = z.object({
@@ -442,6 +508,19 @@ export const zConsentEvidence = z.strictObject({
 });
 
 /**
+ * What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied
+ */
+export const zConsentHistoryKind = z.enum([
+  'confirmed',
+  'opted_out',
+  'returned',
+  'suppressed',
+  'suppression_lifted',
+  'tracking_granted',
+  'tracking_denied'
+]);
+
+/**
  * A text attribute of a Contact
  */
 export const zContactAttribute = z.enum([
@@ -461,8 +540,7 @@ export const zContactAttribute = z.enum([
  * its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,
  * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
  * A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
- * `<channel>.state` (`may_receive`, `needs_confirmation`, `opted_out`, `suppressed`, empty for no
- * destination), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
+ * `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
  * `everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),
  * `<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and
  * `<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an
@@ -1268,7 +1346,7 @@ export const zGrantableScope = z.enum([
 ]);
 
 /**
- * Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted
+ * Whether a Contact has a Tag
  */
 export const zHasOperator = z.enum(['has', 'doesNotHave']);
 
@@ -1759,13 +1837,22 @@ export const zOpenRate = z.object({
 });
 
 /**
- * How a person stopped on a Channel other than email (ADR 0077): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link (link), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
+ * The message an opt-out answered, by its Broadcast or its Automation
+ */
+export const zOptOutMessage = z.object({
+  broadcastId: zEntityId.nullable(),
+  automationId: zEntityId.nullable()
+});
+
+/**
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
  */
 export const zOptOutVia = z.enum([
   'keyword',
   'button',
   'block',
   'link',
+  'one_click',
   'refused_send',
   'manual',
   'imported'
@@ -2189,6 +2276,36 @@ export const zSendingDomainMailFrom = z.object({
   domain: z.string(),
   status: zMailFromStatus,
   onMxFailure: zMxFailureBehavior
+});
+
+export const zSendingSourceKind = z.enum([
+  'everything',
+  'broadcasts',
+  'automation'
+]);
+
+/**
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id
+ */
+export const zSendingSource = z.object({
+  kind: zSendingSourceKind,
+  automationId: zEntityId.exactOptional()
+});
+
+/**
+ * A Sending source a request names (ADR 0148)
+ */
+export const zSendingSourceInput = z.strictObject({
+  kind: zSendingSourceKind,
+  automationId: zEntityId.exactOptional()
+});
+
+/**
+ * An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page
+ */
+export const zContactOptOutInput = z.strictObject({
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSourceInput
 });
 
 /**
@@ -2965,26 +3082,6 @@ export const zSiteConfirmationEmailResource = z.object({
 });
 
 /**
- * What to export: a segment's contacts, or all of them, with the columns chosen
- */
-export const zSiteContactCsvExportInput = z.strictObject({
-  segmentId: zEntityId.exactOptional(),
-  columns: z.array(zContactCsvColumn)
-});
-
-/**
- * What a Workspace holds for one email address, as counts only (a Privacy request lookup). Nothing held is all zeros and `contactHeld: false`.
- */
-export const zSiteContactHoldings = z.object({
-  contactHeld: z.boolean(),
-  events: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  deliveryRecords: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  unsubscribes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  suppressions: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  capturedMessages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
-});
-
-/**
  * What an import would do with its saved mapping (ADR 0138): its first rows, and counts over the whole file
  */
 export const zSiteContactImportPreview = z.object({
@@ -3010,6 +3107,28 @@ export const zSiteContactTimelinePoint = z.object({
 export const zSiteContactTimeline = z.object({
   days: z.array(z.string()),
   points: z.array(zSiteContactTimelinePoint)
+});
+
+/**
+ * The Contacts list's filter, as a CSV export of the filtered list carries it
+ */
+export const zSiteContactsFilterInput = z.strictObject({
+  email: z.string().exactOptional(),
+  tag: z.string().exactOptional(),
+  country: zCountryCode.exactOptional(),
+  emailState: z.array(zChannelState).exactOptional(),
+  smsState: z.array(zChannelState).exactOptional(),
+  telegramState: z.array(zChannelState).exactOptional(),
+  emailOptedOutOf: zSendingSourceInput.exactOptional()
+});
+
+/**
+ * What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen
+ */
+export const zSiteContactCsvExportInput = z.strictObject({
+  segmentId: zEntityId.exactOptional(),
+  filter: zSiteContactsFilterInput.exactOptional(),
+  columns: z.array(zContactCsvColumn)
 });
 
 /**
@@ -3166,6 +3285,21 @@ export const zSiteEventReference = z.object({
 export const zSiteForgotPasswordInput = z.strictObject({
   email: zEmailAddress
 });
+
+/**
+ * An Engagement tracking refusal that stands for a looked-up address or number (ADR 0120). It
+ * carries no time: its row is rewritten when its Destination changes form (an Erasure keeps a
+ * number by its hash), so the time it holds is not the refusal's.
+ */
+export const zSiteHeldTrackingRefusal = z.object({
+  channel: zEngagementTrackingChannel,
+  provenance: zEngagementTrackingProvenance
+});
+
+/**
+ * How a Privacy request lookup read the address typed: as an email address, or as a phone number
+ */
+export const zSiteHoldingsAddressKind = z.enum(['email_address', 'phone_number']);
 
 /**
  * The provider to link, and the proof of identity a link asks for
@@ -4644,24 +4778,6 @@ export const zSmsFromKind = z.enum([
 ]);
 
 /**
- * A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no
- * SMS opt-out or Suppression
- */
-export const zSmsLeaf = z.object({
-  kind: z.enum(['sms']),
-  operator: zHasOperator
-});
-
-/**
- * A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no
- * SMS opt-out or Suppression
- */
-export const zSmsLeafInput = z.strictObject({
-  kind: z.enum(['sms']),
-  operator: zHasOperator
-});
-
-/**
  * SMTP config without the password
  */
 export const zSmtpConfig = z.object({
@@ -5262,22 +5378,6 @@ export const zTelegramConfigInput = z.object({
 });
 
 /**
- * A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor
- */
-export const zTelegramLeaf = z.object({
-  kind: z.enum(['telegram']),
-  operator: zHasOperator
-});
-
-/**
- * A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor
- */
-export const zTelegramLeafInput = z.strictObject({
-  kind: z.enum(['telegram']),
-  operator: zHasOperator
-});
-
-/**
  * A Step that sends a Telegram message through the Integration it names
  */
 export const zTelegramStep = z.object({
@@ -5660,6 +5760,24 @@ export const zBroadcastReview = z.object({
 });
 
 /**
+ * One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest
+ */
+export const zConsentHistoryEntry = z.object({
+  kind: zConsentHistoryKind,
+  occurredAt: zTimestamp,
+  changedNothing: z.boolean(),
+  provenance: zConfirmationProvenance.nullable(),
+  wording: z.string().nullable(),
+  source: z.string().nullable(),
+  brand: z.string().nullable(),
+  sendingSource: zSendingSource.nullable(),
+  via: zOptOutVia.nullable(),
+  message: zOptOutMessage.nullable(),
+  suppressionReason: zSuppressionReason.nullable(),
+  trackingProvenance: zEngagementTrackingProvenance.nullable()
+});
+
+/**
  * The contact's place in one broadcast's audience (how its send ended, and whether it was opened or clicked, is in `outboundMessages`)
  */
 export const zContactExportBroadcastRecipient = z.object({
@@ -5731,7 +5849,7 @@ export const zContactExportOutboundMessage = z.object({
   channel: z.string(),
   destination: z.string(),
   destinations: z.array(z.string()).nullable(),
-  sendingSource: z.string().nullable(),
+  sendingSource: zSendingSource.nullable(),
   sendingDomain: z.string().nullable(),
   providerMessageId: z.string().nullable(),
   status: z.string(),
@@ -5785,7 +5903,7 @@ export const zContactExportUnsubscribe = z.object({
   id: zEntityId,
   channel: z.string(),
   destination: z.string(),
-  sendingSource: z.string(),
+  sendingSource: zSendingSource,
   via: zOptOutVia.nullable(),
   createdAt: zTimestamp
 });
@@ -5845,6 +5963,34 @@ export const zControlGroupReport = z.object({
 });
 
 /**
+ * The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an imported one carries
+ */
+export const zDestinationConfirmation = z.object({
+  provenance: zConfirmationProvenance,
+  wording: z.string().nullable(),
+  source: z.string().nullable(),
+  brand: z.string().nullable(),
+  confirmedAt: zTimestamp
+});
+
+/**
+ * The Consent history of one Destination of the Contact's on a Channel, current or past
+ */
+export const zDestinationConsentHistory = z.object({
+  destination: z.string().nullable(),
+  current: z.boolean(),
+  entries: z.array(zConsentHistoryEntry)
+});
+
+/**
+ * The Suppression standing on a Destination: why, and since when
+ */
+export const zDestinationSuppression = z.object({
+  reason: zSuppressionReason,
+  suppressedAt: zTimestamp
+});
+
+/**
  * A link a browser follows once, in the session that asked for it, within a minute
  */
 export const zDownloadLink = z.object({
@@ -5862,13 +6008,6 @@ export const zEngagementTrackingConsent = z.object({
   provenance: zEngagementTrackingProvenance.nullable(),
   effective: zEngagementTrackingDecision,
   updatedAt: zTimestamp.nullable()
-});
-
-/**
- * The Engagement tracking consent of each Destination of a contact: its email address, its phone, and the Telegram user of each of its chats
- */
-export const zContactEngagementTracking = z.object({
-  destinations: z.array(zEngagementTrackingConsent)
 });
 
 /**
@@ -5987,6 +6126,7 @@ export const zAutomationReport = z.object({
   bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   complained: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   captured: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unsubscribed: zAutomationUnsubscribed,
   revenue: zMessageRevenue,
   revenuePerRecipient: zRevenuePerRecipient,
   links: z.array(zLinkClicks),
@@ -6271,7 +6411,7 @@ export const zSiteCapturedMessageFields = z.object({
   integrationId: zEntityId,
   outboundMessageId: zEntityId.nullable(),
   surface: zCapturedMessageSurface,
-  sendingSource: z.string().nullable(),
+  sendingSource: zSendingSource.nullable(),
   recipient: z.string(),
   from: z.string(),
   fromName: z.string().nullable(),
@@ -6288,7 +6428,7 @@ export const zSiteCapturedMessageResource = z.object({
   integrationId: zEntityId,
   outboundMessageId: zEntityId.nullable(),
   surface: zCapturedMessageSurface,
-  sendingSource: z.string().nullable(),
+  sendingSource: zSendingSource.nullable(),
   recipient: z.string(),
   from: z.string(),
   fromName: z.string().nullable(),
@@ -6309,7 +6449,7 @@ export const zSiteCapturedMessageSummary = z.object({
   integrationId: zEntityId,
   outboundMessageId: zEntityId.nullable(),
   surface: zCapturedMessageSurface,
-  sendingSource: z.string().nullable(),
+  sendingSource: zSendingSource.nullable(),
   recipient: z.string(),
   from: z.string(),
   fromName: z.string().nullable(),
@@ -6532,6 +6672,46 @@ export const zSiteEventResource = z.object({
   broadcast: zSiteEventBroadcastReference.nullable(),
   occurredAt: zTimestamp,
   createdAt: zTimestamp
+});
+
+/**
+ * An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped
+ */
+export const zSiteHeldOptOut = z.object({
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSource,
+  automationName: z.string().nullable(),
+  via: zOptOutVia.nullable(),
+  optedOutAt: zTimestamp
+});
+
+/**
+ * A Suppression that stands for a looked-up address or number
+ */
+export const zSiteHeldSuppression = z.object({
+  channel: zSuppressionChannel,
+  reason: zSuppressionReason,
+  suppressedAt: zTimestamp
+});
+
+/**
+ * What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,
+ * and the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
+ * zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,
+ * the form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,
+ * Suppressions and tracking refusals are read, since Export and Erasure find a person by email address.
+ */
+export const zSiteContactHoldings = z.object({
+  addressKind: zSiteHoldingsAddressKind,
+  contactHeld: z.boolean(),
+  events: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  deliveryRecords: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unsubscribes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  suppressions: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  capturedMessages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  standingOptOuts: z.array(zSiteHeldOptOut),
+  activeSuppressions: z.array(zSiteHeldSuppression),
+  trackingRefusals: z.array(zSiteHeldTrackingRefusal)
 });
 
 /**
@@ -6985,6 +7165,37 @@ export const zSmsConsent = z.object({
   phone: z.string().nullable(),
   confirmation: zSmsConfirmation.nullable(),
   optOut: zSmsOptOut.nullable()
+});
+
+/**
+ * An opt-out that stands on a Destination: the Sending source the person left, when, how, and the message it answered
+ */
+export const zStandingOptOut = z.object({
+  sendingSource: zSendingSource,
+  optedOutAt: zTimestamp,
+  via: zOptOutVia.nullable(),
+  message: zOptOutMessage.nullable()
+});
+
+/**
+ * A Contact's consent on one Channel it has, or had, a Destination on
+ */
+export const zChannelConsent = z.object({
+  channel: zChannelStateChannel,
+  destination: z.string().nullable(),
+  state: zChannelState,
+  confirmation: zDestinationConfirmation.nullable(),
+  suppression: zDestinationSuppression.nullable(),
+  optOuts: z.array(zStandingOptOut),
+  engagementTracking: z.array(zEngagementTrackingConsent),
+  history: z.array(zDestinationConsentHistory)
+});
+
+/**
+ * A Contact's consent on every Channel it has, or had, a Destination on
+ */
+export const zContactConsent = z.object({
+  channels: z.array(zChannelConsent)
 });
 
 /**
@@ -8064,11 +8275,8 @@ export const zBranchConditionNode = z.union([
     kind: z.literal('tag')
   }).and(zTagLeaf),
   z.object({
-    kind: z.literal('telegram')
-  }).and(zTelegramLeaf),
-  z.object({
-    kind: z.literal('sms')
-  }).and(zSmsLeaf),
+    kind: z.literal('channelState')
+  }).and(zChannelStateLeaf),
   z.object({
     kind: z.literal('engagementTracking')
   }).and(zEngagementTrackingLeaf),
@@ -8104,11 +8312,8 @@ export const zBranchConditionNodeInput = z.union([
     kind: z.literal('tag')
   }).and(zTagLeafInput),
   z.object({
-    kind: z.literal('telegram')
-  }).and(zTelegramLeafInput),
-  z.object({
-    kind: z.literal('sms')
-  }).and(zSmsLeafInput),
+    kind: z.literal('channelState')
+  }).and(zChannelStateLeafInput),
   z.object({
     kind: z.literal('engagementTracking')
   }).and(zEngagementTrackingLeafInput),
@@ -8442,8 +8647,7 @@ export const zRuleConditionNode = z.discriminatedUnion('kind', [
   zAttributeLeaf.extend({ kind: z.literal('attribute') }),
   zBirthdayLeaf.extend({ kind: z.literal('birthday') }),
   zTagLeaf.extend({ kind: z.literal('tag') }),
-  zTelegramLeaf.extend({ kind: z.literal('telegram') }),
-  zSmsLeaf.extend({ kind: z.literal('sms') }),
+  zChannelStateLeaf.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
   zEventLeaf.extend({ kind: z.literal('event') }),
@@ -8459,8 +8663,7 @@ export const zRuleConditionNodeInput = z.discriminatedUnion('kind', [
   zAttributeLeafInput.extend({ kind: z.literal('attribute') }),
   zBirthdayLeafInput.extend({ kind: z.literal('birthday') }),
   zTagLeafInput.extend({ kind: z.literal('tag') }),
-  zTelegramLeafInput.extend({ kind: z.literal('telegram') }),
-  zSmsLeafInput.extend({ kind: z.literal('sms') }),
+  zChannelStateLeafInput.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
   zEventLeafInput.extend({ kind: z.literal('event') }),
@@ -8506,8 +8709,7 @@ export const zSegmentConditionNode = z.discriminatedUnion('kind', [
   zAttributeLeaf.extend({ kind: z.literal('attribute') }),
   zBirthdayLeaf.extend({ kind: z.literal('birthday') }),
   zTagLeaf.extend({ kind: z.literal('tag') }),
-  zTelegramLeaf.extend({ kind: z.literal('telegram') }),
-  zSmsLeaf.extend({ kind: z.literal('sms') }),
+  zChannelStateLeaf.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
   zEventLeaf.extend({ kind: z.literal('event') })
@@ -8522,8 +8724,7 @@ export const zSegmentConditionNodeInput = z.discriminatedUnion('kind', [
   zAttributeLeafInput.extend({ kind: z.literal('attribute') }),
   zBirthdayLeafInput.extend({ kind: z.literal('birthday') }),
   zTagLeafInput.extend({ kind: z.literal('tag') }),
-  zTelegramLeafInput.extend({ kind: z.literal('telegram') }),
-  zSmsLeafInput.extend({ kind: z.literal('sms') }),
+  zChannelStateLeafInput.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
   zEventLeafInput.extend({ kind: z.literal('event') })
@@ -8901,8 +9102,7 @@ export const zWaitForEventConditionNode = z.discriminatedUnion('kind', [
   zAttributeLeaf.extend({ kind: z.literal('attribute') }),
   zBirthdayLeaf.extend({ kind: z.literal('birthday') }),
   zTagLeaf.extend({ kind: z.literal('tag') }),
-  zTelegramLeaf.extend({ kind: z.literal('telegram') }),
-  zSmsLeaf.extend({ kind: z.literal('sms') }),
+  zChannelStateLeaf.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
   zEventLeaf.extend({ kind: z.literal('event') }),
@@ -8919,8 +9119,7 @@ export const zWaitForEventConditionNodeInput = z.discriminatedUnion('kind', [
   zAttributeLeafInput.extend({ kind: z.literal('attribute') }),
   zBirthdayLeafInput.extend({ kind: z.literal('birthday') }),
   zTagLeafInput.extend({ kind: z.literal('tag') }),
-  zTelegramLeafInput.extend({ kind: z.literal('telegram') }),
-  zSmsLeafInput.extend({ kind: z.literal('sms') }),
+  zChannelStateLeafInput.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
   zEventLeafInput.extend({ kind: z.literal('event') }),
@@ -9089,6 +9288,11 @@ export const zSiteAutomationsListFilterDirection = zSortDirection;
 export const zSiteAutomationsListFilterName = z.string();
 
 /**
+ * true keeps the automations whose live version has an email step, in any of its paths
+ */
+export const zSiteAutomationsListFilterSendsEmail = z.boolean();
+
+/**
  * What the list is ordered by; the default is createdAt
  */
 export const zSiteAutomationsListFilterSort = zSiteAutomationsSort;
@@ -9202,9 +9406,36 @@ export const zSiteContactsListFilterCountry = zCountryCode;
 export const zSiteContactsListFilterEmail = z.string();
 
 /**
+ * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
+ * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
+ * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
+ */
+export const zSiteContactsListFilterEmailOptedOutOf = zSendingSourceKind;
+
+/**
+ * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
+ */
+export const zSiteContactsListFilterEmailOptedOutOfAutomationId = zEntityId;
+
+/**
+ * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+ */
+export const zSiteContactsListFilterEmailState = z.array(zChannelState);
+
+/**
+ * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+ */
+export const zSiteContactsListFilterSmsState = z.array(zChannelState);
+
+/**
  * Keeps the contacts that carry the Tag of this exact name
  */
 export const zSiteContactsListFilterTag = z.string();
+
+/**
+ * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+ */
+export const zSiteContactsListFilterTelegramState = z.array(zChannelState);
 
 /**
  * Unique identifier
@@ -10643,7 +10874,12 @@ export const zSiteContactsListQuery = z.object({
   pageSize: z.int().gte(1).lte(100).optional().default(25),
   email: z.string().exactOptional(),
   tag: z.string().exactOptional(),
-  country: zCountryCode.exactOptional()
+  country: zCountryCode.exactOptional(),
+  emailState: z.array(zChannelState).exactOptional(),
+  smsState: z.array(zChannelState).exactOptional(),
+  telegramState: z.array(zChannelState).exactOptional(),
+  emailOptedOutOf: zSendingSourceKind.exactOptional(),
+  emailOptedOutOfAutomationId: zEntityId.exactOptional()
 });
 
 /**
@@ -10700,7 +10936,7 @@ export const zSiteContactsLookupPath = z.object({
 });
 
 export const zSiteContactsLookupQuery = z.object({
-  email: z.string().max(320)
+  address: z.string().max(320)
 });
 
 /**
@@ -10728,7 +10964,7 @@ export const zSiteConfirmationRequestsCreatePath = z.object({
  */
 export const zSiteConfirmationRequestsCreateResponse = zConfirmationRequestResult;
 
-export const zSiteEngagementTrackingGetPath = z.object({
+export const zSiteContactConsentsGetPath = z.object({
   workspaceId: zEntityId,
   contactId: zEntityId
 });
@@ -10736,7 +10972,7 @@ export const zSiteEngagementTrackingGetPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteEngagementTrackingGetResponse = zContactEngagementTracking;
+export const zSiteContactConsentsGetResponse = zContactConsent;
 
 export const zSiteEngagementTrackingCreateBody = zSiteRecordEngagementTrackingInput;
 
@@ -10750,6 +10986,18 @@ export const zSiteEngagementTrackingCreatePath = z.object({
  */
 export const zSiteEngagementTrackingCreateResponse = zEngagementTrackingObservationResult;
 
+export const zSiteContactOptOutsCreateBody = zContactOptOutInput;
+
+export const zSiteContactOptOutsCreatePath = z.object({
+  workspaceId: zEntityId,
+  contactId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteContactOptOutsCreateResponse = zContactConsent;
+
 export const zSiteSmsConsentsConfirmBody = zConsentEvidence;
 
 export const zSiteSmsConsentsConfirmPath = z.object({
@@ -10761,26 +11009,6 @@ export const zSiteSmsConsentsConfirmPath = z.object({
  * The request has succeeded.
  */
 export const zSiteSmsConsentsConfirmResponse = zSmsConsent;
-
-export const zSiteSmsConsentsGetPath = z.object({
-  workspaceId: zEntityId,
-  contactId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteSmsConsentsGetResponse = zSmsConsent;
-
-export const zSiteSmsConsentsOptOutPath = z.object({
-  workspaceId: zEntityId,
-  contactId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteSmsConsentsOptOutResponse = zSmsConsent;
 
 export const zSiteTagsListForContactPath = z.object({
   workspaceId: zEntityId,
@@ -10988,6 +11216,8 @@ export const zSiteEventsListQuery = z.object({
   action: z.string().exactOptional(),
   contactId: zEntityId.exactOptional(),
   email: z.string().exactOptional(),
+  broadcastId: zEntityId.exactOptional(),
+  automationId: zEntityId.exactOptional(),
   includeMachine: z.boolean().exactOptional()
 });
 
@@ -11901,6 +12131,7 @@ export const zSiteAutomationsListQuery = z.object({
   archived: z.boolean().exactOptional(),
   name: z.string().exactOptional(),
   state: zSiteAutomationState.exactOptional(),
+  sendsEmail: z.boolean().exactOptional(),
   sort: zSiteAutomationsSort.exactOptional(),
   direction: zSortDirection.exactOptional()
 });

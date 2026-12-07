@@ -4,11 +4,16 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
+
+// ConsentStampSourceIndex is the stamp's key: one row per (Channel, Destination, Sending source).
+const ConsentStampSourceIndex = "consent_stamps_ws_channel_dest_source"
 
 // ConsentStamp is when the Consent observations that set the consent states of one (Channel,
 // Destination, Sending source) occurred (ADR 0154): the opt-out state (an Unsubscribe, or the
@@ -40,8 +45,15 @@ func (ConsentStamp) Fields() []ent.Field {
 			Immutable(),
 		field.String("destination").
 			NotEmpty(),
-		field.String("sending_source").
-			NotEmpty().
+		// The kind of the Sending source; an `automation` source names its Automation in
+		// automation_id, and no other kind does (sendingsource.Of).
+		field.Enum("sending_source").
+			GoType(sendingsource.Kind("")).
+			Immutable(),
+		// The Automation of an `automation` Sending source; nil on every other kind.
+		field.Int64("automation_id").
+			Optional().
+			Nillable().
 			Immutable(),
 		// When the observation that set the opt-out state occurred: a stop, or a return that
 		// lifted one. Nil until one has.
@@ -78,8 +90,20 @@ func (ConsentStamp) Fields() []ent.Field {
 
 func (ConsentStamp) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("workspace_id", "channel", "destination", "sending_source").
+		// Its NULLs count as one value (NullsNotDistinctIndexes): every source but an Automation's
+		// has no automation_id.
+		index.Fields("workspace_id", "channel", "destination", "sending_source", "automation_id").
 			Unique().
-			StorageKey("consent_stamps_ws_channel_dest_source"),
+			StorageKey(ConsentStampSourceIndex),
+		// The Automation foreign key's index.
+		index.Fields("workspace_id", "automation_id").
+			StorageKey("consent_stamps_workspace_id_automation_id"),
+	}
+}
+
+func (ConsentStamp) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.To("automation", Automation.Type).Field("automation_id").Unique().Immutable().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
 }

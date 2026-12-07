@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -11,12 +12,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func smsParams(contactID int64) siteapi.SiteSmsConsentsGetParams {
-	return siteapi.SiteSmsConsentsGetParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID)}
+func smsParams(contactID int64) siteapi.SiteContactConsentsGetParams {
+	return siteapi.SiteContactConsentsGetParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID)}
 }
 
 // A member records, in the app, the consent a Contact's phone gave elsewhere and then an opt-out
@@ -26,20 +28,22 @@ func TestAMemberRecordsSMSConsentAndAnOptOutForAContactsPhone(t *testing.T) {
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
 
-	before, err := member.SiteSmsConsentsGet(ctx, smsParams(fixtures.ContactTexterID))
-	require.NoError(t, err)
+	before := siteChannelOf(t, member, smsParams(fixtures.ContactTexterID), siteapi.ChannelStateChannelSMS)
 	confirmed, err := member.SiteSmsConsentsConfirm(ctx, &siteapi.ConsentEvidence{
 		Wording: "Text me about orders and offers", Source: "phone call", Brand: "Acme",
 	}, siteapi.SiteSmsConsentsConfirmParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactTexterID)})
 	require.NoError(t, err)
-	eligible, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+	eligible, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
-	stopped, err := member.SiteSmsConsentsOptOut(ctx, siteapi.SiteSmsConsentsOptOutParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactTexterID)})
+	stopped, err := member.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelSMS, sendingsource.Everything()), optOutParams(fixtures.AcmeID, fixtures.ContactTexterID))
 	require.NoError(t, err)
+	read := siteChannelOf(t, member, smsParams(fixtures.ContactTexterID), siteapi.ChannelStateChannelSMS)
+	answered, ok := lo.Find(stopped.Channels, func(c siteapi.ChannelConsent) bool { return c.Channel == siteapi.ChannelStateChannelSMS })
+	require.True(t, ok, "the answer is the consent after the opt-out")
 
-	assert.Equal(t, fixtures.ContactTexterPhone, before.Phone.Value)
+	assert.Equal(t, siteapi.NewNilString(fixtures.ContactTexterPhone), before.Destination)
 	assert.True(t, before.Confirmation.Null, "no consent yet")
-	assert.True(t, before.OptOut.Null, "no opt-out yet")
+	assert.Empty(t, before.OptOuts, "no opt-out yet")
 
 	after := confirmed
 	assert.Equal(t, siteapi.ConfirmationProvenanceImported, after.Confirmation.Value.Provenance)
@@ -51,9 +55,11 @@ func TestAMemberRecordsSMSConsentAndAnOptOutForAContactsPhone(t *testing.T) {
 	marketingConfirmed := env.QueuedMatching(t, systemevent.MarketingConfirmed, nil)
 	assert.Empty(t, marketingConfirmed, "marketing.confirmed is email's")
 
-	require.False(t, stopped.OptOut.Null, "opted out")
-	assert.Equal(t, siteapi.OptOutViaManual, stopped.OptOut.Value.Via, "recorded by hand: an off-channel opt-out")
-	assert.True(t, stopped.Confirmation.Null, "the opt-out drops the stale consent")
+	assert.Equal(t, read, answered)
+	assert.True(t, read.Confirmation.Null, "the opt-out drops the stale consent")
+	vias := lo.Map(read.OptOuts, func(o siteapi.StandingOptOut, _ int) siteapi.NilOptOutVia { return o.Via })
+	assert.Equal(t, []siteapi.NilOptOutVia{siteapi.NewNilOptOutVia(siteapi.OptOutViaManual)}, vias, "the page reads the opt-out")
+	assert.Equal(t, siteapi.ChannelStateOptedOut, read.State)
 }
 
 func TestSMSConsentIsRefusedForAContactWithoutAPhoneAndNotFoundInAnotherWorkspace(t *testing.T) {
@@ -61,12 +67,13 @@ func TestSMSConsentIsRefusedForAContactWithoutAPhoneAndNotFoundInAnotherWorkspac
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	_, noPhone := owner.SiteSmsConsentsOptOut(ctx, siteapi.SiteSmsConsentsOptOutParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
-	_, foreign := owner.SiteSmsConsentsGet(ctx, smsParams(fixtures.TyrellMatrixConfirmedID))
-	none, err := owner.SiteSmsConsentsGet(ctx, smsParams(fixtures.ContactAliceID))
+	_, noPhone := owner.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelSMS, sendingsource.Everything()), optOutParams(fixtures.AcmeID, fixtures.ContactAliceID))
+	_, foreign := owner.SiteContactConsentsGet(ctx, smsParams(fixtures.TyrellMatrixConfirmedID))
+	none, err := owner.SiteContactConsentsGet(ctx, smsParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
 
 	testhelper.SiteRefusal(t, noPhone, http.StatusUnprocessableEntity)
 	testhelper.SiteRefusal(t, foreign, http.StatusNotFound)
-	assert.True(t, none.Phone.Null, "no phone")
+	channelsRead := lo.Map(none.Channels, func(c siteapi.ChannelConsent, _ int) siteapi.ChannelStateChannel { return c.Channel })
+	assert.Equal(t, []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}, channelsRead, "no phone, so no SMS")
 }

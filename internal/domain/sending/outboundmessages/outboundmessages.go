@@ -75,6 +75,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // Outcome is what an Outbound send did. Sent, Skipped and Failed are final for the
@@ -458,9 +459,9 @@ func (r Request) Mode() eligibility.Mode { return r.Ref.mode() }
 // policy is what the limits on the way out may make the message do: its Ref's.
 func (r Request) policy() kindPolicy { return r.Ref.policy() }
 
-// source is the unsubscribe Sending source of a marketing message ("broadcasts",
-// "automation:<id>"), "" for a message that carries none.
-func (r Request) source() string { return r.Mode().Source() }
+// source is the unsubscribe Sending source of a marketing message (`broadcasts`, an
+// Automation's), the zero Source for a message that carries none.
+func (r Request) source() sendingsource.Source { return r.Mode().Source() }
 
 // broadcastID is the Broadcast the message is sent for, 0 for none.
 func (r Request) broadcastID() int64 {
@@ -514,7 +515,7 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	if err := req.validate(); err != nil {
 		return Result{}, err
 	}
-	if req.source() != "" && m.tracker == nil {
+	if !req.source().IsZero() && m.tracker == nil {
 		return Result{}, ErrNoTracker
 	}
 	onChannel := req.Channel()
@@ -989,7 +990,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 		create := s.OutboundMessage().Create().
 			SetKind(ref.Kind()).
 			SetIdempotencyKey(key).
-			SetSendingSource(ref.mode().Source()).
+			SetSendingSource(ref.mode().Source().Kind()).
 			SetStatus(outboundmessage.StatusFailed).
 			SetFailure(cause.Error())
 		ref.stamp(create)

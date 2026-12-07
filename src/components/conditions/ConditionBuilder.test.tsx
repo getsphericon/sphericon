@@ -326,28 +326,31 @@ test('a number Custom field shows a comparison with its number', async () => {
   await expect.element(age.getByRole('textbox', { name: 'Value' })).toHaveValue('30')
 })
 
-test('a rule picks the SMS field: has, no value, and does not have round-trips', async () => {
+test('a rule picks a Channel state field: is one of the states picked, and is not', async () => {
   serve()
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
   const { screen } = await renderBuilder(emptyGroup, { onChange })
 
   await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
-  await screen.getByRole('option', { name: 'SMS', exact: true }).click()
+  await screen.getByRole('option', { name: 'SMS state' }).click()
+  // The states' list opens from the box around the picked ones, which covers its input.
+  await screen.getByRole('combobox', { name: 'Value' }).click({ force: true })
+  await screen.getByRole('option', { name: 'Can receive' }).click()
 
-  await expect.element(screen.getByRole('combobox', { name: 'Field' })).toHaveValue('SMS')
-  await expect.element(screen.getByRole('combobox', { name: 'Operator' })).toHaveValue('has')
-  await expect.element(screen.getByTitle('Value', { exact: true })).not.toBeInTheDocument()
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([{ kind: 'sms', operator: 'has' }])
+    .toEqual([{ kind: 'channelState', channel: 'sms', operator: 'is', states: ['may_receive'] }])
 
+  await screen.getByRole('option', { name: 'No destination' }).click()
   await screen.getByRole('combobox', { name: 'Operator' }).click()
-  await screen.getByRole('option', { name: 'does not have' }).click()
+  await screen.getByRole('option', { name: 'is not one of' }).click()
 
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([{ kind: 'sms', operator: 'doesNotHave' }])
+    .toEqual([
+      { kind: 'channelState', channel: 'sms', operator: 'isNot', states: ['may_receive', 'none'] },
+    ])
 })
 
 test('a rule picks a tracking consent field: is a state picked from the list, or is not set', async () => {

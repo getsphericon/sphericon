@@ -1,6 +1,7 @@
 import { Button, EmptyState, Badge, Group, Stack, Switch, Tooltip } from '@mantine/core'
 import { IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
+import { pickBy } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -18,6 +19,8 @@ import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { ActiveTableFilters, RouteFilterReset } from '../../components/TableFilters.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
+  siteAutomationsGetOptions,
+  siteBroadcastsGetOptions,
   siteEventsActionsOptions,
   siteEventsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -32,6 +35,51 @@ import { withPage } from '../../searchSchemas.ts'
 const PAGE_SIZE = 25
 const LIVE_REFETCH_MS = 5000
 
+// The feed's filters, the URL's: an action, a Broadcast and an Automation, any of them together.
+// Each set one is an active filter its pill removes, a send's named by the send, read by its id;
+// the id stands in while it loads or when the Workspace no longer has it.
+function useFeedFilters() {
+  const { t } = useTranslation()
+  const labelOf = useEventActionLabel()
+  const { workspaceId } = workspaceRoute.useParams()
+  const { action = '', broadcastId = '', automationId = '' } = activityRoute.useSearch()
+  const navigate = activityRoute.useNavigate()
+  const broadcastName = useQuery({
+    ...siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+    enabled: broadcastId !== '',
+  }).data?.name
+  const automationName = useQuery({
+    ...siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
+    enabled: automationId !== '',
+  }).data?.name
+  const values = { action, broadcastId, automationId }
+  const named = [
+    { key: 'action', label: t(($) => $.activity.action), value: labelOf(action) },
+    {
+      key: 'broadcastId',
+      label: t(($) => $.activity.broadcast),
+      value: broadcastName ?? broadcastId,
+    },
+    {
+      key: 'automationId',
+      label: t(($) => $.activity.automation),
+      value: automationName ?? automationId,
+    },
+  ] as const
+  const filters = named
+    .filter(({ key }) => values[key] !== '')
+    .map(({ key, label, value }) => ({
+      key,
+      label: t(($) => $.table.activeFilter, { label, value }),
+      onRemove: () =>
+        void navigate({
+          search: (prev) => ({ ...prev, [key]: undefined, page: 1 }),
+          replace: true,
+        }),
+    }))
+  return { action, query: pickBy(values, (value) => value !== ''), filters }
+}
+
 // ActivityPage is a read-only feed of the workspace's tracking events, most
 // recent first. Live mode polls so newly tracked events surface without a
 // manual reload — the primary way to verify that tracking works.
@@ -42,8 +90,10 @@ export function ActivityPage() {
   const { workspaceId } = workspaceRoute.useParams()
   const [live, setLive] = useState(true)
   const labelOf = useEventActionLabel()
-  // The filter and the page are the URL's; another filter starts on its first page.
-  const { action = '', page } = activityRoute.useSearch()
+  // The page is the URL's, as the filters are; another filter starts on its first page.
+  const { page } = activityRoute.useSearch()
+  const { action, query, filters } = useFeedFilters()
+  const filtered = filters.length > 0
   const navigate = activityRoute.useNavigate()
   const applyAction = (next: string | null) =>
     void navigate({
@@ -67,7 +117,7 @@ export function ActivityPage() {
     query: {
       page,
       pageSize: PAGE_SIZE,
-      ...(action ? { action } : {}),
+      ...query,
     },
   })
   const eventsQuery = useQuery({
@@ -86,20 +136,7 @@ export function ActivityPage() {
           checked={live}
           onChange={(event) => setLive(event.currentTarget.checked)}
         />
-        {action && (
-          <ActiveTableFilters
-            filters={[
-              {
-                key: 'action',
-                label: t(($) => $.table.activeFilter, {
-                  label: t(($) => $.activity.action),
-                  value: labelOf(action),
-                }),
-                onRemove: () => applyAction(null),
-              },
-            ]}
-          />
-        )}
+        <ActiveTableFilters filters={filters} />
         <Group ml="auto">
           <RouteFilterReset />
           <TableRefresh queryKey={listOptions.queryKey} />
@@ -113,7 +150,7 @@ export function ActivityPage() {
       {eventsQuery.isLoading ? <TableSkeleton /> : null}
 
       {/* No event at all shows its empty state in place of the table, centered in the page. */}
-      {eventsQuery.data?.totalItems === 0 && !action ? (
+      {eventsQuery.data?.totalItems === 0 && !filtered ? (
         <CenteredEmptyState title={t(($) => $.activity.noRecords)} />
       ) : (
         <DataTable
@@ -191,7 +228,7 @@ export function ActivityPage() {
           onPageChange={setPage}
           fetching={eventsQuery.isFetching}
           emptyState={
-            action ? (
+            filtered ? (
               <EmptyState title={t(($) => $.activity.noMatches)}>
                 <EmptyState.Actions>
                   <Button

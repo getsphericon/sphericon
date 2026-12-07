@@ -50,7 +50,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/tag"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
@@ -519,23 +518,13 @@ func tagRule(l tagLeaf) predicate.Contact {
 	return present(has, l.test)
 }
 
-// present is p, what a Contact has (a Tag, a Binding, an eligible phone), when the presence test
+// present is p, what a Contact has (a Tag), when the presence test
 // asks for it, its negation when it asks for its absence.
 func present(p predicate.Contact, t presenceTest) predicate.Contact {
 	if t.set {
 		return p
 	}
 	return contact.Not(p)
-}
-
-// textable is the subject can be texted: its phone is a Destination Send-eligibility on sms lets a
-// marketing text reach, that is, one with an SMS Confirmation and no SMS opt-out or Suppression
-// (ADR 0077). A phone alone is "phone is set"; on Telegram the Binding is itself the opt-in, on
-// sms the Confirmation is, so the counterpart of the Telegram condition is the eligible phone.
-// Evaluated live through the audience predicate, the rule's single definition. Every SMS opt-out
-// is of everything, so the Sending source named here changes nothing.
-func textable() predicate.Contact {
-	return eligibility.Reachable(eligibility.PhoneDestination(), eligibility.Marketing(eligibility.SourceBroadcasts))
 }
 
 // custom is a test of one Custom field. The key must be in the Workspace's catalogue (ADR 0006)

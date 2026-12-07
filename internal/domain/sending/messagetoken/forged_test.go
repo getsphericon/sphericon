@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 const forgeSecret = "secret"
@@ -64,13 +65,14 @@ func TestDecodeUnsubRejectsMalformedClaims(t *testing.T) {
 
 	got, err := tr.DecodeUnsub(signed(t, ok))
 	require.NoError(t, err)
-	assert.Equal(t, linktarget.Unsubscribe{Channel: channels.Email, Source: "broadcasts", Destination: "a@b.com", WorkspaceID: 1, ContactID: 2, BroadcastID: 3}, got)
+	assert.Equal(t, linktarget.Unsubscribe{Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: "a@b.com", WorkspaceID: 1, ContactID: 2, BroadcastID: 3}, got)
 
 	for name, claims := range map[string]jwt.MapClaims{
 		"missing ch":  with("ch", nil),
 		"unknown ch":  with("ch", "whatsapp"),
 		"missing src": with("src", nil),
 		"empty src":   with("src", ""),
+		"unknown src": with("src", "newsletter"),
 		"missing ws":  with("ws", nil),
 		"bad ws":      with("ws", "x"),
 		"bad cid":     with("cid", "x"),
@@ -81,6 +83,11 @@ func TestDecodeUnsubRejectsMalformedClaims(t *testing.T) {
 			assert.Error(t, err)
 		})
 	}
+	// A link mailed before the Sending source was typed carries its text form, which still names
+	// its source.
+	automation, err := tr.DecodeUnsub(signed(t, with("src", "automation:7")))
+	require.NoError(t, err)
+	assert.Equal(t, sendingsource.Automation(7), automation.Source)
 	// A contact or broadcast id is optional: absent means "none" (0).
 	none, err := tr.DecodeUnsub(signed(t, with("bid", nil)))
 	require.NoError(t, err)
@@ -127,7 +134,7 @@ func TestDecodeConfirmRejectsMalformedClaims(t *testing.T) {
 func TestURLsCarryDecodableTokens(t *testing.T) {
 	tr := messagetoken.New(forgeSecret, "https://app.test", time.Now)
 
-	u, err := tr.UnsubscribeURL(linktarget.Unsubscribe{Channel: channels.Email, Source: "broadcasts", Destination: "a@b.com", WorkspaceID: 1})
+	u, err := tr.UnsubscribeURL(linktarget.Unsubscribe{Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: "a@b.com", WorkspaceID: 1})
 	require.NoError(t, err)
 	require.Contains(t, u, "https://app.test/e/u/")
 	target, err := tr.DecodeUnsub(u[len("https://app.test/e/u/"):])

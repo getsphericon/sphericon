@@ -11,9 +11,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // ConsentStampCreate is the builder for creating a ConsentStamp entity.
@@ -71,8 +73,22 @@ func (_c *ConsentStampCreate) SetDestination(v string) *ConsentStampCreate {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (_c *ConsentStampCreate) SetSendingSource(v string) *ConsentStampCreate {
+func (_c *ConsentStampCreate) SetSendingSource(v sendingsource.Kind) *ConsentStampCreate {
 	_c.mutation.SetSendingSource(v)
+	return _c
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (_c *ConsentStampCreate) SetAutomationID(v int64) *ConsentStampCreate {
+	_c.mutation.SetAutomationID(v)
+	return _c
+}
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (_c *ConsentStampCreate) SetNillableAutomationID(v *int64) *ConsentStampCreate {
+	if v != nil {
+		_c.SetAutomationID(*v)
+	}
 	return _c
 }
 
@@ -155,6 +171,11 @@ func (_c *ConsentStampCreate) SetID(v int64) *ConsentStampCreate {
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_c *ConsentStampCreate) SetWorkspace(v *Workspace) *ConsentStampCreate {
 	return _c.SetWorkspaceID(v.ID)
+}
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (_c *ConsentStampCreate) SetAutomation(v *Automation) *ConsentStampCreate {
+	return _c.SetAutomationID(v.ID)
 }
 
 // Mutation returns the ConsentStampMutation object of the builder.
@@ -290,7 +311,7 @@ func (_c *ConsentStampCreate) createSpec() (*ConsentStamp, *sqlgraph.CreateSpec)
 		_node.Destination = value
 	}
 	if value, ok := _c.mutation.SendingSource(); ok {
-		_spec.SetField(consentstamp.FieldSendingSource, field.TypeString, value)
+		_spec.SetField(consentstamp.FieldSendingSource, field.TypeEnum, value)
 		_node.SendingSource = value
 	}
 	if value, ok := _c.mutation.OptOutOccurredAt(); ok {
@@ -328,6 +349,23 @@ func (_c *ConsentStampCreate) createSpec() (*ConsentStamp, *sqlgraph.CreateSpec)
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AutomationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   consentstamp.AutomationTable,
+			Columns: []string{consentstamp.AutomationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.AutomationID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -545,6 +583,9 @@ func (u *ConsentStampUpsertOne) UpdateNewValues() *ConsentStampUpsertOne {
 		}
 		if _, exists := u.create.mutation.SendingSource(); exists {
 			s.SetIgnore(consentstamp.FieldSendingSource)
+		}
+		if _, exists := u.create.mutation.AutomationID(); exists {
+			s.SetIgnore(consentstamp.FieldAutomationID)
 		}
 	}))
 	return u
@@ -928,6 +969,9 @@ func (u *ConsentStampUpsertBulk) UpdateNewValues() *ConsentStampUpsertBulk {
 			}
 			if _, exists := b.mutation.SendingSource(); exists {
 				s.SetIgnore(consentstamp.FieldSendingSource)
+			}
+			if _, exists := b.mutation.AutomationID(); exists {
+				s.SetIgnore(consentstamp.FieldAutomationID)
 			}
 		}
 	}))

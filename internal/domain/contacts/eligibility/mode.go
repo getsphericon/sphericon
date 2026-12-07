@@ -1,6 +1,10 @@
 package eligibility
 
-import "errors"
+import (
+	"errors"
+
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+)
 
 // ModeKind names a mode of Send-eligibility: which layers a message is checked against, by what it
 // is and, for a confirmation email, by who asked for it (ADR 0013). It is a closed list: a switch
@@ -25,11 +29,11 @@ const (
 // Mode names no rule, and a check of it fails closed.
 type Mode struct {
 	kind   ModeKind
-	source string
+	source sendingsource.Source
 }
 
 // Marketing is the mode of a marketing message sent under the Sending source source.
-func Marketing(source string) Mode { return Mode{kind: ModeMarketing, source: source} }
+func Marketing(source sendingsource.Source) Mode { return Mode{kind: ModeMarketing, source: source} }
 
 // Transactional is the mode of a Transactional send.
 func Transactional() Mode { return Mode{kind: ModeTransactional} }
@@ -43,11 +47,11 @@ func ConfirmationByPerson() Mode { return Mode{kind: ModeConfirmationByPerson} }
 // Kind is the mode's kind, 0 for the zero Mode.
 func (m Mode) Kind() ModeKind { return m.kind }
 
-// Source is the Sending source of a marketing mode: what its message's unsubscribe link scopes, ""
-// for every other mode, whose messages carry none.
-func (m Mode) Source() string {
+// Source is the Sending source of a marketing mode: what its message's unsubscribe link scopes, the
+// zero Source for every other mode, whose messages carry none.
+func (m Mode) Source() sendingsource.Source {
 	if m.kind != ModeMarketing {
-		return ""
+		return sendingsource.Source{}
 	}
 	return m.source
 }
@@ -59,7 +63,7 @@ var errNoMode = errors.New("eligibility: no mode of send-eligibility given")
 func (m Mode) valid() bool {
 	switch m.kind {
 	case ModeMarketing:
-		return m.source != ""
+		return !m.source.IsZero()
 	case ModeTransactional, ModeConfirmationByWorkspace, ModeConfirmationByPerson:
 		return true
 	}

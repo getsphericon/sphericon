@@ -35,15 +35,18 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -853,19 +856,46 @@ type Filter struct {
 	Tag string
 	// Country keeps the Contacts in this ISO 3166-1 alpha-2 country.
 	Country string
+	// EmailStates, SMSStates and TelegramStates keep the Contacts whose Channel state on the
+	// Channel is one of them (ADR 0213), every state when empty.
+	EmailStates, SMSStates, TelegramStates []eligibility.State
+	// EmailOptedOutOf keeps the Contacts whose email address has a standing opt-out of exactly this
+	// Sending source; the zero Source keeps every one.
+	EmailOptedOutOf sendingsource.Source
+}
+
+// Where is the filter as the predicates a Contact query takes: the one compile of the Contacts
+// list's filter, which the list and the CSV export of the filtered list both read, so the file
+// holds the Contacts the list shows. The Channel states compile as a Segment's channelState leaf
+// does (eligibility.StateIn).
+func (f Filter) Where() []predicate.Contact {
+	var out []predicate.Contact
+	if f.EmailContains != "" {
+		out = append(out, contact.EmailContainsFold(f.EmailContains))
+	}
+	if f.Tag != "" {
+		out = append(out, contact.HasTagsWith(tag.NameKey(tagname.Key(f.Tag))))
+	}
+	if f.Country != "" {
+		out = append(out, contact.Country(f.Country))
+	}
+	for _, st := range []struct {
+		channel channels.Channel
+		states  []eligibility.State
+	}{{channels.Email, f.EmailStates}, {channels.SMS, f.SMSStates}, {channels.Telegram, f.TelegramStates}} {
+		// No states is no narrowing: StateIn of none keeps nobody.
+		if len(st.states) > 0 {
+			out = append(out, eligibility.StateIn(st.channel, st.states...))
+		}
+	}
+	if !f.EmailOptedOutOf.IsZero() {
+		out = append(out, eligibility.EmailOptedOutOf(f.EmailOptedOutOf))
+	}
+	return out
 }
 
 // List returns one page of the Workspace's Contacts, ascending by id, narrowed by f.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[*ent.Contact], error) {
-	q := s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
-	if f.EmailContains != "" {
-		q = q.Where(contact.EmailContainsFold(f.EmailContains))
-	}
-	if f.Tag != "" {
-		q = q.Where(contact.HasTagsWith(tag.NameKey(tagname.Key(f.Tag))))
-	}
-	if f.Country != "" {
-		q = q.Where(contact.Country(f.Country))
-	}
+	q := s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).Where(f.Where()...)
 	return pagination.List(ctx, p, q.Order(ent.Asc(contact.FieldID)))
 }

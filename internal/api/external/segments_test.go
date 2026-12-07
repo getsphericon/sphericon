@@ -256,7 +256,7 @@ func TestExternalSegmentsTakeTheCanBeTextedCondition(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite, apitokens.ScopeContactsWrite)
 	const def = `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` +
-		fixtures.ContactTexterEmail + `"}},{"kind":"sms","operator":"has"}]}`
+		fixtures.ContactTexterEmail + `"}},{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}`
 	preview := func() *externalapi.PreviewSegmentResult {
 		t.Helper()
 		out, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))})

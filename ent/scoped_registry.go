@@ -1269,6 +1269,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.SendingSource != nil {
 					b.SetSendingSource(*src.SendingSource)
 				}
+				if src.AutomationID != nil {
+					b.SetAutomationID(remap("Automation", *src.AutomationID))
+				}
 				b.SetRecipient(src.Recipient)
 				b.SetFromEmail(src.FromEmail)
 				if src.FromName != nil {
@@ -1386,6 +1389,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
 				b.SetSendingSource(src.SendingSource)
+				if src.AutomationID != nil {
+					b.SetAutomationID(remap("Automation", *src.AutomationID))
+				}
 				if src.OptOutOccurredAt != nil {
 					b.SetOptOutOccurredAt(*src.OptOutOccurredAt)
 				}
@@ -4376,6 +4382,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
 				b.SetSendingSource(src.SendingSource)
+				if src.AutomationID != nil {
+					b.SetAutomationID(remap("Automation", *src.AutomationID))
+				}
 				if src.Via != nil {
 					b.SetVia(*src.Via)
 				}
@@ -4393,6 +4402,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "contact", Target: "Contact",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Unsubscribe().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "automation", Target: "Automation",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Unsubscribe().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
 					},
 				},
 			},

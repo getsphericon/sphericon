@@ -1024,7 +1024,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "surface", Type: field.TypeEnum, Enums: []string{"broadcast", "automation", "transactional", "confirmation", "test"}},
-		{Name: "sending_source", Type: field.TypeString, Nullable: true},
+		{Name: "sending_source", Type: field.TypeEnum, Nullable: true, Enums: []string{"everything", "broadcasts", "automation"}},
 		{Name: "recipient", Type: field.TypeString},
 		{Name: "from_email", Type: field.TypeString},
 		{Name: "from_name", Type: field.TypeString, Nullable: true},
@@ -1035,6 +1035,7 @@ var (
 		{Name: "links", Type: field.TypeJSON},
 		{Name: "from_unverified", Type: field.TypeBool, Default: false},
 		{Name: "outbound_message_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "integration_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -1051,14 +1052,20 @@ var (
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "captured_messages_integrations_captured_messages",
+				Symbol:     "captured_messages_automations_automation",
 				Columns:    []*schema.Column{CapturedMessagesColumns[15]},
+				RefColumns: []*schema.Column{AutomationsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "captured_messages_integrations_captured_messages",
+				Columns:    []*schema.Column{CapturedMessagesColumns[16]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "captured_messages_workspaces_captured_messages",
-				Columns:    []*schema.Column{CapturedMessagesColumns[16]},
+				Columns:    []*schema.Column{CapturedMessagesColumns[17]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1067,22 +1074,27 @@ var (
 			{
 				Name:    "capturedmessage_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{CapturedMessagesColumns[16], CapturedMessagesColumns[1], CapturedMessagesColumns[0]},
+				Columns: []*schema.Column{CapturedMessagesColumns[17], CapturedMessagesColumns[1], CapturedMessagesColumns[0]},
 			},
 			{
 				Name:    "capturedmessage_workspace_id_recipient",
 				Unique:  false,
-				Columns: []*schema.Column{CapturedMessagesColumns[16], CapturedMessagesColumns[5]},
+				Columns: []*schema.Column{CapturedMessagesColumns[17], CapturedMessagesColumns[5]},
 			},
 			{
 				Name:    "captured_messages_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{CapturedMessagesColumns[16], CapturedMessagesColumns[15]},
+				Columns: []*schema.Column{CapturedMessagesColumns[17], CapturedMessagesColumns[16]},
 			},
 			{
 				Name:    "captured_messages_workspace_id_outbound_message_id",
 				Unique:  false,
-				Columns: []*schema.Column{CapturedMessagesColumns[16], CapturedMessagesColumns[14]},
+				Columns: []*schema.Column{CapturedMessagesColumns[17], CapturedMessagesColumns[14]},
+			},
+			{
+				Name:    "captured_messages_workspace_id_automation_id",
+				Unique:  false,
+				Columns: []*schema.Column{CapturedMessagesColumns[17], CapturedMessagesColumns[15]},
 			},
 		},
 	}
@@ -1183,12 +1195,13 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "destination", Type: field.TypeString},
-		{Name: "sending_source", Type: field.TypeString},
+		{Name: "sending_source", Type: field.TypeEnum, Enums: []string{"everything", "broadcasts", "automation"}},
 		{Name: "opt_out_occurred_at", Type: field.TypeTime, Nullable: true},
 		{Name: "opt_out_integration_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "opt_out_sequence", Type: field.TypeInt64, Nullable: true},
 		{Name: "confirmation_occurred_at", Type: field.TypeTime, Nullable: true},
 		{Name: "engagement_tracking_occurred_at", Type: field.TypeTime, Nullable: true},
+		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// ConsentStampsTable holds the schema information for the "consent_stamps" table.
@@ -1198,8 +1211,14 @@ var (
 		PrimaryKey: []*schema.Column{ConsentStampsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "consent_stamps_workspaces_consent_stamps",
+				Symbol:     "consent_stamps_automations_automation",
 				Columns:    []*schema.Column{ConsentStampsColumns[11]},
+				RefColumns: []*schema.Column{AutomationsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "consent_stamps_workspaces_consent_stamps",
+				Columns:    []*schema.Column{ConsentStampsColumns[12]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1208,7 +1227,12 @@ var (
 			{
 				Name:    "consent_stamps_ws_channel_dest_source",
 				Unique:  true,
-				Columns: []*schema.Column{ConsentStampsColumns[11], ConsentStampsColumns[3], ConsentStampsColumns[4], ConsentStampsColumns[5]},
+				Columns: []*schema.Column{ConsentStampsColumns[12], ConsentStampsColumns[3], ConsentStampsColumns[4], ConsentStampsColumns[5], ConsentStampsColumns[11]},
+			},
+			{
+				Name:    "consent_stamps_workspace_id_automation_id",
+				Unique:  false,
+				Columns: []*schema.Column{ConsentStampsColumns[12], ConsentStampsColumns[11]},
 			},
 		},
 	}
@@ -1975,6 +1999,22 @@ var (
 				Columns: []*schema.Column{EventsColumns[22], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email_run_at IS NOT NULL",
+				},
+			},
+			{
+				Name:    "event_workspace_id_email",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[6]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "action IN ('marketing.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
+				},
+			},
+			{
+				Name:    "event_workspace_id_phone",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "action IN ('marketing.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
 				},
 			},
 			{
@@ -2953,7 +2993,7 @@ var (
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}, Default: "email"},
 		{Name: "destination", Type: field.TypeString, Nullable: true},
 		{Name: "destinations", Type: field.TypeJSON, Nullable: true},
-		{Name: "sending_source", Type: field.TypeString, Nullable: true},
+		{Name: "sending_source", Type: field.TypeEnum, Nullable: true, Enums: []string{"everything", "broadcasts", "automation"}},
 		{Name: "sending_domain", Type: field.TypeString, Nullable: true},
 		{Name: "provider_message_id", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"pending", "sent", "skipped", "failed"}, Default: "pending"},
@@ -4383,9 +4423,10 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}, Default: "email"},
 		{Name: "destination", Type: field.TypeString},
-		{Name: "sending_source", Type: field.TypeString},
-		{Name: "via", Type: field.TypeEnum, Nullable: true, Enums: []string{"keyword", "button", "block", "link", "refused_send", "manual", "imported"}},
+		{Name: "sending_source", Type: field.TypeEnum, Enums: []string{"everything", "broadcasts", "automation"}},
+		{Name: "via", Type: field.TypeEnum, Nullable: true, Enums: []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "imported"}},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// UnsubscribesTable holds the schema information for the "unsubscribes" table.
@@ -4401,8 +4442,14 @@ var (
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "unsubscribes_workspaces_unsubscribes",
+				Symbol:     "unsubscribes_automations_automation",
 				Columns:    []*schema.Column{UnsubscribesColumns[8]},
+				RefColumns: []*schema.Column{AutomationsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "unsubscribes_workspaces_unsubscribes",
+				Columns:    []*schema.Column{UnsubscribesColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -4411,12 +4458,17 @@ var (
 			{
 				Name:    "unsubscribes_ws_channel_dest_source",
 				Unique:  true,
-				Columns: []*schema.Column{UnsubscribesColumns[8], UnsubscribesColumns[3], UnsubscribesColumns[4], UnsubscribesColumns[5]},
+				Columns: []*schema.Column{UnsubscribesColumns[9], UnsubscribesColumns[3], UnsubscribesColumns[4], UnsubscribesColumns[5], UnsubscribesColumns[8]},
 			},
 			{
 				Name:    "unsubscribes_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{UnsubscribesColumns[8], UnsubscribesColumns[7]},
+				Columns: []*schema.Column{UnsubscribesColumns[9], UnsubscribesColumns[7]},
+			},
+			{
+				Name:    "unsubscribes_workspace_id_automation_id",
+				Unique:  false,
+				Columns: []*schema.Column{UnsubscribesColumns[9], UnsubscribesColumns[8]},
 			},
 		},
 	}
@@ -4977,8 +5029,9 @@ func init() {
 		Table: "broadcast_recipients",
 	}
 	CapturedMessagesTable.ForeignKeys[0].RefTable = OutboundMessagesTable
-	CapturedMessagesTable.ForeignKeys[1].RefTable = IntegrationsTable
-	CapturedMessagesTable.ForeignKeys[2].RefTable = WorkspacesTable
+	CapturedMessagesTable.ForeignKeys[1].RefTable = AutomationsTable
+	CapturedMessagesTable.ForeignKeys[2].RefTable = IntegrationsTable
+	CapturedMessagesTable.ForeignKeys[3].RefTable = WorkspacesTable
 	CapturedMessagesTable.Annotation = &entsql.Annotation{
 		Table: "captured_messages",
 	}
@@ -4992,7 +5045,8 @@ func init() {
 	ConsentRecordsTable.Annotation = &entsql.Annotation{
 		Table: "consent_records",
 	}
-	ConsentStampsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	ConsentStampsTable.ForeignKeys[0].RefTable = AutomationsTable
+	ConsentStampsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ConsentStampsTable.Annotation = &entsql.Annotation{
 		Table: "consent_stamps",
 	}
@@ -5334,7 +5388,8 @@ func init() {
 		Table: "tracking_host_changes",
 	}
 	UnsubscribesTable.ForeignKeys[0].RefTable = ContactsTable
-	UnsubscribesTable.ForeignKeys[1].RefTable = WorkspacesTable
+	UnsubscribesTable.ForeignKeys[1].RefTable = AutomationsTable
+	UnsubscribesTable.ForeignKeys[2].RefTable = WorkspacesTable
 	UnsubscribesTable.Annotation = &entsql.Annotation{
 		Table: "unsubscribes",
 	}

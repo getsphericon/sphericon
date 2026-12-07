@@ -23,7 +23,7 @@ model SiteCapturedMessageFields {
   surface: CapturedMessageSurface;
 
   /** The Sending source of a Broadcast or Automation send; null for a Transactional or Test send */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
 
   /** Normalized (lower-cased) recipient address */
   recipient: string;

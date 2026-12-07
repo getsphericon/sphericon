@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -87,11 +88,6 @@ func Destination(v string) predicate.OutboundMessage {
 // ContactID applies equality check predicate on the "contact_id" field. It's identical to ContactIDEQ.
 func ContactID(v int64) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldContactID, v))
-}
-
-// SendingSource applies equality check predicate on the "sending_source" field. It's identical to SendingSourceEQ.
-func SendingSource(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldEQ(FieldSendingSource, v))
 }
 
 // SendingDomain applies equality check predicate on the "sending_domain" field. It's identical to SendingDomainEQ.
@@ -570,58 +566,33 @@ func ContactIDNotNil() predicate.OutboundMessage {
 }
 
 // SendingSourceEQ applies the EQ predicate on the "sending_source" field.
-func SendingSourceEQ(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldEQ(FieldSendingSource, v))
+func SendingSourceEQ(v sendingsource.Kind) predicate.OutboundMessage {
+	vc := v
+	return predicate.OutboundMessage(sql.FieldEQ(FieldSendingSource, vc))
 }
 
 // SendingSourceNEQ applies the NEQ predicate on the "sending_source" field.
-func SendingSourceNEQ(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNEQ(FieldSendingSource, v))
+func SendingSourceNEQ(v sendingsource.Kind) predicate.OutboundMessage {
+	vc := v
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldSendingSource, vc))
 }
 
 // SendingSourceIn applies the In predicate on the "sending_source" field.
-func SendingSourceIn(vs ...string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldIn(FieldSendingSource, vs...))
+func SendingSourceIn(vs ...sendingsource.Kind) predicate.OutboundMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OutboundMessage(sql.FieldIn(FieldSendingSource, v...))
 }
 
 // SendingSourceNotIn applies the NotIn predicate on the "sending_source" field.
-func SendingSourceNotIn(vs ...string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNotIn(FieldSendingSource, vs...))
-}
-
-// SendingSourceGT applies the GT predicate on the "sending_source" field.
-func SendingSourceGT(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldGT(FieldSendingSource, v))
-}
-
-// SendingSourceGTE applies the GTE predicate on the "sending_source" field.
-func SendingSourceGTE(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldGTE(FieldSendingSource, v))
-}
-
-// SendingSourceLT applies the LT predicate on the "sending_source" field.
-func SendingSourceLT(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldLT(FieldSendingSource, v))
-}
-
-// SendingSourceLTE applies the LTE predicate on the "sending_source" field.
-func SendingSourceLTE(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldLTE(FieldSendingSource, v))
-}
-
-// SendingSourceContains applies the Contains predicate on the "sending_source" field.
-func SendingSourceContains(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldContains(FieldSendingSource, v))
-}
-
-// SendingSourceHasPrefix applies the HasPrefix predicate on the "sending_source" field.
-func SendingSourceHasPrefix(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldHasPrefix(FieldSendingSource, v))
-}
-
-// SendingSourceHasSuffix applies the HasSuffix predicate on the "sending_source" field.
-func SendingSourceHasSuffix(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldHasSuffix(FieldSendingSource, v))
+func SendingSourceNotIn(vs ...sendingsource.Kind) predicate.OutboundMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldSendingSource, v...))
 }
 
 // SendingSourceIsNil applies the IsNil predicate on the "sending_source" field.
@@ -632,16 +603,6 @@ func SendingSourceIsNil() predicate.OutboundMessage {
 // SendingSourceNotNil applies the NotNil predicate on the "sending_source" field.
 func SendingSourceNotNil() predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldNotNull(FieldSendingSource))
-}
-
-// SendingSourceEqualFold applies the EqualFold predicate on the "sending_source" field.
-func SendingSourceEqualFold(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldEqualFold(FieldSendingSource, v))
-}
-
-// SendingSourceContainsFold applies the ContainsFold predicate on the "sending_source" field.
-func SendingSourceContainsFold(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldContainsFold(FieldSendingSource, v))
 }
 
 // SendingDomainEQ applies the EQ predicate on the "sending_domain" field.

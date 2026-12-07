@@ -29,7 +29,7 @@ func TestSiteContactsLookupAddressHeldOnlyByACapturedMessage(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	got := lookup(t, c, fixtures.GlobexID, fixtures.CapturedMessageGlobexWelcomeRecipient)
-	assert.Equal(t, siteapi.SiteContactHoldings{CapturedMessages: 1}, *got)
+	assert.Equal(t, heldOnEmail(siteapi.SiteContactHoldings{CapturedMessages: 1}), *got)
 }
 
 // Deleting a Test inbox stops capturing and keeps what it captured until it expires; only a

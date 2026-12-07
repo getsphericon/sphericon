@@ -1,5 +1,8 @@
 import type {
   Author,
+  ChannelConsent,
+  ConsentHistoryEntry,
+  ContactConsent,
   AutomationDraftReview,
   AutomationPeriodResults,
   ContactImportCounts,
@@ -24,6 +27,45 @@ import type {
 } from '../generated/site/types.gen.ts'
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
+
+// A Contact's consent read with no Channel: a Contact without any Destination.
+export const NO_CONSENT: ContactConsent = { channels: [] }
+
+// One Channel of a Contact's consent read: a reachable email address with nothing recorded and no
+// Consent history, unless the fields given say otherwise.
+export function channelConsent(fields: Partial<ChannelConsent>): ChannelConsent {
+  return {
+    channel: 'email',
+    destination: 'ada@example.com',
+    state: 'may_receive',
+    confirmation: null,
+    suppression: null,
+    optOuts: [],
+    engagementTracking: [],
+    history: [],
+    ...fields,
+  }
+}
+
+// One fact of a Consent history: an opt-out of everything recorded by hand, unless the fields given
+// say otherwise.
+export function consentHistoryEntry(fields: Partial<ConsentHistoryEntry>): ConsentHistoryEntry {
+  return {
+    kind: 'opted_out',
+    occurredAt: '2026-01-02T00:00:00Z',
+    changedNothing: false,
+    provenance: null,
+    wording: null,
+    source: null,
+    brand: null,
+    sendingSource: { kind: 'everything' },
+    via: 'manual',
+    message: null,
+    suppressionReason: null,
+    trackingProvenance: null,
+    ...fields,
+  }
+}
 
 export const openFigure = (value: number) => ({ value, confidence: 'low' as const })
 
@@ -309,6 +351,7 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   bounced: 0,
   complained: 0,
   captured: 0,
+  unsubscribed: { email: 0, sms: 0, telegram: 0 },
   revenue: NO_REVENUE,
   revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   links: [],

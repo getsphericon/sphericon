@@ -15,6 +15,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -134,6 +135,31 @@ func TestExternalContactsEraseDoesNotBlockReappearance(t *testing.T) {
 	optOuts, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactErasableEmail), unsubscribe.WorkspaceID(fixtures.InitechID)).IDs(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.UnsubscribeErasableID}, optOuts, "the opt-out outlives the gap")
+}
+
+// How the person stopped is not personal data: the opt-out the Erasure keeps still says it (ADR
+// 0213), as the consent read of the address's next Contact shows.
+func TestExternalContactsEraseKeepsHowTheOptOutWasMade(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	_, err := initechClient(t, env, "contacts:write").UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
+		Destination: fixtures.ContactErasableEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
+	})
+	require.NoError(t, err)
+
+	eraseErasable(t, env)
+
+	created, err := initechClient(t, env, "contacts:write").ContactsCreate(ctx, &externalapi.CreateContactInput{
+		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactErasableEmail),
+	})
+	require.NoError(t, err)
+
+	read := channelOf(t, consentOf(t, initechClient(t, env, "contacts:read"), int64(created.ID)), externalapi.ChannelStateChannelEmail)
+	vias := lo.SliceToMap(read.OptOuts, func(o externalapi.StandingOptOut) (externalapi.SendingSourceKind, externalapi.NilOptOutVia) {
+		return o.SendingSource.Kind, o.Via
+	})
+	assert.Equal(t, externalapi.NewNilOptOutVia(externalapi.OptOutViaManual), vias[externalapi.SendingSourceKindEverything],
+		"the address's next Contact reads the opt-out the Erasure kept, and how it was made")
 }
 
 // The contact.erased signal names the API token that asked for the Erasure.

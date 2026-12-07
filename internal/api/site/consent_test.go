@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -22,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -89,7 +91,7 @@ func TestSitePublicUnsubscribesPerform(t *testing.T) {
 	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
 	url, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  eligibility.SourceBroadcasts, Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+		Source:  sendingsource.Broadcasts(), Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	})
 	require.NoError(t, err)
 	token := tokenAfter(t, url, "/e/u/")
@@ -97,7 +99,7 @@ func TestSitePublicUnsubscribesPerform(t *testing.T) {
 		ok, err := env.DB.Unsubscribe.Query().Where(
 			unsubscribe.WorkspaceID(fixtures.AcmeID),
 			unsubscribe.DestinationEQ(*c.Email),
-			unsubscribe.SendingSourceEQ(eligibility.SourceBroadcasts),
+			unsubscribes.FromSource(sendingsource.Broadcasts()),
 		).Exist(ctx)
 		require.NoError(t, err)
 		return ok
@@ -110,6 +112,31 @@ func TestSitePublicUnsubscribesPerform(t *testing.T) {
 
 	err = anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: "garbage"})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
+
+// An opt-out made on the unsubscribe page a message's link leads to is `link`, in the consent read
+// and on email.unsubscribed.
+func TestAnOptOutOnTheUnsubscribePageIsRecordedAsLink(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	url, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: *c.Email,
+		WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+	})
+	require.NoError(t, err)
+
+	err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, url, "/e/u/")})
+	require.NoError(t, err)
+
+	read := siteChannelOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), siteapi.SiteContactConsentsGetParams{
+		WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(c.ID),
+	}, siteapi.ChannelStateChannelEmail)
+	assert.Equal(t, []siteapi.NilOptOutVia{siteapi.NewNilOptOutVia(siteapi.OptOutViaLink)},
+		lo.Map(read.OptOuts, func(o siteapi.StandingOptOut, _ int) siteapi.NilOptOutVia { return o.Via }))
+	unsubscribed := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
+	vias := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) any { return m.Data["via"] })
+	assert.Equal(t, []any{events.UnsubscribedByLink}, vias)
 }
 
 // ADR 0013: the confirmation event carries the confirming client's address as
@@ -150,7 +177,7 @@ func TestSitePublicConsentWriteFailureIsAnError(t *testing.T) {
 
 	unsubURL, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  eligibility.SourceBroadcasts, Destination: poisoned, WorkspaceID: fixtures.AcmeID,
+		Source:  sendingsource.Broadcasts(), Destination: poisoned, WorkspaceID: fixtures.AcmeID,
 	})
 	require.NoError(t, err)
 	err = anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
@@ -181,7 +208,7 @@ func TestSitePublicConsentOfAnErasedWorkspaceRecordsNothing(t *testing.T) {
 	require.True(t, erased, "Bluth is erased at its erase date")
 
 	unsubURL, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
-		Channel: channels.Email, Source: eligibility.SourceBroadcasts, Destination: address, WorkspaceID: fixtures.BluthID,
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: address, WorkspaceID: fixtures.BluthID,
 	})
 	require.NoError(t, err)
 	unsubErr := anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
@@ -214,7 +241,7 @@ func TestSitePublicConfirmationLiftsAnOptOutOfEverything(t *testing.T) {
 	})
 	require.NoError(t, err)
 	token := tokenAfter(t, url, "/e/confirm/")
-	check := func(source string) eligibility.Decision {
+	check := func(source sendingsource.Source) eligibility.Decision {
 		d, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{
 			Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Mode: eligibility.Marketing(source),
 		})
@@ -228,14 +255,14 @@ func TestSitePublicConfirmationLiftsAnOptOutOfEverything(t *testing.T) {
 	err = anon.SitePublicConfirmationsPerform(ctx, params)
 	require.NoError(t, err)
 
-	fromAutomation := check(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID))
-	fromBroadcasts := check(eligibility.SourceBroadcasts)
+	fromAutomation := check(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))
+	fromBroadcasts := check(sendingsource.Broadcasts())
 	queued := env.QueuedMessages(t, systemevent.EmailResubscribed, systemevent.MarketingConfirmed)
 	assert.True(t, fromAutomation.Eligible, "the opt-out of everything is lifted")
 	assert.Equal(t, skipreason.UnsubscribedSource, fromBroadcasts.Reason, "the per-source opt-out stays")
 	names := lo.Map(queued, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.Name })
 	require.Equal(t, []string{systemevent.EmailResubscribed, systemevent.MarketingConfirmed}, names, "the return comes before the Confirmation")
-	assert.Equal(t, eligibility.SourceEverything, queued[0].Data["source"])
+	assert.Equal(t, string(sendingsource.KindEverything), queued[0].Data["source"])
 	assert.Equal(t, events.ResubscribedViaConfirmation, queued[0].Data["via"])
 
 	err = anon.SitePublicConfirmationsPerform(ctx, params)

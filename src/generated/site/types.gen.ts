@@ -769,6 +769,12 @@ export type AutomationReport = {
    */
   captured: number;
   /**
+   * The unsubscribes recorded through the automation on each Channel, over its whole history: its
+   * `<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's
+   * Events, so their unsubscribes no longer count here
+   */
+  unsubscribed: AutomationUnsubscribed;
+  /**
    * Orders credited to the automation and their net revenue, over its whole history (ADR 0064)
    */
   revenue: MessageRevenue;
@@ -1092,6 +1098,24 @@ export type AutomationTriggerInput = ({
 } & DateTriggerInput);
 
 /**
+ * An automation's unsubscribes on each Channel it sends on
+ */
+export type AutomationUnsubscribed = {
+  /**
+   * `email.unsubscribed` Events that name the automation
+   */
+  email: number;
+  /**
+   * `sms.unsubscribed` Events that name the automation
+   */
+  sms: number;
+  /**
+   * `telegram.unsubscribed` Events that name the automation
+   */
+  telegram: number;
+};
+
+/**
  * One version of an automation's definition: what publishing makes it do (ADR 0065)
  */
 export type AutomationVersion = {
@@ -1403,10 +1427,8 @@ export type BranchConditionNode = ({
 } & BirthdayLeaf) | ({
   kind: 'tag';
 } & TagLeaf) | ({
-  kind: 'telegram';
-} & TelegramLeaf) | ({
-  kind: 'sms';
-} & SmsLeaf) | ({
+  kind: 'channelState';
+} & ChannelStateLeaf) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeaf) | ({
   kind: 'customField';
@@ -1431,10 +1453,8 @@ export type BranchConditionNodeInput = ({
 } & BirthdayLeafInput) | ({
   kind: 'tag';
 } & TagLeafInput) | ({
-  kind: 'telegram';
-} & TelegramLeafInput) | ({
-  kind: 'sms';
-} & SmsLeafInput) | ({
+  kind: 'channelState';
+} & ChannelStateLeafInput) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeafInput) | ({
   kind: 'customField';
@@ -1821,6 +1841,138 @@ export const CapturedMessageSurface = {
 export type CapturedMessageSurface = typeof CapturedMessageSurface[keyof typeof CapturedMessageSurface];
 
 /**
+ * A Contact's consent on one Channel it has, or had, a Destination on
+ */
+export type ChannelConsent = {
+  /**
+   * The Channel
+   */
+  channel: ChannelStateChannel;
+  /**
+   * The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best; null when the Contact has none on the Channel now and only its history is read
+   */
+  destination: string | null;
+  /**
+   * The Destination's standing as a Broadcast meets it; `none` on an entry of history only
+   */
+  state: ChannelState;
+  /**
+   * The Destination's Confirmation; null when it holds none
+   */
+  confirmation: DestinationConfirmation | null;
+  /**
+   * The Suppression standing on the Destination; null when none stands
+   */
+  suppression: DestinationSuppression | null;
+  /**
+   * Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out of one Automation is listed though the state reads `may_receive`
+   */
+  optOuts: Array<StandingOptOut>;
+  /**
+   * The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram` the Telegram user of each of its chats
+   */
+  engagementTracking: Array<EngagementTrackingConsent>;
+  /**
+   * The Consent history of each Destination whose consent rows or consent Events name it, the current one first, then past ones by their latest fact
+   */
+  history: Array<DestinationConsentHistory>;
+};
+
+/**
+ * A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
+ * Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
+ * the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or
+ * of Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
+ * `may_receive`. On Telegram a Contact reads as the chat that fares best.
+ */
+export const ChannelState = {
+  NONE: 'none',
+  MAY_RECEIVE: 'may_receive',
+  NEEDS_CONFIRMATION: 'needs_confirmation',
+  OPTED_OUT: 'opted_out',
+  SUPPRESSED: 'suppressed'
+} as const;
+
+/**
+ * A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
+ * Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
+ * the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or
+ * of Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
+ * `may_receive`. On Telegram a Contact reads as the chat that fares best.
+ */
+export type ChannelState = typeof ChannelState[keyof typeof ChannelState];
+
+/**
+ * A Channel a Contact has a Channel state on
+ */
+export const ChannelStateChannel = {
+  EMAIL: 'email',
+  SMS: 'sms',
+  TELEGRAM: 'telegram'
+} as const;
+
+/**
+ * A Channel a Contact has a Channel state on
+ */
+export type ChannelStateChannel = typeof ChannelStateChannel[keyof typeof ChannelStateChannel];
+
+/**
+ * A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`.
+ */
+export type ChannelStateLeaf = {
+  kind: 'channelState';
+  /**
+   * The Channel whose state is tested
+   */
+  channel: ChannelStateChannel;
+  /**
+   * Whether the state is one of the states, or none of them
+   */
+  operator: ChannelStateOperator;
+  /**
+   * The states compared with
+   */
+  states: Array<ChannelState>;
+};
+
+/**
+ * A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`.
+ */
+export type ChannelStateLeafInput = {
+  kind: 'channelState';
+  /**
+   * The Channel whose state is tested
+   */
+  channel: ChannelStateChannel;
+  /**
+   * Whether the state is one of the states, or none of them
+   */
+  operator: ChannelStateOperator;
+  /**
+   * The states compared with
+   */
+  states: Array<ChannelState>;
+};
+
+/**
+ * Whether a Contact's Channel state is one of the states named, or none of them
+ */
+export const ChannelStateOperator = { IS: 'is', IS_NOT: 'isNot' } as const;
+
+/**
+ * Whether a Contact's Channel state is one of the states named, or none of them
+ */
+export type ChannelStateOperator = typeof ChannelStateOperator[keyof typeof ChannelStateOperator];
+
+/**
  * The CNAME record to publish: `host` must point at `target`
  */
 export type CnameRecord = {
@@ -1902,6 +2054,78 @@ export type ConsentEvidence = {
 };
 
 /**
+ * One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest
+ */
+export type ConsentHistoryEntry = {
+  /**
+   * What the fact is
+   */
+  kind: ConsentHistoryKind;
+  /**
+   * When it occurred
+   */
+  occurredAt: Timestamp;
+  /**
+   * An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect
+   */
+  changedNothing: boolean;
+  /**
+   * How a Confirmation was obtained; null on every other kind
+   */
+  provenance: ConfirmationProvenance | null;
+  /**
+   * The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one
+   */
+  wording: string | null;
+  /**
+   * Where a Confirmation's consent was collected, as an import or the API brought it; null without one
+   */
+  source: string | null;
+  /**
+   * The brand a Confirmation's evidence names, as an import or the API brought it; null without one
+   */
+  brand: string | null;
+  /**
+   * The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
+   */
+  sendingSource: SendingSource | null;
+  /**
+   * How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+   */
+  via: OptOutVia | null;
+  /**
+   * The message whose link or button an opt-out used; null when it names none
+   */
+  message: OptOutMessage | null;
+  /**
+   * Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind
+   */
+  suppressionReason: SuppressionReason | null;
+  /**
+   * Who recorded an Engagement tracking consent; null on every other kind
+   */
+  trackingProvenance: EngagementTrackingProvenance | null;
+};
+
+/**
+ * What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied
+ */
+export const ConsentHistoryKind = {
+  CONFIRMED: 'confirmed',
+  OPTED_OUT: 'opted_out',
+  RETURNED: 'returned',
+  SUPPRESSED: 'suppressed',
+  SUPPRESSION_LIFTED: 'suppression_lifted',
+  TRACKING_GRANTED: 'tracking_granted',
+  TRACKING_DENIED: 'tracking_denied'
+} as const;
+
+/**
+ * What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied
+ */
+export type ConsentHistoryKind = typeof ConsentHistoryKind[keyof typeof ConsentHistoryKind];
+
+/**
  * A text attribute of a Contact
  */
 export const ContactAttribute = {
@@ -1922,12 +2146,21 @@ export const ContactAttribute = {
 export type ContactAttribute = typeof ContactAttribute[keyof typeof ContactAttribute];
 
 /**
+ * A Contact's consent on every Channel it has, or had, a Destination on
+ */
+export type ContactConsent = {
+  /**
+   * One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history
+   */
+  channels: Array<ChannelConsent>;
+};
+
+/**
  * A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
  * its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,
  * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
  * A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
- * `<channel>.state` (`may_receive`, `needs_confirmation`, `opted_out`, `suppressed`, empty for no
- * destination), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
+ * `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
  * `everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),
  * `<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and
  * `<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an
@@ -1960,24 +2193,13 @@ export const ContactCsvColumn = {
  * its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,
  * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
  * A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
- * `<channel>.state` (`may_receive`, `needs_confirmation`, `opted_out`, `suppressed`, empty for no
- * destination), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
+ * `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
  * `everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),
  * `<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and
  * `<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an
  * export maps onto an import by itself.
  */
 export type ContactCsvColumn = typeof ContactCsvColumn[keyof typeof ContactCsvColumn];
-
-/**
- * The Engagement tracking consent of each Destination of a contact: its email address, its phone, and the Telegram user of each of its chats
- */
-export type ContactEngagementTracking = {
-  /**
-   * One entry per Destination of the contact; empty when it has none
-   */
-  destinations: Array<EngagementTrackingConsent>;
-};
 
 /**
  * The contact's place in one broadcast's audience (how its send ended, and whether it was opened or clicked, is in `outboundMessages`)
@@ -2229,9 +2451,9 @@ export type ContactExportOutboundMessage = {
    */
   destinations: Array<string> | null;
   /**
-   * Sending source
+   * The unsubscribe Sending source; null for a transactional or confirmation message
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Sending domain
    */
@@ -2412,9 +2634,9 @@ export type ContactExportUnsubscribe = {
   /**
    * The sending source (kind of mail) opted out of
    */
-  sendingSource: string;
+  sendingSource: SendingSource;
   /**
-   * How the person stopped; null on email
+   * How the person stopped; null on an opt-out recorded before every opt-out said how
    */
   via: OptOutVia | null;
   /**
@@ -3188,6 +3410,20 @@ export const ContactImportWarning = { DISPOSABLE_EMAIL: 'disposable_email', ROLE
 export type ContactImportWarning = typeof ContactImportWarning[keyof typeof ContactImportWarning];
 
 /**
+ * An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page
+ */
+export type ContactOptOutInput = {
+  /**
+   * The Channel of the contact's Destination that opted out
+   */
+  channel: ChannelStateChannel;
+  /**
+   * The Sending source the person left: on `email` `broadcasts`, `everything` or an unarchived Automation of the Workspace whose live version has an email step; on `sms` and `telegram` `everything` only
+   */
+  sendingSource: SendingSourceInput;
+};
+
+/**
  * One figure of a Control group period, for the Control group and for the rest of the Contacts:
  * the difference is the rest's minus the Control group's, which is what the marketing adds, with
  * its 95% confidence interval
@@ -3788,6 +4024,64 @@ export type DeferralCauseCount = {
    * Sends whose latest Deferral was for it and that still wait
    */
   count: number;
+};
+
+/**
+ * The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an imported one carries
+ */
+export type DestinationConfirmation = {
+  /**
+   * How the consent was obtained
+   */
+  provenance: ConfirmationProvenance;
+  /**
+   * The consent wording the person was shown, as an import or the API brought it; null when the Confirmation carries no evidence
+   */
+  wording: string | null;
+  /**
+   * Where the consent was collected, as an import or the API brought it; null when the Confirmation carries no evidence
+   */
+  source: string | null;
+  /**
+   * The brand the person agreed to hear from, as an import or the API brought it; null when the Confirmation carries no evidence
+   */
+  brand: string | null;
+  /**
+   * When the person consented
+   */
+  confirmedAt: Timestamp;
+};
+
+/**
+ * The Consent history of one Destination of the Contact's on a Channel, current or past
+ */
+export type DestinationConsentHistory = {
+  /**
+   * The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for facts of a Telegram user the Contact has no chat with and no row names
+   */
+  destination: string | null;
+  /**
+   * Whether the Contact holds the Destination now: false for an address an Update replaced or a key a Merge dropped
+   */
+  current: boolean;
+  /**
+   * The Destination's facts in the order they occurred
+   */
+  entries: Array<ConsentHistoryEntry>;
+};
+
+/**
+ * The Suppression standing on a Destination: why, and since when
+ */
+export type DestinationSuppression = {
+  /**
+   * Why the Destination is suppressed
+   */
+  reason: SuppressionReason;
+  /**
+   * When the Suppression was made
+   */
+  suppressedAt: Timestamp;
 };
 
 /**
@@ -4824,12 +5118,12 @@ export const GrantableScope = {
 export type GrantableScope = typeof GrantableScope[keyof typeof GrantableScope];
 
 /**
- * Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted
+ * Whether a Contact has a Tag
  */
 export const HasOperator = { HAS: 'has', DOES_NOT_HAVE: 'doesNotHave' } as const;
 
 /**
- * Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted
+ * Whether a Contact has a Tag
  */
 export type HasOperator = typeof HasOperator[keyof typeof HasOperator];
 
@@ -5520,20 +5814,35 @@ export type OpenRate = {
 };
 
 /**
- * How a person stopped on a Channel other than email (ADR 0077): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link (link), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
+ * The message an opt-out answered, by its Broadcast or its Automation
+ */
+export type OptOutMessage = {
+  /**
+   * The Broadcast whose message the person answered; null when the message was an Automation's
+   */
+  broadcastId: EntityId | null;
+  /**
+   * The Automation whose message the person answered; null when the message was a Broadcast's
+   */
+  automationId: EntityId | null;
+};
+
+/**
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
  */
 export const OptOutVia = {
   KEYWORD: 'keyword',
   BUTTON: 'button',
   BLOCK: 'block',
   LINK: 'link',
+  ONE_CLICK: 'one_click',
   REFUSED_SEND: 'refused_send',
   MANUAL: 'manual',
   IMPORTED: 'imported'
 } as const;
 
 /**
- * How a person stopped on a Channel other than email (ADR 0077): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link (link), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
 
@@ -6409,10 +6718,8 @@ export type RuleConditionNode = ({
 } & BirthdayLeaf) | ({
   kind: 'tag';
 } & TagLeaf) | ({
-  kind: 'telegram';
-} & TelegramLeaf) | ({
-  kind: 'sms';
-} & SmsLeaf) | ({
+  kind: 'channelState';
+} & ChannelStateLeaf) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeaf) | ({
   kind: 'customField';
@@ -6435,10 +6742,8 @@ export type RuleConditionNodeInput = ({
 } & BirthdayLeafInput) | ({
   kind: 'tag';
 } & TagLeafInput) | ({
-  kind: 'telegram';
-} & TelegramLeafInput) | ({
-  kind: 'sms';
-} & SmsLeafInput) | ({
+  kind: 'channelState';
+} & ChannelStateLeafInput) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeafInput) | ({
   kind: 'customField';
@@ -6696,10 +7001,8 @@ export type SegmentConditionNode = ({
 } & BirthdayLeaf) | ({
   kind: 'tag';
 } & TagLeaf) | ({
-  kind: 'telegram';
-} & TelegramLeaf) | ({
-  kind: 'sms';
-} & SmsLeaf) | ({
+  kind: 'channelState';
+} & ChannelStateLeaf) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeaf) | ({
   kind: 'customField';
@@ -6720,10 +7023,8 @@ export type SegmentConditionNodeInput = ({
 } & BirthdayLeafInput) | ({
   kind: 'tag';
 } & TagLeafInput) | ({
-  kind: 'telegram';
-} & TelegramLeafInput) | ({
-  kind: 'sms';
-} & SmsLeafInput) | ({
+  kind: 'channelState';
+} & ChannelStateLeafInput) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeafInput) | ({
   kind: 'customField';
@@ -6932,6 +7233,36 @@ export type SendingRules = {
    */
   sendingWindows: Array<SendingWindow>;
 };
+
+/**
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id
+ */
+export type SendingSource = {
+  kind: SendingSourceKind;
+  /**
+   * The Automation of an `automation` source; absent on every other kind
+   */
+  automationId?: EntityId;
+};
+
+/**
+ * A Sending source a request names (ADR 0148)
+ */
+export type SendingSourceInput = {
+  kind: SendingSourceKind;
+  /**
+   * The Automation of an `automation` source; absent on every other kind
+   */
+  automationId?: EntityId;
+};
+
+export const SendingSourceKind = {
+  EVERYTHING: 'everything',
+  BROADCASTS: 'broadcasts',
+  AUTOMATION: 'automation'
+} as const;
+
+export type SendingSourceKind = typeof SendingSourceKind[keyof typeof SendingSourceKind];
 
 /**
  * One of the Workspace's Sending windows (ADR 0134): the hours of each day of the week, in the
@@ -8916,7 +9247,7 @@ export type SiteCapturedMessageFields = {
   /**
    * The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Normalized (lower-cased) recipient address
    */
@@ -8974,7 +9305,7 @@ export type SiteCapturedMessageResource = {
   /**
    * The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Normalized (lower-cased) recipient address
    */
@@ -9040,7 +9371,7 @@ export type SiteCapturedMessageSummary = {
   /**
    * The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
    */
-  sendingSource: string | null;
+  sendingSource: SendingSource | null;
   /**
    * Normalized (lower-cased) recipient address
    */
@@ -9183,13 +9514,17 @@ export type SiteConnectionResource = {
 };
 
 /**
- * What to export: a segment's contacts, or all of them, with the columns chosen
+ * What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen
  */
 export type SiteContactCsvExportInput = {
   /**
    * The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent
    */
   segmentId?: EntityId;
+  /**
+   * Narrows the contacts as the Contacts list's filter does, the segment's when one is named
+   */
+  filter?: SiteContactsFilterInput;
   /**
    * The columns, in the order the file has them; a column named twice comes once. At least one.
    */
@@ -9316,33 +9651,53 @@ export type SiteContactFieldsAsIs = {
 };
 
 /**
- * What a Workspace holds for one email address, as counts only (a Privacy request lookup). Nothing held is all zeros and `contactHeld: false`.
+ * What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,
+ * and the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
+ * zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,
+ * the form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,
+ * Suppressions and tracking refusals are read, since Export and Erasure find a person by email address.
  */
 export type SiteContactHoldings = {
   /**
-   * Whether a Contact holds the address
+   * How the address typed was read
+   */
+  addressKind: SiteHoldingsAddressKind;
+  /**
+   * Whether a Contact holds the address; always false on a phone number
    */
   contactHeld: boolean;
   /**
-   * Events of the Contact holding the address, or carrying the address
+   * Events of the Contact holding the address, or carrying the address; 0 on a phone number
    */
   events: number;
   /**
-   * Delivery records (outbound messages) to the address
+   * Delivery records (outbound messages) to the address; 0 on a phone number
    */
   deliveryRecords: number;
   /**
-   * Unsubscribes on the address
+   * Unsubscribes on the address or number
    */
   unsubscribes: number;
   /**
-   * Suppressions on the address
+   * Suppressions on the address or number, lifted ones included
    */
   suppressions: number;
   /**
-   * Captured messages (Test inbox) sent to the address; a count, never their content
+   * Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number
    */
   capturedMessages: number;
+  /**
+   * The opt-outs that stand for the address or number, oldest first
+   */
+  standingOptOuts: Array<SiteHeldOptOut>;
+  /**
+   * The Suppressions that stand for the address or number (not lifted), oldest first
+   */
+  activeSuppressions: Array<SiteHeldSuppression>;
+  /**
+   * The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they were first recorded
+   */
+  trackingRefusals: Array<SiteHeldTrackingRefusal>;
 };
 
 /**
@@ -9522,6 +9877,40 @@ export type SiteContactTimelinePoint = {
   day: string;
   action: string;
   count: number;
+};
+
+/**
+ * The Contacts list's filter, as a CSV export of the filtered list carries it
+ */
+export type SiteContactsFilterInput = {
+  /**
+   * As the list's `email`
+   */
+  email?: string;
+  /**
+   * As the list's `tag`
+   */
+  tag?: string;
+  /**
+   * As the list's `country`
+   */
+  country?: CountryCode;
+  /**
+   * As the list's `emailState`
+   */
+  emailState?: Array<ChannelState>;
+  /**
+   * As the list's `smsState`
+   */
+  smsState?: Array<ChannelState>;
+  /**
+   * As the list's `telegramState`
+   */
+  telegramState?: Array<ChannelState>;
+  /**
+   * As the list's `emailOptedOutOf` with its `emailOptedOutOfAutomationId`
+   */
+  emailOptedOutOf?: SendingSourceInput;
 };
 
 /**
@@ -10417,6 +10806,76 @@ export type SiteEventResource = {
 export type SiteForgotPasswordInput = {
   email: EmailAddress;
 };
+
+/**
+ * An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped
+ */
+export type SiteHeldOptOut = {
+  /**
+   * The Channel the opt-out is on
+   */
+  channel: ChannelStateChannel;
+  /**
+   * The Sending source opted out of
+   */
+  sendingSource: SendingSource;
+  /**
+   * The name of the Automation of an `automation` source, archived or not; null on every other kind
+   */
+  automationName: string | null;
+  /**
+   * How the person stopped; null on an opt-out recorded before every opt-out said how
+   */
+  via: OptOutVia | null;
+  /**
+   * When the opt-out was recorded
+   */
+  optedOutAt: Timestamp;
+};
+
+/**
+ * A Suppression that stands for a looked-up address or number
+ */
+export type SiteHeldSuppression = {
+  /**
+   * The Channel the Suppression is on
+   */
+  channel: SuppressionChannel;
+  /**
+   * Why the destination is suppressed
+   */
+  reason: SuppressionReason;
+  /**
+   * When the Suppression was recorded
+   */
+  suppressedAt: Timestamp;
+};
+
+/**
+ * An Engagement tracking refusal that stands for a looked-up address or number (ADR 0120). It
+ * carries no time: its row is rewritten when its Destination changes form (an Erasure keeps a
+ * number by its hash), so the time it holds is not the refusal's.
+ */
+export type SiteHeldTrackingRefusal = {
+  /**
+   * The Channel the refusal is on
+   */
+  channel: EngagementTrackingChannel;
+  /**
+   * Who recorded the refusal
+   */
+  provenance: EngagementTrackingProvenance;
+};
+
+/**
+ * How a Privacy request lookup read the address typed: as an email address, or as a phone number
+ */
+export const SiteHoldingsAddressKind = { EMAIL_ADDRESS: 'email_address', PHONE_NUMBER: 'phone_number' } as const;
+
+/**
+ * How a Privacy request lookup read the address typed: as an email address, or as a phone number
+ */
+export type SiteHoldingsAddressKind = typeof SiteHoldingsAddressKind[keyof typeof SiteHoldingsAddressKind];
 
 /**
  * The provider to link, and the proof of identity a link asks for
@@ -15623,30 +16082,6 @@ export const SmsFromKind = {
 export type SmsFromKind = typeof SmsFromKind[keyof typeof SmsFromKind];
 
 /**
- * A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no
- * SMS opt-out or Suppression
- */
-export type SmsLeaf = {
-  kind: 'sms';
-  /**
-   * Has one or does not
-   */
-  operator: HasOperator;
-};
-
-/**
- * A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no
- * SMS opt-out or Suppression
- */
-export type SmsLeafInput = {
-  kind: 'sms';
-  /**
-   * Has one or does not
-   */
-  operator: HasOperator;
-};
-
-/**
  * The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped
  */
 export type SmsOptOut = {
@@ -15886,6 +16321,28 @@ export type SplitStepInput = {
    * The paths, in order: two to ten
    */
   paths: Array<SplitPathInput>;
+};
+
+/**
+ * An opt-out that stands on a Destination: the Sending source the person left, when, how, and the message it answered
+ */
+export type StandingOptOut = {
+  /**
+   * The Sending source opted out of
+   */
+  sendingSource: SendingSource;
+  /**
+   * When the person opted out
+   */
+  optedOutAt: Timestamp;
+  /**
+   * How the person stopped; null on an opt-out recorded before the way was kept
+   */
+  via: OptOutVia | null;
+  /**
+   * The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named
+   */
+  message: OptOutMessage | null;
 };
 
 /**
@@ -16190,28 +16647,6 @@ export type TelegramConfigInput = {
    * The bot token
    */
   token: string;
-};
-
-/**
- * A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor
- */
-export type TelegramLeaf = {
-  kind: 'telegram';
-  /**
-   * Has one or does not
-   */
-  operator: HasOperator;
-};
-
-/**
- * A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor
- */
-export type TelegramLeafInput = {
-  kind: 'telegram';
-  /**
-   * Has one or does not
-   */
-  operator: HasOperator;
 };
 
 /**
@@ -16921,10 +17356,8 @@ export type WaitForEventConditionNode = ({
 } & BirthdayLeaf) | ({
   kind: 'tag';
 } & TagLeaf) | ({
-  kind: 'telegram';
-} & TelegramLeaf) | ({
-  kind: 'sms';
-} & SmsLeaf) | ({
+  kind: 'channelState';
+} & ChannelStateLeaf) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeaf) | ({
   kind: 'customField';
@@ -16948,10 +17381,8 @@ export type WaitForEventConditionNodeInput = ({
 } & BirthdayLeafInput) | ({
   kind: 'tag';
 } & TagLeafInput) | ({
-  kind: 'telegram';
-} & TelegramLeafInput) | ({
-  kind: 'sms';
-} & SmsLeafInput) | ({
+  kind: 'channelState';
+} & ChannelStateLeafInput) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeafInput) | ({
   kind: 'customField';
@@ -17533,6 +17964,11 @@ export type SiteAutomationsListFilterDirection = SortDirection;
 export type SiteAutomationsListFilterName = string;
 
 /**
+ * true keeps the automations whose live version has an email step, in any of its paths
+ */
+export type SiteAutomationsListFilterSendsEmail = boolean;
+
+/**
  * What the list is ordered by; the default is createdAt
  */
 export type SiteAutomationsListFilterSort = SiteAutomationsSort;
@@ -17646,9 +18082,36 @@ export type SiteContactsListFilterCountry = CountryCode;
 export type SiteContactsListFilterEmail = string;
 
 /**
+ * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
+ * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
+ * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
+ */
+export type SiteContactsListFilterEmailOptedOutOf = SendingSourceKind;
+
+/**
+ * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
+ */
+export type SiteContactsListFilterEmailOptedOutOfAutomationId = EntityId;
+
+/**
+ * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+ */
+export type SiteContactsListFilterEmailState = Array<ChannelState>;
+
+/**
+ * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+ */
+export type SiteContactsListFilterSmsState = Array<ChannelState>;
+
+/**
  * Keeps the contacts that carry the Tag of this exact name
  */
 export type SiteContactsListFilterTag = string;
+
+/**
+ * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+ */
+export type SiteContactsListFilterTelegramState = Array<ChannelState>;
 
 /**
  * Unique identifier
@@ -20594,6 +21057,10 @@ export type SiteAutomationsListData = {
      */
     state?: SiteAutomationState;
     /**
+     * true keeps the automations whose live version has an email step, in any of its paths
+     */
+    sendsEmail?: boolean;
+    /**
      * What the list is ordered by; the default is createdAt
      */
     sort?: SiteAutomationsSort;
@@ -22894,6 +23361,28 @@ export type SiteContactsListData = {
      * Keeps the contacts in this country
      */
     country?: CountryCode;
+    /**
+     * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+     */
+    emailState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+     */
+    smsState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+     */
+    telegramState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
+     * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
+     * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
+     */
+    emailOptedOutOf?: SendingSourceKind;
+    /**
+     * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
+     */
+    emailOptedOutOfAutomationId?: EntityId;
   };
   url: '/workspaces/{workspaceId}/contacts';
 };
@@ -23076,10 +23565,12 @@ export type SiteContactsLookupData = {
   };
   query: {
     /**
-     * The email address, as typed. The schema checks no format: the server trims and lowercases
-     * it, and refuses it (422) unless it is a single plain address.
+     * The email address or the phone number, as typed. The schema checks no format: the server
+     * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
+     * phone number with its country code, and refuses it (422) unless it is a single plain address
+     * or a valid number.
      */
-    email: string;
+    address: string;
   };
   url: '/workspaces/{workspaceId}/contacts/lookup';
 };
@@ -23177,17 +23668,17 @@ export type SiteConfirmationRequestsCreateResponses = {
 
 export type SiteConfirmationRequestsCreateResponse = SiteConfirmationRequestsCreateResponses[keyof SiteConfirmationRequestsCreateResponses];
 
-export type SiteEngagementTrackingGetData = {
+export type SiteContactConsentsGetData = {
   body?: never;
   path: {
     workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking';
+  url: '/workspaces/{workspaceId}/contacts/{contactId}/consent';
 };
 
-export type SiteEngagementTrackingGetErrors = {
+export type SiteContactConsentsGetErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -23199,16 +23690,16 @@ export type SiteEngagementTrackingGetErrors = {
   default: ProblemDetails;
 };
 
-export type SiteEngagementTrackingGetError = SiteEngagementTrackingGetErrors[keyof SiteEngagementTrackingGetErrors];
+export type SiteContactConsentsGetError = SiteContactConsentsGetErrors[keyof SiteContactConsentsGetErrors];
 
-export type SiteEngagementTrackingGetResponses = {
+export type SiteContactConsentsGetResponses = {
   /**
    * The request has succeeded.
    */
-  200: ContactEngagementTracking;
+  200: ContactConsent;
 };
 
-export type SiteEngagementTrackingGetResponse = SiteEngagementTrackingGetResponses[keyof SiteEngagementTrackingGetResponses];
+export type SiteContactConsentsGetResponse = SiteContactConsentsGetResponses[keyof SiteContactConsentsGetResponses];
 
 export type SiteEngagementTrackingCreateData = {
   body: SiteRecordEngagementTrackingInput;
@@ -23243,6 +23734,39 @@ export type SiteEngagementTrackingCreateResponses = {
 
 export type SiteEngagementTrackingCreateResponse = SiteEngagementTrackingCreateResponses[keyof SiteEngagementTrackingCreateResponses];
 
+export type SiteContactOptOutsCreateData = {
+  body: ContactOptOutInput;
+  path: {
+    workspaceId: EntityId;
+    contactId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/contacts/{contactId}/opt-outs';
+};
+
+export type SiteContactOptOutsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteContactOptOutsCreateError = SiteContactOptOutsCreateErrors[keyof SiteContactOptOutsCreateErrors];
+
+export type SiteContactOptOutsCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ContactConsent;
+};
+
+export type SiteContactOptOutsCreateResponse = SiteContactOptOutsCreateResponses[keyof SiteContactOptOutsCreateResponses];
+
 export type SiteSmsConsentsConfirmData = {
   body: ConsentEvidence;
   path: {
@@ -23275,72 +23799,6 @@ export type SiteSmsConsentsConfirmResponses = {
 };
 
 export type SiteSmsConsentsConfirmResponse = SiteSmsConsentsConfirmResponses[keyof SiteSmsConsentsConfirmResponses];
-
-export type SiteSmsConsentsGetData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    contactId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{contactId}/sms-consent';
-};
-
-export type SiteSmsConsentsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsConsentsGetError = SiteSmsConsentsGetErrors[keyof SiteSmsConsentsGetErrors];
-
-export type SiteSmsConsentsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SmsConsent;
-};
-
-export type SiteSmsConsentsGetResponse = SiteSmsConsentsGetResponses[keyof SiteSmsConsentsGetResponses];
-
-export type SiteSmsConsentsOptOutData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    contactId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{contactId}/sms-opt-outs';
-};
-
-export type SiteSmsConsentsOptOutErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsConsentsOptOutError = SiteSmsConsentsOptOutErrors[keyof SiteSmsConsentsOptOutErrors];
-
-export type SiteSmsConsentsOptOutResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SmsConsent;
-};
-
-export type SiteSmsConsentsOptOutResponse = SiteSmsConsentsOptOutResponses[keyof SiteSmsConsentsOptOutResponses];
 
 export type SiteTagsListForContactData = {
   body?: never;
@@ -24016,6 +24474,15 @@ export type SiteEventsListData = {
      * Filter by the email associated with the event
      */
     email?: string;
+    /**
+     * Filter by the Broadcast whose message the event is about
+     */
+    broadcastId?: EntityId;
+    /**
+     * Filter by the Automation the event is about (an Enrollment's, or the one whose message it
+     * is about)
+     */
+    automationId?: EntityId;
     /**
      * List the opens and clicks made by software (machine engagement) too; omitted, they are left out
      */
