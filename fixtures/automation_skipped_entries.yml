@@ -24,11 +24,11 @@
     updated_at: '{{daysAgo 3}}',
   }
 - {
-    id: 3, # fixture: SkippedEntryExpired
+    id: 3, # fixture: SkippedEntryOld
     automation_id: 100,
     contact_id: 100,
     workspace_id: 1,
-    source_id: 'fixture:skipped-expired',
+    source_id: 'fixture:skipped-old',
     reason: once,
     occurred_at: '{{daysAgo 500}}',
     created_at: '{{daysAgo 500}}',

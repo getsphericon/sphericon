@@ -129,12 +129,12 @@
 
 # A Firing 500 days old, of RuleVipOnly, kept whatever its age (ADR 0215). Its recent counterpart
 # is RuleFiringDone.
-- id: 102 # fixture: RuleFiringExpired
+- id: 102 # fixture: RuleFiringOld
   rule_id: 101
   version_id: 101
   contact_id: 1
   action: rule_vip
-  source_id: 'fixture:rule-firing-expired'
+  source_id: 'fixture:rule-firing-old'
   results: '[{"type":"apply_tag","status":"succeeded"}]'
   completed_at: '{{daysAgo 500}}'
   workspace_id: 1

@@ -348,19 +348,19 @@
 
 # --- Old Events: rows 500 days old of every kind of action (deliveries, opens, bounces,
 # consent, complaints, unsubscribes), kept whatever their age (ADR 0215). ---
-- id: 300 # fixture: EventOldAnalytical
+- id: 300 # fixture: EventOldPageView
   email: old300@example.com
   action: page_view
   workspace_id: 1
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
-- id: 301 # fixture: EventOldAnalyticalSent
+- id: 301 # fixture: EventOldSent
   email: old301@example.com
   action: email.sent
   workspace_id: 1
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
-- id: 302 # fixture: EventOldAnalyticalSoftBounce
+- id: 302 # fixture: EventOldSoftBounce
   email: old302@example.com
   action: email.bounced
   properties: '{"bounceKind":"soft"}'
@@ -412,7 +412,7 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
-- id: 310 # fixture: EventRecentAnalytical
+- id: 310 # fixture: EventPageView300DaysOld
   email: old310@example.com
   action: page_view
   workspace_id: 1
@@ -6533,7 +6533,7 @@
   created_at: '{{daysAgo 4}}'
 - id: 7223
   contact_id: 7218
-  email: pruned@emporium.test
+  email: month-ago@emporium.test
   action: email.clicked
   properties: '{"outboundMessageId":7218,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201

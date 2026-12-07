@@ -20,7 +20,7 @@ import (
 // oldEvents are the fixture Events 500 days old, of every kind of action: deliveries, opens and
 // bounces as much as consent proof, complaints and unsubscribes.
 var oldEvents = []int64{
-	fixtures.EventOldAnalyticalID, fixtures.EventOldAnalyticalSentID, fixtures.EventOldAnalyticalSoftBounceID,
+	fixtures.EventOldPageViewID, fixtures.EventOldSentID, fixtures.EventOldSoftBounceID,
 	fixtures.EventOldDeliveredID, fixtures.EventOldDelayedID, fixtures.EventOldDroppedID,
 	fixtures.EventOldConfirmedID, fixtures.EventOldSmsConfirmedID, fixtures.EventOldComplainedID,
 	fixtures.EventOldUnsubscribedID, fixtures.EventOldHardBounceID, fixtures.EventOldSmsUnsubscribedID,
@@ -47,10 +47,10 @@ func TestTheDailyJobsKeepEveryFactWhateverItsAge(t *testing.T) {
 
 	kept := env.DB.Event.Query().Where(event.IDIn(oldEvents...)).IDsX(ctx)
 	assert.ElementsMatch(t, oldEvents, kept, "Events of every action")
-	firings := env.DB.RuleFiring.Query().Where(rulefiring.IDIn(fixtures.RuleFiringExpiredID, fixtures.RuleFiringDoneID)).IDsX(ctx)
-	assert.ElementsMatch(t, []int64{fixtures.RuleFiringExpiredID, fixtures.RuleFiringDoneID}, firings)
-	skipped := env.DB.AutomationSkippedEntry.Query().Where(automationskippedentry.ID(fixtures.SkippedEntryExpiredID)).IDsX(ctx)
-	assert.Equal(t, []int64{fixtures.SkippedEntryExpiredID}, skipped)
+	firings := env.DB.RuleFiring.Query().Where(rulefiring.IDIn(fixtures.RuleFiringOldID, fixtures.RuleFiringDoneID)).IDsX(ctx)
+	assert.ElementsMatch(t, []int64{fixtures.RuleFiringOldID, fixtures.RuleFiringDoneID}, firings)
+	skipped := env.DB.AutomationSkippedEntry.Query().Where(automationskippedentry.ID(fixtures.SkippedEntryOldID)).IDsX(ctx)
+	assert.Equal(t, []int64{fixtures.SkippedEntryOldID}, skipped)
 	erasures := env.DB.Erasure.Query().Where(erasure.IDIn(fixtures.AcmeOldErasureID, fixtures.AcmeRecentErasureID)).IDsX(ctx)
 	assert.ElementsMatch(t, []int64{fixtures.AcmeOldErasureID, fixtures.AcmeRecentErasureID}, erasures)
 }

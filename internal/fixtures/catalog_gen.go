@@ -1411,6 +1411,10 @@ const (
 	ContactClickerLaterWinsEmail = "later@emporium.test"
 	// ContactClickerLaterWinsID is from fixtures/contacts.
 	ContactClickerLaterWinsID = 7212
+	// ContactClickerMonthAgoEmail is from fixtures/contacts.
+	ContactClickerMonthAgoEmail = "month-ago@emporium.test"
+	// ContactClickerMonthAgoID is from fixtures/contacts.
+	ContactClickerMonthAgoID = 7218
 	// ContactClickerNoMessageEmail is from fixtures/contacts.
 	ContactClickerNoMessageEmail = "no-message@emporium.test"
 	// ContactClickerNoMessageID is from fixtures/contacts.
@@ -1423,10 +1427,6 @@ const (
 	ContactClickerOutsideWindowEmail = "outside@emporium.test"
 	// ContactClickerOutsideWindowID is from fixtures/contacts.
 	ContactClickerOutsideWindowID = 7215
-	// ContactClickerPrunedEmail is from fixtures/contacts.
-	ContactClickerPrunedEmail = "pruned@emporium.test"
-	// ContactClickerPrunedID is from fixtures/contacts.
-	ContactClickerPrunedID = 7218
 	// ContactClickerSameTimeEmail is from fixtures/contacts.
 	ContactClickerSameTimeEmail = "sametime@emporium.test"
 	// ContactClickerSameTimeID is from fixtures/contacts.
@@ -2151,24 +2151,6 @@ const (
 	EventLinkClickMachineID = 9323
 	// EventLinkClickMachineURL is from fixtures/events.
 	EventLinkClickMachineURL = "https://codebasics.dev/pricing"
-	// EventOldAnalyticalAction is from fixtures/events.
-	EventOldAnalyticalAction = "page_view"
-	// EventOldAnalyticalEmail is from fixtures/events.
-	EventOldAnalyticalEmail = "old300@example.com"
-	// EventOldAnalyticalID is from fixtures/events.
-	EventOldAnalyticalID = 300
-	// EventOldAnalyticalSentAction is from fixtures/events.
-	EventOldAnalyticalSentAction = "email.sent"
-	// EventOldAnalyticalSentEmail is from fixtures/events.
-	EventOldAnalyticalSentEmail = "old301@example.com"
-	// EventOldAnalyticalSentID is from fixtures/events.
-	EventOldAnalyticalSentID = 301
-	// EventOldAnalyticalSoftBounceAction is from fixtures/events.
-	EventOldAnalyticalSoftBounceAction = "email.bounced"
-	// EventOldAnalyticalSoftBounceEmail is from fixtures/events.
-	EventOldAnalyticalSoftBounceEmail = "old302@example.com"
-	// EventOldAnalyticalSoftBounceID is from fixtures/events.
-	EventOldAnalyticalSoftBounceID = 302
 	// EventOldClickAction is from fixtures/events.
 	EventOldClickAction = "email.clicked"
 	// EventOldClickEmail is from fixtures/events.
@@ -2213,6 +2195,18 @@ const (
 	EventOldHardBounceEmail = "old306@example.com"
 	// EventOldHardBounceID is from fixtures/events.
 	EventOldHardBounceID = 306
+	// EventOldPageViewAction is from fixtures/events.
+	EventOldPageViewAction = "page_view"
+	// EventOldPageViewEmail is from fixtures/events.
+	EventOldPageViewEmail = "old300@example.com"
+	// EventOldPageViewID is from fixtures/events.
+	EventOldPageViewID = 300
+	// EventOldSentAction is from fixtures/events.
+	EventOldSentAction = "email.sent"
+	// EventOldSentEmail is from fixtures/events.
+	EventOldSentEmail = "old301@example.com"
+	// EventOldSentID is from fixtures/events.
+	EventOldSentID = 301
 	// EventOldSmsConfirmedAction is from fixtures/events.
 	EventOldSmsConfirmedAction = "sms.confirmed"
 	// EventOldSmsConfirmedID is from fixtures/events.
@@ -2225,6 +2219,12 @@ const (
 	EventOldSmsUnsubscribedID = 312
 	// EventOldSmsUnsubscribedPhone is from fixtures/events.
 	EventOldSmsUnsubscribedPhone = "+14155550312"
+	// EventOldSoftBounceAction is from fixtures/events.
+	EventOldSoftBounceAction = "email.bounced"
+	// EventOldSoftBounceEmail is from fixtures/events.
+	EventOldSoftBounceEmail = "old302@example.com"
+	// EventOldSoftBounceID is from fixtures/events.
+	EventOldSoftBounceID = 302
 	// EventOldTelegramBoundAction is from fixtures/events.
 	EventOldTelegramBoundAction = "telegram.bound"
 	// EventOldTelegramBoundEmail is from fixtures/events.
@@ -2261,6 +2261,12 @@ const (
 	EventOpenedSentBroadcastEmail = "feed.names@example.com"
 	// EventOpenedSentBroadcastID is from fixtures/events.
 	EventOpenedSentBroadcastID = 20443
+	// EventPageView300DaysOldAction is from fixtures/events.
+	EventPageView300DaysOldAction = "page_view"
+	// EventPageView300DaysOldEmail is from fixtures/events.
+	EventPageView300DaysOldEmail = "old310@example.com"
+	// EventPageView300DaysOldID is from fixtures/events.
+	EventPageView300DaysOldID = 310
 	// EventPaymentFailedAction is from fixtures/events.
 	EventPaymentFailedAction = "payment_failed"
 	// EventPaymentFailedEmail is from fixtures/events.
@@ -2271,12 +2277,6 @@ const (
 	EventReceiptOldID = 1
 	// EventReceiptRecentID is from fixtures/event_receipts.
 	EventReceiptRecentID = 2
-	// EventRecentAnalyticalAction is from fixtures/events.
-	EventRecentAnalyticalAction = "page_view"
-	// EventRecentAnalyticalEmail is from fixtures/events.
-	EventRecentAnalyticalEmail = "old310@example.com"
-	// EventRecentAnalyticalID is from fixtures/events.
-	EventRecentAnalyticalID = 310
 	// EventRecoveryRuleTriggerAction is from fixtures/events.
 	EventRecoveryRuleTriggerAction = "rule_enroll_recovery"
 	// EventRecoveryRuleTriggerEmail is from fixtures/events.
@@ -3461,6 +3461,10 @@ const (
 	OutboundEmporiumBroadcastClickDestination = "broadcast@emporium.test"
 	// OutboundEmporiumBroadcastClickID is from fixtures/outbound_messages.
 	OutboundEmporiumBroadcastClickID = 7210
+	// OutboundEmporiumClickedMonthAgoDestination is from fixtures/outbound_messages.
+	OutboundEmporiumClickedMonthAgoDestination = "month-ago@emporium.test"
+	// OutboundEmporiumClickedMonthAgoID is from fixtures/outbound_messages.
+	OutboundEmporiumClickedMonthAgoID = 7218
 	// OutboundEmporiumClickerNoneDestination is from fixtures/outbound_messages.
 	OutboundEmporiumClickerNoneDestination = "none@emporium.test"
 	// OutboundEmporiumClickerNoneID is from fixtures/outbound_messages.
@@ -3493,10 +3497,6 @@ const (
 	OutboundEmporiumNoMessageClickerDestination = "no-message@emporium.test"
 	// OutboundEmporiumNoMessageClickerID is from fixtures/outbound_messages.
 	OutboundEmporiumNoMessageClickerID = 7256
-	// OutboundEmporiumPrunedDestination is from fixtures/outbound_messages.
-	OutboundEmporiumPrunedDestination = "pruned@emporium.test"
-	// OutboundEmporiumPrunedID is from fixtures/outbound_messages.
-	OutboundEmporiumPrunedID = 7218
 	// OutboundEmporiumRevenueID is from fixtures/outbound_messages.
 	OutboundEmporiumRevenueID = 7271
 	// OutboundEmporiumSameTimeDestination is from fixtures/outbound_messages.
@@ -4003,10 +4003,6 @@ const (
 	RuleFiringErasableAction = "rule_initech"
 	// RuleFiringErasableID is from fixtures/rule_firings.
 	RuleFiringErasableID = 300
-	// RuleFiringExpiredAction is from fixtures/rule_firings.
-	RuleFiringExpiredAction = "rule_vip"
-	// RuleFiringExpiredID is from fixtures/rule_firings.
-	RuleFiringExpiredID = 102
 	// RuleFiringFailThenTagPendingAction is from fixtures/rule_firings.
 	RuleFiringFailThenTagPendingAction = "rule_fail"
 	// RuleFiringFailThenTagPendingID is from fixtures/rule_firings.
@@ -4023,6 +4019,10 @@ const (
 	RuleFiringMultiPendingAction = "rule_multi_a"
 	// RuleFiringMultiPendingID is from fixtures/rule_firings.
 	RuleFiringMultiPendingID = 7500
+	// RuleFiringOldAction is from fixtures/rule_firings.
+	RuleFiringOldAction = "rule_vip"
+	// RuleFiringOldID is from fixtures/rule_firings.
+	RuleFiringOldID = 102
 	// RuleFiringPendingAction is from fixtures/rule_firings.
 	RuleFiringPendingAction = "rule_click"
 	// RuleFiringPendingID is from fixtures/rule_firings.
@@ -4507,10 +4507,10 @@ const (
 	SkippedEntryBystanderID = 301
 	// SkippedEntryErasableID is from fixtures/automation_skipped_entries.
 	SkippedEntryErasableID = 300
-	// SkippedEntryExpiredID is from fixtures/automation_skipped_entries.
-	SkippedEntryExpiredID = 3
 	// SkippedEntryGlobexID is from fixtures/automation_skipped_entries.
 	SkippedEntryGlobexID = 900
+	// SkippedEntryOldID is from fixtures/automation_skipped_entries.
+	SkippedEntryOldID = 3
 	// SkippedEntryWelcomeEmmaID is from fixtures/automation_skipped_entries.
 	SkippedEntryWelcomeEmmaID = 2
 	// SkippedEntryWelcomeLiamID is from fixtures/automation_skipped_entries.

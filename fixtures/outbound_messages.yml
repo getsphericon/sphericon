@@ -5411,11 +5411,11 @@
   workspace_id: 76
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
-- id: 7218 # fixture: OutboundEmporiumPruned
+- id: 7218 # fixture: OutboundEmporiumClickedMonthAgo
   kind: broadcast
   idempotency_key: 'broadcast:revenue:7218'
   channel: email
-  destination: 'pruned@emporium.test'
+  destination: 'month-ago@emporium.test'
   contact_id: 7218
   sending_source: broadcasts
   status: sent
