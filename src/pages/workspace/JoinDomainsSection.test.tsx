@@ -40,16 +40,41 @@ function domain(over: Partial<SiteJoinDomainResource> = {}): SiteJoinDomainResou
 test('shows a pending domain with the record to publish and a verified one without', async () => {
   worker.use(
     handleSiteJoinDomainsList({
-      body: [domain(), domain({ id: testId(2), domain: 'eu.acme.com', verified: true })],
+      body: [
+        domain(),
+        domain({
+          id: testId(2),
+          domain: 'eu.acme.com',
+          verified: true,
+          record: { type: 'TXT', host: '_sphericon-join.eu.acme.com', value: 'sphericon-join=def' },
+          verifiedAt: '2026-03-04T10:00:00Z',
+        }),
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
-  await expect.element(screen.getByText('_sphericon-join.acme.com')).toBeInTheDocument()
+  // One Host field: the verified domain shows no record, and a locator matching two would fail.
+  await expect
+    .element(screen.getByLabelText('Host', { exact: true }))
+    .toHaveValue('_sphericon-join.acme.com')
   await expectAccessible()
-  await expect.element(screen.getByText('sphericon-join=abc')).toBeInTheDocument()
-  await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(screen.getByLabelText('Value', { exact: true }))
+    .toHaveValue('sphericon-join=abc')
+  await expect.element(screen.getByRole('button', { name: 'Copy Value' })).toBeInTheDocument()
+  await expect.element(screen.getByText('Waiting for DNS', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText(/^Not checked yet/)).toBeInTheDocument()
   await expect.element(screen.getByText('Verified', { exact: true })).toBeInTheDocument()
+})
+
+test('says when a pending domain was last checked', async () => {
+  worker.use(
+    handleSiteJoinDomainsList({ body: [domain({ lastCheckedAt: new Date().toISOString() })] }),
+  )
+  const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
+
+  await expect.element(screen.getByText(/^Checked .*: not verified yet/)).toBeInTheDocument()
 })
 
 test('adds a domain', async () => {
