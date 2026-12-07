@@ -193,5 +193,9 @@ func (Event) Indexes() []ent.Index {
 		// Backs the Events Export stream (ADR 0045): the keyset page over
 		// (updated_at, id) inside one Workspace, so a deep back-fill never scans.
 		index.Fields("workspace_id", "updated_at", "id"),
+		// Backs the hourly Mailbox provider lookup (mailboxproviders.Module.named): the delivery
+		// Events of every Workspace recorded in the last few hours, so it reads them, not the
+		// whole table that facts never leave by age (ADR 0215).
+		index.Fields("created_at"),
 	}
 }

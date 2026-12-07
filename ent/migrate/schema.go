@@ -2011,6 +2011,11 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[22], EventsColumns[2], EventsColumns[0]},
 			},
+			{
+				Name:    "event_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[1]},
+			},
 		},
 	}
 	// EventJournalEntriesColumns holds the columns for the "event_journal_entries" table.
