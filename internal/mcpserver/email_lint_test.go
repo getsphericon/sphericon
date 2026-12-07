@@ -145,15 +145,6 @@ func startersOfAFirstSave(t *testing.T, env *testhelper.TestEnv, website string)
 	return starters
 }
 
-// setupWithTheEditorsExport is a test environment whose save paths and lint render a document with
-// the editor's own export (RendererEnv), for a lint of what the export makes of a starter: the
-// stand-in renderer of the other tests writes no link and no style.
-func setupWithTheEditorsExport(t *testing.T) *testhelper.TestEnv {
-	t.Helper()
-	t.Setenv(testhelper.RendererEnv, "goja")
-	return testhelper.Setup(t)
-}
-
 // lintVandelayStarter lints a starter Template as an agent of Vandelay would write it: its subject
 // and its document, which the lint renders as a save would.
 func lintVandelayStarter(t *testing.T, env *testhelper.TestEnv, tpl *ent.EmailTemplate) lintResult {
@@ -177,7 +168,7 @@ func oneButtonStarter(t *testing.T, starters []*ent.EmailTemplate) *ent.EmailTem
 // A starter Template made from a Brand kit with a website links its button there and has nothing
 // to warn about (ADR 0188).
 func TestMCPEmailLintFindsNothingInAStarterMadeWithAWebsite(t *testing.T) {
-	env := setupWithTheEditorsExport(t)
+	env := testhelper.SetupWithTheEditorsExport(t)
 	starters := startersOfAFirstSave(t, env, "https://vandelay.industries")
 
 	for _, tpl := range starters {
@@ -194,7 +185,7 @@ func TestMCPEmailLintFindsNothingInAStarterMadeWithAWebsite(t *testing.T) {
 
 // Without a website the starters' button keeps the placeholder, which is warned about.
 func TestMCPEmailLintWarnsOnTheButtonOfAStarterMadeWithoutAWebsite(t *testing.T) {
-	env := setupWithTheEditorsExport(t)
+	env := testhelper.SetupWithTheEditorsExport(t)
 	button := oneButtonStarter(t, startersOfAFirstSave(t, env, ""))
 
 	got := lintVandelayStarter(t, env, button)

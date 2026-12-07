@@ -1,4 +1,4 @@
-# Workspace acme (id 1). Reusable HTML bodies. transactional_emails reference these
+# Workspace acme (id 1). Reusable messages, each its editor document and the body rendered from it. transactional_emails reference these
 # by foreign key.
 - id: 1 # fixture: TemplateWelcome
   revision: 1

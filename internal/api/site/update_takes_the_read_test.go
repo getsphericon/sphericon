@@ -181,8 +181,10 @@ func TestSiteIntegrationUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	assert.JSONEq(t, string(stored), string(kept), "the redacted secret the read shows keeps the stored one")
 }
 
+// The draft's document is saved again and rendered by the editor's export, as the fixture's body
+// was, so the body reads back unchanged.
 func TestSiteEmailBroadcastUpdateTakesTheBroadcastAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.SetupWithTheEditorsExport(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	get := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
