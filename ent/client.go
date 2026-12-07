@@ -118,7 +118,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 
@@ -336,8 +335,6 @@ type Client struct {
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
-	// WithdrawalTombstone is the client for interacting with the WithdrawalTombstone builders.
-	WithdrawalTombstone *WithdrawalTombstoneClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
 	// WorkspaceStanding is the client for interacting with the WorkspaceStanding builders.
@@ -456,7 +453,6 @@ func (c *Client) init() {
 	c.WebhookAttempt = NewWebhookAttemptClient(c.config)
 	c.WebhookEndpoint = NewWebhookEndpointClient(c.config)
 	c.WebhookEndpointHealth = NewWebhookEndpointHealthClient(c.config)
-	c.WithdrawalTombstone = NewWithdrawalTombstoneClient(c.config)
 	c.Workspace = NewWorkspaceClient(c.config)
 	c.WorkspaceStanding = NewWorkspaceStandingClient(c.config)
 }
@@ -654,7 +650,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		WebhookAttempt:                NewWebhookAttemptClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
-		WithdrawalTombstone:           NewWithdrawalTombstoneClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
 		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
 	}, nil
@@ -779,7 +774,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		WebhookAttempt:                NewWebhookAttemptClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
-		WithdrawalTombstone:           NewWithdrawalTombstoneClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
 		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
 	}, nil
@@ -835,8 +829,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
 		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
 		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth,
-		c.WithdrawalTombstone, c.Workspace, c.WorkspaceStanding,
+		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
+		c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -870,8 +864,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
 		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
 		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth,
-		c.WithdrawalTombstone, c.Workspace, c.WorkspaceStanding,
+		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
+		c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1086,8 +1080,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.WebhookEndpoint.mutate(ctx, m)
 	case *WebhookEndpointHealthMutation:
 		return c.WebhookEndpointHealth.mutate(ctx, m)
-	case *WithdrawalTombstoneMutation:
-		return c.WithdrawalTombstone.mutate(ctx, m)
 	case *WorkspaceMutation:
 		return c.Workspace.mutate(ctx, m)
 	case *WorkspaceStandingMutation:
@@ -18626,155 +18618,6 @@ func (c *WebhookEndpointHealthClient) mutate(ctx context.Context, m *WebhookEndp
 	}
 }
 
-// WithdrawalTombstoneClient is a client for the WithdrawalTombstone schema.
-type WithdrawalTombstoneClient struct {
-	config
-}
-
-// NewWithdrawalTombstoneClient returns a client for the WithdrawalTombstone from the given config.
-func NewWithdrawalTombstoneClient(c config) *WithdrawalTombstoneClient {
-	return &WithdrawalTombstoneClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `withdrawaltombstone.Hooks(f(g(h())))`.
-func (c *WithdrawalTombstoneClient) Use(hooks ...Hook) {
-	c.hooks.WithdrawalTombstone = append(c.hooks.WithdrawalTombstone, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `withdrawaltombstone.Intercept(f(g(h())))`.
-func (c *WithdrawalTombstoneClient) Intercept(interceptors ...Interceptor) {
-	c.inters.WithdrawalTombstone = append(c.inters.WithdrawalTombstone, interceptors...)
-}
-
-// Create returns a builder for creating a WithdrawalTombstone entity.
-func (c *WithdrawalTombstoneClient) Create() *WithdrawalTombstoneCreate {
-	mutation := newWithdrawalTombstoneMutation(c.config, OpCreate)
-	return &WithdrawalTombstoneCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of WithdrawalTombstone entities.
-func (c *WithdrawalTombstoneClient) CreateBulk(builders ...*WithdrawalTombstoneCreate) *WithdrawalTombstoneCreateBulk {
-	return &WithdrawalTombstoneCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *WithdrawalTombstoneClient) MapCreateBulk(slice any, setFunc func(*WithdrawalTombstoneCreate, int)) *WithdrawalTombstoneCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &WithdrawalTombstoneCreateBulk{err: fmt.Errorf("calling to WithdrawalTombstoneClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*WithdrawalTombstoneCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &WithdrawalTombstoneCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for WithdrawalTombstone.
-func (c *WithdrawalTombstoneClient) Update() *WithdrawalTombstoneUpdate {
-	mutation := newWithdrawalTombstoneMutation(c.config, OpUpdate)
-	return &WithdrawalTombstoneUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *WithdrawalTombstoneClient) UpdateOne(_m *WithdrawalTombstone) *WithdrawalTombstoneUpdateOne {
-	mutation := newWithdrawalTombstoneMutation(c.config, OpUpdateOne, withWithdrawalTombstone(_m))
-	return &WithdrawalTombstoneUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *WithdrawalTombstoneClient) UpdateOneID(id int64) *WithdrawalTombstoneUpdateOne {
-	mutation := newWithdrawalTombstoneMutation(c.config, OpUpdateOne, withWithdrawalTombstoneID(id))
-	return &WithdrawalTombstoneUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for WithdrawalTombstone.
-func (c *WithdrawalTombstoneClient) Delete() *WithdrawalTombstoneDelete {
-	mutation := newWithdrawalTombstoneMutation(c.config, OpDelete)
-	return &WithdrawalTombstoneDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *WithdrawalTombstoneClient) DeleteOne(_m *WithdrawalTombstone) *WithdrawalTombstoneDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *WithdrawalTombstoneClient) DeleteOneID(id int64) *WithdrawalTombstoneDeleteOne {
-	builder := c.Delete().Where(withdrawaltombstone.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &WithdrawalTombstoneDeleteOne{builder}
-}
-
-// Query returns a query builder for WithdrawalTombstone.
-func (c *WithdrawalTombstoneClient) Query() *WithdrawalTombstoneQuery {
-	return &WithdrawalTombstoneQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeWithdrawalTombstone},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a WithdrawalTombstone entity by its id.
-func (c *WithdrawalTombstoneClient) Get(ctx context.Context, id int64) (*WithdrawalTombstone, error) {
-	return c.Query().Where(withdrawaltombstone.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *WithdrawalTombstoneClient) GetX(ctx context.Context, id int64) *WithdrawalTombstone {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a WithdrawalTombstone.
-func (c *WithdrawalTombstoneClient) QueryWorkspace(_m *WithdrawalTombstone) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(withdrawaltombstone.Table, withdrawaltombstone.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, withdrawaltombstone.WorkspaceTable, withdrawaltombstone.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *WithdrawalTombstoneClient) Hooks() []Hook {
-	return c.hooks.WithdrawalTombstone
-}
-
-// Interceptors returns the client interceptors.
-func (c *WithdrawalTombstoneClient) Interceptors() []Interceptor {
-	return c.inters.WithdrawalTombstone
-}
-
-func (c *WithdrawalTombstoneClient) mutate(ctx context.Context, m *WithdrawalTombstoneMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&WithdrawalTombstoneCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&WithdrawalTombstoneUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&WithdrawalTombstoneUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&WithdrawalTombstoneDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown WithdrawalTombstone mutation op: %q", m.Op())
-	}
-}
-
 // WorkspaceClient is a client for the Workspace schema.
 type WorkspaceClient struct {
 	config
@@ -19939,22 +19782,6 @@ func (c *WorkspaceClient) QueryTrackedLinks(_m *Workspace) *TrackedLinkQuery {
 	return query
 }
 
-// QueryWithdrawalTombstones queries the withdrawal_tombstones edge of a Workspace.
-func (c *WorkspaceClient) QueryWithdrawalTombstones(_m *Workspace) *WithdrawalTombstoneQuery {
-	query := (&WithdrawalTombstoneClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(withdrawaltombstone.Table, withdrawaltombstone.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WithdrawalTombstonesTable, workspace.WithdrawalTombstonesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryCapturedMessages queries the captured_messages edge of a Workspace.
 func (c *WorkspaceClient) QueryCapturedMessages(_m *Workspace) *CapturedMessageQuery {
 	query := (&CapturedMessageClient{config: c.config}).Query()
@@ -20329,7 +20156,7 @@ type (
 		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
 		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
 		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
-		WithdrawalTombstone, Workspace, WorkspaceStanding []ent.Hook
+		Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -20353,7 +20180,7 @@ type (
 		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
 		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
 		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
-		WithdrawalTombstone, Workspace, WorkspaceStanding []ent.Interceptor
+		Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

@@ -1245,18 +1245,6 @@ func (f WebhookEndpointHealthFunc) Mutate(ctx context.Context, m ent.Mutation) (
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WebhookEndpointHealthMutation", m)
 }
 
-// The WithdrawalTombstoneFunc type is an adapter to allow the use of ordinary
-// function as WithdrawalTombstone mutator.
-type WithdrawalTombstoneFunc func(context.Context, *ent.WithdrawalTombstoneMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f WithdrawalTombstoneFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.WithdrawalTombstoneMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WithdrawalTombstoneMutation", m)
-}
-
 // The WorkspaceFunc type is an adapter to allow the use of ordinary
 // function as Workspace mutator.
 type WorkspaceFunc func(context.Context, *ent.WorkspaceMutation) (ent.Value, error)

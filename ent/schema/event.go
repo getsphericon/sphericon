@@ -113,9 +113,8 @@ func (Event) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		// The version and the Step id of the Automation message the Event is about (ADR 0122), as
-		// the message holds them, so a click names its Step after message retention deleted the
-		// message (ADR 0143) and the credit it earns carries it (ADR 0191). Cleared with the
-		// Automation when an Erasure anonymizes the Event.
+		// the message holds them, so the credit a click earns carries its Step (ADR 0191). Cleared
+		// with the Automation when an Erasure anonymizes the Event.
 		field.Int64("automation_version_id").
 			Optional().
 			Nillable(),

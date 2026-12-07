@@ -90,7 +90,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
@@ -168,7 +167,6 @@ type WorkspaceQuery struct {
 	withEngagementTrackingConsents     *EngagementTrackingConsentQuery
 	withOutboundMessages               *OutboundMessageQuery
 	withTrackedLinks                   *TrackedLinkQuery
-	withWithdrawalTombstones           *WithdrawalTombstoneQuery
 	withCapturedMessages               *CapturedMessageQuery
 	withMemberships                    *MembershipQuery
 	withInvitations                    *InvitationQuery
@@ -1669,28 +1667,6 @@ func (_q *WorkspaceQuery) QueryTrackedLinks() *TrackedLinkQuery {
 	return query
 }
 
-// QueryWithdrawalTombstones chains the current query on the "withdrawal_tombstones" edge.
-func (_q *WorkspaceQuery) QueryWithdrawalTombstones() *WithdrawalTombstoneQuery {
-	query := (&WithdrawalTombstoneClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(withdrawaltombstone.Table, withdrawaltombstone.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WithdrawalTombstonesTable, workspace.WithdrawalTombstonesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryCapturedMessages chains the current query on the "captured_messages" edge.
 func (_q *WorkspaceQuery) QueryCapturedMessages() *CapturedMessageQuery {
 	query := (&CapturedMessageClient{config: _q.config}).Query()
@@ -2191,7 +2167,6 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withEngagementTrackingConsents:     _q.withEngagementTrackingConsents.Clone(),
 		withOutboundMessages:               _q.withOutboundMessages.Clone(),
 		withTrackedLinks:                   _q.withTrackedLinks.Clone(),
-		withWithdrawalTombstones:           _q.withWithdrawalTombstones.Clone(),
 		withCapturedMessages:               _q.withCapturedMessages.Clone(),
 		withMemberships:                    _q.withMemberships.Clone(),
 		withInvitations:                    _q.withInvitations.Clone(),
@@ -2936,17 +2911,6 @@ func (_q *WorkspaceQuery) WithTrackedLinks(opts ...func(*TrackedLinkQuery)) *Wor
 	return _q
 }
 
-// WithWithdrawalTombstones tells the query-builder to eager-load the nodes that are connected to
-// the "withdrawal_tombstones" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithWithdrawalTombstones(opts ...func(*WithdrawalTombstoneQuery)) *WorkspaceQuery {
-	query := (&WithdrawalTombstoneClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withWithdrawalTombstones = query
-	return _q
-}
-
 // WithCapturedMessages tells the query-builder to eager-load the nodes that are connected to
 // the "captured_messages" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithCapturedMessages(opts ...func(*CapturedMessageQuery)) *WorkspaceQuery {
@@ -3146,7 +3110,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [78]bool{
+		loadedTypes = [77]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3213,7 +3177,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withEngagementTrackingConsents != nil,
 			_q.withOutboundMessages != nil,
 			_q.withTrackedLinks != nil,
-			_q.withWithdrawalTombstones != nil,
 			_q.withCapturedMessages != nil,
 			_q.withMemberships != nil,
 			_q.withInvitations != nil,
@@ -3737,15 +3700,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadTrackedLinks(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.TrackedLinks = []*TrackedLink{} },
 			func(n *Workspace, e *TrackedLink) { n.Edges.TrackedLinks = append(n.Edges.TrackedLinks, e) }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withWithdrawalTombstones; query != nil {
-		if err := _q.loadWithdrawalTombstones(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.WithdrawalTombstones = []*WithdrawalTombstone{} },
-			func(n *Workspace, e *WithdrawalTombstone) {
-				n.Edges.WithdrawalTombstones = append(n.Edges.WithdrawalTombstones, e)
-			}); err != nil {
 			return nil, err
 		}
 	}
@@ -5802,36 +5756,6 @@ func (_q *WorkspaceQuery) loadTrackedLinks(ctx context.Context, query *TrackedLi
 	}
 	query.Where(predicate.TrackedLink(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.TrackedLinksColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *WorkspaceQuery) loadWithdrawalTombstones(ctx context.Context, query *WithdrawalTombstoneQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *WithdrawalTombstone)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(withdrawaltombstone.FieldWorkspaceID)
-	}
-	query.Where(predicate.WithdrawalTombstone(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.WithdrawalTombstonesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

@@ -80,7 +80,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 )
 
 // ScopedEntity describes one Workspace-owned entity for tests that must cover every
@@ -4662,44 +4661,6 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LastFailureAt != nil {
 					b.SetLastFailureAt(*src.LastFailureAt)
 				}
-				created, err := b.Save(ctx)
-				if err != nil {
-					return 0, err
-				}
-				return created.WorkspaceID, nil
-			},
-			Refs: []ScopedRef{},
-		},
-		{
-			Kind:         Kinds["WithdrawalTombstone"],
-			Name:         "WithdrawalTombstone",
-			Wrapper:      reflect.TypeFor[*WithdrawalTombstoneScoped](),
-			AuditActions: []string{},
-			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
-				return c.WithdrawalTombstone.Query().Where(withdrawaltombstone.WorkspaceID(ws)).Order(Asc(withdrawaltombstone.FieldID)).IDs(ctx)
-			},
-			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
-				return s.WithdrawalTombstone().Get(ctx, id)
-			},
-			Touch: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.WithdrawalTombstone().UpdateOneID(id).Exec(ctx)
-			},
-			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.WithdrawalTombstone().Update().Where(withdrawaltombstone.ID(id)).Save(ctx)
-			},
-			Delete: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.WithdrawalTombstone().DeleteOneID(id).Exec(ctx)
-			},
-			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.WithdrawalTombstone().Delete().Where(withdrawaltombstone.ID(id)).Exec(ctx)
-			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
-				src, err := s.c.WithdrawalTombstone.Get(ctx, id)
-				if err != nil {
-					return 0, err
-				}
-				b := s.WithdrawalTombstone().Create()
-				b.SetOutboundMessageID(src.OutboundMessageID)
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err

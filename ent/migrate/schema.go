@@ -4715,40 +4715,6 @@ var (
 			},
 		},
 	}
-	// WithdrawalTombstonesColumns holds the columns for the "withdrawal_tombstones" table.
-	WithdrawalTombstonesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "outbound_message_id", Type: field.TypeInt64},
-		{Name: "workspace_id", Type: field.TypeInt64},
-	}
-	// WithdrawalTombstonesTable holds the schema information for the "withdrawal_tombstones" table.
-	WithdrawalTombstonesTable = &schema.Table{
-		Name:       "withdrawal_tombstones",
-		Columns:    WithdrawalTombstonesColumns,
-		PrimaryKey: []*schema.Column{WithdrawalTombstonesColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "withdrawal_tombstones_workspaces_withdrawal_tombstones",
-				Columns:    []*schema.Column{WithdrawalTombstonesColumns[4]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "withdrawal_tombstones_workspace_id_outbound_message_id",
-				Unique:  true,
-				Columns: []*schema.Column{WithdrawalTombstonesColumns[4], WithdrawalTombstonesColumns[3]},
-			},
-			{
-				Name:    "withdrawaltombstone_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{WithdrawalTombstonesColumns[1]},
-			},
-		},
-	}
 	// WorkspacesColumns holds the columns for the "workspaces" table.
 	WorkspacesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4932,7 +4898,6 @@ var (
 		WebhookAttemptTable,
 		WebhookEndpointsTable,
 		WebhookEndpointHealthTable,
-		WithdrawalTombstonesTable,
 		WorkspacesTable,
 		WorkspaceStandingTable,
 	}
@@ -5419,7 +5384,6 @@ func init() {
 	WebhookEndpointHealthTable.Annotation = &entsql.Annotation{
 		Table: "webhook_endpoint_health",
 	}
-	WithdrawalTombstonesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WorkspacesTable.Annotation = &entsql.Annotation{
 		Table: "workspaces",
 	}

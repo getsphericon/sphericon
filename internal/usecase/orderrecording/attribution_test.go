@@ -159,6 +159,25 @@ func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 	assert.Zero(t, step)
 }
 
+// The withdrawal of a message's tracking stays on the message, which is kept at any age (ADR 0120,
+// ADR 0215): a thousand days on, a Backfilled Order dated by the clicks passes over the withdrawn
+// Broadcast email's later click for the Automation's earlier one.
+func TestAClickOfAWithdrawnMessageCreditsNoOrderAtAnyAge(t *testing.T) {
+	later := time.Now().Add(1000 * day)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return later }))
+	_, err := testhelper.Module[*trackingwithdrawal.UseCase](env).WithdrawUngranted(t.Context(), env.DB.Scoped(fixtures.EmporiumID), trackingwithdrawal.Ungranted{
+		Before: env.FixturesNow(), After: fixtures.OutboundEmporiumLaterWinsID - 1, Limit: 1, Batches: 1,
+	})
+	require.NoError(t, err)
+
+	o := record(t, env, completed("W-1", fixtures.ContactClickerLaterWinsID, env.FixturesNow()))
+
+	b, a := creditedTo(o)
+	assert.Zero(t, b, "the withdrawn Broadcast email's click credits nothing")
+	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a, "the Automation's earlier click does")
+	assert.EqualValues(t, fixtures.OutboundEmporiumLaterWinsAutomationID, creditedMessage(o))
+}
+
 // Clicks: the Broadcast 6 days ago and a day ahead.
 func TestAClickBeforeTheWindowOrAfterTheOrderCreditsNothing(t *testing.T) {
 	env := testhelper.Setup(t)

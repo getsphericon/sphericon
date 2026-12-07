@@ -6776,7 +6776,7 @@
 
 # Umbrella's tracking mix Broadcast (broadcasts.yml): a privacy proxy opened its tracked message and,
 # before its tracking was withdrawn, the withdrawn one. Its machine count is over the tracked one
-# (ADR 0189), before message retention deletes the messages and after.
+# (ADR 0189).
 - id: 60035 # fixture: EventUmbrellaMachineOpenTracked
   subject_id: tracked@umbrella.test
   email: tracked@umbrella.test

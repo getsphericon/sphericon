@@ -117,7 +117,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -250,7 +249,6 @@ const (
 	TypeWebhookAttempt                = "WebhookAttempt"
 	TypeWebhookEndpoint               = "WebhookEndpoint"
 	TypeWebhookEndpointHealth         = "WebhookEndpointHealth"
-	TypeWithdrawalTombstone           = "WithdrawalTombstone"
 	TypeWorkspace                     = "Workspace"
 	TypeWorkspaceStanding             = "WorkspaceStanding"
 )
@@ -107323,590 +107321,6 @@ func (m *WebhookEndpointHealthMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown WebhookEndpointHealth edge %s", name)
 }
 
-// WithdrawalTombstoneMutation represents an operation that mutates the WithdrawalTombstone nodes in the graph.
-type WithdrawalTombstoneMutation struct {
-	config
-	op                     Op
-	typ                    string
-	id                     *int64
-	created_at             *time.Time
-	updated_at             *time.Time
-	outbound_message_id    *int64
-	addoutbound_message_id *int64
-	clearedFields          map[string]struct{}
-	workspace              *int64
-	clearedworkspace       bool
-	done                   bool
-	oldValue               func(context.Context) (*WithdrawalTombstone, error)
-	predicates             []predicate.WithdrawalTombstone
-}
-
-var _ ent.Mutation = (*WithdrawalTombstoneMutation)(nil)
-
-// withdrawaltombstoneOption allows management of the mutation configuration using functional options.
-type withdrawaltombstoneOption func(*WithdrawalTombstoneMutation)
-
-// newWithdrawalTombstoneMutation creates new mutation for the WithdrawalTombstone entity.
-func newWithdrawalTombstoneMutation(c config, op Op, opts ...withdrawaltombstoneOption) *WithdrawalTombstoneMutation {
-	m := &WithdrawalTombstoneMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeWithdrawalTombstone,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withWithdrawalTombstoneID sets the ID field of the mutation.
-func withWithdrawalTombstoneID(id int64) withdrawaltombstoneOption {
-	return func(m *WithdrawalTombstoneMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *WithdrawalTombstone
-		)
-		m.oldValue = func(ctx context.Context) (*WithdrawalTombstone, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().WithdrawalTombstone.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withWithdrawalTombstone sets the old WithdrawalTombstone of the mutation.
-func withWithdrawalTombstone(node *WithdrawalTombstone) withdrawaltombstoneOption {
-	return func(m *WithdrawalTombstoneMutation) {
-		m.oldValue = func(context.Context) (*WithdrawalTombstone, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m WithdrawalTombstoneMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m WithdrawalTombstoneMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of WithdrawalTombstone entities.
-func (m *WithdrawalTombstoneMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *WithdrawalTombstoneMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *WithdrawalTombstoneMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().WithdrawalTombstone.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *WithdrawalTombstoneMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *WithdrawalTombstoneMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the WithdrawalTombstone entity.
-// If the WithdrawalTombstone object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WithdrawalTombstoneMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *WithdrawalTombstoneMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *WithdrawalTombstoneMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *WithdrawalTombstoneMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the WithdrawalTombstone entity.
-// If the WithdrawalTombstone object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WithdrawalTombstoneMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *WithdrawalTombstoneMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (m *WithdrawalTombstoneMutation) SetWorkspaceID(i int64) {
-	m.workspace = &i
-}
-
-// WorkspaceID returns the value of the "workspace_id" field in the mutation.
-func (m *WithdrawalTombstoneMutation) WorkspaceID() (r int64, exists bool) {
-	v := m.workspace
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldWorkspaceID returns the old "workspace_id" field's value of the WithdrawalTombstone entity.
-// If the WithdrawalTombstone object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WithdrawalTombstoneMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
-	}
-	return oldValue.WorkspaceID, nil
-}
-
-// ResetWorkspaceID resets all changes to the "workspace_id" field.
-func (m *WithdrawalTombstoneMutation) ResetWorkspaceID() {
-	m.workspace = nil
-}
-
-// SetOutboundMessageID sets the "outbound_message_id" field.
-func (m *WithdrawalTombstoneMutation) SetOutboundMessageID(i int64) {
-	m.outbound_message_id = &i
-	m.addoutbound_message_id = nil
-}
-
-// OutboundMessageID returns the value of the "outbound_message_id" field in the mutation.
-func (m *WithdrawalTombstoneMutation) OutboundMessageID() (r int64, exists bool) {
-	v := m.outbound_message_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOutboundMessageID returns the old "outbound_message_id" field's value of the WithdrawalTombstone entity.
-// If the WithdrawalTombstone object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WithdrawalTombstoneMutation) OldOutboundMessageID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOutboundMessageID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOutboundMessageID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOutboundMessageID: %w", err)
-	}
-	return oldValue.OutboundMessageID, nil
-}
-
-// AddOutboundMessageID adds i to the "outbound_message_id" field.
-func (m *WithdrawalTombstoneMutation) AddOutboundMessageID(i int64) {
-	if m.addoutbound_message_id != nil {
-		*m.addoutbound_message_id += i
-	} else {
-		m.addoutbound_message_id = &i
-	}
-}
-
-// AddedOutboundMessageID returns the value that was added to the "outbound_message_id" field in this mutation.
-func (m *WithdrawalTombstoneMutation) AddedOutboundMessageID() (r int64, exists bool) {
-	v := m.addoutbound_message_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetOutboundMessageID resets all changes to the "outbound_message_id" field.
-func (m *WithdrawalTombstoneMutation) ResetOutboundMessageID() {
-	m.outbound_message_id = nil
-	m.addoutbound_message_id = nil
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (m *WithdrawalTombstoneMutation) ClearWorkspace() {
-	m.clearedworkspace = true
-	m.clearedFields[withdrawaltombstone.FieldWorkspaceID] = struct{}{}
-}
-
-// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
-func (m *WithdrawalTombstoneMutation) WorkspaceCleared() bool {
-	return m.clearedworkspace
-}
-
-// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// WorkspaceID instead. It exists only for internal usage by the builders.
-func (m *WithdrawalTombstoneMutation) WorkspaceIDs() (ids []int64) {
-	if id := m.workspace; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetWorkspace resets all changes to the "workspace" edge.
-func (m *WithdrawalTombstoneMutation) ResetWorkspace() {
-	m.workspace = nil
-	m.clearedworkspace = false
-}
-
-// Where appends a list predicates to the WithdrawalTombstoneMutation builder.
-func (m *WithdrawalTombstoneMutation) Where(ps ...predicate.WithdrawalTombstone) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the WithdrawalTombstoneMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *WithdrawalTombstoneMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.WithdrawalTombstone, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *WithdrawalTombstoneMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *WithdrawalTombstoneMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (WithdrawalTombstone).
-func (m *WithdrawalTombstoneMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *WithdrawalTombstoneMutation) Fields() []string {
-	fields := make([]string, 0, 4)
-	if m.created_at != nil {
-		fields = append(fields, withdrawaltombstone.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, withdrawaltombstone.FieldUpdatedAt)
-	}
-	if m.workspace != nil {
-		fields = append(fields, withdrawaltombstone.FieldWorkspaceID)
-	}
-	if m.outbound_message_id != nil {
-		fields = append(fields, withdrawaltombstone.FieldOutboundMessageID)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *WithdrawalTombstoneMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case withdrawaltombstone.FieldCreatedAt:
-		return m.CreatedAt()
-	case withdrawaltombstone.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case withdrawaltombstone.FieldWorkspaceID:
-		return m.WorkspaceID()
-	case withdrawaltombstone.FieldOutboundMessageID:
-		return m.OutboundMessageID()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *WithdrawalTombstoneMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case withdrawaltombstone.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case withdrawaltombstone.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case withdrawaltombstone.FieldWorkspaceID:
-		return m.OldWorkspaceID(ctx)
-	case withdrawaltombstone.FieldOutboundMessageID:
-		return m.OldOutboundMessageID(ctx)
-	}
-	return nil, fmt.Errorf("unknown WithdrawalTombstone field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *WithdrawalTombstoneMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case withdrawaltombstone.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case withdrawaltombstone.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case withdrawaltombstone.FieldWorkspaceID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetWorkspaceID(v)
-		return nil
-	case withdrawaltombstone.FieldOutboundMessageID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOutboundMessageID(v)
-		return nil
-	}
-	return fmt.Errorf("unknown WithdrawalTombstone field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *WithdrawalTombstoneMutation) AddedFields() []string {
-	var fields []string
-	if m.addoutbound_message_id != nil {
-		fields = append(fields, withdrawaltombstone.FieldOutboundMessageID)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *WithdrawalTombstoneMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case withdrawaltombstone.FieldOutboundMessageID:
-		return m.AddedOutboundMessageID()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *WithdrawalTombstoneMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case withdrawaltombstone.FieldOutboundMessageID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddOutboundMessageID(v)
-		return nil
-	}
-	return fmt.Errorf("unknown WithdrawalTombstone numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *WithdrawalTombstoneMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *WithdrawalTombstoneMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *WithdrawalTombstoneMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown WithdrawalTombstone nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *WithdrawalTombstoneMutation) ResetField(name string) error {
-	switch name {
-	case withdrawaltombstone.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case withdrawaltombstone.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case withdrawaltombstone.FieldWorkspaceID:
-		m.ResetWorkspaceID()
-		return nil
-	case withdrawaltombstone.FieldOutboundMessageID:
-		m.ResetOutboundMessageID()
-		return nil
-	}
-	return fmt.Errorf("unknown WithdrawalTombstone field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *WithdrawalTombstoneMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.workspace != nil {
-		edges = append(edges, withdrawaltombstone.EdgeWorkspace)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *WithdrawalTombstoneMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case withdrawaltombstone.EdgeWorkspace:
-		if id := m.workspace; id != nil {
-			return []ent.Value{*id}
-		}
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *WithdrawalTombstoneMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *WithdrawalTombstoneMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *WithdrawalTombstoneMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.clearedworkspace {
-		edges = append(edges, withdrawaltombstone.EdgeWorkspace)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *WithdrawalTombstoneMutation) EdgeCleared(name string) bool {
-	switch name {
-	case withdrawaltombstone.EdgeWorkspace:
-		return m.clearedworkspace
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *WithdrawalTombstoneMutation) ClearEdge(name string) error {
-	switch name {
-	case withdrawaltombstone.EdgeWorkspace:
-		m.ClearWorkspace()
-		return nil
-	}
-	return fmt.Errorf("unknown WithdrawalTombstone unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *WithdrawalTombstoneMutation) ResetEdge(name string) error {
-	switch name {
-	case withdrawaltombstone.EdgeWorkspace:
-		m.ResetWorkspace()
-		return nil
-	}
-	return fmt.Errorf("unknown WithdrawalTombstone edge %s", name)
-}
-
 // WorkspaceMutation represents an operation that mutates the Workspace nodes in the graph.
 type WorkspaceMutation struct {
 	config
@@ -108150,9 +107564,6 @@ type WorkspaceMutation struct {
 	tracked_links                            map[int64]struct{}
 	removedtracked_links                     map[int64]struct{}
 	clearedtracked_links                     bool
-	withdrawal_tombstones                    map[int64]struct{}
-	removedwithdrawal_tombstones             map[int64]struct{}
-	clearedwithdrawal_tombstones             bool
 	captured_messages                        map[int64]struct{}
 	removedcaptured_messages                 map[int64]struct{}
 	clearedcaptured_messages                 bool
@@ -113509,60 +112920,6 @@ func (m *WorkspaceMutation) ResetTrackedLinks() {
 	m.removedtracked_links = nil
 }
 
-// AddWithdrawalTombstoneIDs adds the "withdrawal_tombstones" edge to the WithdrawalTombstone entity by ids.
-func (m *WorkspaceMutation) AddWithdrawalTombstoneIDs(ids ...int64) {
-	if m.withdrawal_tombstones == nil {
-		m.withdrawal_tombstones = make(map[int64]struct{})
-	}
-	for i := range ids {
-		m.withdrawal_tombstones[ids[i]] = struct{}{}
-	}
-}
-
-// ClearWithdrawalTombstones clears the "withdrawal_tombstones" edge to the WithdrawalTombstone entity.
-func (m *WorkspaceMutation) ClearWithdrawalTombstones() {
-	m.clearedwithdrawal_tombstones = true
-}
-
-// WithdrawalTombstonesCleared reports if the "withdrawal_tombstones" edge to the WithdrawalTombstone entity was cleared.
-func (m *WorkspaceMutation) WithdrawalTombstonesCleared() bool {
-	return m.clearedwithdrawal_tombstones
-}
-
-// RemoveWithdrawalTombstoneIDs removes the "withdrawal_tombstones" edge to the WithdrawalTombstone entity by IDs.
-func (m *WorkspaceMutation) RemoveWithdrawalTombstoneIDs(ids ...int64) {
-	if m.removedwithdrawal_tombstones == nil {
-		m.removedwithdrawal_tombstones = make(map[int64]struct{})
-	}
-	for i := range ids {
-		delete(m.withdrawal_tombstones, ids[i])
-		m.removedwithdrawal_tombstones[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedWithdrawalTombstones returns the removed IDs of the "withdrawal_tombstones" edge to the WithdrawalTombstone entity.
-func (m *WorkspaceMutation) RemovedWithdrawalTombstonesIDs() (ids []int64) {
-	for id := range m.removedwithdrawal_tombstones {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// WithdrawalTombstonesIDs returns the "withdrawal_tombstones" edge IDs in the mutation.
-func (m *WorkspaceMutation) WithdrawalTombstonesIDs() (ids []int64) {
-	for id := range m.withdrawal_tombstones {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetWithdrawalTombstones resets all changes to the "withdrawal_tombstones" edge.
-func (m *WorkspaceMutation) ResetWithdrawalTombstones() {
-	m.withdrawal_tombstones = nil
-	m.clearedwithdrawal_tombstones = false
-	m.removedwithdrawal_tombstones = nil
-}
-
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by ids.
 func (m *WorkspaceMutation) AddCapturedMessageIDs(ids ...int64) {
 	if m.captured_messages == nil {
@@ -115068,7 +114425,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 77)
+	edges := make([]string, 0, 76)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -115263,9 +114620,6 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.tracked_links != nil {
 		edges = append(edges, workspace.EdgeTrackedLinks)
-	}
-	if m.withdrawal_tombstones != nil {
-		edges = append(edges, workspace.EdgeWithdrawalTombstones)
 	}
 	if m.captured_messages != nil {
 		edges = append(edges, workspace.EdgeCapturedMessages)
@@ -115697,12 +115051,6 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case workspace.EdgeWithdrawalTombstones:
-		ids := make([]ent.Value, 0, len(m.withdrawal_tombstones))
-		for id := range m.withdrawal_tombstones {
-			ids = append(ids, id)
-		}
-		return ids
 	case workspace.EdgeCapturedMessages:
 		ids := make([]ent.Value, 0, len(m.captured_messages))
 		for id := range m.captured_messages {
@@ -115773,7 +115121,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 77)
+	edges := make([]string, 0, 76)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -115968,9 +115316,6 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedtracked_links != nil {
 		edges = append(edges, workspace.EdgeTrackedLinks)
-	}
-	if m.removedwithdrawal_tombstones != nil {
-		edges = append(edges, workspace.EdgeWithdrawalTombstones)
 	}
 	if m.removedcaptured_messages != nil {
 		edges = append(edges, workspace.EdgeCapturedMessages)
@@ -116399,12 +115744,6 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case workspace.EdgeWithdrawalTombstones:
-		ids := make([]ent.Value, 0, len(m.removedwithdrawal_tombstones))
-		for id := range m.removedwithdrawal_tombstones {
-			ids = append(ids, id)
-		}
-		return ids
 	case workspace.EdgeCapturedMessages:
 		ids := make([]ent.Value, 0, len(m.removedcaptured_messages))
 		for id := range m.removedcaptured_messages {
@@ -116471,7 +115810,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 77)
+	edges := make([]string, 0, 76)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -116667,9 +116006,6 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	if m.clearedtracked_links {
 		edges = append(edges, workspace.EdgeTrackedLinks)
 	}
-	if m.clearedwithdrawal_tombstones {
-		edges = append(edges, workspace.EdgeWithdrawalTombstones)
-	}
 	if m.clearedcaptured_messages {
 		edges = append(edges, workspace.EdgeCapturedMessages)
 	}
@@ -116840,8 +116176,6 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedoutbound_messages
 	case workspace.EdgeTrackedLinks:
 		return m.clearedtracked_links
-	case workspace.EdgeWithdrawalTombstones:
-		return m.clearedwithdrawal_tombstones
 	case workspace.EdgeCapturedMessages:
 		return m.clearedcaptured_messages
 	case workspace.EdgeMemberships:
@@ -117077,9 +116411,6 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeTrackedLinks:
 		m.ResetTrackedLinks()
-		return nil
-	case workspace.EdgeWithdrawalTombstones:
-		m.ResetWithdrawalTombstones()
 		return nil
 	case workspace.EdgeCapturedMessages:
 		m.ResetCapturedMessages()

@@ -7,13 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/infra/db"
 )
-
-// A message's WithdrawalTombstone is only read: messages are kept at any age (ADR 0215), so nothing
-// writes one any more.
-var _ = db.Declare(db.Fault("withdrawal_tombstones_workspace_id_outbound_message_id",
-	"nothing writes a tombstone: messages are kept at any age"))
 
 // IsTracked is whether an Outbound message is tracked (ADR 0120): its render decided it goes out
 // tracked and its tracking was not withdrawn since. A message no render decided is untracked.
@@ -35,8 +29,7 @@ func SentTracked() predicate.OutboundMessage {
 
 // CreditedToSentTracked selects the Orders credited to a click of a live sent tracked message
 // (SentTracked) that where selects: a send cohort's numerator (ADR 0191), over the very messages its
-// denominator counts. A credit whose message retention deleted names no live message, so it leaves
-// the cohort with its message, as the message leaves the cohort's tracked messages.
+// denominator counts.
 func CreditedToSentTracked(where ...predicate.OutboundMessage) predicate.Order {
 	return func(sel *sql.Selector) {
 		m := sql.Table(outboundmessage.Table).As("credited_message")

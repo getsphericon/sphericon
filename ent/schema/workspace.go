@@ -256,7 +256,6 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("engagement_tracking_consents", EngagementTrackingConsent.Type),
 		edge.To("outbound_messages", OutboundMessage.Type),
 		edge.To("tracked_links", TrackedLink.Type),
-		edge.To("withdrawal_tombstones", WithdrawalTombstone.Type),
 		edge.To("captured_messages", CapturedMessage.Type),
 		edge.To("memberships", Membership.Type),
 		edge.To("invitations", Invitation.Type),

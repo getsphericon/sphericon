@@ -86,7 +86,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
@@ -1558,21 +1557,6 @@ func (_c *WorkspaceCreate) AddTrackedLinks(v ...*TrackedLink) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddTrackedLinkIDs(ids...)
-}
-
-// AddWithdrawalTombstoneIDs adds the "withdrawal_tombstones" edge to the WithdrawalTombstone entity by IDs.
-func (_c *WorkspaceCreate) AddWithdrawalTombstoneIDs(ids ...int64) *WorkspaceCreate {
-	_c.mutation.AddWithdrawalTombstoneIDs(ids...)
-	return _c
-}
-
-// AddWithdrawalTombstones adds the "withdrawal_tombstones" edges to the WithdrawalTombstone entity.
-func (_c *WorkspaceCreate) AddWithdrawalTombstones(v ...*WithdrawalTombstone) *WorkspaceCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddWithdrawalTombstoneIDs(ids...)
 }
 
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
@@ -3174,22 +3158,6 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trackedlink.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.WithdrawalTombstonesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.WithdrawalTombstonesTable,
-			Columns: []string{workspace.WithdrawalTombstonesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
