@@ -61,8 +61,7 @@ function SendingDomainsTable({
       <DataTable
         minHeight={records.length === 0 ? 200 : 0}
         withTableBorder
-        highlightOnHover
-        onRowClick={({ record }) => onShowRecords(record.id)}
+        rowClick={{ open: ({ record }) => onShowRecords(record.id) }}
         records={records}
         idAccessor="id"
         emptyState={<EmptyState title={t(($) => $.settings.sendingDomains.empty)} />}

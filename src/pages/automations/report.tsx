@@ -1,6 +1,5 @@
 import { Badge, Group, Stack, Text } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
@@ -19,8 +18,8 @@ import type { AutomationVersion } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
-import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { enrollmentsListQuery } from '../../utils/listQueries.ts'
 import { AutomationHeader } from './AutomationHeader.tsx'
 import { AutomationReport } from './AutomationReport.tsx'
@@ -174,7 +173,6 @@ function AutomationReportContent() {
   const pageNavigate = automationsReportRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId, automationId } = automationsReportRoute.useParams()
-  const navigate = useNavigate()
   const automation = useSuspenseQuery(
     siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
   ).data
@@ -219,12 +217,7 @@ function AutomationReportContent() {
           render: (record) => (record.resumeAt ? formatDateTime(record.resumeAt) : null),
         },
       ]}
-      onRowClick={(record) =>
-        void navigate({
-          to: contactsDetailRoute.to,
-          params: { workspaceId, contactId: record.contactId },
-        })
-      }
+      rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
     />
   )
 

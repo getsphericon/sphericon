@@ -31,8 +31,8 @@ export function LinkClickTable({
         {t(($) => $.linkClicks.hint)}
       </Text>
       <DataTable
+        rowClick="none"
         withTableBorder
-        highlightOnHover
         records={links}
         idAccessor="url"
         columns={[

@@ -111,6 +111,8 @@ function CustomFieldsTable({
       <DataTable
         withTableBorder
         records={matches}
+        // A Custom field is edited in its modal; a member who cannot manage it has nothing to open.
+        rowClick={canManage ? { open: ({ record }) => setEditing(record) } : 'none'}
         columns={[
           { accessor: 'name', title: t(($) => $.customFields.nameLabel) } satisfies FieldColumn<
             (typeof records)[number]

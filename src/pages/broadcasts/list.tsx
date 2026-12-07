@@ -1,7 +1,7 @@
 import { Button, Group, Menu, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
-import { useNavigate } from '@tanstack/react-router'
+import { linkOptions } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -12,6 +12,7 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { RowLink } from '../../components/RowLink.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
@@ -25,7 +26,6 @@ import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/b
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { broadcastsListQuery } from '../../utils/listQueries.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { BroadcastHoldBadge } from './BroadcastHold.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
@@ -33,7 +33,11 @@ import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
 export function BroadcastsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = broadcastsRoute.useParams()
-  const navigate = useNavigate()
+  const broadcastReport = (record: SiteBroadcastSummary) =>
+    linkOptions({
+      to: broadcastRoutes[record.channel].report,
+      params: { workspaceId, broadcastId: record.id },
+    })
 
   const archiveBroadcast = useResourceMutation({
     mutation: siteBroadcastsArchiveMutation(),
@@ -133,17 +137,13 @@ export function BroadcastsListPage() {
           ...textFilter.header,
         }}
         empty={empty}
-        onRowClick={(record) =>
-          void navigate({
-            to: broadcastRoutes[record.channel].report,
-            params: { workspaceId, broadcastId: record.id },
-          })
-        }
+        rowClick={{ link: broadcastReport }}
         columns={[
           {
             accessor: 'name',
             title: t(($) => $.broadcasts.nameLabel),
-          } satisfies FieldColumn<SiteBroadcastSummary>,
+            render: (record) => <RowLink link={broadcastReport(record)}>{record.name}</RowLink>,
+          },
           {
             accessor: 'channel',
             title: t(($) => $.broadcasts.channelLabel),

@@ -153,6 +153,7 @@ function InvitationsTable({
   const { data: invites } = useSuspenseQuery(siteInvitationsListOptions({ path: { workspaceId } }))
   return (
     <DataTable
+      rowClick="none"
       minHeight={invites.length > 0 ? 0 : 200}
       withTableBorder
       records={invites}

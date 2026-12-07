@@ -1,11 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionCell, EventActionTitle } from '../../../components/EventActionName.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
-import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { RowLink } from '../../../components/RowLink.tsx'
 import {
   siteAnalyticsEventsOptions,
   siteAnalyticsEventsQueryKey,
@@ -38,14 +39,20 @@ function EventsReport() {
   const actions = useSuspenseQuery(
     siteAnalyticsEventsOptions({ path: { workspaceId }, query: { range } }),
   ).data.actions
+  const actionActivity = (record: (typeof actions)[number]) =>
+    linkOptions({
+      to: activityRoute.to,
+      params: { workspaceId },
+      search: { action: record.action },
+    })
 
   return actions.length === 0 ? (
     <CenteredEmptyState title={t(($) => $.analytics.events.empty)} />
   ) : (
     <DataTable
       withTableBorder
-      highlightOnHover
       records={actions}
+      rowClick={{ link: actionActivity }}
       idAccessor="action"
       columns={[
         {
@@ -53,13 +60,9 @@ function EventsReport() {
           title: t(($) => $.analytics.events.action),
           render: (record) => (
             <EventActionCell action={record.action}>
-              <AnchorLink
-                to={activityRoute.to}
-                params={{ workspaceId }}
-                search={{ action: record.action }}
-              >
+              <RowLink link={actionActivity(record)}>
                 <EventActionTitle action={record.action} />
-              </AnchorLink>
+              </RowLink>
             </EventActionCell>
           ),
         },

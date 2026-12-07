@@ -113,7 +113,7 @@ export function LiveEventsPage() {
               title: t(($) => $.liveEvents.reason),
             } satisfies FieldColumn<SiteTrackingAttempt>,
           ]}
-          rowExpansion={{ content: renderTrackingDetails }}
+          rowClick={{ expand: { content: renderTrackingDetails } }}
         />
       )}
     </Stack>

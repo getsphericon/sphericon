@@ -1,10 +1,11 @@
 import { Badge, Group, Text } from '@mantine/core'
 import { IconSearch } from '@tabler/icons-react'
-import { useNavigate } from '@tanstack/react-router'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { FilterSelect, FilterTextInput } from '../components/FilterInputs.tsx'
 import { PagedTable } from '../components/PagedTable.tsx'
+import { RowLink } from '../components/RowLink.tsx'
 import { useTableSearch } from '../components/useTableSearch.tsx'
 import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { zStaffWorkspaceReview } from '../generated/staffee/zod.gen.ts'
@@ -17,11 +18,13 @@ import { formatDateTime } from './format.ts'
 
 const REVIEWS = zStaffWorkspaceReview.options
 
+const consoleWorkspace = (record: StaffWorkspaceResource) =>
+  linkOptions({ to: consoleWorkspaceRoute.to, params: { workspaceId: record.id } })
+
 // The Workspace list: every tenant's metadata (never its Contacts, content or
 // Events), searchable by id or name, a row opens the Workspace.
 export function ConsoleWorkspacesPage() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const listSearch = consoleWorkspacesRoute.useSearch()
   const { search, review } = listSearch
   const routeNavigate = consoleWorkspacesRoute.useNavigate()
@@ -71,14 +74,13 @@ export function ConsoleWorkspacesPage() {
         ),
       }}
       empty={{ title: t(($) => $.console.workspaces.empty) }}
-      onRowClick={(record) =>
-        void navigate({ to: consoleWorkspaceRoute.to, params: { workspaceId: record.id } })
-      }
+      rowClick={{ link: consoleWorkspace }}
       columns={[
         {
           accessor: 'id',
           title: t(($) => $.console.workspaces.id),
-        } satisfies FieldColumn<StaffWorkspaceResource>,
+          render: (record) => <RowLink link={consoleWorkspace(record)}>{record.id}</RowLink>,
+        },
         {
           accessor: 'name',
           title: t(($) => $.console.workspaces.name),

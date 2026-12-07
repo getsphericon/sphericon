@@ -120,17 +120,25 @@ function WebhookDetail() {
                   size="compact-xs"
                   variant="subtle"
                   aria-expanded={expanded.includes(latest.id)}
-                  onClick={() => setExpanded(expanded.includes(latest.id) ? [] : [latest.id])}
+                  // The row would toggle it back: a control of an expandable row stops its click.
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    setExpanded(expanded.includes(latest.id) ? [] : [latest.id])
+                  }}
                 >
                   {t(($) => $.settings.webhooks.showAttempts, { count: attempts.length })}
                 </Button>
               ),
           },
         ]}
-        rowExpansion={{
-          trigger: 'never',
-          expanded: { recordIds: expanded, onRecordIdsChange: setExpanded },
-          content: renderAttemptHistory,
+        // A delivery tried more than once opens its attempts under it, by a click on the row or
+        // its button.
+        rowClick={{
+          expand: {
+            expandable: ({ record }) => record.attempts.length > 1,
+            expanded: { recordIds: expanded, onRecordIdsChange: setExpanded },
+            content: renderAttemptHistory,
+          },
         }}
       />
     </Stack>

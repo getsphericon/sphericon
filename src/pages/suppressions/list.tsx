@@ -33,9 +33,9 @@ import { zSiteCreateSuppressionInput } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { can } from '../../utils/permissions.ts'
 import { isErasedNumber } from '../../utils/phone.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -163,16 +163,7 @@ function SuppressionsTable({
       ) : (
         <DataTable
           striped
-          highlightOnHover
-          rowStyle={(record) => (record.contactId ? undefined : { cursor: 'default' })}
-          onRowClick={({ record }) => {
-            if (record.contactId) {
-              void navigate({
-                to: contactRoute.to,
-                params: { workspaceId, contactId: record.contactId },
-              })
-            }
-          }}
+          rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
           withTableBorder
           records={records}
           idAccessor="id"

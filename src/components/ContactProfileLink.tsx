@@ -1,6 +1,7 @@
-import { Route as contactRoute } from '../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
-import { AnchorLink } from './RouterLink.tsx'
+import { contactProfile } from '../utils/contactProfile.ts'
+import { RowLink } from './RowLink.tsx'
 
+// ContactProfileLink is a row's name as the link to its Contact's profile (RowLink).
 export function ContactProfileLink({
   workspaceId,
   contactId,
@@ -10,19 +11,5 @@ export function ContactProfileLink({
   contactId: string | null
   children: string
 }) {
-  if (!contactId) {
-    return children
-  }
-  return (
-    <AnchorLink
-      inherit
-      c="inherit"
-      fw={500}
-      underline="never"
-      to={contactRoute.to}
-      params={{ workspaceId, contactId }}
-    >
-      {children}
-    </AnchorLink>
-  )
+  return <RowLink link={contactProfile(workspaceId, contactId)}>{children}</RowLink>
 }
