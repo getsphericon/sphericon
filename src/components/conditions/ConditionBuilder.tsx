@@ -226,10 +226,10 @@ const controlElements = {
 }
 
 // The compat package's controls take Mantine's props, which set their weight: the builder's rules
-// take the eye, its controls do not. An adder is the theme's `quiet` button, as a page header's Add
+// take the eye, its controls do not. An adder is a `default` button, as a page header's Add
 // is.
 function AddAction(props: MantineActionProps) {
-  return <MantineActionElement {...props} variant="quiet" leftSection={<IconPlus size={16} />} />
+  return <MantineActionElement {...props} variant="default" leftSection={<IconPlus size={16} />} />
 }
 
 // A remover is a gray icon at the end of its row, named by its title. On a rule that tests an open

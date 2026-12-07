@@ -330,6 +330,8 @@ test('a period preset narrows the log to its days', async () => {
 
   await screen.getByRole('button', { name: 'Period' }).click()
   await screen.getByRole('button', { name: 'Last 7 days' }).click()
+  // On a narrow screen the picker opens as a drawer, which applies the pick on Save.
+  await screen.getByRole('button', { name: 'Save' }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({
     ip: '10.0.0.1',
     from: expect.any(String),

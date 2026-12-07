@@ -10,7 +10,7 @@
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "@hono/zod-validator": "^0.9.1",
-    "@mantine/core": "^9.9.0",
+    "@mantine/core": "10.0.0-alpha.0",
     "@sphericon/analytics": "workspace:*",
     "@sphericon/node": "workspace:*",
     "hono": "^4.13.23",
