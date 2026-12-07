@@ -181,8 +181,8 @@ function OptedOutOfFilter({
     })),
   ]
   const data = [
-    { value: 'everything', label: t(($) => $.contacts.optedOutOfEverything) },
-    { value: 'broadcasts', label: t(($) => $.contacts.optedOutOfBroadcasts) },
+    { value: 'everything', label: t(($) => $.contacts.sendingSourceEverything) },
+    { value: 'broadcasts', label: t(($) => $.contacts.sendingSourceBroadcasts) },
     ...automations,
   ]
   return (
