@@ -1,5 +1,5 @@
 import { Alert, Group, Text } from '@mantine/core'
-import { IconInfoCircle } from '@tabler/icons-react'
+import { IconAlertTriangle } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -16,7 +16,12 @@ function AttentionAlert({ workspaceId }: { workspaceId: string }) {
     return null
   }
   return (
-    <Alert icon={<IconInfoCircle size={18} aria-hidden />} py="sm">
+    <Alert
+      color="yellow"
+      variant="outline"
+      icon={<IconAlertTriangle size={18} aria-hidden />}
+      py="sm"
+    >
       <Group justify="space-between" wrap="nowrap">
         <Text size="sm">{t(($) => $.overview.attention, { count })}</Text>
         <AnchorLink to={attentionRoute.to} params={{ workspaceId }} size="sm" fw={500}>
@@ -27,11 +32,11 @@ function AttentionAlert({ workspaceId }: { workspaceId: string }) {
   )
 }
 
-// AttentionSummary is the overview's first block: an alert in the theme's colour, the same
-// whatever the severity, with one sentence that counts the rows and names no item, and a link to
-// Needs attention (ADR 0214, amending 0209). It shows nothing while it loads, since most of the
-// time nothing needs attention, and nothing when the read fails: the page says so, and the
-// overview is not the place to explain it.
+// AttentionSummary is the overview's first block: a yellow outline alert, the same whatever the
+// severity, with one sentence that counts the rows and names no item, and a link to Needs
+// attention (ADR 0214, amending 0209). It shows nothing while it loads, since most of the time
+// nothing needs attention, and nothing when the read fails: the page says so, and the overview is
+// not the place to explain it.
 export function AttentionSummary({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
