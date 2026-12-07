@@ -1,6 +1,8 @@
 package jobs_test
 
 import (
+	"encoding/json"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -28,9 +30,16 @@ func messageOf(step automationstep.ID, asked string) map[string]any {
 	return map[string]any{"kind": "stepMessage", "step": step, "engagement": asked}
 }
 
+// paragraphDoc is an email document of one paragraph holding text, as a Step stores it: a Step is
+// its document, which the save renders to the body (ADR 0216).
+func paragraphDoc(text string) json.RawMessage {
+	return json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":` +
+		strconv.Quote(text) + `}]}]}`)
+}
+
 // welcomeEmail is an email Step that sends a welcome.
 func welcomeEmail() automationstep.Step {
-	return automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Email{Subject: "Welcome", Body: "<p>Hello</p>"}}
+	return automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Email{Subject: "Welcome", Doc: paragraphDoc("Hello")}}
 }
 
 // openedBranch is a Branch on whether the message of the send Step was opened: took-a when it was,

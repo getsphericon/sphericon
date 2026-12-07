@@ -8,19 +8,16 @@ import { useUploadGuard } from '../../hooks/useUploadGuard.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 
 // The side panel is narrow, so an email step's message is edited in a dialog opened from it. An
-// edit in the editor writes the document, an edit of a message that has none writes the body and
-// clears the document, so the step saves one or the other.
+// edit writes the step's document, from which the server renders its body.
 export function MessageControl({
   doc,
-  body,
   bound,
   onChange,
 }: {
   doc: EditorDocument | null
-  body: string
   // What the message binds beyond the Contact's: the Events its Enrollment began on and awaited.
   bound: BoundTags
-  onChange: (message: { doc: EditorDocument | null; body: string }) => void
+  onChange: (doc: EditorDocument) => void
 }) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
@@ -48,14 +45,7 @@ export function MessageControl({
         <Stack>
           {/* An Automation's message also binds the Event its Enrollment began on (#752) and those
               earlier Wait for events arrived on (ADR 0136). */}
-          <MessageEditor
-            doc={doc}
-            body={body}
-            bound={bound}
-            onChange={(edit) => {
-              onChange('doc' in edit ? { doc: edit.doc, body } : { doc: null, body: edit.body })
-            }}
-          />
+          <MessageEditor doc={doc} bound={bound} onChange={onChange} />
           <Button onClick={done}>{t(($) => $.automations.messageDone)}</Button>
         </Stack>
       </Modal>

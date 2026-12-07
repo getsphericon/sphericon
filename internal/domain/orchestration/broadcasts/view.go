@@ -265,8 +265,7 @@ func (v *Views) detailed(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (
 }
 
 // linted adds to a Broadcast's view the lint warnings of its content as it goes out (Outbound
-// send's LintEmail). Only email is linted, its stored body: as it was written, or a document's
-// rendered HTML.
+// send's LintEmail). Only email is linted, its stored body: its document's rendered HTML.
 func (v *Views) linted(ctx context.Context, s *ent.Scoped, view View) (View, error) {
 	b := view.Broadcast
 	switch b.Channel {

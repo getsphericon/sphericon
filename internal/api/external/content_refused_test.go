@@ -12,23 +12,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Content that cannot render is refused where it is saved, with the reason (ADR 0040).
+// Content that cannot render is refused where it is saved, with the reason (ADR 0040): a document
+// whose text holds broken Liquid renders to a body that does not.
 func TestExternalRefusesContentThatCannotRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite, apitokens.ScopeBroadcastsWrite)
 	ctx := t.Context()
 
 	_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name: "Broken", Body: externalapi.NewOptString("<p>{% if %}</p>"),
+		Name: "Broken", Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("{% if %}")),
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "render body")
 
 	_, err = c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Broken",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<table><tr><td>hi</td></tr>")}),
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("{% if %}"))}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	refusedBroadcast := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refusedBroadcast.Detail.Or(""), "<table> is never closed")
+	assert.Contains(t, refusedBroadcast.Detail.Or(""), "render body")
 }

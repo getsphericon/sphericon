@@ -60,25 +60,22 @@ var ErrRenderUnavailable = errors.New("the email could not be rendered right now
 
 // Content is what a write stores of a message's content.
 type Content struct {
-	// Body is the body to store; nil when the write names none.
+	// Body is the body to store, rendered from the document; nil when the write names none.
 	Body *string
 	// Authored is set when the content is a document: its body is Body.
 	Authored *Authored
 }
 
 // ResolveContent resolves the body of a write: the one place Templates, Broadcasts and Automation
-// steps decide it. A document is rendered to it (the one render of the save, never on the send
-// path); a body is checked and stored as written; neither leaves the content alone; both is errBoth,
-// the caller's own refusal.
-func ResolveContent(ctx context.Context, r *emaildoc.Renderer, subject, body *string, doc []byte, errBoth error) (Content, error) {
+// steps decide it. A message is its document (ADR 0216), rendered to the body here (the one render
+// of the save, never on the send path); a write with no document leaves the content alone and has
+// only its subject checked.
+func ResolveContent(ctx context.Context, r *emaildoc.Renderer, subject *string, doc []byte) (Content, error) {
 	if len(doc) == 0 {
-		if err := CheckFields(subject, body); err != nil {
+		if err := CheckFields(subject, nil); err != nil {
 			return Content{}, err
 		}
-		return Content{Body: body}, nil
-	}
-	if body != nil {
-		return Content{}, errBoth
+		return Content{}, nil
 	}
 	authored, err := FromDocument(ctx, r, subject, doc)
 	if err != nil {

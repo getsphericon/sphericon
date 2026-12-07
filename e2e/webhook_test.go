@@ -21,7 +21,7 @@ func TestATrackedClickReachesAWebhook(t *testing.T) {
 	hook := w.SubscribeWebhook("email.clicked")
 	w.SendBroadcast(Broadcast{
 		Subject: "Clicked " + uniq(),
-		Body:    HTML(`See the <a href="https://example.com/offer">offer</a>`),
+		Doc:     ParagraphWithLink("See the ", "offer", "https://example.com/offer"),
 	})
 	msg := w.Inbox.Wait(Match{To: to})
 

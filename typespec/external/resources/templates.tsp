@@ -18,11 +18,11 @@ model TemplateResource {
   @untrusted
   subject: string;
 
-  /** HTML body with Liquid merge tags */
+  /** HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null */
   @untrusted
   body: string;
 
-  /** The editor's JSON document the body was built from; null when the body was written as HTML */
+  /** The editor's JSON document the body is built from; null while nothing is written */
   @untrusted
   doc: EditorDocument | null;
 

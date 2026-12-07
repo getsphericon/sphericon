@@ -356,9 +356,6 @@ var (
 	// ErrIntegrationNotFound: the Integration does not exist in this Workspace or is archived; the
 	// refusal names it, under integrationId.
 	ErrIntegrationNotFound = validation.RefuseField(fieldname.IntegrationID, "broadcasts: integration not found", i18n.ErrorsBroadcastIntegrationNotFound)
-	// ErrBodyAndDoc: a write carries both a body and a document. A client writes one of them: the
-	// document (the server builds the body from it) or the body (which clears the document).
-	ErrBodyAndDoc = validation.Refuse("broadcasts: write a body or a doc, not both", i18n.ErrorsBodyAndDoc)
 	// ErrFromNotVerified: the From email's domain is not a verified Sending domain of this
 	// Workspace (ADR 0010).
 	ErrFromNotVerified = validation.RefuseField(fromEmailField, "broadcasts: from email must be on a verified sending domain", i18n.ErrorsBroadcastFromNotVerified)
@@ -441,7 +438,7 @@ func setsFrom(from, stored *string) bool {
 // The name is held to the name rule (validation.Name), no content is ErrNoChannel, an SMS Broadcast in a Workspace with no
 // SMS Integration ErrChannelNoIntegration and an Integration of another Channel
 // ErrIntegrationOtherChannel; content that cannot render is emailrender.ErrInvalidContent, and an
-// email body is stored as written.
+// email body is its document's render, stored as it renders.
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent.Broadcast, error) {
 	// A Broadcast always has a name: one left out is refused as blank.
 	name, err := validation.Name(lo.FromPtr(f.Name))

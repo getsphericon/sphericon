@@ -99,7 +99,7 @@ func (f respondedFlow) record(t *testing.T, runID int64, step automationstep.ID)
 
 // couponMail is an email that prints the kept response's status and the body's code.
 func couponMail() automationstep.Step {
-	return automationstep.Step{Payload: automationstep.Email{Subject: "Your coupon", Body: "<p>Coupon [{{ http.coupon.body.code }}] answered [{{ http.coupon.status }}]</p>"}}
+	return automationstep.Step{Payload: automationstep.Email{Subject: "Your coupon", Doc: paragraph("Coupon [{{ http.coupon.body.code }}] answered [{{ http.coupon.status }}]")}}
 }
 
 // An email after the HTTP step prints the code the hook answered with. A body the step cannot keep

@@ -170,7 +170,7 @@ func TestAStopSkipsTheNextTelegramStepAndTheEmailStepsStillSend(t *testing.T) {
 	bot := boundBob(t, env)
 	automationID := telegramAutomation(t, env,
 		telegramStep(bot, "Telegram"),
-		automationstep.New(automationstep.Email{Subject: "Still here", Body: "<p>mail</p>"}),
+		automationstep.New(automationstep.Email{Subject: "Still here", Doc: paragraphDoc("mail")}),
 	)
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, optOutUser, "/stop"))
 	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)

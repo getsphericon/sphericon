@@ -67,8 +67,8 @@ export interface TimeOfDayDraft {
 // What the side panel edits of each kind: every field a person types, as the form holds it.
 export interface StepDrafts {
   // `integrationId` null is the Channel's default (ADR 0081). `doc` is the editor's document, null
-  // for a message written as HTML (its body).
-  email: { integrationId: string | null; subject: string; body: string; doc: EditorDocument | null }
+  // while nothing is written; the server renders the body from it (ADR 0216).
+  email: { integrationId: string | null; subject: string; doc: EditorDocument | null }
   telegram: {
     integrationId: string | null
     text: string
@@ -252,7 +252,6 @@ function flowStepOf(step: AutomationStep): FlowStep {
         draft: {
           integrationId: step.integrationId,
           subject: step.subject,
-          body: step.body,
           doc: step.doc,
         },
       }

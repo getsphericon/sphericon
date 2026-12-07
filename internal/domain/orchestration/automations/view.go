@@ -24,7 +24,8 @@ type PathView struct {
 type StepView interface{ stepView() }
 
 // EmailView is an email step. Doc is its editor document and EditorVersion the editor that
-// rendered it; a step written as HTML has neither. IntegrationID is nil for the Channel's default.
+// rendered it; a step with nothing written has neither. IntegrationID is nil for the Channel's
+// default.
 type EmailView struct {
 	ID            automationstep.ID
 	Type          automationstep.Kind

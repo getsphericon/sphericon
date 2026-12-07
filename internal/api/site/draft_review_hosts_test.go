@@ -9,6 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -133,13 +135,34 @@ func editWelcomeSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	require.NoError(t, err)
 }
 
+// storeWelcomeEmailBody stores html as the body of the email Step at i of the Welcome series'
+// draft. The review reads the stored body, and a test's save renders a document as plain
+// paragraphs (testhelper.Renderer), with no link or image: the draft's row is given the body the
+// editor's export would store.
+func storeWelcomeEmailBody(t *testing.T, env *testhelper.TestEnv, i int, html string) {
+	t.Helper()
+	ctx := t.Context()
+	draft, err := env.DB.AutomationVersion.Query().
+		Where(automationversion.AutomationID(fixtures.AutomationWelcomeSeriesID)).
+		Order(ent.Desc(automationversion.FieldVersion)).
+		First(ctx)
+	require.NoError(t, err)
+	email := storedEmail(t, draft.Steps, i)
+	email.Body = html
+	draft.Steps.Steps[i].Payload = email
+	env.DB.AutomationVersion.UpdateOne(draft).SetSteps(draft.Steps).ExecX(ctx)
+}
+
+// welcomeEmail is an email Step of the Welcome series, written in the editor.
+var welcomeEmail = siteapi.EmailStepInput{Subject: "Welcome", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Welcome"))}
+
 // An email Step's link to a new host is listed as new in the Automation's draft review, beside a
 // known host, its image and a link whose host is a merge tag. Fixture: Acme knows acme.com.
 func TestAnEmailStepsLinkToANewHostIsListedNew(t *testing.T) {
 	env := testhelper.Setup(t)
-	editWelcomeSteps(t, env, siteapi.EmailStepInput{Subject: "Welcome", Body: siteapi.NewOptString(
-		`<p><a href="https://news.shopfront.io/">read</a><img src="https://acme.com/logo.png">` +
-			`<a href="https://{{ shop_host }}/offer">yours</a></p>`)})
+	editWelcomeSteps(t, env, welcomeEmail)
+	storeWelcomeEmailBody(t, env, 0, `<p><a href="https://news.shopfront.io/">read</a><img src="https://acme.com/logo.png">`+
+		`<a href="https://{{ shop_host }}/offer">yours</a></p>`)
 
 	got := draftHosts(automationReview(t, env, int64(fixtures.AutomationWelcomeSeriesID)).Hosts)
 
@@ -177,8 +200,9 @@ func TestTheSMSAndTelegramStepsOfADraftListTheirHosts(t *testing.T) {
 func welcomeDraftReaching(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	editWelcomeSteps(t, env,
-		siteapi.EmailStepInput{Subject: "Welcome", Body: siteapi.NewOptString(`<p><a href="https://news.shopfront.io/">read</a></p>`)},
+		welcomeEmail,
 		siteapi.HttpStepInput{Name: "crm", Body: `{}`, URL: siteapi.NewOptString("https://api.shopfront.io/v1/contacts?key=s3cret")})
+	storeWelcomeEmailBody(t, env, 0, `<p><a href="https://news.shopfront.io/">read</a></p>`)
 }
 
 // knownToABroadcast is which of hosts a Broadcast's review marks new once its body links to each:

@@ -68,12 +68,7 @@ function EmailForm({ step, onEdit, bound }: StepFormProps<'email'>) {
         value={draft.subject}
         onChange={(event) => edit({ subject: event.currentTarget.value })}
       />
-      <MessageControl
-        doc={draft.doc}
-        body={draft.body}
-        bound={bound}
-        onChange={({ doc, body }) => edit({ doc, body })}
-      />
+      <MessageControl doc={draft.doc} bound={bound} onChange={(doc) => edit({ doc })} />
     </Stack>
   )
 }

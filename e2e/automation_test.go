@@ -22,7 +22,7 @@ func TestRecordedEventTriggersAutomationEmail(t *testing.T) {
 	w.PublishAutomation(Automation{
 		TriggerEvent: "e2e.signed_up",
 		Subject:      "Welcome from the automation",
-		Body:         HTML("Glad you signed up"),
+		Text:         "Glad you signed up",
 	})
 
 	// A non-matching event first, for a Contact the matching event never touches.
@@ -44,7 +44,7 @@ func TestAutomationStepWrittenInTheEditorSendsItsBuiltBody(t *testing.T) {
 	w := env.NewWorkspace(t).Ready()
 	to := w.NewRecipient()
 	w.ImportContacts(to)
-	w.PublishAuthoredAutomation(AuthoredAutomation{
+	w.PublishAutomation(Automation{
 		TriggerEvent: "e2e.authored",
 		Subject:      "Written in the editor",
 		Text:         "Built from a document for {{ email }}",
@@ -68,7 +68,7 @@ func TestAutomationHTTPStepCallsTheHookThenContinues(t *testing.T) {
 		Hook:         hook,
 		Body:         `{"email": "{{ email }}"}`,
 		Subject:      "After the hook",
-		EmailBody:    HTML("The hook was called"),
+		EmailText:    "The hook was called",
 	})
 
 	w.RecordEvent(to, "e2e.hooked")
@@ -89,12 +89,12 @@ func TestOpenedAutomationEmailStartsAnotherAutomation(t *testing.T) {
 	w.PublishAutomation(Automation{
 		TriggerEvent: "e2e.welcomed",
 		Subject:      "First email",
-		Body:         HTML("Welcome"),
+		Text:         "Welcome",
 	})
 	w.PublishAutomation(Automation{
 		TriggerEvent: "email.opened",
 		Subject:      "Second email",
-		Body:         HTML("Thanks for reading"),
+		Text:         "Thanks for reading",
 	})
 
 	w.RecordEvent(to, "e2e.welcomed")
@@ -107,7 +107,7 @@ func TestOpenedAutomationEmailStartsAnotherAutomation(t *testing.T) {
 	w.PublishAutomation(Automation{
 		TriggerEvent: "email.opened",
 		Subject:      "Third email",
-		Body:         HTML("Still reading"),
+		Text:         "Still reading",
 	})
 	w.OpenMail(second)
 	w.Inbox.Wait(Match{To: to, Subject: "Third email"})
@@ -177,7 +177,7 @@ func TestAWaitForAnOrderThanksTheBuyerRemindsTheOtherAndBothGoOn(t *testing.T) {
 	contactIDs := w.ImportContacts(buyer, idle)
 	automationID := w.PublishWaitForEventAutomation(WaitForEventAutomation{
 		TriggerEvent: "e2e.trial_started", Name: "order", Awaited: "e2e.order_created", Timeout: 10 * time.Second,
-		ArrivedSubject: "Thanks for your order", ArrivedBody: "Enjoy your {{ awaited.order.properties.product }}.",
+		ArrivedSubject: "Thanks for your order", ArrivedText: "Enjoy your {{ awaited.order.properties.product }}.",
 		TimedOutSubject: "Still thinking it over?", AfterSubject: "How is it going?",
 	})
 

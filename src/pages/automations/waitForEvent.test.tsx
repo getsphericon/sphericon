@@ -1,7 +1,12 @@
+import { omit } from 'es-toolkit'
 import { expect, test } from 'vitest'
 
 import { handleSiteAutomationsPublish } from '../../generated/site/msw.gen.ts'
-import type { AutomationStep, WaitForEventCondition } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationStep,
+  EmailStep,
+  WaitForEventCondition,
+} from '../../generated/site/types.gen.ts'
 import {
   draftAutomation,
   nodeButton,
@@ -137,7 +142,7 @@ test('removing a Wait for event whose paths hold Steps asks first, naming how ma
   await expect.poll(saved).toEqual([[TAG]])
 })
 
-const WELCOME: AutomationStep = {
+const WELCOME: EmailStep = {
   id: stepId(30),
   type: 'email',
   subject: 'Welcome',
@@ -152,7 +157,7 @@ const NUDGE: AutomationStep = {
   linkTracking: false,
   integrationId: null,
 }
-const LATER: AutomationStep = {
+const LATER: EmailStep = {
   id: stepId(32),
   type: 'email',
   subject: 'Later',
@@ -160,6 +165,10 @@ const LATER: AutomationStep = {
   integrationId: null,
   doc: null,
 }
+
+// The email steps as a Save sends them: the document, never the body read beside it (ADR 0216).
+const WELCOME_SENT = omit(WELCOME, ['body'])
+const LATER_SENT = omit(LATER, ['body'])
 
 // A stored Wait for event on an open of the welcome email, its unknown path holding the Steps.
 function opened(unknown: AutomationStep[] | null = []): AutomationStep {
@@ -198,13 +207,13 @@ test('switching to an open or click adds the unknown path and picks a send Step 
   const stored = purchase([NUDGE])
   await expect.poll(saved).toEqual([
     [
-      WELCOME,
+      WELCOME_SENT,
       {
         ...stored,
         awaits: { kind: 'message', step: WELCOME.id, engagement: 'clicked' },
         unknown: { id: anyId, steps: [] },
       },
-      LATER,
+      LATER_SENT,
     ],
   ])
 })
@@ -229,7 +238,7 @@ test('switching back to an Event with Steps in the unknown path asks first, nami
 
   await expect.poll(saved).toEqual([
     [
-      WELCOME,
+      WELCOME_SENT,
       {
         id: stepId(20),
         type: 'wait_for_event',
@@ -256,7 +265,7 @@ test('a wait for an open stored without its unknown path switches to an Event', 
 
   await expect.poll(saved).toEqual([
     [
-      WELCOME,
+      WELCOME_SENT,
       {
         id: stepId(20),
         type: 'wait_for_event',

@@ -35,14 +35,12 @@ func newHosts(r *siteapi.BroadcastReview) []string {
 	return lo.FilterMap(r.Hosts, func(h siteapi.ReviewHost, _ int) (string, bool) { return h.Host.Value, h.New })
 }
 
-// writeBody sets the body of the Acme email Broadcast id in the app, as its Owner.
+// writeBody stores html as the body of the Acme email Broadcast id. The review reads the stored
+// body, and a test's save renders a document as plain paragraphs (testhelper.Renderer), with no
+// link or image: the fixture row is given the body the editor's export would store.
 func writeBody(t *testing.T, env *testhelper.TestEnv, id int64, html string) {
 	t.Helper()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := c.SiteEmailBroadcastsUpdate(t.Context(), testhelper.SiteEmailEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Body = html
-		in.Content.Doc = siteapi.NilEditorDocument{Null: true}
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	err := env.DB.Scoped(fixtures.AcmeID).Broadcast().UpdateOneID(id).SetBody(html).Exec(t.Context())
 	require.NoError(t, err)
 }
 
@@ -193,14 +191,13 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 }
 
 // A Transactional send of a Template that links to a host makes the host known to no review.
-// Fixture: Acme's Template with variables, which the Owner makes link to news.shopfront.io.
+// Fixture: Acme's Template with variables, whose stored body the test makes link to
+// news.shopfront.io, as writeBody does a Broadcast's.
 func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	body := `<p><a href="https://news.shopfront.io/">read</a></p>`
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesUpdate(ctx,
-		&siteapi.SiteUpdateTemplateInput{Body: siteapi.NewOptString(body)},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.TemplateWithVariablesID)})
+	err := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().UpdateOneID(fixtures.TemplateWithVariablesID).SetBody(body).Exec(ctx)
 	require.NoError(t, err)
 	_, err = env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  externalapi.EntityId(fixtures.TemplateWithVariablesID),

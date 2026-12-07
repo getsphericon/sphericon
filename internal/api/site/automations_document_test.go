@@ -31,7 +31,7 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsBody(t *testing.T) {
 		Steps: testhelper.SitePathEdit(
 			docStep("Hi {{ first_name }}", testhelper.ParagraphDoc("Hello {{ first_name }}")),
 			siteapi.WaitStepInput{Seconds: 60},
-			siteapi.EmailStepInput{Subject: "Plain", Body: siteapi.NewOptString("<p>HTML only</p>")},
+			siteapi.EmailStepInput{Subject: "Unwritten"},
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
@@ -41,19 +41,21 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsBody(t *testing.T) {
 	require.Equal(t, []siteapi.AutomationStepSumType{
 		siteapi.EmailStepAutomationStepSum, siteapi.WaitStepAutomationStepSum, siteapi.EmailStepAutomationStepSum,
 	}, types)
-	authored, plain := steps[0].OneOf.EmailStep, steps[2].OneOf.EmailStep
+	authored, unwritten := steps[0].OneOf.EmailStep, steps[2].OneOf.EmailStep
 
 	assert.Contains(t, authored.Body, "Hello {{ first_name }}")
 	assert.False(t, authored.Doc.Null, "the response carries the document")
 	assert.Equal(t, emaildoc.EditorVersion(), authored.EditorVersion.Value)
-	assert.True(t, plain.Doc.Null, "a step with no document stays HTML-only")
+	assert.True(t, unwritten.Doc.Null, "a step with no document has nothing written")
+	assert.Empty(t, unwritten.Body)
 
 	stored := testhelper.LatestSteps(ctx, t, env.DB, int64(res.ID))
 	storedAuthored := storedEmail(t, stored, 0)
 	assert.JSONEq(t, `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}`, string(storedAuthored.Doc))
 	assert.Equal(t, authored.Body, storedAuthored.Body)
-	storedPlain := storedEmail(t, stored, 2)
-	assert.Empty(t, storedPlain.Doc)
+	storedUnwritten := storedEmail(t, stored, 2)
+	assert.Empty(t, storedUnwritten.Doc)
+	assert.Empty(t, storedUnwritten.Body)
 
 	// Saving another document rebuilds that step's body.
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
@@ -63,19 +65,6 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsBody(t *testing.T) {
 	upd := updated.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, upd.Body, "Second")
 	assert.NotContains(t, upd.Body, "Hello")
-
-	// A body-only write to the step clears its document.
-	cleared, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Body: siteapi.NewOptString("<p>Plain now</p>")}),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
-	require.NoError(t, err)
-	clr := cleared.Draft.Value.Steps.Steps[0].OneOf.EmailStep
-	assert.True(t, clr.Doc.Null)
-	assert.False(t, clr.EditorVersion.Set)
-	stored = testhelper.LatestSteps(ctx, t, env.DB, int64(res.ID))
-	storedCleared := storedEmail(t, stored, 0)
-	assert.Empty(t, storedCleared.Doc)
-	assert.Empty(t, storedCleared.EditorVersion)
 }
 
 func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testing.T) {
@@ -129,42 +118,4 @@ func TestSiteAutomationDocumentSavedAgainIsNoChange(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, created.Revision, saved.Revision)
-}
-
-// An email step written in the editor is sent back as the console read it, its body beside its
-// document (ADR 0206): the body sent is not read, the server renders it from the document, and the
-// step saved as read changes nothing.
-func TestSiteAutomationEmailStepSentBackAsReadKeepsItsDocument(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
-	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
-		Name: "As read", Trigger: testhelper.SiteTrigger("as.read"),
-		Steps: testhelper.SitePathEdit(docStep("Hi", testhelper.ParagraphDoc("Hello"))),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
-	require.NoError(t, err)
-	read := created.Draft.Value.Steps.Steps[0].OneOf.EmailStep
-	asRead := testhelper.Resend[siteapi.EmailStepInput](t, &siteapi.EmailStep{
-		ID: read.ID, Type: read.Type, Subject: read.Subject, Body: read.Body, Doc: read.Doc, IntegrationId: read.IntegrationId,
-	})
-	stale := asRead
-	stale.Body = siteapi.NewOptString("<p>Stale</p>")
-	stale.Doc = siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Rewritten"))
-
-	// The path as read: under the id it was given.
-	path := testhelper.SitePath(asRead)
-	path.ID = siteapi.NewOptStepId(created.Draft.Value.Steps.ID)
-
-	unchanged, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: siteapi.NewOptAutomationPathInput(path)},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
-	require.NoError(t, err)
-	rewritten, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: testhelper.SitePathEdit(stale)},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
-	require.NoError(t, err)
-
-	assert.Equal(t, created.Revision, unchanged.Revision, "the step saved as read changes nothing")
-	body := rewritten.Draft.Value.Steps.Steps[0].OneOf.EmailStep.Body
-	assert.Contains(t, body, "Rewritten")
-	assert.NotContains(t, body, "Stale")
 }

@@ -6,8 +6,8 @@ namespace Sphericon;
 
 /**
  * Request body for creating a template from the console: the fields its form holds, a blank text
- * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`) or as HTML
- * (`body`, with a null `doc`); the server reads the one its kind uses and ignores the other.
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
+ * server renders its body.
  */
 model SiteCreateTemplateInput {
   /** Template name */
@@ -16,10 +16,7 @@ model SiteCreateTemplateInput {
   /** Default subject line */
   subject?: string;
 
-  /** HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one. */
-  body?: string;
-
-  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored. */
+  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null for an empty template. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored. */
   doc?: EditorDocument | null;
 }
 
@@ -36,10 +33,7 @@ model SiteUpdateTemplateInput {
   /** Default subject line */
   subject?: string;
 
-  /** HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one; written beside a null or absent `doc`, it clears the stored document. */
-  body?: string;
-
-  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored. */
+  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null keeps the stored one. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored. */
   doc?: EditorDocument | null;
 }
 
@@ -59,11 +53,11 @@ model SiteEmailTemplateResource {
   @untrusted
   subject: string;
 
-  /** HTML body with Liquid merge tags */
+  /** HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null */
   @untrusted
   body: string;
 
-  /** The editor's JSON document the body was built from; null when the body was written as HTML */
+  /** The editor's JSON document the body is built from; null while nothing is written */
   @untrusted
   doc: EditorDocument | null;
 

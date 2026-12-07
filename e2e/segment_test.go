@@ -20,7 +20,7 @@ func TestASegmentBuiltAndEditedInTheConsoleReachesTheContactsItsConditionNames(t
 
 	segment := w.SaveSegment(`{"kind":"group","combinator":"and","entries":[
 		{"kind":"attribute","attribute":"first_name","test":{"kind":"text","operator":"eq","value":"Ann"}}]}`)
-	w.SendBroadcastTo(segment, Broadcast{Subject: "Only Ann", Body: HTML("Hello Ann")})
+	w.SendBroadcastTo(segment, Broadcast{Subject: "Only Ann", Doc: Paragraph("Hello Ann")})
 
 	assert.Equal(t, "Only Ann", w.Inbox.Wait(Match{To: ann}).Subject)
 
@@ -28,7 +28,7 @@ func TestASegmentBuiltAndEditedInTheConsoleReachesTheContactsItsConditionNames(t
 		{"kind":"attribute","attribute":"first_name","test":{"kind":"presence","operator":"set"}},
 		{"kind":"group","combinator":"or","not":true,"entries":[
 			{"kind":"attribute","attribute":"first_name","test":{"kind":"text","operator":"beginsWith","value":"An"}}]}]}`)
-	w.SendBroadcastTo(segment, Broadcast{Subject: "All but Ann", Body: HTML("Hello")})
+	w.SendBroadcastTo(segment, Broadcast{Subject: "All but Ann", Doc: Paragraph("Hello")})
 
 	assert.Equal(t, "All but Ann", w.Inbox.Wait(Match{To: bob}).Subject)
 	// Mail stays in the inbox until the test ends, so one window checks both sends.

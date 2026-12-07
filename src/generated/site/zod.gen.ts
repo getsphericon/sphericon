@@ -1042,7 +1042,6 @@ export const zEmailBroadcastContentInput = z.strictObject({
   subject: z.string().exactOptional(),
   fromName: z.string().nullable().exactOptional(),
   fromEmail: zEmailAddress.nullable().exactOptional(),
-  body: z.string().exactOptional(),
   doc: zEditorDocument.exactOptional()
 });
 
@@ -1702,7 +1701,6 @@ export const zContactImportMappingInput = z.strictObject({
 export const zCreateTemplateInput = z.object({
   name: zName,
   subject: z.string().exactOptional(),
-  body: z.string().exactOptional(),
   doc: zEditorDocument.exactOptional()
 });
 
@@ -3046,13 +3044,12 @@ export const zSiteCreatePersonalTokenInput = z.strictObject({
 
 /**
  * Request body for creating a template from the console: the fields its form holds, a blank text
- * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`) or as HTML
- * (`body`, with a null `doc`); the server reads the one its kind uses and ignores the other.
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
+ * server renders its body.
  */
 export const zSiteCreateTemplateInput = z.strictObject({
   name: zName,
   subject: z.string().exactOptional(),
-  body: z.string().exactOptional(),
   doc: zEditorDocument.nullable().exactOptional()
 });
 
@@ -4447,9 +4444,9 @@ export const zSiteUpdateSmsBroadcastInput = z.strictObject({
 export const zSiteUpdateTemplateInput = z.strictObject({
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
-  body: z.string().exactOptional(),
   doc: zEditorDocument.nullable().exactOptional(),
   id: z.unknown().exactOptional(),
+  body: z.unknown().exactOptional(),
   editorVersion: z.unknown().exactOptional(),
   authors: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional(),
@@ -4886,7 +4883,6 @@ export const zEmailStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['email']),
   subject: z.string(),
-  body: z.string().exactOptional(),
   doc: zEditorDocument.nullable().exactOptional(),
   integrationId: zEntityId.nullable().exactOptional()
 });
@@ -7381,7 +7377,6 @@ export const zUpdateTemplateInput = z.object({
   revision: zRevision,
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
-  body: z.string().exactOptional(),
   doc: zEditorDocument.exactOptional()
 });
 

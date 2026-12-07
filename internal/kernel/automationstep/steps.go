@@ -121,9 +121,9 @@ func (s Step) Integration() *int64 {
 	return nil
 }
 
-// Email sends an email. Body is HTML. Doc is the editor's JSON document the Body was built from,
-// and EditorVersion the editor that rendered it (ADR 0040); a step written as HTML has neither. A
-// step being saved carries a Doc or a Body, not both: the save renders the Doc to the Body.
+// Email sends an email. A step is its Doc, the editor's JSON document (ADR 0216): the save renders
+// it to the Body, the HTML sent, and EditorVersion is the editor that rendered it (ADR 0040). A
+// step with no Doc has nothing written, and an empty Body.
 type Email struct {
 	// IntegrationID is the Integration it sends through, of the email Channel; nil is that
 	// Channel's default (ADR 0081).

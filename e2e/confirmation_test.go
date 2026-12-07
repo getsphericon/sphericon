@@ -25,7 +25,7 @@ func TestDoubleOptInConfirmationMakesTheContactMailable(t *testing.T) {
 	w.ConfirmFromEmail(mail)
 
 	issue := "Issue " + uniq()
-	w.SendBroadcast(Broadcast{Subject: issue, Body: HTML("The first issue")})
+	w.SendBroadcast(Broadcast{Subject: issue, Doc: Paragraph("The first issue")})
 	w.Inbox.Wait(Match{To: confirmed, Subject: issue})
 	w.Inbox.RequireNone(Match{To: joiner, Subject: issue})
 }

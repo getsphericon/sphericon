@@ -1,6 +1,7 @@
 package broadcasts_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/samber/lo"
@@ -9,10 +10,14 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+// helloDoc is a document of one paragraph, "Hello".
+var helloDoc = json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}`)
 
 // The views answer with what the row alone does not hold: the figures of every Broadcast of a
 // page, and of the one read.
@@ -35,20 +40,34 @@ func TestViewsCarryTheFigures(t *testing.T) {
 	assert.Nil(t, got.Progress, "a sent Broadcast has no Progress")
 }
 
-// A create through the views returns the lint of the email body as written, against the Workspace's
-// Brand kit (ADR 0040).
-func TestViewsCreateReadReturnsTheWarningsOfTheBodyAsWritten(t *testing.T) {
+// A create through the views returns the lint of the body it rendered from the document (ADR 0040,
+// ADR 0216).
+func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
 	name, subject, from := "Warned", "Hi", "a@"+fixtures.SendingDomainVerifiedDomain
-	body := `<p style="font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`
+	doc := json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift"}]}]}`)
 
 	got, err := v.CreateRead(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Body: &body, FromEmail: &from}})
+		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: doc, FromEmail: &from}})
+	require.NoError(t, err)
+	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
+	assert.Contains(t, codes, emailrender.CodeHiddenCharacters)
+	assert.Contains(t, *got.Broadcast.Body, "Fr\u200bee gift", "the render of the document")
+}
+
+// A draft's read lints its stored body against the Workspace's Brand kit (ADR 0040).
+func TestViewsReadLintsTheStoredBodyAgainstTheBrandKit(t *testing.T) {
+	env := testhelper.Setup(t)
+	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
+	ctx := t.Context()
+	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).
+		SetBody(`<p style="font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`).ExecX(ctx)
+
+	got, err := v.GetOn(ctx, env.DB.Scoped(fixtures.AcmeID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID})
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
 	assert.ElementsMatch(t, []emailrender.Code{emailrender.CodeOffBrandFont, emailrender.CodeMissingAlt}, codes)
-	assert.Equal(t, body, *got.Broadcast.Body, "stored as written")
 }
 
 // A save's lint reads the From the Broadcast goes out with (ADR 0188): its own, else its
@@ -59,9 +78,9 @@ func TestViewsWarnOnANoReplySender(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	senderFindings := func(t *testing.T, from *string) []string {
 		t.Helper()
-		name, subject, body := "Sender", "Hi", "<p>Hello</p>"
+		name, subject := "Sender", "Hi"
 		got, err := v.CreateRead(t.Context(), s, broadcasts.CreateInput{
-			Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Body: &body, FromEmail: from},
+			Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: helloDoc, FromEmail: from},
 		})
 		require.NoError(t, err)
 		return lo.FilterMap(got.Warnings, func(f emailrender.Finding, _ int) (string, bool) {
@@ -85,11 +104,11 @@ func TestViewsWarnOnANoReplySender(t *testing.T) {
 func TestViewsReadNoSenderFromATestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
-	name, subject, body := "Inbox", "Hi", "<p>Hello</p>"
+	name, subject := "Inbox", "Hi"
 	inbox := int64(fixtures.IntegrationGlobexInboxID)
 
 	got, err := v.CreateRead(t.Context(), env.DB.Scoped(fixtures.GlobexID), broadcasts.CreateInput{
-		Name: &name, IntegrationID: &inbox, Content: broadcasts.EmailContentInput{Subject: &subject, Body: &body},
+		Name: &name, IntegrationID: &inbox, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: helloDoc},
 	})
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })

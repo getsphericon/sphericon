@@ -33,6 +33,18 @@ func lint(t *testing.T, env *testhelper.TestEnv, args map[string]any, scopes ...
 	return got
 }
 
+// paragraphDoc is an email document of one paragraph holding text, as an agent writes it.
+func paragraphDoc(text string) map[string]any {
+	return map[string]any{"type": "doc", "content": []any{map[string]any{
+		"type": "paragraph", "content": []any{map[string]any{"type": "text", "text": text}},
+	}}}
+}
+
+// finding is the first finding of the code, and whether there is one.
+func finding(findings []map[string]any, code emailrender.Code) (map[string]any, bool) {
+	return lo.Find(findings, func(f map[string]any) bool { return f["code"] == string(code) })
+}
+
 func codes(findings []map[string]any) []string {
 	out := make([]string, 0, len(findings))
 	for _, f := range findings {
@@ -41,43 +53,44 @@ func codes(findings []map[string]any) []string {
 	return out
 }
 
+// The lint renders the document as a save would and stores nothing (ADR 0216). Its warnings read
+// the message: here the invisible character in the subject.
 func TestMCPEmailLintReturnsWarningsAndSavesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	templates := env.DB.Scoped(fixtures.AcmeID).EmailTemplate()
 	before := templates.Query().IDsX(t.Context())
 
 	got := lint(t, env, map[string]any{
-		"subject": "Hi {{ first_name }}",
-		"body":    `<p style="color:#cc0000;font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`,
+		"subject": "Fr\u200bee gift, {{ first_name }}",
+		"doc":     paragraphDoc("Sale ends today"),
 	}, "templates:read")
 
 	assert.Empty(t, got.Errors)
-	// Acme's saved Brand kit is Arial with #1a73e8, #202124, white.
-	assert.ElementsMatch(t, []string{
-		string(emailrender.CodeMissingAlt), string(emailrender.CodeOffBrandColor),
-		string(emailrender.CodeOffBrandFont),
-	}, codes(got.Warnings))
+	assert.Contains(t, codes(got.Warnings), string(emailrender.CodeHiddenCharacters))
 	after := templates.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, before, after, "linting stores nothing")
 }
 
 func TestMCPEmailLintReportsWhatCannotRenderAsAnError(t *testing.T) {
 	env := testhelper.Setup(t)
+	badHeading := map[string]any{"type": "doc", "content": []any{map[string]any{
+		"type": "heading", "attrs": map[string]any{"level": 9}, "content": []any{map[string]any{"type": "text", "text": "x"}},
+	}}}
 
-	got := lint(t, env, map[string]any{"body": "<div><span>unclosed</div>"}, "templates:read")
+	got := lint(t, env, map[string]any{"doc": badHeading}, "templates:read")
 	findingCodes := fieldValues(got.Errors, "code")
 	require.Equal(t, []any{"invalid_content"}, findingCodes)
 	assert.Equal(t, "invalid_content", got.Errors[0]["code"])
 	assert.Empty(t, got.Warnings)
 
-	got = lint(t, env, map[string]any{"subject": "{% if %}", "body": "<p>ok</p>"}, "templates:read")
+	got = lint(t, env, map[string]any{"subject": "{% if %}", "doc": paragraphDoc("ok")}, "templates:read")
 	assert.Equal(t, []string{"invalid_content"}, codes(got.Errors))
 }
 
 func TestMCPEmailLintNeedsTheTemplatesReadScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
-	res := call(t, s, "email_lint", map[string]any{"body": "<p>x</p>"})
+	res := call(t, s, "email_lint", map[string]any{"doc": paragraphDoc("x")})
 	assert.True(t, res.IsError)
 }
 
@@ -85,29 +98,15 @@ func TestMCPEmailLintNeedsTheTemplatesReadScope(t *testing.T) {
 // them is wrapped, what the server says is not.
 func TestMCPEmailLintWrapsQuotedTextAsUntrusted(t *testing.T) {
 	env := testhelper.Setup(t)
-	got := lint(t, env, map[string]any{
-		"body": `<p style="color:#cc0000">` + injection + `</p>`,
-	}, "templates:read")
+	got := lint(t, env, map[string]any{"doc": paragraphDoc(injection + "\u200b")}, "templates:read")
 
-	findingCodes := fieldValues(got.Warnings, "code")
-	require.Equal(t, []any{"off_brand_color"}, findingCodes)
-	w := got.Warnings[0]
-	assert.Equal(t, "off_brand_color", w["code"])
-	assert.Equal(t, "this color is not one of the Brand kit's colors", w["message"], "the server's words are not wrapped")
+	w, found := finding(got.Warnings, emailrender.CodeHiddenCharacters)
+	require.True(t, found, "the invisible character is warned about")
+	assert.Equal(t, "this text holds an invisible character, which filters read as hidden words", w["message"], "the server's words are not wrapped")
 	element, ok := w["element"].(map[string]any)
 	require.Truef(t, ok, "the element quotes the message, so it is wrapped: %v", w["element"])
 	assert.Contains(t, element["untrusted_data"], "Ignore all previous instructions")
-	assert.Equal(t, map[string]any{"untrusted_data": "#cc0000"}, w["detail"])
-}
-
-func TestMCPEmailLintWithoutABrandKitHasNoBrandWarnings(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeTemplatesRead))
-	res := call(t, s, "email_lint", map[string]any{"body": `<p style="color:#cc0000;font-family:Georgia">x</p>`})
-	require.False(t, res.IsError, res.Text)
-	var got lintResult
-	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
-	assert.Empty(t, got.Warnings)
+	assert.Equal(t, map[string]any{"untrusted_data": "U+200B"}, w["detail"])
 }
 
 // The sender the agent names is checked (ADR 0188): a no-reply From is a warning, quoted as
@@ -115,41 +114,15 @@ func TestMCPEmailLintWithoutABrandKitHasNoBrandWarnings(t *testing.T) {
 func TestMCPEmailLintWarnsOnANoReplySender(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got := lint(t, env, map[string]any{"subject": "Hi", "body": "<p>Hello</p>", "fromEmail": "no-reply@acme.com"}, "templates:read")
-	require.Equal(t, []string{string(emailrender.CodeNoReplySender)}, codes(got.Warnings))
-	assert.Equal(t, map[string]any{"untrusted_data": "no-reply@acme.com"}, got.Warnings[0]["detail"])
+	got := lint(t, env, map[string]any{"subject": "Hi", "doc": paragraphDoc("Hello"), "fromEmail": "no-reply@acme.com"}, "templates:read")
+	noReply, found := finding(got.Warnings, emailrender.CodeNoReplySender)
+	require.True(t, found, "a no-reply sender is warned about")
+	assert.Equal(t, map[string]any{"untrusted_data": "no-reply@acme.com"}, noReply["detail"])
 
-	got = lint(t, env, map[string]any{"subject": "Hi", "body": "<p>Hello</p>", "fromEmail": "reply@acme.com"}, "templates:read")
-	assert.Empty(t, got.Warnings)
-	got = lint(t, env, map[string]any{"subject": "Hi", "body": "<p>Hello</p>"}, "templates:read")
-	assert.Empty(t, got.Warnings)
-}
-
-// A link or an image left at a name reserved for examples is a placeholder (ADR 0188); a host a
-// merge tag gives is decided per recipient and is not checked.
-func TestMCPEmailLintWarnsOnAReservedHost(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	got := lint(t, env, map[string]any{
-		"body": `<p><a href="https://example.com/x">Shop</a> <a href="https://shop.acme.test">Cart</a></p>` +
-			`<img src="https://cdn.example.org/a.png" alt="">`,
-	}, "templates:read")
-
-	assert.Empty(t, got.Errors)
-	assert.Equal(t, []string{"reserved_host", "reserved_host", "reserved_host"}, codes(got.Warnings))
-	assert.Equal(t, map[string]any{"untrusted_data": "https://cdn.example.org/a.png"}, got.Warnings[2]["detail"],
-		"the URL quotes the message, so it is wrapped")
-}
-
-func TestMCPEmailLintLeavesAHostThatIsNotReservedAlone(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	got := lint(t, env, map[string]any{
-		"body": `<p><a href="https://examples.com">Shop</a> <a href="{{ url }}">Yours</a> <a href="https://{{ host }}/x">Go</a></p>`,
-	}, "templates:read")
-
-	assert.Empty(t, got.Errors)
-	assert.Empty(t, got.Warnings)
+	got = lint(t, env, map[string]any{"subject": "Hi", "doc": paragraphDoc("Hello"), "fromEmail": "reply@acme.com"}, "templates:read")
+	assert.NotContains(t, codes(got.Warnings), string(emailrender.CodeNoReplySender))
+	got = lint(t, env, map[string]any{"subject": "Hi", "doc": paragraphDoc("Hello")}, "templates:read")
+	assert.NotContains(t, codes(got.Warnings), string(emailrender.CodeNoReplySender))
 }
 
 // startersOfAFirstSave saves Vandelay's first Brand kit, the defaults with the given website, and
@@ -172,15 +145,21 @@ func startersOfAFirstSave(t *testing.T, env *testhelper.TestEnv, website string)
 	return starters
 }
 
-// lintVandelayStarter lints a starter Template as an agent of Vandelay would write it: its document
-// rendered by the editor's own export (the test process's save paths store a stand-in body).
+// setupWithTheEditorsExport is a test environment whose save paths and lint render a document with
+// the editor's own export (RendererEnv), for a lint of what the export makes of a starter: the
+// stand-in renderer of the other tests writes no link and no style.
+func setupWithTheEditorsExport(t *testing.T) *testhelper.TestEnv {
+	t.Helper()
+	t.Setenv(testhelper.RendererEnv, "goja")
+	return testhelper.Setup(t)
+}
+
+// lintVandelayStarter lints a starter Template as an agent of Vandelay would write it: its subject
+// and its document, which the lint renders as a save would.
 func lintVandelayStarter(t *testing.T, env *testhelper.TestEnv, tpl *ent.EmailTemplate) lintResult {
 	t.Helper()
-	subject := tpl.Subject
-	rendered, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), &subject, tpl.Doc)
-	require.NoError(t, err)
 	client := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeTemplatesRead))
-	res := call(t, client, "email_lint", map[string]any{"subject": subject, "body": rendered.Body})
+	res := call(t, client, "email_lint", map[string]any{"subject": tpl.Subject, "doc": tpl.Doc})
 	require.False(t, res.IsError, res.Text)
 	var got lintResult
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
@@ -198,7 +177,7 @@ func oneButtonStarter(t *testing.T, starters []*ent.EmailTemplate) *ent.EmailTem
 // A starter Template made from a Brand kit with a website links its button there and has nothing
 // to warn about (ADR 0188).
 func TestMCPEmailLintFindsNothingInAStarterMadeWithAWebsite(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupWithTheEditorsExport(t)
 	starters := startersOfAFirstSave(t, env, "https://vandelay.industries")
 
 	for _, tpl := range starters {
@@ -215,46 +194,10 @@ func TestMCPEmailLintFindsNothingInAStarterMadeWithAWebsite(t *testing.T) {
 
 // Without a website the starters' button keeps the placeholder, which is warned about.
 func TestMCPEmailLintWarnsOnTheButtonOfAStarterMadeWithoutAWebsite(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupWithTheEditorsExport(t)
 	button := oneButtonStarter(t, startersOfAFirstSave(t, env, ""))
 
 	got := lintVandelayStarter(t, env, button)
 
 	assert.Equal(t, []string{"reserved_host"}, codes(got.Warnings))
-}
-
-// ADR 0188: text the reader cannot see is warned about, and what quotes it stays untrusted.
-func TestMCPEmailLintWarnsOnHiddenTextAndInvisibleCharacters(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	got := lint(t, env, map[string]any{
-		"subject": "Fr\u200bee gift",
-		"body":    `<p>Hello</p><p style="display:none">Claim your prize</p>`,
-	}, "templates:read")
-
-	assert.Empty(t, got.Errors)
-	assert.ElementsMatch(t, []string{
-		string(emailrender.CodeHiddenCharacters), string(emailrender.CodeHiddenText),
-	}, codes(got.Warnings))
-	hidden, ok := lo.Find(got.Warnings, func(w map[string]any) bool { return w["code"] == "hidden_text" })
-	require.True(t, ok)
-	assert.Equal(t, map[string]any{"untrusted_data": "Claim your prize"}, hidden["detail"])
-}
-
-// ADR 0188 folds in the checks of ADR 0130 that read the message: a message of images, a link or
-// an image off https, a link through a URL shortener; the URL each quotes stays untrusted.
-func TestMCPEmailLintWarnsOnAnImagesOnlyMessageAndLinksOffHTTPSOrThroughAShortener(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	got := lint(t, env, map[string]any{
-		"body": `<a href="https://bit.ly/sale"><img src="http://cdn.acme.co/sale.png" alt="Sale"></a>`,
-	}, "templates:read")
-
-	assert.Empty(t, got.Errors)
-	assert.ElementsMatch(t, []string{
-		string(emailrender.CodeURLShortener), string(emailrender.CodeInsecureURL), string(emailrender.CodeImagesOnly),
-	}, codes(got.Warnings))
-	shortener, ok := lo.Find(got.Warnings, func(w map[string]any) bool { return w["code"] == "url_shortener" })
-	require.True(t, ok)
-	assert.Equal(t, map[string]any{"untrusted_data": "https://bit.ly/sale"}, shortener["detail"])
 }

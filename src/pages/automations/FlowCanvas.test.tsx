@@ -169,7 +169,6 @@ test('an HTTP step and an email step inserted on the canvas are edited in their 
         id: expect.stringMatching(UUID),
         type: 'email',
         subject: 'Welcome',
-        body: '',
         integrationId: null,
         doc: null,
       },

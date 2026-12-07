@@ -29,12 +29,6 @@ var (
 	// ErrRevisionChanged is an update made on a revision the Template has moved past (ADR 0119):
 	// someone wrote it since the client read it. Nothing is written.
 	ErrRevisionChanged = validation.Conflict("templates: template changed since it was read", i18n.ErrorsTemplateRevisionChanged).Coded(validation.CodeRevisionChanged)
-
-	// ErrBodyAndDoc: a write carries both a body and a document. A client writes one of them: the
-	// document (the server builds the body from it) or the body (which clears the document).
-	ErrBodyAndDoc = validation.Refuse("templates: write a body or a doc, not both", i18n.ErrorsBodyAndDoc)
-	// ErrLintBodyOrDoc: a lint sends both a body and a document, or neither. It reads exactly one.
-	ErrLintBodyOrDoc = validation.Refuse("templates: lint a body or a doc", i18n.ErrorsLintBodyOrDoc)
 )
 
 // Module holds no Workspace state: every call receives the Workspace-scoped client (ADR 0017).
@@ -56,11 +50,9 @@ func (m *Module) Prepare(ctx context.Context, subject *string, doc []byte) (emai
 	return emailrender.FromDocument(ctx, m.renderer, subject, doc)
 }
 
-// LintInput is a message to lint without a save: its subject and exactly one of Body and Doc, nil
-// when absent.
+// LintInput is a message to lint without a save: its subject and its document.
 type LintInput struct {
 	Subject string
-	Body    *string
 	// Doc is the editor's JSON document, rendered as a save renders it (Prepare).
 	Doc json.RawMessage
 	// FromEmail is the address the message goes out with, checked as its sender; "" for none (a
@@ -68,26 +60,19 @@ type LintInput struct {
 	FromEmail string
 }
 
-// Lint is the lint of ADR 0040 without a save, against the Workspace's Brand kit: of the body as it
-// is, or of the document rendered as a save renders it (Prepare), which may set the subject.
-// Exactly one of the body and the document is sent (ErrLintBodyOrDoc). A message that cannot
-// render, a document included, is the report's Error; its warnings are advice for the author.
+// Lint is the lint of ADR 0040 without a save, against the Workspace's Brand kit: of the document
+// rendered as a save renders it (Prepare). A message that cannot render, its document included, is
+// the report's Error; its warnings are advice for the author.
 func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailrender.Report, error) {
-	subject, body := in.Subject, in.Body
-	if (body == nil) == (in.Doc == nil) {
-		return emailrender.Report{}, ErrLintBodyOrDoc
+	subject := in.Subject
+	authored, err := m.Prepare(ctx, &subject, in.Doc)
+	if errors.Is(err, emailrender.ErrInvalidContent) {
+		return emailrender.Report{Error: err}, nil
 	}
-	if body == nil {
-		authored, err := m.Prepare(ctx, &subject, in.Doc)
-		if errors.Is(err, emailrender.ErrInvalidContent) {
-			return emailrender.Report{Error: err}, nil
-		}
-		if err != nil {
-			return emailrender.Report{}, err
-		}
-		body = &authored.Body
+	if err != nil {
+		return emailrender.Report{}, err
 	}
-	return m.lint(ctx, s, emailrender.Message{Subject: subject, Body: *body, From: in.FromEmail})
+	return m.lint(ctx, s, emailrender.Message{Subject: subject, Body: authored.Body, From: in.FromEmail})
 }
 
 // lint runs emailrender.Lint over a message against the Workspace's Brand kit.
@@ -101,26 +86,24 @@ func (m *Module) lint(ctx context.Context, s *ent.Scoped, msg emailrender.Messag
 	return emailrender.Lint(msg), nil
 }
 
-// CreateInput is a new Template; nil Subject and Body keep their defaults.
+// CreateInput is a new Template; a nil Subject keeps its default.
 type CreateInput struct {
 	Name    string
 	Subject *string
-	Body    *string
-	// Doc is the editor's JSON document, empty when the Template is written as HTML. The body is
-	// built from it in the same save (ADR 0040).
+	// Doc is the editor's JSON document, empty while nothing is written. The body is built from it
+	// in the same save (ADR 0040, ADR 0216).
 	Doc json.RawMessage
 }
 
 // UpdateInput is a patch of a Template: a field that keeps leaves the stored value. A Doc is
-// rendered to the body in the same save and stored with it; a Body alone clears the stored
-// document, so the two never disagree. None of the fields can be cleared.
+// rendered to the body in the same save and stored with it, so the two never disagree. None of
+// the fields can be cleared.
 type UpdateInput struct {
 	// Revision is the Template's revision the edit was made on (ADR 0119); nil names none, and
 	// the last write wins (ADR 0205).
 	Revision *int64
 	Name     patch.Field[string]
 	Subject  patch.Field[string]
-	Body     patch.Field[string]
 	Doc      patch.Field[json.RawMessage]
 }
 
@@ -141,14 +124,14 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.EmailTe
 }
 
 // Create stores a Template and returns it with its authors. The name is held to the name rule (validation.Name); a
-// subject, body or document that cannot render is emailrender.ErrInvalidContent; the body is
-// stored as written.
+// subject or document that cannot render is emailrender.ErrInvalidContent; the body is the
+// document's render.
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.EmailTemplate, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
 	}
-	c, err := emailrender.ResolveContent(ctx, m.renderer, in.Subject, in.Body, in.Doc, ErrBodyAndDoc)
+	c, err := emailrender.ResolveContent(ctx, m.renderer, in.Subject, in.Doc)
 	if err != nil {
 		return nil, err
 	}
@@ -205,7 +188,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	}
 	in.Name = name
 	doc, _ := in.Doc.Get()
-	c, err := emailrender.ResolveContent(ctx, m.renderer, in.Subject.Ptr(), in.Body.Ptr(), doc, ErrBodyAndDoc)
+	c, err := emailrender.ResolveContent(ctx, m.renderer, in.Subject.Ptr(), doc)
 	if err != nil {
 		return nil, err
 	}
@@ -213,11 +196,8 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		SetNillableName(in.Name.Ptr()).
 		SetNillableSubject(in.Subject.Ptr()).
 		SetNillableBody(c.Body)
-	switch {
-	case c.Authored != nil:
+	if c.Authored != nil {
 		update.SetDoc(doc).SetEditorVersion(c.Authored.EditorVersion)
-	case c.Body != nil:
-		update.ClearDoc().ClearEditorVersion()
 	}
 	tpl, err := update.Save(ctx)
 	if err != nil {

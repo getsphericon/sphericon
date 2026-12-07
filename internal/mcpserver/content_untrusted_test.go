@@ -185,7 +185,7 @@ func TestMCPWrapsARuleFiringsEventCopyAndTheAnswerItsHTTPActionKept(t *testing.T
 	assert.Equal(t, map[string]any{"type": "http", "status": "failed", "detail": wrapped("http_status 500: " + injection)}, actionResult)
 }
 
-// A Member's own edit of a Template reads back as written through /site and /api, which no mark
+// A Member's own edit of a Template reads back as stored through /site and /api, which no mark
 // changes; only an agent reads it wrapped.
 func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -194,9 +194,9 @@ func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	id := siteapi.EntityId(fixtures.TemplateWelcomeID)
 	const subject = "Spring is here, {{ first_name }}"
-	const body = "<p>Our <b>spring</b> courses are open.</p>"
+	const text = "Our spring courses are open."
 	_, err := site.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
-		Subject: siteapi.NewOptString(subject), Body: siteapi.NewOptString(body),
+		Subject: siteapi.NewOptString(subject), Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc(text)),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 
@@ -208,10 +208,12 @@ func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 	byAgent := decode(t, res.Text)
 
+	stored := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Body
+	assert.Contains(t, stored, text, "the body is the render of the document")
 	assert.Equal(t, subject, inApp.Subject)
-	assert.Equal(t, body, inApp.Body)
+	assert.Equal(t, stored, inApp.Body)
 	assert.Equal(t, subject, overAPI.Subject)
-	assert.Equal(t, body, overAPI.Body)
+	assert.Equal(t, stored, overAPI.Body)
 	assert.Equal(t, wrapped(subject), byAgent["subject"])
-	assert.Equal(t, wrapped(body), byAgent["body"])
+	assert.Equal(t, wrapped(stored), byAgent["body"])
 }
