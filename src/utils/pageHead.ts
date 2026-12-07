@@ -141,6 +141,8 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/templates/new': i18n.t(($) => $.templates.createTitle),
   '/workspaces/$workspaceId/transactional-emails': i18n.t(($) => $.nav.transactionalEmails),
   '/workspaces/new': i18n.t(($) => $.createWorkspace.title),
+  // PROTOTYPE
+  '/workspaces/$workspaceId/blocknote-prototype': 'BlockNote prototype',
 } satisfies Record<keyof FileRoutesByTo, string>
 
 export function pageTitle(matches: readonly { fullPath: string; _notFound?: boolean }[]) {
