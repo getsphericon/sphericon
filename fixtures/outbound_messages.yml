@@ -6108,7 +6108,7 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 20}}'
 - id: 18533 # fixture: OutboundMessageGothamNotLookedUp
-  # a domain only this message names: delivered
+  # a domain only this message and its delivery Event name (events.yml 60107): delivered
   kind: broadcast
   idempotency_key: 'broadcast:18523'
   channel: email

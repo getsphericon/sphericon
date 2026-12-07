@@ -8,8 +8,6 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/riverqueue/river"
-
 	"github.com/getsphericon/sphericon/internal/jobs"
 )
 
@@ -79,14 +77,12 @@ func (m *MailExchangers) LookupNetIP(context.Context, string, string) ([]netip.A
 	return nil, nil
 }
 
-// LookUpMailboxProviders runs the Mailbox provider jobs as the Instance's schedule does, one after
-// the other (ADR 0185): the sweep, which records every recipient domain the delivery Events of the
-// retention window or the retained sent email messages name and deletes the rest, then the lookup, which reads the MX of every
-// domain due one through the host's resolver (WithMailResolver). A test that sends or posts
-// callbacks and then reads a figure by Mailbox provider calls it in between.
+// LookUpMailboxProviders runs the Mailbox provider lookup job as the Instance's schedule does (ADR
+// 0185): it records every recipient domain the delivery Events recorded in its last hours name, then
+// reads the MX of every domain due one through the host's resolver (WithMailResolver). A test that
+// sends or posts callbacks and then reads a figure by Mailbox provider calls it in between.
 func (env *TestEnv) LookUpMailboxProviders(t *testing.T) {
 	t.Helper()
-	kinds := []river.JobArgs{jobs.SweepRecipientDomainsArgs{}, jobs.LookUpRecipientDomainsArgs{}}
-	env.EnqueueJobs(t, kinds...)
-	env.PerformEnqueuedJobs(t, kinds...)
+	env.EnqueueJob(t, jobs.LookUpRecipientDomainsArgs{})
+	env.PerformEnqueuedJobs(t, jobs.LookUpRecipientDomainsArgs{})
 }
