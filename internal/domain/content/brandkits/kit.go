@@ -1,6 +1,6 @@
 // Package brandkits holds a Workspace's Brand kit (GLOSSARY "Brand kit", ADR 0040): its colors,
-// fonts, logo, website, button style and footer, as data. It sets the palette the editor offers and what an
-// agent is told to use, and the starter Templates are made from it.
+// fonts, logo, website, button style and footer, as data. It sets the style a message starts with
+// (ADR 0218), and the starter Templates are made from it.
 //
 // The kit's values are written into a message when the message is authored; nothing resolves them
 // at send time, so saving the kit never changes a message that is already written (ADR 0003).

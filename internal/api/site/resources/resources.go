@@ -84,6 +84,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -582,7 +583,9 @@ type Converter interface {
 	// kit made has none.
 	// goverter:ignore Warnings
 	// goverter:map Edges.Authors Authors | templateAuthors
+	// goverter:map Doc | emailDocument
 	EmailTemplateToResource(source *ent.EmailTemplate) siteapi.SiteEmailTemplateResource
+	MessageStyleToResource(source emailblocks.Style) siteapi.MessageStyle
 	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []siteapi.SiteEmailTemplateResource
 
@@ -1444,6 +1447,12 @@ func jsonObject(m map[string]any) siteapi.NilJsonObject {
 // the contract; a message with nothing written has none.
 func editorDocument(doc json.RawMessage) siteapi.NilEditorDocument {
 	return convert.NilObject[siteapi.NilEditorDocument](convert.DocObject[siteapi.EditorDocument](doc))
+}
+
+// emailDocument is a stored document of Email blocks (ADR 0218) as the contract's; a message with
+// nothing written has none.
+func emailDocument(doc json.RawMessage) siteapi.EmailDocument {
+	return convert.Blocks[siteapi.EmailDocument](doc)
 }
 
 // emailVerified derives the verified flag from the nullable timestamp.

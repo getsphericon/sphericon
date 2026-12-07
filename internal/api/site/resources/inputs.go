@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -203,12 +204,17 @@ type Inputs interface {
 	// goverter:ignore Flow Session
 	SigninCallback(source siteapi.SiteAuthSigninCallbackParams) signup.ProviderSignInInput
 
-	// A Template's document, from which the server renders its body (ADR 0216); the body an update
+	// A Template's content, from which the server renders its body (ADR 0218); the body an update
 	// takes with the read is not read (ADR 0206).
-	// goverter:map Doc | nilDocumentIn
+	// goverter:map Doc | blocksIn
+	// goverter:map Style | styleIn
+	// goverter:map PreviewText | previewTextIn
 	TemplateCreate(source *siteapi.SiteCreateTemplateInput) emailtemplates.CreateInput
-	// goverter:map Doc | nilDocumentPatch
+	// goverter:map Doc | blocksPatch
+	// goverter:map Style | stylePatch
+	// goverter:map PreviewText | previewTextPatch
 	TemplateUpdate(source *siteapi.SiteUpdateTemplateInput) emailtemplates.UpdateInput
+	MessageStyleIn(source siteapi.MessageStyleInput) emailblocks.Style
 
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt
@@ -1211,6 +1217,40 @@ func nilDocumentPatch(o siteapi.OptNilEditorDocument) patch.Field[json.RawMessag
 		return patch.Keep[json.RawMessage]()
 	}
 	return patch.Set(convert.DocJSON(o.Value, true))
+}
+
+// blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): null, as absent,
+// writes none, and an update keeps the stored one.
+func blocksIn(o siteapi.OptNilEmailDocument) json.RawMessage {
+	return convert.BlocksJSON(o.Value, o.Set && !o.Null)
+}
+
+func blocksPatch(o siteapi.OptNilEmailDocument) patch.Field[json.RawMessage] {
+	if !o.Set || o.Null {
+		return patch.Keep[json.RawMessage]()
+	}
+	return patch.Set(convert.BlocksJSON(o.Value, true))
+}
+
+// styleIn and stylePatch are a message's style: absent, a create takes the Brand kit's and an update
+// keeps the stored one.
+func styleIn(c Inputs, o siteapi.OptMessageStyleInput) *emailblocks.Style {
+	return convert.PtrVia(o, c.MessageStyleIn)
+}
+
+func stylePatch(c Inputs, o siteapi.OptMessageStyleInput) patch.Field[emailblocks.Style] {
+	return patch.FromPtr(styleIn(c, o))
+}
+
+// previewTextIn and previewTextPatch are a message's preview text: absent, a create has none and an
+// update keeps the stored one.
+func previewTextIn(o siteapi.OptPreviewText) string { return string(o.Or("")) }
+
+func previewTextPatch(o siteapi.OptPreviewText) patch.Field[string] {
+	if !o.Set {
+		return patch.Keep[string]()
+	}
+	return patch.Set(string(o.Value))
 }
 
 // siteDocPatch is an email's document: null keeps the stored one.

@@ -10,9 +10,14 @@ model CreateTemplateInput {
   /** Default subject line */
   subject?: string;
 
-  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
-   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored. */
-  doc?: EditorDocument;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText?: PreviewText;
+
+  /** The message's style; without one the template takes the Workspace's Brand kit */
+  style?: MessageStyleInput;
+
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. */
+  doc?: EmailDocument;
 }
 
 /** Request body for updating a template */
@@ -26,7 +31,12 @@ model UpdateTemplateInput {
   /** Default subject line */
   subject?: string;
 
-  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
-   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored. */
-  doc?: EditorDocument;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText?: PreviewText;
+
+  /** The message's style; left out, the stored style stays */
+  style?: MessageStyleInput;
+
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. */
+  doc?: EmailDocument;
 }

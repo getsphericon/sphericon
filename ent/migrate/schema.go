@@ -1710,9 +1710,10 @@ var (
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
 		{Name: "subject", Type: field.TypeString, Default: ""},
+		{Name: "preview_text", Type: field.TypeString, Default: ""},
+		{Name: "style", Type: field.TypeJSON},
 		{Name: "body", Type: field.TypeString, Default: ""},
 		{Name: "doc", Type: field.TypeJSON, Nullable: true},
-		{Name: "editor_version", Type: field.TypeString, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// EmailTemplatesTable holds the schema information for the "email_templates" table.
@@ -1723,7 +1724,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "email_templates_workspaces_email_templates",
-				Columns:    []*schema.Column{EmailTemplatesColumns[9]},
+				Columns:    []*schema.Column{EmailTemplatesColumns[10]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},

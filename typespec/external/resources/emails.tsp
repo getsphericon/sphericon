@@ -52,16 +52,16 @@ model LintEmailInput {
 
   /** The preview text: the line an inbox shows after the subject, with Liquid merge tags. The body
    * carries it as its first, hidden element, which the lint reads as the preheader */
-  previewText?: string;
+  previewText?: PreviewText;
 
   /** The message's style. Left out, the Workspace's Brand kit's: what a save without one takes */
-  style?: MessageStyle;
+  style?: MessageStyleInput;
 
   /** The email's document: BlockNote's `Block[]` restricted to the Email blocks, as the JSON
    * Schema `email_schema` returns describes it. It is checked and rendered to HTML with the style
    * and the preview text as a save would, then linted. A document or a style that cannot be
    * rendered is an error finding with the reason. */
-  doc: unknown[];
+  doc: EmailDocument;
 
   /** The sender email address the message goes out with (a Broadcast's `fromEmail`, else its
    * integration's), checked as a sender: a no-reply address is a warning. Leave it out for a
@@ -109,7 +109,7 @@ model EmailSchemaResult {
   rules: string[];
 
   /** A valid document to start from */
-  example: unknown[];
+  example: EmailDocument;
 }
 
 @route("/emails/schema")

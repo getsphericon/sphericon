@@ -28,3 +28,7 @@ model MessageStyle {
   /** Corner radius of a button in pixels, 0 to 32 */
   buttonRadius: int32;
 }
+
+/** The style of an email message as a request writes it: a model of its own beside MessageStyle,
+ * which a response gives (ADR 0148) */
+model MessageStyleInput is MessageStyle;

@@ -3,9 +3,9 @@
 namespace Sphericon;
 
 /** The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
- * It sets the palette the editor offers and what an agent is told to use: write a message in these
- * values.
- * Its values are written into a message when the message is authored, so saving it never changes a
+ * It sets the style a message starts with (ADR 0218): a message written without a `style` takes
+ * its colors, fonts and button style.
+ * Its values are copied into a message when the message is authored, so saving it never changes a
  * message already written. A Workspace that has not saved one has the defaults and `saved` false. */
 model BrandKitResource {
   /** False until the Brand kit is first saved; the values are then the defaults */

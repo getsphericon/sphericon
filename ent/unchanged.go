@@ -256,7 +256,7 @@ func (m *EmailTemplateMutation) ifChanged() (func(context.Context) (Value, error
 		return nil, false
 	}
 	noise := []string{emailtemplate.FieldUpdatedAt, emailtemplate.FieldRevision}
-	differ, ok := differs(m, noise, emailtemplate.FieldDoc)
+	differ, ok := differs(m, noise, emailtemplate.FieldStyle, emailtemplate.FieldDoc)
 	if !ok {
 		return nil, false
 	}

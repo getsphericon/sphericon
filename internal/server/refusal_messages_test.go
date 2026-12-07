@@ -210,6 +210,28 @@ func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 
 // An invalid document is refused with the reason the renderer gives, which both surfaces show.
 func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
+	t.Run("a Template's document of Email blocks", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		site := env.SiteActor(t, fixtures.OwnerJohnEmail)
+		ext := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite)
+		const bad = `[{"type":"heading","props":{"level":4}}]`
+
+		_, siteErr := site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
+			Name: "x", Doc: testhelper.SiteBlocks(t, bad),
+		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
+		_, extErr := ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
+			Name: "x", Doc: testhelper.Blocks[externalapi.EmailDocument](t, bad),
+		})
+
+		want := problemDetail(t, siteErr)
+		assert.Contains(t, want, "level")
+		extDetail := problemDetail(t, extErr)
+		assert.Equal(t, want, extDetail)
+	})
+	t.Run("a Broadcast's document of the editor", testInvalidBroadcastContentReadsTheSameOnBothSurfaces)
+}
+
+func testInvalidBroadcastContentReadsTheSameOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ext := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite, apitokens.ScopeBroadcastsWrite)
@@ -225,19 +247,9 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: externalapi.NewOptEditorDocument(badDoc)}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
-	_, err3 := site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-		Name: "x", Doc: siteapi.NewOptNilEditorDocument(badDoc),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: ws})
-	_, err4 := ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
-		Name: "x", Doc: externalapi.NewOptEditorDocument(badDoc),
-	})
 
 	want := problemDetail(t, err1)
 	assert.Contains(t, want, "cannot be rendered")
 	extBroadcastDetail := problemDetail(t, err2)
 	assert.Equal(t, want, extBroadcastDetail)
-	siteTemplateDetail := problemDetail(t, err3)
-	assert.Equal(t, want, siteTemplateDetail)
-	extTemplateDetail := problemDetail(t, err4)
-	assert.Equal(t, want, extTemplateDetail)
 }

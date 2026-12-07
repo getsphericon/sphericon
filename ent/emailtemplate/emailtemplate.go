@@ -26,12 +26,14 @@ const (
 	FieldName = "name"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
+	// FieldPreviewText holds the string denoting the preview_text field in the database.
+	FieldPreviewText = "preview_text"
+	// FieldStyle holds the string denoting the style field in the database.
+	FieldStyle = "style"
 	// FieldBody holds the string denoting the body field in the database.
 	FieldBody = "body"
 	// FieldDoc holds the string denoting the doc field in the database.
 	FieldDoc = "doc"
-	// FieldEditorVersion holds the string denoting the editor_version field in the database.
-	FieldEditorVersion = "editor_version"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeTransactionalUse holds the string denoting the transactional_use edge name in mutations.
@@ -72,9 +74,10 @@ var Columns = []string{
 	FieldRevision,
 	FieldName,
 	FieldSubject,
+	FieldPreviewText,
+	FieldStyle,
 	FieldBody,
 	FieldDoc,
-	FieldEditorVersion,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -102,6 +105,8 @@ var (
 	NameValidator func(string) error
 	// DefaultSubject holds the default value on creation for the "subject" field.
 	DefaultSubject string
+	// DefaultPreviewText holds the default value on creation for the "preview_text" field.
+	DefaultPreviewText string
 	// DefaultBody holds the default value on creation for the "body" field.
 	DefaultBody string
 )
@@ -144,14 +149,14 @@ func BySubject(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubject, opts...).ToFunc()
 }
 
+// ByPreviewText orders the results by the preview_text field.
+func ByPreviewText(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPreviewText, opts...).ToFunc()
+}
+
 // ByBody orders the results by the body field.
 func ByBody(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBody, opts...).ToFunc()
-}
-
-// ByEditorVersion orders the results by the editor_version field.
-func ByEditorVersion(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEditorVersion, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

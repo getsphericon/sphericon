@@ -275,12 +275,12 @@ func TestAConflictRefusalAnswers409AlikeOnBothSurfaces(t *testing.T) {
 // Content that cannot render is the author's to fix: 422 with the reason, alike on both surfaces.
 func TestContentThatCannotRenderAnswers422AlikeOnBothSurfaces(t *testing.T) {
 	k := newKindSurfaces(t)
-	broken := testhelper.ParagraphDoc("{% if %}")
+	broken := testhelper.ParagraphBlocks("{% if %}")
 
-	_, err := k.site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: "Broken", Doc: siteapi.NewOptNilEditorDocument(broken)},
+	_, err := k.site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: "Broken", Doc: testhelper.SiteBlocks(t, broken)},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	_, err = k.ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: "Broken", Doc: externalapi.NewOptEditorDocument(broken)})
+	_, err = k.ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: "Broken", Doc: testhelper.Blocks[externalapi.EmailDocument](t, broken)})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 
 	assert.Equal(t, http.StatusUnprocessableEntity, k.siteAnswer.status)

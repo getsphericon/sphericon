@@ -381,7 +381,7 @@ func TestSiteTemplateUpdateTakesATemplateWrittenInTheEditorAsRead(t *testing.T) 
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Authored", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("First")),
+		Name: "Authored", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("First")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	get := siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}
@@ -392,10 +392,10 @@ func TestSiteTemplateUpdateTakesATemplateWrittenInTheEditorAsRead(t *testing.T) 
 	unchanged, err := c.SiteTemplatesUpdate(ctx, &body, siteapi.SiteTemplatesUpdateParams(get))
 	require.NoError(t, err)
 	assert.Equal(t, read.Body, unchanged.Body)
-	readDoc, keptDoc := testhelper.JSONOf(t, &read.Doc), testhelper.JSONOf(t, &unchanged.Doc)
+	readDoc, keptDoc := testhelper.JSONOfEach(t, read.Doc), testhelper.JSONOfEach(t, unchanged.Doc)
 	assert.JSONEq(t, readDoc, keptDoc)
 
-	body.Doc = siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Second"))
+	body.Doc = testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Second"))
 	updated, err := c.SiteTemplatesUpdate(ctx, &body, siteapi.SiteTemplatesUpdateParams(get))
 	require.NoError(t, err)
 	assert.Contains(t, updated.Body, "Second")
@@ -417,7 +417,7 @@ func TestSiteTemplateUpdateTakesATemplateWithNoDocumentAsRead(t *testing.T) {
 	get := siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}
 	read, err := c.SiteTemplatesGet(ctx, get)
 	require.NoError(t, err)
-	require.True(t, read.Doc.Null)
+	require.Nil(t, read.Doc)
 	body := testhelper.Resend[siteapi.SiteUpdateTemplateInput](t, read)
 	body.Subject = siteapi.NewOptString("Hello")
 
@@ -425,7 +425,7 @@ func TestSiteTemplateUpdateTakesATemplateWithNoDocumentAsRead(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Empty(t, updated.Body)
-	assert.True(t, updated.Doc.Null)
+	assert.Nil(t, updated.Doc)
 	assert.Equal(t, "Unwritten", updated.Name)
 	assert.Equal(t, "Hello", updated.Subject)
 }

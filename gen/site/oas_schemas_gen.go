@@ -7003,10 +7003,10 @@ func (s *BranchUnknownPathResult) SetNeeded(val bool) {
 }
 
 // The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer. It
-// sets the palette the editor offers and what an agent is told to use: write a message in these
-// values. Its values are written into a message when the message is authored, so saving it never
-// changes a message already written. A Workspace that has not saved one has the defaults and `saved`
-// false.
+// sets the style a message starts with (ADR 0218): a message written without a `style` takes its
+// colors, fonts and button style. Its values are copied into a message when the message is authored,
+// so saving it never changes a message already written. A Workspace that has not saved one has the
+// defaults and `saved` false.
 // Ref: #/components/schemas/BrandKitResource
 type BrandKitResource struct {
 	// False until the Brand kit is first saved; the values are then the defaults.
@@ -15651,6 +15651,21 @@ func (s *EditorDocument) init() EditorDocument {
 
 type EmailAddress string
 
+// One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
+// `{ id, type, props, content, children }`, which the server checks against the schema of the Email
+// blocks: an invalid block is a 422 with every reason, never repaired.
+// Ref: #/components/schemas/EmailBlock
+type EmailBlock map[string]jx.Raw
+
+func (s *EmailBlock) init() EmailBlock {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
 // Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on update
 // an omitted field keeps its value and null clears it.
 // Ref: #/components/schemas/EmailBroadcastContentInput
@@ -15756,6 +15771,8 @@ func (s *EmailBroadcastContentInputChannel) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type EmailDocument []EmailBlock
 
 // A Step that sends an email through the Integration it names.
 // Ref: #/components/schemas/EmailStep
@@ -20752,6 +20769,188 @@ func (s *MessageSender) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
+// message fields copied when the message is authored and changed for that message alone. A write
+// without one takes the Workspace's Brand kit. Every field is required; a value outside the rules
+// `email_schema` gives is refused with the field and the reason.
+// Ref: #/components/schemas/MessageStyle
+type MessageStyle struct {
+	// Color behind the message, `#rrggbb`.
+	BackgroundColor string `json:"backgroundColor"`
+	// Color of text, `#rrggbb`.
+	TextColor string `json:"textColor"`
+	// Color of buttons and links, `#rrggbb`.
+	AccentColor string `json:"accentColor"`
+	// Color of the text on a button, `#rrggbb`.
+	ButtonTextColor string `json:"buttonTextColor"`
+	// Font of headings: a CSS font-family list of web-safe families.
+	HeadingFont string `json:"headingFont"`
+	// Font of body text: a CSS font-family list of web-safe families.
+	BodyFont string `json:"bodyFont"`
+	// Corner radius of a button in pixels, 0 to 32.
+	ButtonRadius int32 `json:"buttonRadius"`
+}
+
+// GetBackgroundColor returns the value of BackgroundColor.
+func (s *MessageStyle) GetBackgroundColor() string {
+	return s.BackgroundColor
+}
+
+// GetTextColor returns the value of TextColor.
+func (s *MessageStyle) GetTextColor() string {
+	return s.TextColor
+}
+
+// GetAccentColor returns the value of AccentColor.
+func (s *MessageStyle) GetAccentColor() string {
+	return s.AccentColor
+}
+
+// GetButtonTextColor returns the value of ButtonTextColor.
+func (s *MessageStyle) GetButtonTextColor() string {
+	return s.ButtonTextColor
+}
+
+// GetHeadingFont returns the value of HeadingFont.
+func (s *MessageStyle) GetHeadingFont() string {
+	return s.HeadingFont
+}
+
+// GetBodyFont returns the value of BodyFont.
+func (s *MessageStyle) GetBodyFont() string {
+	return s.BodyFont
+}
+
+// GetButtonRadius returns the value of ButtonRadius.
+func (s *MessageStyle) GetButtonRadius() int32 {
+	return s.ButtonRadius
+}
+
+// SetBackgroundColor sets the value of BackgroundColor.
+func (s *MessageStyle) SetBackgroundColor(val string) {
+	s.BackgroundColor = val
+}
+
+// SetTextColor sets the value of TextColor.
+func (s *MessageStyle) SetTextColor(val string) {
+	s.TextColor = val
+}
+
+// SetAccentColor sets the value of AccentColor.
+func (s *MessageStyle) SetAccentColor(val string) {
+	s.AccentColor = val
+}
+
+// SetButtonTextColor sets the value of ButtonTextColor.
+func (s *MessageStyle) SetButtonTextColor(val string) {
+	s.ButtonTextColor = val
+}
+
+// SetHeadingFont sets the value of HeadingFont.
+func (s *MessageStyle) SetHeadingFont(val string) {
+	s.HeadingFont = val
+}
+
+// SetBodyFont sets the value of BodyFont.
+func (s *MessageStyle) SetBodyFont(val string) {
+	s.BodyFont = val
+}
+
+// SetButtonRadius sets the value of ButtonRadius.
+func (s *MessageStyle) SetButtonRadius(val int32) {
+	s.ButtonRadius = val
+}
+
+// The style of an email message as a request writes it: a model of its own beside MessageStyle, which
+// a response gives (ADR 0148).
+// Ref: #/components/schemas/MessageStyleInput
+type MessageStyleInput struct {
+	// Color behind the message, `#rrggbb`.
+	BackgroundColor string `json:"backgroundColor"`
+	// Color of text, `#rrggbb`.
+	TextColor string `json:"textColor"`
+	// Color of buttons and links, `#rrggbb`.
+	AccentColor string `json:"accentColor"`
+	// Color of the text on a button, `#rrggbb`.
+	ButtonTextColor string `json:"buttonTextColor"`
+	// Font of headings: a CSS font-family list of web-safe families.
+	HeadingFont string `json:"headingFont"`
+	// Font of body text: a CSS font-family list of web-safe families.
+	BodyFont string `json:"bodyFont"`
+	// Corner radius of a button in pixels, 0 to 32.
+	ButtonRadius int32 `json:"buttonRadius"`
+}
+
+// GetBackgroundColor returns the value of BackgroundColor.
+func (s *MessageStyleInput) GetBackgroundColor() string {
+	return s.BackgroundColor
+}
+
+// GetTextColor returns the value of TextColor.
+func (s *MessageStyleInput) GetTextColor() string {
+	return s.TextColor
+}
+
+// GetAccentColor returns the value of AccentColor.
+func (s *MessageStyleInput) GetAccentColor() string {
+	return s.AccentColor
+}
+
+// GetButtonTextColor returns the value of ButtonTextColor.
+func (s *MessageStyleInput) GetButtonTextColor() string {
+	return s.ButtonTextColor
+}
+
+// GetHeadingFont returns the value of HeadingFont.
+func (s *MessageStyleInput) GetHeadingFont() string {
+	return s.HeadingFont
+}
+
+// GetBodyFont returns the value of BodyFont.
+func (s *MessageStyleInput) GetBodyFont() string {
+	return s.BodyFont
+}
+
+// GetButtonRadius returns the value of ButtonRadius.
+func (s *MessageStyleInput) GetButtonRadius() int32 {
+	return s.ButtonRadius
+}
+
+// SetBackgroundColor sets the value of BackgroundColor.
+func (s *MessageStyleInput) SetBackgroundColor(val string) {
+	s.BackgroundColor = val
+}
+
+// SetTextColor sets the value of TextColor.
+func (s *MessageStyleInput) SetTextColor(val string) {
+	s.TextColor = val
+}
+
+// SetAccentColor sets the value of AccentColor.
+func (s *MessageStyleInput) SetAccentColor(val string) {
+	s.AccentColor = val
+}
+
+// SetButtonTextColor sets the value of ButtonTextColor.
+func (s *MessageStyleInput) SetButtonTextColor(val string) {
+	s.ButtonTextColor = val
+}
+
+// SetHeadingFont sets the value of HeadingFont.
+func (s *MessageStyleInput) SetHeadingFont(val string) {
+	s.HeadingFont = val
+}
+
+// SetBodyFont sets the value of BodyFont.
+func (s *MessageStyleInput) SetBodyFont(val string) {
+	s.BodyFont = val
+}
+
+// SetButtonRadius sets the value of ButtonRadius.
+func (s *MessageStyleInput) SetButtonRadius(val int32) {
+	s.ButtonRadius = val
 }
 
 // Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two
@@ -26491,6 +26690,71 @@ func (o OptLocalDateTime) Ptr() *LocalDateTime {
 	return &v
 }
 
+// NewOptMessageStyleInput returns new OptMessageStyleInput with value set to v.
+func NewOptMessageStyleInput(v MessageStyleInput) OptMessageStyleInput {
+	return OptMessageStyleInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMessageStyleInput is optional MessageStyleInput.
+type OptMessageStyleInput struct {
+	Value MessageStyleInput
+	Set   bool
+}
+
+// IsSet returns true if OptMessageStyleInput was set.
+func (o OptMessageStyleInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMessageStyleInput) Reset() {
+	var v MessageStyleInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMessageStyleInput) SetTo(v MessageStyleInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMessageStyleInput) Get() (v MessageStyleInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMessageStyleInput) Or(d MessageStyleInput) MessageStyleInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptMessageStyleInputFromPtr returns new OptMessageStyleInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptMessageStyleInputFromPtr(v *MessageStyleInput) OptMessageStyleInput {
+	if v == nil {
+		return OptMessageStyleInput{}
+	}
+	return NewOptMessageStyleInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptMessageStyleInput) Ptr() *MessageStyleInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptName returns new OptName with value set to v.
 func NewOptName(v Name) OptName {
 	return OptName{
@@ -26913,6 +27177,97 @@ func NewOptNilEmailAddressFromPtr(v *EmailAddress) OptNilEmailAddress {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilEmailAddress) Ptr() *EmailAddress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilEmailDocument returns new OptNilEmailDocument with value set to v.
+func NewOptNilEmailDocument(v EmailDocument) OptNilEmailDocument {
+	return OptNilEmailDocument{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilEmailDocument is optional nullable EmailDocument.
+type OptNilEmailDocument struct {
+	Value EmailDocument
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilEmailDocument was set.
+func (o OptNilEmailDocument) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilEmailDocument) Reset() {
+	var v EmailDocument
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilEmailDocument) SetTo(v EmailDocument) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilEmailDocument) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilEmailDocument) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v EmailDocument
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilEmailDocument) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilEmailDocument) Get() (v EmailDocument, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilEmailDocument) Or(d EmailDocument) EmailDocument {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilEmailDocumentFromPtr returns new OptNilEmailDocument with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilEmailDocument for a value omitted from the payload.
+func NewOptNilEmailDocumentFromPtr(v *EmailDocument) OptNilEmailDocument {
+	if v == nil {
+		return OptNilEmailDocument{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilEmailDocument(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilEmailDocument) Ptr() *EmailDocument {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -28129,6 +28484,71 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// NewOptPreviewText returns new OptPreviewText with value set to v.
+func NewOptPreviewText(v PreviewText) OptPreviewText {
+	return OptPreviewText{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPreviewText is optional PreviewText.
+type OptPreviewText struct {
+	Value PreviewText
+	Set   bool
+}
+
+// IsSet returns true if OptPreviewText was set.
+func (o OptPreviewText) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPreviewText) Reset() {
+	var v PreviewText
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPreviewText) SetTo(v PreviewText) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPreviewText) Get() (v PreviewText, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPreviewText) Or(d PreviewText) PreviewText {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPreviewTextFromPtr returns new OptPreviewText with value set to *v.
+//
+// A nil v is not set.
+func NewOptPreviewTextFromPtr(v *PreviewText) OptPreviewText {
+	if v == nil {
+		return OptPreviewText{}
+	}
+	return NewOptPreviewText(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptPreviewText) Ptr() *PreviewText {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptProblemCode returns new OptProblemCode with value set to v.
@@ -32012,6 +32432,8 @@ func (s *PresetResource) SetDescription(val string) {
 func (s *PresetResource) SetParamsSchema(val JsonObject) {
 	s.ParamsSchema = val
 }
+
+type PreviewText string
 
 // A machine-readable reason a client branches on, beyond the HTTP status.
 // Ref: #/components/schemas/ProblemCode
@@ -43794,10 +44216,14 @@ type SiteCreateTemplateInput struct {
 	Name Name `json:"name"`
 	// Default subject line.
 	Subject OptString `json:"subject"`
-	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns; null for an empty template. The server renders the body from it in the same save; a
-	// document that cannot be rendered is a 422 with the reason and nothing is stored.
-	Doc OptNilEditorDocument `json:"doc"`
+	// The line an inbox shows after the subject; empty for none.
+	PreviewText OptPreviewText `json:"previewText"`
+	// The message's style; without one the template takes the Workspace's Brand kit.
+	Style OptMessageStyleInput `json:"style"`
+	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
+	// the body from them, the subject and the preview text in the same save; an invalid document or style
+	// is a 422 with every reason and nothing is stored. Null for an empty template.
+	Doc OptNilEmailDocument `json:"doc"`
 }
 
 // GetName returns the value of Name.
@@ -43810,8 +44236,18 @@ func (s *SiteCreateTemplateInput) GetSubject() OptString {
 	return s.Subject
 }
 
+// GetPreviewText returns the value of PreviewText.
+func (s *SiteCreateTemplateInput) GetPreviewText() OptPreviewText {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *SiteCreateTemplateInput) GetStyle() OptMessageStyleInput {
+	return s.Style
+}
+
 // GetDoc returns the value of Doc.
-func (s *SiteCreateTemplateInput) GetDoc() OptNilEditorDocument {
+func (s *SiteCreateTemplateInput) GetDoc() OptNilEmailDocument {
 	return s.Doc
 }
 
@@ -43825,8 +44261,18 @@ func (s *SiteCreateTemplateInput) SetSubject(val OptString) {
 	s.Subject = val
 }
 
+// SetPreviewText sets the value of PreviewText.
+func (s *SiteCreateTemplateInput) SetPreviewText(val OptPreviewText) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *SiteCreateTemplateInput) SetStyle(val OptMessageStyleInput) {
+	s.Style = val
+}
+
 // SetDoc sets the value of Doc.
-func (s *SiteCreateTemplateInput) SetDoc(val OptNilEditorDocument) {
+func (s *SiteCreateTemplateInput) SetDoc(val OptNilEmailDocument) {
 	s.Doc = val
 }
 
@@ -45099,12 +45545,16 @@ type SiteEmailTemplateResource struct {
 	Name string `json:"name"`
 	// Default subject line.
 	Subject string `json:"subject"`
-	// HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null.
+	// The line an inbox shows after the subject; empty for none.
+	PreviewText string `json:"previewText"`
+	// The message's style, copied from the Brand kit when the template was made.
+	Style MessageStyle `json:"style"`
+	// HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its
+	// preheader, empty while `doc` is null.
 	Body string `json:"body"`
-	// The editor's JSON document the body is built from; null while nothing is written.
-	Doc NilEditorDocument `json:"doc"`
-	// Version of the editor that rendered the document; null with it.
-	EditorVersion NilString `json:"editorVersion"`
+	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
+	// written.
+	Doc []EmailBlock `json:"doc"`
 	// Every author of a change to the template's name or content since it was made, earliest first (ADR
 	// 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that
 	// copy it.
@@ -45136,19 +45586,24 @@ func (s *SiteEmailTemplateResource) GetSubject() string {
 	return s.Subject
 }
 
+// GetPreviewText returns the value of PreviewText.
+func (s *SiteEmailTemplateResource) GetPreviewText() string {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *SiteEmailTemplateResource) GetStyle() MessageStyle {
+	return s.Style
+}
+
 // GetBody returns the value of Body.
 func (s *SiteEmailTemplateResource) GetBody() string {
 	return s.Body
 }
 
 // GetDoc returns the value of Doc.
-func (s *SiteEmailTemplateResource) GetDoc() NilEditorDocument {
+func (s *SiteEmailTemplateResource) GetDoc() []EmailBlock {
 	return s.Doc
-}
-
-// GetEditorVersion returns the value of EditorVersion.
-func (s *SiteEmailTemplateResource) GetEditorVersion() NilString {
-	return s.EditorVersion
 }
 
 // GetAuthors returns the value of Authors.
@@ -45191,19 +45646,24 @@ func (s *SiteEmailTemplateResource) SetSubject(val string) {
 	s.Subject = val
 }
 
+// SetPreviewText sets the value of PreviewText.
+func (s *SiteEmailTemplateResource) SetPreviewText(val string) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *SiteEmailTemplateResource) SetStyle(val MessageStyle) {
+	s.Style = val
+}
+
 // SetBody sets the value of Body.
 func (s *SiteEmailTemplateResource) SetBody(val string) {
 	s.Body = val
 }
 
 // SetDoc sets the value of Doc.
-func (s *SiteEmailTemplateResource) SetDoc(val NilEditorDocument) {
+func (s *SiteEmailTemplateResource) SetDoc(val []EmailBlock) {
 	s.Doc = val
-}
-
-// SetEditorVersion sets the value of EditorVersion.
-func (s *SiteEmailTemplateResource) SetEditorVersion(val NilString) {
-	s.EditorVersion = val
 }
 
 // SetAuthors sets the value of Authors.
@@ -59194,16 +59654,18 @@ type SiteUpdateTemplateInput struct {
 	Name OptName `json:"name"`
 	// Default subject line.
 	Subject OptString `json:"subject"`
-	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns; null keeps the stored one. The server renders the body from it in the same save; a document
-	// that cannot be rendered is a 422 with the reason and nothing is stored.
-	Doc OptNilEditorDocument `json:"doc"`
+	// The line an inbox shows after the subject; empty for none.
+	PreviewText OptPreviewText `json:"previewText"`
+	// The message's style; left out, the stored style stays.
+	Style OptMessageStyleInput `json:"style"`
+	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
+	// the body from them, the subject and the preview text in the same save; an invalid document or style
+	// is a 422 with every reason and nothing is stored. Null keeps the stored one.
+	Doc OptNilEmailDocument `json:"doc"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `body` as read: taken and ignored.
 	Body jx.Raw `json:"body"`
-	// The resource's `editorVersion` as read: taken and ignored.
-	EditorVersion jx.Raw `json:"editorVersion"`
 	// The resource's `authors` as read: taken and ignored.
 	Authors jx.Raw `json:"authors"`
 	// The resource's `warnings` as read: taken and ignored.
@@ -59226,8 +59688,18 @@ func (s *SiteUpdateTemplateInput) GetSubject() OptString {
 	return s.Subject
 }
 
+// GetPreviewText returns the value of PreviewText.
+func (s *SiteUpdateTemplateInput) GetPreviewText() OptPreviewText {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *SiteUpdateTemplateInput) GetStyle() OptMessageStyleInput {
+	return s.Style
+}
+
 // GetDoc returns the value of Doc.
-func (s *SiteUpdateTemplateInput) GetDoc() OptNilEditorDocument {
+func (s *SiteUpdateTemplateInput) GetDoc() OptNilEmailDocument {
 	return s.Doc
 }
 
@@ -59239,11 +59711,6 @@ func (s *SiteUpdateTemplateInput) GetID() jx.Raw {
 // GetBody returns the value of Body.
 func (s *SiteUpdateTemplateInput) GetBody() jx.Raw {
 	return s.Body
-}
-
-// GetEditorVersion returns the value of EditorVersion.
-func (s *SiteUpdateTemplateInput) GetEditorVersion() jx.Raw {
-	return s.EditorVersion
 }
 
 // GetAuthors returns the value of Authors.
@@ -59281,8 +59748,18 @@ func (s *SiteUpdateTemplateInput) SetSubject(val OptString) {
 	s.Subject = val
 }
 
+// SetPreviewText sets the value of PreviewText.
+func (s *SiteUpdateTemplateInput) SetPreviewText(val OptPreviewText) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *SiteUpdateTemplateInput) SetStyle(val OptMessageStyleInput) {
+	s.Style = val
+}
+
 // SetDoc sets the value of Doc.
-func (s *SiteUpdateTemplateInput) SetDoc(val OptNilEditorDocument) {
+func (s *SiteUpdateTemplateInput) SetDoc(val OptNilEmailDocument) {
 	s.Doc = val
 }
 
@@ -59294,11 +59771,6 @@ func (s *SiteUpdateTemplateInput) SetID(val jx.Raw) {
 // SetBody sets the value of Body.
 func (s *SiteUpdateTemplateInput) SetBody(val jx.Raw) {
 	s.Body = val
-}
-
-// SetEditorVersion sets the value of EditorVersion.
-func (s *SiteUpdateTemplateInput) SetEditorVersion(val jx.Raw) {
-	s.EditorVersion = val
 }
 
 // SetAuthors sets the value of Authors.

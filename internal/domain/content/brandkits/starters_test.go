@@ -1,6 +1,7 @@
 package brandkits_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/samber/lo"
@@ -10,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func brandedKit() brandkits.Kit {
@@ -29,13 +29,12 @@ func brandedKit() brandkits.Kit {
 	return k
 }
 
-// rendered is the starter's subject and the body the real editor export makes of its document.
+// rendered is the starter's subject and the body a save renders of its content.
 func rendered(t *testing.T, s brandkits.Starter) (subject, body string) {
 	t.Helper()
-	subject = s.Subject
-	got, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), &subject, s.Doc)
+	body, err := emailrender.Build(emailrender.Written{Subject: &s.Subject, Style: s.Style, Doc: s.Doc})
 	require.NoError(t, err)
-	return subject, got.Body
+	return s.Subject, body
 }
 
 func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
@@ -54,9 +53,9 @@ func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 
 			report := emailrender.Lint(emailrender.Message{Subject: subject, Body: body, Brand: brandedKit().Brand()})
 			require.NoError(t, report.Error)
-			for _, w := range report.Warnings {
-				assert.Equal(t, emailrender.CodeLowContrast, w.Code, "a starter is made of its own Brand kit: only the test kit's orange button can warn: %v", w)
-			}
+			codes := lo.Map(report.Warnings, func(w emailrender.Finding, _ int) emailrender.Code { return w.Code })
+			assert.Subset(t, []emailrender.Code{emailrender.CodeLowContrast}, codes,
+				"a starter is made of its own Brand kit: only the test kit's orange button can warn")
 			for _, brand := range []string{
 				"#f0f4f8", "#102030", "Verdana, sans-serif", "https://cdn.acme.co/logo.png", "Acme Inc, 1 Main St",
 			} {
@@ -74,6 +73,37 @@ func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 	}
 	assert.Contains(t, bodies["Welcome"], "Georgia, serif")
 	assert.Contains(t, bodies["Welcome"], "{{ first_name }}")
+}
+
+// block and inline are what a test reads of a starter's document.
+type block struct {
+	Type    string         `json:"type"`
+	Props   map[string]any `json:"props"`
+	Content []inline       `json:"content"`
+}
+
+type inline struct {
+	Type  string         `json:"type"`
+	Text  string         `json:"text"`
+	Props map[string]any `json:"props"`
+}
+
+// A starter is written in Email blocks with the kit's style (ADR 0218): its merge tags are variables,
+// its logo an image and its footer a paragraph, so the editor opens it like any message.
+func TestStartersAreWrittenInEmailBlocksWithTheKitsStyle(t *testing.T) {
+	kit := brandedKit()
+	welcome := brandkits.Starters(kit)[0]
+
+	assert.Equal(t, kit.Style(), welcome.Style)
+	var doc []block
+	require.NoError(t, json.Unmarshal(welcome.Doc, &doc))
+	types := lo.Map(doc, func(b block, _ int) string { return b.Type })
+	assert.Equal(t, []string{"image", "heading", "paragraph", "button", "divider", "paragraph"}, types)
+	assert.Equal(t, "https://cdn.acme.co/logo.png", doc[0].Props["url"])
+	variables := lo.FilterMap(doc[1].Content, func(c inline, _ int) (any, bool) { return c.Props["name"], c.Type == "variable" })
+	assert.Equal(t, []any{"first_name"}, variables, "the heading greets by a variable, not by Liquid typed as text")
+	assert.Equal(t, "https://acme.co/shop", doc[3].Props["url"])
+	assert.Equal(t, "Acme Inc, 1 Main St", doc[5].Content[0].Text)
 }
 
 // ADR 0188: a check that fires on what the app itself produces is wrong. No starter holds hidden
@@ -106,9 +136,9 @@ func codesOf(report emailrender.Report) []emailrender.Code {
 
 func TestStartersWithoutALogoOrFooterOmitThem(t *testing.T) {
 	for _, s := range brandkits.Starters(brandkits.Defaults()) {
-		got, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), nil, s.Doc)
-		require.NoError(t, err)
-		assert.NotContains(t, got.Body, "<img", s.Name)
-		assert.NotContains(t, got.Body, "font-size:12px", s.Name+" has no footer")
+		_, body := rendered(t, s)
+		assert.NotContains(t, body, "<img", s.Name)
 	}
+	welcome := brandkits.Starters(brandkits.Defaults())[0]
+	assert.NotContains(t, string(welcome.Doc), `"divider"`, "no footer, so no rule above it")
 }

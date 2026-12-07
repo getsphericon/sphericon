@@ -563,7 +563,9 @@ type Converter interface {
 	SegmentsToResources(source []*ent.Segment) ([]externalapi.SegmentResource, error)
 	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | templateAuthors
+	// goverter:map Doc | emailDocument
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
+	MessageStyleToResource(source emailblocks.Style) externalapi.MessageStyle
 	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []externalapi.TemplateResource
 
@@ -586,7 +588,7 @@ type Converter interface {
 	// objects and the example as an array of opaque blocks.
 	// goverter:map Document Document | schemaObject
 	// goverter:map Style Style | schemaObject
-	// goverter:map Example Example | schemaExample
+	// goverter:map Example Example | emailDocument
 	// goverter:useEmptyOnNil:slice
 	EmailSchemaToResource(source emailblocks.AgentDescription) externalapi.EmailSchemaResult
 	// goverter:useEmptyOnNil:slice
@@ -1198,6 +1200,12 @@ func emailContentChannel(channels.Channel) externalapi.EmailBroadcastContentChan
 	return externalapi.EmailBroadcastContentChannelEmail
 }
 
+// emailDocument is a stored document of Email blocks (ADR 0218) as the contract's; a message with
+// nothing written has none.
+func emailDocument(doc json.RawMessage) externalapi.EmailDocument {
+	return convert.Blocks[externalapi.EmailDocument](doc)
+}
+
 // editorDocument is a stored editor document (a Template's, a Broadcast's) as the opaque object of
 // the contract; a message with nothing written has none.
 func editorDocument(doc json.RawMessage) externalapi.NilEditorDocument {
@@ -1584,11 +1592,6 @@ func nilHoldReason(c Converter, v *holdreason.Reason) externalapi.NilHoldReason 
 // schemaObject is a JSON Schema of the agent schema as the contract's opaque object.
 func schemaObject(schema json.RawMessage) externalapi.JsonObject {
 	return convert.DocObject[externalapi.JsonObject](schema)
-}
-
-// schemaExample is the agent schema's example document as the contract's array of opaque blocks.
-func schemaExample(doc json.RawMessage) []jx.Raw {
-	return convert.Blocks(doc)
 }
 
 // customFieldConditionTests is what a Condition may ask of a Custom field of the type: the

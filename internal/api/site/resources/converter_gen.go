@@ -73,6 +73,7 @@ import (
 	csvimport "github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	emailblocks "github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
@@ -2230,9 +2231,10 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) site.
 		siteapiSiteEmailTemplateResource.ID = site.EntityId((*source).ID)
 		siteapiSiteEmailTemplateResource.Name = (*source).Name
 		siteapiSiteEmailTemplateResource.Subject = (*source).Subject
+		siteapiSiteEmailTemplateResource.PreviewText = (*source).PreviewText
+		siteapiSiteEmailTemplateResource.Style = c.MessageStyleToResource((*source).Style)
 		siteapiSiteEmailTemplateResource.Body = (*source).Body
-		siteapiSiteEmailTemplateResource.Doc = editorDocument((*source).Doc)
-		siteapiSiteEmailTemplateResource.EditorVersion = site.NewNilStringFromPtr((*source).EditorVersion)
+		siteapiSiteEmailTemplateResource.Doc = emailDocument((*source).Doc)
 		siteapiSiteEmailTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		// siteapiSiteEmailTemplateResource.Warnings: ignore
 		siteapiSiteEmailTemplateResource.Revision = revision((*source).Revision)
@@ -3126,6 +3128,17 @@ func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) site.Mes
 	siteapiMessageRevenue.Orders = count(source.Credited.Orders)
 	siteapiMessageRevenue.Amount = source.Credited.Amount
 	return siteapiMessageRevenue
+}
+func (c *ConverterImpl) MessageStyleToResource(source emailblocks.Style) site.MessageStyle {
+	var siteapiMessageStyle site.MessageStyle
+	siteapiMessageStyle.BackgroundColor = source.BackgroundColor
+	siteapiMessageStyle.TextColor = source.TextColor
+	siteapiMessageStyle.AccentColor = source.AccentColor
+	siteapiMessageStyle.ButtonTextColor = source.ButtonTextColor
+	siteapiMessageStyle.HeadingFont = source.HeadingFont
+	siteapiMessageStyle.BodyFont = source.BodyFont
+	siteapiMessageStyle.ButtonRadius = count(source.ButtonRadius)
+	return siteapiMessageStyle
 }
 func (c *ConverterImpl) MomentOperatorToResource(source conditiontree.MomentOperator) site.MomentOperator {
 	var siteapiMomentOperator site.MomentOperator

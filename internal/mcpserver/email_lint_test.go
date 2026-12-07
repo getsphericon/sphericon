@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -185,4 +186,27 @@ func lintAsInitech(t *testing.T, env *testhelper.TestEnv, doc []any) lintResult 
 	var got lintResult
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
 	return got
+}
+
+// email_lint is the lint of a save (ADR 0040, ADR 0218): a subject, preview text and document draw
+// the same warnings from it as from the Template a person saves with them, each in the Workspace's
+// Brand kit's style.
+func TestMCPEmailLintWarnsAsATemplateSaveDoes(t *testing.T) {
+	env := testhelper.Setup(t)
+	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Fr​ee gift","styles":{}}]},` +
+		`{"type":"button","props":{"text":"Claim it","url":"https://example.com/claim"}}]`
+	var agentDoc []any
+	require.NoError(t, json.Unmarshal([]byte(doc), &agentDoc))
+
+	linted := lint(t, env, map[string]any{"subject": "Hi", "previewText": "A gift inside", "doc": agentDoc}, apitokens.ScopeTemplatesRead)
+	saved, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
+		Name: "Gift", Subject: siteapi.NewOptString("Hi"), PreviewText: siteapi.NewOptPreviewText("A gift inside"),
+		Doc: testhelper.SiteBlocks(t, doc),
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	savedCodes := lo.Map(saved.Warnings, func(f siteapi.LintFinding, _ int) string { return string(f.Code) })
+
+	assert.Empty(t, linted.Errors)
+	assert.ElementsMatch(t, []string{"hidden_characters", "reserved_host"}, codes(linted.Warnings))
+	assert.Equal(t, savedCodes, codes(linted.Warnings))
 }

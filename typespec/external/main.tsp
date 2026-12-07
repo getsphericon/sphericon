@@ -36,6 +36,7 @@ import "../common/tracking-domains.tsp";
 import "../common/tags.tsp";
 import "../common/telegram-content.tsp";
 import "../common/telegram-start-links.tsp";
+import "../common/email-content.tsp";
 import "../common/templates.tsp";
 import "../common/webhooks.tsp";
 // Before the resources: an enum first checked through a template of another file loses its doc.

@@ -870,7 +870,7 @@ var contactsPackage = do.Package(
 // contentPackage provides the content context: Templates and Brand kits.
 var contentPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*emailtemplates.Module, error) {
-		return emailtemplates.New(do.MustInvoke[*emaildoc.Renderer](i)), nil
+		return emailtemplates.New(), nil
 	}),
 	// The views answer a save with its lint, for the surfaces whose contract shows it.
 	do.Lazy(func(i do.Injector) (*emailtemplates.Views, error) {

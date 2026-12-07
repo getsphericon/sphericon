@@ -1389,7 +1389,7 @@ func (c *ConverterImpl) EmailSchemaToResource(source emailblocks.AgentDescriptio
 	for i := 0; i < len(source.Rules); i++ {
 		externalapiEmailSchemaResult.Rules[i] = source.Rules[i]
 	}
-	externalapiEmailSchemaResult.Example = schemaExample(source.Example)
+	externalapiEmailSchemaResult.Example = emailDocument(source.Example)
 	return externalapiEmailSchemaResult
 }
 func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) external.EmailStep {
@@ -1409,9 +1409,10 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) exter
 		externalapiTemplateResource.ID = external.EntityId((*source).ID)
 		externalapiTemplateResource.Name = (*source).Name
 		externalapiTemplateResource.Subject = (*source).Subject
+		externalapiTemplateResource.PreviewText = (*source).PreviewText
+		externalapiTemplateResource.Style = c.MessageStyleToResource((*source).Style)
 		externalapiTemplateResource.Body = (*source).Body
-		externalapiTemplateResource.Doc = editorDocument((*source).Doc)
-		externalapiTemplateResource.EditorVersion = external.NewNilStringFromPtr((*source).EditorVersion)
+		externalapiTemplateResource.Doc = emailDocument((*source).Doc)
 		externalapiTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		externalapiTemplateResource.Revision = revision((*source).Revision)
 		externalapiTemplateResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -1944,6 +1945,17 @@ func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) external
 	externalapiMessageRevenue.Orders = count(source.Credited.Orders)
 	externalapiMessageRevenue.Amount = source.Credited.Amount
 	return externalapiMessageRevenue
+}
+func (c *ConverterImpl) MessageStyleToResource(source emailblocks.Style) external.MessageStyle {
+	var externalapiMessageStyle external.MessageStyle
+	externalapiMessageStyle.BackgroundColor = source.BackgroundColor
+	externalapiMessageStyle.TextColor = source.TextColor
+	externalapiMessageStyle.AccentColor = source.AccentColor
+	externalapiMessageStyle.ButtonTextColor = source.ButtonTextColor
+	externalapiMessageStyle.HeadingFont = source.HeadingFont
+	externalapiMessageStyle.BodyFont = source.BodyFont
+	externalapiMessageStyle.ButtonRadius = count(source.ButtonRadius)
+	return externalapiMessageStyle
 }
 func (c *ConverterImpl) MomentOperatorToResource(source conditiontree.MomentOperator) external.MomentOperator {
 	var externalapiMomentOperator external.MomentOperator

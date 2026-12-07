@@ -84,18 +84,19 @@ func TestSiteBrandKitFirstSaveMakesTheStarterTemplatesAndLaterSavesDoNot(t *test
 	names := make([]string, 0, len(starters))
 	for _, tpl := range starters {
 		names = append(names, tpl.Name)
-		// The brand is written into the document; what the export makes of it is
-		// internal/domain/content/brandkits's.
+		// The brand is the starter's style, its logo and footer blocks of its document; what the
+		// render makes of them is internal/domain/content/brandkits's.
 		assert.NotEmpty(t, tpl.Doc, "%s is written as a document", tpl.Name)
-		assert.Contains(t, string(tpl.Doc), "#f0f4f8", "%s carries the background", tpl.Name)
-		assert.Contains(t, string(tpl.Doc), "Verdana, sans-serif", "%s carries the body font", tpl.Name)
+		assert.Equal(t, "#f0f4f8", tpl.Style.BackgroundColor, "%s carries the background", tpl.Name)
+		assert.Equal(t, "Verdana, sans-serif", tpl.Style.BodyFont, "%s carries the body font", tpl.Name)
+		assert.Contains(t, tpl.Body, "#f0f4f8", "%s is rendered in its style", tpl.Name)
 		assert.Contains(t, string(tpl.Doc), "https://cdn.example.com/logo.png", "%s carries the logo", tpl.Name)
 		assert.Contains(t, string(tpl.Doc), "Vandelay Industries, 1 Main St", "%s carries the footer", tpl.Name)
 		assert.NotContains(t, string(tpl.Doc), "example.com\"", "%s links no button to a placeholder", tpl.Name)
 	}
 	require.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, names)
 	welcome := s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore), emailtemplate.Name("Welcome")).OnlyX(ctx)
-	assert.Contains(t, string(welcome.Doc), `"href": "https://vandelay.industries/shop"`, "the button links to the Brand kit's website")
+	assert.Contains(t, string(welcome.Doc), `"url": "https://vandelay.industries/shop"`, "the button links to the Brand kit's website")
 
 	changed := brandKitInput()
 	changed.AccentColor = "#00aa00"
@@ -107,7 +108,7 @@ func TestSiteBrandKitFirstSaveMakesTheStarterTemplatesAndLaterSavesDoNot(t *test
 	changedKit := getBrandKit(t, c, fixtures.VandelayID)
 	assert.Equal(t, "#00aa00", changedKit.AccentColor)
 	for _, tpl := range s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).AllX(ctx) {
-		assert.NotContains(t, string(tpl.Doc), "#00aa00", "the starters keep the brand they were made in")
+		assert.Equal(t, "#ff5500", tpl.Style.AccentColor, "the starters keep the brand they were made in")
 	}
 }
 
@@ -143,15 +144,14 @@ func TestSiteBrandKitRecreateMakesNewStartersInTheSavedBrandAndTouchesNothing(t 
 	for _, tpl := range made {
 		stored, err := s.EmailTemplate().Get(ctx, int64(tpl.ID))
 		require.NoError(t, err)
-		doc := string(stored.Doc)
-		assert.Contains(t, doc, "#fafafa", "made in Initech's brand")
-		assert.Contains(t, doc, "Initech, 4120 Freidrich Lane")
+		assert.Equal(t, "#fafafa", tpl.Style.BackgroundColor, "made in Initech's brand")
+		assert.Contains(t, string(stored.Doc), "Initech, 4120 Freidrich Lane")
 	}
 	buttonTemplate, found := lo.Find(made, func(tpl siteapi.SiteEmailTemplateResource) bool { return tpl.Name == "One button" })
 	require.True(t, found)
 	button, err := s.EmailTemplate().Get(ctx, int64(buttonTemplate.ID))
 	require.NoError(t, err)
-	assert.Contains(t, string(button.Doc), `"href": "https://www.initech.test"`, "the button links to the saved Brand kit's website")
+	assert.Contains(t, string(button.Doc), `"url": "https://www.initech.test"`, "the button links to the saved Brand kit's website")
 	idsOf := func(tpl siteapi.SiteEmailTemplateResource, _ int) int64 { return int64(tpl.ID) }
 	expected := slices.Concat(before, lo.Map(made, idsOf))
 	storedIDs := s.EmailTemplate().Query().IDsX(ctx)
@@ -323,33 +323,35 @@ func TestSiteBrandKitTakesItsTextsAsTyped(t *testing.T) {
 	read := getBrandKit(t, c, fixtures.VandelayID)
 	assert.Equal(t, *saved, *read)
 	welcome := s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore), emailtemplate.Name("Welcome")).OnlyX(ctx)
-	assert.Contains(t, string(welcome.Doc), `"href": "https://vandelay.industries/shop"`)
+	assert.Contains(t, string(welcome.Doc), `"url": "https://vandelay.industries/shop"`)
 }
 
 // imageSources is the addresses of the pictures doc shows, in document order.
-func imageSources(t *testing.T, doc siteapi.EditorDocument) []string {
+func imageSources(t *testing.T, doc siteapi.EmailDocument) []string {
 	t.Helper()
 	raw, err := json.Marshal(doc)
 	require.NoError(t, err)
-	type node struct {
-		Type    string         `json:"type"`
-		Attrs   map[string]any `json:"attrs"`
-		Content []node         `json:"content"`
+	type block struct {
+		Type     string         `json:"type"`
+		Props    map[string]any `json:"props"`
+		Children []block        `json:"children"`
 	}
-	var root node
-	require.NoError(t, json.Unmarshal(raw, &root))
+	var blocks []block
+	require.NoError(t, json.Unmarshal(raw, &blocks))
 	var srcs []string
-	var walk func(n node)
-	walk = func(n node) {
-		if n.Type == "image" {
-			src, _ := n.Attrs["src"].(string)
+	var walk func(b block)
+	walk = func(b block) {
+		if b.Type == "image" {
+			src, _ := b.Props["url"].(string)
 			srcs = append(srcs, src)
 		}
-		for _, c := range n.Content {
+		for _, c := range b.Children {
 			walk(c)
 		}
 	}
-	walk(root)
+	for _, b := range blocks {
+		walk(b)
+	}
 	return srcs
 }
 
@@ -376,10 +378,52 @@ func TestSiteBrandKitLogoIsAnUploadedPicture(t *testing.T) {
 	require.True(t, ok, "the first save made the Welcome starter")
 	welcome, err := art.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.VandelayID, ID: starter.ID})
 	require.NoError(t, err)
-	require.False(t, welcome.Doc.Null)
-	pictures := imageSources(t, welcome.Doc.Value)
+	require.NotNil(t, welcome.Doc)
+	pictures := imageSources(t, welcome.Doc)
 	served := fetch(t, env, logo.URL)
 
 	assert.Equal(t, []string{logo.URL}, pictures)
 	assert.Equal(t, http.StatusOK, served.status, "the logo's address serves the picture")
+}
+
+// The starter Templates have nothing to warn about (ADR 0188): made from a Brand kit with a website
+// their buttons link there, and without one the button keeps a placeholder, which is warned about.
+func TestSiteBrandKitStartersWarnOnlyOfAButtonWithoutAWebsite(t *testing.T) {
+	for _, tc := range []struct {
+		website string
+		button  []siteapi.LintCode
+	}{
+		{"https://vandelay.industries", []siteapi.LintCode{}},
+		{"", []siteapi.LintCode{siteapi.LintCodeReservedHost}},
+	} {
+		t.Run("website "+tc.website, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
+			ctx := t.Context()
+			// The default colors and fonts, no logo, a footer and the website of the case.
+			defaults := getBrandKit(t, c, fixtures.VandelayID)
+			in := &siteapi.SiteSaveBrandKitInput{
+				AccentColor: siteapi.HexColor(defaults.AccentColor), TextColor: siteapi.HexColor(defaults.TextColor),
+				BackgroundColor: siteapi.HexColor(defaults.BackgroundColor), HeadingFont: siteapi.FontFamily(defaults.HeadingFont),
+				BodyFont: siteapi.FontFamily(defaults.BodyFont), ButtonTextColor: siteapi.HexColor(defaults.ButtonTextColor),
+				ButtonRadius: defaults.ButtonRadius, WebsiteUrl: tc.website, FooterText: "Vandelay Industries",
+			}
+			s := env.DB.Scoped(fixtures.VandelayID)
+			lastBefore := s.EmailTemplate().Query().Order(ent.Desc(emailtemplate.FieldID)).FirstX(ctx).ID
+
+			saveBrandKit(t, c, fixtures.VandelayID, in)
+
+			warned := map[string][]siteapi.LintCode{}
+			for _, id := range s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).IDsX(ctx) {
+				starter, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.VandelayID, ID: siteapi.EntityId(id)})
+				require.NoError(t, err)
+				got := lo.Map(starter.Warnings, func(f siteapi.LintFinding, _ int) siteapi.LintCode { return f.Code })
+				warned[starter.Name] = got
+			}
+			none := []siteapi.LintCode{}
+			assert.Equal(t, map[string][]siteapi.LintCode{
+				"Welcome": tc.button, "Receipt": none, "Digest": none, "One button": tc.button,
+			}, warned)
+		})
+	}
 }

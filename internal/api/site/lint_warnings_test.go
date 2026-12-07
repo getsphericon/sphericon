@@ -31,6 +31,11 @@ var hiddenWarning = []string{`<p> "Fr\u200bee gift" U+200B`}
 // hiddenDoc is a document of one paragraph holding hiddenText.
 func hiddenDoc() siteapi.EditorDocument { return testhelper.ParagraphDoc(hiddenText) }
 
+// hiddenBlocks is a Template's document of one paragraph holding hiddenText.
+func hiddenBlocks(t *testing.T) siteapi.OptNilEmailDocument {
+	return testhelper.SiteBlocks(t, testhelper.ParagraphBlocks(hiddenText))
+}
+
 func findings(list []siteapi.LintFinding) map[siteapi.LintCode][]string {
 	got := map[siteapi.LintCode][]string{}
 	for _, f := range list {
@@ -45,7 +50,7 @@ func TestSiteTemplateSaveReturnsWarningsAndStoresTheContent(t *testing.T) {
 	ctx := t.Context()
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptNilEditorDocument(hiddenDoc()),
+		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: hiddenBlocks(t),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
@@ -63,7 +68,7 @@ func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Broken", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("{% if %}")),
+		Name: "Broken", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	_, lookupErr := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name("Broken")).Only(ctx)
@@ -100,7 +105,7 @@ func TestSiteTemplateSaveOfACleanMessageHasNoWarnings(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-		Name: "Clean", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi")),
+		Name: "Clean", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	res := created
@@ -113,7 +118,7 @@ func TestSiteTemplateReadReturnsWarnings(t *testing.T) {
 	ctx := t.Context()
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptNilEditorDocument(hiddenDoc()),
+		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: hiddenBlocks(t),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 

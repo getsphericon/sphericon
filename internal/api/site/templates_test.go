@@ -22,7 +22,7 @@ func TestSiteTemplatesCRUD(t *testing.T) {
 	res, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name:    "Welcome",
 		Subject: siteapi.NewOptString("Welcome {{ first_name }}"),
-		Doc:     siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi")),
+		Doc:     testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	assert.Equal(t, "Welcome", res.Name)

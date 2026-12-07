@@ -187,6 +187,12 @@ const (
 	BrandKitButtonRadiusMax = 32
 )
 
+// PreviewText is the line an inbox shows after a message's subject (ADR 0218).
+// From site PreviewText.
+const (
+	PreviewTextMaxLength = 500
+)
+
 // BrandKitFooterText is the footer text of a Brand kit.
 // From site SiteSaveBrandKitInput.footerText.
 const (
@@ -607,6 +613,7 @@ var Owners = map[string][]string{
 	"BrandKitWebsiteURLMaxLength":           {"BrandKit"},
 	"BrandKitButtonRadiusMin":               {"BrandKit"},
 	"BrandKitButtonRadiusMax":               {"BrandKit"},
+	"PreviewTextMaxLength":                  {"internal/kernel/emailrender"},
 	"BrandKitFooterTextMaxLength":           {"BrandKit"},
 	"SignupSurveyOtherMaxLength":            {"SignupSurveyResponse"},
 	"CollectEventsMaxItems":                 {"packages/analytics/src"},

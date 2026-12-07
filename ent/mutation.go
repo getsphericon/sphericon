@@ -128,6 +128,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
@@ -38017,10 +38018,11 @@ type EmailTemplateMutation struct {
 	addrevision              *int64
 	name                     *string
 	subject                  *string
+	preview_text             *string
+	style                    *emailblocks.Style
 	body                     *string
 	doc                      *json.RawMessage
 	appenddoc                json.RawMessage
-	editor_version           *string
 	clearedFields            map[string]struct{}
 	workspace                *int64
 	clearedworkspace         bool
@@ -38374,6 +38376,78 @@ func (m *EmailTemplateMutation) ResetSubject() {
 	m.subject = nil
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (m *EmailTemplateMutation) SetPreviewText(s string) {
+	m.preview_text = &s
+}
+
+// PreviewText returns the value of the "preview_text" field in the mutation.
+func (m *EmailTemplateMutation) PreviewText() (r string, exists bool) {
+	v := m.preview_text
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPreviewText returns the old "preview_text" field's value of the EmailTemplate entity.
+// If the EmailTemplate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateMutation) OldPreviewText(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPreviewText is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPreviewText requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPreviewText: %w", err)
+	}
+	return oldValue.PreviewText, nil
+}
+
+// ResetPreviewText resets all changes to the "preview_text" field.
+func (m *EmailTemplateMutation) ResetPreviewText() {
+	m.preview_text = nil
+}
+
+// SetStyle sets the "style" field.
+func (m *EmailTemplateMutation) SetStyle(e emailblocks.Style) {
+	m.style = &e
+}
+
+// Style returns the value of the "style" field in the mutation.
+func (m *EmailTemplateMutation) Style() (r emailblocks.Style, exists bool) {
+	v := m.style
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStyle returns the old "style" field's value of the EmailTemplate entity.
+// If the EmailTemplate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateMutation) OldStyle(ctx context.Context) (v emailblocks.Style, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStyle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStyle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStyle: %w", err)
+	}
+	return oldValue.Style, nil
+}
+
+// ResetStyle resets all changes to the "style" field.
+func (m *EmailTemplateMutation) ResetStyle() {
+	m.style = nil
+}
+
 // SetBody sets the "body" field.
 func (m *EmailTemplateMutation) SetBody(s string) {
 	m.body = &s
@@ -38473,55 +38547,6 @@ func (m *EmailTemplateMutation) ResetDoc() {
 	m.doc = nil
 	m.appenddoc = nil
 	delete(m.clearedFields, emailtemplate.FieldDoc)
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (m *EmailTemplateMutation) SetEditorVersion(s string) {
-	m.editor_version = &s
-}
-
-// EditorVersion returns the value of the "editor_version" field in the mutation.
-func (m *EmailTemplateMutation) EditorVersion() (r string, exists bool) {
-	v := m.editor_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEditorVersion returns the old "editor_version" field's value of the EmailTemplate entity.
-// If the EmailTemplate object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EmailTemplateMutation) OldEditorVersion(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEditorVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEditorVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEditorVersion: %w", err)
-	}
-	return oldValue.EditorVersion, nil
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (m *EmailTemplateMutation) ClearEditorVersion() {
-	m.editor_version = nil
-	m.clearedFields[emailtemplate.FieldEditorVersion] = struct{}{}
-}
-
-// EditorVersionCleared returns if the "editor_version" field was cleared in this mutation.
-func (m *EmailTemplateMutation) EditorVersionCleared() bool {
-	_, ok := m.clearedFields[emailtemplate.FieldEditorVersion]
-	return ok
-}
-
-// ResetEditorVersion resets all changes to the "editor_version" field.
-func (m *EmailTemplateMutation) ResetEditorVersion() {
-	m.editor_version = nil
-	delete(m.clearedFields, emailtemplate.FieldEditorVersion)
 }
 
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
@@ -38678,7 +38703,7 @@ func (m *EmailTemplateMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EmailTemplateMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, emailtemplate.FieldCreatedAt)
 	}
@@ -38697,14 +38722,17 @@ func (m *EmailTemplateMutation) Fields() []string {
 	if m.subject != nil {
 		fields = append(fields, emailtemplate.FieldSubject)
 	}
+	if m.preview_text != nil {
+		fields = append(fields, emailtemplate.FieldPreviewText)
+	}
+	if m.style != nil {
+		fields = append(fields, emailtemplate.FieldStyle)
+	}
 	if m.body != nil {
 		fields = append(fields, emailtemplate.FieldBody)
 	}
 	if m.doc != nil {
 		fields = append(fields, emailtemplate.FieldDoc)
-	}
-	if m.editor_version != nil {
-		fields = append(fields, emailtemplate.FieldEditorVersion)
 	}
 	return fields
 }
@@ -38726,12 +38754,14 @@ func (m *EmailTemplateMutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case emailtemplate.FieldSubject:
 		return m.Subject()
+	case emailtemplate.FieldPreviewText:
+		return m.PreviewText()
+	case emailtemplate.FieldStyle:
+		return m.Style()
 	case emailtemplate.FieldBody:
 		return m.Body()
 	case emailtemplate.FieldDoc:
 		return m.Doc()
-	case emailtemplate.FieldEditorVersion:
-		return m.EditorVersion()
 	}
 	return nil, false
 }
@@ -38753,12 +38783,14 @@ func (m *EmailTemplateMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldName(ctx)
 	case emailtemplate.FieldSubject:
 		return m.OldSubject(ctx)
+	case emailtemplate.FieldPreviewText:
+		return m.OldPreviewText(ctx)
+	case emailtemplate.FieldStyle:
+		return m.OldStyle(ctx)
 	case emailtemplate.FieldBody:
 		return m.OldBody(ctx)
 	case emailtemplate.FieldDoc:
 		return m.OldDoc(ctx)
-	case emailtemplate.FieldEditorVersion:
-		return m.OldEditorVersion(ctx)
 	}
 	return nil, fmt.Errorf("unknown EmailTemplate field %s", name)
 }
@@ -38810,6 +38842,20 @@ func (m *EmailTemplateMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSubject(v)
 		return nil
+	case emailtemplate.FieldPreviewText:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPreviewText(v)
+		return nil
+	case emailtemplate.FieldStyle:
+		v, ok := value.(emailblocks.Style)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStyle(v)
+		return nil
 	case emailtemplate.FieldBody:
 		v, ok := value.(string)
 		if !ok {
@@ -38823,13 +38869,6 @@ func (m *EmailTemplateMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDoc(v)
-		return nil
-	case emailtemplate.FieldEditorVersion:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEditorVersion(v)
 		return nil
 	}
 	return fmt.Errorf("unknown EmailTemplate field %s", name)
@@ -38879,9 +38918,6 @@ func (m *EmailTemplateMutation) ClearedFields() []string {
 	if m.FieldCleared(emailtemplate.FieldDoc) {
 		fields = append(fields, emailtemplate.FieldDoc)
 	}
-	if m.FieldCleared(emailtemplate.FieldEditorVersion) {
-		fields = append(fields, emailtemplate.FieldEditorVersion)
-	}
 	return fields
 }
 
@@ -38898,9 +38934,6 @@ func (m *EmailTemplateMutation) ClearField(name string) error {
 	switch name {
 	case emailtemplate.FieldDoc:
 		m.ClearDoc()
-		return nil
-	case emailtemplate.FieldEditorVersion:
-		m.ClearEditorVersion()
 		return nil
 	}
 	return fmt.Errorf("unknown EmailTemplate nullable field %s", name)
@@ -38928,14 +38961,17 @@ func (m *EmailTemplateMutation) ResetField(name string) error {
 	case emailtemplate.FieldSubject:
 		m.ResetSubject()
 		return nil
+	case emailtemplate.FieldPreviewText:
+		m.ResetPreviewText()
+		return nil
+	case emailtemplate.FieldStyle:
+		m.ResetStyle()
+		return nil
 	case emailtemplate.FieldBody:
 		m.ResetBody()
 		return nil
 	case emailtemplate.FieldDoc:
 		m.ResetDoc()
-		return nil
-	case emailtemplate.FieldEditorVersion:
-		m.ResetEditorVersion()
 		return nil
 	}
 	return fmt.Errorf("unknown EmailTemplate field %s", name)

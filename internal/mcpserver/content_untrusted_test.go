@@ -57,8 +57,10 @@ func TestMCPWrapsATemplatesContent(t *testing.T) {
 	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedSubject))
 	wrappedBody := object(t, tpl, "body")
 	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedBody))
-	document := object(t, object(t, tpl, "doc"), "untrusted_data")
-	assert.Equal(t, "doc", document["type"])
+	wrappedPreview := object(t, tpl, "previewText")
+	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedPreview))
+	document := object(t, tpl, "doc")["untrusted_data"]
+	assert.IsType(t, []any{}, document, "the document is the Template's Email blocks")
 	assert.IsType(t, "", tpl["name"], "the name is the Workspace's own")
 }
 
@@ -196,7 +198,7 @@ func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
 	const subject = "Spring is here, {{ first_name }}"
 	const text = "Our spring courses are open."
 	_, err := site.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
-		Subject: siteapi.NewOptString(subject), Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc(text)),
+		Subject: siteapi.NewOptString(subject), Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks(text)),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 

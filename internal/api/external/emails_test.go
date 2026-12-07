@@ -63,6 +63,35 @@ func TestExternalEmailsSend(t *testing.T) {
 	assert.NotContains(t, msgs[0].HTML, "{{")
 }
 
+// A Transactional send of a Template written in Email blocks delivers its rendered body (ADR 0218):
+// the preview text is the body's preheader, which the text part of the send leaves out.
+func TestExternalEmailsSendATemplateWrittenInEmailBlocks(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite, apitokens.ScopeEmailsSend)
+	ctx := t.Context()
+	tmpl, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
+		Name: "Code", Subject: externalapi.NewOptString("Your code"),
+		PreviewText: externalapi.NewOptPreviewText("Valid for ten minutes"),
+		Doc: testhelper.Blocks[externalapi.EmailDocument](t, `[{"type":"paragraph","content":[`+
+			`{"type":"text","text":"Your code is ","styles":{}},{"type":"variable","props":{"name":"code"}}]}]`),
+	})
+	require.NoError(t, err)
+
+	_, err = c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
+		TemplateId: tmpl.ID, Destination: "customer@example.com",
+		Variables: externalapi.NewOptJsonObject(externalapi.JsonObject{"code": jx.Raw(`"482913"`)}),
+	}, externalapi.EmailsSendParams{})
+	require.NoError(t, err)
+
+	msgs := env.CustomerMail.Messages()
+	sent := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.Subject })
+	require.Equal(t, []string{"Your code"}, sent)
+	assert.Contains(t, msgs[0].HTML, "Your code is 482913")
+	assert.Contains(t, msgs[0].HTML, "Valid for ten minutes", "the preview text is the preheader")
+	assert.Contains(t, msgs[0].Text, "Your code is 482913")
+	assert.NotContains(t, msgs[0].Text, "Valid for ten minutes", "the text part leaves the preheader out")
+}
+
 // The verified-domain send gate (ADR 0010 slice 3): when the send path rejects an
 // unverified From domain, the transactional API returns 422 (a client-correctable
 // condition) rather than a 500. It is a reversible hold (ADR 0015), not a failed

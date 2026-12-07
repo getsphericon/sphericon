@@ -1099,6 +1099,13 @@ export const zEditorDocument = z.record(z.string(), z.unknown());
 export const zEmailAddress = z.email().max(320);
 
 /**
+ * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
+ * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
+ * blocks: an invalid block is a 422 with every reason, never repaired.
+ */
+export const zEmailBlock = z.record(z.string(), z.unknown());
+
+/**
  * Email's content of a Broadcast as stored
  */
 export const zEmailBroadcastContent = z.object({
@@ -1122,6 +1129,11 @@ export const zEmailBroadcastContentInput = z.strictObject({
   fromEmail: zEmailAddress.nullable().exactOptional(),
   doc: zEditorDocument.exactOptional()
 });
+
+/**
+ * A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218)
+ */
+export const zEmailDocument = z.array(zEmailBlock);
 
 /**
  * A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)
@@ -1675,6 +1687,36 @@ export const zMessageRevenue = z.object({
 export const zMessageSender = z.enum(['broadcast', 'automation']);
 
 /**
+ * The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
+ * message fields copied when the message is authored and changed for that message alone. A write
+ * without one takes the Workspace's Brand kit. Every field is required; a value outside the rules
+ * `email_schema` gives is refused with the field and the reason.
+ */
+export const zMessageStyle = z.object({
+  backgroundColor: z.string(),
+  textColor: z.string(),
+  accentColor: z.string(),
+  buttonTextColor: z.string(),
+  headingFont: z.string(),
+  bodyFont: z.string(),
+  buttonRadius: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The style of an email message as a request writes it: a model of its own beside MessageStyle,
+ * which a response gives (ADR 0148)
+ */
+export const zMessageStyleInput = z.strictObject({
+  backgroundColor: z.string(),
+  textColor: z.string(),
+  accentColor: z.string(),
+  buttonTextColor: z.string(),
+  headingFont: z.string(),
+  bodyFont: z.string(),
+  buttonRadius: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * A minute of the day: 0 is midnight at its start, 1440 midnight at its end
  */
 export const zMinuteOfDay = z.int().gte(0).lte(1440);
@@ -1786,15 +1828,6 @@ export const zContactImportMappingInput = z.strictObject({
   tag: z.string(),
   onlyAddNew: z.boolean(),
   asNewSignUps: z.boolean()
-});
-
-/**
- * Request body for creating a template
- */
-export const zCreateTemplateInput = z.object({
-  name: zName,
-  subject: z.string().exactOptional(),
-  doc: zEditorDocument.exactOptional()
 });
 
 /**
@@ -2058,6 +2091,22 @@ export const zPresetResource = z.object({
   name: z.string(),
   description: z.string(),
   paramsSchema: zJsonObject
+});
+
+/**
+ * The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part
+ */
+export const zPreviewText = z.string().max(500);
+
+/**
+ * Request body for creating a template
+ */
+export const zCreateTemplateInput = z.object({
+  name: zName,
+  subject: z.string().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: zEmailDocument.exactOptional()
 });
 
 /**
@@ -3169,7 +3218,9 @@ export const zSiteCreatePersonalTokenInput = z.strictObject({
 export const zSiteCreateTemplateInput = z.strictObject({
   name: zName,
   subject: z.string().exactOptional(),
-  doc: zEditorDocument.nullable().exactOptional()
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: zEmailDocument.nullable().exactOptional()
 });
 
 /**
@@ -4575,10 +4626,11 @@ export const zSiteUpdateSmsBroadcastInput = z.strictObject({
 export const zSiteUpdateTemplateInput = z.strictObject({
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
-  doc: zEditorDocument.nullable().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: zEmailDocument.nullable().exactOptional(),
   id: z.unknown().exactOptional(),
   body: z.unknown().exactOptional(),
-  editorVersion: z.unknown().exactOptional(),
   authors: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
@@ -5730,9 +5782,9 @@ export const zAutomationDraftReview = z.object({
 
 /**
  * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
- * It sets the palette the editor offers and what an agent is told to use: write a message in these
- * values.
- * Its values are written into a message when the message is authored, so saving it never changes a
+ * It sets the style a message starts with (ADR 0218): a message written without a `style` takes
+ * its colors, fonts and button style.
+ * Its values are copied into a message when the message is authored, so saving it never changes a
  * message already written. A Workspace that has not saved one has the defaults and `saved` false.
  */
 export const zBrandKitResource = z.object({
@@ -6673,9 +6725,10 @@ export const zSiteEmailTemplateResource = z.object({
   id: zEntityId,
   name: z.string(),
   subject: z.string(),
+  previewText: z.string(),
+  style: zMessageStyle,
   body: z.string(),
-  doc: zEditorDocument.nullable(),
-  editorVersion: z.string().nullable(),
+  doc: z.array(zEmailBlock).nullable(),
   authors: z.array(zAuthor),
   warnings: z.array(zLintFinding).exactOptional(),
   revision: zRevision,
@@ -7612,7 +7665,9 @@ export const zUpdateTemplateInput = z.object({
   revision: zRevision,
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
-  doc: zEditorDocument.exactOptional()
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: zEmailDocument.exactOptional()
 });
 
 /**

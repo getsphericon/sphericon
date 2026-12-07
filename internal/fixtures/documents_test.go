@@ -28,8 +28,8 @@ import (
 var update = flag.Bool("update", false, "rewrite the body of every fixture message from the render of its document")
 
 // Fixtures load without the save path, so every email message carries its document and a
-// committed body. The body must be what the real renderer makes of the document (ADR 0040): a
-// dependency update that changes the export fails here, and -update rewrites the bodies.
+// committed body. The body must be what the save renders of its content (ADR 0218): a change of
+// the render fails here, and -update rewrites the bodies.
 func TestFixtureTemplateBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -39,7 +39,9 @@ func TestFixtureTemplateBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 
 	messages := make([]authored, 0, len(rows))
 	for _, row := range rows {
-		messages = append(messages, authored{id: row.ID, doc: row.Doc, version: lo.FromPtr(row.EditorVersion), body: row.Body})
+		messages = append(messages, authored{id: row.ID, doc: row.Doc, body: row.Body, written: &emailrender.Written{
+			PreviewText: row.PreviewText, Style: row.Style, Doc: row.Doc,
+		}})
 	}
 	rewriteBodies(t, "email_templates.yml", requireBodiesAreRenders(t, "email_templates.yml", messages))
 }
@@ -70,12 +72,29 @@ func TestFixtureAutomationStepBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	rewriteStepBodies(t, requireBodiesAreRenders(t, "automation_versions.yml", messages))
 }
 
-// authored is a fixture email message, whatever table it sits in; id is its row's.
+// authored is a fixture email message, whatever table it sits in; id is its row's. A message written
+// in Email blocks has its content in written (ADR 0218); one written in the editor's former
+// document names the editor version that rendered it.
 type authored struct {
 	id      int64
 	doc     json.RawMessage
 	version string
 	body    string
+	written *emailrender.Written
+}
+
+// render is the body a save makes of the message's content.
+func (m authored) render(t *testing.T, file string) string {
+	t.Helper()
+	if m.written != nil {
+		body, err := emailrender.Build(*m.written)
+		require.NoError(t, err, "%s row %d", file, m.id)
+		return body
+	}
+	got, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), nil, m.doc)
+	require.NoError(t, err, "%s row %d", file, m.id)
+	require.Equal(t, emaildoc.EditorVersion(), m.version, "%s row %d: the fixture names the editor version of the bundle", file, m.id)
+	return got.Body
 }
 
 // emailSteps are the email Steps of the versions, each under its version's row.
@@ -97,20 +116,16 @@ type rewrite struct {
 	old, new string
 }
 
-// requireBodiesAreRenders checks that every message holds a document of the bundle's editor and
-// that its body is the document's render. With -update it returns the bodies to rewrite instead
+// requireBodiesAreRenders checks that every message holds a document and that its body is the
+// render of its content. With -update it returns the bodies to rewrite instead
 // of failing on them.
 func requireBodiesAreRenders(t *testing.T, file string, messages []authored) []rewrite {
 	t.Helper()
-	ctx := t.Context()
 	var rewrites []rewrite
 	for _, m := range messages {
 		require.NotEmpty(t, m.doc, "%s row %d: an email message is written in the editor (ADR 0040)", file, m.id)
-		got, err := emailrender.FromDocument(ctx, testhelper.RealRenderer(), nil, m.doc)
-		require.NoError(t, err, "%s row %d", file, m.id)
-		require.Equal(t, emaildoc.EditorVersion(), m.version, "%s row %d: the fixture names the editor version of the bundle", file, m.id)
-		if m.body != got.Body {
-			rewrites = append(rewrites, rewrite{id: m.id, old: m.body, new: got.Body})
+		if got := m.render(t, file); m.body != got {
+			rewrites = append(rewrites, rewrite{id: m.id, old: m.body, new: got})
 		}
 	}
 	if !*update {
@@ -180,12 +195,10 @@ func jsonString(t *testing.T, s string) string {
 var liquidTag = regexp.MustCompile(`\{\{[^{}]*\}\}`)
 
 // spelled writes each Liquid tag of a fixture value as a template action that prints it, since
-// the loader runs every fixture file as a Go template first.
+// the loader runs every fixture file as a Go template first. The action quotes the tag with
+// backticks, which a double-quoted YAML scalar (a rewritten body) holds as they are.
 func spelled(s string) string {
 	return liquidTag.ReplaceAllStringFunc(s, func(tag string) string {
-		if strings.Contains(tag, `"`) {
-			return "{{`" + tag + "`}}"
-		}
-		return `{{ "` + tag + `" }}`
+		return "{{`" + tag + "`}}"
 	})
 }

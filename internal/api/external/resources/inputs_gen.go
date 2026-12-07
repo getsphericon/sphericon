@@ -367,7 +367,7 @@ func (c *InputsImpl) EmailLint(source *external.LintEmailInput) emailtemplates.L
 	var emailtemplatesLintInput emailtemplates.LintInput
 	if source != nil {
 		emailtemplatesLintInput.Subject = stringIn((*source).Subject)
-		emailtemplatesLintInput.PreviewText = stringIn((*source).PreviewText)
+		emailtemplatesLintInput.PreviewText = previewTextIn((*source).PreviewText)
 		emailtemplatesLintInput.Style = messageStyleIn(c, (*source).Style)
 		emailtemplatesLintInput.Doc = blocksIn((*source).Doc)
 		emailtemplatesLintInput.FromEmail = emailIn((*source).FromEmail)
@@ -534,7 +534,7 @@ func (c *InputsImpl) MessageEngagementIn(source external.MessageEngagement) cond
 	}
 	return conditiontreeEngagement
 }
-func (c *InputsImpl) MessageStyleIn(source external.MessageStyle) emailblocks.Style {
+func (c *InputsImpl) MessageStyleIn(source external.MessageStyleInput) emailblocks.Style {
 	var emailblocksStyle emailblocks.Style
 	emailblocksStyle.BackgroundColor = source.BackgroundColor
 	emailblocksStyle.TextColor = source.TextColor
@@ -932,7 +932,9 @@ func (c *InputsImpl) TemplateCreate(source *external.CreateTemplateInput) emailt
 	if source != nil {
 		emailtemplatesCreateInput.Name = nameIn((*source).Name)
 		emailtemplatesCreateInput.Subject = stringPtrIn((*source).Subject)
-		emailtemplatesCreateInput.Doc = documentIn((*source).Doc)
+		emailtemplatesCreateInput.PreviewText = previewTextIn((*source).PreviewText)
+		emailtemplatesCreateInput.Style = messageStyleIn(c, (*source).Style)
+		emailtemplatesCreateInput.Doc = blocksIn((*source).Doc)
 	}
 	return emailtemplatesCreateInput
 }
@@ -942,7 +944,9 @@ func (c *InputsImpl) TemplateUpdate(source *external.UpdateTemplateInput) emailt
 		emailtemplatesUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		emailtemplatesUpdateInput.Name = namePatch((*source).Name)
 		emailtemplatesUpdateInput.Subject = stringPatch((*source).Subject)
-		emailtemplatesUpdateInput.Doc = documentPatch((*source).Doc)
+		emailtemplatesUpdateInput.PreviewText = previewTextPatch((*source).PreviewText)
+		emailtemplatesUpdateInput.Style = stylePatch(c, (*source).Style)
+		emailtemplatesUpdateInput.Doc = blocksPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput
 }

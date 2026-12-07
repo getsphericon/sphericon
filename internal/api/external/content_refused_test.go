@@ -20,7 +20,7 @@ func TestExternalRefusesContentThatCannotRender(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name: "Broken", Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("{% if %}")),
+		Name: "Broken", Doc: testhelper.Blocks[externalapi.EmailDocument](t, testhelper.ParagraphBlocks("{% if %}")),
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "render body")

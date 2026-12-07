@@ -173,46 +173,41 @@ func TestDelete(t *testing.T) {
 	assert.ErrorIs(t, m.Delete(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID), emailtemplates.ErrNotFound)
 }
 
-// warnedBody is in a font outside Acme's saved Brand kit (Arial), which the lint does not warn of
-// (ADR 0218), and holds an image with no alt attribute, which it does.
-const warnedBody = `<p style="font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`
-
-// hiddenDoc is a document whose text holds a zero-width space, which the lint warns of in what
-// any renderer makes of it.
-var hiddenDoc = json.RawMessage(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift"}]}]}]}`)
+// hiddenBlocks is a document of Email blocks whose text holds a zero-width space.
+var hiddenBlocks = json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]}]`)
 
 func codes(fs []emailrender.Finding) []emailrender.Code {
 	return lo.Map(fs, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
 }
 
-// A save stores the render of the document and returns its lint (ADR 0040, ADR 0216); the warnings
+// A save stores the render of the content and returns its lint (ADR 0040, ADR 0218); the warnings
 // never block it.
 func TestCreateReturnsTheWarningsOfTheRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
 	saved, err := testhelper.Module[*emailtemplates.Views](env).Create(ctx, env.DB.Scoped(fixtures.AcmeID),
-		emailtemplates.CreateInput{Name: "Warned", Subject: new("Hi"), Doc: hiddenDoc})
+		emailtemplates.CreateInput{Name: "Warned", Subject: new("Hi"), Doc: hiddenBlocks})
 	require.NoError(t, err)
 	assert.Contains(t, codes(saved.Warnings), emailrender.CodeHiddenCharacters)
 	assert.Contains(t, saved.Template.Body, "Fr\u200bee gift")
-	assert.JSONEq(t, string(hiddenDoc), string(saved.Template.Doc))
+	assert.JSONEq(t, string(hiddenBlocks), string(saved.Template.Doc))
 }
 
-// A write that leaves the body lints the body stored.
-func TestUpdateOfTheSubjectAloneLintsTheStoredBody(t *testing.T) {
+// A write of the subject alone lints the content as it is stored.
+func TestUpdateOfTheSubjectAloneLintsTheStoredContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.DB.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetBody(warnedBody).ExecX(ctx)
-
-	saved, err := testhelper.Module[*emailtemplates.Views](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID),
-		fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Subject: patch.Set("Hello")})
+	views := testhelper.Module[*emailtemplates.Views](env)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	created, err := views.Create(ctx, s, emailtemplates.CreateInput{Name: "Warned", Subject: new("Hi"), Doc: hiddenBlocks})
 	require.NoError(t, err)
-	assert.Equal(t, []emailrender.Code{emailrender.CodeMissingAlt}, codes(saved.Warnings))
-}
 
-// hiddenBlocks is an email document (ADR 0218) whose text holds a zero-width space.
-var hiddenBlocks = json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]}]`)
+	saved, err := views.Update(ctx, s, created.Template.ID, emailtemplates.UpdateInput{Subject: patch.Set("Hello")})
+	require.NoError(t, err)
+	assert.Equal(t, "Hello", saved.Template.Subject)
+	assert.Equal(t, []emailrender.Code{emailrender.CodeHiddenCharacters}, codes(saved.Warnings))
+}
 
 // The lint without a save reads a document rendered as a save renders it; a message that cannot
 // render is the report's Error, not a failure of the call.

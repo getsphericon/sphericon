@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 )
 
 // EmailTemplate is a workspace-scoped, reusable email body. Broadcasts copy from
@@ -38,20 +40,23 @@ func (EmailTemplate) Fields() []ent.Field {
 		field.String("subject").
 			Annotations(Authored{}).
 			Default(""),
-		// Email-ready HTML with Liquid merge tags (ADR 0040).
+		// The line an inbox shows after the subject, rendered into body as its preheader (ADR 0218).
+		field.String("preview_text").
+			Annotations(Authored{}).
+			Default(""),
+		// The message's style (ADR 0218), copied from the Brand kit when the Template is made.
+		field.JSON("style", emailblocks.Style{}).
+			Annotations(Authored{}),
+		// Email-ready HTML with Liquid merge tags: the render of doc, style and preview_text, made in
+		// the save that writes them (ADR 0218); empty while doc is unset.
 		field.String("body").
 			Annotations(Authored{}).
 			Default(""),
-		// The editor's JSON document (ADR 0040), set only when the Template was written as a
-		// document; the server rendered body from it in the same save. A body-only write clears it.
+		// The message's document of Email blocks, BlockNote's Block[] (ADR 0218); unset while nothing
+		// is written.
 		field.JSON("doc", json.RawMessage{}).
 			Annotations(Authored{}).
 			Optional(),
-		// The editor version that rendered doc; set and cleared with it.
-		field.String("editor_version").
-			Annotations(Authored{}).
-			Optional().
-			Nillable(),
 	}
 }
 

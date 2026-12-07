@@ -159,6 +159,10 @@ var Bounds = []Bound{
 		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "buttonRadius", Owners: []string{brandKitOwner},
 	},
 	{
+		Name: "PreviewText", Doc: "is the line an inbox shows after a message's subject (ADR 0218).",
+		Spec: site, Schema: "PreviewText", Owners: []string{"internal/kernel/emailrender"},
+	},
+	{
 		Name: "BrandKitFooterText", Doc: "is the footer text of a Brand kit.",
 		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "footerText", Owners: []string{brandKitOwner},
 	},

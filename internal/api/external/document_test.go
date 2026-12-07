@@ -30,38 +30,47 @@ func badHeadingDoc() map[string]jx.Raw {
 	}
 }
 
+// An API client writes a Template as the editor does (ADR 0218): its subject, preview text, style
+// and document; it reads back the body rendered from them. A write without a style takes the Brand
+// kit's, and the same content written again is no change.
 func TestExternalTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 	ctx := t.Context()
+	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]}]`
 
 	res, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name:    "Authored",
-		Subject: externalapi.NewOptString("Hi {{ first_name }}"),
-		Doc:     externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}")),
+		Name:        "Authored",
+		Subject:     externalapi.NewOptString("Hi {{ first_name }}"),
+		PreviewText: externalapi.NewOptPreviewText("A line for the inbox"),
+		Doc:         testhelper.Blocks[externalapi.EmailDocument](t, doc),
 	})
 	require.NoError(t, err)
 	assert.Contains(t, res.Body, "Hello {{ first_name }}")
-	assert.False(t, res.Doc.Null, "the response carries the document")
-	assert.Equal(t, emaildoc.EditorVersion(), res.EditorVersion.Value)
+	assert.Contains(t, res.Body, "A line for the inbox")
+	assert.Equal(t, "A line for the inbox", res.PreviewText)
+	kit, err := c.BrandKitGet(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, kit.AccentColor, res.Style.AccentColor, "a write without a style takes the Brand kit's")
 
-	row := env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
-	assert.Equal(t, res.Body, row.Body)
-	assert.JSONEq(t, `{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}]}`, string(row.Doc))
-
-	// A read returns the document: an agent copies a Template by reading it and writing a new one.
+	// A read returns the content: an agent copies a Template by reading it and writing a new one.
 	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: res.ID})
 	require.NoError(t, err)
-	want, err := json.Marshal(res.Doc.Value)
+	have, err := json.Marshal(read.Doc)
 	require.NoError(t, err)
-	have, err := json.Marshal(read.Doc.Value)
-	require.NoError(t, err)
-	assert.JSONEq(t, string(want), string(have))
+	assert.JSONEq(t, doc, string(have))
 
-	// Saving another document rebuilds the body.
+	same, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{
+		Revision: read.Revision, PreviewText: externalapi.NewOptPreviewText(externalapi.PreviewText(read.PreviewText)),
+		Style: externalapi.NewOptMessageStyleInput(externalapi.MessageStyleInput(read.Style)), Doc: read.Doc,
+	}, externalapi.TemplatesUpdateParams{ID: res.ID})
+	require.NoError(t, err)
+	assert.Equal(t, read.Revision, same.Revision, "the same content again is no change")
+
+	// Saving another document renders the body again.
 	upd, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{
-		Revision: read.Revision,
-		Doc:      externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("Second")),
+		Revision: same.Revision,
+		Doc:      testhelper.Blocks[externalapi.EmailDocument](t, testhelper.ParagraphBlocks("Second")),
 	}, externalapi.TemplatesUpdateParams{ID: res.ID})
 	require.NoError(t, err)
 	assert.Contains(t, upd.Body, "Second")
@@ -74,25 +83,33 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 	ctx := t.Context()
 
 	_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name: "Bad", Doc: externalapi.NewOptEditorDocument(badHeadingDoc()),
+		Name: "Bad", Doc: testhelper.Blocks[externalapi.EmailDocument](t, `[{"type":"heading","props":{"level":9}}]`),
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refused.Detail.Or(""), "level")
+	assert.Contains(t, refused.Errors.Value, "doc[0].props.level")
 
 	// A document written under an injection is refused as any other invalid one: it names
 	// what is wrong with the document, never repairs it.
-	hostile := map[string]jx.Raw{
-		"type": jx.Raw(`"doc"`),
-		"content": jx.Raw(`[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"x","marks":[` +
-			`{"type":"link","attrs":{"href":"javascript:alert(1)"}}]}]}]}]`),
-	}
+	hostile := `[{"type":"paragraph","content":[{"type":"link","href":"javascript:alert(1)","content":[{"type":"text","text":"x","styles":{}}]}]}]`
 	_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name: "Hostile", Doc: externalapi.NewOptEditorDocument(hostile),
+		Name: "Hostile", Doc: testhelper.Blocks[externalapi.EmailDocument](t, hostile),
 	})
 	hostileRefused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, hostileRefused.Detail.Or(""), "absolute URL")
+	assert.Contains(t, hostileRefused.Errors.Value, "doc[0].content[0].href")
 
-	stored := env.DB.EmailTemplate.Query().Where(emailtemplate.NameIn("Bad", "Hostile")).IDsX(ctx)
+	// A style is held to the Brand kit's rules, with a document or without one yet.
+	badStyle := externalapi.NewOptMessageStyleInput(externalapi.MessageStyleInput{
+		BackgroundColor: "#ffffff", TextColor: "#000000", AccentColor: "teal", ButtonTextColor: "#ffffff",
+		HeadingFont: "Arial", BodyFont: "Arial", ButtonRadius: 99,
+	})
+	for _, doc := range []externalapi.EmailDocument{testhelper.Blocks[externalapi.EmailDocument](t, testhelper.ParagraphBlocks("Hi")), nil} {
+		_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: "Bad style", Doc: doc, Style: badStyle})
+		styleRefused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+		assert.Contains(t, styleRefused.Errors.Value, "style.accentColor")
+		assert.Contains(t, styleRefused.Errors.Value, "style.buttonRadius")
+	}
+
+	stored := env.DB.EmailTemplate.Query().Where(emailtemplate.NameIn("Bad", "Hostile", "Bad style")).IDsX(ctx)
 	assert.Empty(t, stored, "nothing is stored")
 }
 
@@ -184,16 +201,16 @@ func TestExternalEmailLintTakesADocument(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
 	ctx := t.Context()
-	paragraph := []jx.Raw{jx.Raw(`{"type":"paragraph","content":[{"type":"text","text":"Hi ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]}`)}
-	heading := []jx.Raw{jx.Raw(`{"id":"h1","type":"heading","props":{"level":9},"content":[]}`)}
-	style := externalapi.MessageStyle{
+	paragraph := testhelper.Blocks[externalapi.EmailDocument](t, `[{"type":"paragraph","content":[{"type":"text","text":"Hi ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]}]`)
+	heading := testhelper.Blocks[externalapi.EmailDocument](t, `[{"id":"h1","type":"heading","props":{"level":9},"content":[]}]`)
+	style := externalapi.MessageStyleInput{
 		BackgroundColor: "#ffffff", TextColor: "#111827", AccentColor: "#2563eb", ButtonTextColor: "#ffffff",
 		HeadingFont: "Georgia, serif", BodyFont: "Arial, sans-serif", ButtonRadius: 6,
 	}
 
 	res, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{
-		Subject: externalapi.NewOptString("Hello"), PreviewText: externalapi.NewOptString("A note for {{ first_name }}"),
-		Style: externalapi.NewOptMessageStyle(style), Doc: paragraph,
+		Subject: externalapi.NewOptString("Hello"), PreviewText: externalapi.NewOptPreviewText("A note for {{ first_name }}"),
+		Style: externalapi.NewOptMessageStyleInput(style), Doc: paragraph,
 	})
 	require.NoError(t, err)
 	got, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: heading})

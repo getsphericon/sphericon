@@ -98,6 +98,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -36991,6 +36992,32 @@ func (x *EmailTemplateScopedCreate) SetNillableSubject(v *string) *EmailTemplate
 
 const RoleOf_EmailTemplateScopedCreate_SetNillableSubject = RoleStep
 
+// SetPreviewText sets the "preview_text" field.
+func (x *EmailTemplateScopedCreate) SetPreviewText(v string) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetPreviewText(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetPreviewText = RoleStep
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (x *EmailTemplateScopedCreate) SetNillablePreviewText(v *string) *EmailTemplateScopedCreate {
+	if v != nil {
+		x.SetPreviewText(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetNillablePreviewText = RoleStep
+
+// SetStyle sets the "style" field.
+func (x *EmailTemplateScopedCreate) SetStyle(v emailblocks.Style) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetStyle(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetStyle = RoleStep
+
 // SetBody sets the "body" field.
 func (x *EmailTemplateScopedCreate) SetBody(v string) *EmailTemplateScopedCreate {
 	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetBody(v) })
@@ -37016,24 +37043,6 @@ func (x *EmailTemplateScopedCreate) SetDoc(v json.RawMessage) *EmailTemplateScop
 }
 
 const RoleOf_EmailTemplateScopedCreate_SetDoc = RoleStep
-
-// SetEditorVersion sets the "editor_version" field.
-func (x *EmailTemplateScopedCreate) SetEditorVersion(v string) *EmailTemplateScopedCreate {
-	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetEditorVersion(v) })
-	return x
-}
-
-const RoleOf_EmailTemplateScopedCreate_SetEditorVersion = RoleStep
-
-// SetNillableEditorVersion sets the "editor_version" field if the given value is not nil.
-func (x *EmailTemplateScopedCreate) SetNillableEditorVersion(v *string) *EmailTemplateScopedCreate {
-	if v != nil {
-		x.SetEditorVersion(*v)
-	}
-	return x
-}
-
-const RoleOf_EmailTemplateScopedCreate_SetNillableEditorVersion = RoleStep
 
 // SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
 func (x *EmailTemplateScopedCreate) SetTransactionalUseID(id int64) *EmailTemplateScopedCreate {
@@ -37266,6 +37275,38 @@ func (u *EmailTemplateScopedUpsert) UpdateSubject() *EmailTemplateScopedUpsert {
 
 const RoleOf_EmailTemplateScopedUpsert_UpdateSubject = RoleStep
 
+// SetPreviewText sets the "preview_text" field.
+func (u *EmailTemplateScopedUpsert) SetPreviewText(v string) *EmailTemplateScopedUpsert {
+	u.u.Set(emailtemplate.FieldPreviewText, v)
+	return u
+}
+
+const RoleOf_EmailTemplateScopedUpsert_SetPreviewText = RoleStep
+
+// UpdatePreviewText sets the "preview_text" field to the value that was provided on create.
+func (u *EmailTemplateScopedUpsert) UpdatePreviewText() *EmailTemplateScopedUpsert {
+	u.u.SetExcluded(emailtemplate.FieldPreviewText)
+	return u
+}
+
+const RoleOf_EmailTemplateScopedUpsert_UpdatePreviewText = RoleStep
+
+// SetStyle sets the "style" field.
+func (u *EmailTemplateScopedUpsert) SetStyle(v emailblocks.Style) *EmailTemplateScopedUpsert {
+	u.u.Set(emailtemplate.FieldStyle, v)
+	return u
+}
+
+const RoleOf_EmailTemplateScopedUpsert_SetStyle = RoleStep
+
+// UpdateStyle sets the "style" field to the value that was provided on create.
+func (u *EmailTemplateScopedUpsert) UpdateStyle() *EmailTemplateScopedUpsert {
+	u.u.SetExcluded(emailtemplate.FieldStyle)
+	return u
+}
+
+const RoleOf_EmailTemplateScopedUpsert_UpdateStyle = RoleStep
+
 // SetBody sets the "body" field.
 func (u *EmailTemplateScopedUpsert) SetBody(v string) *EmailTemplateScopedUpsert {
 	u.u.Set(emailtemplate.FieldBody, v)
@@ -37305,30 +37346,6 @@ func (u *EmailTemplateScopedUpsert) ClearDoc() *EmailTemplateScopedUpsert {
 }
 
 const RoleOf_EmailTemplateScopedUpsert_ClearDoc = RoleStep
-
-// SetEditorVersion sets the "editor_version" field.
-func (u *EmailTemplateScopedUpsert) SetEditorVersion(v string) *EmailTemplateScopedUpsert {
-	u.u.Set(emailtemplate.FieldEditorVersion, v)
-	return u
-}
-
-const RoleOf_EmailTemplateScopedUpsert_SetEditorVersion = RoleStep
-
-// UpdateEditorVersion sets the "editor_version" field to the value that was provided on create.
-func (u *EmailTemplateScopedUpsert) UpdateEditorVersion() *EmailTemplateScopedUpsert {
-	u.u.SetExcluded(emailtemplate.FieldEditorVersion)
-	return u
-}
-
-const RoleOf_EmailTemplateScopedUpsert_UpdateEditorVersion = RoleStep
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (u *EmailTemplateScopedUpsert) ClearEditorVersion() *EmailTemplateScopedUpsert {
-	u.u.SetNull(emailtemplate.FieldEditorVersion)
-	return u
-}
-
-const RoleOf_EmailTemplateScopedUpsert_ClearEditorVersion = RoleStep
 
 // EmailTemplateScopedUpsertOne is the "upsert" of one EmailTemplate: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -37670,6 +37687,42 @@ func (x *EmailTemplateScopedUpdateOne) SetNillableSubject(v *string) *EmailTempl
 
 const RoleOf_EmailTemplateScopedUpdateOne_SetNillableSubject = RoleStep
 
+// SetPreviewText sets the "preview_text" field.
+func (x *EmailTemplateScopedUpdateOne) SetPreviewText(v string) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.SetPreviewText(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetPreviewText = RoleStep
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (x *EmailTemplateScopedUpdateOne) SetNillablePreviewText(v *string) *EmailTemplateScopedUpdateOne {
+	if v != nil {
+		x.SetPreviewText(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetNillablePreviewText = RoleStep
+
+// SetStyle sets the "style" field.
+func (x *EmailTemplateScopedUpdateOne) SetStyle(v emailblocks.Style) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.SetStyle(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetStyle = RoleStep
+
+// SetNillableStyle sets the "style" field if the given value is not nil.
+func (x *EmailTemplateScopedUpdateOne) SetNillableStyle(v *emailblocks.Style) *EmailTemplateScopedUpdateOne {
+	if v != nil {
+		x.SetStyle(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetNillableStyle = RoleStep
+
 // SetBody sets the "body" field.
 func (x *EmailTemplateScopedUpdateOne) SetBody(v string) *EmailTemplateScopedUpdateOne {
 	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.SetBody(v) })
@@ -37711,32 +37764,6 @@ func (x *EmailTemplateScopedUpdateOne) ClearDoc() *EmailTemplateScopedUpdateOne 
 }
 
 const RoleOf_EmailTemplateScopedUpdateOne_ClearDoc = RoleStep
-
-// SetEditorVersion sets the "editor_version" field.
-func (x *EmailTemplateScopedUpdateOne) SetEditorVersion(v string) *EmailTemplateScopedUpdateOne {
-	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.SetEditorVersion(v) })
-	return x
-}
-
-const RoleOf_EmailTemplateScopedUpdateOne_SetEditorVersion = RoleStep
-
-// SetNillableEditorVersion sets the "editor_version" field if the given value is not nil.
-func (x *EmailTemplateScopedUpdateOne) SetNillableEditorVersion(v *string) *EmailTemplateScopedUpdateOne {
-	if v != nil {
-		x.SetEditorVersion(*v)
-	}
-	return x
-}
-
-const RoleOf_EmailTemplateScopedUpdateOne_SetNillableEditorVersion = RoleStep
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (x *EmailTemplateScopedUpdateOne) ClearEditorVersion() *EmailTemplateScopedUpdateOne {
-	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.ClearEditorVersion() })
-	return x
-}
-
-const RoleOf_EmailTemplateScopedUpdateOne_ClearEditorVersion = RoleStep
 
 // SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
 func (x *EmailTemplateScopedUpdateOne) SetTransactionalUseID(id int64) *EmailTemplateScopedUpdateOne {
@@ -37948,6 +37975,42 @@ func (x *EmailTemplateScopedUpdate) SetNillableSubject(v *string) *EmailTemplate
 
 const RoleOf_EmailTemplateScopedUpdate_SetNillableSubject = RoleStep
 
+// SetPreviewText sets the "preview_text" field.
+func (x *EmailTemplateScopedUpdate) SetPreviewText(v string) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.SetPreviewText(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetPreviewText = RoleStep
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (x *EmailTemplateScopedUpdate) SetNillablePreviewText(v *string) *EmailTemplateScopedUpdate {
+	if v != nil {
+		x.SetPreviewText(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetNillablePreviewText = RoleStep
+
+// SetStyle sets the "style" field.
+func (x *EmailTemplateScopedUpdate) SetStyle(v emailblocks.Style) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.SetStyle(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetStyle = RoleStep
+
+// SetNillableStyle sets the "style" field if the given value is not nil.
+func (x *EmailTemplateScopedUpdate) SetNillableStyle(v *emailblocks.Style) *EmailTemplateScopedUpdate {
+	if v != nil {
+		x.SetStyle(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetNillableStyle = RoleStep
+
 // SetBody sets the "body" field.
 func (x *EmailTemplateScopedUpdate) SetBody(v string) *EmailTemplateScopedUpdate {
 	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.SetBody(v) })
@@ -37989,32 +38052,6 @@ func (x *EmailTemplateScopedUpdate) ClearDoc() *EmailTemplateScopedUpdate {
 }
 
 const RoleOf_EmailTemplateScopedUpdate_ClearDoc = RoleStep
-
-// SetEditorVersion sets the "editor_version" field.
-func (x *EmailTemplateScopedUpdate) SetEditorVersion(v string) *EmailTemplateScopedUpdate {
-	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.SetEditorVersion(v) })
-	return x
-}
-
-const RoleOf_EmailTemplateScopedUpdate_SetEditorVersion = RoleStep
-
-// SetNillableEditorVersion sets the "editor_version" field if the given value is not nil.
-func (x *EmailTemplateScopedUpdate) SetNillableEditorVersion(v *string) *EmailTemplateScopedUpdate {
-	if v != nil {
-		x.SetEditorVersion(*v)
-	}
-	return x
-}
-
-const RoleOf_EmailTemplateScopedUpdate_SetNillableEditorVersion = RoleStep
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (x *EmailTemplateScopedUpdate) ClearEditorVersion() *EmailTemplateScopedUpdate {
-	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.ClearEditorVersion() })
-	return x
-}
-
-const RoleOf_EmailTemplateScopedUpdate_ClearEditorVersion = RoleStep
 
 // SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
 func (x *EmailTemplateScopedUpdate) SetTransactionalUseID(id int64) *EmailTemplateScopedUpdate {

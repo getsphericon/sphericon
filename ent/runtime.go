@@ -863,8 +863,12 @@ func init() {
 	emailtemplateDescSubject := emailtemplateFields[2].Descriptor()
 	// emailtemplate.DefaultSubject holds the default value on creation for the subject field.
 	emailtemplate.DefaultSubject = emailtemplateDescSubject.Default.(string)
+	// emailtemplateDescPreviewText is the schema descriptor for preview_text field.
+	emailtemplateDescPreviewText := emailtemplateFields[3].Descriptor()
+	// emailtemplate.DefaultPreviewText holds the default value on creation for the preview_text field.
+	emailtemplate.DefaultPreviewText = emailtemplateDescPreviewText.Default.(string)
 	// emailtemplateDescBody is the schema descriptor for body field.
-	emailtemplateDescBody := emailtemplateFields[3].Descriptor()
+	emailtemplateDescBody := emailtemplateFields[5].Descriptor()
 	// emailtemplate.DefaultBody holds the default value on creation for the body field.
 	emailtemplate.DefaultBody = emailtemplateDescBody.Default.(string)
 	emailtemplateauthorMixin := schema.EmailTemplateAuthor{}.Mixin()
