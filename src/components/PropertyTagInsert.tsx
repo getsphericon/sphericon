@@ -59,7 +59,6 @@ export function PropertyTagInsert({
               data={[...sources]}
               value={source}
               allowDeselect={false}
-              comboboxProps={{ withinPortal: false }}
               onChange={setPicked}
             />
           ) : null}
