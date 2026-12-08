@@ -19,7 +19,7 @@ const EmailBlocksEditor = lazy(async () =>
   import('./EmailBlocksEditor.tsx').then((m) => ({ default: m.EmailBlocksEditor })),
 )
 
-export interface EmailMessageEditorProps {
+interface EmailMessageEditorProps {
   // The message's document as stored, or null for a message with nothing written yet.
   doc: EmailBlock[] | null
   onChange: (doc: EmailBlock[]) => void
@@ -59,7 +59,7 @@ export function EmailMessageEditor({
     workspace.data?.imageUploadAvailable === true
       ? async (file) => {
           const image = await upload.mutateAsync({ path: { workspaceId }, body: file })
-          return { url: image.url }
+          return image.url
         }
       : null
 

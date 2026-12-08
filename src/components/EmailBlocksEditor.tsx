@@ -51,6 +51,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { EmailBlock, MessageStyle } from '../generated/site/types.gen.ts'
 import { mergeTag } from '../utils/mergeTags.ts'
+import { PICTURE_SCHEMES } from '../utils/pictures.ts'
 import type { UploadImage } from '../utils/pictures.ts'
 
 import { editor as editorClass } from './EmailBlocksEditor.module.css'
@@ -210,21 +211,12 @@ const TOP_LEVEL = 3
 // The named colors a block or a text may have: BlockNote's nine and its default.
 const COLORS = new Set(['default', ...Object.keys(COLORS_DEFAULT)])
 
-// Paste goes around the schema (BlockNote keeps `<h4>` as a heading of level 4, a CSS color, a
-// link to `#top` and a picture held in the page as they are), and the server refuses what is
-// outside it (ADR 0040): what a paste brought in is brought into the schema here. A deeper heading
-// takes the deepest level, an unnamed color none, a link the email cannot open is its text, a
-// picture the email cannot show is left out, and a numbered list's start is held to its bounds.
-function fitDocument(editor: Editor) {
-  fitBlocks(editor, editor.document)
-}
-
 // The bounds of a numbered list's start, 1 to 2^30 (internal/kernel/emailblocks, Schema).
 const START = { min: 1, max: 1_073_741_824 }
 
-// The schemes the email's links and pictures may use (internal/kernel/emailblocks, Schema).
+// The schemes the email's links may use (internal/kernel/emailblocks, Schema); a picture's are
+// PICTURE_SCHEMES.
 const LINK_SCHEMES = ['https', 'http', 'mailto', 'tel']
-const IMAGE_SCHEMES = ['https', 'http']
 
 // Liquid in an address, and the tags it begins with (internal/kernel/emailblocks, check.go).
 const LIQUID_TAGS = /\{\{[^{}]*\}\}|\{%[^{}]*%\}/g
@@ -255,7 +247,12 @@ function sendable(address: string, schemes: readonly string[]): boolean {
   return !(scheme === 'http' || scheme === 'https') || URL.parse(plain)?.host !== ''
 }
 
-function fitBlocks(editor: Editor, blocks: Editor['document']) {
+// Paste goes around the schema (BlockNote keeps `<h4>` as a heading of level 4, a CSS color, a
+// link to `#top` and a picture held in the page as they are), and the server refuses what is
+// outside it (ADR 0040): what a paste brought in is brought into the schema here. A deeper heading
+// takes the deepest level, an unnamed color none, a link the email cannot open is its text, a
+// picture the email cannot show is left out, and a numbered list's start is held to its bounds.
+function fitBlocks(editor: Editor, blocks: Editor['document'] = editor.document) {
   for (const block of blocks) {
     const props: Record<string, string | number> = {}
     const { level, start, url } = block.props as { level?: unknown; start?: unknown; url?: unknown }
@@ -263,7 +260,7 @@ function fitBlocks(editor: Editor, blocks: Editor['document']) {
       block.type === 'image' &&
       typeof url === 'string' &&
       url !== '' &&
-      !sendable(url, IMAGE_SCHEMES)
+      !sendable(url, PICTURE_SCHEMES)
     ) {
       editor.removeBlocks([block])
       continue
@@ -427,15 +424,10 @@ export function EmailBlocksEditor({
       initial.length > 0 && {
         initialContent: initial,
       }),
-    ...(upload !== null && {
-      uploadFile: async (file: File) => {
-        const picture = await upload(file)
-        return picture.url
-      },
-    }),
+    ...(upload !== null && { uploadFile: upload }),
     pasteHandler: ({ editor: pasted, defaultPasteHandler }) => {
       const handled = defaultPasteHandler()
-      fitDocument(pasted)
+      fitBlocks(pasted)
       return handled
     },
   }) as unknown as Editor
@@ -480,6 +472,7 @@ export function EmailBlocksEditor({
 
   return (
     <StyleContext value={style}>
+      {/* BlockNote's Mantine view takes the system's color scheme otherwise, not the app's. */}
       <BlockNoteContext.Provider value={{ colorSchemePreference: scheme }}>
         <Box
           __vars={{
