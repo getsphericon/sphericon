@@ -400,25 +400,17 @@ test('a version holding a step of a kind the editor does not know opens read-onl
 test('shows no failed enrollments when none has a recorded reason', async () => {
   const { screen } = await renderEditor(
     STORED,
-    handleSiteEnrollmentsList({
-      body: page([
-        {
-          id: testId(9),
-          automationId: testId(5),
-          contactId: testId(107),
-          status: 'failed',
-          ordinal: 1,
-          awaited: [],
-          http: [],
-          createdAt: NOW,
-          updatedAt: NOW,
-        },
-      ]),
+    handleSiteEnrollmentsList(({ request }) => {
+      const params = new URL(request.url).searchParams
+      expect(params.get('withFailure')).toBe('true')
+      return HttpResponse.json(page([]))
     }),
   )
 
   await expect.element(screen.getByLabelText('Name', { exact: false })).toBeInTheDocument()
-  await expect.element(screen.getByText('Failed enrollments')).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: /Failed enrollments/ }))
+    .not.toBeInTheDocument()
 })
 
 test('lists the enrollments an HTTP step failed, with the reason and the response', async () => {

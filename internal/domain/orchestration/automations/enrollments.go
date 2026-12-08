@@ -2,6 +2,7 @@ package automations
 
 import (
 	"context"
+	"strconv"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -13,8 +14,10 @@ import (
 // EnrollmentsFilter names the Automation whose Enrollments are listed and, optionally, the one
 // status they are in (empty for all).
 type EnrollmentsFilter struct {
+	WithFailure  bool
 	AutomationID int64
 	Status       string
+	Search       string
 }
 
 // Enrollments returns one page of an Automation's Enrollments, newest first, optionally only those
@@ -27,6 +30,16 @@ func (m *Module) Enrollments(ctx context.Context, s *ent.Scoped, p pagination.Pa
 	q := withKept(s.AutomationRun().Query().Where(automationrun.AutomationID(f.AutomationID)))
 	if f.Status != "" {
 		q = q.Where(automationrun.StatusEQ(automationrun.Status(f.Status)))
+	}
+	if f.WithFailure {
+		q.Where(automationrun.FailureKindNotNil())
+	}
+	if f.Search != "" {
+		contactID, err := strconv.ParseInt(f.Search, 10, 64)
+		if err != nil {
+			contactID = 0
+		}
+		q.Where(automationrun.ContactID(contactID))
 	}
 	return pagination.List(ctx, p, q.Order(ent.Desc(automationrun.FieldID)))
 }

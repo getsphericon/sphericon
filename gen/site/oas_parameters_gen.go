@@ -14005,6 +14005,10 @@ type SiteEnrollmentsListParams struct {
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Only Enrollments in this status.
 	Status OptEnrollmentStatus `json:",omitempty,omitzero"`
+	// Only enrollments for this contact ID.
+	Search OptString `json:",omitempty,omitzero"`
+	// Only enrollments with a recorded HTTP failure.
+	WithFailure OptBool `json:",omitempty,omitzero"`
 }
 
 func unpackSiteEnrollmentsListParams(packed middleware.Parameters) (params SiteEnrollmentsListParams) {
@@ -14047,6 +14051,24 @@ func unpackSiteEnrollmentsListParams(packed middleware.Parameters) (params SiteE
 		}
 		if v, ok := packed[key]; ok {
 			params.Status = v.(OptEnrollmentStatus)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "search",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Search = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "withFailure",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.WithFailure = v.(OptBool)
 		}
 	}
 	return params
@@ -14352,6 +14374,88 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "status",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: search.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "search",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotSearchVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSearchVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Search.SetTo(paramsDotSearchVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "search",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: withFailure.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "withFailure",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotWithFailureVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWithFailureVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WithFailure.SetTo(paramsDotWithFailureVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "withFailure",
 			In:   "query",
 			Err:  err,
 		}
@@ -21615,6 +21719,8 @@ type SiteSegmentContactsListParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Page size.
 	Limit OptInt32 `json:",omitempty,omitzero"`
+	// Contact name or email contains this text, ignoring case.
+	Search OptString `json:",omitempty,omitzero"`
 }
 
 func unpackSiteSegmentContactsListParams(packed middleware.Parameters) (params SiteSegmentContactsListParams) {
@@ -21648,6 +21754,15 @@ func unpackSiteSegmentContactsListParams(packed middleware.Parameters) (params S
 		}
 		if v, ok := packed[key]; ok {
 			params.Limit = v.(OptInt32)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "search",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Search = v.(OptString)
 		}
 	}
 	return params
@@ -21867,6 +21982,47 @@ func decodeSiteSegmentContactsListParams(args [2]string, argsEscaped bool, r *ht
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: search.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "search",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotSearchVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSearchVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Search.SetTo(paramsDotSearchVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "search",
 			In:   "query",
 			Err:  err,
 		}
@@ -23258,6 +23414,8 @@ type SiteSendingDomainsListParams struct {
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// Domain contains this text, ignoring case.
+	Search OptString `json:",omitempty,omitzero"`
 }
 
 func unpackSiteSendingDomainsListParams(packed middleware.Parameters) (params SiteSendingDomainsListParams) {
@@ -23284,6 +23442,15 @@ func unpackSiteSendingDomainsListParams(packed middleware.Parameters) (params Si
 		}
 		if v, ok := packed[key]; ok {
 			params.PageSize = v.(OptInt32)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "search",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Search = v.(OptString)
 		}
 	}
 	return params
@@ -23481,6 +23648,47 @@ func decodeSiteSendingDomainsListParams(args [1]string, argsEscaped bool, r *htt
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "pageSize",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: search.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "search",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotSearchVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSearchVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Search.SetTo(paramsDotSearchVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "search",
 			In:   "query",
 			Err:  err,
 		}
@@ -29155,6 +29363,8 @@ type SiteWebhooksListParams struct {
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// Endpoint URL contains this text, ignoring case.
+	Search OptString `json:",omitempty,omitzero"`
 }
 
 func unpackSiteWebhooksListParams(packed middleware.Parameters) (params SiteWebhooksListParams) {
@@ -29181,6 +29391,15 @@ func unpackSiteWebhooksListParams(packed middleware.Parameters) (params SiteWebh
 		}
 		if v, ok := packed[key]; ok {
 			params.PageSize = v.(OptInt32)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "search",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Search = v.(OptString)
 		}
 	}
 	return params
@@ -29378,6 +29597,47 @@ func decodeSiteWebhooksListParams(args [1]string, argsEscaped bool, r *http.Requ
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "pageSize",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: search.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "search",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotSearchVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSearchVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Search.SetTo(paramsDotSearchVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "search",
 			In:   "query",
 			Err:  err,
 		}

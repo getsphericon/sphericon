@@ -296,11 +296,13 @@ export function SendingDomainRecordsModal({
   record,
   onClose,
   canVerify,
+  onVerified,
 }: {
   workspaceId: string
   record: SendingDomainResource | undefined
   onClose: () => void
   canVerify: boolean
+  onVerified: (domain: SendingDomainResource) => void
 }) {
   const { t } = useTranslation()
 
@@ -338,7 +340,12 @@ export function SendingDomainRecordsModal({
             <Group justify="flex-end">
               <Button
                 loading={verifyMutation.isPending}
-                onClick={() => verifyMutation.mutate({ path: { workspaceId, id: record.id } })}
+                onClick={() =>
+                  verifyMutation.mutate(
+                    { path: { workspaceId, id: record.id } },
+                    { onSuccess: onVerified },
+                  )
+                }
               >
                 {t(($) => $.settings.sendingDomains.verifyNow)}
               </Button>

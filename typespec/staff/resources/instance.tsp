@@ -171,5 +171,10 @@ namespace StaffInstance {
    * Instance's own settings */
   @get
   @route("/audit-entries")
-  op listAuditEntries(...CursorQuery): StaffInstanceAuditEntryList | Problem;
+  op listAuditEntries(
+    ...CursorQuery,
+
+    /** Only entries recording this action. */
+    @query action?: string,
+  ): StaffInstanceAuditEntryList | Problem;
 }

@@ -14,6 +14,7 @@ import type {
   SendingDomainResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -59,6 +60,30 @@ test('shows pending and verified domains', async () => {
   await expectAccessible()
   await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Verified', { exact: true })).toBeInTheDocument()
+})
+
+test('searches domains beyond the first page and refreshes the filtered result', async () => {
+  const primary = domain()
+  const archive = domain({ id: testId(2), domain: 'archive.acme.com' })
+  const pages = new Map([
+    [null, { ...page([primary]), pageSize: 1, totalItems: 2, totalPages: 2 }],
+    ['archive', page([archive])],
+  ])
+  const searches: (string | null)[] = []
+  worker.use(
+    handleSiteSendingDomainsList(({ request }) => {
+      const term = new URL(request.url).searchParams.get('search')
+      searches.push(term)
+      return HttpResponse.json(answerOf(pages, term))
+    }),
+  )
+  const { screen, router } = await renderDomains()
+  await expect.element(screen.getByText(primary.domain)).toBeVisible()
+  await screen.getByRole('textbox', { name: 'Search by domain' }).fill('archive')
+  await expect.element(screen.getByText(archive.domain)).toBeVisible()
+  expect(router.state.location.search).toMatchObject({ search: 'archive' })
+  await screen.getByRole('button', { name: 'Refresh' }).click()
+  await expect.poll(() => searches).toEqual([null, 'archive', 'archive'])
 })
 
 test('offers a member the domains to read, without adding or managing them', async () => {

@@ -60,6 +60,21 @@ func TestSiteSegmentContactsListPagesByCursor(t *testing.T) {
 	assert.Equal(t, []siteapi.SiteContactResource{secondContact}, second.Items)
 }
 
+// Search is applied to the Segment before its cursor page is cut.
+func TestSiteSegmentContactsSearchBeforePaging(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentContactsListParams{WorkspaceId: fixtures.AcmeID, SegmentId: siteapi.EntityId(fixtures.SegmentProPlanID), Limit: siteapi.NewOptInt32(1), Search: siteapi.NewOptString(fixtures.ContactLiamEmail)}
+	res, err := c.SiteSegmentContactsList(t.Context(), params)
+	require.NoError(t, err)
+	emails := lo.Map(res.Items, func(item siteapi.SiteContactResource, _ int) string { return item.Email })
+	require.Equal(t, []string{fixtures.ContactLiamEmail}, emails)
+	params.Search = siteapi.NewOptString(fixtures.ContactNoahEmail)
+	res, err = c.SiteSegmentContactsList(t.Context(), params)
+	require.NoError(t, err)
+	require.Empty(t, res.Items)
+}
+
 // A cursor no page handed out is refused.
 func TestSiteSegmentContactsListRefusesABadCursor(t *testing.T) {
 	env := testhelper.Setup(t)

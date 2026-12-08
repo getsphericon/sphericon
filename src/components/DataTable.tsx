@@ -1,3 +1,4 @@
+import { Button, EmptyState } from '@mantine/core'
 import { DataGrid, useDataGrid } from '@mantine/data-grid'
 import type { DataGridColumnDef, DataGridProps, UseDataGridOptions } from '@mantine/data-grid'
 import type { QueryKey } from '@tanstack/react-query'
@@ -5,6 +6,7 @@ import { useRouter } from '@tanstack/react-router'
 import type { LinkOptions } from '@tanstack/react-router'
 import type { RowData } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { isRowClick } from '../utils/rowClick.ts'
 import { TableRefresh } from './TableRefresh.tsx'
@@ -39,6 +41,8 @@ type DataTableProps<T extends RowData> = Omit<
   getRowId?: (record: T) => string
   rowClick: NoInfer<RowClick<T>>
   refreshQueryKey?: QueryKey | undefined
+  searchPlaceholder?: string
+  toolbarFilter?: ReactNode
   options?: GridOptions<T>
 }
 
@@ -56,14 +60,18 @@ export function DataTable<T extends RowData>({
   getRowId,
   rowClick,
   refreshQueryKey,
+  searchPlaceholder,
+  toolbarFilter,
   children,
   options,
   ...props
 }: DataTableProps<T>) {
+  const { t } = useTranslation()
   // A table in a test may render outside a router; only a `link` row needs one.
   const router = useRouter({ warn: false })
   const expand = typeof rowClick === 'object' && 'expand' in rowClick ? rowClick.expand : null
   const store = useDataGrid<T>({
+    ...(refreshQueryKey && !toolbarFilter && { withGlobalFilter: true }),
     ...options,
     data,
     columns,
@@ -77,12 +85,28 @@ export function DataTable<T extends RowData>({
   })
   const toolbar = refreshQueryKey && (
     <DataGrid.Toolbar>
+      {toolbarFilter ?? (
+        <DataGrid.GlobalFilter placeholder={searchPlaceholder ?? t(($) => $.table.search)} />
+      )}
+      <div data-toolbar-spacer />
       <TableRefresh queryKey={refreshQueryKey} size="grid-toolbar" />
     </DataGrid.Toolbar>
   )
+  const emptyState =
+    refreshQueryKey && store.globalFilter ? (
+      <EmptyState title={t(($) => $.table.noSearchResults)}>
+        <EmptyState.Actions>
+          <Button variant="default" onClick={() => store.setGlobalFilter('')}>
+            {t(($) => $.table.clearFilter)}
+          </Button>
+        </EmptyState.Actions>
+      </EmptyState>
+    ) : (
+      props.emptyState
+    )
   if (rowClick === 'none') {
     return (
-      <DataGrid<T> store={store} {...props}>
+      <DataGrid<T> store={store} {...props} emptyState={emptyState}>
         {toolbar}
         {children}
       </DataGrid>
@@ -93,6 +117,7 @@ export function DataTable<T extends RowData>({
       <DataGrid<T>
         store={store}
         {...props}
+        emptyState={emptyState}
         highlightOnHover
         styles={clickableRow}
         renderExpandedRow={({ row }): ReactNode => expand.content(row.original)}
@@ -121,6 +146,7 @@ export function DataTable<T extends RowData>({
     <DataGrid<T>
       store={store}
       {...props}
+      emptyState={emptyState}
       highlightOnHover
       styles={clickableRow}
       onRowClick={(row, event) => {

@@ -256,8 +256,12 @@ func (m *Module) row(ctx context.Context, s *ent.Scoped, id int64) (*ent.Sending
 
 // List returns one page of the Workspace's kept Sending domains, ascending by id, each with its
 // envelopes.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[View], error) {
-	page, err := pagination.List(ctx, p, s.SendingDomain().Query().Order(ent.Asc(sendingdomain.FieldID)))
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[View], error) {
+	q := s.SendingDomain().Query()
+	if search != "" {
+		q.Where(sendingdomain.DomainContainsFold(search))
+	}
+	page, err := pagination.List(ctx, p, q.Order(ent.Asc(sendingdomain.FieldID)))
 	if err != nil {
 		return pagination.Page[View]{}, err
 	}

@@ -142,6 +142,7 @@ function InvitationsTable({
   const { data: invites } = useSuspenseQuery(listOptions)
   return (
     <DataTable
+      searchPlaceholder={t(($) => $.contacts.searchPlaceholder)}
       refreshQueryKey={listOptions.queryKey}
       rowClick="none"
       data={invites}

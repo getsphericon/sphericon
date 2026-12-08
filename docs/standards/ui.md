@@ -317,8 +317,8 @@ the confirmation.
   read, not managed (`ReportBoundary`).
 - A table's actions are icons with their name in a tooltip at the right of its toolbar
   (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: what acts on the rows (Export CSV, Delete all, a destructive one not red, behind its
-  confirmation), then Refresh last. A grid with Refresh alone passes its list’s `refreshQueryKey` to `DataTable`.
-  A grid with other controls places `TableRefresh` inside its `DataGrid.Toolbar`. Every server-backed grid has Refresh, including embedded
+  confirmation), then Refresh last. Pass the list’s `refreshQueryKey` to `DataTable` for a toolbar with search at the left and Refresh at the right. A grid can supply a filter for its records in place of text search.
+  A grid with a custom toolbar places its search or filter and `TableRefresh` inside its `DataGrid.Toolbar`. Every server-backed grid has Refresh, including embedded
   settings lists and console grids; it reloads the displayed query with its current filters and
   page. Creation and import belong to the add control of the page header. A visually hidden polite
   live region announces the last successful refresh. Keep freshness visible on screens where a

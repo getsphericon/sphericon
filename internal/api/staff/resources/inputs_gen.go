@@ -8,10 +8,18 @@ import (
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
 	staff "github.com/getsphericon/sphericon/gen/staff"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	instanceauditentries "github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 )
 
 type InputsImpl struct{}
 
+func (c *InputsImpl) AuditEntries(source staff.StaffInstanceListAuditEntriesParams) instanceauditentries.EntriesInput {
+	var instanceauditentriesEntriesInput instanceauditentries.EntriesInput
+	instanceauditentriesEntriesInput.Cursor = stringIn(source.Cursor)
+	instanceauditentriesEntriesInput.Limit = limitIn(source.Limit)
+	instanceauditentriesEntriesInput.Action = stringIn(source.Action)
+	return instanceauditentriesEntriesInput
+}
 func (c *InputsImpl) SignupItemCreate(source *staff.StaffSignupItemInput) signupitems.Input {
 	var signupitemsInput signupitems.Input
 	if source != nil {

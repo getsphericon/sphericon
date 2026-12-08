@@ -121,9 +121,11 @@ test('lists the audit log with a staff member shown as Sphericon staff, and load
 
   await expect.element(screen.getByText('Sphericon staff')).toBeInTheDocument()
   await expectAccessible()
-  await expect.element(screen.getByText('Suspended the workspace')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('cell', { name: 'Suspended the workspace' }))
+    .toBeInTheDocument()
   await screen.getByRole('button', { name: 'Load more' }).click()
-  await expect.element(screen.getByText('Created a tag')).toBeInTheDocument()
+  await expect.element(screen.getByRole('cell', { name: 'Created a tag' })).toBeInTheDocument()
   await expect.element(screen.getByText('Peter')).toBeInTheDocument()
 })
 

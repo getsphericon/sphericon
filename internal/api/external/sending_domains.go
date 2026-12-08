@@ -17,7 +17,7 @@ import (
 // SendingDomainsList returns the Workspace's Sending domains with the DNS records to publish.
 func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.SendingDomainsListParams) (*externalapi.SendingDomainsListOK, error) {
 	s := auth.TokenScoped(ctx)
-	page, err := h.sendingDomains.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.sendingDomains.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), "")
 	if err != nil {
 		return nil, err
 	}

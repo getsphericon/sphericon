@@ -16,7 +16,7 @@ func webhookResource(e webhookendpoints.Endpoint) externalapi.WebhookResource {
 }
 
 func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (*externalapi.WebhooksListOK, error) {
-	page, err := h.webhooks.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.webhooks.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), "")
 	if err != nil {
 		return nil, err
 	}

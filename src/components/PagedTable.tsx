@@ -6,12 +6,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { functionalUpdate } from '@tanstack/react-table'
-import type {
-  ColumnVisibilityState,
-  PaginationState,
-  RowData,
-  SortingState,
-} from '@tanstack/react-table'
+import type { ColumnVisibilityState, RowData, SortingState } from '@tanstack/react-table'
 import { pick } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import type { SortDirection } from '../generated/site/types.gen.ts'
 import type { ApiErrorLike } from '../utils/apiErrors.ts'
 import { columnFilters as columnFiltersOf, filterValues } from '../utils/columnFilters.ts'
+import { serverPage } from '../utils/serverPage.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { DataTable } from './DataTable.tsx'
 import type { RowClick } from './DataTable.tsx'
@@ -276,25 +272,6 @@ function gridSearch<T extends RowData>(
     columnFilters,
     onColumnFiltersChange: (update) =>
       onFilters(filterValues(functionalUpdate(update, columnFilters))),
-  }
-}
-
-// serverPage is the grid's pagination over the server's page of the list: the page shown, the
-// total, and the move to another page.
-function serverPage(
-  { page, pageSize, totalItems }: Page,
-  onPageChange: (page: number) => void,
-): Pick<
-  UseDataGridOptions<object>,
-  'manualPagination' | 'pagination' | 'rowCount' | 'onPaginationChange'
-> {
-  const pagination: PaginationState = { pageIndex: page - 1, pageSize }
-  return {
-    manualPagination: true,
-    pagination,
-    rowCount: totalItems,
-    onPaginationChange: (update) =>
-      onPageChange(functionalUpdate(update, pagination).pageIndex + 1),
   }
 }
 

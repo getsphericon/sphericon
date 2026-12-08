@@ -95,9 +95,9 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
           header: t(($) => $.settings.agentConnections.agent),
         },
         {
-          accessorKey: 'userName',
+          id: 'userName',
           header: t(($) => $.settings.agentConnections.user),
-          cell: ({ row: { original: record } }) => `${record.userName} (${record.userEmail})`,
+          accessorFn: (record) => `${record.userName} (${record.userEmail})`,
         },
         {
           accessorKey: 'scopes',

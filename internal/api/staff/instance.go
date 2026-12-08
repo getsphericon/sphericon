@@ -32,7 +32,7 @@ func (h *Handlers) StaffInstanceClearDefaultSendCap(ctx context.Context) (*staff
 
 // StaffInstanceListAuditEntries is a page of the Instance audit log (ADR 0070), newest first.
 func (h *Handlers) StaffInstanceListAuditEntries(ctx context.Context, params staffapi.StaffInstanceListAuditEntriesParams) (*staffapi.StaffInstanceAuditEntryList, error) {
-	page, err := h.instance.AuditEntries(ctx, params.Cursor.Or(""), int(params.Limit.Value))
+	page, err := h.instance.AuditEntries(ctx, inputs.AuditEntries(params))
 	if err != nil {
 		return nil, err
 	}

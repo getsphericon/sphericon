@@ -111,8 +111,15 @@ export const contactsListQuery = (workspaceId: string, search: Paged & ContactsS
     query: { ...paging(search), ...contactsFilterQuery(search) },
   })
 
-export const enrollmentsListQuery = (workspaceId: string, automationId: string, search: Paged) =>
-  siteEnrollmentsListOptions({ path: { workspaceId, automationId }, query: paging(search) })
+export const enrollmentsListQuery = (
+  workspaceId: string,
+  automationId: string,
+  search: TextSearch,
+) =>
+  siteEnrollmentsListOptions({
+    path: { workspaceId, automationId },
+    query: { ...paging(search), ...(search.search && { search: search.search }) },
+  })
 
 export const ruleFiringsListQuery = (
   workspaceId: string,

@@ -1,4 +1,5 @@
 import { Badge, Group, Stack, Text } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -186,6 +187,15 @@ function AutomationReportContent() {
   const enrollments = (
     <PagedTable
       onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
+      search={search}
+      pageHeader={{
+        order: 4,
+        search: (
+          <DataGrid.GlobalFilter
+            placeholder={t(($) => $.automations.skippedEntriesContactFilter)}
+          />
+        ),
+      }}
       options={enrollmentsListQuery(workspaceId, automationId, search)}
       loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
       collection={t(($) => $.automations.enrollmentsTitle)}

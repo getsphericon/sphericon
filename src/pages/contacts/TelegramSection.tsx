@@ -108,7 +108,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
           {
             id: 'bot',
             header: t(($) => $.contacts.telegramBot),
-            cell: ({ row: { original: chat } }) =>
+            accessorFn: (chat) =>
               chat.botUsername ? `@${chat.botUsername}` : chat.integrationName,
           },
           {

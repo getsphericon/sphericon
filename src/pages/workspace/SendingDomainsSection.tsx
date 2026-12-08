@@ -1,4 +1,5 @@
 import { EmptyState, Button, Menu, Modal, Stack } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { IconListDetails, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -9,6 +10,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { useRouteGridQuery } from '../../components/useGridQuery.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -24,6 +26,8 @@ import { zCreateSendingDomainInput } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { serverPage } from '../../utils/serverPage.ts'
 import { SendingDomainRecordsModal } from './SendingDomainRecordsModal.tsx'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
@@ -32,37 +36,47 @@ import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 function SendingDomainsTable({
   workspaceId,
   canEdit,
-  recordsId,
+  selected,
   onShowRecords,
   onCloseRecords,
+  onVerified,
   verifying,
   onVerify,
   onDelete,
 }: {
   workspaceId: string
   canEdit: boolean
-  recordsId: string | null
-  onShowRecords: (id: string) => void
+  selected: SendingDomainResource | null
+  onShowRecords: (record: SendingDomainResource) => void
   onCloseRecords: () => void
+  onVerified: (domain: SendingDomainResource) => void
   verifying: boolean
   onVerify: (id: string) => void
   onDelete: (record: SendingDomainResource) => void
 }) {
   const { t } = useTranslation()
-  const list = siteSendingDomainsListOptions({ path: { workspaceId } })
-  const records = useSuspenseQuery(list).data.items
-  const recordsDomain = records.find((record) => record.id === recordsId)
+  const grid = useRouteGridQuery(listRoute.useSearch())
+  const list = siteSendingDomainsListOptions({
+    path: { workspaceId },
+    ...(Object.keys(grid.query).length > 0 && { query: grid.query }),
+  })
+  const page = useSuspenseQuery(list).data
+  const records = page.items
+  const recordsDomain =
+    records.find((record) => record.id === selected?.id) ?? selected ?? undefined
 
   return (
     <>
       <DataTable
+        searchPlaceholder={t(($) => $.table.searchDomain)}
         refreshQueryKey={list.queryKey}
+        options={{ ...grid.options, ...serverPage(page, grid.setPage) }}
         striped
         withColumnBorders
         tableLayout="auto"
         textOverflow="wrap"
         attributes={{ table: { 'aria-label': t(($) => $.settings.sendingDomains.title) } }}
-        rowClick={{ open: (record) => onShowRecords(record.id) }}
+        rowClick={{ open: (record) => onShowRecords(record) }}
         data={records}
         emptyState={<EmptyState title={t(($) => $.settings.sendingDomains.empty)} />}
         columns={[
@@ -70,7 +84,7 @@ function SendingDomainsTable({
             accessorKey: 'domain',
             header: t(($) => $.settings.sendingDomains.domainLabel),
             cell: ({ row: { original: record } }) => (
-              <RowButton onClick={() => onShowRecords(record.id)}>{record.domain}</RowButton>
+              <RowButton onClick={() => onShowRecords(record)}>{record.domain}</RowButton>
             ),
           },
           {
@@ -90,7 +104,7 @@ function SendingDomainsTable({
                 <RowActionsMenu>
                   <Menu.Item
                     leftSection={<IconListDetails size={16} />}
-                    onClick={() => onShowRecords(record.id)}
+                    onClick={() => onShowRecords(record)}
                   >
                     {t(($) => $.settings.sendingDomains.showRecords)}
                   </Menu.Item>
@@ -113,13 +127,16 @@ function SendingDomainsTable({
             },
           },
         ]}
-      />
+      >
+        {page.totalPages > 1 && <DataGrid.Footer withPageSize={false} />}
+      </DataTable>
 
       <SendingDomainRecordsModal
         workspaceId={workspaceId}
         record={recordsDomain}
         onClose={onCloseRecords}
         canVerify={canEdit}
+        onVerified={onVerified}
       />
     </>
   )
@@ -135,7 +152,7 @@ export function SendingDomainsSection({
   create: { opened: boolean; close: () => void }
 }) {
   const { t } = useTranslation()
-  const [recordsId, setRecordsId] = useState<string | null>(null)
+  const [selected, setSelected] = useState<SendingDomainResource | null>(null)
 
   const verifyMutation = useVerifySendingDomain()
 
@@ -157,9 +174,12 @@ export function SendingDomainsSection({
         <SendingDomainsTable
           workspaceId={workspaceId}
           canEdit={canEdit}
-          recordsId={recordsId}
-          onShowRecords={setRecordsId}
-          onCloseRecords={() => setRecordsId(null)}
+          selected={selected}
+          onShowRecords={setSelected}
+          onCloseRecords={() => setSelected(null)}
+          onVerified={(updated) =>
+            setSelected((current) => (current?.id === updated.id ? updated : current))
+          }
           verifying={verifyMutation.isPending}
           onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
           onDelete={(record) => deleteDomain(record.id, record.domain)}
@@ -175,7 +195,7 @@ export function SendingDomainsSection({
           workspaceId={workspaceId}
           onCreated={(created) => {
             create.close()
-            setRecordsId(created.id)
+            setSelected(created)
           }}
         />
       </Modal>

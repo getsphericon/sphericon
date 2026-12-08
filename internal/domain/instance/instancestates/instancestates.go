@@ -276,8 +276,8 @@ func (m *Module) setDefaultSendCapIn(ctx context.Context, tx *ent.Client, by *en
 
 // AuditEntries is a page of the Instance audit log, newest first, from the cursor a previous page
 // handed out (see instanceauditentries.Log.Entries).
-func (m *Module) AuditEntries(ctx context.Context, cursor string, limit int) (instanceauditentries.Page, error) {
-	return m.audit.Entries(ctx, cursor, limit)
+func (m *Module) AuditEntries(ctx context.Context, in instanceauditentries.EntriesInput) (instanceauditentries.Page, error) {
+	return m.audit.Entries(ctx, in)
 }
 
 // SetTelemetry stores the Staff member's choice; ErrTelemetryLocked when the environment decides.

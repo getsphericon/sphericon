@@ -362,8 +362,12 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (Endpoint, er
 }
 
 // List returns one page of the Workspace's endpoints, ascending by id.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[Endpoint], error) {
-	page, err := pagination.List(ctx, p, s.WebhookEndpoint().Query().WithHealth().Order(ent.Asc(webhookendpoint.FieldID)))
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[Endpoint], error) {
+	q := s.WebhookEndpoint().Query().WithHealth()
+	if search != "" {
+		q.Where(webhookendpoint.URLContainsFold(search))
+	}
+	page, err := pagination.List(ctx, p, q.Order(ent.Asc(webhookendpoint.FieldID)))
 	if err != nil {
 		return pagination.Page[Endpoint]{}, err
 	}

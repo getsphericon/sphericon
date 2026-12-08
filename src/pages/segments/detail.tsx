@@ -16,6 +16,7 @@ import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
+import { useRouteGridQuery } from '../../components/useGridQuery.ts'
 import {
   siteSegmentContactsListInfiniteOptions,
   siteSegmentsGetOptions,
@@ -46,6 +47,7 @@ export function SegmentDetailPage() {
 function SegmentDetail() {
   const { t } = useTranslation()
   const { workspaceId, segmentId } = segmentsDetailRoute.useParams()
+  const { search } = segmentsDetailRoute.useSearch()
   const segmentQuery = useSuspenseQuery(
     siteSegmentsGetOptions({ path: { workspaceId, id: segmentId } }),
   )
@@ -59,6 +61,7 @@ function SegmentDetail() {
       <ContactCsvExportModal
         workspaceId={workspaceId}
         segmentId={segmentId}
+        filter={search ? { search } : {}}
         opened={exportOpened}
         onClose={closeExport}
       />
@@ -79,8 +82,11 @@ function SegmentDetail() {
   )
 }
 
-function contactsOptions(workspaceId: string, segmentId: string) {
-  const options = { path: { workspaceId, segmentId }, query: { limit: PAGE_SIZE } }
+function contactsOptions(workspaceId: string, segmentId: string, search?: string) {
+  const options = {
+    path: { workspaceId, segmentId },
+    query: { limit: PAGE_SIZE, ...(search && { search }) },
+  }
   return suspenseInfinite(siteSegmentContactsListInfiniteOptions(options))
 }
 
@@ -96,8 +102,10 @@ function SegmentContacts({
   onExport: (() => void) | undefined
 }) {
   const { t } = useTranslation()
+  const grid = useRouteGridQuery(segmentsDetailRoute.useSearch())
+  const options = contactsOptions(workspaceId, segmentId, grid.query.search)
   const query = useSuspenseInfiniteQuery({
-    ...contactsOptions(workspaceId, segmentId),
+    ...options,
     // The empty cursor is the first Contact.
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor ?? undefined,
@@ -111,8 +119,17 @@ function SegmentContacts({
         // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
         striped
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
+        options={grid.options}
         data={records}
-        emptyState={<EmptyState title={t(($) => $.segments.noMatchingContacts)} />}
+        emptyState={
+          <EmptyState
+            title={
+              grid.query.search
+                ? t(($) => $.table.noSearchResults)
+                : t(($) => $.segments.noMatchingContacts)
+            }
+          />
+        }
         columns={[
           {
             accessorKey: 'email',
@@ -140,6 +157,7 @@ function SegmentContacts({
       >
         <DataGrid.Toolbar>
           <Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>
+          <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />
           <div data-toolbar-spacer />
           {onExport && (
             <TableToolbarAction
@@ -149,10 +167,7 @@ function SegmentContacts({
               size="grid-toolbar"
             />
           )}
-          <TableRefresh
-            size="grid-toolbar"
-            queryKey={contactsOptions(workspaceId, segmentId).queryKey}
-          />
+          <TableRefresh size="grid-toolbar" queryKey={options.queryKey} />
         </DataGrid.Toolbar>
       </DataTable>
       <LoadMore

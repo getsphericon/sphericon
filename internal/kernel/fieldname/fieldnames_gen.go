@@ -315,6 +315,7 @@ const (
 	Weekdays                           = "weekdays"
 	Weight                             = "weight"
 	WindowDays                         = "windowDays"
+	WithFailure                        = "withFailure"
 	WithinDays                         = "withinDays"
 	Wording                            = "wording"
 	WordingColumn                      = "wordingColumn"

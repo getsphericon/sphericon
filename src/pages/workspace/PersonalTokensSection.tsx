@@ -55,9 +55,9 @@ function PersonalTokensTable({
           header: t(($) => $.settings.personalTokens.nameLabel),
         },
         {
-          accessorKey: 'userName',
+          id: 'userName',
           header: t(($) => $.settings.personalTokens.user),
-          cell: ({ row: { original: record } }) => `${record.userName} (${record.userEmail})`,
+          accessorFn: (record) => `${record.userName} (${record.userEmail})`,
         },
         {
           accessorKey: 'scopes',

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -196,6 +197,7 @@ func (s *Module) Count(ctx context.Context, ws *ent.Scoped, id int64) (Counts, e
 // ContactsInput names a page of Contacts to read by cursor: a stored Segment's, or every Contact of
 // the Workspace when SegmentID is nil.
 type ContactsInput struct {
+	Search    string
 	SegmentID *int64
 	// After is the id of the last Contact of the page before, 0 for the first page.
 	After int64
@@ -207,6 +209,7 @@ type ContactsInput struct {
 // PageInput names a page of a stored Segment's Contacts as a client reads them: by the cursor the
 // page before handed out, empty for the first.
 type PageInput struct {
+	Search    string
 	SegmentID int64
 	Cursor    string
 	// Limit is as ContactsInput's.
@@ -227,7 +230,7 @@ func (s *Module) ContactsPage(ctx context.Context, ws *ent.Scoped, in PageInput)
 	if !ok {
 		return ContactPage{}, ErrBadCursor
 	}
-	page, err := s.Contacts(ctx, ws, ContactsInput{SegmentID: &in.SegmentID, After: after, Limit: in.Limit})
+	page, err := s.Contacts(ctx, ws, ContactsInput{Search: in.Search, SegmentID: &in.SegmentID, After: after, Limit: in.Limit})
 	if err != nil {
 		return ContactPage{}, err
 	}
@@ -247,6 +250,9 @@ func (s *Module) Contacts(ctx context.Context, ws *ent.Scoped, in ContactsInput)
 	pred, err := s.matching(ctx, ws, in.SegmentID)
 	if err != nil {
 		return pagination.IDPage[*ent.Contact]{}, err
+	}
+	if in.Search != "" {
+		pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
 	}
 	return page(ctx, ws, pred, in.After, in.Limit, true)
 }

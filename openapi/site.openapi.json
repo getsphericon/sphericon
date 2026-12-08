@@ -4109,6 +4109,26 @@
               "$ref": "#/components/schemas/EnrollmentStatus"
             },
             "explode": false
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Only enrollments for this contact ID.",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "withFailure",
+            "in": "query",
+            "required": false,
+            "description": "Only enrollments with a recorded HTTP failure.",
+            "schema": {
+              "type": "boolean"
+            },
+            "explode": false
           }
         ],
         "responses": {
@@ -10841,6 +10861,16 @@
               "default": 25
             },
             "explode": false
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Contact name or email contains this text, ignoring case.",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
           }
         ],
         "responses": {
@@ -10882,6 +10912,16 @@
           },
           {
             "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Domain contains this text, ignoring case.",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
           }
         ],
         "responses": {
@@ -12216,6 +12256,16 @@
           },
           {
             "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Endpoint URL contains this text, ignoring case.",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
           }
         ],
         "responses": {

@@ -22,7 +22,7 @@ func (h *Handlers) sendingDomainResource(v sendingdomains.View) siteapi.SendingD
 func (h *Handlers) SiteSendingDomainsList(ctx context.Context, params siteapi.SiteSendingDomainsListParams) (*siteapi.SiteSendingDomainsListOK, error) {
 	s := workspaceScope(ctx)
 
-	page, err := h.sendingDomains.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.sendingDomains.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}

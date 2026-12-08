@@ -160,7 +160,7 @@ function VersionTable({ itemId }: { itemId: string }) {
         {
           id: 'publishedBy',
           header: t(($) => $.console.signupItem.versionColumns.publishedBy),
-          cell: ({ row: { original: version } }) => version.publishedBy.email,
+          accessorFn: (version) => version.publishedBy.email,
         },
         {
           id: 'publishedAt',

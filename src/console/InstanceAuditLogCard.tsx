@@ -1,5 +1,6 @@
 import { Card, EmptyState, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
+import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AuditActionName } from '../components/AuditActionName.tsx'
@@ -8,8 +9,10 @@ import { LoadMore } from '../components/LoadMore.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { staffInstanceListAuditEntriesInfiniteOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
+import { InstanceAuditAction } from '../generated/staff/types.gen.ts'
 import type { StaffInstanceAuditEntryResource } from '../generated/staff/types.gen.ts'
 import { suspenseInfinite } from '../utils/suspenseInfinite.ts'
+import { AuditActionFilter } from './AuditActionFilter.tsx'
 import { formatDateTime } from './format.ts'
 
 const PAGE_SIZE = 25
@@ -48,7 +51,9 @@ function Changes({ entry }: { entry: StaffInstanceAuditEntryResource }) {
 // beneath the rows already shown.
 function AuditRows() {
   const { t } = useTranslation()
-  const options = { query: { limit: PAGE_SIZE } }
+  const [picked, setPicked] = useState<string | null>(null)
+  const action = useDeferredValue(picked)
+  const options = { query: { limit: PAGE_SIZE, ...(action && { action }) } }
   const listOptions = suspenseInfinite(staffInstanceListAuditEntriesInfiniteOptions(options))
   const query = useSuspenseInfiniteQuery({
     ...listOptions,
@@ -61,13 +66,28 @@ function AuditRows() {
   return (
     <>
       <DataTable
+        toolbarFilter={
+          <AuditActionFilter
+            actions={Object.values(InstanceAuditAction)}
+            value={picked}
+            onChange={setPicked}
+          />
+        }
         refreshQueryKey={listOptions.queryKey}
         rowClick="none"
         tableLayout="auto"
         textOverflow="wrap"
         data={items}
         getRowId={(entry) => entry.id}
-        emptyState={<EmptyState title={t(($) => $.console.instance.auditLog.empty)} />}
+        emptyState={
+          <EmptyState
+            title={
+              action
+                ? t(($) => $.table.noSearchResults)
+                : t(($) => $.console.instance.auditLog.empty)
+            }
+          />
+        }
         columns={[
           {
             id: 'occurredAt',

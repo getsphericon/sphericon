@@ -1272,6 +1272,10 @@ func (s *Server) handleStaffInstanceListAuditEntriesRequest(args [0]string, args
 					Name: "limit",
 					In:   "query",
 				}: params.Limit,
+				{
+					Name: "action",
+					In:   "query",
+				}: params.Action,
 			},
 			ParamsStruct: params,
 			Raw:          r,

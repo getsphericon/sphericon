@@ -38,6 +38,7 @@ export function LinkClickTable({
         </Text>
       )}
       <DataTable
+        searchPlaceholder={t(($) => $.table.searchUrl)}
         refreshQueryKey={refreshQueryKey}
         emptyState={<EmptyState title={emptyTitle} />}
         rowClick="none"
@@ -46,7 +47,7 @@ export function LinkClickTable({
         getRowId={(record) => record.url}
         columns={[
           {
-            id: 'url',
+            accessorKey: 'url',
             header: t(($) => $.linkClicks.url),
             cell: ({ row: { original: link } }) => (
               <Text size="sm" lineClamp={1}>

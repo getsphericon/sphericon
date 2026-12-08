@@ -235,9 +235,9 @@ function IntegrationsList({
                 ),
               },
               {
-                accessorKey: 'provider',
+                id: 'provider',
                 header: t(($) => $.settings.integrations.providerLabel),
-                cell: ({ row: { original: record } }) => {
+                accessorFn: (record) => {
                   if (record.config.kind === 'telegram') {
                     return `@${record.config.username}`
                   }

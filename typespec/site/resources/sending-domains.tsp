@@ -15,9 +15,13 @@ interface SiteSendingDomains {
   @get
   @autoRoute
   @requiresPermissions(#[])
-  list(...ResourceCollectionParameters<SendingDomainResource>, ...PageQuery):
-    | Page<SendingDomainResource>
-    | Problem;
+  list(
+    ...ResourceCollectionParameters<SendingDomainResource>,
+    ...PageQuery,
+
+    /** Domain contains this text, ignoring case. */
+    @query search?: string,
+  ): Page<SendingDomainResource> | Problem;
 
   /** Add a sending domain; mints the DKIM keypair and returns the DNS records. Owners and admins only. */
   @createsResource(SendingDomainResource)

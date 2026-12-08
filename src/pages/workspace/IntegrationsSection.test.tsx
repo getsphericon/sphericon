@@ -110,6 +110,22 @@ test('refreshes connected providers from the grid toolbar', async () => {
   await expect.element(screen.getByText('Updated SMTP')).toBeInTheDocument()
 })
 
+test('filters connected providers and keeps the search when refreshing', async () => {
+  worker.use(...list([smtp, emailIntegration(testId(2), 'Backup SMTP')]))
+  const screen = await render()
+  const search = screen.getByRole('textbox', { name: 'Search', exact: true })
+  await search.fill('backup')
+  await expect.element(screen.getByText('Backup SMTP')).toBeVisible()
+  await expect.element(screen.getByText('Primary SMTP')).not.toBeInTheDocument()
+  worker.use(...list([smtp, emailIntegration(testId(2), 'New backup')]))
+  await screen.getByRole('button', { name: 'Refresh' }).click()
+  await expect.element(screen.getByText('New backup')).toBeVisible()
+  await search.fill('missing')
+  await expect.element(screen.getByText('No matching records')).toBeVisible()
+  await search.fill('')
+  await expect.element(screen.getByText('Primary SMTP')).toBeVisible()
+})
+
 // The server names a provider left unnamed after where it sends from, and makes the first of a
 // Channel its default: the form sends what was typed.
 test('connects an SMTP provider as typed', async () => {

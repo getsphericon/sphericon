@@ -28,6 +28,7 @@ func (c *StaffInputsImpl) AbuseUnexempt(source staffee.StaffWorkspacesUnexemptPa
 }
 func (c *StaffInputsImpl) AuditEntries(source staffee.StaffWorkspaceAuditListParams) workspaceoversight.AuditEntriesInput {
 	var workspaceoversightAuditEntriesInput workspaceoversight.AuditEntriesInput
+	workspaceoversightAuditEntriesInput.Action = staffStringIn(source.Action)
 	workspaceoversightAuditEntriesInput.Cursor = staffStringIn(source.Cursor)
 	workspaceoversightAuditEntriesInput.Limit = staffIntIn(source.Limit)
 	return workspaceoversightAuditEntriesInput

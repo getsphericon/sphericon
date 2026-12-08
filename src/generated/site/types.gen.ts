@@ -21570,6 +21570,14 @@ export type SiteEnrollmentsListData = {
      * Only Enrollments in this status
      */
     status?: EnrollmentStatus;
+    /**
+     * Only enrollments for this contact ID.
+     */
+    search?: string;
+    /**
+     * Only enrollments with a recorded HTTP failure.
+     */
+    withFailure?: boolean;
   };
   url: '/workspaces/{workspaceId}/automations/{automationId}/enrollments';
 };
@@ -26997,6 +27005,10 @@ export type SiteSegmentContactsListData = {
      * Page size
      */
     limit?: number;
+    /**
+     * Contact name or email contains this text, ignoring case.
+     */
+    search?: string;
   };
   url: '/workspaces/{workspaceId}/segments/{segmentId}/contacts';
 };
@@ -27042,6 +27054,10 @@ export type SiteSendingDomainsListData = {
      * Page size
      */
     pageSize?: number;
+    /**
+     * Domain contains this text, ignoring case.
+     */
+    search?: string;
   };
   url: '/workspaces/{workspaceId}/sending-domains';
 };
@@ -28223,6 +28239,10 @@ export type SiteWebhooksListData = {
      * Page size
      */
     pageSize?: number;
+    /**
+     * Endpoint URL contains this text, ignoring case.
+     */
+    search?: string;
   };
   url: '/workspaces/{workspaceId}/webhooks';
 };

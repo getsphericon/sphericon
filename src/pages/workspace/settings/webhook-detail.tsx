@@ -11,6 +11,7 @@ import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { siteWebhooksGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWebhookAttempt } from '../../../generated/site/types.gen.ts'
+import { useEventActionLabel } from '../../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
@@ -48,6 +49,7 @@ function WebhookDetail() {
   const { workspaceId, webhookId } = Route.useParams()
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
+  const labelOf = useEventActionLabel()
   const listOptions = siteWebhooksGetOptions({ path: { workspaceId, id: webhookId } })
   const { data } = useSuspenseQuery(listOptions)
 
@@ -90,13 +92,15 @@ function WebhookDetail() {
           },
           {
             id: 'event',
+            accessorFn: (delivery) =>
+              delivery.latest.eventType + ' ' + labelOf(delivery.latest.eventType),
             header: t(($) => $.settings.webhooks.testEventLabel),
             cell: ({ row: { original: delivery } }) => (
               <EventActionName action={delivery.latest.eventType} />
             ),
           },
           {
-            id: 'deliveryId',
+            accessorKey: 'latest.deliveryId',
             header: t(($) => $.settings.webhooks.deliveryId),
             cell: ({ row: { original: delivery } }) => delivery.latest.deliveryId,
           },

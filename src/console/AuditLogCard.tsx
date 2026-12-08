@@ -1,5 +1,6 @@
 import { Card, EmptyState, Stack, Title } from '@mantine/core'
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
+import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AuditActionName } from '../components/AuditActionName.tsx'
@@ -8,9 +9,11 @@ import { DataTable } from '../components/DataTable.tsx'
 import { LoadMore } from '../components/LoadMore.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
+import { AuditAction } from '../generated/site/types.gen.ts'
 import { staffWorkspaceAuditListInfiniteOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffAuditEntryResource } from '../generated/staffee/types.gen.ts'
 import { suspenseInfinite } from '../utils/suspenseInfinite.ts'
+import { AuditActionFilter } from './AuditActionFilter.tsx'
 import { formatDateTime } from './format.ts'
 
 const PAGE_SIZE = 25
@@ -37,7 +40,9 @@ function targetLabel({ target }: StaffAuditEntryResource) {
 // beneath the rows already shown.
 function AuditRows({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const options = { path: { workspaceId }, query: { limit: PAGE_SIZE } }
+  const [picked, setPicked] = useState<string | null>(null)
+  const action = useDeferredValue(picked)
+  const options = { path: { workspaceId }, query: { limit: PAGE_SIZE, ...(action && { action }) } }
   const listOptions = suspenseInfinite(staffWorkspaceAuditListInfiniteOptions(options))
   const query = useSuspenseInfiniteQuery({
     ...listOptions,
@@ -50,13 +55,28 @@ function AuditRows({ workspaceId }: { workspaceId: string }) {
   return (
     <>
       <DataTable
+        toolbarFilter={
+          <AuditActionFilter
+            actions={Object.values(AuditAction)}
+            value={picked}
+            onChange={setPicked}
+          />
+        }
         refreshQueryKey={listOptions.queryKey}
         rowClick="none"
         tableLayout="auto"
         textOverflow="wrap"
         data={items}
         getRowId={(entry) => entry.id}
-        emptyState={<EmptyState title={t(($) => $.console.workspace.auditLog.empty)} />}
+        emptyState={
+          <EmptyState
+            title={
+              action
+                ? t(($) => $.table.noSearchResults)
+                : t(($) => $.console.workspace.auditLog.empty)
+            }
+          />
+        }
         columns={[
           {
             id: 'occurredAt',

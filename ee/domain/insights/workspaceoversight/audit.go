@@ -6,12 +6,14 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // AuditEntriesInput is the page of a Workspace's Audit log the console asks for: the cursor a
 // previous page handed out ("" for the newest entries) and the page's size.
 type AuditEntriesInput struct {
+	Action string
 	Cursor string
 	Limit  int
 }
@@ -41,7 +43,7 @@ func (m *Module) AuditEntries(ctx context.Context, workspaceID int64, in AuditEn
 	if err != nil {
 		return auditlog.Page{}, err
 	}
-	page, err := m.audit.Entries(ctx, s, auditlog.EntriesInput{Cursor: after, Limit: in.Limit})
+	page, err := m.audit.Entries(ctx, s, auditlog.EntriesInput{Filter: events.AuditFilter{Action: in.Action}, Cursor: after, Limit: in.Limit})
 	if err != nil {
 		return auditlog.Page{}, err
 	}

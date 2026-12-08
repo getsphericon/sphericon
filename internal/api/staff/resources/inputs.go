@@ -4,6 +4,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 )
 
 // Inputs maps request bodies onto the modules' inputs: the input direction of the contract, so a
@@ -17,10 +18,13 @@ import (
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend stringIn
+// goverter:extend limitIn
 // goverter:extend boolIn
 // goverter:extend boolPtrIn
 // goverter:extend titlePtrIn
 type Inputs interface {
+	AuditEntries(source staffapi.StaffInstanceListAuditEntriesParams) instanceauditentries.EntriesInput
 	SignupItemCreate(source *staffapi.StaffSignupItemInput) signupitems.Input
 	// The item is the path's, which the handler sets.
 	// goverter:ignore ID
@@ -36,6 +40,9 @@ type Inputs interface {
 	// goverter:enum:transform value
 	SignupItemKind(source staffapi.SignupItemKind) signupitem.Kind
 }
+
+func stringIn(o staffapi.OptString) string { return o.Or("") }
+func limitIn(o staffapi.OptInt32) int      { return int(o.Value) }
 
 func boolIn(o staffapi.OptBool) bool                   { return o.Or(false) }
 func boolPtrIn(o staffapi.OptBool) *bool               { return o.Ptr() }

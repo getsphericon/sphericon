@@ -43,6 +43,7 @@ function DeliverabilityReport() {
         </Text>
       )}
       <DataTable
+        searchPlaceholder={t(($) => $.table.searchDomain)}
         refreshQueryKey={options.queryKey}
         emptyState={<EmptyState title={t(($) => $.analytics.deliverability.empty)} />}
         rowClick="none"

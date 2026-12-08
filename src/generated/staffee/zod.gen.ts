@@ -694,7 +694,8 @@ export const zStaffWorkspaceAuditListPath = z.object({
 
 export const zStaffWorkspaceAuditListQuery = z.object({
   cursor: z.string().exactOptional(),
-  limit: z.int().gte(1).lte(100).optional().default(25)
+  limit: z.int().gte(1).lte(100).optional().default(25),
+  action: z.string().exactOptional()
 });
 
 /**

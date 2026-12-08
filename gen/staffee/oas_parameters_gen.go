@@ -94,6 +94,8 @@ type StaffWorkspaceAuditListParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Page size.
 	Limit OptInt32 `json:",omitempty,omitzero"`
+	// Only entries recording this action.
+	Action OptString `json:",omitempty,omitzero"`
 }
 
 func unpackStaffWorkspaceAuditListParams(packed middleware.Parameters) (params StaffWorkspaceAuditListParams) {
@@ -120,6 +122,15 @@ func unpackStaffWorkspaceAuditListParams(packed middleware.Parameters) (params S
 		}
 		if v, ok := packed[key]; ok {
 			params.Limit = v.(OptInt32)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "action",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Action = v.(OptString)
 		}
 	}
 	return params
@@ -287,6 +298,47 @@ func decodeStaffWorkspaceAuditListParams(args [1]string, argsEscaped bool, r *ht
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: action.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "action",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotActionVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotActionVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Action.SetTo(paramsDotActionVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "action",
 			In:   "query",
 			Err:  err,
 		}

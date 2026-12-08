@@ -22,12 +22,19 @@ func TestSiteEnrollmentsShowWhyAnEnrollmentFailed(t *testing.T) {
 		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(fixtures.AutomationNotifySlackID),
 		Status:       siteapi.NewOptEnrollmentStatus(siteapi.EnrollmentStatusFailed),
+		WithFailure:  siteapi.NewOptBool(true),
 	})
 	require.NoError(t, err)
 	failedRun, found := lo.Find(listed.Items, func(e siteapi.EnrollmentResource) bool {
 		return e.ID == siteapi.EntityId(fixtures.AutomationRunHTTPFailedID)
 	})
 	require.True(t, found)
+	other, err := c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
+		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationNotifySlackID),
+		WithFailure: siteapi.NewOptBool(true), Search: siteapi.NewOptString(testhelper.ID(fixtures.ContactEmmaID)),
+	})
+	require.NoError(t, err)
+	assert.Empty(t, other.Items)
 	f, ok := failedRun.Failure.Get()
 	require.True(t, ok)
 	assert.Equal(t, siteapi.EnrollmentFailureKindHTTPStatus, f.Kind)

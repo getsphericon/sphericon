@@ -71,18 +71,28 @@ type Page struct {
 	Next    string
 }
 
+// EntriesInput selects a cursor page and, optionally, one action.
+type EntriesInput struct {
+	Cursor string
+	Limit  int
+	Action string
+}
+
 // Entries is a page of the log, newest first, each with the Staff member who made it: at most
 // limit entries older than the one cursor names ("" starts from the newest). A cursor is the
 // Audit log's (auditlog.Cursor): one the log never handed out is auditlog.ErrBadCursor.
-func (l *Log) Entries(ctx context.Context, cursor string, limit int) (Page, error) {
-	after, err := auditlog.Cursor(cursor)
+func (l *Log) Entries(ctx context.Context, in EntriesInput) (Page, error) {
+	after, err := auditlog.Cursor(in.Cursor)
 	if err != nil {
 		return Page{}, err
 	}
 	q := l.client.InstanceAuditEntry.Query().
 		WithStaffMember().
 		Order(ent.Desc(instanceauditentry.FieldID)).
-		Limit(limit + 1)
+		Limit(in.Limit + 1)
+	if in.Action != "" {
+		q.Where(instanceauditentry.Action(in.Action))
+	}
 	if after > 0 {
 		q = q.Where(instanceauditentry.IDLT(after))
 	}
@@ -90,7 +100,7 @@ func (l *Log) Entries(ctx context.Context, cursor string, limit int) (Page, erro
 	if err != nil {
 		return Page{}, fmt.Errorf("read the instance audit log: %w", err)
 	}
-	page := pagination.ByID(rows, limit, func(e *ent.InstanceAuditEntry) int64 { return e.ID })
+	page := pagination.ByID(rows, in.Limit, func(e *ent.InstanceAuditEntry) int64 { return e.ID })
 	out := Page{Entries: page.Items}
 	if page.Next > 0 {
 		out.Next = auditlog.NextCursor(page.Next)

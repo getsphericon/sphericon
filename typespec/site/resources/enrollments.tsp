@@ -16,6 +16,12 @@ namespace SiteEnrollments {
 
     /** Only Enrollments in this status */
     @query status?: EnrollmentStatus,
+
+    /** Only enrollments for this contact ID. */
+    @query search?: string,
+
+    /** Only enrollments with a recorded HTTP failure. */
+    @query withFailure?: boolean,
   ): Page<EnrollmentResource> | Problem;
 
   /** Get one Enrollment of an Automation */

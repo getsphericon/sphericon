@@ -77,7 +77,11 @@ interface SiteWebhooks
       SiteUpdateWebhookInput,
       #[Permission.webhooksManage],
       #[Permission.webhooksManage],
-      #[Permission.webhooksManage]
+      #[Permission.webhooksManage],
+      {
+        /** Endpoint URL contains this text, ignoring case. */
+        @query search?: string,
+      }
     > {
   /** Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only. */
   @action("regenerate-secret")

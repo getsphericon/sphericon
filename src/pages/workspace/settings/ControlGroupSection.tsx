@@ -1,7 +1,7 @@
-import { Button, Group, Modal, Stack, Table, Text, Title } from '@mantine/core'
+import { Button, Group, Modal, Select, Stack, Table, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
@@ -255,13 +255,7 @@ function ComparisonCells({
 }
 
 // One period of the report: its dates and share, then each figure in a row.
-function PeriodReport({
-  period,
-  refresh,
-}: {
-  period: ControlGroupPeriodReport
-  refresh: ReactNode
-}) {
+function PeriodReport({ period }: { period: ControlGroupPeriodReport }) {
   const { t } = useTranslation()
   const f = useFormat()
   const money = (n: number) =>
@@ -282,7 +276,6 @@ function PeriodReport({
     <Stack gap="xs">
       <Group justify="space-between">
         <Text fw={600}>{title}</Text>
-        {refresh}
       </Group>
       <Table.ScrollContainer minWidth={480}>
         <Table>
@@ -331,6 +324,9 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
       siteWorkspacesGetControlGroupReportOptions({ path }),
     ],
   })
+  const [startedAt, setStartedAt] = useState<string | null>(null)
+  const { formatDate } = useFormat()
+  const periods = report.periods.filter((period) => !startedAt || period.startedAt === startedAt)
   const refresh = (
     <TableRefresh queryKey={siteWorkspacesGetControlGroupReportOptions({ path }).queryKey} />
   )
@@ -341,21 +337,29 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
       ) : (
         <GroupStatus group={group} />
       )}
-      {report.periods.length === 0 ? (
+      <Group>
+        <Select
+          size="xs"
+          clearable
+          aria-label={t(($) => $.settings.controlGroup.filterPeriod)}
+          placeholder={t(($) => $.settings.controlGroup.filterPeriod)}
+          value={startedAt}
+          onChange={setStartedAt}
+          data={report.periods.map((period) => ({
+            value: period.startedAt,
+            label: formatDate(period.startedAt),
+          }))}
+        />
+        {refresh}
+      </Group>
+      {periods.length === 0 ? (
         <Group>
           <Text size="sm" c="dimmed">
             {t(($) => $.settings.controlGroup.noPeriods)}
           </Text>
-          {refresh}
         </Group>
       ) : (
-        report.periods.map((period, index) => (
-          <PeriodReport
-            key={period.startedAt}
-            period={period}
-            refresh={index === 0 ? refresh : null}
-          />
-        ))
+        periods.map((period) => <PeriodReport key={period.startedAt} period={period} />)
       )}
     </Stack>
   )

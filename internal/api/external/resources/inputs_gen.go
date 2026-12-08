@@ -441,8 +441,10 @@ func (c *InputsImpl) EngagementTrackingState(source external.EngagementTrackingS
 }
 func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
+	// automationsEnrollmentsFilter.WithFailure: ignore
 	automationsEnrollmentsFilter.AutomationID = int64(source.AutomationId)
 	automationsEnrollmentsFilter.Status = enrollmentStatusIn(source.Status)
+	// automationsEnrollmentsFilter.Search: ignore
 	return automationsEnrollmentsFilter
 }
 func (c *InputsImpl) EntryPolicy(source external.EventTriggerInputEntryPolicy) automationversion.EntryPolicy {

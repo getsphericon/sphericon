@@ -10435,7 +10435,9 @@ export const zSiteEnrollmentsListPath = z.object({
 export const zSiteEnrollmentsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
-  status: zEnrollmentStatus.exactOptional()
+  status: zEnrollmentStatus.exactOptional(),
+  search: z.string().exactOptional(),
+  withFailure: z.boolean().exactOptional()
 });
 
 /**
@@ -11793,7 +11795,8 @@ export const zSiteSegmentContactsListPath = z.object({
 
 export const zSiteSegmentContactsListQuery = z.object({
   cursor: z.string().exactOptional(),
-  limit: z.int().gte(1).lte(100).optional().default(25)
+  limit: z.int().gte(1).lte(100).optional().default(25),
+  search: z.string().exactOptional()
 });
 
 /**
@@ -11807,7 +11810,8 @@ export const zSiteSendingDomainsListPath = z.object({
 
 export const zSiteSendingDomainsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
-  pageSize: z.int().gte(1).lte(100).optional().default(25)
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  search: z.string().exactOptional()
 });
 
 /**
@@ -12150,7 +12154,8 @@ export const zSiteWebhooksListPath = z.object({
 
 export const zSiteWebhooksListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
-  pageSize: z.int().gte(1).lte(100).optional().default(25)
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  search: z.string().exactOptional()
 });
 
 /**

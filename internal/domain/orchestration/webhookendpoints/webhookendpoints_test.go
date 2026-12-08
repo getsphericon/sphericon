@@ -170,7 +170,7 @@ func TestListPagesTheWorkspaceAscendingByID(t *testing.T) {
 	m := module(env, nil)
 	ctx := t.Context()
 
-	page, err := m.List(ctx, env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 1})
+	page, err := m.List(ctx, env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 1}, "")
 	require.NoError(t, err)
 	assert.Equal(t, 4, page.TotalItems)
 	assert.Equal(t, 4, page.TotalPages)
@@ -179,7 +179,7 @@ func TestListPagesTheWorkspaceAscendingByID(t *testing.T) {
 	require.Equal(t, []int64{fixtures.WebhookCodebasicsID}, firstIDs)
 	assert.Equal(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", page.Items[0].Secret)
 
-	second, err := m.List(ctx, env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 2, PageSize: 1})
+	second, err := m.List(ctx, env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 2, PageSize: 1}, "")
 	require.NoError(t, err)
 	secondIDs := lo.Map(second.Items, endpointID)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsDisabledID}, secondIDs)

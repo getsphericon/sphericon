@@ -36,7 +36,11 @@ model StaffAuditEntryList is CursorPage<StaffAuditEntryResource>;
 namespace StaffWorkspaceAudit {
   /** One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded. */
   @get
-  op list(@path workspaceId: EntityId, ...CursorQuery):
-    | StaffAuditEntryList
-    | Problem;
+  op list(
+    @path workspaceId: EntityId,
+    ...CursorQuery,
+
+    /** Only entries recording this action. */
+    @query action?: string,
+  ): StaffAuditEntryList | Problem;
 }

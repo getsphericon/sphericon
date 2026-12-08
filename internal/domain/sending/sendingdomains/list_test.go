@@ -19,14 +19,14 @@ func TestListPagesTheWorkspaceSendingDomainsAscendingByID(t *testing.T) {
 	m := testhelper.Module[*sendingdomains.Module](env)
 	domainID := func(v sendingdomains.View, _ int) int64 { return v.Domain.ID }
 
-	all, err := m.List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 100})
+	all, err := m.List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 100}, "")
 	require.NoError(t, err)
 	want, err := env.DB.Scoped(fixtures.AcmeID).SendingDomain().Query().Order(ent.Asc(sendingdomain.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 	allIDs := lo.Map(all.Items, domainID)
 	require.Equal(t, want, allIDs, "every Sending domain of the Workspace, ascending by id")
 
-	other, err := m.List(t.Context(), env.DB.Scoped(fixtures.GlobexID), pagination.Params{Page: 1, PageSize: 100})
+	other, err := m.List(t.Context(), env.DB.Scoped(fixtures.GlobexID), pagination.Params{Page: 1, PageSize: 100}, "")
 	require.NoError(t, err)
 	otherIDs := lo.Map(other.Items, domainID)
 	require.Equal(t, []int64{fixtures.SendingDomainGlobexID}, otherIDs)

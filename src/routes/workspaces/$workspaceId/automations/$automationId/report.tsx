@@ -1,12 +1,12 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 
 import { siteAutomationsGetOptions } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
-import { pagedSearch, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
+import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
 import { enrollmentsListQuery } from '../../../../../utils/listQueries.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/automations/$automationId/report')({
-  validateSearch: pagedSearch,
+  validateSearch: pagedSearch.extend(listTextSearch.shape),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => search,
   // Fetched while the link is hovered, with the page of its list; a failure is left to the page,

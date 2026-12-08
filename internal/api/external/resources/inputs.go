@@ -177,6 +177,7 @@ type Inputs interface {
 	BroadcastSchedule(source *externalapi.ScheduleBroadcastInput) broadcasts.ScheduleInput
 	BroadcastSetSegment(source *externalapi.SetBroadcastSegmentInput) broadcasts.SetSegmentInput
 	// goverter:map AutomationId AutomationID
+	// goverter:ignore Search WithFailure
 	EnrollmentsFilter(source externalapi.EnrollmentsListParams) automations.EnrollmentsFilter
 	// goverter:map RuleId RuleID
 	// goverter:ignore Event Search

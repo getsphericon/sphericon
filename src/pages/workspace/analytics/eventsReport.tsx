@@ -9,6 +9,7 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { siteAnalyticsEventsOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
+import { useEventActionLabel } from '../../../hooks/useEventActionLabel.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as eventsRoute } from '../../../routes/workspaces/$workspaceId/analytics/events.tsx'
 import { ReportBoundary } from './ReportBoundary.tsx'
@@ -27,6 +28,7 @@ export function EventsReportPage() {
 function EventsReport() {
   const { t } = useTranslation()
   const { workspaceId } = eventsRoute.useParams()
+  const labelOf = useEventActionLabel()
   const range = useAnalyticsRange()
 
   const options = siteAnalyticsEventsOptions({ path: { workspaceId }, query: { range } })
@@ -40,6 +42,7 @@ function EventsReport() {
 
   return (
     <DataTable
+      searchPlaceholder={t(($) => $.rules.searchActions)}
       refreshQueryKey={options.queryKey}
       emptyState={<EmptyState title={t(($) => $.analytics.events.empty)} />}
       withTableBorder
@@ -48,7 +51,8 @@ function EventsReport() {
       getRowId={(record) => record.action}
       columns={[
         {
-          accessorKey: 'action',
+          id: 'action',
+          accessorFn: (record) => record.action + ' ' + labelOf(record.action),
           header: t(($) => $.analytics.events.action),
           cell: ({ row: { original: record } }) => (
             <EventActionCell action={record.action}>

@@ -589,6 +589,10 @@ func (s *Server) handleStaffWorkspaceAuditListRequest(args [1]string, argsEscape
 					Name: "limit",
 					In:   "query",
 				}: params.Limit,
+				{
+					Name: "action",
+					In:   "query",
+				}: params.Action,
 			},
 			ParamsStruct: params,
 			Raw:          r,

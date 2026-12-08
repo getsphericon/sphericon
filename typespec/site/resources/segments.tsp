@@ -114,6 +114,9 @@ namespace SiteSegmentContacts {
     @path workspaceId: EntityId,
     @path segmentId: EntityId,
     ...CursorQuery,
+
+    /** Contact name or email contains this text, ignoring case. */
+    @query search?: string,
   ): SiteSegmentContactList | Problem;
 }
 

@@ -19,7 +19,7 @@ func webhookResource(e webhookendpoints.Endpoint) siteapi.SiteWebhookEndpointRes
 func (h *Handlers) SiteWebhooksList(ctx context.Context, params siteapi.SiteWebhooksListParams) (*siteapi.SiteWebhooksListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	page, err := h.webhooks.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.webhooks.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}

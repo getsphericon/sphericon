@@ -835,8 +835,10 @@ func (c *InputsImpl) EngagementTrackingState(source site.EngagementTrackingState
 }
 func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
+	automationsEnrollmentsFilter.WithFailure = boolIn(source.WithFailure)
 	automationsEnrollmentsFilter.AutomationID = int64(source.AutomationId)
 	automationsEnrollmentsFilter.Status = enrollmentStatusIn(source.Status)
+	automationsEnrollmentsFilter.Search = stringIn(source.Search)
 	return automationsEnrollmentsFilter
 }
 func (c *InputsImpl) EntryPolicy(source site.EventTriggerInputEntryPolicy) automationversion.EntryPolicy {
@@ -1344,6 +1346,7 @@ func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInp
 }
 func (c *InputsImpl) SegmentContactsPage(source site.SiteSegmentContactsListParams) segments.PageInput {
 	var segmentsPageInput segments.PageInput
+	segmentsPageInput.Search = stringIn(source.Search)
 	segmentsPageInput.SegmentID = int64(source.SegmentId)
 	segmentsPageInput.Cursor = stringIn(source.Cursor)
 	segmentsPageInput.Limit = limitIn(source.Limit)

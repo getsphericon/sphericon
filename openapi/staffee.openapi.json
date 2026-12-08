@@ -232,6 +232,16 @@
               "default": 25
             },
             "explode": false
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Only entries recording this action.",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
           }
         ],
         "responses": {

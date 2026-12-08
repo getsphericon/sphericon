@@ -65,6 +65,7 @@ function TrackingTable({ workspaceId, contactId }: Props) {
         {t(($) => $.contacts.trackingHint)}
       </Text>
       <DataTable
+        searchPlaceholder={t(($) => $.table.searchDestination)}
         refreshQueryKey={consentOptions.queryKey}
         tableLayout="auto"
         textOverflow="wrap"

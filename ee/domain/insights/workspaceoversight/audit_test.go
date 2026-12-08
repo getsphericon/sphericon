@@ -46,6 +46,14 @@ func TestTheWorkspaceAuditLogListsThatWorkspacesEntriesNewestFirst(t *testing.T)
 	assert.Equal(t, staffeeapi.AuditActionTagCreate, page.Items[0].Action)
 }
 
+func TestTheWorkspaceAuditLogFiltersBeforePaging(t *testing.T) {
+	h := newHarness(t)
+	c, _ := h.staffSession(t)
+	page := h.auditPage(t, c, fixtures.InitechID, staffeeapi.StaffWorkspaceAuditListParams{Limit: staffeeapi.NewOptInt32(1), Action: staffeeapi.NewOptString(string(staffeeapi.AuditActionWorkspaceSuspend))})
+	require.Equal(t, []staffeeapi.EntityId{fixtures.InitechAuditStaffSuspendID}, auditEntryIDs(page.Items))
+	require.True(t, page.NextCursor.IsNull())
+}
+
 func TestTheWorkspaceAuditLogIsPaginatedByCursor(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)

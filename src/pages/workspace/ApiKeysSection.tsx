@@ -53,6 +53,7 @@ function ApiKeysTable({
 
   return (
     <DataTable
+      searchPlaceholder={t(($) => $.table.searchName)}
       refreshQueryKey={listOptions.queryKey}
       rowClick="none"
       data={records}

@@ -792,6 +792,10 @@ export type StaffInstanceListAuditEntriesData = {
      * Page size
      */
     limit?: number;
+    /**
+     * Only entries recording this action.
+     */
+    action?: string;
   };
   url: '/instance/audit-entries';
 };

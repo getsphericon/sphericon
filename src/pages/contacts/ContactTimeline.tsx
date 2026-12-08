@@ -1,5 +1,6 @@
-import { Group, Stack, Table, Text, Title } from '@mantine/core'
+import { Group, Select, Stack, Table, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionName } from '../../components/EventActionName.tsx'
@@ -7,6 +8,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteEventsContactTimelineOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
 interface Props {
@@ -33,6 +35,8 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
   })
   const { days, points } = useSuspenseQuery(options).data
   const lanes = Map.groupBy(points, (point) => point.action)
+  const [actionFilter, setActionFilter] = useState<string | null>(null)
+  const labelOf = useEventActionLabel()
   const first = days.at(0)
   const last = days.at(-1)
   const title = t(($) => $.activity.timelineTitle)
@@ -40,11 +44,21 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
     <Stack>
       <Group justify="space-between">
         <Title order={6}>{title}</Title>
+        <Select
+          size="xs"
+          clearable
+          searchable
+          aria-label={t(($) => $.activity.action)}
+          placeholder={t(($) => $.activity.action)}
+          value={actionFilter}
+          onChange={setActionFilter}
+          data={Array.from(lanes.keys(), (value) => ({ value, label: labelOf(value) }))}
+        />
         <TableRefresh queryKey={options.queryKey} />
       </Group>
-      {points.length === 0 ? (
+      {points.length === 0 || (actionFilter && !lanes.has(actionFilter)) ? (
         <Text size="sm" c="dimmed">
-          {t(($) => $.activity.timelineEmpty)}
+          {actionFilter ? t(($) => $.table.noSearchResults) : t(($) => $.activity.timelineEmpty)}
         </Text>
       ) : (
         <Table.ScrollContainer minWidth={880}>
@@ -67,6 +81,9 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
             </Table.Thead>
             <Table.Tbody>
               {Array.from(lanes, ([action, entries]) => {
+                if (actionFilter && action !== actionFilter) {
+                  return null
+                }
                 const counts = new Map(entries.map(({ day, count }) => [day, count]))
                 return (
                   <Table.Tr key={action}>

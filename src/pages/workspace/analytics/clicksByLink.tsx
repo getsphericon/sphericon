@@ -80,6 +80,7 @@ function ClicksByLinkReport() {
         </Text>
       )}
       <DataTable
+        searchPlaceholder={t(($) => $.table.searchUrl)}
         refreshQueryKey={options.queryKey}
         rowClick="none"
         data={report.links}

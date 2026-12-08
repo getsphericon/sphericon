@@ -33,10 +33,10 @@ export function ContactCsvExportModal({
   const filtered = Object.keys(filter ?? {}).length > 0
   // What the file holds: a Segment's Contacts, the Contacts the list shows, or every one.
   let description: string = t(($) => $.contactCsvExport.allDescription)
-  if (segmentId) {
-    description = t(($) => $.contactCsvExport.segmentDescription)
-  } else if (filtered) {
+  if (filtered) {
     description = t(($) => $.contactCsvExport.filteredDescription)
+  } else if (segmentId) {
+    description = t(($) => $.contactCsvExport.segmentDescription)
   }
   const [columns, setColumns] = useState<ContactCsvColumn[]>(everyCsvColumn)
   const groupTitles = {

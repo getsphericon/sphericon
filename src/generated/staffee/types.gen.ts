@@ -1235,6 +1235,10 @@ export type StaffWorkspaceAuditListData = {
      * Page size
      */
     limit?: number;
+    /**
+     * Only entries recording this action.
+     */
+    action?: string;
   };
   url: '/workspaces/{workspaceId}/audit-entries';
 };
