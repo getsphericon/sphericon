@@ -26,7 +26,7 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
             action: 'Identify',
             outcome: 'rejected',
             reason: 'Invalid identity token',
-            payload: { visitorId: 'visitor-one' },
+            payload: { visitorId: 'visitor-one', properties: { plan: { tier: 'pro' } } },
             identityTokenPresent: true,
             identityVerification: 'failed',
           },
@@ -56,7 +56,12 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
   live.element().focus()
   await userEvent.keyboard(' ')
   await expect.element(live).not.toBeChecked()
-  await expect.element(screen.getByText('"visitorId"', { exact: false })).toBeVisible()
+  await expect.element(screen.getByRole('treeitem', { name: /visitorId/ })).toBeVisible()
+  // Only the payload's top level opens on its own: a nested object waits for its toggle.
+  const properties = screen.getByRole('treeitem', { name: /properties/ })
+  await expect.element(properties).toHaveAttribute('aria-expanded', 'false')
+  await expect.element(screen.getByRole('treeitem', { name: /plan/ })).not.toBeInTheDocument()
+  await expectAccessible()
   await userEvent.keyboard(' ')
   await expect.element(live).toBeChecked()
 })

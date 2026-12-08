@@ -1,3 +1,4 @@
+import { JsonViewer } from '@mantine/code-highlight'
 import { Button, EmptyState, Group, Stack, Switch, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useQuery } from '@tanstack/react-query'
@@ -7,7 +8,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
-import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { EventActionCell } from '../../components/EventActionName.tsx'
 import { FilterTextInput } from '../../components/FilterInputs.tsx'
@@ -164,7 +164,7 @@ function TrackingDetails({ record }: { record: SiteTrackingAttempt }) {
       {record.payload && (
         <>
           <Text>{t(($) => $.liveEvents.payload)}</Text>
-          <CodeBlock>{JSON.stringify(record.payload, null, 2)}</CodeBlock>
+          <JsonViewer value={record.payload} withChevrons />
         </>
       )}
     </Stack>
