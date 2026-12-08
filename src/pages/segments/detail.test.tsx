@@ -3,10 +3,12 @@ import { beforeEach, expect, test } from 'vitest'
 
 import {
   handleSiteSegmentContactsList,
+  handleSiteSegmentsArchive,
   handleSiteSegmentsGet,
+  handleSiteSegmentsUnarchive,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type { SiteContactResource } from '../../generated/site/types.gen.ts'
+import type { SiteContactResource, SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -138,4 +140,46 @@ test('the table refreshes the matching contacts and opens the segment export', a
   await screen.getByRole('button', { name: 'Export CSV' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   await expectAccessible()
+})
+
+// The page's menu holds what the Segment's row offers besides View and Edit (docs/standards/ui.md,
+// "Page header"): Archive, which acts at once; an archived Segment is read-only, and Restore,
+// alone in a menu that shows its label, is the one action of its page.
+test('the segment actions menu archives the segment, and its archived page restores it', async () => {
+  const live: SiteSegmentResource = {
+    archivedAt: null,
+    id: testId(1),
+    name: 'VIP customers',
+    condition: EMPTY_CONDITION,
+    authors: [],
+    revision: 1,
+    ...TIMESTAMPS,
+  }
+  let current = live
+  const calls: string[] = []
+  worker.use(
+    handleSiteSegmentsGet(() => HttpResponse.json(current)),
+    handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }),
+    handleSiteSegmentsArchive(({ params }) => {
+      calls.push(`archive ${params.id}`)
+      current = { ...live, archivedAt: TIMESTAMPS.updatedAt }
+      return HttpResponse.json(current)
+    }),
+    handleSiteSegmentsUnarchive(({ params }) => {
+      calls.push(`restore ${params.id}`)
+      current = live
+      return HttpResponse.json(current)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  await screen.getByRole('button', { name: 'Segment actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Archive' }).click()
+  await expect.poll(() => calls).toEqual([`archive ${testId(1)}`])
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+
+  await screen.getByRole('button', { name: 'Segment actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Restore' }).click()
+  await expect.poll(() => calls).toEqual([`archive ${testId(1)}`, `restore ${testId(1)}`])
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
 })

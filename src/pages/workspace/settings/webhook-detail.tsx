@@ -11,11 +11,12 @@ import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { siteWebhooksGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWebhookAttempt } from '../../../generated/site/types.gen.ts'
+import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
 import { useEventActionLabel } from '../../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
-import { WebhookStatus } from '../WebhooksSection.tsx'
+import { WebhookActionsMenu, WebhookStatus } from '../WebhooksSection.tsx'
 
 function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
   const { t } = useTranslation()
@@ -54,6 +55,8 @@ function WebhookDetail() {
   const { data } = useSuspenseQuery(listOptions)
 
   const kind = useResourceKind('webhook')
+  const navigate = Route.useNavigate()
+  const historyOffered = useAuditLogOffered(workspaceId)
   const groups = Map.groupBy(data.recentAttempts ?? [], (row) => row.deliveryId)
   const deliveries = [...groups.values()].flatMap((attempts) =>
     attempts[0] ? [{ latest: attempts[0], attempts }] : [],
@@ -61,7 +64,19 @@ function WebhookDetail() {
 
   return (
     <Stack>
-      <PageHeader title={data.url} kind={kind} />
+      <PageHeader title={data.url} kind={kind}>
+        {/* The page's menu holds the actions of the endpoint's row (docs/standards/ui.md, "Page
+            header"); a deleted endpoint leaves for the list. */}
+        <WebhookActionsMenu
+          onPage
+          workspaceId={workspaceId}
+          record={data}
+          history={historyOffered}
+          onDeleted={async () => {
+            await navigate({ to: listRoute.to, params: { workspaceId } })
+          }}
+        />
+      </PageHeader>
       {/* Its status leads the line under the header (docs/standards/ui.md, "Page header"). */}
       <Group>
         <WebhookStatus record={data} />

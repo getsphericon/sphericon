@@ -1,7 +1,7 @@
-import { EmptyState, Group, Stack, Text } from '@mantine/core'
+import { Button, EmptyState, Group, Menu, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
-import { IconDownload } from '@tabler/icons-react'
+import { IconArchive, IconArchiveOff, IconDownload } from '@tabler/icons-react'
 import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -12,6 +12,7 @@ import { LoadMore } from '../../components/LoadMore.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
+import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
@@ -19,9 +20,12 @@ import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.
 import { useRouteGridQuery } from '../../components/useGridQuery.ts'
 import {
   siteSegmentContactsListInfiniteOptions,
+  siteSegmentsArchiveMutation,
   siteSegmentsGetOptions,
+  siteSegmentsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteContactResource } from '../../generated/site/types.gen.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { contactIdentifier, contactName } from '../../utils/contactName.ts'
@@ -54,6 +58,20 @@ function SegmentDetail() {
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
   const kind = useResourceKind('segment')
+  // Archive is undone by Restore, so it acts at once and is not red (ADR 0100); an archived
+  // Segment is read-only, and Restore is the one action of its page (docs/standards/ui.md,
+  // "Page header").
+  const path = { workspaceId, id: segmentId }
+  const archive = useResourceMutation({
+    mutation: siteSegmentsArchiveMutation(),
+    successMessage: t(($) => $.notifications.segmentArchived),
+    errorTitle: t(($) => $.alerts.segmentArchiveErrorTitle),
+  })
+  const restore = useResourceMutation({
+    mutation: siteSegmentsUnarchiveMutation(),
+    successMessage: t(($) => $.notifications.segmentRestored),
+    errorTitle: t(($) => $.alerts.segmentRestoreErrorTitle),
+  })
 
   return (
     // It grows into the page's free height, so an empty list's state sits in the page's middle.
@@ -66,8 +84,29 @@ function SegmentDetail() {
         onClose={closeExport}
       />
       <PageHeader title={segmentQuery.data.name} kind={kind}>
-        {segmentQuery.data.archivedAt ? null : (
-          <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
+        {segmentQuery.data.archivedAt ? (
+          <ResourceActionsMenu label={t(($) => $.segments.actions)}>
+            <Menu.Item
+              leftSection={<IconArchiveOff size={16} />}
+              disabled={restore.isPending}
+              onClick={() => restore.mutate({ path })}
+            >
+              {t(($) => $.actions.unarchive)}
+            </Menu.Item>
+          </ResourceActionsMenu>
+        ) : (
+          <Button.Group>
+            <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
+            <ResourceActionsMenu hasPrimaryAction label={t(($) => $.segments.actions)}>
+              <Menu.Item
+                leftSection={<IconArchive size={16} />}
+                disabled={archive.isPending}
+                onClick={() => archive.mutate({ path })}
+              >
+                {t(($) => $.actions.archive)}
+              </Menu.Item>
+            </ResourceActionsMenu>
+          </Button.Group>
         )}
       </PageHeader>
 

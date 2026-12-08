@@ -4,7 +4,9 @@ import { page as browserPage } from 'vitest/browser'
 
 import {
   handleSiteBroadcastLinksList,
+  handleSiteBroadcastsArchive,
   handleSiteBroadcastsCancel,
+  handleSiteBroadcastsUnarchive,
   handleSiteEmailBroadcastsGet,
   handleSiteSegmentsGet,
 } from '../../../generated/site/msw.gen.ts'
@@ -15,6 +17,7 @@ import {
   MAILBOX_PROVIDER_ROWS,
   openFigure,
   testId,
+  TIMESTAMPS,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -455,4 +458,35 @@ test('a broadcast of another Channel at the email report path shows the not-foun
   await renderApp(REPORT_ROUTE.initialPath)
 
   await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+})
+
+// The page's menu holds what the Broadcast's row offers besides Report and Edit (docs/standards/ui.md,
+// "Page header"): Archive of a sent one, which acts at once, and Restore of an archived one.
+test('the broadcast actions menu archives a sent broadcast and restores it', async () => {
+  let current: Record<string, unknown> = { ...BROADCAST, archivedAt: null }
+  const calls: string[] = []
+  worker.use(
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(current)),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    handleSiteBroadcastsArchive(({ params }) => {
+      calls.push(`archive ${params.id}`)
+      current = { ...current, archivedAt: TIMESTAMPS.updatedAt }
+      return HttpResponse.json(current)
+    }),
+    handleSiteBroadcastsUnarchive(({ params }) => {
+      calls.push(`restore ${params.id}`)
+      current = { ...current, archivedAt: null }
+      return HttpResponse.json(current)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+  await screen.getByRole('button', { name: 'Broadcast actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Archive' }).click()
+  await expect.poll(() => calls).toEqual([`archive ${testId(5)}`])
+
+  await screen.getByRole('button', { name: 'Broadcast actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Restore' }).click()
+  await expect.poll(() => calls).toEqual([`archive ${testId(5)}`, `restore ${testId(5)}`])
 })

@@ -1,5 +1,5 @@
 import { Badge, Button, Group, Menu, Stack, Tabs, Text } from '@mantine/core'
-import { IconX } from '@tabler/icons-react'
+import { IconArchive, IconArchiveOff, IconX } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,8 @@ import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import {
   siteBroadcastLinksListOptions,
+  siteBroadcastsArchiveMutation,
+  siteBroadcastsUnarchiveMutation,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
@@ -22,6 +24,7 @@ import type {
   SiteBroadcastState,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
@@ -132,6 +135,19 @@ export function BroadcastReportView({
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
   const cancelBroadcast = useCancelBroadcast(workspaceId)
+  const archive = useResourceMutation({
+    mutation: siteBroadcastsArchiveMutation(),
+    successMessage: t(($) => $.notifications.broadcastArchived),
+    errorTitle: t(($) => $.alerts.broadcastArchiveErrorTitle),
+  })
+  const restore = useResourceMutation({
+    mutation: siteBroadcastsUnarchiveMutation(),
+    successMessage: t(($) => $.notifications.broadcastRestored),
+    errorTitle: t(($) => $.alerts.broadcastRestoreErrorTitle),
+  })
+  const path = { workspaceId, id: broadcastId }
+  // A scheduled or sending Broadcast is not archived, as in its row's menu.
+  const archivable = broadcast.status !== 'scheduled' && broadcast.status !== 'sending'
   const kind = useBroadcastKind(channel)
   const { edit } = broadcastRoutes[channel]
 
@@ -146,18 +162,40 @@ export function BroadcastReportView({
           ) : (
             preview
           )}
-          {/* Cancelling stops a send for good, so it is in the menu, never in view. */}
-          {broadcast.status === 'sending' && (
+          {/* The menu holds what the row's menu offers besides Edit (docs/standards/ui.md, "Page
+              header"): Archive or Restore, undone by each other, and Cancel, which stops a send
+              for good, so it is red and never in view. */}
+          {broadcast.status === 'sending' || archivable ? (
             <ResourceActionsMenu hasPrimaryAction label={t(($) => $.broadcasts.actions)}>
-              <Menu.Item
-                color="red"
-                leftSection={<IconX size={16} />}
-                onClick={() => cancelBroadcast({ ...broadcast, stats })}
-              >
-                {t(($) => $.broadcasts.cancel.action)}
-              </Menu.Item>
+              {archivable && broadcast.archivedAt ? (
+                <Menu.Item
+                  leftSection={<IconArchiveOff size={16} />}
+                  disabled={restore.isPending}
+                  onClick={() => restore.mutate({ path })}
+                >
+                  {t(($) => $.actions.unarchive)}
+                </Menu.Item>
+              ) : null}
+              {archivable && !broadcast.archivedAt ? (
+                <Menu.Item
+                  leftSection={<IconArchive size={16} />}
+                  disabled={archive.isPending}
+                  onClick={() => archive.mutate({ path })}
+                >
+                  {t(($) => $.actions.archive)}
+                </Menu.Item>
+              ) : null}
+              {broadcast.status === 'sending' ? (
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconX size={16} />}
+                  onClick={() => cancelBroadcast({ ...broadcast, stats })}
+                >
+                  {t(($) => $.broadcasts.cancel.action)}
+                </Menu.Item>
+              ) : null}
             </ResourceActionsMenu>
-          )}
+          ) : null}
         </Button.Group>
       </PageHeader>
       {/* What the Broadcast is now, its status first; its Channel is in the header. */}

@@ -11,6 +11,7 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { EventActionNames, EventActionOption } from '../../components/EventActionName.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -216,19 +217,7 @@ function TestEventModal({
 }
 
 // WebhooksTable lists the endpoints; the section's boundary shows the load and its failure.
-function WebhooksTable({
-  workspaceId,
-  onTest,
-  onRegenerate,
-  onToggle,
-  onDelete,
-}: {
-  workspaceId: string
-  onTest: (id: string) => void
-  onRegenerate: (id: string) => void
-  onToggle: (record: SiteWebhookEndpointResource) => void
-  onDelete: (record: { id: string; url: string }) => void
-}) {
+function WebhooksTable({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const grid = useRouteGridQuery(listRoute.useSearch())
   const listOptions = siteWebhooksListOptions({
@@ -287,36 +276,11 @@ function WebhooksTable({
           header: '',
           meta: { type: 'actions' },
           cell: ({ row: { original: record } }) => (
-            <RowActionsMenu>
-              {historyOffered ? (
-                <HistoryMenuItem
-                  workspaceId={workspaceId}
-                  targetType={AUDIT_TARGET_WEBHOOK_ENDPOINT}
-                  targetId={record.id}
-                />
-              ) : null}
-              <Menu.Item leftSection={<IconSend size={16} />} onClick={() => onTest(record.id)}>
-                {t(($) => $.settings.webhooks.sendTest)}
-              </Menu.Item>
-              <Menu.Item
-                leftSection={<IconKey size={16} />}
-                onClick={() => onRegenerate(record.id)}
-              >
-                {t(($) => $.settings.webhooks.regenerate)}
-              </Menu.Item>
-              <Menu.Item leftSection={<IconPower size={16} />} onClick={() => onToggle(record)}>
-                {record.enabled
-                  ? t(($) => $.settings.webhooks.disable)
-                  : t(($) => $.settings.webhooks.enable)}
-              </Menu.Item>
-              <Menu.Item
-                leftSection={<IconTrash size={16} />}
-                color="red"
-                onClick={() => onDelete(record)}
-              >
-                {t(($) => $.settings.webhooks.delete)}
-              </Menu.Item>
-            </RowActionsMenu>
+            <WebhookActionsMenu
+              workspaceId={workspaceId}
+              record={record}
+              history={historyOffered}
+            />
           ),
         },
       ]}
@@ -324,6 +288,114 @@ function WebhooksTable({
     >
       {page.totalPages > 1 && <DataGrid.Footer withPageSize={false} />}
     </DataTable>
+  )
+}
+
+// The actions of a webhook endpoint, the same in its row's menu and its page's (docs/standards/ui.md,
+// "Page header"): History, Send test, Disable or Enable, then the destructive ones, last and red
+// behind a divider: Regenerate secret (the old secret stops working) and Delete. On the page the
+// menu is the header's only control and shows its label; a deleted endpoint's page leaves for the
+// list (`onDeleted`).
+export function WebhookActionsMenu({
+  workspaceId,
+  record,
+  history,
+  onPage = false,
+  onDeleted,
+}: {
+  workspaceId: string
+  record: SiteWebhookEndpointResource
+  history: boolean
+  onPage?: boolean
+  onDeleted?: () => Promise<void>
+}) {
+  const { t } = useTranslation()
+  const [testing, setTesting] = useState(false)
+  const confirm = useConfirmation()
+  const path = { workspaceId, id: record.id }
+
+  const updateMutation = useResourceMutation({
+    mutation: siteWebhooksUpdateMutation(),
+    errorTitle: t(($) => $.settings.webhooks.saveError),
+  })
+  const deleteEndpoint = useDeleteResource({
+    mutation: siteWebhooksDeleteMutation(),
+    workspaceId,
+    errorTitle: t(($) => $.settings.webhooks.deleteError),
+    title: t(($) => $.settings.webhooks.deleteConfirmTitle),
+    consequence: t(($) => $.settings.webhooks.deleteConfirmDescription),
+    onDone: async () => {
+      await onDeleted?.()
+    },
+  })
+  const regenerateMutation = useResourceMutation({
+    mutation: siteWebhooksRegenerateSecretMutation(),
+    successMessage: t(($) => $.settings.webhooks.regenerated),
+    errorTitle: t(($) => $.settings.webhooks.regenerateError),
+  })
+
+  const items = (
+    <>
+      {history ? (
+        <HistoryMenuItem
+          workspaceId={workspaceId}
+          targetType={AUDIT_TARGET_WEBHOOK_ENDPOINT}
+          targetId={record.id}
+        />
+      ) : null}
+      <Menu.Item leftSection={<IconSend size={16} />} onClick={() => setTesting(true)}>
+        {t(($) => $.settings.webhooks.sendTest)}
+      </Menu.Item>
+      {/* Turning an endpoint on or off writes that alone, and the last write wins (ADR 0205). */}
+      <Menu.Item
+        leftSection={<IconPower size={16} />}
+        onClick={() => updateMutation.mutate({ path, body: { enabled: !record.enabled } })}
+      >
+        {record.enabled
+          ? t(($) => $.settings.webhooks.disable)
+          : t(($) => $.settings.webhooks.enable)}
+      </Menu.Item>
+      <Menu.Divider />
+      <Menu.Item
+        leftSection={<IconKey size={16} />}
+        color="red"
+        onClick={() =>
+          confirm({
+            title: t(($) => $.settings.webhooks.regenerateConfirmTitle),
+            description: t(($) => $.settings.webhooks.regenerateConfirmBody),
+            confirmLabel: t(($) => $.settings.webhooks.regenerate),
+            destructive: true,
+            onConfirm: () => regenerateMutation.mutate({ path }),
+          })
+        }
+      >
+        {t(($) => $.settings.webhooks.regenerate)}
+      </Menu.Item>
+      <Menu.Item
+        leftSection={<IconTrash size={16} />}
+        color="red"
+        onClick={() => deleteEndpoint(record.id, record.url)}
+      >
+        {t(($) => $.settings.webhooks.delete)}
+      </Menu.Item>
+    </>
+  )
+
+  return (
+    <>
+      {onPage ? (
+        <ResourceActionsMenu label={t(($) => $.settings.webhooks.actions)}>
+          {items}
+        </ResourceActionsMenu>
+      ) : (
+        <RowActionsMenu>{items}</RowActionsMenu>
+      )}
+      <TestEventModal
+        workspaceId={workspaceId}
+        id={testing ? record.id : null}
+        onClose={() => setTesting(false)}
+      />
+    </>
   )
 }
 
@@ -337,47 +409,6 @@ export function WebhooksSection({
   closeCreate: () => void
 }) {
   const { t } = useTranslation()
-  const [testingId, setTestingId] = useState<string | null>(null)
-  const confirm = useConfirmation()
-
-  const updateMutation = useResourceMutation({
-    mutation: siteWebhooksUpdateMutation(),
-    errorTitle: t(($) => $.settings.webhooks.saveError),
-  })
-
-  const deleteEndpoint = useDeleteResource({
-    mutation: siteWebhooksDeleteMutation(),
-    workspaceId,
-    errorTitle: t(($) => $.settings.webhooks.deleteError),
-    title: t(($) => $.settings.webhooks.deleteConfirmTitle),
-    consequence: t(($) => $.settings.webhooks.deleteConfirmDescription),
-  })
-
-  const regenerateMutation = useResourceMutation({
-    mutation: siteWebhooksRegenerateSecretMutation(),
-    successMessage: t(($) => $.settings.webhooks.regenerated),
-    errorTitle: t(($) => $.settings.webhooks.regenerateError),
-  })
-
-  const onRegenerate = (id: string) => {
-    confirm({
-      title: t(($) => $.settings.webhooks.regenerateConfirmTitle),
-      description: t(($) => $.settings.webhooks.regenerateConfirmBody),
-      confirmLabel: t(($) => $.settings.webhooks.regenerate),
-      destructive: true,
-      onConfirm: () => regenerateMutation.mutate({ path: { workspaceId, id } }),
-    })
-  }
-
-  // Turning an endpoint on or off from the list writes that alone, and the last write wins
-  // (ADR 0205).
-  const onToggle = (record: SiteWebhookEndpointResource) =>
-    updateMutation.mutate({
-      path: { workspaceId, id: record.id },
-      body: { enabled: !record.enabled },
-    })
-
-  const onDelete = ({ id, url }: { id: string; url: string }) => deleteEndpoint(id, url)
 
   return (
     <Stack>
@@ -385,13 +416,7 @@ export function WebhooksSection({
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.webhooks.loadError)}
       >
-        <WebhooksTable
-          workspaceId={workspaceId}
-          onTest={setTestingId}
-          onRegenerate={onRegenerate}
-          onToggle={onToggle}
-          onDelete={onDelete}
-        />
+        <WebhooksTable workspaceId={workspaceId} />
       </QueryBoundary>
 
       <Modal
@@ -401,7 +426,6 @@ export function WebhooksSection({
       >
         <WebhookCreate workspaceId={workspaceId} onDone={closeCreate} />
       </Modal>
-      <TestEventModal workspaceId={workspaceId} id={testingId} onClose={() => setTestingId(null)} />
     </Stack>
   )
 }
