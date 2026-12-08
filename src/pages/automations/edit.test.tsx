@@ -469,7 +469,8 @@ async function openMessage(screen: Screen) {
 }
 
 // The message is written in the Email blocks editor in its dialog, its "/" menu and its Style panel
-// at hand, beside the preview text; a Save sends the step's content (ADR 0218).
+// at hand; the preview text is beside the subject, in the step's panel. Escape closes the menu or
+// the panel it is pressed in, not the dialog. A Save sends the step's content (ADR 0218).
 test('an email step is written in the editor, with its preview text and style, and saved', async () => {
   const { screen, saved } = await renderEditor(stored([AUTHORED]))
   const dialog = await openMessage(screen)
@@ -479,15 +480,21 @@ test('an email step is written in the editor, with its preview text and style, a
   await screen.getByText('Hello').click()
   await userEvent.keyboard('{End}{Enter}/')
   await expect.element(screen.getByRole('option', { name: /^Button/ })).toBeVisible()
-  // Escape would close the dialog too: the "/" and the empty block go with Backspace.
-  await userEvent.keyboard('{Backspace}{Backspace}')
-  await expect.element(screen.getByRole('option', { name: /^Button/ })).not.toBeInTheDocument()
-  await dialog.getByRole('textbox', { name: 'Preview text' }).fill('A gift inside')
-  await dialog.getByRole('button', { name: 'Style' }).click()
-  await screen.getByLabelText('Heading font').fill('Georgia, serif')
-  // Escape closes the Style panel and the dialog with it, keeping what was written.
   await userEvent.keyboard('{Escape}')
-  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('option', { name: /^Button/ })).not.toBeInTheDocument()
+  await expect.element(dialog).toBeVisible()
+  await userEvent.keyboard('{Backspace}{Backspace}')
+  await dialog.getByRole('button', { name: 'Style' }).click()
+  const panel = screen.getByRole('dialog', { name: 'Message style' })
+  await expect.element(panel.getByRole('button', { name: 'Close' })).toBeVisible()
+  await screen.getByLabelText('Heading font').fill('Georgia, serif')
+  await userEvent.keyboard('{Escape}')
+  await expect.element(panel).not.toBeInTheDocument()
+  await expect.element(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Done' }).click()
+  await panelOf(screen, 'Send email')
+    .getByRole('textbox', { name: 'Preview text' })
+    .fill('A gift inside')
   await save(screen)
 
   await expect.poll(saved).toMatchObject([
@@ -565,10 +572,10 @@ test('an email step starts from a Template, which copies its content into the st
   await screen.getByRole('button', { name: 'Replace' }).click()
   await expect.element(dialog.getByText('From the template')).toBeVisible()
   await expect.element(dialog.getByText('Hello')).not.toBeInTheDocument()
-  await expect
-    .element(dialog.getByRole('textbox', { name: 'Preview text' }))
-    .toHaveValue('Your first course')
   await dialog.getByRole('button', { name: 'Done' }).click()
+  await expect
+    .element(panelOf(screen, 'Send email').getByRole('textbox', { name: 'Preview text' }))
+    .toHaveValue('Your first course')
   await save(screen)
 
   await expect.poll(saved).toMatchObject([

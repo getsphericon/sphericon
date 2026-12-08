@@ -410,8 +410,14 @@ export function EmailBlocksEditor({
   const editor = useCreateBlockNote({
     schema,
     dictionary,
-    // The text field is named as the message it holds.
-    domAttributes: { editor: { 'aria-label': t(($) => $.messageEditor.label) } },
+    // The text field is named as the message it holds. Escape is the editor's while the caret is
+    // there, to close BlockNote's menus: Mantine's mark keeps a dialog around the editor open.
+    domAttributes: {
+      editor: {
+        'aria-label': t(($) => $.messageEditor.label),
+        'data-mantine-stop-propagation': 'true',
+      },
+    },
     ...(initial !== null &&
       initial.length > 0 && {
         initialContent: initial,

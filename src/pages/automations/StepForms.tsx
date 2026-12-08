@@ -14,6 +14,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PreviewTextField } from '../../components/EmailContentFields.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -131,6 +132,7 @@ function EmailPanel({
       <form.AppField name="subject">
         {(field) => <field.TextField label={t(($) => $.automations.emailSubjectLabel)} />}
       </form.AppField>
+      <PreviewTextField form={form} fields={{ previewText: 'previewText' }} />
       <MessageControl form={form} bound={bound} />
     </Stack>
   )

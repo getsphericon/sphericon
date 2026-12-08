@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { EmailContentFields } from '../../../components/EmailContentFields.tsx'
+import { EmailContentFields, PreviewTextField } from '../../../components/EmailContentFields.tsx'
 import { LintWarnings } from '../../../components/LintWarnings.tsx'
 import { PostalAddressNotice } from '../../../components/PostalAddressNotice.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
@@ -288,11 +288,15 @@ export const EmailBroadcastForm = withForm({
             summary: subject || t(($) => $.broadcasts.checklist.subjectEmpty),
             done: subject.trim() !== '',
             form,
-            fields: ['content.subject'],
+            fields: ['content.subject', 'content.previewText'],
+            // The preview text is read after the subject in an inbox, so it is written beside it.
             panel: (
-              <form.AppField name="content.subject">
-                {(field) => <field.TextField label={t(($) => $.broadcasts.subjectLabel)} />}
-              </form.AppField>
+              <Stack gap="sm">
+                <form.AppField name="content.subject">
+                  {(field) => <field.TextField label={t(($) => $.broadcasts.subjectLabel)} />}
+                </form.AppField>
+                <PreviewTextField form={form} fields={{ previewText: 'content.previewText' }} />
+              </Stack>
             ),
           },
         ]}

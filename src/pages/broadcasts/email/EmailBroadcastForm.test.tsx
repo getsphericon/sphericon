@@ -176,6 +176,8 @@ test('picking a template copies its subject, preview text, style and document, a
 
   await pickTemplate(screen, 'Welcome')
   await expect.element(screen.getByText('Welcome aboard')).toBeVisible()
+  // The preview text is written beside the subject, in its row (ADR 0218).
+  await openRow(screen, 'Subject')
   await expect
     .element(screen.getByRole('textbox', { name: 'Preview text' }))
     .toHaveValue('Your first course is one click away')

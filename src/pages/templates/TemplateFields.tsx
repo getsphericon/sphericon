@@ -2,7 +2,7 @@ import { Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { EmailContentFields } from '../../components/EmailContentFields.tsx'
+import { EmailContentFields, PreviewTextField } from '../../components/EmailContentFields.tsx'
 import { withForm } from '../../forms/useAppForm.ts'
 import type { BrandKitResource } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateTemplateInput } from '../../generated/site/zod.gen.ts'
@@ -77,6 +77,7 @@ export const TemplateFields = withForm({
         <form.AppField name="subject">
           {(field) => <field.TextField label={t(($) => $.templates.subjectLabel)} />}
         </form.AppField>
+        <PreviewTextField form={form} fields={{ previewText: 'previewText' }} />
         <EmailContentFields
           form={form}
           fields={{ previewText: 'previewText', style: 'style', doc: 'doc' }}

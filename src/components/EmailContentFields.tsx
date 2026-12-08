@@ -45,8 +45,28 @@ interface EmailContentProps {
 
 const noProps: EmailContentProps = { bound: NOTHING_BOUND }
 
+// The preview text of a message on email, which a form renders beside its subject (ADR 0218) with
+// `fields={{ previewText: 'previewText' }}`.
+export const PreviewTextField = withFieldGroup({
+  defaultValues: { previewText: '' },
+  render: function Render({ group }) {
+    const { t } = useTranslation()
+    return (
+      <group.AppField name="previewText">
+        {(field) => (
+          <field.TextField
+            label={t(($) => $.emailEditor.previewTextLabel)}
+            description={t(($) => $.emailEditor.previewTextDescription)}
+          />
+        )}
+      </group.AppField>
+    )
+  },
+})
+
 // The fields of a message's content on email, for every place that holds one; a form renders them
-// with `fields={{ previewText: 'previewText', style: 'style', doc: 'doc' }}`. The style is the
+// with `fields={{ previewText: 'previewText', style: 'style', doc: 'doc' }}`. The preview text is
+// rendered beside the subject (PreviewTextField); the Preview here reads it. The style is the
 // message's own: it starts as the Brand kit's and is changed in its panel for this message alone,
 // and the editor draws the message in it. `actions` are the surface's own controls, put beside the
 // Style button.
@@ -59,14 +79,6 @@ export const EmailContentFields = withFieldGroup({
     const previewText = useSelector(group.store, (state) => state.values.previewText)
     return (
       <Stack>
-        <group.AppField name="previewText">
-          {(field) => (
-            <field.TextField
-              label={t(($) => $.emailEditor.previewTextLabel)}
-              description={t(($) => $.emailEditor.previewTextDescription)}
-            />
-          )}
-        </group.AppField>
         <Drawer
           opened={opened}
           onClose={close}

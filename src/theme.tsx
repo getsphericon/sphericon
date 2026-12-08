@@ -27,6 +27,9 @@ export const theme = createTheme({
   // Mantine animates its transitions even when the person asked the system to reduce motion; with
   // this it turns them off for them (WCAG 2.3.3, Animation from Interactions).
   respectReducedMotion: true,
+  // A Modal and a Drawer opened from it (an email step's dialog and its Style panel) are one stack:
+  // Escape closes the top one only.
+  overlayStack: true,
   headings: {
     // Mantine's heading sizes are fixed, so on a narrow screen a page title stays as large as on a
     // desktop and takes several lines. Headings shrink with the viewport as Bootstrap's responsive
