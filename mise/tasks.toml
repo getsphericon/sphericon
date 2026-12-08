@@ -80,17 +80,18 @@ depends = ["install", "db:seed"]
 run = [{ task = "worktrees:gc --apply" }]
 
 [dev]
-description = "Migrate, start the dev stack and show where to find each service"
+description = "Migrate, start the dev stack, show where to find each service and, in Rex, open its log and dashboard panes"
 depends = ["db:migrate"]
 run = [
   "node mise/scripts/check-dev-ports.ts",
   "mise daemons start caddy",
   "sh mise/scripts/dev-summary.sh",
+  "sh mise/scripts/dev-panes.sh open",
 ]
 
 ["dev:down"]
 description = "Stop this checkout's dev stack (never the shared Postgres: `mise -C <primary checkout> daemons stop db` stops it for everyone)"
-run = "mise daemons stop --group stack"
+run = ["mise daemons stop --group stack", "sh mise/scripts/dev-panes.sh close"]
 
 ["dev:restart"]
 description = "Restart this checkout's dev stack (dev:down, then dev; the shared Postgres keeps running)"
@@ -286,6 +287,7 @@ branch=$(git -C "$path" branch --show-current)
 names=$(mise -C "$path" env --json 2>/dev/null | jq -r '.SPHERICON_DB_NAMES // empty') || names=""
 # With no names: every daemon the worktree registered (it is never the primary, so never db).
 mise -C "$path" daemons stop >/dev/null 2>&1 || true
+sh mise/scripts/dev-panes.sh close "$path" || true
 
 if [ -z "$names" ]; then
   echo "worktrees:rm: cannot read SPHERICON_DB_NAMES of $path, its databases are left for worktrees:gc" >&2
