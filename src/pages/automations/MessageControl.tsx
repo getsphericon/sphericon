@@ -7,26 +7,14 @@ import { useTranslation } from 'react-i18next'
 import { EmailContentFields } from '../../components/EmailContentFields.tsx'
 import { TemplatePicker } from '../../components/TemplatePicker.tsx'
 import { withForm } from '../../forms/useAppForm.ts'
-import type {
-  EmailBlock,
-  MessageStyle,
-  SiteEmailTemplateResource,
-} from '../../generated/site/types.gen.ts'
+import type { SiteEmailTemplateResource } from '../../generated/site/types.gen.ts'
 import { useUploadGuard } from '../../hooks/useUploadGuard.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../../utils/messageStyle.ts'
+import type { StepDrafts } from './definition.ts'
 
-// An email step's panel as its form holds it: the draft, its style given (the Brand kit's for a new
-// step).
-export interface EmailStepValues {
-  integrationId: string | null
-  subject: string
-  previewText: string
-  style: MessageStyle
-  doc: EmailBlock[] | null
-}
-
-const noValues: EmailStepValues = {
+// The shape the form's part is typed by (withForm): a blank email step's draft.
+const noValues: StepDrafts['email'] = {
   integrationId: null,
   subject: '',
   previewText: '',

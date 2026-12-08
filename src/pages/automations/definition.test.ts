@@ -432,36 +432,6 @@ test('an email step saves its content, not the body it was read with', () => {
   ])
 })
 
-// A new email step holds no style until its panel gives it the Brand kit's: saved before, it sends
-// none, and the server takes the Brand kit's.
-test('a new email step saved without a style sends none', () => {
-  const flow = flowOf(version([]))
-  const added: Flow = {
-    ...flow,
-    path: {
-      ...flow.path,
-      steps: [
-        {
-          id: stepId(11),
-          kind: 'email',
-          draft: { integrationId: null, subject: 'Hi', previewText: '', style: null, doc: null },
-        },
-      ],
-    },
-  }
-
-  expect(pathInputOf(added)?.steps).toEqual([
-    {
-      id: stepId(11),
-      type: 'email',
-      subject: 'Hi',
-      previewText: '',
-      integrationId: null,
-      doc: null,
-    },
-  ])
-})
-
 test('a wait whose seconds are blank or fractional saves whole seconds', () => {
   const flow = flowOf(version([{ id: stepId(11), type: 'wait', seconds: 60 }]))
   const blank: Flow = {

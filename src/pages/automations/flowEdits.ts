@@ -1,6 +1,7 @@
 import { sumBy } from 'es-toolkit'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
+import type { MessageStyle } from '../../generated/site/types.gen.ts'
 import {
   allSteps,
   forkPaths,
@@ -47,15 +48,16 @@ function newBranchPath(): BranchPathDraft {
   return { ...newPath(), condition: emptyGroup }
 }
 
-// A new Step of a kind edited in its own form, with what its kind starts with.
-function newEditedStep(kind: EditedKind): EditedStep {
+// A new Step of a kind edited in its own form, with what its kind starts with. A new email step is
+// written in the Brand kit's style, copied into it (ADR 0218), as a new Template is.
+function newEditedStep(kind: EditedKind, brandStyle: MessageStyle): EditedStep {
   const id = newId()
   switch (kind) {
     case 'email':
       return {
         id,
         kind,
-        draft: { integrationId: null, subject: '', previewText: '', style: null, doc: null },
+        draft: { integrationId: null, subject: '', previewText: '', style: brandStyle, doc: null },
       }
     case 'telegram':
       return {
@@ -100,9 +102,10 @@ function newWaitForEventDraft(): WaitForEventDraft {
   return { name: '', timeoutSeconds: NEW_TIMEOUT_SECONDS, form: 'event', ...newAwaitedDrafts() }
 }
 
-// A new Step of the kind. A Branch starts with one path to give a Condition and an empty
-// `otherwise`, a Split with two even paths, a Wait for event with its two paths empty.
-function newStep(kind: InsertedKind): FlowStep {
+// A new Step of the kind, with an id of its own. A Branch starts with one path to give a Condition
+// and an empty `otherwise`, a Split with two even paths, a Wait for event with its two paths empty,
+// and an email step is in the Brand kit's style.
+export function newStep(kind: InsertedKind, brandStyle: MessageStyle): FlowStep {
   if (kind === 'branch') {
     return { id: newId(), kind, paths: [newBranchPath()], otherwise: newPath(), unknown: null }
   }
@@ -114,7 +117,7 @@ function newStep(kind: InsertedKind): FlowStep {
     const draft = newWaitForEventDraft()
     return { id: newId(), kind, draft, arrived: newPath(), timedOut: newPath(), unknown: null }
   }
-  return kind === 'end' ? { id: newId(), kind } : newEditedStep(kind)
+  return kind === 'end' ? { id: newId(), kind } : newEditedStep(kind, brandStyle)
 }
 
 // withPaths is the fork with each of its paths replaced by what `change` makes of it.
@@ -176,17 +179,11 @@ export interface Place {
   at: number
 }
 
-// insertStep puts a new Step of the kind at the place. It answers the flow and the new Step's id.
-export function insertStep(
-  flow: Flow,
-  place: Place,
-  kind: InsertedKind,
-): { flow: Flow; id: string } {
-  const step = newStep(kind)
-  const next = mapFlow(flow, (path) =>
+// insertStep puts a new Step (newStep) at the place.
+export function insertStep(flow: Flow, place: Place, step: FlowStep): Flow {
+  return mapFlow(flow, (path) =>
     path.id === place.path ? { ...path, steps: path.steps.toSpliced(place.at, 0, step) } : path,
   )
-  return { flow: next, id: step.id }
 }
 
 // removeStep takes the Step of the id out of its path, a fork with its paths and what they hold.

@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import {
   handleSiteAutomationReportsGet,
   handleSiteAutomationsUpdate,
+  handleSiteBrandKitGet,
 } from '../../generated/site/msw.gen.ts'
 import type { AutomationReport, AutomationStep } from '../../generated/site/types.gen.ts'
 import {
@@ -19,6 +20,8 @@ import {
   NO_REVENUE_PER_RECIPIENT,
   stepId,
   DEFAULT_STYLE,
+  hex,
+  UNSAVED_BRAND_KIT,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { worker } from '../../test/worker.ts'
@@ -177,6 +180,32 @@ test('an HTTP step and an email step inserted on the canvas are edited in their 
         previewText: '',
         // A new step is written in the Brand kit's style (ADR 0218).
         style: DEFAULT_STYLE,
+        integrationId: null,
+        doc: null,
+      },
+    ],
+  ])
+})
+
+// A new email step is created in the Brand kit's style (ADR 0218), as a new Template is: saved
+// before anything is written in its panel, it carries that style.
+test("a new email step saved untouched carries the Brand kit's style", async () => {
+  const kit = { ...UNSAVED_BRAND_KIT, saved: true, accentColor: hex('ff5500'), buttonRadius: 12 }
+  worker.use(handleSiteBrandKitGet({ body: kit }))
+  const { screen, saved } = await editing([])
+
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
+  await screen.getByRole('menuitem', { name: 'Send email' }).click()
+  await save(screen)
+
+  await expect.poll(saved).toEqual([
+    [
+      {
+        id: expect.stringMatching(UUID),
+        type: 'email',
+        subject: '',
+        previewText: '',
+        style: { ...DEFAULT_STYLE, accentColor: hex('ff5500'), buttonRadius: 12 },
         integrationId: null,
         doc: null,
       },

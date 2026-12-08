@@ -72,7 +72,6 @@ export default interface Resources {
       "automationRestoreErrorTitle": "Failed to restore automation",
       "automationSaveErrorTitle": "Failed to save automation",
       "automationStatusErrorTitle": "Failed to change automation status",
-      "brandKitLoadErrorTitle": "Failed to load the brand kit",
       "broadcastArchiveErrorTitle": "Failed to archive broadcast",
       "broadcastCancelErrorTitle": "Failed to cancel broadcast",
       "broadcastLoadErrorTitle": "Failed to load broadcasts",

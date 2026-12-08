@@ -10,35 +10,28 @@ import {
   Textarea,
 } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PreviewTextField } from '../../components/EmailContentFields.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
 import { blurOf, shownError } from '../../forms/fieldState.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteBrandKitGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { MessageStyle, WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
+import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import {
   zHttpStepInput,
   zWaitStepInput,
   zWaitUntilMomentInput,
 } from '../../generated/site/zod.gen.ts'
-import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf, maxItemsOf } from '../../utils/bounds.ts'
 import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
-import { brandStyle } from '../../utils/messageStyle.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
 import { HttpDryRun } from './HttpStepControls.tsx'
 import { IntegrationControl } from './IntegrationControl.tsx'
 import { MessageControl } from './MessageControl.tsx'
-import type { EmailStepValues } from './MessageControl.tsx'
 import { DateOccurrenceForm, TimeOfDayForm } from './MomentForms.tsx'
 import { stepSchemas } from './stepSchemas.ts'
 import { usePanelForm } from './stepValidator.ts'
@@ -62,42 +55,11 @@ function draftEdit<S extends { draft: object }>(step: S, onEdit: (step: S) => vo
 }
 
 // An email step's panel holds its message, written in Email blocks (ADR 0218): it is one form, whose
-// every change goes back to the flow as the step's draft. A new step has no style yet: its panel
-// gives it the Brand kit's, which the step takes once its form first changes (a step saved before
-// takes the Brand kit's on the server alike).
-function EmailForm(props: StepFormProps<'email'>) {
+// every change goes back to the flow as the step's draft.
+function EmailForm({ step, onEdit, bound }: StepFormProps<'email'>) {
   const { t } = useTranslation()
-  const { style } = props.step.draft
-  if (style !== null) {
-    return <EmailPanel {...props} messageStyle={style} />
-  }
-  return (
-    <QueryBoundary
-      fallback={<BlockSkeleton />}
-      errorTitle={t(($) => $.alerts.brandKitLoadErrorTitle)}
-    >
-      <BrandedEmailPanel {...props} />
-    </QueryBoundary>
-  )
-}
-
-// The panel of a new email step, in the Brand kit's style.
-function BrandedEmailPanel(props: StepFormProps<'email'>) {
-  const { workspaceId } = workspaceRoute.useParams()
-  const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
-  return <EmailPanel {...props} messageStyle={brandStyle(kit)} />
-}
-
-function EmailPanel({
-  step,
-  onEdit,
-  bound,
-  messageStyle,
-}: StepFormProps<'email'> & { messageStyle: MessageStyle }) {
-  const { t } = useTranslation()
-  const defaultValues: EmailStepValues = { ...step.draft, style: messageStyle }
   const form = useAppForm({
-    defaultValues,
+    defaultValues: step.draft,
     listeners: { onChange: ({ formApi }) => onEdit({ ...step, draft: formApi.state.values }) },
   })
 

@@ -68,14 +68,13 @@ export interface TimeOfDayDraft {
 // What the side panel edits of each kind: every field a person types, as the form holds it.
 export interface StepDrafts {
   // `integrationId` null is the Channel's default (ADR 0081). The message is its preview text, its
-  // style and `doc`, its document of Email blocks, null while nothing is written; the server renders
-  // the body from them (ADR 0218). A new step's style is null until its panel gives it the Brand
-  // kit's: a step saved without one takes the Brand kit's on the server.
+  // style (a new step's the Brand kit's) and `doc`, its document of Email blocks, null while nothing
+  // is written; the server renders the body from them (ADR 0218).
   email: {
     integrationId: string | null
     subject: string
     previewText: string
-    style: MessageStyle | null
+    style: MessageStyle
     doc: EmailBlock[] | null
   }
   telegram: {
@@ -623,16 +622,13 @@ export function triggerInputOf(flow: Flow): AutomationTriggerInput | null {
 
 // The Step a draft saves, with its id: the draft as its form holds it (ADR 0206). The server
 // trims what is typed, reads a blank text as none, keeps an HTTP step's stored secret left blank,
-// gives an email step saved without a style the Brand kit's, and renders an email's body from its
-// content when it has a document. Null for a Wait until whose moment is not one to save
-// (waitUntilMomentOf).
+// and renders an email's body from its content when it has a document. Null for a Wait until whose
+// moment is not one to save (waitUntilMomentOf).
 function stepInputOf(step: EditedStep): AutomationStepInput | null {
   const { id } = step
   switch (step.kind) {
-    case 'email': {
-      const { style, ...content } = step.draft
-      return { id, type: 'email', ...content, ...(style !== null && { style }) }
-    }
+    case 'email':
+      return { id, type: 'email', ...step.draft }
     case 'telegram':
       return { id, type: 'telegram', ...step.draft }
     case 'sms':
