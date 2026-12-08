@@ -541,12 +541,12 @@ func (c *InputsImpl) MessageEngagementIn(source external.MessageEngagement) cond
 }
 func (c *InputsImpl) MessageStyleIn(source external.MessageStyleInput) emailblocks.Style {
 	var emailblocksStyle emailblocks.Style
-	emailblocksStyle.BackgroundColor = source.BackgroundColor
-	emailblocksStyle.TextColor = source.TextColor
-	emailblocksStyle.AccentColor = source.AccentColor
-	emailblocksStyle.ButtonTextColor = source.ButtonTextColor
-	emailblocksStyle.HeadingFont = source.HeadingFont
-	emailblocksStyle.BodyFont = source.BodyFont
+	emailblocksStyle.BackgroundColor = c.externalapiHexColorToString(source.BackgroundColor)
+	emailblocksStyle.TextColor = c.externalapiHexColorToString(source.TextColor)
+	emailblocksStyle.AccentColor = c.externalapiHexColorToString(source.AccentColor)
+	emailblocksStyle.ButtonTextColor = c.externalapiHexColorToString(source.ButtonTextColor)
+	emailblocksStyle.HeadingFont = c.externalapiFontFamilyToString(source.HeadingFont)
+	emailblocksStyle.BodyFont = c.externalapiFontFamilyToString(source.BodyFont)
 	emailblocksStyle.ButtonRadius = int32ToInt(source.ButtonRadius)
 	return emailblocksStyle
 }
@@ -1047,6 +1047,12 @@ func (c *InputsImpl) externalapiCreateConfirmationInputToConfirmationsEvidence(s
 	confirmationsEvidence.Brand = source.Brand
 	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
 	return confirmationsEvidence
+}
+func (c *InputsImpl) externalapiFontFamilyToString(source external.FontFamily) string {
+	return string(source)
+}
+func (c *InputsImpl) externalapiHexColorToString(source external.HexColor) string {
+	return string(source)
 }
 func (c *InputsImpl) externalapiHttpStepInputToHttpspecCall(source external.HttpStepInput) httpspec.Call {
 	var httpspecCall httpspec.Call

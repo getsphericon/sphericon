@@ -76,8 +76,9 @@ func TestMCPEmailLintReturnsWarningsAndSavesNothing(t *testing.T) {
 	assert.ElementsMatch(t, before, after, "linting stores nothing")
 }
 
-// A document, a style, a subject or a preview text that cannot render is an error naming the
-// reason; a document is never repaired (ADR 0040).
+// A document, a subject or a preview text that cannot render is an error naming the reason; a
+// document is never repaired (ADR 0040). A style outside the contract's rules is refused as the
+// call's error, naming its field, as a Brand kit's is.
 func TestMCPEmailLintReportsWhatCannotRenderAsAnError(t *testing.T) {
 	env := testhelper.Setup(t)
 	badHeading := []any{map[string]any{"id": "h1", "type": "heading", "props": map[string]any{"level": 9}, "content": []any{}}}
@@ -87,18 +88,18 @@ func TestMCPEmailLintReportsWhatCannotRenderAsAnError(t *testing.T) {
 	}
 
 	heading := lint(t, env, map[string]any{"doc": badHeading}, "templates:read")
-	style := lint(t, env, map[string]any{"doc": paragraphDoc("ok"), "style": badStyle}, "templates:read")
+	refused := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead)), "email_lint",
+		map[string]any{"doc": paragraphDoc("ok"), "style": badStyle})
 	subject := lint(t, env, map[string]any{"subject": "{% if %}", "doc": paragraphDoc("ok")}, "templates:read")
 	preview := lint(t, env, map[string]any{"previewText": "{% if %}", "doc": paragraphDoc("ok")}, "templates:read")
 
 	require.Equal(t, []any{"invalid_content"}, fieldValues(heading.Errors, "code"))
 	headingDetail := object(t, heading.Errors[0], "detail")["untrusted_data"]
-	require.Equal(t, []string{"invalid_content"}, codes(style.Errors))
-	styleDetail := object(t, style.Errors[0], "detail")["untrusted_data"]
 
 	assert.Contains(t, headingDetail, "doc[0].props.level")
 	assert.Empty(t, heading.Warnings)
-	assert.Contains(t, styleDetail, "style.accentColor")
+	assert.True(t, refused.IsError)
+	assert.Contains(t, refused.Text, "style.accentColor")
 	assert.Equal(t, []string{"invalid_content"}, codes(subject.Errors))
 	assert.Equal(t, []string{"invalid_content"}, codes(preview.Errors), "the preview text is rendered into the body")
 }

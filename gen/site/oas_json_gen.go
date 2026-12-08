@@ -37456,27 +37456,27 @@ func (s *MessageStyle) Encode(e *jx.Encoder) {
 func (s *MessageStyle) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("backgroundColor")
-		e.Str(s.BackgroundColor)
+		s.BackgroundColor.Encode(e)
 	}
 	{
 		e.FieldStart("textColor")
-		e.Str(s.TextColor)
+		s.TextColor.Encode(e)
 	}
 	{
 		e.FieldStart("accentColor")
-		e.Str(s.AccentColor)
+		s.AccentColor.Encode(e)
 	}
 	{
 		e.FieldStart("buttonTextColor")
-		e.Str(s.ButtonTextColor)
+		s.ButtonTextColor.Encode(e)
 	}
 	{
 		e.FieldStart("headingFont")
-		e.Str(s.HeadingFont)
+		s.HeadingFont.Encode(e)
 	}
 	{
 		e.FieldStart("bodyFont")
-		e.Str(s.BodyFont)
+		s.BodyFont.Encode(e)
 	}
 	{
 		e.FieldStart("buttonRadius")
@@ -37506,9 +37506,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "backgroundColor":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.BackgroundColor = string(v)
-				if err != nil {
+				if err := s.BackgroundColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37518,9 +37516,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "textColor":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.TextColor = string(v)
-				if err != nil {
+				if err := s.TextColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37530,9 +37526,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "accentColor":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Str()
-				s.AccentColor = string(v)
-				if err != nil {
+				if err := s.AccentColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37542,9 +37536,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "buttonTextColor":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := d.Str()
-				s.ButtonTextColor = string(v)
-				if err != nil {
+				if err := s.ButtonTextColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37554,9 +37546,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "headingFont":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				v, err := d.Str()
-				s.HeadingFont = string(v)
-				if err != nil {
+				if err := s.HeadingFont.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37566,9 +37556,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "bodyFont":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				v, err := d.Str()
-				s.BodyFont = string(v)
-				if err != nil {
+				if err := s.BodyFont.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37654,27 +37642,27 @@ func (s *MessageStyleInput) Encode(e *jx.Encoder) {
 func (s *MessageStyleInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("backgroundColor")
-		e.Str(s.BackgroundColor)
+		s.BackgroundColor.Encode(e)
 	}
 	{
 		e.FieldStart("textColor")
-		e.Str(s.TextColor)
+		s.TextColor.Encode(e)
 	}
 	{
 		e.FieldStart("accentColor")
-		e.Str(s.AccentColor)
+		s.AccentColor.Encode(e)
 	}
 	{
 		e.FieldStart("buttonTextColor")
-		e.Str(s.ButtonTextColor)
+		s.ButtonTextColor.Encode(e)
 	}
 	{
 		e.FieldStart("headingFont")
-		e.Str(s.HeadingFont)
+		s.HeadingFont.Encode(e)
 	}
 	{
 		e.FieldStart("bodyFont")
-		e.Str(s.BodyFont)
+		s.BodyFont.Encode(e)
 	}
 	{
 		e.FieldStart("buttonRadius")
@@ -37704,9 +37692,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "backgroundColor":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.BackgroundColor = string(v)
-				if err != nil {
+				if err := s.BackgroundColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37716,9 +37702,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "textColor":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.TextColor = string(v)
-				if err != nil {
+				if err := s.TextColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37728,9 +37712,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "accentColor":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Str()
-				s.AccentColor = string(v)
-				if err != nil {
+				if err := s.AccentColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37740,9 +37722,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "buttonTextColor":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := d.Str()
-				s.ButtonTextColor = string(v)
-				if err != nil {
+				if err := s.ButtonTextColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37752,9 +37732,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "headingFont":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				v, err := d.Str()
-				s.HeadingFont = string(v)
-				if err != nil {
+				if err := s.HeadingFont.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -37764,9 +37742,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "bodyFont":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				v, err := d.Str()
-				s.BodyFont = string(v)
-				if err != nil {
+				if err := s.BodyFont.Decode(d); err != nil {
 					return err
 				}
 				return nil

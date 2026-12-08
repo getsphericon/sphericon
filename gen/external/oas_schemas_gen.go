@@ -19480,6 +19480,8 @@ func (s *FilterPropertyLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
+type FontFamily string
+
 // One of the Workspace's Frequency caps (ADR 0137): at most `maxMessages` marketing messages to one
 // Destination on the Channel per rolling `periodMinutes`. A cap with a country is for the numbers of
 // that country and outranks the Channel's own; one with no maximum removes the cap there. Every
@@ -19633,6 +19635,8 @@ func (s *HasOperator) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type HexColor string
 
 // Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its
 // status and its remaining recipients send once it lifts, and an Automation's email steps wait.
@@ -21982,54 +21986,53 @@ func (s *MessageSender) UnmarshalText(data []byte) error {
 }
 
 // The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
-// message fields copied when the message is authored and changed for that message alone. A write
-// without one takes the Workspace's Brand kit. Every field is required; a value outside the rules
-// `email_schema` gives is refused with the field and the reason.
+// message fields copied when the message is authored and changed for that message alone, held to the
+// Brand kit's rules. A write without one takes the Workspace's Brand kit. Every field is required.
 // Ref: #/components/schemas/MessageStyle
 type MessageStyle struct {
 	// Color behind the message, `#rrggbb`.
-	BackgroundColor string `json:"backgroundColor"`
+	BackgroundColor HexColor `json:"backgroundColor"`
 	// Color of text, `#rrggbb`.
-	TextColor string `json:"textColor"`
+	TextColor HexColor `json:"textColor"`
 	// Color of buttons and links, `#rrggbb`.
-	AccentColor string `json:"accentColor"`
+	AccentColor HexColor `json:"accentColor"`
 	// Color of the text on a button, `#rrggbb`.
-	ButtonTextColor string `json:"buttonTextColor"`
+	ButtonTextColor HexColor `json:"buttonTextColor"`
 	// Font of headings: a CSS font-family list of web-safe families.
-	HeadingFont string `json:"headingFont"`
+	HeadingFont FontFamily `json:"headingFont"`
 	// Font of body text: a CSS font-family list of web-safe families.
-	BodyFont string `json:"bodyFont"`
+	BodyFont FontFamily `json:"bodyFont"`
 	// Corner radius of a button in pixels, 0 to 32.
 	ButtonRadius int32 `json:"buttonRadius"`
 }
 
 // GetBackgroundColor returns the value of BackgroundColor.
-func (s *MessageStyle) GetBackgroundColor() string {
+func (s *MessageStyle) GetBackgroundColor() HexColor {
 	return s.BackgroundColor
 }
 
 // GetTextColor returns the value of TextColor.
-func (s *MessageStyle) GetTextColor() string {
+func (s *MessageStyle) GetTextColor() HexColor {
 	return s.TextColor
 }
 
 // GetAccentColor returns the value of AccentColor.
-func (s *MessageStyle) GetAccentColor() string {
+func (s *MessageStyle) GetAccentColor() HexColor {
 	return s.AccentColor
 }
 
 // GetButtonTextColor returns the value of ButtonTextColor.
-func (s *MessageStyle) GetButtonTextColor() string {
+func (s *MessageStyle) GetButtonTextColor() HexColor {
 	return s.ButtonTextColor
 }
 
 // GetHeadingFont returns the value of HeadingFont.
-func (s *MessageStyle) GetHeadingFont() string {
+func (s *MessageStyle) GetHeadingFont() FontFamily {
 	return s.HeadingFont
 }
 
 // GetBodyFont returns the value of BodyFont.
-func (s *MessageStyle) GetBodyFont() string {
+func (s *MessageStyle) GetBodyFont() FontFamily {
 	return s.BodyFont
 }
 
@@ -22039,32 +22042,32 @@ func (s *MessageStyle) GetButtonRadius() int32 {
 }
 
 // SetBackgroundColor sets the value of BackgroundColor.
-func (s *MessageStyle) SetBackgroundColor(val string) {
+func (s *MessageStyle) SetBackgroundColor(val HexColor) {
 	s.BackgroundColor = val
 }
 
 // SetTextColor sets the value of TextColor.
-func (s *MessageStyle) SetTextColor(val string) {
+func (s *MessageStyle) SetTextColor(val HexColor) {
 	s.TextColor = val
 }
 
 // SetAccentColor sets the value of AccentColor.
-func (s *MessageStyle) SetAccentColor(val string) {
+func (s *MessageStyle) SetAccentColor(val HexColor) {
 	s.AccentColor = val
 }
 
 // SetButtonTextColor sets the value of ButtonTextColor.
-func (s *MessageStyle) SetButtonTextColor(val string) {
+func (s *MessageStyle) SetButtonTextColor(val HexColor) {
 	s.ButtonTextColor = val
 }
 
 // SetHeadingFont sets the value of HeadingFont.
-func (s *MessageStyle) SetHeadingFont(val string) {
+func (s *MessageStyle) SetHeadingFont(val FontFamily) {
 	s.HeadingFont = val
 }
 
 // SetBodyFont sets the value of BodyFont.
-func (s *MessageStyle) SetBodyFont(val string) {
+func (s *MessageStyle) SetBodyFont(val FontFamily) {
 	s.BodyFont = val
 }
 
@@ -22078,48 +22081,48 @@ func (s *MessageStyle) SetButtonRadius(val int32) {
 // Ref: #/components/schemas/MessageStyleInput
 type MessageStyleInput struct {
 	// Color behind the message, `#rrggbb`.
-	BackgroundColor string `json:"backgroundColor"`
+	BackgroundColor HexColor `json:"backgroundColor"`
 	// Color of text, `#rrggbb`.
-	TextColor string `json:"textColor"`
+	TextColor HexColor `json:"textColor"`
 	// Color of buttons and links, `#rrggbb`.
-	AccentColor string `json:"accentColor"`
+	AccentColor HexColor `json:"accentColor"`
 	// Color of the text on a button, `#rrggbb`.
-	ButtonTextColor string `json:"buttonTextColor"`
+	ButtonTextColor HexColor `json:"buttonTextColor"`
 	// Font of headings: a CSS font-family list of web-safe families.
-	HeadingFont string `json:"headingFont"`
+	HeadingFont FontFamily `json:"headingFont"`
 	// Font of body text: a CSS font-family list of web-safe families.
-	BodyFont string `json:"bodyFont"`
+	BodyFont FontFamily `json:"bodyFont"`
 	// Corner radius of a button in pixels, 0 to 32.
 	ButtonRadius int32 `json:"buttonRadius"`
 }
 
 // GetBackgroundColor returns the value of BackgroundColor.
-func (s *MessageStyleInput) GetBackgroundColor() string {
+func (s *MessageStyleInput) GetBackgroundColor() HexColor {
 	return s.BackgroundColor
 }
 
 // GetTextColor returns the value of TextColor.
-func (s *MessageStyleInput) GetTextColor() string {
+func (s *MessageStyleInput) GetTextColor() HexColor {
 	return s.TextColor
 }
 
 // GetAccentColor returns the value of AccentColor.
-func (s *MessageStyleInput) GetAccentColor() string {
+func (s *MessageStyleInput) GetAccentColor() HexColor {
 	return s.AccentColor
 }
 
 // GetButtonTextColor returns the value of ButtonTextColor.
-func (s *MessageStyleInput) GetButtonTextColor() string {
+func (s *MessageStyleInput) GetButtonTextColor() HexColor {
 	return s.ButtonTextColor
 }
 
 // GetHeadingFont returns the value of HeadingFont.
-func (s *MessageStyleInput) GetHeadingFont() string {
+func (s *MessageStyleInput) GetHeadingFont() FontFamily {
 	return s.HeadingFont
 }
 
 // GetBodyFont returns the value of BodyFont.
-func (s *MessageStyleInput) GetBodyFont() string {
+func (s *MessageStyleInput) GetBodyFont() FontFamily {
 	return s.BodyFont
 }
 
@@ -22129,32 +22132,32 @@ func (s *MessageStyleInput) GetButtonRadius() int32 {
 }
 
 // SetBackgroundColor sets the value of BackgroundColor.
-func (s *MessageStyleInput) SetBackgroundColor(val string) {
+func (s *MessageStyleInput) SetBackgroundColor(val HexColor) {
 	s.BackgroundColor = val
 }
 
 // SetTextColor sets the value of TextColor.
-func (s *MessageStyleInput) SetTextColor(val string) {
+func (s *MessageStyleInput) SetTextColor(val HexColor) {
 	s.TextColor = val
 }
 
 // SetAccentColor sets the value of AccentColor.
-func (s *MessageStyleInput) SetAccentColor(val string) {
+func (s *MessageStyleInput) SetAccentColor(val HexColor) {
 	s.AccentColor = val
 }
 
 // SetButtonTextColor sets the value of ButtonTextColor.
-func (s *MessageStyleInput) SetButtonTextColor(val string) {
+func (s *MessageStyleInput) SetButtonTextColor(val HexColor) {
 	s.ButtonTextColor = val
 }
 
 // SetHeadingFont sets the value of HeadingFont.
-func (s *MessageStyleInput) SetHeadingFont(val string) {
+func (s *MessageStyleInput) SetHeadingFont(val FontFamily) {
 	s.HeadingFont = val
 }
 
 // SetBodyFont sets the value of BodyFont.
-func (s *MessageStyleInput) SetBodyFont(val string) {
+func (s *MessageStyleInput) SetBodyFont(val FontFamily) {
 	s.BodyFont = val
 }
 

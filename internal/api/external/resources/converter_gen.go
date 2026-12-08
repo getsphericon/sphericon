@@ -1952,12 +1952,12 @@ func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) external
 }
 func (c *ConverterImpl) MessageStyleToResource(source emailblocks.Style) external.MessageStyle {
 	var externalapiMessageStyle external.MessageStyle
-	externalapiMessageStyle.BackgroundColor = source.BackgroundColor
-	externalapiMessageStyle.TextColor = source.TextColor
-	externalapiMessageStyle.AccentColor = source.AccentColor
-	externalapiMessageStyle.ButtonTextColor = source.ButtonTextColor
-	externalapiMessageStyle.HeadingFont = source.HeadingFont
-	externalapiMessageStyle.BodyFont = source.BodyFont
+	externalapiMessageStyle.BackgroundColor = external.HexColor(source.BackgroundColor)
+	externalapiMessageStyle.TextColor = external.HexColor(source.TextColor)
+	externalapiMessageStyle.AccentColor = external.HexColor(source.AccentColor)
+	externalapiMessageStyle.ButtonTextColor = external.HexColor(source.ButtonTextColor)
+	externalapiMessageStyle.HeadingFont = external.FontFamily(source.HeadingFont)
+	externalapiMessageStyle.BodyFont = external.FontFamily(source.BodyFont)
 	externalapiMessageStyle.ButtonRadius = count(source.ButtonRadius)
 	return externalapiMessageStyle
 }

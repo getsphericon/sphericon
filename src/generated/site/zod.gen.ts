@@ -1657,18 +1657,18 @@ export const zMessageSender = z.enum(['broadcast', 'automation']);
 
 /**
  * The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
- * message fields copied when the message is authored and changed for that message alone. A write
- * without one takes the Workspace's Brand kit. Every field is required; a value outside the rules
- * `email_schema` gives is refused with the field and the reason.
+ * message fields copied when the message is authored and changed for that message alone, held to
+ * the Brand kit's rules. A write without one takes the Workspace's Brand kit. Every field is
+ * required.
  */
 export const zMessageStyle = z.object({
-  backgroundColor: z.string(),
-  textColor: z.string(),
-  accentColor: z.string(),
-  buttonTextColor: z.string(),
-  headingFont: z.string(),
-  bodyFont: z.string(),
-  buttonRadius: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+  backgroundColor: zHexColor,
+  textColor: zHexColor,
+  accentColor: zHexColor,
+  buttonTextColor: zHexColor,
+  headingFont: zFontFamily,
+  bodyFont: zFontFamily,
+  buttonRadius: z.int().gte(0).lte(32)
 });
 
 /**
@@ -1690,13 +1690,13 @@ export const zEmailBroadcastContent = z.object({
  * which a response gives (ADR 0148)
  */
 export const zMessageStyleInput = z.strictObject({
-  backgroundColor: z.string(),
-  textColor: z.string(),
-  accentColor: z.string(),
-  buttonTextColor: z.string(),
-  headingFont: z.string(),
-  bodyFont: z.string(),
-  buttonRadius: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+  backgroundColor: zHexColor,
+  textColor: zHexColor,
+  accentColor: zHexColor,
+  buttonTextColor: zHexColor,
+  headingFont: zFontFamily,
+  bodyFont: zFontFamily,
+  buttonRadius: z.int().gte(0).lte(32)
 });
 
 /**

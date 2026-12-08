@@ -18,6 +18,8 @@ import (
 )
 
 var regexMap = map[string]ogenregex.Regexp{
+	"^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$": ogenregex.MustCompile("^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$"),
+	"^#[0-9a-fA-F]{6}$":              ogenregex.MustCompile("^#[0-9a-fA-F]{6}$"),
 	"^(?:whsec_)?(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$": ogenregex.MustCompile("^(?:whsec_)?(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$"),
 	"^([01]\\d|2[0-3]):[0-5]\\d$":         ogenregex.MustCompile("^([01]\\d|2[0-3]):[0-5]\\d$"),
 	"^[1-9][0-9]{0,17}$":                  ogenregex.MustCompile("^[1-9][0-9]{0,17}$"),

@@ -70,15 +70,11 @@ func TestSiteTemplatesWithoutAStyleTakeTheBrandKits(t *testing.T) {
 	require.NoError(t, err)
 
 	kit := getBrandKit(t, initech, fixtures.InitechID)
-	assert.Equal(t, siteapi.MessageStyle{
-		BackgroundColor: kit.BackgroundColor, TextColor: kit.TextColor,
-		AccentColor: kit.AccentColor, ButtonTextColor: kit.ButtonTextColor,
-		HeadingFont: kit.HeadingFont, BodyFont: kit.BodyFont, ButtonRadius: kit.ButtonRadius,
-	}, branded.Style)
+	assert.Equal(t, testhelper.SiteKitStyle(kit), branded.Style)
 	assert.Contains(t, branded.Body, "background-color:"+kit.BackgroundColor)
 	defaults := getBrandKit(t, vandelay, fixtures.VandelayID)
 	require.False(t, defaults.Saved)
-	assert.Equal(t, defaults.AccentColor, unbranded.Style.AccentColor)
+	assert.Equal(t, siteapi.HexColor(defaults.AccentColor), unbranded.Style.AccentColor)
 
 	in := brandKitInput()
 	in.BackgroundColor = "#000000"
@@ -172,8 +168,8 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	teal := springStyle
 	teal.AccentColor = "teal"
 	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(teal))}, params)
-	styleRefused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, styleRefused.Errors.Value, "style.accentColor", "a style alone is checked as with a document")
+	styleRefused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, styleRefused.Errors.Value, "style.accentColor", "a style is held to the contract's rules, as the Brand kit's")
 
 	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
 		Name: siteapi.NewOptName("Renamed"),
@@ -214,5 +210,5 @@ func TestSiteTemplatesCreateFromTheBlankForm(t *testing.T) {
 	assert.Empty(t, created.Body)
 	assert.Nil(t, created.Doc, "a blank form makes no document")
 	kit := getBrandKit(t, c, fixtures.AcmeID)
-	assert.Equal(t, kit.AccentColor, created.Style.AccentColor)
+	assert.Equal(t, siteapi.HexColor(kit.AccentColor), created.Style.AccentColor)
 }

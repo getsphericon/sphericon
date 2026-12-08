@@ -85,10 +85,7 @@ func TestSiteEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testing.T)
 
 	require.NoError(t, err)
 	kit := getBrandKit(t, c, fixtures.AcmeID)
-	assert.Equal(t, siteapi.SiteEmailBroadcastContent{Channel: siteapi.SiteEmailBroadcastContentChannelEmail, Style: siteapi.MessageStyle{
-		BackgroundColor: kit.BackgroundColor, TextColor: kit.TextColor, AccentColor: kit.AccentColor, ButtonTextColor: kit.ButtonTextColor,
-		HeadingFont: kit.HeadingFont, BodyFont: kit.BodyFont, ButtonRadius: kit.ButtonRadius,
-	}}, created.Content)
+	assert.Equal(t, siteapi.SiteEmailBroadcastContent{Channel: siteapi.SiteEmailBroadcastContentChannelEmail, Style: testhelper.SiteKitStyle(kit)}, created.Content)
 	assert.True(t, created.SegmentId.Null, "the audience is chosen later (ADR 0202)")
 }
 

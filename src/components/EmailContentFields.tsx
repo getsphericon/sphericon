@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
 import type { EmailDocument, SitePreviewEmailInput } from '../generated/site/types.gen.ts'
-import { zSiteSaveBrandKitInput } from '../generated/site/zod.gen.ts'
+import { zMessageStyleInput } from '../generated/site/zod.gen.ts'
 import { boundsOf } from '../utils/bounds.ts'
 import { NOTHING_BOUND } from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'
@@ -15,8 +15,7 @@ import { BLANK_STYLE } from '../utils/messageStyle.ts'
 import { EmailMessageEditor } from './EmailMessageEditor.tsx'
 import { EmailPreview } from './EmailPreview.tsx'
 
-// A message's style takes the Brand kit's rules (internal/kernel/emailblocks).
-const RADIUS = boundsOf(zSiteSaveBrandKitInput.shape.buttonRadius)
+const RADIUS = boundsOf(zMessageStyleInput.shape.buttonRadius)
 
 // A message's content on email as a form holds it (ADR 0218): what its Preview renders, every field
 // held and the document of Email blocks null while nothing is written.

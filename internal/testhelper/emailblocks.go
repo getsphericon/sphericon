@@ -59,3 +59,21 @@ func ParagraphDocument[D ~[]B, B ~map[string]jx.Raw](text string) D {
 	}
 	return D{B{"type": jx.Raw(`"paragraph"`), "content": jx.Raw(`[{"type":"text","text":` + string(quoted) + `,"styles":{}}]`)}}
 }
+
+// SiteKitStyle is the message style a /site Brand kit gives a message written without one.
+func SiteKitStyle(kit *siteapi.BrandKitResource) siteapi.MessageStyle {
+	return siteapi.MessageStyle{
+		BackgroundColor: siteapi.HexColor(kit.BackgroundColor), TextColor: siteapi.HexColor(kit.TextColor),
+		AccentColor: siteapi.HexColor(kit.AccentColor), ButtonTextColor: siteapi.HexColor(kit.ButtonTextColor),
+		HeadingFont: siteapi.FontFamily(kit.HeadingFont), BodyFont: siteapi.FontFamily(kit.BodyFont), ButtonRadius: kit.ButtonRadius,
+	}
+}
+
+// ExternalKitStyle is the message style an /api Brand kit gives a message written without one.
+func ExternalKitStyle(kit *externalapi.BrandKitResource) externalapi.MessageStyle {
+	return externalapi.MessageStyle{
+		BackgroundColor: externalapi.HexColor(kit.BackgroundColor), TextColor: externalapi.HexColor(kit.TextColor),
+		AccentColor: externalapi.HexColor(kit.AccentColor), ButtonTextColor: externalapi.HexColor(kit.ButtonTextColor),
+		HeadingFont: externalapi.FontFamily(kit.HeadingFont), BodyFont: externalapi.FontFamily(kit.BodyFont), ButtonRadius: kit.ButtonRadius,
+	}
+}

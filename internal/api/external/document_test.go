@@ -42,7 +42,7 @@ func TestExternalTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	assert.Equal(t, "A line for the inbox", res.PreviewText)
 	kit, err := c.BrandKitGet(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, kit.AccentColor, res.Style.AccentColor, "a write without a style takes the Brand kit's")
+	assert.Equal(t, externalapi.HexColor(kit.AccentColor), res.Style.AccentColor, "a write without a style takes the Brand kit's")
 
 	// A read returns the content: an agent copies a Template by reading it and writing a new one.
 	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: res.ID})
@@ -88,14 +88,14 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 	hostileRefused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, hostileRefused.Errors.Value, "doc[0].content[0].href")
 
-	// A style is held to the Brand kit's rules, with a document or without one yet.
+	// A style is held to the Brand kit's rules, the contract's, with a document or without one yet.
 	badStyle := externalapi.NewOptMessageStyleInput(externalapi.MessageStyleInput{
 		BackgroundColor: "#ffffff", TextColor: "#000000", AccentColor: "teal", ButtonTextColor: "#ffffff",
 		HeadingFont: "Arial", BodyFont: "Arial", ButtonRadius: 99,
 	})
 	for _, doc := range []externalapi.EmailDocument{testhelper.Blocks[externalapi.EmailDocument](t, testhelper.ParagraphBlocks("Hi")), nil} {
 		_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: "Bad style", Doc: doc, Style: badStyle})
-		styleRefused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+		styleRefused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		assert.Contains(t, styleRefused.Errors.Value, "style.accentColor")
 		assert.Contains(t, styleRefused.Errors.Value, "style.buttonRadius")
 	}
@@ -132,7 +132,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	assert.JSONEq(t, doc, string(written))
 	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, kit.AccentColor, res.Content.Style.AccentColor, "a write without a style takes the Brand kit's")
+	assert.Equal(t, externalapi.HexColor(kit.AccentColor), res.Content.Style.AccentColor, "a write without a style takes the Brand kit's")
 
 	// An update of the subject alone renders the body again from the stored content.
 	params := externalapi.BroadcastsEmailUpdateParams{ID: res.ID}
@@ -179,7 +179,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	assert.Contains(t, step.Body, "Hello {{ first_name }}")
 	assert.Contains(t, step.Body, "A gift inside", "the preview text is the body's preheader")
 	assert.Equal(t, "A gift inside", step.PreviewText)
-	assert.Equal(t, kit.AccentColor, step.Style.AccentColor, "a step written without a style takes the Brand kit's")
+	assert.Equal(t, externalapi.HexColor(kit.AccentColor), step.Style.AccentColor, "a step written without a style takes the Brand kit's")
 	assert.NotNil(t, step.Doc, "the step carries its document")
 
 	// Read, change the document, write it back: the body is read, never written.

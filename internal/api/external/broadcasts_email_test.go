@@ -58,11 +58,8 @@ func TestExternalEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testin
 	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.EmailBroadcastContent{
-		Channel: externalapi.EmailBroadcastContentChannelEmail,
-		Style: externalapi.MessageStyle{
-			BackgroundColor: kit.BackgroundColor, TextColor: kit.TextColor, AccentColor: kit.AccentColor, ButtonTextColor: kit.ButtonTextColor,
-			HeadingFont: kit.HeadingFont, BodyFont: kit.BodyFont, ButtonRadius: kit.ButtonRadius,
-		},
+		Channel:  externalapi.EmailBroadcastContentChannelEmail,
+		Style:    testhelper.ExternalKitStyle(kit),
 		FromName: externalapi.NilString{Null: true}, FromEmail: externalapi.NilEmailAddress{Null: true},
 	}, created.Content)
 	assert.True(t, created.SegmentId.Null, "the audience is chosen later (ADR 0202)")

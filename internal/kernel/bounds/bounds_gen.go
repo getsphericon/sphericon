@@ -181,7 +181,7 @@ const (
 )
 
 // BrandKitButtonRadius is the corner radius of a Brand kit's buttons, in pixels.
-// From site SiteSaveBrandKitInput.buttonRadius.
+// From site SiteSaveBrandKitInput.buttonRadius, site MessageStyleInput.buttonRadius.
 const (
 	BrandKitButtonRadiusMin = 0
 	BrandKitButtonRadiusMax = 32

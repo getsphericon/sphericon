@@ -1018,12 +1018,12 @@ func (c *InputsImpl) MessageEngagementIn(source site.MessageEngagement) conditio
 }
 func (c *InputsImpl) MessageStyleIn(source site.MessageStyleInput) emailblocks.Style {
 	var emailblocksStyle emailblocks.Style
-	emailblocksStyle.BackgroundColor = source.BackgroundColor
-	emailblocksStyle.TextColor = source.TextColor
-	emailblocksStyle.AccentColor = source.AccentColor
-	emailblocksStyle.ButtonTextColor = source.ButtonTextColor
-	emailblocksStyle.HeadingFont = source.HeadingFont
-	emailblocksStyle.BodyFont = source.BodyFont
+	emailblocksStyle.BackgroundColor = c.siteapiHexColorToString(source.BackgroundColor)
+	emailblocksStyle.TextColor = c.siteapiHexColorToString(source.TextColor)
+	emailblocksStyle.AccentColor = c.siteapiHexColorToString(source.AccentColor)
+	emailblocksStyle.ButtonTextColor = c.siteapiHexColorToString(source.ButtonTextColor)
+	emailblocksStyle.HeadingFont = c.siteapiFontFamilyToString(source.HeadingFont)
+	emailblocksStyle.BodyFont = c.siteapiFontFamilyToString(source.BodyFont)
 	emailblocksStyle.ButtonRadius = int32ToInt(source.ButtonRadius)
 	return emailblocksStyle
 }

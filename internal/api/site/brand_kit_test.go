@@ -144,7 +144,7 @@ func TestSiteBrandKitRecreateMakesNewStartersInTheSavedBrandAndTouchesNothing(t 
 	for _, tpl := range made {
 		stored, err := s.EmailTemplate().Get(ctx, int64(tpl.ID))
 		require.NoError(t, err)
-		assert.Equal(t, "#fafafa", tpl.Style.BackgroundColor, "made in Initech's brand")
+		assert.Equal(t, siteapi.HexColor("#fafafa"), tpl.Style.BackgroundColor, "made in Initech's brand")
 		assert.Contains(t, string(stored.Doc), "Initech, 4120 Freidrich Lane")
 	}
 	buttonTemplate, found := lo.Find(made, func(tpl siteapi.SiteEmailTemplateResource) bool { return tpl.Name == "One button" })

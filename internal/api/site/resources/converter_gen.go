@@ -3135,12 +3135,12 @@ func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) site.Mes
 }
 func (c *ConverterImpl) MessageStyleToResource(source emailblocks.Style) site.MessageStyle {
 	var siteapiMessageStyle site.MessageStyle
-	siteapiMessageStyle.BackgroundColor = source.BackgroundColor
-	siteapiMessageStyle.TextColor = source.TextColor
-	siteapiMessageStyle.AccentColor = source.AccentColor
-	siteapiMessageStyle.ButtonTextColor = source.ButtonTextColor
-	siteapiMessageStyle.HeadingFont = source.HeadingFont
-	siteapiMessageStyle.BodyFont = source.BodyFont
+	siteapiMessageStyle.BackgroundColor = site.HexColor(source.BackgroundColor)
+	siteapiMessageStyle.TextColor = site.HexColor(source.TextColor)
+	siteapiMessageStyle.AccentColor = site.HexColor(source.AccentColor)
+	siteapiMessageStyle.ButtonTextColor = site.HexColor(source.ButtonTextColor)
+	siteapiMessageStyle.HeadingFont = site.FontFamily(source.HeadingFont)
+	siteapiMessageStyle.BodyFont = site.FontFamily(source.BodyFont)
 	siteapiMessageStyle.ButtonRadius = count(source.ButtonRadius)
 	return siteapiMessageStyle
 }

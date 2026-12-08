@@ -35956,6 +35956,46 @@ func (s *FilterPropertyLeafKind) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes FontFamily as json.
+func (s FontFamily) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes FontFamily from json.
+func (s *FontFamily) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode FontFamily to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = FontFamily(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s FontFamily) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *FontFamily) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *FrequencyCap) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -36253,6 +36293,46 @@ func (s HasOperator) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *HasOperator) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes HexColor as json.
+func (s HexColor) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes HexColor from json.
+func (s *HexColor) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode HexColor to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = HexColor(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s HexColor) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *HexColor) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -40642,27 +40722,27 @@ func (s *MessageStyle) Encode(e *jx.Encoder) {
 func (s *MessageStyle) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("backgroundColor")
-		e.Str(s.BackgroundColor)
+		s.BackgroundColor.Encode(e)
 	}
 	{
 		e.FieldStart("textColor")
-		e.Str(s.TextColor)
+		s.TextColor.Encode(e)
 	}
 	{
 		e.FieldStart("accentColor")
-		e.Str(s.AccentColor)
+		s.AccentColor.Encode(e)
 	}
 	{
 		e.FieldStart("buttonTextColor")
-		e.Str(s.ButtonTextColor)
+		s.ButtonTextColor.Encode(e)
 	}
 	{
 		e.FieldStart("headingFont")
-		e.Str(s.HeadingFont)
+		s.HeadingFont.Encode(e)
 	}
 	{
 		e.FieldStart("bodyFont")
-		e.Str(s.BodyFont)
+		s.BodyFont.Encode(e)
 	}
 	{
 		e.FieldStart("buttonRadius")
@@ -40692,9 +40772,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "backgroundColor":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.BackgroundColor = string(v)
-				if err != nil {
+				if err := s.BackgroundColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40704,9 +40782,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "textColor":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.TextColor = string(v)
-				if err != nil {
+				if err := s.TextColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40716,9 +40792,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "accentColor":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Str()
-				s.AccentColor = string(v)
-				if err != nil {
+				if err := s.AccentColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40728,9 +40802,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "buttonTextColor":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := d.Str()
-				s.ButtonTextColor = string(v)
-				if err != nil {
+				if err := s.ButtonTextColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40740,9 +40812,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "headingFont":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				v, err := d.Str()
-				s.HeadingFont = string(v)
-				if err != nil {
+				if err := s.HeadingFont.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40752,9 +40822,7 @@ func (s *MessageStyle) Decode(d *jx.Decoder) error {
 		case "bodyFont":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				v, err := d.Str()
-				s.BodyFont = string(v)
-				if err != nil {
+				if err := s.BodyFont.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40840,27 +40908,27 @@ func (s *MessageStyleInput) Encode(e *jx.Encoder) {
 func (s *MessageStyleInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("backgroundColor")
-		e.Str(s.BackgroundColor)
+		s.BackgroundColor.Encode(e)
 	}
 	{
 		e.FieldStart("textColor")
-		e.Str(s.TextColor)
+		s.TextColor.Encode(e)
 	}
 	{
 		e.FieldStart("accentColor")
-		e.Str(s.AccentColor)
+		s.AccentColor.Encode(e)
 	}
 	{
 		e.FieldStart("buttonTextColor")
-		e.Str(s.ButtonTextColor)
+		s.ButtonTextColor.Encode(e)
 	}
 	{
 		e.FieldStart("headingFont")
-		e.Str(s.HeadingFont)
+		s.HeadingFont.Encode(e)
 	}
 	{
 		e.FieldStart("bodyFont")
-		e.Str(s.BodyFont)
+		s.BodyFont.Encode(e)
 	}
 	{
 		e.FieldStart("buttonRadius")
@@ -40890,9 +40958,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "backgroundColor":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.BackgroundColor = string(v)
-				if err != nil {
+				if err := s.BackgroundColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40902,9 +40968,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "textColor":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.TextColor = string(v)
-				if err != nil {
+				if err := s.TextColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40914,9 +40978,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "accentColor":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Str()
-				s.AccentColor = string(v)
-				if err != nil {
+				if err := s.AccentColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40926,9 +40988,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "buttonTextColor":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := d.Str()
-				s.ButtonTextColor = string(v)
-				if err != nil {
+				if err := s.ButtonTextColor.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40938,9 +40998,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "headingFont":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				v, err := d.Str()
-				s.HeadingFont = string(v)
-				if err != nil {
+				if err := s.HeadingFont.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -40950,9 +41008,7 @@ func (s *MessageStyleInput) Decode(d *jx.Decoder) error {
 		case "bodyFont":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				v, err := d.Str()
-				s.BodyFont = string(v)
-				if err != nil {
+				if err := s.BodyFont.Decode(d); err != nil {
 					return err
 				}
 				return nil

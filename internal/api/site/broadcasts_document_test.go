@@ -100,11 +100,7 @@ func TestSiteBroadcastsWithoutAStyleTakeTheBrandKits(t *testing.T) {
 	require.NoError(t, err)
 
 	kit := getBrandKit(t, c, fixtures.InitechID)
-	assert.Equal(t, siteapi.MessageStyle{
-		BackgroundColor: kit.BackgroundColor, TextColor: kit.TextColor,
-		AccentColor: kit.AccentColor, ButtonTextColor: kit.ButtonTextColor,
-		HeadingFont: kit.HeadingFont, BodyFont: kit.BodyFont, ButtonRadius: kit.ButtonRadius,
-	}, created.Content.Style)
+	assert.Equal(t, testhelper.SiteKitStyle(kit), created.Content.Style)
 	assert.Empty(t, created.Content.Body, "nothing is written yet")
 	assert.Nil(t, created.Content.Doc)
 }
@@ -134,11 +130,16 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	teal.AccentColor = "teal"
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Renamed"
-		in.Content.Style = siteapi.MessageStyleInput(teal)
 		in.Content.Doc = testhelper.SiteBlocks(t, `[{"type":"table"}]`)
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.BroadcastDraftID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Errors.Value, "content.doc[0].type")
+	// A style is held to the contract's rules, as the Brand kit's.
+	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.Name = "Renamed"
+		in.Content.Style = siteapi.MessageStyleInput(teal)
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.BroadcastDraftID)})
+	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Errors.Value, "content.style.accentColor")
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, draft.Name, after.Name, "nothing is stored")

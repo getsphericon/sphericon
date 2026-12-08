@@ -97,8 +97,6 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
-	teal := springStyle
-	teal.AccentColor = "teal"
 
 	for _, tc := range []struct {
 		name   string
@@ -109,10 +107,6 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 			s.Doc = testhelper.SiteBlocks(t, `[{"type":"heading","props":{"level":4}}]`)
 			return s
 		}, "doc[0].props.level"},
-		{"a style outside its rules", func(s siteapi.EmailStepInput) siteapi.EmailStepInput {
-			s.Style = siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(teal))
-			return s
-		}, "style.accentColor"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			broken := tc.step(docStep(t, "Broken", testhelper.ParagraphBlocks("Broken")))

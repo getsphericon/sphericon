@@ -5747,35 +5747,35 @@ export type MessageSender = typeof MessageSender[keyof typeof MessageSender];
 
 /**
  * The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
- * message fields copied when the message is authored and changed for that message alone. A write
- * without one takes the Workspace's Brand kit. Every field is required; a value outside the rules
- * `email_schema` gives is refused with the field and the reason.
+ * message fields copied when the message is authored and changed for that message alone, held to
+ * the Brand kit's rules. A write without one takes the Workspace's Brand kit. Every field is
+ * required.
  */
 export type MessageStyle = {
   /**
    * Color behind the message, `#rrggbb`
    */
-  backgroundColor: string;
+  backgroundColor: HexColor;
   /**
    * Color of text, `#rrggbb`
    */
-  textColor: string;
+  textColor: HexColor;
   /**
    * Color of buttons and links, `#rrggbb`
    */
-  accentColor: string;
+  accentColor: HexColor;
   /**
    * Color of the text on a button, `#rrggbb`
    */
-  buttonTextColor: string;
+  buttonTextColor: HexColor;
   /**
    * Font of headings: a CSS font-family list of web-safe families
    */
-  headingFont: string;
+  headingFont: FontFamily;
   /**
    * Font of body text: a CSS font-family list of web-safe families
    */
-  bodyFont: string;
+  bodyFont: FontFamily;
   /**
    * Corner radius of a button in pixels, 0 to 32
    */
@@ -5790,27 +5790,27 @@ export type MessageStyleInput = {
   /**
    * Color behind the message, `#rrggbb`
    */
-  backgroundColor: string;
+  backgroundColor: HexColor;
   /**
    * Color of text, `#rrggbb`
    */
-  textColor: string;
+  textColor: HexColor;
   /**
    * Color of buttons and links, `#rrggbb`
    */
-  accentColor: string;
+  accentColor: HexColor;
   /**
    * Color of the text on a button, `#rrggbb`
    */
-  buttonTextColor: string;
+  buttonTextColor: HexColor;
   /**
    * Font of headings: a CSS font-family list of web-safe families
    */
-  headingFont: string;
+  headingFont: FontFamily;
   /**
    * Font of body text: a CSS font-family list of web-safe families
    */
-  bodyFont: string;
+  bodyFont: FontFamily;
   /**
    * Corner radius of a button in pixels, 0 to 32
    */

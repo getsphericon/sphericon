@@ -64,8 +64,8 @@ func TestSiteEmailPreviewIsTheBodyASaveStores(t *testing.T) {
 	}
 }
 
-// An invalid document or style is refused as a save refuses it, with every reason under its path in
-// the write, and nothing is stored.
+// An invalid document is refused as a save refuses it, with every reason under its path in the
+// write, and so is a style outside the contract's rules; nothing is stored.
 func TestSiteEmailPreviewRefusesAnInvalidDocumentWithEveryReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -75,15 +75,19 @@ func TestSiteEmailPreviewRefusesAnInvalidDocumentWithEveryReason(t *testing.T) {
 	teal.AccentColor = "teal"
 
 	_, err := c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
-		Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(teal)),
 		Doc: testhelper.Blocks[siteapi.EmailDocument](t,
 			`[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
-
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Errors.Value, "doc[0].props.level")
 	assert.Contains(t, refused.Errors.Value, "doc[1].props.url")
-	assert.Contains(t, refused.Errors.Value, "style.accentColor")
+
+	_, err = c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
+		Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(teal)),
+		Doc:   testhelper.Blocks[siteapi.EmailDocument](t, testhelper.ParagraphBlocks("Hello")),
+	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+	styleRefused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, styleRefused.Errors.Value, "style.accentColor")
 	after := listTemplates(ctx, t, c, fixtures.AcmeID)
 	assert.Equal(t, before, after, "nothing is stored")
 }

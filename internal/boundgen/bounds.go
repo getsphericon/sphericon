@@ -158,6 +158,9 @@ var Bounds = []Bound{
 		Name: "BrandKitButtonRadius", Doc: "is the corner radius of a Brand kit's buttons, in pixels.",
 		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "buttonRadius", Owners: []string{brandKitOwner},
 	},
+	// A message's style takes the Brand kit's rules (ADR 0218); /api's MessageStyleInput, HexColor
+	// and FontFamily are the same places as /site's.
+	{Name: "BrandKitButtonRadius", Spec: site, Schema: "MessageStyleInput", Property: "buttonRadius"},
 	{
 		Name: "PreviewText", Doc: "is the line an inbox shows after a message's subject (ADR 0218).",
 		Spec: site, Schema: "PreviewText", Owners: []string{"internal/kernel/emailrender"},

@@ -15188,6 +15188,12 @@
         "description": "A test of one property of the Event or line a filter is about, its key in a field of its own,\nso a key holding a dot is one key. It names no subject: a filter tests the one object it is\nabout.",
         "additionalProperties": false
       },
+      "FontFamily": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$",
+        "description": "A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206)."
+      },
       "FrequencyCap": {
         "type": "object",
         "required": ["channel", "country", "maxMessages", "periodMinutes"],
@@ -15366,6 +15372,11 @@
         "type": "string",
         "enum": ["has", "doesNotHave"],
         "description": "Whether a Contact has a Tag"
+      },
+      "HexColor": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "description": "A color written `#rrggbb`"
       },
       "HoldReason": {
         "type": "string",
@@ -16191,36 +16202,62 @@
         ],
         "properties": {
           "backgroundColor": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
             "description": "Color behind the message, `#rrggbb`"
           },
           "textColor": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
             "description": "Color of text, `#rrggbb`"
           },
           "accentColor": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
             "description": "Color of buttons and links, `#rrggbb`"
           },
           "buttonTextColor": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
             "description": "Color of the text on a button, `#rrggbb`"
           },
           "headingFont": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FontFamily"
+              }
+            ],
             "description": "Font of headings: a CSS font-family list of web-safe families"
           },
           "bodyFont": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FontFamily"
+              }
+            ],
             "description": "Font of body text: a CSS font-family list of web-safe families"
           },
           "buttonRadius": {
             "type": "integer",
             "format": "int32",
+            "minimum": 0,
+            "maximum": 32,
             "description": "Corner radius of a button in pixels, 0 to 32"
           }
         },
-        "description": "The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's\nmessage fields copied when the message is authored and changed for that message alone. A write\nwithout one takes the Workspace's Brand kit. Every field is required; a value outside the rules\n`email_schema` gives is refused with the field and the reason."
+        "description": "The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's\nmessage fields copied when the message is authored and changed for that message alone, held to\nthe Brand kit's rules. A write without one takes the Workspace's Brand kit. Every field is\nrequired."
       },
       "MessageStyleInput": {
         "type": "object",
@@ -16235,32 +16272,58 @@
         ],
         "properties": {
           "backgroundColor": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
             "description": "Color behind the message, `#rrggbb`"
           },
           "textColor": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
             "description": "Color of text, `#rrggbb`"
           },
           "accentColor": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
             "description": "Color of buttons and links, `#rrggbb`"
           },
           "buttonTextColor": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
             "description": "Color of the text on a button, `#rrggbb`"
           },
           "headingFont": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FontFamily"
+              }
+            ],
             "description": "Font of headings: a CSS font-family list of web-safe families"
           },
           "bodyFont": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FontFamily"
+              }
+            ],
             "description": "Font of body text: a CSS font-family list of web-safe families"
           },
           "buttonRadius": {
             "type": "integer",
             "format": "int32",
+            "minimum": 0,
+            "maximum": 32,
             "description": "Corner radius of a button in pixels, 0 to 32"
           }
         },
