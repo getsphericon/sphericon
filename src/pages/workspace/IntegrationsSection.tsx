@@ -341,9 +341,9 @@ function ProviderInstructions({ channel }: { channel: IntegrationChannel | undef
 interface IntegrationsSectionProps {
   workspace: SiteWorkspaceResource
   channelFilter?: IntegrationChannel | undefined
-  // On a page that is this list alone (a Channel's page), the page's own header holds Add and opens
-  // the create modal through `create`; the section then draws no header of its own, so its title
-  // does not repeat under the page's (docs/standards/ui.md, "Page header").
+  // On a page that opens with this list (a Channel's page), the page's own header holds Add and
+  // opens the create modal through `create`; the section then draws no header of its own, so a
+  // second title does not sit under the page's (docs/standards/ui.md, "Page header").
   create?: { opened: boolean; close: () => void }
 }
 

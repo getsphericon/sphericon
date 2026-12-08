@@ -39,8 +39,10 @@ test('shows the providers and the sending domains', async () => {
     routeMount(emailRoute, { workspaceId: '101' }),
   )
 
-  await expect.element(screen.getByRole('heading', { name: 'Providers' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Email', level: 1 })).toBeInTheDocument()
   await expectAccessible()
+  // The providers open the page under its own title: no second title above them.
+  await expect.element(screen.getByRole('heading', { name: 'Providers' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('heading', { name: 'Domains' })).toBeInTheDocument()
 })
 

@@ -217,18 +217,24 @@ function TokenCreate({
 }
 
 // ApiKeysSection lists the API tokens to every member; creating, renaming and revoking one is
-// offered only with `canManage` (tokens:manage), as the API refuses everyone else.
+// offered only with `canManage` (tokens:manage), as the API refuses everyone else. On a page that
+// opens with this list (API access), the page's own header holds Add and opens the create modal
+// through `create`; the section then draws no header of its own, so a second title does not sit
+// under the page's (docs/standards/ui.md, "Page header").
 export function ApiKeysSection({
   workspaceId,
   canManage,
+  create,
 }: {
   workspaceId: string
   canManage: boolean
+  create?: { opened: boolean; close: () => void }
 }) {
   const { t } = useTranslation()
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const [newSecret, setNewSecret] = useState<string | null>(null)
-  const [createOpened, { open: openCreate, close }] = useDisclosure(false)
+  const [ownOpened, { open: openCreate, close: closeOwn }] = useDisclosure(false)
+  const { opened: createOpened, close } = create ?? { opened: ownOpened, close: closeOwn }
   const closeCreate = () => {
     close()
     setNewSecret(null)
@@ -245,11 +251,13 @@ export function ApiKeysSection({
 
   return (
     <Box>
-      <PageHeader order={4} title={t(($) => $.settings.tokens.title)}>
-        {canManage ? (
-          <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
-        ) : null}
-      </PageHeader>
+      {create ? null : (
+        <PageHeader order={4} title={t(($) => $.settings.tokens.title)}>
+          {canManage ? (
+            <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
+          ) : null}
+        </PageHeader>
+      )}
 
       <Stack>
         <TableRefresh queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
