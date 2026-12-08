@@ -420,7 +420,7 @@ func TestTheWorkspaceListHidesADeletedWorkspaceUnlessFilteredToDeleted(t *testin
 	require.NotNil(t, discardedAt)
 
 	searched := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(testhelper.ID(fixtures.BluthID))})
-	deleted := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: staffeeapi.NewOptStaffWorkspaceReview(staffeeapi.StaffWorkspaceReviewDeleted)})
+	deleted := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: []staffeeapi.StaffWorkspaceReview{staffeeapi.StaffWorkspaceReviewDeleted}})
 
 	assert.Empty(t, searched.Items, "the default list hides Bluth even when searched for")
 	require.Equal(t, []string{fixtures.BluthName}, names(deleted.Items))

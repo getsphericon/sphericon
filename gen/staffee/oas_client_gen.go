@@ -1032,12 +1032,21 @@ func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorksp
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "review",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Review.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
+			if params.Review != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Review {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {

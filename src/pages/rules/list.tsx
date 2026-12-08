@@ -1,4 +1,5 @@
 import { Menu, Stack } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { IconEye, IconPencil, IconPlayerPause, IconTrash, IconUpload } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +10,6 @@ import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteRulesPublishMutation,
   siteRulesDeactivateMutation,
@@ -55,17 +55,7 @@ export function RulesListPage() {
     consequence: t(($) => $.confirmations.deleteRule),
   })
   const listSearch = rulesRoute.useSearch()
-  const { search } = listSearch
   const routeNavigate = rulesRoute.useNavigate()
-  const textFilter = useTableSearch(
-    search,
-    t(($) => $.table.searchName),
-    (value) =>
-      void routeNavigate({
-        search: (prev) => ({ ...prev, search: value, page: 1 }),
-        replace: true,
-      }),
-  )
 
   return (
     <Stack flex={1}>
@@ -73,10 +63,11 @@ export function RulesListPage() {
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
         options={rulesListQuery(workspaceId, listSearch)}
+        search={listSearch}
         loadErrorTitle={t(($) => $.alerts.ruleLoadErrorTitle)}
         collection={t(($) => $.nav.rules)}
         pageHeader={{
-          ...textFilter.header,
+          search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
           add: (
             <AddButtonLink
               label={t(($) => $.rules.addRule)}
@@ -85,18 +76,14 @@ export function RulesListPage() {
             />
           ),
         }}
-        empty={
-          search
-            ? textFilter.empty
-            : {
-                title: t(($) => $.rules.noRecords),
-                action: (
-                  <ButtonLink variant="default" to={rulesCreateRoute.to} params={{ workspaceId }}>
-                    {t(($) => $.rules.addRule)}
-                  </ButtonLink>
-                ),
-              }
-        }
+        empty={{
+          title: t(($) => $.rules.noRecords),
+          action: (
+            <ButtonLink variant="default" to={rulesCreateRoute.to} params={{ workspaceId }}>
+              {t(($) => $.rules.addRule)}
+            </ButtonLink>
+          ),
+        }}
         rowClick={{ link: ruleDetail }}
         columns={[
           {

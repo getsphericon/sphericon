@@ -57,7 +57,7 @@ func TestTheListNarrowsToANameIgnoringCase(t *testing.T) {
 
 	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{
 		WorkspaceId: fixtures.AcmeID,
-		Name:        siteapi.NewOptString("SPRING"),
+		Search:      siteapi.NewOptString("SPRING"),
 	})
 	require.NoError(t, err)
 	names := lo.Map(res.Items, func(b siteapi.SiteBroadcastSummary, _ int) string { return string(b.Name) })

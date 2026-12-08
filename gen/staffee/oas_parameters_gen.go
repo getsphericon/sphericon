@@ -3,6 +3,7 @@
 package staffeeapi
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 
@@ -511,8 +512,8 @@ func decodeStaffWorkspacesGetParams(args [1]string, argsEscaped bool, r *http.Re
 
 // StaffWorkspacesListParams is parameters of StaffWorkspaces_list operation.
 type StaffWorkspacesListParams struct {
-	// Only Workspaces in this review state.
-	Review OptStaffWorkspaceReview `json:",omitempty,omitzero"`
+	// Only Workspaces in one of these review states.
+	Review []StaffWorkspaceReview `json:",omitempty"`
 	// Only Workspaces whose id or name contains this text; the name matches case-insensitively, the id
 	// exactly.
 	Search OptString `json:",omitempty,omitzero"`
@@ -529,7 +530,7 @@ func unpackStaffWorkspacesListParams(packed middleware.Parameters) (params Staff
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Review = v.(OptStaffWorkspaceReview)
+			params.Review = v.([]StaffWorkspaceReview)
 		}
 	}
 	{
@@ -569,43 +570,53 @@ func decodeStaffWorkspacesListParams(args [0]string, argsEscaped bool, r *http.R
 		cfg := uri.QueryParameterDecodingConfig{
 			Name:    "review",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotReviewVal StaffWorkspaceReview
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotReviewVal = StaffWorkspaceReview(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Review.SetTo(paramsDotReviewVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Review.Get(); ok {
+				params.Review = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotReviewVal StaffWorkspaceReview
 					if err := func() error {
-						if err := value.Validate(); err != nil {
+						val, err := d.DecodeValue()
+						if err != nil {
 							return err
 						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotReviewVal = StaffWorkspaceReview(c)
 						return nil
 					}(); err != nil {
 						return err
 					}
+					params.Review = append(params.Review, paramsDotReviewVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				var failures []validate.FieldError
+				for i, elem := range params.Review {
+					if err := func() error {
+						if err := elem.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
 				}
 				return nil
 			}(); err != nil {

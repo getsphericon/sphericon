@@ -410,7 +410,12 @@ test('the list asks the API with the search, the state and the order in the URL'
 
   const { screen } = await renderWithRouter(
     <AutomationsListPage />,
-    withSearch(LIST_ROUTE, { name: 'welcome', state: 'active', sort: 'name', direction: 'desc' }),
+    withSearch(LIST_ROUTE, {
+      search: 'welcome',
+      state: JSON.stringify(['active']),
+      sort: 'name',
+      direction: 'desc',
+    }),
   )
 
   await expect
@@ -422,14 +427,14 @@ test('the list asks the API with the search, the state and the order in the URL'
   await expect
     .poll(() => requested[0])
     .toMatchObject({
-      name: 'welcome',
+      search: 'welcome',
       state: 'active',
       sort: 'name',
       direction: 'desc',
     })
 })
 
-test('typing a name and picking a state put them in the URL search and keep the order', async () => {
+test('typing a name and picking states put them in the URL search and keep the order', async () => {
   worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
 
   const { screen, router } = await renderWithRouter(
@@ -439,27 +444,28 @@ test('typing a name and picking a state put them in the URL search and keep the 
   // Typed once the list has loaded, so the page does not render anew under the pending search.
   await expect.element(screen.getByText('Welcome flow')).toBeInTheDocument()
   await screen.getByRole('textbox', { name: 'Search by name' }).fill(' welcome ')
-  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name', name: 'welcome' })
+  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name', search: 'welcome' })
 
   await screen.getByRole('button', { name: 'Status', exact: true }).click()
-  await screen.getByRole('radio', { name: 'Draft' }).click()
+  await screen.getByRole('checkbox', { name: 'Draft' }).click()
+  await screen.getByRole('checkbox', { name: 'Active' }).click()
   await expect
     .poll(() => router.state.location.search)
-    .toEqual({ sort: 'name', name: 'welcome', state: 'draft' })
+    .toEqual({ sort: 'name', search: 'welcome', state: ['draft', 'active'] })
 })
 
-test('a search that matches nothing offers to clear it, not to create an automation', async () => {
+test('a search that matches nothing offers to clear it and keeps the order, not to create an automation', async () => {
   worker.use(handleSiteAutomationsList({ body: page([]) }))
 
   const { screen, router } = await renderWithRouter(
     <AutomationsListPage />,
-    withSearch(LIST_ROUTE, { name: 'nothing', state: 'draft', sort: 'name' }),
+    withSearch(LIST_ROUTE, { search: 'nothing', state: JSON.stringify(['draft']), sort: 'name' }),
   )
 
-  await expect.element(screen.getByText('No automations match')).toBeInTheDocument()
+  await expect.element(screen.getByText('No matching records')).toBeInTheDocument()
   await expect.element(screen.getByText('No automations', { exact: true })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
-  await expect.poll(() => router.state.location.search).toEqual({})
+  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
 })
 
 test('a sortable header orders the list; the default order is the plain URL', async () => {
@@ -482,7 +488,7 @@ test('a sortable header orders the list; the default order is the plain URL', as
   await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
 })
 
-test('the archive selector starts the toolbar before search at both widths', async () => {
+test('the archive selector starts the toolbar, before the search, at both widths', async () => {
   worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   const checkWidth = async (width: number) => {
@@ -492,7 +498,8 @@ test('the archive selector starts the toolbar before search at both widths', asy
       .getByRole('textbox', { name: 'Search by name' })
       .element()
       .getBoundingClientRect()
-    expect(view.left).toBeLessThan(search.left)
+    // On a narrow screen the toolbar wraps the search under the selector.
+    expect(view.top < search.top || view.left < search.left).toBe(true)
   }
   await checkWidth(1280)
   await checkWidth(390)

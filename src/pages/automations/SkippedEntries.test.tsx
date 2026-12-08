@@ -63,7 +63,7 @@ test('the contact in the URL search filters the list', async () => {
 
   const { screen } = await renderWithRouter(
     <SkippedEntriesPage />,
-    withSearch(ROUTE, { contactId: testId(8) }),
+    withSearch(ROUTE, { search: testId(8) }),
   )
 
   await expect.element(screen.getByText('An enrollment was active')).toBeInTheDocument()
@@ -81,7 +81,7 @@ test('typing a contact id puts it in the URL search, from the first page', async
   await expect.element(screen.getByText('Enrolled before')).toBeInTheDocument()
   await screen.getByRole('textbox', { name: 'Contact ID' }).fill(` ${testId(8)} `)
 
-  await expect.poll(() => router.state.location.search).toEqual({ contactId: testId(8) })
+  await expect.poll(() => router.state.location.search).toEqual({ search: testId(8) })
 })
 
 test('Clear filter empties the field and drops the contact from the URL search', async () => {
@@ -89,7 +89,7 @@ test('Clear filter empties the field and drops the contact from the URL search',
 
   const { screen, router } = await renderWithRouter(
     <SkippedEntriesPage />,
-    withSearch(ROUTE, { contactId: testId(9), page: '2' }),
+    withSearch(ROUTE, { search: testId(9), page: '2' }),
   )
   await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
 

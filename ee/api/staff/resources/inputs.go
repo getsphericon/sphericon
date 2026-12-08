@@ -25,10 +25,10 @@ import (
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend staffStringIn
 // goverter:extend staffIntIn
-// goverter:extend staffReviewIn
 // goverter:extend staffMaxPerDayIn
 type StaffInputs interface {
 	// goverter:map Search | staffSearchIn
+	// goverter:map Review Reviews
 	WorkspacesList(source staffeeapi.StaffWorkspacesListParams) workspaceoversight.ListWorkspacesInput
 	AuditEntries(source staffeeapi.StaffWorkspaceAuditListParams) workspaceoversight.AuditEntriesInput
 
@@ -60,16 +60,6 @@ func staffSearchIn(o staffeeapi.OptString) string { return strings.TrimSpace(o.V
 func staffMaxPerDayIn(v staffeeapi.MaxPerDay) *int {
 	perDay := int(v)
 	return &perDay
-}
-
-// staffReviewIn is the review state a list is filtered by; an absent one is none, which narrows
-// the list to no state.
-func staffReviewIn(c StaffInputs, o staffeeapi.OptStaffWorkspaceReview) abusedetector.Review {
-	v, ok := o.Get()
-	if !ok {
-		return abusedetector.ReviewNone
-	}
-	return c.ReviewIn(v)
 }
 
 // ServiceInputs maps the service API's requests onto the module's inputs: the input direction of

@@ -173,9 +173,9 @@ func (c *InputsImpl) BroadcastSetSegment(source *external.SetBroadcastSegmentInp
 func (c *InputsImpl) BroadcastsListFilter(source external.BroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
 	broadcastsListFilter.Archived = boolIn(source.Archived)
-	// broadcastsListFilter.Name: ignore
+	// broadcastsListFilter.Search: ignore
 	// broadcastsListFilter.Statuses: ignore
-	broadcastsListFilter.Channel = broadcastChannelPtrIn(c, source.Channel)
+	broadcastsListFilter.Channels = broadcastChannelsIn(c, source.Channel)
 	// broadcastsListFilter.Order: ignore
 	return broadcastsListFilter
 }

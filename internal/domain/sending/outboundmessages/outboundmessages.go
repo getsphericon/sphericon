@@ -1288,20 +1288,22 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 	return Result{Outcome: Sent, MessageID: msg.ID}, nil
 }
 
+// TransactionalListFilter narrows the Transactional list: to the recipients that contain Search,
+// ignoring case, and to some statuses (every one when empty).
 type TransactionalListFilter struct {
-	Destination string
-	Status      *outboundmessage.Status
+	Search   string
+	Statuses []outboundmessage.Status
 }
 
 // ListTransactional returns one page of the Workspace's Transactional Outbound messages,
 // most recent first.
 func (m *Module) ListTransactional(ctx context.Context, s *ent.Scoped, p pagination.Params, filter TransactionalListFilter) (pagination.Page[*ent.OutboundMessage], error) {
 	q := s.OutboundMessage().Query().Where(outboundmessage.KindEQ(outboundmessage.KindTransactional))
-	if filter.Destination != "" {
-		q.Where(outboundmessage.DestinationContainsFold(filter.Destination))
+	if filter.Search != "" {
+		q.Where(outboundmessage.DestinationContainsFold(filter.Search))
 	}
-	if filter.Status != nil {
-		q.Where(outboundmessage.StatusEQ(*filter.Status))
+	if len(filter.Statuses) > 0 {
+		q.Where(outboundmessage.StatusIn(filter.Statuses...))
 	}
 	return pagination.List(ctx, p, q.Order(ent.Desc(outboundmessage.FieldID)))
 }

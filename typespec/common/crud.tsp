@@ -25,7 +25,8 @@ interface WorkspaceCrudKept<
   ReadPermissions extends valueof Permission[],
   WritePermissions extends valueof Permission[],
   ListFilter extends {} = {},
-  Detail extends {} = Resource
+  Detail extends {} = Resource,
+  ListItem extends {} = Resource
 > {
   /** List resources for the site UI */
   @listsResource(Resource)
@@ -33,7 +34,7 @@ interface WorkspaceCrudKept<
   @autoRoute
   @requiresPermissions(ReadPermissions)
   list(...ResourceCollectionParameters<Resource>, ...PageQuery, ...ListFilter):
-    | Page<Resource>
+    | Page<ListItem>
     | Problem;
 
   /** Create a resource from the site UI */
@@ -118,7 +119,8 @@ interface WorkspaceCrud<
   ReadPermissions extends valueof Permission[],
   WritePermissions extends valueof Permission[],
   DeletePermissions extends valueof Permission[],
-  ListFilter extends {} = {}
+  ListFilter extends {} = {},
+  ListItem extends {} = Resource
 >
   extends WorkspaceCrudKept<
       Resource,
@@ -126,7 +128,9 @@ interface WorkspaceCrud<
       UpdateInput,
       ReadPermissions,
       WritePermissions,
-      ListFilter
+      ListFilter,
+      Resource,
+      ListItem
     > {
   /** Delete a resource from the site UI */
   @deletesResource(Resource)

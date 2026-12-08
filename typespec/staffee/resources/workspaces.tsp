@@ -205,8 +205,8 @@ enum StaffWorkspaceReview {
 
 /** Search filter of the Workspace list */
 model StaffWorkspaceSearch {
-  /** Only Workspaces in this review state */
-  @query review?: StaffWorkspaceReview;
+  /** Only Workspaces in one of these review states */
+  @query(#{ explode: true }) review?: StaffWorkspaceReview[];
 
   /** Only Workspaces whose id or name contains this text; the name matches case-insensitively,
    * the id exactly */

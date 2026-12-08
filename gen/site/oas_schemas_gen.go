@@ -25464,71 +25464,6 @@ func (o OptControlGroupShare) Ptr() *ControlGroupShare {
 	return &v
 }
 
-// NewOptCountryCode returns new OptCountryCode with value set to v.
-func NewOptCountryCode(v CountryCode) OptCountryCode {
-	return OptCountryCode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCountryCode is optional CountryCode.
-type OptCountryCode struct {
-	Value CountryCode
-	Set   bool
-}
-
-// IsSet returns true if OptCountryCode was set.
-func (o OptCountryCode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCountryCode) Reset() {
-	var v CountryCode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCountryCode) SetTo(v CountryCode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCountryCode) Get() (v CountryCode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCountryCode) Or(d CountryCode) CountryCode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCountryCodeFromPtr returns new OptCountryCode with value set to *v.
-//
-// A nil v is not set.
-func NewOptCountryCodeFromPtr(v *CountryCode) OptCountryCode {
-	if v == nil {
-		return OptCountryCode{}
-	}
-	return NewOptCountryCode(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptCountryCode) Ptr() *CountryCode {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptCustomFieldType returns new OptCustomFieldType with value set to v.
 func NewOptCustomFieldType(v CustomFieldType) OptCustomFieldType {
 	return OptCustomFieldType{
@@ -28599,71 +28534,6 @@ func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
 	return &v
 }
 
-// NewOptSendingSourceKind returns new OptSendingSourceKind with value set to v.
-func NewOptSendingSourceKind(v SendingSourceKind) OptSendingSourceKind {
-	return OptSendingSourceKind{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSendingSourceKind is optional SendingSourceKind.
-type OptSendingSourceKind struct {
-	Value SendingSourceKind
-	Set   bool
-}
-
-// IsSet returns true if OptSendingSourceKind was set.
-func (o OptSendingSourceKind) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSendingSourceKind) Reset() {
-	var v SendingSourceKind
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSendingSourceKind) SetTo(v SendingSourceKind) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSendingSourceKind) Get() (v SendingSourceKind, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSendingSourceKind) Or(d SendingSourceKind) SendingSourceKind {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSendingSourceKindFromPtr returns new OptSendingSourceKind with value set to *v.
-//
-// A nil v is not set.
-func NewOptSendingSourceKindFromPtr(v *SendingSourceKind) OptSendingSourceKind {
-	if v == nil {
-		return OptSendingSourceKind{}
-	}
-	return NewOptSendingSourceKind(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSendingSourceKind) Ptr() *SendingSourceKind {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptSiteAnalyticsRange returns new OptSiteAnalyticsRange with value set to v.
 func NewOptSiteAnalyticsRange(v SiteAnalyticsRange) OptSiteAnalyticsRange {
 	return OptSiteAnalyticsRange{
@@ -28852,71 +28722,6 @@ func NewOptSiteAutomationReportsGetPeriodFromPtr(v *SiteAutomationReportsGetPeri
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteAutomationReportsGetPeriod) Ptr() *SiteAutomationReportsGetPeriod {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteAutomationState returns new OptSiteAutomationState with value set to v.
-func NewOptSiteAutomationState(v SiteAutomationState) OptSiteAutomationState {
-	return OptSiteAutomationState{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteAutomationState is optional SiteAutomationState.
-type OptSiteAutomationState struct {
-	Value SiteAutomationState
-	Set   bool
-}
-
-// IsSet returns true if OptSiteAutomationState was set.
-func (o OptSiteAutomationState) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteAutomationState) Reset() {
-	var v SiteAutomationState
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteAutomationState) SetTo(v SiteAutomationState) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteAutomationState) Get() (v SiteAutomationState, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteAutomationState) Or(d SiteAutomationState) SiteAutomationState {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteAutomationStateFromPtr returns new OptSiteAutomationState with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteAutomationStateFromPtr(v *SiteAutomationState) OptSiteAutomationState {
-	if v == nil {
-		return OptSiteAutomationState{}
-	}
-	return NewOptSiteAutomationState(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteAutomationState) Ptr() *SiteAutomationState {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -29632,71 +29437,6 @@ func NewOptSiteTrackingSourceFromPtr(v *SiteTrackingSource) OptSiteTrackingSourc
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteTrackingSource) Ptr() *SiteTrackingSource {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteTransactionalEmailStatus returns new OptSiteTransactionalEmailStatus with value set to v.
-func NewOptSiteTransactionalEmailStatus(v SiteTransactionalEmailStatus) OptSiteTransactionalEmailStatus {
-	return OptSiteTransactionalEmailStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteTransactionalEmailStatus is optional SiteTransactionalEmailStatus.
-type OptSiteTransactionalEmailStatus struct {
-	Value SiteTransactionalEmailStatus
-	Set   bool
-}
-
-// IsSet returns true if OptSiteTransactionalEmailStatus was set.
-func (o OptSiteTransactionalEmailStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteTransactionalEmailStatus) Reset() {
-	var v SiteTransactionalEmailStatus
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteTransactionalEmailStatus) SetTo(v SiteTransactionalEmailStatus) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteTransactionalEmailStatus) Get() (v SiteTransactionalEmailStatus, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteTransactionalEmailStatus) Or(d SiteTransactionalEmailStatus) SiteTransactionalEmailStatus {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteTransactionalEmailStatusFromPtr returns new OptSiteTransactionalEmailStatus with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteTransactionalEmailStatusFromPtr(v *SiteTransactionalEmailStatus) OptSiteTransactionalEmailStatus {
-	if v == nil {
-		return OptSiteTransactionalEmailStatus{}
-	}
-	return NewOptSiteTransactionalEmailStatus(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteTransactionalEmailStatus) Ptr() *SiteTransactionalEmailStatus {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -42712,6 +42452,256 @@ func (s SiteContactImportsUploadReq) Read(p []byte) (n int, err error) {
 	return s.Data.Read(p)
 }
 
+// A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the
+// list filters by.
+// Ref: #/components/schemas/SiteContactListItem
+type SiteContactListItem struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// The customer's own user id — an alias key. May be null. The tracker and /api write it.
+	SubjectId NilString `json:"subjectId"`
+	// Email address, an alias key.
+	Email string `json:"email"`
+	// Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code is
+	// read with the contact's `country`; one that does not parse is refused on `phone`.
+	Phone string `json:"phone"`
+	// First name.
+	FirstName string `json:"firstName"`
+	// Last name.
+	LastName string `json:"lastName"`
+	// IANA time zone identifier.
+	TimeZone NilTimeZoneName `json:"timeZone"`
+	// ISO 3166-1 alpha-2 country code.
+	Country NilCountryCode `json:"country"`
+	// BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`).
+	Locale string `json:"locale"`
+	// Date of birth.
+	Birthday NilDate `json:"birthday"`
+	// City.
+	City string `json:"city"`
+	// Https URL of the contact's photo.
+	Avatar string `json:"avatar"`
+	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
+	// first use.
+	Tags []string `json:"tags"`
+	// Typed custom field values keyed by the field's machine key. The tracker and /api write them.
+	CustomFields NilJsonObject `json:"customFields"`
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
+	// tag applied or removed.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// The contact's `ChannelState` on email.
+	EmailState ChannelState `json:"emailState"`
+	// The contact's `ChannelState` on sms.
+	SmsState ChannelState `json:"smsState"`
+	// The contact's `ChannelState` on Telegram.
+	TelegramState ChannelState `json:"telegramState"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteContactListItem) GetID() EntityId {
+	return s.ID
+}
+
+// GetSubjectId returns the value of SubjectId.
+func (s *SiteContactListItem) GetSubjectId() NilString {
+	return s.SubjectId
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteContactListItem) GetEmail() string {
+	return s.Email
+}
+
+// GetPhone returns the value of Phone.
+func (s *SiteContactListItem) GetPhone() string {
+	return s.Phone
+}
+
+// GetFirstName returns the value of FirstName.
+func (s *SiteContactListItem) GetFirstName() string {
+	return s.FirstName
+}
+
+// GetLastName returns the value of LastName.
+func (s *SiteContactListItem) GetLastName() string {
+	return s.LastName
+}
+
+// GetTimeZone returns the value of TimeZone.
+func (s *SiteContactListItem) GetTimeZone() NilTimeZoneName {
+	return s.TimeZone
+}
+
+// GetCountry returns the value of Country.
+func (s *SiteContactListItem) GetCountry() NilCountryCode {
+	return s.Country
+}
+
+// GetLocale returns the value of Locale.
+func (s *SiteContactListItem) GetLocale() string {
+	return s.Locale
+}
+
+// GetBirthday returns the value of Birthday.
+func (s *SiteContactListItem) GetBirthday() NilDate {
+	return s.Birthday
+}
+
+// GetCity returns the value of City.
+func (s *SiteContactListItem) GetCity() string {
+	return s.City
+}
+
+// GetAvatar returns the value of Avatar.
+func (s *SiteContactListItem) GetAvatar() string {
+	return s.Avatar
+}
+
+// GetTags returns the value of Tags.
+func (s *SiteContactListItem) GetTags() []string {
+	return s.Tags
+}
+
+// GetCustomFields returns the value of CustomFields.
+func (s *SiteContactListItem) GetCustomFields() NilJsonObject {
+	return s.CustomFields
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteContactListItem) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteContactListItem) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteContactListItem) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetEmailState returns the value of EmailState.
+func (s *SiteContactListItem) GetEmailState() ChannelState {
+	return s.EmailState
+}
+
+// GetSmsState returns the value of SmsState.
+func (s *SiteContactListItem) GetSmsState() ChannelState {
+	return s.SmsState
+}
+
+// GetTelegramState returns the value of TelegramState.
+func (s *SiteContactListItem) GetTelegramState() ChannelState {
+	return s.TelegramState
+}
+
+// SetID sets the value of ID.
+func (s *SiteContactListItem) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetSubjectId sets the value of SubjectId.
+func (s *SiteContactListItem) SetSubjectId(val NilString) {
+	s.SubjectId = val
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteContactListItem) SetEmail(val string) {
+	s.Email = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *SiteContactListItem) SetPhone(val string) {
+	s.Phone = val
+}
+
+// SetFirstName sets the value of FirstName.
+func (s *SiteContactListItem) SetFirstName(val string) {
+	s.FirstName = val
+}
+
+// SetLastName sets the value of LastName.
+func (s *SiteContactListItem) SetLastName(val string) {
+	s.LastName = val
+}
+
+// SetTimeZone sets the value of TimeZone.
+func (s *SiteContactListItem) SetTimeZone(val NilTimeZoneName) {
+	s.TimeZone = val
+}
+
+// SetCountry sets the value of Country.
+func (s *SiteContactListItem) SetCountry(val NilCountryCode) {
+	s.Country = val
+}
+
+// SetLocale sets the value of Locale.
+func (s *SiteContactListItem) SetLocale(val string) {
+	s.Locale = val
+}
+
+// SetBirthday sets the value of Birthday.
+func (s *SiteContactListItem) SetBirthday(val NilDate) {
+	s.Birthday = val
+}
+
+// SetCity sets the value of City.
+func (s *SiteContactListItem) SetCity(val string) {
+	s.City = val
+}
+
+// SetAvatar sets the value of Avatar.
+func (s *SiteContactListItem) SetAvatar(val string) {
+	s.Avatar = val
+}
+
+// SetTags sets the value of Tags.
+func (s *SiteContactListItem) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetCustomFields sets the value of CustomFields.
+func (s *SiteContactListItem) SetCustomFields(val NilJsonObject) {
+	s.CustomFields = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteContactListItem) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteContactListItem) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteContactListItem) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetEmailState sets the value of EmailState.
+func (s *SiteContactListItem) SetEmailState(val ChannelState) {
+	s.EmailState = val
+}
+
+// SetSmsState sets the value of SmsState.
+func (s *SiteContactListItem) SetSmsState(val ChannelState) {
+	s.SmsState = val
+}
+
+// SetTelegramState sets the value of TelegramState.
+func (s *SiteContactListItem) SetTelegramState(val ChannelState) {
+	s.TelegramState = val
+}
+
 // SiteContactOptOutsCreateNoContent is response for SiteContactOptOutsCreate operation.
 type SiteContactOptOutsCreateNoContent struct{}
 
@@ -43043,7 +43033,7 @@ func (*SiteContactsExportOKApplicationOctetStreamHeaders) siteContactsExportRes(
 // Paginated response.
 type SiteContactsListOK struct {
 	// List of items.
-	Items []SiteContactResource `json:"items"`
+	Items []SiteContactListItem `json:"items"`
 	// Page number (1-based).
 	Page int32 `json:"page"`
 	// Page size.
@@ -43055,7 +43045,7 @@ type SiteContactsListOK struct {
 }
 
 // GetItems returns the value of Items.
-func (s *SiteContactsListOK) GetItems() []SiteContactResource {
+func (s *SiteContactsListOK) GetItems() []SiteContactListItem {
 	return s.Items
 }
 
@@ -43080,7 +43070,7 @@ func (s *SiteContactsListOK) GetTotalPages() int32 {
 }
 
 // SetItems sets the value of Items.
-func (s *SiteContactsListOK) SetItems(val []SiteContactResource) {
+func (s *SiteContactsListOK) SetItems(val []SiteContactListItem) {
 	s.Items = val
 }
 

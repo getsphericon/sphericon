@@ -96,6 +96,7 @@ export default defineConfig({
       '@mantine/hooks',
       '@mantine/modals',
       '@mantine/notifications',
+      '@react-querybuilder/mantine',
       '@rjsf/mantine',
       '@rjsf/validator-ajv8',
       '@sphericon/analytics > es-toolkit',
@@ -116,6 +117,7 @@ export default defineConfig({
       'es-toolkit',
       'es-toolkit/compat',
       'libphonenumber-js/min',
+      'react-querybuilder',
       // The dayjs locale data the date inputs load for a Regional format, each a dynamic import
       // (src/utils/dayjsLocale.ts): optimized up front, or the first use reloads the page.
       ...Object.keys(DAYJS_LOCALE_LOADERS).map((name) => `dayjs/locale/${name}.js`),

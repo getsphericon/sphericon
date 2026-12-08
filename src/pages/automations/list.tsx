@@ -10,7 +10,6 @@ import {
   IconUpload,
 } from '@tabler/icons-react'
 import { linkOptions, useNavigate } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
@@ -21,7 +20,6 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteAutomationsPublishMutation,
   siteAutomationsArchiveMutation,
@@ -40,7 +38,6 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { getApiErrorMessage, isPostalAddressRequiredError } from '../../utils/apiErrors.ts'
-import { columnFilters, filterValues } from '../../utils/columnFilters.ts'
 import { draftState } from '../../utils/draftState.ts'
 import { automationsListQuery } from '../../utils/listQueries.ts'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
@@ -122,7 +119,7 @@ export function AutomationsListPage() {
   })
 
   const search = automationsRoute.useSearch()
-  const { archived, name, state, sort, direction } = search
+  const { archived, sort, direction } = search
   const routeNavigate = automationsRoute.useNavigate()
   const automationReport = (record: { id: string }) =>
     linkOptions({ to: automationsReportRoute.to, params: { workspaceId, automationId: record.id } })
@@ -136,16 +133,6 @@ export function AutomationsListPage() {
       search: (prev) => ({ ...prev, ...patch, page: 1 }),
       replace: true,
     })
-  const textFilter = useTableSearch(
-    name,
-    t(($) => $.automations.searchPlaceholder),
-    (value) => changeSearch({ name: value }),
-  )
-  const filtered = Boolean(name || state)
-  const clearFilters = () => {
-    textFilter.header.onClearDraft()
-    void routeNavigate({ search: {}, replace: true })
-  }
 
   // The order on screen: the newest first unless the URL says otherwise, and by name A to Z
   // unless it says Z to A. The default order is the absent params, so the plain URL is the list.
@@ -163,29 +150,18 @@ export function AutomationsListPage() {
     })
   }
 
-  // A search or filter that matches nothing offers to clear it, not to create the first
-  // automation; the archived view is another place, not the list to create in, so its empty state
-  // invites nothing (docs/standards/ui.md, "Empty states").
-  let empty: { title: string; action?: ReactNode } = {
-    title: t(($) => $.automations.noRecords),
-    action: (
-      <Button variant="default" onClick={openCreate}>
-        {t(($) => $.automations.addAutomation)}
-      </Button>
-    ),
-  }
-  if (filtered) {
-    empty = {
-      title: t(($) => $.automations.noMatches),
-      action: (
-        <Button variant="default" onClick={clearFilters}>
-          {t(($) => $.table.clearFilter)}
-        </Button>
-      ),
-    }
-  } else if (archived) {
-    empty = { title: t(($) => $.automations.noArchivedRecords) }
-  }
+  // The archived view is another place, not the list to create in, so its empty state invites
+  // nothing (docs/standards/ui.md, "Empty states").
+  const empty = archived
+    ? { title: t(($) => $.automations.noArchivedRecords) }
+    : {
+        title: t(($) => $.automations.noRecords),
+        action: (
+          <Button variant="default" onClick={openCreate}>
+            {t(($) => $.automations.addAutomation)}
+          </Button>
+        ),
+      }
 
   // A row's actions in the order of docs/standards/ui.md: view, edit, the others. Publish and
   // Deactivate follow the detail page's DraftControls (draftState), so an active automation with
@@ -277,6 +253,7 @@ export function AutomationsListPage() {
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
         options={automationsListQuery(workspaceId, search)}
+        search={search}
         loadErrorTitle={t(($) => $.alerts.automationLoadErrorTitle)}
         collection={t(($) => $.nav.automations)}
         pageHeader={{
@@ -289,26 +266,14 @@ export function AutomationsListPage() {
           ),
           toolbar: (
             <DataGrid.SelectFilter
-              column="status"
-              multiple={false}
+              column="state"
               data={zSiteAutomationState.options.map((value) => ({
                 value,
                 label: t(($) => $.automations.state[value]),
               }))}
             />
           ),
-          ...textFilter.header,
-        }}
-        // The status column filters by the Automation's state, which the URL keeps as `state`.
-        filters={{
-          value: columnFilters({ status: state }),
-          onChange: (next) =>
-            changeSearch({
-              state: zSiteAutomationState
-                .optional()
-                .catch(undefined)
-                .parse(filterValues(next).status),
-            }),
+          search: <DataGrid.GlobalFilter placeholder={t(($) => $.automations.searchPlaceholder)} />,
         }}
         sort={{
           column,
@@ -327,6 +292,9 @@ export function AutomationsListPage() {
             ),
           },
           {
+            // The column shows the status and filters by the state the list's query names, which
+            // tells a draft from a published automation.
+            id: 'state',
             accessorKey: 'status',
             header: t(($) => $.automations.statusLabel),
             filterFn: selectFilterFn,

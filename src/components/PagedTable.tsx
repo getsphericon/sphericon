@@ -1,23 +1,31 @@
-import { EmptyState, Stack, Text, VisuallyHidden } from '@mantine/core'
+import { Button, EmptyState, Stack, Text, VisuallyHidden } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import type { DataGridColumnDef, UseDataGridOptions } from '@mantine/data-grid'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { functionalUpdate } from '@tanstack/react-table'
-import type { ColumnFiltersState, PaginationState, SortingState } from '@tanstack/react-table'
+import type {
+  ColumnVisibilityState,
+  PaginationState,
+  RowData,
+  SortingState,
+} from '@tanstack/react-table'
+import { pick } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { SortDirection } from '../generated/site/types.gen.ts'
 import type { ApiErrorLike } from '../utils/apiErrors.ts'
+import { columnFilters as columnFiltersOf, filterValues } from '../utils/columnFilters.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { DataTable } from './DataTable.tsx'
 import type { RowClick } from './DataTable.tsx'
 import { PageHeader } from './PageHeader.tsx'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
-import { RouteFilterReset } from './TableFilters.tsx'
 import { TableRefresh } from './TableRefresh.tsx'
+import { useTableSearch } from './useTableSearch.tsx'
 
 interface Page {
   items: object[]
@@ -35,9 +43,10 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   loadErrorTitle: string
   // The title of the page or embedded collection.
   collection: string
-  // What the table shows when it has no rows: a heading naming the state, a description only when
-  // it says why or what to do, and one action. An empty list invites the create action; zero
-  // results from a filter offer to clear it (docs/standards/ui.md, "Empty states").
+  // What the table shows when the list has no rows: a heading naming the state, a description only
+  // when it says why or what to do, and one action, which invites the create action. Zero results
+  // from the grid's search offer to clear it, which the table does itself (docs/standards/ui.md,
+  // "Empty states").
   empty: {
     title: string
     description?: string
@@ -52,15 +61,14 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   // The order the server sorts the whole collection in, from the route's search, and the change of
   // it from a sortable column's header; a new order starts again from the first page.
   sort?: Sort
-  // The filters of the list's columns, from the route's search, and the change of them from the
-  // grid's filters (a DataGrid.SelectFilter in the toolbar); a new filter starts again from the
-  // first page.
-  filters?: Filters
-}
-
-interface Filters {
-  value: ColumnFiltersState
-  onChange: (next: ColumnFiltersState) => void
+  // The route's search, which holds the grid's text search and column filters keyed as the list's
+  // query names them: the text search is `search`, a column's filter its column's id. The grid's
+  // own DataGrid.GlobalFilter and filter chips navigate the route, and DataGrid.ClearFilters
+  // resets the filters; a change starts again from the first page.
+  search?: Record<string, unknown>
+  // The grid's column visibility: a column hidden from the start still filters, so a property the
+  // list filters by but does not show is a hidden column.
+  columnVisibility?: ColumnVisibilityState
 }
 
 // The column a list is sorted by (its accessor) and the direction, with the change of either.
@@ -73,10 +81,8 @@ interface Sort {
 interface PageHeaderSlots {
   add?: ReactNode
   // The actions on the table besides Refresh (an export of its rows), each a TableToolbarAction
-  // in its toolbar. The toolbar is the grid's, so a DataGrid.SelectFilter goes in it.
+  // in its toolbar.
   tableActions?: ReactNode
-  draft?: string
-  onClearDraft?: () => void
   view?: ReactNode
   search?: ReactNode
   toolbar?: ReactNode
@@ -121,7 +127,8 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   rowClick,
   onPageChange,
   sort,
-  filters,
+  search,
+  columnVisibility,
   collection,
   pageHeader,
 }: PagedTableProps<TPage, TError, TKey>) {
@@ -135,6 +142,20 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   })
   const items = list.data?.items ?? []
   const sorting: SortingState = sort ? [{ id: sort.column, desc: sort.direction === 'desc' }] : []
+  const navigate = useNavigate()
+  // A change of the grid's search, which starts again from the first page.
+  const changeSearch = (patch: Record<string, unknown>) =>
+    void navigate({ to: '.', search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
+  // The grid's text search is typed faster than a navigation lands: the field shows what is typed
+  // and the route gets it 300 ms after the last keystroke (useTableSearch).
+  const text = useTableSearch(
+    typeof search?.search === 'string' ? search.search : undefined,
+    (next) => changeSearch({ search: next }),
+  )
+  // The route's params of the grid's search: the text search and each filtering column's id.
+  const ids = filterIds(columns)
+  const unfiltered = Object.fromEntries(ids.map((id) => [id, undefined]))
+  const searched = ['search', ...ids].some((key) => search?.[key] !== undefined)
 
   return (
     <>
@@ -174,17 +195,29 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
               }
             },
           }),
-          ...(filters && {
-            manualFiltering: true,
-            columnFilters: filters.value,
-            onColumnFiltersChange: (update) =>
-              filters.onChange(functionalUpdate(update, filters.value)),
-          }),
+          ...(search &&
+            gridSearch(pick(search, ids), text, (filters) =>
+              changeSearch({ ...unfiltered, ...filters }),
+            )),
+          ...(columnVisibility && { columnVisibility }),
         }}
         emptyState={
-          <EmptyState title={empty.title} description={empty.description}>
-            {empty.action ? <EmptyState.Actions>{empty.action}</EmptyState.Actions> : null}
-          </EmptyState>
+          searched ? (
+            <EmptyState title={t(($) => $.table.noSearchResults)}>
+              <EmptyState.Actions>
+                <Button
+                  variant="default"
+                  onClick={() => changeSearch({ ...unfiltered, search: undefined })}
+                >
+                  {t(($) => $.table.clearFilter)}
+                </Button>
+              </EmptyState.Actions>
+            </EmptyState>
+          ) : (
+            <EmptyState title={empty.title} description={empty.description}>
+              {empty.action ? <EmptyState.Actions>{empty.action}</EmptyState.Actions> : null}
+            </EmptyState>
+          )
         }
       >
         {/* The grid places its toolbar by the element's type, so it is a child of its own. */}
@@ -199,6 +232,43 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
       </DataTable>
     </>
   )
+}
+
+// The ids of the columns that filter (a `filterFn`), each the name of its filter in the route's
+// search.
+function filterIds<T extends RowData>(columns: DataGridColumnDef<T>[]): string[] {
+  return columns.flatMap((column) => {
+    if (!column.filterFn) {
+      return []
+    }
+    const id = column.id ?? ('accessorKey' in column ? String(column.accessorKey) : undefined)
+    return id === undefined ? [] : [id]
+  })
+}
+
+// gridSearch is the grid's text search and column filters over the route's search: `filters` are
+// the route's values of the filtering columns, and `onFilters` gets the grid's next ones.
+function gridSearch<T extends RowData>(
+  filters: Record<string, unknown>,
+  text: { value: string; change: (text: string) => void },
+  onFilters: (filters: Record<string, unknown>) => void,
+): Pick<
+  UseDataGridOptions<T>,
+  | 'manualFiltering'
+  | 'globalFilter'
+  | 'onGlobalFilterChange'
+  | 'columnFilters'
+  | 'onColumnFiltersChange'
+> {
+  const columnFilters = columnFiltersOf(filters)
+  return {
+    manualFiltering: true,
+    globalFilter: text.value,
+    onGlobalFilterChange: (update) => text.change(functionalUpdate(update, text.value)),
+    columnFilters,
+    onColumnFiltersChange: (update) =>
+      onFilters(filterValues(functionalUpdate(update, columnFilters))),
+  }
 }
 
 // serverPage is the grid's pagination over the server's page of the list: the page shown, the
@@ -223,8 +293,9 @@ function serverPage(
 // The toolbar above the rows, its items the grid toolbar's own, which wraps them on a narrow
 // screen. A full-page list puts its page header above the grid, the collection's name as the title
 // and the add control at its right, then this toolbar: view, search and filters at the left, the
-// table's actions as icons at the right (filter reset, `tableActions`, Refresh), past the toolbar's
-// spacer. Embedded lists name the collection where the filters go.
+// table's actions as icons at the right (`tableActions`, Refresh), past the toolbar's spacer.
+// Embedded lists name the collection where the filters go. The grid's own Clear filters follows the
+// filters, shown while one is set.
 function PagedTableToolbar({
   collection,
   pageHeader,
@@ -239,9 +310,9 @@ function PagedTableToolbar({
       {pageHeader?.view}
       {pageHeader?.search}
       {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
+      <DataGrid.ClearFilters />
       {/* The grid toolbar's own spacer, which its default toolbar puts before its actions. */}
       <div data-toolbar-spacer />
-      <RouteFilterReset draft={pageHeader?.draft} onClearDraft={pageHeader?.onClearDraft} />
       {pageHeader?.tableActions}
       <TableRefresh queryKey={queryKey} />
     </>

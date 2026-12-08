@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -77,6 +79,14 @@ const (
 	// ReviewDeleted: in the deletion window or erased (ADR 0043); every other list hides them.
 	ReviewDeleted Review = "deleted"
 )
+
+// Reviews is the Workspace filter of any of some review states; none is every live Workspace.
+func Reviews(rs []Review) predicate.Workspace {
+	if len(rs) == 0 {
+		return ReviewNone.Predicate()
+	}
+	return workspace.Or(lo.Map(rs, func(r Review, _ int) predicate.Workspace { return r.Predicate() })...)
+}
 
 // Predicate is the Workspace filter a review state names. Every list but the deleted one hides
 // the deleted Workspaces (workspaces.Live).

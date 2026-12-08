@@ -1,5 +1,6 @@
 import type {
   ChannelConsent,
+  ChannelState,
   ChannelStateChannel,
   ContactConsent,
 } from '../../generated/site/types.gen.ts'
@@ -11,4 +12,13 @@ export function channelConsent(
   channel: ChannelStateChannel,
 ): ChannelConsent | undefined {
   return data?.channels.find((entry) => entry.channel === channel)
+}
+
+// The color a Channel state shows in, wherever a Contact's state is a badge.
+export const channelStateColors: Record<ChannelState, string> = {
+  none: 'gray',
+  may_receive: 'teal',
+  needs_confirmation: 'yellow',
+  opted_out: 'red',
+  suppressed: 'red',
 }

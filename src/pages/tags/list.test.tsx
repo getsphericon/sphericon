@@ -72,5 +72,5 @@ test('a tag opens the contacts that carry it', async () => {
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(contactsRoute, { workspaceId: '101' }).initialPath)
-  expect(router.state.location.search).toEqual({ tag: 'vip' })
+  expect(router.state.location.search).toEqual({ tags: ['vip'] })
 })

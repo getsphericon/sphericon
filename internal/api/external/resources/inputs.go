@@ -52,6 +52,7 @@ import (
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend broadcastChannelPtrIn
 // goverter:extend stringPatch
 // goverter:extend revisionIn
 // goverter:extend revisionPtrIn
@@ -112,7 +113,6 @@ import (
 // goverter:extend nilObjectIn
 // goverter:extend nilObjectPatch
 // goverter:extend customFieldTypePatch
-// goverter:extend broadcastChannelPtrIn
 // goverter:extend consentIn
 // goverter:extend engagementTrackingIn
 // goverter:extend engagementTrackingObservationIn
@@ -155,7 +155,8 @@ type Inputs interface {
 	// goverter:map Content | telegramContentPatch
 	TelegramBroadcastUpdate(source *externalapi.UpdateTelegramBroadcastInput) broadcasts.UpdateInput
 	// The list's filter: the API lists every status and name, the newest first (the zero Order).
-	// goverter:ignore Name Statuses Order
+	// goverter:map Channel Channels | broadcastChannelsIn
+	// goverter:ignore Search Statuses Order
 	BroadcastsListFilter(source externalapi.BroadcastsListParams) broadcasts.ListFilter
 	BroadcastSchedule(source *externalapi.ScheduleBroadcastInput) broadcasts.ScheduleInput
 	BroadcastSetSegment(source *externalapi.SetBroadcastSegmentInput) broadcasts.SetSegmentInput
@@ -904,9 +905,18 @@ func telegramContentPatch(c Inputs, o externalapi.OptTelegramBroadcastContentInp
 	return c.TelegramBroadcastContentPatch(in)
 }
 
-// broadcastChannelPtrIn is the Channel a list is narrowed to: nil for every Channel.
+// broadcastChannelPtrIn is the Channel a Segment preview is narrowed to: nil for every Channel.
 func broadcastChannelPtrIn(c Inputs, o externalapi.OptBroadcastChannel) *channels.Channel {
 	return convert.PtrVia(o, c.BroadcastChannel)
+}
+
+// broadcastChannelsIn is the Channels a list is narrowed to: none for every Channel.
+func broadcastChannelsIn(c Inputs, o externalapi.OptBroadcastChannel) []channels.Channel {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return []channels.Channel{c.BroadcastChannel(v)}
 }
 
 // errUnknownProvider: a config whose kind the contract does not know, which the decoder never

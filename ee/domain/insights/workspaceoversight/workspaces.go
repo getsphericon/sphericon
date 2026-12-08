@@ -101,11 +101,11 @@ func (m *Module) scopeOver(ctx context.Context, workspaceID int64) (*ent.Scoped,
 	return m.ent.Scoped(w.ID), nil
 }
 
-// ListWorkspacesInput narrows the console's Workspace list: to a review state, and to the
+// ListWorkspacesInput narrows the console's Workspace list: to any of some review states, and to the
 // Workspaces whose name contains Search or whose id it is. Its zero value lists every live Workspace.
 type ListWorkspacesInput struct {
-	Review abusedetector.Review
-	Search string
+	Reviews []abusedetector.Review
+	Search  string
 }
 
 // ListWorkspaces is one page of every Workspace, newest first, optionally only those
@@ -125,7 +125,7 @@ func (m *Module) ListWorkspaces(ctx context.Context, in ListWorkspacesInput, p p
 		}
 		q = q.Where(entworkspace.Or(match...))
 	}
-	return pagination.List(ctx, p, q.Where(in.Review.Predicate()).Order(ent.Desc(entworkspace.FieldID)))
+	return pagination.List(ctx, p, q.Where(abusedetector.Reviews(in.Reviews)).Order(ent.Desc(entworkspace.FieldID)))
 }
 
 // WorkspaceDetail is what the Staff console shows of one Workspace.

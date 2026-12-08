@@ -8,10 +8,10 @@ import { preload } from '../../../../../utils/preload.ts'
 export const Route = createFileRoute(
   '/workspaces/$workspaceId/automations/$automationId/skipped-entries',
 )({
-  // The contact filter and the page, so a filtered list is linkable. Coerced because the router
-  // parses an all-digit value back to a number.
+  // The grid's text search, the id of the one contact the list keeps, and the page, so a filtered
+  // list is linkable. Coerced because the router parses an all-digit value back to a number.
   validateSearch: z.object({
-    contactId: z.coerce.string().optional().catch(undefined),
+    search: z.coerce.string().optional().catch(undefined),
     page: pageParam,
   }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },

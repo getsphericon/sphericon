@@ -1,7 +1,8 @@
-import { Badge, EmptyState, Group, Menu, Stack } from '@mantine/core'
+import { Badge, Button, EmptyState, Menu, Stack } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { IconPencil } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { functionalUpdate } from '@tanstack/react-table'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -11,7 +12,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -30,9 +30,8 @@ export function CustomFieldsListPage() {
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const { search } = customFieldsRoute.useSearch()
   const navigate = customFieldsRoute.useNavigate()
-  const textFilter = useTableSearch(
+  const text = useTableSearch(
     search,
-    t(($) => $.table.searchField),
     (value) => void navigate({ search: { search: value }, replace: true }),
   )
   const canManage = can(workspace, 'custom_fields:manage')
@@ -41,18 +40,6 @@ export function CustomFieldsListPage() {
     <Stack flex={1}>
       <PageHeader title={t(($) => $.nav.customFields)} />
 
-      <Group gap="xs">
-        {textFilter.header.search}
-        <Group ml="auto" gap="xs">
-          <RouteFilterReset
-            draft={textFilter.header.draft}
-            onClearDraft={textFilter.header.onClearDraft}
-          />
-          <TableRefresh
-            queryKey={siteCustomFieldsListOptions({ path: { workspaceId } }).queryKey}
-          />
-        </Group>
-      </Group>
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.alerts.customFieldLoadErrorTitle)}
@@ -60,8 +47,8 @@ export function CustomFieldsListPage() {
         <CustomFieldsTable
           workspaceId={workspaceId}
           canManage={canManage}
-          search={search}
-          clearSearch={textFilter.empty.action}
+          text={text}
+          onClearSearch={() => void navigate({ search: {}, replace: true })}
         />
       </QueryBoundary>
     </Stack>
@@ -71,28 +58,30 @@ export function CustomFieldsListPage() {
 function CustomFieldsTable({
   workspaceId,
   canManage,
-  search,
-  clearSearch,
+  text,
+  onClearSearch,
 }: {
   workspaceId: string
   canManage: boolean
-  search: string | undefined
-  clearSearch: ReactNode
+  text: { value: string; change: (text: string) => void }
+  onClearSearch: () => void
 }) {
   const { t } = useTranslation()
   const records = useSuspenseQuery(siteCustomFieldsListOptions({ path: { workspaceId } })).data
     .items
   const [editing, setEditing] = useState<SiteCustomFieldResource | null>(null)
 
-  const term = search?.toLowerCase() ?? ''
-  const matches = records.filter(
-    (field) => field.name.toLowerCase().includes(term) || field.key.toLowerCase().includes(term),
-  )
   return (
     <>
       <DataTable
         withTableBorder
-        data={matches}
+        data={records}
+        // The catalogue comes whole, so the grid searches its names and keys itself; the route
+        // keeps the text.
+        options={{
+          globalFilter: text.value,
+          onGlobalFilterChange: (update) => text.change(functionalUpdate(update, text.value)),
+        }}
         emptyState={
           records.length === 0 ? (
             <EmptyState
@@ -101,7 +90,11 @@ function CustomFieldsTable({
             />
           ) : (
             <EmptyState title={t(($) => $.table.noSearchResults)}>
-              <EmptyState.Actions>{clearSearch}</EmptyState.Actions>
+              <EmptyState.Actions>
+                <Button variant="default" onClick={onClearSearch}>
+                  {t(($) => $.table.clearFilter)}
+                </Button>
+              </EmptyState.Actions>
             </EmptyState>
           )
         }
@@ -122,6 +115,7 @@ function CustomFieldsTable({
           {
             accessorKey: 'type',
             header: t(($) => $.customFields.typeLabel),
+            enableGlobalFilter: false,
             cell: ({ row: { original: record } }) => (
               <Badge variant="light">{t(($) => $.customFields.types[record.type])}</Badge>
             ),
@@ -143,7 +137,15 @@ function CustomFieldsTable({
               ) : null,
           },
         ]}
-      />
+      >
+        <DataGrid.Toolbar>
+          <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchField)} />
+          <div data-toolbar-spacer />
+          <TableRefresh
+            queryKey={siteCustomFieldsListOptions({ path: { workspaceId } }).queryKey}
+          />
+        </DataGrid.Toolbar>
+      </DataTable>
       <CustomFieldEditModal id={editing?.id ?? null} onClose={() => setEditing(null)} />
     </>
   )

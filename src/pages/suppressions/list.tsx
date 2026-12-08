@@ -1,30 +1,21 @@
-import { EmptyState, Badge, Button, Group, Menu, Modal, Stack, Switch, Text } from '@mantine/core'
+import { Badge, Button, Menu, Modal, Stack, Switch, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconLockOpen } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { functionalUpdate } from '@tanstack/react-table'
-import type { PaginationState } from '@tanstack/react-table'
+import { useQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
-import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
-import { DataTable } from '../../components/DataTable.tsx'
-import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddButton } from '../../components/PageHeader.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
-import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { RouteFilterReset } from '../../components/TableFilters.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
-import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSuppressionsCreateMutation,
   siteSuppressionsDeleteMutation,
-  siteSuppressionsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteCreateSuppressionInput,
@@ -37,6 +28,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
+import { suppressionsListQuery } from '../../utils/listQueries.ts'
 import { can } from '../../utils/permissions.ts'
 import { isErasedNumber } from '../../utils/phone.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -86,155 +78,6 @@ const destinationField: Record<
   },
 }
 
-// The list grows automatically (bounces/complaints), so it is paginated
-// server-side rather than rendering only the first page.
-const PAGE_SIZE = 20
-
-function listOptions(
-  workspaceId: string,
-  { page, lifted, search }: { page: number; lifted: boolean; search: string | undefined },
-) {
-  return siteSuppressionsListOptions({
-    path: { workspaceId },
-    query: { page, pageSize: PAGE_SIZE, lifted, ...(search && { search }) },
-  })
-}
-
-// SuppressionsTable is one page of the list; the page's boundary shows its first load and a
-// failure.
-function SuppressionsTable({
-  workspaceId,
-  page,
-  lifted,
-  search,
-  canManage,
-  fetching,
-  onPageChange,
-  onLift,
-  onCreate,
-}: {
-  workspaceId: string
-  page: number
-  lifted: boolean
-  search: string | undefined
-  canManage: boolean
-  fetching: boolean
-  onPageChange: (page: number) => void
-  onLift: (id: string) => void
-  onCreate: () => void
-}) {
-  const { t } = useTranslation()
-  const navigate = suppressionsRoute.useNavigate()
-  const { items: records, totalItems } = useSuspenseQuery(
-    listOptions(workspaceId, { page, lifted, search }),
-  ).data
-  const pagination: PaginationState = { pageIndex: page - 1, pageSize: PAGE_SIZE }
-
-  return (
-    <DataTable
-      striped
-      rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
-      withTableBorder
-      data={records}
-      loading={fetching}
-      loadingVariant="bar"
-      options={{
-        manualPagination: true,
-        pagination,
-        rowCount: totalItems,
-        onPaginationChange: (update) =>
-          onPageChange(functionalUpdate(update, pagination).pageIndex + 1),
-      }}
-      emptyState={
-        <EmptyState
-          title={search ? t(($) => $.table.noSearchResults) : t(($) => $.suppressions.empty)}
-        >
-          {search ? (
-            <EmptyState.Actions>
-              <Button
-                variant="default"
-                onClick={() =>
-                  void navigate({
-                    search: (prev) => ({ ...prev, search: undefined, page: 1 }),
-                  })
-                }
-              >
-                {t(($) => $.table.clearFilter)}
-              </Button>
-            </EmptyState.Actions>
-          ) : null}
-          {!search && canManage ? (
-            <EmptyState.Actions>
-              <Button variant="default" onClick={onCreate}>
-                {t(($) => $.suppressions.addSuppression)}
-              </Button>
-            </EmptyState.Actions>
-          ) : null}
-        </EmptyState>
-      }
-      columns={[
-        {
-          accessorKey: 'destination',
-          header: t(($) => $.suppressions.destinationColumn),
-          cell: ({ row: { original: record } }) =>
-            record.channel === 'sms' && isErasedNumber(record.destination) ? (
-              <Text size="sm" c="dimmed" fs="italic">
-                {t(($) => $.suppressions.erasedNumber)}
-              </Text>
-            ) : (
-              <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
-                {record.destination}
-              </ContactProfileLink>
-            ),
-        },
-        {
-          accessorKey: 'channel',
-          header: t(($) => $.suppressions.channelLabel),
-          cell: ({ row: { original: record } }) => channelLabel[record.channel](t),
-        },
-        {
-          accessorKey: 'reason',
-          header: t(($) => $.suppressions.reasonColumn),
-          cell: ({ row: { original: record } }) => (
-            <Badge variant="light" color={REASON_COLORS[record.reason]}>
-              {t(($) => $.suppressions.reasons[record.reason])}
-            </Badge>
-          ),
-        },
-        {
-          id: 'actions',
-          header: '',
-          meta: { type: 'actions' },
-          cell: ({ row: { original: record } }) => {
-            if (record.liftedAt) {
-              return (
-                <Badge variant="light" color="gray">
-                  {t(($) => $.suppressions.liftedBadge)}
-                </Badge>
-              )
-            }
-            if (!canManage) {
-              return null
-            }
-            return (
-              <RowActionsMenu>
-                <Menu.Item
-                  leftSection={<IconLockOpen size={16} />}
-                  onClick={() => onLift(record.id)}
-                >
-                  {t(($) => $.suppressions.lift)}
-                </Menu.Item>
-              </RowActionsMenu>
-            )
-          },
-        },
-      ]}
-    >
-      <DataGrid.Footer withPageSize={false} />
-    </DataTable>
-  )
-}
-
 // SuppressionsListPage manages the workspace do-not-send list: hard bounces and
 // complaints land here automatically; destinations can also be added manually.
 // The send path skips every active destination listed here; a lifted one stays as a record
@@ -244,24 +87,9 @@ function SuppressionsTable({
 export function SuppressionsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = suppressionsRoute.useParams()
-  const { page, lifted, search } = suppressionsRoute.useSearch()
+  const search = suppressionsRoute.useSearch()
   const navigate = suppressionsRoute.useNavigate()
   const setPage = (next: number) => void navigate({ search: withPage(next) })
-  // The table reads deferred copies, so while another page or the lifted list loads the table
-  // it replaces stays up under its loader instead of falling back to the skeleton, and the
-  // pager and the switch answer at once.
-  const shownSearch = useDeferredValue(search)
-  const textFilter = useTableSearch(
-    search,
-    t(($) => $.table.searchDestination),
-    (value) =>
-      void navigate({
-        search: (prev) => ({ ...prev, search: value, page: 1 }),
-        replace: true,
-      }),
-  )
-  const shownPage = useDeferredValue(page)
-  const shownLifted = useDeferredValue(lifted)
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canManage = can(workspace, 'suppressions:manage')
@@ -279,58 +107,99 @@ export function SuppressionsListPage() {
 
   return (
     <Stack flex={1}>
-      <PageHeader title={t(($) => $.suppressions.title)}>
-        {canManage ? (
-          <AddButton label={t(($) => $.suppressions.addSuppression)} onClick={openCreate} />
-        ) : null}
-      </PageHeader>
-
-      <Group justify="space-between">
-        <Group gap="xs">
-          <Switch
-            size="xs"
-            label={t(($) => $.suppressions.showLifted)}
-            checked={lifted}
-            onChange={(event) => {
-              const next = event.currentTarget.checked
-              void navigate({
-                search: (prev) => ({ ...prev, lifted: next, page: 1 }),
-                replace: true,
-              })
-            }}
-          />
-          {textFilter.header.search}
-        </Group>
-        <Group gap="xs">
-          <RouteFilterReset
-            draft={textFilter.header.draft}
-            onClearDraft={textFilter.header.onClearDraft}
-          />
-          <TableRefresh
-            queryKey={
-              listOptions(workspaceId, {
-                page: shownPage,
-                lifted: shownLifted,
-                search: shownSearch,
-              }).queryKey
-            }
-          />
-        </Group>
-      </Group>
-
-      <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.suppressions.loadError)}>
-        <SuppressionsTable
-          workspaceId={workspaceId}
-          page={shownPage}
-          lifted={shownLifted}
-          search={shownSearch}
-          canManage={canManage}
-          fetching={page !== shownPage || lifted !== shownLifted || search !== shownSearch}
-          onPageChange={setPage}
-          onLift={onLift}
-          onCreate={openCreate}
-        />
-      </QueryBoundary>
+      <PagedTable
+        onPageChange={setPage}
+        options={suppressionsListQuery(workspaceId, search)}
+        search={search}
+        loadErrorTitle={t(($) => $.suppressions.loadError)}
+        collection={t(($) => $.suppressions.title)}
+        pageHeader={{
+          add: canManage ? (
+            <AddButton label={t(($) => $.suppressions.addSuppression)} onClick={openCreate} />
+          ) : null,
+          view: (
+            <Switch
+              size="xs"
+              label={t(($) => $.suppressions.showLifted)}
+              checked={search.lifted}
+              onChange={(event) => {
+                const next = event.currentTarget.checked
+                void navigate({
+                  search: (prev) => ({ ...prev, lifted: next, page: 1 }),
+                  replace: true,
+                })
+              }}
+            />
+          ),
+          search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchDestination)} />,
+        }}
+        empty={{
+          title: t(($) => $.suppressions.empty),
+          action: canManage ? (
+            <Button variant="default" onClick={openCreate}>
+              {t(($) => $.suppressions.addSuppression)}
+            </Button>
+          ) : undefined,
+        }}
+        rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
+        columns={[
+          {
+            accessorKey: 'destination',
+            header: t(($) => $.suppressions.destinationColumn),
+            cell: ({ row: { original: record } }) =>
+              record.channel === 'sms' && isErasedNumber(record.destination) ? (
+                <Text size="sm" c="dimmed" fs="italic">
+                  {t(($) => $.suppressions.erasedNumber)}
+                </Text>
+              ) : (
+                <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
+                  {record.destination}
+                </ContactProfileLink>
+              ),
+          },
+          {
+            accessorKey: 'channel',
+            header: t(($) => $.suppressions.channelLabel),
+            cell: ({ row: { original: record } }) => channelLabel[record.channel](t),
+          },
+          {
+            accessorKey: 'reason',
+            header: t(($) => $.suppressions.reasonColumn),
+            cell: ({ row: { original: record } }) => (
+              <Badge variant="light" color={REASON_COLORS[record.reason]}>
+                {t(($) => $.suppressions.reasons[record.reason])}
+              </Badge>
+            ),
+          },
+          {
+            id: 'actions',
+            header: '',
+            meta: { type: 'actions' },
+            cell: ({ row: { original: record } }) => {
+              if (record.liftedAt) {
+                return (
+                  <Badge variant="light" color="gray">
+                    {t(($) => $.suppressions.liftedBadge)}
+                  </Badge>
+                )
+              }
+              if (!canManage) {
+                return null
+              }
+              return (
+                <RowActionsMenu>
+                  <Menu.Item
+                    leftSection={<IconLockOpen size={16} />}
+                    onClick={() => onLift(record.id)}
+                  >
+                    {t(($) => $.suppressions.lift)}
+                  </Menu.Item>
+                </RowActionsMenu>
+              )
+            },
+          },
+        ]}
+      />
       <Modal opened={createOpened} onClose={closeCreate} title={t(($) => $.suppressions.create)}>
         <SuppressionCreate
           workspaceId={workspaceId}

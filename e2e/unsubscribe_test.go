@@ -63,10 +63,9 @@ func TestFooterUnsubscribeLinkStopsTheNextBroadcast(t *testing.T) {
 
 // An opt-out of one Automation by its email's link is seen where a member looks (ADR 0213): the
 // Contact's email section still reads that a Broadcast reaches the address, with a row naming the
-// Automation, the link and the message it answered, and the Contacts list filtered by "Opted out
-// of" that Automation finds the Contact alone. The Automation's next send to the address is
+// Automation, the link and the message it answered. The Automation's next send to the address is
 // Skipped, while a Broadcast still reaches it.
-func TestAnOptOutOfAnAutomationIsSeenOnTheContactAndInTheListAndSkipsOnlyItsSends(t *testing.T) {
+func TestAnOptOutOfAnAutomationIsSeenOnTheContactAndSkipsOnlyItsSends(t *testing.T) {
 	t.Parallel()
 	w := env.NewWorkspace(t).Ready()
 	leaver, stayer := w.NewRecipient(), w.NewRecipient()
@@ -83,7 +82,6 @@ func TestAnOptOutOfAnAutomationIsSeenOnTheContactAndInTheListAndSkipsOnlyItsSend
 
 	email := w.RequireEmailOptedOutOfAutomation(contactIDs[0], automationID)
 	assert.Equal(t, siteapi.ChannelStateMayReceive, email.State, "an opt-out of one Automation leaves Broadcasts")
-	assert.Equal(t, []externalapi.EntityId{contactIDs[0]}, w.ContactsOptedOutOfAutomation(automationID))
 
 	w.RecordEventWith(leaver, "e2e.order_placed", map[string]string{"order_id": "B-2"})
 	w.RequireSkippedSend(leaver, automationID, externalapi.SkippedReasonUnsubscribedSource)

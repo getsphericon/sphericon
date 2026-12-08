@@ -128,7 +128,6 @@ import (
 // goverter:extend signupSourcePtrIn
 // goverter:extend customFieldTypePatch
 // goverter:extend broadcastChannelPtrIn
-// goverter:extend automationStateIn
 // goverter:extend enrollmentStatusIn
 // goverter:extend automationsSortIn
 // goverter:extend sortDirectionIn
@@ -294,6 +293,7 @@ type Inputs interface {
 	// The list's filter; the statuses go member by member (BroadcastStatuses). The order, which has a
 	// default of its own, is BroadcastsOrder's.
 	// goverter:map Status Statuses
+	// goverter:map Channel Channels
 	// goverter:ignore Order
 	BroadcastsListFilter(source siteapi.SiteBroadcastsListParams) broadcasts.ListFilter
 	// Schedule's time is a local date and time, which the module reads on the Workspace's clock
@@ -311,6 +311,9 @@ type Inputs interface {
 	// goverter:enum:map SiteTransactionalEmailStatusPending StatusPending
 	// goverter:enum:map SiteTransactionalEmailStatusSuppressed StatusSkipped
 	TransactionalStatus(source siteapi.SiteTransactionalEmailStatus) outboundmessage.Status
+	// goverter:map Status Statuses
+	TransactionalListFilter(source siteapi.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter
+	// goverter:map State States
 	AutomationsListFilter(source siteapi.SiteAutomationsListParams) automations.ListFilter
 	// goverter:map AutomationId AutomationID
 	EnrollmentsFilter(source siteapi.SiteEnrollmentsListParams) automations.EnrollmentsFilter
@@ -330,20 +333,15 @@ type Inputs interface {
 	// goverter:map SegmentId SegmentID
 	// goverter:ignore Filter Session
 	ContactCsvExport(source *siteapi.SiteContactCsvExportInput) contactsexport.LinkInput
-	// The Contacts list's filter: the Channel states member by member (ChannelStateIn), and the
-	// Sending source opted out of with its Automation, refused when the two disagree.
-	// goverter:map Email EmailContains
-	// goverter:map Country | countryIn
+	// The Contacts list's filter: the Channel states member by member (ChannelStateIn).
+	// goverter:map Country Countries
 	// goverter:map . States | listStatesIn
-	// goverter:map . EmailOptedOutOf | listOptedOutIn
-	ContactsListFilter(source siteapi.SiteContactsListParams) (contacts.Filter, error)
+	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
 	// The Contacts list's filter a CSV export's query carries: the list's own parameters, read as
 	// ContactsListFilter reads them.
-	// goverter:map Email EmailContains
-	// goverter:map Country | countryIn
+	// goverter:map Country Countries
 	// goverter:map . States | exportStatesIn
-	// goverter:map . EmailOptedOutOf | exportOptedOutIn
-	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) (contacts.Filter, error)
+	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) contacts.Filter
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind
 	// goverter:enum:transform value
@@ -600,7 +598,6 @@ func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return (
 func nilStringPtrIn(o siteapi.OptNilString) *string                   { return o.Ptr() }
 func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return (*string)(o.Ptr()) }
 func nilCountryIn(o siteapi.NilCountryCode) *string                   { return (*string)(o.Ptr()) }
-func countryIn(o siteapi.OptCountryCode) string                       { return string(o.Or("")) }
 
 // listStatesIn is the Channel states the Contacts list keeps on each Channel it names states of.
 func listStatesIn(c Inputs, p siteapi.SiteContactsListParams) map[channels.Channel][]eligibility.State {
@@ -621,33 +618,6 @@ func statesIn(c Inputs, email, sms, telegram []siteapi.ChannelState) map[channel
 		}
 	}
 	return out
-}
-
-// listOptedOutIn is the Sending source the Contacts list's `emailOptedOutOf` names with its
-// Automation (optedOutIn).
-func listOptedOutIn(c Inputs, p siteapi.SiteContactsListParams) (sendingsource.Source, error) {
-	return optedOutIn(c, p.EmailOptedOutOf, p.EmailOptedOutOfAutomationId)
-}
-
-// exportOptedOutIn is listOptedOutIn of a CSV export's query.
-func exportOptedOutIn(c Inputs, p siteapi.SiteContactCsvExportsCreateParams) (sendingsource.Source, error) {
-	return optedOutIn(c, p.EmailOptedOutOf, p.EmailOptedOutOfAutomationId)
-}
-
-// optedOutIn is the Sending source an `emailOptedOutOf` names with its Automation, the zero Source
-// when it names none, or sendingsource.ErrInvalid for an `automation` source without its
-// Automation, another kind with one, or an Automation without a kind.
-func optedOutIn(c Inputs, kind siteapi.OptSendingSourceKind, automation siteapi.OptEntityId) (sendingsource.Source, error) {
-	automationID := entityIDPtrIn(automation)
-	k, ok := kind.Get()
-	if !ok {
-		if automationID == nil {
-			return sendingsource.Source{}, nil
-		}
-		// An Automation without a kind: Of refuses a kind that is none of the three.
-		return sendingsource.Of("", automationID)
-	}
-	return sendingsource.Of(c.SendingSourceKindIn(k), automationID)
 }
 
 func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
@@ -1263,18 +1233,9 @@ func nilEntityIDSet(n siteapi.NilEntityId) patch.Field[int64] {
 // takes it, or none for now, which the module reads as empty.
 func localDateTimeIn(o siteapi.OptLocalDateTime) string { return string(o.Or("")) }
 
-// broadcastChannelPtrIn is the Channel a list is narrowed to: nil for every Channel.
+// broadcastChannelPtrIn is the Channel a Segment preview is narrowed to: nil for every Channel.
 func broadcastChannelPtrIn(c Inputs, o siteapi.OptBroadcastChannel) *channels.Channel {
 	return convert.PtrVia(o, c.BroadcastChannel)
-}
-
-// automationStateIn is the State the Automation list is narrowed to: empty for every State.
-func automationStateIn(c Inputs, o siteapi.OptSiteAutomationState) automations.State {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.AutomationState(v)
 }
 
 // enrollmentStatusIn is the status the Enrollment list is narrowed to: empty for every status.

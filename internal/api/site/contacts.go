@@ -13,11 +13,7 @@ import (
 func (h *Handlers) SiteContactsList(ctx context.Context, params siteapi.SiteContactsListParams) (*siteapi.SiteContactsListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	filter, err := inputs.ContactsListFilter(params)
-	if err != nil {
-		return nil, err
-	}
-	page, err := h.contacts.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), filter)
+	page, err := h.contacts.ListWithStates(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), inputs.ContactsListFilter(params))
 	if err != nil {
 		return nil, err
 	}

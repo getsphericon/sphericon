@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
@@ -41,10 +42,10 @@ const (
 type ListFilter struct {
 	// Archived lists the archived Automations instead of the kept ones.
 	Archived bool
-	// Name keeps the Automations whose name contains it, ignoring case.
-	Name string
-	// State keeps the Automations in it; empty keeps every one.
-	State State
+	// Search keeps the Automations whose name contains it, ignoring case.
+	Search string
+	// States keeps the Automations in one of them; empty keeps every one.
+	States []State
 	// SendsEmail keeps the Automations that SendEmail lets through.
 	SendsEmail bool
 	// Sort is what the list is ordered by; empty is SortCreatedAt.
@@ -53,17 +54,17 @@ type ListFilter struct {
 	Direction pagination.Direction
 }
 
-// where is the predicate of the State; none keeps every Automation.
-func (s State) where() []predicate.Automation {
+// where is the predicate of the State.
+func (s State) where() predicate.Automation {
 	switch s {
 	case StateDraft:
-		return []predicate.Automation{automation.LiveVersionIDIsNil()}
+		return automation.LiveVersionIDIsNil()
 	case StateActive:
-		return []predicate.Automation{automation.StatusEQ(automation.StatusActive)}
+		return automation.StatusEQ(automation.StatusActive)
 	case StateInactive:
-		return []predicate.Automation{automation.StatusEQ(automation.StatusInactive), automation.LiveVersionIDNotNil()}
+		return automation.And(automation.StatusEQ(automation.StatusInactive), automation.LiveVersionIDNotNil())
 	}
-	return nil
+	return automation.Or()
 }
 
 // terms is the ORDER BY of the filter. The id breaks every tie in the same direction, so a page is
@@ -94,13 +95,16 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 	if f.Archived {
 		q = s.Automation().QueryArchived()
 	}
-	if f.Name != "" {
-		q = q.Where(automation.NameContainsFold(f.Name))
+	if f.Search != "" {
+		q = q.Where(automation.NameContainsFold(f.Search))
 	}
 	if f.SendsEmail {
 		q = q.Where(SendsEmail())
 	}
-	return pagination.List(ctx, p, withVersions(q.Where(f.State.where()...)).Order(f.terms()...))
+	if len(f.States) > 0 {
+		q = q.Where(automation.Or(lo.Map(f.States, func(s State, _ int) predicate.Automation { return s.where() })...))
+	}
+	return pagination.List(ctx, p, withVersions(q).Order(f.terms()...))
 }
 
 // emailStep is the SQL/JSON path of an email step in a version's Steps: any object of the document,

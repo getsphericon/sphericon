@@ -50,22 +50,13 @@ export function ResetFiltersButton({ active, onClear }: { active: boolean; onCle
   )
 }
 
-export function RouteFilterReset({
-  draft,
-  onClearDraft,
-}: {
-  draft?: string | undefined
-  onClearDraft?: (() => void) | undefined
-}) {
+export function RouteFilterReset() {
   const hasQuery = useLocation({ select: (location) => Boolean(location.searchStr) })
   const navigate = useNavigate()
   return (
     <ResetFiltersButton
-      active={hasQuery || Boolean(draft)}
-      onClear={() => {
-        onClearDraft?.()
-        void navigate({ to: '.', search: {}, replace: true })
-      }}
+      active={hasQuery}
+      onClear={() => void navigate({ to: '.', search: {}, replace: true })}
     />
   )
 }

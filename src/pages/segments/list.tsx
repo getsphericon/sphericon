@@ -1,4 +1,5 @@
 import { Menu, Stack } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { IconArchive, IconArchiveOff, IconEye, IconPencil } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +10,6 @@ import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteSegmentsArchiveMutation,
   siteSegmentsUnarchiveMutation,
@@ -40,17 +40,8 @@ export function SegmentsListPage() {
     errorTitle: t(($) => $.alerts.segmentRestoreErrorTitle),
   })
   const listSearch = segmentsRoute.useSearch()
-  const { archived, search } = listSearch
+  const { archived } = listSearch
   const routeNavigate = segmentsRoute.useNavigate()
-  const textFilter = useTableSearch(
-    search,
-    t(($) => $.table.searchName),
-    (value) =>
-      void routeNavigate({
-        search: (prev) => ({ ...prev, search: value, page: 1 }),
-        replace: true,
-      }),
-  )
 
   const empty = archived
     ? { title: t(($) => $.segments.noArchived) }
@@ -68,10 +59,11 @@ export function SegmentsListPage() {
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
         options={segmentsListQuery(workspaceId, listSearch)}
+        search={listSearch}
         loadErrorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
         collection={t(($) => $.nav.segments)}
         pageHeader={{
-          ...textFilter.header,
+          search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
           add: (
             <AddButtonLink
               label={t(($) => $.segments.addSegment)}
@@ -91,7 +83,7 @@ export function SegmentsListPage() {
             />
           ),
         }}
-        empty={search ? textFilter.empty : empty}
+        empty={empty}
         rowClick={{ link: segmentDetail }}
         columns={[
           {

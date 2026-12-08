@@ -232,6 +232,10 @@ type Converter interface {
 	ContactToResource(source *ent.Contact) siteapi.SiteContactResource
 	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []siteapi.SiteContactResource
+	// A contact of the list, with its Channel states.
+	// goverter:autoMap Contact
+	// goverter:map Contact.Edges.Tags Tags
+	ContactListItem(source contacts.Listed) siteapi.SiteContactListItem
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (siteapi.SiteSegmentResource, error)
@@ -1118,7 +1122,7 @@ type Converter interface {
 	// the list methods above. Items the handler maps itself (an extra per item) arrive as a
 	// page of resources (Page.Map), an unpaginated list as pagination.Whole.
 	// goverter:useEmptyOnNil:slice
-	ContactsListPage(source pagination.Page[*ent.Contact]) *siteapi.SiteContactsListOK
+	ContactsListPage(source pagination.Page[contacts.Listed]) *siteapi.SiteContactsListOK
 	// goverter:useEmptyOnNil:slice
 	SegmentsListPage(source pagination.Page[*ent.Segment]) (*siteapi.SiteSegmentsListOK, error)
 	// goverter:useEmptyOnNil:slice

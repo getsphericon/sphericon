@@ -199,35 +199,43 @@ model SiteHeldTrackingRefusal {
   provenance: EngagementTrackingProvenance;
 }
 
-/** Narrows the Contacts list */
+/**
+ * Narrows the Contacts list. Each parameter is named after the field of a listed contact it
+ * narrows by, and takes the values the list's filter of that column picks: the list's state is its
+ * query as it is.
+ */
 model SiteContactsListFilter {
-  /** Keeps the contacts whose email address contains this text, ignoring case */
-  @query email?: string;
+  /** Keeps the contacts whose email address, first name or last name contains this text, ignoring case */
+  @query search?: string;
 
-  /** Keeps the contacts that carry the Tag of this exact name */
-  @query tag?: string;
+  /** Keeps the contacts that carry any of these Tags, by exact name */
+  @query(#{ explode: true }) tags?: string[];
 
-  /** Keeps the contacts in this country */
-  @query country?: CountryCode;
+  /** Keeps the contacts in any of these countries */
+  @query(#{ explode: true }) country?: CountryCode[];
 
-  /** Keeps the contacts whose `ChannelState` on email is one of these; every state when absent */
+  /** Keeps the contacts whose `emailState` is one of these; every state when absent */
   @query(#{ explode: true }) emailState?: ChannelState[];
 
-  /** Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent */
+  /** Keeps the contacts whose `smsState` is one of these; every state when absent */
   @query(#{ explode: true }) smsState?: ChannelState[];
 
-  /** Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent */
+  /** Keeps the contacts whose `telegramState` is one of these; every state when absent */
   @query(#{ explode: true }) telegramState?: ChannelState[];
+}
 
-  /**
-   * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
-   * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
-   * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
-   */
-  @query emailOptedOutOf?: SendingSourceKind;
+/** A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by */
+model SiteContactListItem {
+  ...SiteContactResource;
 
-  /** The Automation of an `automation` `emailOptedOutOf`; absent with every other kind */
-  @query emailOptedOutOfAutomationId?: EntityId;
+  /** The contact's `ChannelState` on email */
+  emailState: ChannelState;
+
+  /** The contact's `ChannelState` on sms */
+  smsState: ChannelState;
+
+  /** The contact's `ChannelState` on Telegram */
+  telegramState: ChannelState;
 }
 
 @tag("Site Contacts")
@@ -239,7 +247,8 @@ interface SiteContacts
       #[],
       #[],
       #[Permission.contactsErase],
-      SiteContactsListFilter
+      SiteContactsListFilter,
+      SiteContactListItem
     > {
   /**
    * Export everything held about one contact as a streamed JSON download.

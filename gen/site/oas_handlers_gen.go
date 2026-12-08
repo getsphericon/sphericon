@@ -8124,9 +8124,9 @@ func (s *Server) handleSiteAutomationsListRequest(args [1]string, argsEscaped bo
 					In:   "query",
 				}: params.Archived,
 				{
-					Name: "name",
+					Name: "search",
 					In:   "query",
-				}: params.Name,
+				}: params.Search,
 				{
 					Name: "state",
 					In:   "query",
@@ -11150,9 +11150,9 @@ func (s *Server) handleSiteBroadcastsListRequest(args [1]string, argsEscaped boo
 					In:   "query",
 				}: params.Archived,
 				{
-					Name: "name",
+					Name: "search",
 					In:   "query",
-				}: params.Name,
+				}: params.Search,
 				{
 					Name: "status",
 					In:   "query",
@@ -14175,13 +14175,13 @@ func (s *Server) handleSiteContactCsvExportsCreateRequest(args [1]string, argsEs
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "email",
+					Name: "search",
 					In:   "query",
-				}: params.Email,
+				}: params.Search,
 				{
-					Name: "tag",
+					Name: "tags",
 					In:   "query",
-				}: params.Tag,
+				}: params.Tags,
 				{
 					Name: "country",
 					In:   "query",
@@ -14198,14 +14198,6 @@ func (s *Server) handleSiteContactCsvExportsCreateRequest(args [1]string, argsEs
 					Name: "telegramState",
 					In:   "query",
 				}: params.TelegramState,
-				{
-					Name: "emailOptedOutOf",
-					In:   "query",
-				}: params.EmailOptedOutOf,
-				{
-					Name: "emailOptedOutOfAutomationId",
-					In:   "query",
-				}: params.EmailOptedOutOfAutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -17652,13 +17644,13 @@ func (s *Server) handleSiteContactsListRequest(args [1]string, argsEscaped bool,
 					In:   "query",
 				}: params.PageSize,
 				{
-					Name: "email",
+					Name: "search",
 					In:   "query",
-				}: params.Email,
+				}: params.Search,
 				{
-					Name: "tag",
+					Name: "tags",
 					In:   "query",
-				}: params.Tag,
+				}: params.Tags,
 				{
 					Name: "country",
 					In:   "query",
@@ -17675,14 +17667,6 @@ func (s *Server) handleSiteContactsListRequest(args [1]string, argsEscaped bool,
 					Name: "telegramState",
 					In:   "query",
 				}: params.TelegramState,
-				{
-					Name: "emailOptedOutOf",
-					In:   "query",
-				}: params.EmailOptedOutOf,
-				{
-					Name: "emailOptedOutOfAutomationId",
-					In:   "query",
-				}: params.EmailOptedOutOfAutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -46626,9 +46610,9 @@ func (s *Server) handleSiteTransactionalEmailsListRequest(args [1]string, argsEs
 					In:   "query",
 				}: params.PageSize,
 				{
-					Name: "destination",
+					Name: "search",
 					In:   "query",
-				}: params.Destination,
+				}: params.Search,
 				{
 					Name: "status",
 					In:   "query",

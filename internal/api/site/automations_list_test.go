@@ -28,7 +28,7 @@ func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 	list := func(params siteapi.SiteAutomationsListParams, total int32) []siteapi.EntityId {
 		t.Helper()
 		params.WorkspaceId = workspaceID
-		params.Name = siteapi.NewOptString("LIST PROBE")
+		params.Search = siteapi.NewOptString("LIST PROBE")
 		res, err := c.SiteAutomationsList(ctx, params)
 		require.NoError(t, err)
 		page := res
@@ -56,7 +56,7 @@ func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 		siteapi.SiteAutomationStateInactive: inactive,
 	} {
 		assert.Equal(t, []siteapi.EntityId{want}, list(siteapi.SiteAutomationsListParams{
-			State: siteapi.NewOptSiteAutomationState(state),
+			State: []siteapi.SiteAutomationState{state},
 		}, 1), state)
 	}
 }

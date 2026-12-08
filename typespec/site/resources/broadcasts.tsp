@@ -313,13 +313,13 @@ model SiteBroadcastsListFilter {
   @query archived?: boolean;
 
   /** Keeps the broadcasts whose name contains this text, ignoring case */
-  @query name?: string;
+  @query search?: string;
 
   /** Only the broadcasts in one of these statuses; every status when absent */
   @query(#{ explode: true }) status?: BroadcastStatus[];
 
-  /** Only the broadcasts on this Channel; every Channel when absent */
-  @query channel?: BroadcastChannel;
+  /** Only the broadcasts on one of these Channels; every Channel when absent */
+  @query(#{ explode: true }) channel?: BroadcastChannel[];
 
   /** The order of the list: `newest` when absent */
   @query order?: SiteBroadcastsOrder;

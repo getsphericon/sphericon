@@ -17,6 +17,7 @@ import type {
   RuleCondition,
   SegmentCondition,
   SiteContactImport,
+  SiteContactListItem,
   SiteContactResource,
   SiteEventActionsResult,
   SiteIntegrationResource,
@@ -125,6 +126,13 @@ export const NO_CONTACT_FIELDS = {
   avatar: '',
   customFields: null,
 } satisfies Partial<SiteContactResource>
+
+// The Channel states of a Contact in the list that has no Destination on any Channel (ADR 0213).
+export const NO_CHANNEL_STATES = {
+  emailState: 'none',
+  smsState: 'none',
+  telegramState: 'none',
+} satisfies Partial<SiteContactListItem>
 
 // page wraps items in the paginated list envelope every list endpoint returns.
 export function page<T>(items: T[], totalItems = items.length) {

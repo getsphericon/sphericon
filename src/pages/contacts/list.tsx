@@ -1,17 +1,15 @@
-import { Button, CloseButton, Group, Menu, Modal, Stack, Text } from '@mantine/core'
+import { Badge, Button, Group, Menu, Modal, Stack, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
+import type { DataGridColumnDef } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
-import { IconDownload, IconEye, IconPencil, IconSearch, IconUpload } from '@tabler/icons-react'
+import { IconDownload, IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
-import { FilterMultiSelect, FilterSelect, FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddSplitButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -19,21 +17,18 @@ import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
-import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
-  siteAutomationsGetOptions,
-  siteAutomationsListOptions,
   siteContactsListQueryKey,
   siteTagsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ChannelState,
   ChannelStateChannel,
-  SendingSourceKind,
+  SiteContactListItem,
 } from '../../generated/site/types.gen.ts'
 import {
   zChannelState,
-  zSiteAutomationsListQuery,
+  zChannelStateChannel,
   zSiteTagsListQuery,
 } from '../../generated/site/zod.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
@@ -41,33 +36,22 @@ import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
-import { columnFilters, filterValues } from '../../utils/columnFilters.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
-import type { ContactsSearch } from '../../utils/listQueries.ts'
 import { contactsFilterQuery, contactsListQuery } from '../../utils/listQueries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { channelStateColors } from './channelConsent.ts'
 import { ContactActionItems } from './ContactActionItems.tsx'
 import { ContactImportDetails } from './importPage.tsx'
 import { ContactImportUpload } from './importUpload.tsx'
 import { ContactCreateModal } from './resource.tsx'
 import { useContactActions } from './useContactActions.ts'
 
-// The Workspace's Tags to filter by (the first hundred). The Tag in the URL is always an option, so a link to a Tag
-// the first page of Tags misses still shows what it filters by.
-function TagFilter({
-  workspaceId,
-  value,
-  onChange,
-}: {
-  workspaceId: string
-  value: string | undefined
-  onChange: (next: string | undefined) => void
-}) {
-  const { t } = useTranslation()
-  // Fetched once the dropdown first opens: a list read for its contacts needs no Tags.
+// The filter of the Tags column: the Workspace's Tags (the first hundred), fetched once the chip
+// first opens, and the Tags of the URL, so a link to a Tag the first page misses still shows it.
+function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: string[] }) {
   const [opened, setOpened] = useState(false)
   const tags = useQuery({
     ...siteTagsListOptions({
@@ -77,162 +61,63 @@ function TagFilter({
     enabled: opened,
   })
   const names = (tags.data?.items ?? []).map((item) => item.name)
-  const data = value && !names.includes(value) ? [value, ...names] : names
   return (
-    <FilterSelect
+    <DataGrid.SelectFilter
+      column="tags"
       searchable
-      clearable
-      data={data}
-      value={value ?? null}
-      onChange={(next) => onChange(next ?? undefined)}
-      onDropdownOpen={() => setOpened(true)}
-      placeholder={t(($) => $.table.filterByTag)}
+      data={[...new Set([...picked, ...names])]}
+      popoverProps={{
+        onChange: (next) => {
+          if (next) {
+            setOpened(true)
+          }
+        },
+      }}
     />
   )
 }
 
-// The states a picker's values name; none picked is no filter.
-const pickedStates = (values: string[]) => {
-  const states = z.array(zChannelState).catch([]).parse(values)
-  return states.length > 0 ? states : undefined
-}
-
-// The Channel state picker of one Channel, beside the Tag: a Contact matches any of the states
-// picked (ADR 0213), so "opted out or suppressed" is one filter.
-function ChannelStateFilter({
-  channel,
-  value,
-  onChange,
-}: {
-  channel: ChannelStateChannel
-  value: ChannelState[] | undefined
-  onChange: (next: ChannelState[] | undefined) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <FilterMultiSelect
-      clearable
-      data={zChannelState.options.map((state) => ({
-        value: state,
-        label: t(($) => $.channelStates[state]),
-      }))}
-      value={value ?? []}
-      onChange={(next) => onChange(pickedStates(next))}
-      placeholder={t(($) => $.contacts.channelStateFilters[channel])}
-    />
-  )
-}
-
-// The URL's fields of the source a picker value names: `everything` or `broadcasts`, or else an
-// Automation's id; no value is no filter.
-const optedOutOfPatch = (
-  value: string | null,
-): Pick<ContactsSearch, 'emailOptedOutOf' | 'emailOptedOutOfAutomationId'> => {
-  if (value === 'everything' || value === 'broadcasts') {
-    return { emailOptedOutOf: value, emailOptedOutOfAutomationId: undefined }
+// The column of a Contact's Channel state on one Channel (ADR 0213), filtered by any of the states
+// picked.
+function channelStateColumn(
+  channel: ChannelStateChannel,
+  header: string,
+  label: (state: ChannelState) => string,
+): DataGridColumnDef<SiteContactListItem> {
+  return {
+    accessorKey: `${channel}State`,
+    header,
+    filterFn: selectFilterFn,
+    cell: ({ row: { original: record } }) => {
+      const state = record[`${channel}State`]
+      return (
+        <Badge variant="dot" color={channelStateColors[state]}>
+          {label(state)}
+        </Badge>
+      )
+    },
   }
-  return value === null
-    ? { emailOptedOutOf: undefined, emailOptedOutOfAutomationId: undefined }
-    : { emailOptedOutOf: 'automation', emailOptedOutOfAutomationId: value }
-}
-
-// The "Opted out of" picker: everything, all Broadcasts, or an Automation by name, archived ones
-// included, matched exactly. Its value is the URL's own, an Automation's id or else the kind, so
-// no text form of the contract is built here. The Automations are fetched once the dropdown first
-// opens; the Automation of the URL, until they list it, is read by its id, so its name shows
-// without them.
-function OptedOutOfFilter({
-  workspaceId,
-  kind,
-  automationId,
-  onChange,
-}: {
-  workspaceId: string
-  kind: SendingSourceKind | undefined
-  automationId: string | undefined
-  onChange: (patch: ReturnType<typeof optedOutOfPatch>) => void
-}) {
-  const { t } = useTranslation()
-  const [opened, setOpened] = useState(false)
-  const pageSize = maxPageSize(zSiteAutomationsListQuery)
-  const live = useQuery({
-    ...siteAutomationsListOptions({ path: { workspaceId }, query: { pageSize } }),
-    enabled: opened,
-  })
-  const archived = useQuery({
-    ...siteAutomationsListOptions({ path: { workspaceId }, query: { pageSize, archived: true } }),
-    enabled: opened,
-  })
-  const rows = [...(live.data?.items ?? []), ...(archived.data?.items ?? [])]
-  const listed = rows.some((row) => row.id === automationId)
-  const picked = useQuery({
-    ...siteAutomationsGetOptions({ path: { workspaceId, id: automationId ?? '' } }),
-    enabled: automationId !== undefined && !listed,
-  })
-  if (picked.data && !listed) {
-    rows.push(picked.data)
-  }
-  const data = [
-    { value: 'everything', label: t(($) => $.contacts.sendingSourceEverything) },
-    { value: 'broadcasts', label: t(($) => $.contacts.sendingSourceBroadcasts) },
-    ...rows.map(({ id, name, archivedAt }) => ({
-      value: id,
-      label: archivedAt ? t(($) => $.contacts.archivedAutomation, { name }) : name,
-    })),
-  ]
-  return (
-    <FilterSelect
-      w={200}
-      searchable
-      clearable
-      data={data}
-      value={automationId ?? kind ?? null}
-      onChange={(next) => onChange(optedOutOfPatch(next))}
-      onDropdownOpen={() => setOpened(true)}
-      placeholder={t(($) => $.contacts.optedOutOfFilter)}
-    />
-  )
 }
 
 export function ContactsListPage() {
   const queryClient = useQueryClient()
-  const pageNavigate = contactsRoute.useNavigate()
+  const navigate = contactsRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId } = contactsRoute.useParams()
   const search = contactsRoute.useSearch()
-  const {
-    email,
-    tag,
-    country,
-    emailState,
-    smsState,
-    telegramState,
-    emailOptedOutOf,
-    emailOptedOutOfAutomationId,
-    importId,
-  } = search
-  const consentFiltered = [emailState, smsState, telegramState, emailOptedOutOf].some(
-    (filter) => filter !== undefined,
-  )
-  const navigate = useNavigate({ from: contactsRoute.fullPath })
+  const { importId } = search
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
-  // A filter changes only its own key of the search and starts again from the first page.
-  const setFilter = (patch: ContactsSearch) =>
-    void navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
-  const searchPlaceholder = t(($) => $.contacts.searchPlaceholder)
-  const textFilter = useTableSearch(email, searchPlaceholder, (value) =>
-    setFilter({ email: value }),
-  )
   const showImport = (next: string | undefined) =>
-    void pageNavigate({ search: (prev) => ({ ...prev, importId: next }), replace: true })
-  const clearFilters = () => {
-    textFilter.header.onClearDraft()
-    void pageNavigate({ search: {}, replace: true })
-  }
+    void navigate({ search: (prev) => ({ ...prev, importId: next }), replace: true })
+  const stateLabel = (state: ChannelState) => t(($) => $.channelStates[state])
+  const stateOptions = zChannelState.options.map((state) => ({
+    value: state,
+    label: stateLabel(state),
+  }))
 
   return (
     <Stack flex={1}>
@@ -264,8 +149,9 @@ export function ContactsListPage() {
         onClose={closeExport}
       />
       <PagedTable
-        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
+        onPageChange={(next) => void navigate({ search: withPage(next) })}
         options={contactsListQuery(workspaceId, search)}
+        search={search}
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.nav.contacts)}
         pageHeader={{
@@ -289,89 +175,31 @@ export function ContactsListPage() {
               onClick={openExport}
             />
           ),
-          search: (
+          search: <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />,
+          toolbar: (
             <>
-              <FilterTextInput
-                {...textFilter.field}
-                placeholder={searchPlaceholder}
-                leftSection={<IconSearch size={14} />}
-                rightSection={
-                  textFilter.field.value && (
-                    <CloseButton
-                      size="sm"
-                      aria-label={t(($) => $.contacts.clearEmailSearch)}
-                      onClick={textFilter.clear}
-                    />
-                  )
-                }
-              />
-              <TagFilter
-                workspaceId={workspaceId}
-                value={tag}
-                onChange={(next) => setFilter({ tag: next })}
-              />
-              <ChannelStateFilter
-                channel="email"
-                value={emailState}
-                onChange={(next) => setFilter({ emailState: next })}
-              />
-              <ChannelStateFilter
-                channel="sms"
-                value={smsState}
-                onChange={(next) => setFilter({ smsState: next })}
-              />
-              <ChannelStateFilter
-                channel="telegram"
-                value={telegramState}
-                onChange={(next) => setFilter({ telegramState: next })}
-              />
-              <OptedOutOfFilter
-                workspaceId={workspaceId}
-                kind={emailOptedOutOf}
-                automationId={emailOptedOutOfAutomationId}
-                onChange={setFilter}
-              />
+              <TagsFilter workspaceId={workspaceId} picked={search.tags ?? []} />
+              <DataGrid.SelectFilter column="country" searchable data={countryOptions} />
+              {zChannelStateChannel.options.map((channel) => (
+                <DataGrid.SelectFilter
+                  key={channel}
+                  column={`${channel}State`}
+                  data={stateOptions}
+                />
+              ))}
             </>
           ),
-          draft: textFilter.header.draft,
-          onClearDraft: textFilter.header.onClearDraft,
-          toolbar: (
-            <DataGrid.SelectFilter
-              column="country"
-              multiple={false}
-              searchable
-              data={countryOptions}
-            />
+        }}
+        empty={{
+          title: t(($) => $.contacts.noRecords),
+          action: (
+            <Button variant="default" onClick={openCreate}>
+              {t(($) => $.contacts.addContact)}
+            </Button>
           ),
         }}
-        // A search or filter that matches nothing is not an empty Workspace: it offers to clear the
-        // filter, not to create the first contact.
-        empty={
-          email || tag || country || consentFiltered
-            ? {
-                title: t(($) => $.contacts.noMatches),
-                action: (
-                  <Button variant="default" onClick={clearFilters}>
-                    {t(($) => $.table.clearFilter)}
-                  </Button>
-                ),
-              }
-            : {
-                title: t(($) => $.contacts.noRecords),
-                action: (
-                  <Button variant="default" onClick={openCreate}>
-                    {t(($) => $.contacts.addContact)}
-                  </Button>
-                ),
-              }
-        }
-        filters={{
-          value: columnFilters({ country }),
-          onChange: (next) => {
-            const { country: nextCountry } = filterValues(next)
-            setFilter({ country: typeof nextCountry === 'string' ? nextCountry : undefined })
-          },
-        }}
+        // The Tags are filtered by, not shown: a row stays one line.
+        columnVisibility={{ tags: false }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         columns={[
           {
@@ -402,12 +230,26 @@ export function ContactsListPage() {
             },
           },
           {
+            accessorKey: 'tags',
+            header: t(($) => $.table.tags),
+            filterFn: selectFilterFn,
+          },
+          {
             accessorKey: 'country',
             header: t(($) => $.table.country),
+            // A flag: the header's width, not the grid's default.
+            size: 100,
             filterFn: selectFilterFn,
             cell: ({ row: { original: record } }) =>
               record.country ? <CountryFlag code={record.country} /> : '-',
           },
+          ...zChannelStateChannel.options.map((channel) =>
+            channelStateColumn(
+              channel,
+              t(($) => $.contacts.channelStateFilters[channel]),
+              stateLabel,
+            ),
+          ),
           {
             accessorKey: 'createdAt',
             header: t(($) => $.table.added),

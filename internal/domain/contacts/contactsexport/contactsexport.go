@@ -22,10 +22,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -76,44 +74,9 @@ type LinkInput struct {
 
 // payload is what a link of the export reads.
 type payload struct {
-	SegmentID *int64        `json:"segmentId,omitempty"`
-	Filter    filterPayload `json:"filter,omitzero"`
-	Columns   []Column      `json:"columns"`
-}
-
-// filterPayload is the Contacts list's filter as a link carries it: the Sending source as its
-// stored kind and Automation, read back through sendingsource.Of.
-type filterPayload struct {
-	EmailContains          string                                   `json:"emailContains,omitempty"`
-	Tag                    string                                   `json:"tag,omitempty"`
-	Country                string                                   `json:"country,omitempty"`
-	States                 map[channels.Channel][]eligibility.State `json:"states,omitempty"`
-	OptedOutOfKind         sendingsource.Kind                       `json:"optedOutOfKind,omitempty"`
-	OptedOutOfAutomationID *int64                                   `json:"optedOutOfAutomationId,omitempty"`
-}
-
-// filterPayloadOf is the payload of the filter f.
-func filterPayloadOf(f contacts.Filter) filterPayload {
-	return filterPayload{
-		EmailContains: f.EmailContains, Tag: f.Tag, Country: f.Country,
-		States:         f.States,
-		OptedOutOfKind: f.EmailOptedOutOf.Kind(), OptedOutOfAutomationID: f.EmailOptedOutOf.AutomationRef(),
-	}
-}
-
-// filter is the filter the payload carries; a source that no longer reads is
-// sendingsource.ErrInvalid, which no link this module issued holds.
-func (p filterPayload) filter() (contacts.Filter, error) {
-	f := contacts.Filter{
-		EmailContains: p.EmailContains, Tag: p.Tag, Country: p.Country,
-		States: p.States,
-	}
-	if p.OptedOutOfKind == "" {
-		return f, nil
-	}
-	src, err := sendingsource.Of(p.OptedOutOfKind, p.OptedOutOfAutomationID)
-	f.EmailOptedOutOf = src
-	return f, err
+	SegmentID *int64          `json:"segmentId,omitempty"`
+	Filter    contacts.Filter `json:"filter,omitzero"`
+	Columns   []Column        `json:"columns"`
 }
 
 // Link is the one-time link of an export: its Workspace, the token it carries and when it lapses.
@@ -138,7 +101,7 @@ func (m *Module) Link(ctx context.Context, s *ent.Scoped, in LinkInput) (Link, e
 	link, err := m.links.Issue(ctx, s, downloadlinks.IssueInput{
 		Purpose: downloadlinks.PurposeContactsExport,
 		Session: in.Session,
-		Payload: payload{SegmentID: in.SegmentID, Filter: filterPayloadOf(in.Filter), Columns: cols},
+		Payload: payload{SegmentID: in.SegmentID, Filter: in.Filter, Columns: cols},
 	})
 	if err != nil {
 		return Link{}, err
@@ -220,11 +183,7 @@ func (m *Module) auditEntry(ctx context.Context, s *ent.Scoped, p payload) (*eve
 		}
 		entry.TargetType, entry.TargetID, entry.TargetName = segment.Label, strconv.FormatInt(seg.ID, 10), seg.Name
 	}
-	f, err := p.Filter.filter()
-	if err != nil {
-		return nil, err
-	}
-	rows, err := m.segments.CountMembers(ctx, s, segments.MembersInput{SegmentID: p.SegmentID, Where: f.Where()})
+	rows, err := m.segments.CountMembers(ctx, s, segments.MembersInput{SegmentID: p.SegmentID, Where: p.Filter.Where()})
 	if err != nil {
 		return nil, refusal(err)
 	}
@@ -266,12 +225,7 @@ func (m *Module) chunks(ctx context.Context, s *ent.Scoped, p payload) iter.Seq2
 		if !yield([][]string{layout.header()}, nil) {
 			return
 		}
-		f, err := p.Filter.filter()
-		if err != nil {
-			yield(nil, err)
-			return
-		}
-		pages, err := m.segments.Members(ctx, s, segments.MembersInput{SegmentID: p.SegmentID, Where: f.Where(), PageSize: pageSize, WithTags: layout.tags})
+		pages, err := m.segments.Members(ctx, s, segments.MembersInput{SegmentID: p.SegmentID, Where: p.Filter.Where(), PageSize: pageSize, WithTags: layout.tags})
 		if err != nil {
 			yield(nil, refusal(err))
 			return
