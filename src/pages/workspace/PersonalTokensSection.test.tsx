@@ -75,7 +75,9 @@ test('mints a token with only the scopes the role may grant, reveals its secret 
   await expect.element(dialog.getByRole('checkbox', { name: 'webhooks' })).not.toBeInTheDocument()
   await dialog.getByRole('button', { name: 'Create personal token' }).click()
 
-  await expect.element(screen.getByText('omtk_pt12_supersecret')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('textbox', { name: /^Copy this token now/ }))
+    .toHaveValue('omtk_pt12_supersecret')
   await expectAccessible()
   await expect.element(screen.getByRole('cell', { name: 'Nightly sync' })).toBeInTheDocument()
   await expect.element(screen.getByText('1 scope')).toBeInTheDocument()

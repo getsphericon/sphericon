@@ -44,11 +44,7 @@ export function InviteMemberModal({
   return (
     <Modal opened onClose={onClose} title={t(($) => $.settings.members.invite)}>
       {inviteUrl ? (
-        <OneTimeSecret
-          title={t(($) => $.settings.members.inviteUrlNotice)}
-          value={inviteUrl}
-          copySize="compact-sm"
-        />
+        <OneTimeSecret title={t(($) => $.settings.members.inviteUrlNotice)} value={inviteUrl} />
       ) : (
         <InviteForm workspaceId={workspaceId} onInvited={setInviteUrl} />
       )}
