@@ -1,9 +1,8 @@
+import { CodeHighlight } from '@mantine/code-highlight'
 import { Anchor, Box, Badge, Group, Stack, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { CodeBlock } from '../../../components/CodeBlock.tsx'
-import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import {
   siteEventsListOptions,
@@ -76,8 +75,7 @@ function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl:
       <Text c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.testEventDescription)}
       </Text>
-      <CodeBlock>{command}</CodeBlock>
-      <CopyTextButton value={command} mt="sm" />
+      <CodeHighlight code={command} language="bash" />
     </Box>
   )
 }
@@ -116,8 +114,7 @@ function TrackingSection({
       <Text c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.trackingDescription)}
       </Text>
-      <CodeBlock>{snippet}</CodeBlock>
-      <CopyTextButton value={snippet} mt="sm" />
+      <CodeHighlight code={snippet} language="html" />
       <InstallStatus workspaceId={workspaceId} />
     </Box>
   )
