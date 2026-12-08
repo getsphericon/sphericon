@@ -1,4 +1,4 @@
-import { Group, SegmentedControl, Stack } from '@mantine/core'
+import { Box, Group, SegmentedControl, Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -40,35 +40,41 @@ export function OverviewPage() {
   const navigate = useNavigate({ from: overviewRoute.fullPath })
 
   return (
-    <Stack gap={SECTION_GAP}>
+    // The page's header keeps its own margin: the sections' gap is between the sections.
+    <Box>
       <PageHeader title={t(($) => $.nav.overview)} />
-      <AttentionSummary workspaceId={workspaceId} />
+      <Stack gap={SECTION_GAP}>
+        <AttentionSummary workspaceId={workspaceId} />
 
-      <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.setupChecklist.loadError)}>
-        <UnfinishedChecklist workspaceId={workspaceId} />
-      </QueryBoundary>
+        <QueryBoundary
+          fallback={<BlockSkeleton />}
+          errorTitle={t(($) => $.setupChecklist.loadError)}
+        >
+          <UnfinishedChecklist workspaceId={workspaceId} />
+        </QueryBoundary>
 
-      <SendsBlock workspaceId={workspaceId} />
+        <SendsBlock workspaceId={workspaceId} />
 
-      <FiguresBlock
-        workspaceId={workspaceId}
-        range={range}
-        periodControl={
-          <Group justify="space-between">
-            <SegmentedControl<SiteAnalyticsRange>
-              size="xs"
-              value={range}
-              // A new period is the same page: the router's default scroll to the top on a navigation
-              // would lose the place.
-              onChange={(next) => void navigate({ search: { range: next }, resetScroll: false })}
-              data={RANGES.map((r) => ({ value: r, label: t(($) => $.analytics.range[r]) }))}
-            />
-            <RouteFilterReset />
-          </Group>
-        }
-      />
+        <FiguresBlock
+          workspaceId={workspaceId}
+          range={range}
+          periodControl={
+            <Group justify="space-between">
+              <SegmentedControl<SiteAnalyticsRange>
+                size="xs"
+                value={range}
+                // A new period is the same page: the router's default scroll to the top on a navigation
+                // would lose the place.
+                onChange={(next) => void navigate({ search: { range: next }, resetScroll: false })}
+                data={RANGES.map((r) => ({ value: r, label: t(($) => $.analytics.range[r]) }))}
+              />
+              <RouteFilterReset />
+            </Group>
+          }
+        />
 
-      <RevenueBlock workspaceId={workspaceId} range={range} />
-    </Stack>
+        <RevenueBlock workspaceId={workspaceId} range={range} />
+      </Stack>
+    </Box>
   )
 }
