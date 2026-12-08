@@ -93,7 +93,8 @@ func agentRules(spec Spec) []string {
 			"Write only the blocks, props, inline content and styles the schema lists: anything else is refused with its path and the reason, never repaired or dropped.",
 		fmt.Sprintf("A link's href and a button's url are an absolute URL starting with %s, or begin with a Liquid output tag such as {{ cta_url }}. "+
 			"An image's url is an absolute URL starting with %s or begins with a Liquid output tag; empty is an image not chosen yet, which renders nothing. "+
-			"Outside a Liquid tag an address holds no space, control character, quote or angle bracket. Liquid in an address is kept as written and runs at send.",
+			"Outside a Liquid tag an address holds no space, control character, quote or angle bracket. Liquid in an address is kept as written and runs at send. "+
+			"A button has both its text and its url: one without either is refused, naming the block, since a button without a link sends nowhere.",
 			strings.Join(prefixed(spec.Schemes.Link), ", "), strings.Join(prefixed(spec.Schemes.Image), ", ")),
 		"Put a merge tag in text as a variable, {\"type\":\"variable\",\"props\":{\"name\":\"first_name\"}}, which is written into the email as {{ first_name }}. " +
 			"Text is HTML-escaped; write no {% %} tags.",
