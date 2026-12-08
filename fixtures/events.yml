@@ -4810,8 +4810,8 @@
   broadcast_id: 20006
   url: 'https://brightpath.localhost/?utm_content=intro-to-data-science'
   workspace_id: 20
-  occurred_at: '{{hoursAgo 60}}'
-  created_at: '{{hoursAgo 60}}'
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
 - id: 20386
   contact_id: 20034
   subject_id: 'user:arjun.mehta@fabrikam.example'
@@ -6981,8 +6981,33 @@
   action: telegram.received
   properties: '{"integrationId":22002,"text":"I used git reset --soft HEAD~1 so the changes stayed staged."}'
   workspace_id: 20
-  occurred_at: '{{hoursAgo 22}}'
-  created_at: '{{hoursAgo 22}}'
+  occurred_at: '{{now}}'
+  created_at: '{{now}}'
+# Brightpath's recent course visits. Sofia returns today, and Felix revisits the course by email after browsing it.
+- id: 22013
+  contact_id: 20001
+  email: sofia.marino@northwind.example
+  action: page.view
+  properties: '{"path":"/pricing","url":"https://brightpath.localhost/pricing","title":"Pricing"}'
+  workspace_id: 20
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 22014
+  contact_id: 20001
+  email: sofia.marino@northwind.example
+  action: page.view
+  properties: '{"path":"/signup","url":"https://brightpath.localhost/signup","title":"Sign up"}'
+  workspace_id: 20
+  occurred_at: '{{now}}'
+  created_at: '{{now}}'
+- id: 22015
+  contact_id: 20030
+  email: felix.weber@adatum.example
+  action: page.view
+  properties: '{"path":"/","url":"https://brightpath.localhost/","title":"Brightpath"}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
 # Ledger (workspace 1555): what its Broadcast and its Automation caused, and an opt-out made by hand
 # that names neither. The Automation's unsubscribes are one on email, one on SMS and two on Telegram.
 - id: 15560 # fixture: EventLedgerBroadcastOpened
