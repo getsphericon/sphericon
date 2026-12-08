@@ -172,7 +172,7 @@ _Avoid_: Alias, merge, reconcile
 **Event**:
 An append-only record that something happened (an `action`, optional properties, at a time).
 What happened never changes: its action, its time and whether it was a Backfill, Machine
-engagement or written through a Connection without `mcp:send` are fixed when it is recorded. Who it was about may: it is attached to a Contact by
+engagement or written through an Agent connection without `mcp:send` are fixed when it is recorded. Who it was about may: it is attached to a Contact by
 **stable identity resolved at ingest** — not by email — and carries denormalized identity
 snapshot fields for debugging; **Identify** later stitches an anonymous Event onto its Contact,
 and **Erasure** strips the identity and the personal data from the Events it keeps. The link is a
@@ -355,7 +355,7 @@ Contact and the Rule's Condition holds for that Contact and Event, its Actions r
 order. No delay, no Enrollment and no message to a Contact; those belong to an Automation. Fires on every
 matching Event, only going forward, and at most once per Event (a **Firing** records what ran).
 An Event with no Contact, a machine Event, an Event caused by a Rule's own Action, and an Event
-written through a Connection without `mcp:send` (which enrolls no one either) trigger no Rule. Actions: apply Tag, remove Tag, **Set field**, HTTP call, **Enroll** in an Automation and
+written through an Agent connection without `mcp:send` (which enrolls no one either) trigger no Rule. Actions: apply Tag, remove Tag, **Set field**, HTTP call, **Enroll** in an Automation and
 **Notify**, the same as an Automation's Steps of those kinds. What it does is
 its live **Rule version**; an edit writes a draft, and only **Publish** makes it live.
 _Avoid_: Workflow, flow, hook, automation (an Automation is sequential and stateful)
@@ -1500,7 +1500,7 @@ _Avoid_: UTC day
 A workspace-scoped, **scoped** bearer credential for the external `/api` surface — a public
 `prefix` plus a hashed secret, carrying scopes, optional expiry, and revocation. Distinct from
 a Key: a token is scoped, revocable, and expiring. It belongs to the Workspace and outlives the people
-who minted it; a User's own grant to an application is a Connection, and a User's own key is a
+who minted it; a User's own grant to an agent is an Agent connection, and a User's own key is a
 Personal token.
 _Avoid_: API key, secret, password
 
@@ -1534,7 +1534,7 @@ _Avoid_: Tainted, user input, PII (that is another question)
 
 **Author**:
 Who wrote a change to a Broadcast, an Automation, a Rule, a Segment or a Template: a User in the app,
-an API token (the Workspace's, or a User's Personal token, named with its User), a Connection
+an API token (the Workspace's, or a User's Personal token, named with its User), an Agent connection
 (named with the User it acts for and its client's self-declared name and host) or the assistant (for
 the Member who saved its draft, or for no one, on a Recommendation's draft). Schedule and Publish
 show every author since the object's last Schedule or Publish; a Segment and a Template, which have
@@ -1548,13 +1548,13 @@ Instance host. Schedule and Publish mark any other host as new, beside every aut
 a Test send or anything an agent did makes no host known.
 _Avoid_: Allowlist, trusted domain
 
-**Connection**:
-The access a User gave an application (an MCP client such as Claude) to one Workspace by
+**Agent connection**:
+The access a User gave an agent (an MCP client such as Claude) to one Workspace by
 consenting to it. It belongs to that User's Membership, can do no more than the User's Role
 allows at the moment of each request, and ends with the Membership. Like the User's own session,
-it is refused while the Workspace's Two-factor requirement withholds them. It is **issued** when the application exchanges the code the consent
-gave it, and its secret rotates each time the application refreshes it.
-_Avoid_: OAuth grant, authorized application, API token (that is the Workspace's)
+it is refused while the Workspace's Two-factor requirement withholds them. It is **issued** when the agent exchanges the code the consent
+gave it, and its secret rotates each time the agent refreshes it.
+_Avoid_: Connection (too general a word to reserve), OAuth grant, authorized application, API token (that is the Workspace's)
 
 **Key** (collect key / ingest key):
 A bare, single-purpose secret string for one job — a Workspace's `collect_key` (browser tracking
@@ -1845,7 +1845,7 @@ trusted email that a Verified User holds, the identity is linked silently and th
 notice with a "this was not me" link that unlinks it and ends every session. If that address was
 never proven (an install with verification off marks it Verified without proof), the link also
 drops what was set up before it (the password, the other Linked identities, the Second factor,
-Passkeys, Personal tokens and Connections; a first reset link drops the same, ADR 0170), so whoever
+Passkeys, Personal tokens and Agent connections; a first reset link drops the same, ADR 0170), so whoever
 proves the address is the one who controls it. A signed-in User links one explicitly only with a
 fresh proof of identity, as for adding a Passkey (the password, or a fresh provider sign-in or Passkey
 check for a User without one), and the owner is mailed the same notice.
