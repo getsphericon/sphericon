@@ -184,6 +184,19 @@ test('a login with empty fields shows each as required and sends nothing', async
   expect(bodies).toEqual([])
 })
 
+// The page takes any address the browser's email input takes, a punycode domain included.
+test('a login with a punycode domain reaches the server', async () => {
+  const bodies: unknown[] = []
+  worker.use(handleSiteAuthLogin(recording(bodies, { outcome: 'session' })))
+  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+
+  await signInWithPassword(screen, 'user@xn--e1afmkfd.xn--p1ai')
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ email: 'user@xn--e1afmkfd.xn--p1ai', password: 'secret' }])
+})
+
 test('an empty code shows as required on the second step and sends nothing', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(

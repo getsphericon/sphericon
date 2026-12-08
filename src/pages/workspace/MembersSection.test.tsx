@@ -153,6 +153,31 @@ test('invites a member and reveals the invite link', async () => {
     .not.toBeInTheDocument()
 })
 
+test('an address that is not one shows its error and sends no invitation', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    ...members(),
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteInvitationsCreate(
+      recording(bodies, { inviteUrl: 'https://app.test/invite/abc', resource: invitation }, 201),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    routeMount(teamRoute, { workspaceId: workspace.id }),
+  )
+
+  await screen.getByRole('button', { name: 'Invite member' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Email/).fill('broken-address')
+  await dialog.getByRole('button', { name: 'Invite' }).click()
+
+  await expect
+    .element(dialog.getByLabelText(/^Email/))
+    .toHaveAccessibleDescription('Invalid email address')
+  expect(bodies).toEqual([])
+})
+
 test('revokes an invitation after confirmation', async () => {
   let revoked = false
   worker.use(

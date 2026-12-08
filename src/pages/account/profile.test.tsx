@@ -63,6 +63,21 @@ test('loads the profile and submits a name change', async () => {
     .toEqual(['{"name":"Renamed","timezone":null,"regionalFormat":null}'])
 })
 
+test('a cleared name shows as required and sends nothing', async () => {
+  const puts: string[] = []
+  serve(puts)
+
+  const { screen } = await renderWithRouter(<ProfilePage />)
+  const nameInput = screen.getByLabelText(/^Name/)
+  await expect.element(nameInput).toHaveValue('John')
+
+  await nameInput.fill('')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(nameInput).toHaveAccessibleDescription('This field is required')
+  expect(puts).toEqual([])
+})
+
 // The User time zone (ADR 0068) is empty until chosen, and then sent with the profile.
 test('submits a chosen time zone', async () => {
   const puts: string[] = []
