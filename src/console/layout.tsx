@@ -25,7 +25,7 @@ function ConsoleNavbar() {
   const { enterprise } = useRouteContext({ from: consoleAuthedRoute.id })
 
   return (
-    <Stack gap="xs">
+    <Stack gap={0}>
       {enterprise ? null : (
         <NavLinkLink
           to={consoleHomeRoute.to}

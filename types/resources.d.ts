@@ -18,6 +18,7 @@ export default interface Resources {
       "title": "Accept invitation"
     },
     "accessibility": {
+      "resizeNavigation": "Resize navigation",
       "skipToMain": "Skip to main content",
       "toggleNavigation": "Toggle navigation",
       "workspace": "Workspace"
@@ -2151,7 +2152,6 @@ export default interface Resources {
       "activity": "Activity",
       "analytics": "Analytics",
       "automations": "Automations",
-      "banners": "Banners",
       "brandKit": "Brand kit",
       "broadcasts": "Broadcasts",
       "capturedMessages": "Captured messages",
@@ -2160,19 +2160,15 @@ export default interface Resources {
       "customFields": "Custom fields",
       "docs": "Docs",
       "emails": "Emails",
-      "forms": "Forms",
       "overview": "Overview",
       "people": "People",
-      "popups": "Popups",
       "rules": "Rules",
       "segments": "Segments",
       "settings": "Settings",
-      "soon": "Soon",
       "suppressions": "Suppression list",
       "tags": "Tags",
       "templates": "Templates",
       "transactionalEmails": "Transactional emails",
-      "website": "Website",
       "workflows": "Workflows"
     },
     "notFound": {

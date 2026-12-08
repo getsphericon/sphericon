@@ -7,14 +7,17 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { expect, test } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { Route as loginRoute } from '../routes/login.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { DashboardShell } from './DashboardShell.tsx'
 
 const MOBILE_WIDTH = 500
 const MOBILE_HEIGHT = 800
+const DESKTOP_WIDTH = 1280
+const DESKTOP_HEIGHT = 800
 const FIRST_PATH = '/'
 const SECOND_PATH = loginRoute.to
 const HEADER_SLOT = 'Header slot'
@@ -66,4 +69,55 @@ test('on a narrow viewport navigating closes the opened sidebar', async () => {
 
   await expect.element(screen.getByText(SECOND_PAGE)).toBeInTheDocument()
   await expect.element(screen.getByText('Go second')).not.toBeInViewport()
+})
+
+test('on a wide viewport the burger hides the sidebar and shows it again, as the next visit finds it', async () => {
+  await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
+  const screen = await mountShell()
+  const burger = screen.getByRole('banner').getByRole('button', { name: 'Toggle navigation' })
+  await expect.element(screen.getByText('Go second')).toBeInViewport()
+
+  await burger.click()
+  await expect.element(screen.getByText('Go second')).not.toBeInViewport()
+
+  await screen.unmount()
+  const again = await mountShell()
+  await expect.element(again.getByText('Go second')).not.toBeInViewport()
+
+  await again.getByRole('banner').getByRole('button', { name: 'Toggle navigation' }).click()
+  await expect.element(again.getByText('Go second')).toBeInViewport()
+})
+
+test('on a wide viewport the edge of the sidebar resizes it from the keyboard', async () => {
+  await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
+  const screen = await mountShell()
+  const edge = screen.getByRole('separator', { name: 'Resize navigation' })
+  const width = () => screen.getByRole('navigation').element().getBoundingClientRect().width
+
+  const before = width()
+  edge.element().focus()
+  await userEvent.keyboard('{ArrowRight}')
+
+  await expect.poll(width).toBeGreaterThan(before)
+  await expectAccessible()
+})
+
+test('a double click on the edge puts the default width back, for the next visit too', async () => {
+  await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
+  const screen = await mountShell()
+  const edge = screen.getByRole('separator', { name: 'Resize navigation' })
+  const width = () => screen.getByRole('navigation').element().getBoundingClientRect().width
+  const before = width()
+  edge.element().focus()
+  await userEvent.keyboard('{End}')
+  await expect.poll(width).toBeGreaterThan(before)
+
+  await edge.dblClick()
+  await expect.poll(width).toBe(before)
+
+  await screen.unmount()
+  const again = await mountShell()
+  await expect
+    .poll(() => again.getByRole('navigation').element().getBoundingClientRect().width)
+    .toBe(before)
 })

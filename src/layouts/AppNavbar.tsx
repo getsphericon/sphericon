@@ -2,11 +2,8 @@ import { Badge, NavLink, Stack } from '@mantine/core'
 import {
   IconActivity,
   IconAlertCircle,
-  IconBell,
-  IconBrowser,
   IconChartBar,
   IconForms,
-  IconLayoutBottombar,
   IconLayoutDashboard,
   IconMail,
   IconMailbox,
@@ -14,12 +11,12 @@ import {
   IconMailOff,
   IconPalette,
   IconRoute,
-  IconSettings,
   IconTag,
   IconUsers,
 } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
-import { useMatch, useRouter } from '@tanstack/react-router'
+import { useMatch, useMatchRoute } from '@tanstack/react-router'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -42,7 +39,6 @@ import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.
 import { Route as liveEventsRoute } from '../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as segmentsRoute } from '../routes/workspaces/$workspaceId/segments/index.tsx'
-import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
@@ -53,7 +49,9 @@ import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
 import type { WorkspaceNavPage, WorkspaceNavSearch } from './WorkspaceNavLink.tsx'
 
 // A group of the sidebar: closed by default and open when one of its pages is being viewed.
-// `search` rides along on every page of the group.
+// `search` rides along on every page of the group. The navigation stays mounted from page to page,
+// so the group opens whenever the route enters it (a link outside the navigation leads there too),
+// and the person may close it again; closed, it is marked active while one of its pages is viewed.
 function NavGroup({
   workspaceId,
   label,
@@ -67,13 +65,28 @@ function NavGroup({
   pages: WorkspaceNavPage[]
   search?: WorkspaceNavSearch
 }) {
-  // Mantine reads defaultOpened only at mount, so the router is asked once, not subscribed to.
-  const router = useRouter()
+  const matchRoute = useMatchRoute()
   const viewing = pages.some(({ route }) =>
-    router.matchRoute({ to: route.to, params: { workspaceId } }, { fuzzy: true }),
+    Boolean(matchRoute({ to: route.to, params: { workspaceId }, fuzzy: true })),
   )
+  const [opened, setOpened] = useState(viewing)
+  // Derived during render, the documented alternative to setState in an effect.
+  const [wasViewing, setWasViewing] = useState(viewing)
+  if (viewing !== wasViewing) {
+    setWasViewing(viewing)
+    if (viewing) {
+      setOpened(true)
+    }
+  }
   return (
-    <NavLink component="button" label={label} leftSection={icon} defaultOpened={viewing}>
+    <NavLink
+      component="button"
+      label={label}
+      leftSection={icon}
+      opened={opened}
+      onChange={setOpened}
+      active={viewing && !opened}
+    >
       {pages.map((page) => (
         <WorkspaceNavLink
           key={page.route.to}
@@ -169,13 +182,6 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
     { route: rulesRoute, label: t(($) => $.nav.rules), icon: <resourceIcons.rule size={18} /> },
   ]
 
-  // What a workspace shows on its own site. None of it exists yet: the pages are announced, not linked.
-  const website = [
-    { label: t(($) => $.nav.forms), icon: <IconForms size={18} /> },
-    { label: t(($) => $.nav.popups), icon: <IconLayoutBottombar size={18} /> },
-    { label: t(($) => $.nav.banners), icon: <IconBell size={18} /> },
-  ]
-
   // The reports, grouped by what they measure; every link carries the chosen window. A Channel's
   // report is current on its pages too (email's Opens by hour and Deliverability), which it links.
   // The Channels' reports come from their table, in the contract's order, so a Channel the contract
@@ -193,7 +199,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
   ]
 
   return (
-    <Stack gap="xs">
+    <Stack gap={0}>
       <WorkspaceNavLink
         workspaceId={workspaceId}
         page={{
@@ -238,21 +244,6 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
         icon={<IconRoute size={18} />}
         pages={workflows}
       />
-      <NavLink
-        component="button"
-        label={t(($) => $.nav.website)}
-        leftSection={<IconBrowser size={18} />}
-      >
-        {website.map((item) => (
-          <NavLink
-            key={item.label}
-            label={item.label}
-            leftSection={item.icon}
-            rightSection={<Badge variant="light">{t(($) => $.nav.soon)}</Badge>}
-            disabled
-          />
-        ))}
-      </NavLink>
       <NavGroup
         workspaceId={workspaceId}
         label={t(($) => $.nav.analytics)}
@@ -266,14 +257,6 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
           route: liveEventsRoute,
           label: t(($) => $.liveEvents.title),
           icon: <IconActivity size={18} />,
-        }}
-      />
-      <WorkspaceNavLink
-        workspaceId={workspaceId}
-        page={{
-          route: settingsRoute,
-          label: t(($) => $.nav.settings),
-          icon: <IconSettings size={18} />,
         }}
       />
     </Stack>

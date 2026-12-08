@@ -81,7 +81,7 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
   ]
 
   return (
-    <Stack gap="xs">
+    <Stack gap={0}>
       {pages
         .filter(({ visible = true }) => visible)
         .map((page) => (
