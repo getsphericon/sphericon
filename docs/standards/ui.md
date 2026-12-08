@@ -68,9 +68,11 @@ rules it automates in the light scheme, but color contrast, and its link rule ag
   between them.
 - A header control is the theme's `quiet` button (`headerControl`,
   `src/components/headerControl.ts`): no fill, the text color and the light border of an input,
-  size `sm`, with the action's icon at the left of its label. The right side is kept for a
-  chevron that opens a menu, so an icon there always means "more choices". The variant is defined once in the theme
-  (`src/theme.tsx`), so it reads the same in light and dark; a screen never restyles it.
+  size `sm`, with the action's icon at the left of its label. A menu trigger shows its label with a
+  chevron on the right. A chevron can stand alone only on the secondary part of a split button,
+  where the adjacent primary button names the action and the menu offers other ways to do it.
+  The variant is defined once in the theme (`src/theme.tsx`), so it reads the same in light and
+  dark; a screen never restyles it.
 - A control's label says what its click does, in words a reader needs no context for: "Add
   contact", not "Add"; "Invite member" where the click sends an invitation, not "Add member".
 - **A collection** has one header control, the one that adds to it: a plus and "Add <what>". One way of
@@ -92,10 +94,10 @@ rules it automates in the light scheme, but color contrast, and its link rule ag
   prerequisite).
 - **A page of one resource** has, at the right of its title: Publish, the filled action of its
   state, then one `Button.Group` of the other state actions (Revert, Deactivate), Edit
-  (`EditLink`, a pencil) and its menu (`ResourceActionsMenu`): a chevron down, the same one an
-  `AddSplitButton` opens its menu with, named for the
-  resource ("Contact actions") in its tooltip and for a screen reader. `DraftControls` draws
-  Publish and Revert and takes the rest of the group as its children.
+  (`EditLink`, a pencil) and its menu (`ResourceActionsMenu`). The menu button shows its resource-specific label
+  ("Message actions", "Contact actions") whether it stands alone or sits beside Edit. When the
+  title and controls need more than one line, the controls wrap below the title with their labels
+  visible. `DraftControls` draws Publish and Revert and takes the rest of the group as its children.
   The menu holds what is rare (an export of the resource's data) and every destructive action
   (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:
