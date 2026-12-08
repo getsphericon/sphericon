@@ -83,7 +83,7 @@ type authored struct {
 }
 
 // render is the body a save makes of the message's content.
-func (m authored) render(t *testing.T, file string) string {
+func (m *authored) render(t *testing.T, file string) string {
 	t.Helper()
 	body, err := emailrender.Build(m.written)
 	require.NoError(t, err, "%s row %d", file, m.id)
@@ -117,7 +117,8 @@ type rewrite struct {
 func requireBodiesAreRenders(t *testing.T, file string, messages []authored) []rewrite {
 	t.Helper()
 	var rewrites []rewrite
-	for _, m := range messages {
+	for i := range messages {
+		m := &messages[i]
 		require.NotEmpty(t, m.written.Doc, "%s row %d: an email message is written in the editor (ADR 0040)", file, m.id)
 		if got := m.render(t, file); m.body != got {
 			rewrites = append(rewrites, rewrite{id: m.id, old: m.body, new: got})
