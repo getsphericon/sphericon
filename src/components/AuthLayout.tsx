@@ -39,7 +39,7 @@ export function AuthLayout({ maw = 400, children }: { maw?: number; children: Re
         <List
           spacing="sm"
           icon={
-            <ThemeIcon size={20} radius="xl">
+            <ThemeIcon size="sm" radius="xl">
               <IconCheck size={12} />
             </ThemeIcon>
           }

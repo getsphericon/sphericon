@@ -18,5 +18,5 @@ export function CountryFlag({ code }: { code: string }) {
     return null
   }
   const name = countryName(code)
-  return <Image src={src} alt={name} title={name} h={14} w="auto" radius={2} />
+  return <Image src={src} alt={name} title={name} h={14} w="auto" radius="xs" />
 }

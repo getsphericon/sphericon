@@ -346,7 +346,7 @@ function HeadlineCard({ headline }: { headline: Headline & { rate: number | Open
       <Text id={labelId} size="sm" c="dimmed">
         {headline.label}
       </Text>
-      <Text component="div" fz={32} fw={700} lh={1.2}>
+      <Text component="div" fz="h1" fw={700} lh={1.2}>
         <HeadlineFigure figure={headline.rate} percent />
       </Text>
       <Group gap={4}>

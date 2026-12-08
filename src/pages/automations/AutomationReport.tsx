@@ -154,7 +154,7 @@ function Headline({
         </Text>
         <Change change={change} adverse={adverse ?? false} />
       </Group>
-      <Text component="div" fz={32} fw={700} lh={1.2}>
+      <Text component="div" fz="h1" fw={700} lh={1.2}>
         {value}
       </Text>
       <Text component="div" size="sm" c="dimmed">
