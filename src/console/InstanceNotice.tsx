@@ -42,10 +42,10 @@ export function InstanceNotice() {
           <TelemetryReportActions schemaUrl={data.telemetrySchemaUrl} />
         </Stack>
         <Group gap="xs">
-          <ButtonLink to={consoleInstanceRoute.to} size="xs" variant="light">
+          <ButtonLink to={consoleInstanceRoute.to} variant="light">
             {t(($) => $.console.instance.notice.settings)}
           </ButtonLink>
-          <Button size="xs" loading={acknowledge.isPending} onClick={() => acknowledge.mutate({})}>
+          <Button loading={acknowledge.isPending} onClick={() => acknowledge.mutate({})}>
             {t(($) => $.console.instance.notice.acknowledge)}
           </Button>
         </Group>

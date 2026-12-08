@@ -21,7 +21,7 @@ export function SecondFactorGraceBanner({ endsAt }: { endsAt: string }) {
         <Text size="sm">
           {t(($) => $.secondFactorRequirement.graceDescription, { date: formatDate(endsAt) })}
         </Text>
-        <ButtonLink to={securityRoute.to} size="xs" variant="light" color="yellow">
+        <ButtonLink to={securityRoute.to} variant="light" color="yellow">
           {t(($) => $.secondFactorRequirement.setUp)}
         </ButtonLink>
       </Stack>
