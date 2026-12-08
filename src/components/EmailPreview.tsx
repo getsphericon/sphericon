@@ -36,6 +36,7 @@ export function EmailPreview({ content }: { content: () => SitePreviewEmailInput
   return (
     <>
       <Button
+        size="compact-sm"
         variant="default"
         leftSection={<IconEye size={14} />}
         onClick={() => {

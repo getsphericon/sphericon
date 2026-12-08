@@ -68,9 +68,14 @@ export function EmailMessageEditor({
 
   return (
     <Input.Wrapper label={t(($) => $.messageEditor.label)}>
-      <Group justify="flex-end" mb="xs">
+      <Group justify="flex-end" gap="xs" mb="xs">
         {actions}
-        <Button variant="default" leftSection={<IconMaximize size={14} />} onClick={open}>
+        <Button
+          size="compact-sm"
+          variant="default"
+          leftSection={<IconMaximize size={14} />}
+          onClick={open}
+        >
           {t(($) => $.emailEditor.expand)}
         </Button>
       </Group>

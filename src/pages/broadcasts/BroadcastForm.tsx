@@ -169,6 +169,7 @@ export const BroadcastShell = withFieldGroup({
         {/* A closed row is hidden, not unmounted, so its fields take the server's refusals. */}
         <Accordion
           variant="contained"
+          styles={{ label: { paddingBlock: 6 } }}
           value={open}
           onChange={onOpen}
           keepMounted
@@ -176,7 +177,7 @@ export const BroadcastShell = withFieldGroup({
         >
           {checklistRows.map((row) => (
             <Accordion.Item key={row.value} value={row.value}>
-              <Accordion.Control>
+              <Accordion.Control px="sm">
                 <CheckRow row={row} />
               </Accordion.Control>
               <Accordion.Panel>{row.panel}</Accordion.Panel>

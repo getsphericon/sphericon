@@ -51,7 +51,7 @@ export function CheckRow({ row }: { row: ChecklistRow }) {
     icon = row.warn ? <IconAlertTriangle size={12} /> : <IconCheck size={12} />
   }
   return (
-    <Group wrap="nowrap" gap="sm">
+    <Group wrap="nowrap" gap="xs">
       <ThemeIcon
         size="sm"
         radius="xl"
@@ -60,7 +60,7 @@ export function CheckRow({ row }: { row: ChecklistRow }) {
       >
         {icon}
       </ThemeIcon>
-      <Text fw={600} w={70}>
+      <Text size="sm" fw={600} w={70}>
         {row.label}
       </Text>
       <Text size="sm" truncate {...(tone ? { c: tone } : {})}>

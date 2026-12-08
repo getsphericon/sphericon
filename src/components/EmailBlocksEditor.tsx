@@ -527,7 +527,12 @@ export function EmailBlocksEditor({
         <Modal.Body>
           {view}
           <Affix withinPortal={false} position={{ bottom: 'md', right: 'md' }}>
-            <Button variant="default" leftSection={<IconMinimize size={14} />} onClick={onCollapse}>
+            <Button
+              size="compact-sm"
+              variant="default"
+              leftSection={<IconMinimize size={14} />}
+              onClick={onCollapse}
+            >
               {t(($) => $.emailEditor.collapse)}
             </Button>
           </Affix>

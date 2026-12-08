@@ -72,7 +72,7 @@ export function TemplatePicker({ written, onCopied }: TemplatePickerProps) {
   return (
     <Menu position="bottom-start">
       <Menu.Target>
-        <Button variant="default" loading={copy.isPending}>
+        <Button size="compact-sm" variant="default" loading={copy.isPending}>
           {t(($) => $.emailEditor.useTemplate)}
         </Button>
       </Menu.Target>

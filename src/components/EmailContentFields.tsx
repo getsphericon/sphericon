@@ -116,6 +116,7 @@ export const EmailContentFields = withFieldGroup({
                           <TemplatePicker written={written} onCopied={copyTemplate} />
                         )}
                         <Button
+                          size="compact-sm"
                           variant="default"
                           leftSection={<IconPalette size={14} />}
                           onClick={open}
