@@ -184,7 +184,8 @@ test('publishing the rule calls publish and shows it active', async () => {
 
   await expect.poll(() => published).toEqual([testId(7)])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Rule actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Deactivate' })).toBeInTheDocument()
 })
 
 test('Deactivate asks first and stops the rule only once the confirmation is accepted', async () => {
@@ -199,7 +200,10 @@ test('Deactivate asks first and stops the rule only once the confirmation is acc
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('button', { name: 'Deactivate' }).click()
+  // Deactivate is in the menu, never in view (docs/standards/ui.md, "Page header").
+  await expect.element(screen.getByRole('button', { name: 'Deactivate' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Rule actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   await expectAccessible()
   expect(deactivated).toEqual([])

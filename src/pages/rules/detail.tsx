@@ -1,4 +1,4 @@
-import { Badge, Button, Group, Menu, Stack, Text, Title } from '@mantine/core'
+import { Badge, Group, Menu, Stack, Text, Title } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconPlayerPause, IconTrash } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
@@ -8,7 +8,6 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
 import { EventActionBadge, EventActionCell } from '../../components/EventActionName.tsx'
-import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -138,26 +137,30 @@ function RuleDetail() {
             beforePublish={(publish) => publishReview.review({ ruleId, publish })}
             reviewing={publishReview.reading}
           >
-            {rule.status === 'active' ? (
-              <Button
-                {...headerControl}
-                leftSection={<IconPlayerPause size={14} aria-hidden />}
-                loading={deactivate.isPending}
-                onClick={() =>
-                  confirm({
-                    title: t(($) => $.rules.deactivateTitle),
-                    description: t(($) => $.rules.deactivateDescription),
-                    confirmLabel: t(($) => $.rules.deactivate),
-                    onConfirm: () => deactivate.mutate({ path }),
-                  })
-                }
-              >
-                {t(($) => $.rules.deactivate)}
-              </Button>
-            ) : null}
             <EditLink target={{ to: rulesEditRoute.to, params: { workspaceId, ruleId } }} />
-            {/* A destructive action never stands in view: it is in the menu, even alone. */}
+            {/* Deactivate asks first, as a stop that Publish does not undo (what arrives meanwhile
+                is not acted on later); it is in the menu like a Broadcast's Cancel, and Delete,
+                destructive, is last and red behind a divider (docs/standards/ui.md, "Page header"). */}
             <ResourceActionsMenu hasPrimaryAction label={t(($) => $.rules.actions)}>
+              {rule.status === 'active' ? (
+                <>
+                  <Menu.Item
+                    leftSection={<IconPlayerPause size={16} />}
+                    disabled={deactivate.isPending}
+                    onClick={() =>
+                      confirm({
+                        title: t(($) => $.rules.deactivateTitle),
+                        description: t(($) => $.rules.deactivateDescription),
+                        confirmLabel: t(($) => $.rules.deactivate),
+                        onConfirm: () => deactivate.mutate({ path }),
+                      })
+                    }
+                  >
+                    {t(($) => $.rules.deactivate)}
+                  </Menu.Item>
+                  <Menu.Divider />
+                </>
+              ) : null}
               <Menu.Item
                 color="red"
                 leftSection={<IconTrash size={16} />}

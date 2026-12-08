@@ -25,7 +25,7 @@ interface PublishVariables extends ResourcePath {
 // `beforePublish` takes Publish over to show the review first, and runs the publish it is handed
 // with the revision that review was read on to go ahead; Publish is pending while `reviewing`, the
 // read of that review, is.
-// `children` are the page's other header controls (Deactivate, Edit): they join Revert in one
+// `children` are the page's other header controls (Edit, its menu): they join Revert in one
 // button group after Publish (docs/standards/ui.md, "Page header").
 export function DraftControls<TPublished, TPublishError, TReverted, TRevertError>({
   workspaceId,
@@ -131,7 +131,7 @@ export function DraftActions({
       >
         {t(($) => $.draft.publish)}
       </Button>
-      {/* Revert and the page's other controls (`children`: Deactivate, Edit) are one group. */}
+      {/* Revert and the page's other controls (`children`: Edit, its menu) are one group. */}
       {pending || children ? (
         <Button.Group>
           {pending && (
