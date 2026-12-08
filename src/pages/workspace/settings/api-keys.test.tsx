@@ -63,9 +63,9 @@ test('shows the API tokens of the workspace and, apart, the personal tokens', as
     .element(screen.getByRole('heading', { name: 'API access', level: 1 }))
     .toBeInTheDocument()
   await expectAccessible()
-  await expect
-    .element(screen.getByRole('heading', { name: 'API tokens', level: 4 }))
-    .toBeInTheDocument()
+  // The API tokens open the page: their Add is beside the page's name, under no title of their own.
+  await expect.element(screen.getByRole('button', { name: 'Add API token' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'API tokens' })).not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('heading', { name: 'Personal tokens', level: 4 }))
     .toBeInTheDocument()
