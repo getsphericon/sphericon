@@ -8,22 +8,17 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // Blocks is a document of Email blocks (ADR 0218), written as the JSON array the editor stores, as
 // the document of a surface's generated client ([]siteapi.EmailBlock, []externalapi.EmailBlock).
 func Blocks[D ~[]B, B ~map[string]jx.Raw](tb testing.TB, doc string) D {
 	tb.Helper()
-	var raw []map[string]json.RawMessage
-	if err := json.Unmarshal([]byte(doc), &raw); err != nil {
-		tb.Fatalf("testhelper: the document is no array of blocks: %v", err)
-	}
-	blocks := make(D, len(raw))
-	for i, block := range raw {
-		blocks[i] = make(B, len(block))
-		for key, value := range block {
-			blocks[i][key] = jx.Raw(value)
-		}
+	// convert.Blocks is nil only for a document that is empty or no array of blocks.
+	blocks := convert.Blocks[D](json.RawMessage(doc))
+	if blocks == nil {
+		tb.Fatalf("testhelper: the document is no array of blocks: %s", doc)
 	}
 	return blocks
 }
@@ -53,11 +48,7 @@ func ExternalBlocks(tb testing.TB, doc string) externalapi.OptNilEmailBlockArray
 // ParagraphDocument is a document of one paragraph of text (ParagraphBlocks) as a surface's
 // generated client holds it, for a value made outside a test.
 func ParagraphDocument[D ~[]B, B ~map[string]jx.Raw](text string) D {
-	quoted, err := json.Marshal(text)
-	if err != nil {
-		panic(err)
-	}
-	return D{B{"type": jx.Raw(`"paragraph"`), "content": jx.Raw(`[{"type":"text","text":` + string(quoted) + `,"styles":{}}]`)}}
+	return convert.Blocks[D](json.RawMessage(ParagraphBlocks(text)))
 }
 
 // SiteKitStyle is the message style a /site Brand kit gives a message written without one.
