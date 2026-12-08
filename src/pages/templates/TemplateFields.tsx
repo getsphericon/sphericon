@@ -58,7 +58,7 @@ export const TemplateFields = withForm({
         <PreviewTextField form={form} fields={{ previewText: 'previewText' }} />
         <EmailContentFields
           form={form}
-          fields={{ previewText: 'previewText', style: 'style', doc: 'doc' }}
+          fields={{ subject: 'subject', previewText: 'previewText', style: 'style', doc: 'doc' }}
           bound={NOTHING_BOUND}
         />
       </Stack>

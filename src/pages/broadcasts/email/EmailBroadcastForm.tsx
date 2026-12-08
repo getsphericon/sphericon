@@ -9,11 +9,10 @@ import { EmailContentFields, PreviewTextField } from '../../../components/EmailC
 import { LintWarnings } from '../../../components/LintWarnings.tsx'
 import { PostalAddressNotice } from '../../../components/PostalAddressNotice.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
-import { TemplatePicker } from '../../../components/TemplatePicker.tsx'
 import { blurOf, shownError } from '../../../forms/fieldState.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { siteSendingDomainsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { LintFinding, SiteEmailTemplateResource } from '../../../generated/site/types.gen.ts'
+import type { LintFinding } from '../../../generated/site/types.gen.ts'
 import {
   zSiteSendingDomainsListQuery,
   zSiteUpdateEmailBroadcastInput,
@@ -139,12 +138,10 @@ export const EmailBroadcastForm = withForm({
   render: function Render({ form, ...props }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
-    // The From, the subject and whether a message is written, not the content: its document changes
-    // with every keystroke.
+    // The From and the subject, not the content: its document changes with every keystroke.
     const fromName = useSelector(form.store, (state) => state.values.content.fromName)
     const fromEmail = useSelector(form.store, (state) => state.values.content.fromEmail)
     const subject = useSelector(form.store, (state) => state.values.content.subject)
-    const written = useSelector(form.store, (state) => state.values.content.doc !== null)
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
     const integrations = useIntegrations('email')
     const chosen = chosenIntegration(integrations, integrationId)
@@ -159,21 +156,6 @@ export const EmailBroadcastForm = withForm({
       .filter((d) => d.verified)
       .map((d) => d.domain)
     const noDomain = domainsQuery.isSuccess && verifiedDomains.length === 0
-
-    // The editor reads its document once, when it mounts: a copy mounts it again (its key below).
-    const [copies, setCopies] = useState(0)
-
-    // The Template's subject, preview text, style and document go into the form.
-    const copyTemplate = (tpl: SiteEmailTemplateResource) => {
-      form.setFieldValue('content', {
-        ...form.getFieldValue('content'),
-        ...(tpl.subject && { subject: tpl.subject }),
-        previewText: tpl.previewText,
-        style: tpl.style,
-        doc: tpl.doc,
-      })
-      setCopies((n) => n + 1)
-    }
 
     const savedDomain = splitEmail(fromEmail).domain
 
@@ -242,15 +224,15 @@ export const EmailBroadcastForm = withForm({
         {/* A message is its document of Email blocks in its style, from which the server renders
             the body with the preview text (ADR 0218). */}
         <EmailContentFields
-          key={copies}
           form={form}
           fields={{
+            subject: 'content.subject',
             previewText: 'content.previewText',
             style: 'content.style',
             doc: 'content.doc',
           }}
           bound={NOTHING_BOUND}
-          actions={<TemplatePicker written={written} onCopied={copyTemplate} />}
+          fromTemplate
         />
         <LintWarnings warnings={props.warnings} />
       </BroadcastShell>

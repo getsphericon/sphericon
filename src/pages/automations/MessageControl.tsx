@@ -1,13 +1,9 @@
 import { Button, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { useSelector } from '@tanstack/react-form'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EmailContentFields } from '../../components/EmailContentFields.tsx'
-import { TemplatePicker } from '../../components/TemplatePicker.tsx'
 import { withForm } from '../../forms/useAppForm.ts'
-import type { SiteEmailTemplateResource } from '../../generated/site/types.gen.ts'
 import { useUploadGuard } from '../../hooks/useUploadGuard.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../../utils/messageStyle.ts'
@@ -31,7 +27,6 @@ export const MessageControl = withForm({
   render: function Render({ form, bound }) {
     const { t } = useTranslation()
     const [opened, { open, close }] = useDisclosure(false)
-    const written = useSelector(form.store, (state) => state.values.doc !== null)
     // Closing the dialog takes the editor away, and with it the address an upload puts into the
     // message: the dialog stays open until the upload answers. (A Save while one uploads is refused
     // for every write.)
@@ -40,19 +35,6 @@ export const MessageControl = withForm({
       if (!uploadRunning()) {
         close()
       }
-    }
-    // The editor reads its document once, when it mounts: a copy mounts it again (its key below).
-    const [copies, setCopies] = useState(0)
-
-    // The Template's subject, preview text, style and document go into the step.
-    const copyTemplate = (tpl: SiteEmailTemplateResource) => {
-      if (tpl.subject !== '') {
-        form.setFieldValue('subject', tpl.subject)
-      }
-      form.setFieldValue('previewText', tpl.previewText)
-      form.setFieldValue('style', tpl.style)
-      form.setFieldValue('doc', tpl.doc)
-      setCopies((n) => n + 1)
     }
 
     return (
@@ -70,11 +52,15 @@ export const MessageControl = withForm({
             {/* An Automation's message also binds the Event its Enrollment began on (#752) and
                 those earlier Wait for events arrived on (ADR 0136). */}
             <EmailContentFields
-              key={copies}
               form={form}
-              fields={{ previewText: 'previewText', style: 'style', doc: 'doc' }}
+              fields={{
+                subject: 'subject',
+                previewText: 'previewText',
+                style: 'style',
+                doc: 'doc',
+              }}
               bound={bound}
-              actions={<TemplatePicker written={written} onCopied={copyTemplate} />}
+              fromTemplate
             />
             <Button onClick={done}>{t(($) => $.automations.messageDone)}</Button>
           </Stack>
