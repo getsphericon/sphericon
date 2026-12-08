@@ -167,13 +167,13 @@ func (e *stepRefusalError) refusal() error {
 // contentRefusal is the refusal of the step's content, each field at its path within the Step's
 // location in the request, each reason after the Step's name.
 func (e *stepRefusalError) contentRefusal() *validation.FieldsError {
-	refused := &validation.FieldsError{Fields: make([]validation.FieldRefusal, len(e.content.Fields))}
-	for i, f := range e.content.Fields {
-		if e.field != "" {
-			f.Name = e.field + "." + f.Name
-		}
-		f.Messages = lo.Map(f.Messages, func(reason string, _ int) string { return e.detail + ": " + reason })
-		refused.Fields[i] = f
+	placed := e.content
+	if e.field != "" {
+		placed = placed.Under(e.field)
+	}
+	refused := &validation.FieldsError{}
+	for _, f := range placed.Fields {
+		refused.Add(f.Name, f.Label, lo.Map(f.Messages, func(reason string, _ int) string { return e.detail + ": " + reason })...)
 	}
 	return refused
 }

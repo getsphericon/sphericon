@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -66,16 +67,12 @@ func refused(err error) error {
 	return fmt.Errorf("emailrender: render the document: %w", err)
 }
 
-// refusedFields is the refusal of every violation of a document or a style, each under its path.
+// refusedFields is the refusal of every violation of a document or a style, each under its path,
+// the violations of one path listed under it once.
 func refusedFields(invalid *emailblocks.InvalidError) error {
 	refused := &validation.FieldsError{}
 	for _, v := range invalid.Violations {
-		i := len(refused.Fields) - 1
-		if i >= 0 && refused.Fields[i].Name == v.Path {
-			refused.Fields[i].Messages = append(refused.Fields[i].Messages, v.Reason)
-			continue
-		}
-		refused.Fields = append(refused.Fields, validation.FieldRefusal{Name: v.Path, Messages: []string{v.Reason}})
+		refused.Add(v.Path, i18n.ID{}, v.Reason)
 	}
 	return refused
 }

@@ -148,12 +148,7 @@ func build(w emailrender.Written) (string, error) {
 	if !ok {
 		return body, err
 	}
-	nested := &validation.FieldsError{Fields: make([]validation.FieldRefusal, len(refused.Fields))}
-	for i, f := range refused.Fields {
-		f.Name = validation.Nested(fieldname.Content, f.Name)
-		nested.Fields[i] = f
-	}
-	return "", nested
+	return "", refused.Under(fieldname.Content)
 }
 
 // TelegramContentInput is the Telegram content of a new Broadcast, the same Message content as a

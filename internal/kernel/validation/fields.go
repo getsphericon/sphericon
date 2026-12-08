@@ -80,7 +80,7 @@ func (l Labels) Fields(refusals ...error) error {
 		}
 		if inner, ok := errors.AsType[*FieldsError](err); ok {
 			for _, f := range inner.Fields {
-				form.add(f.Name, cmpLabel(f.Label, l.of(f.Name)), f.Messages...)
+				form.Add(f.Name, cmpLabel(f.Label, l.of(f.Name)), f.Messages...)
 			}
 			continue
 		}
@@ -88,7 +88,7 @@ func (l Labels) Fields(refusals ...error) error {
 		if !ok || refused.Kind() != KindRefused || refused.Field() == "" {
 			return err
 		}
-		form.add(refused.Field(), l.of(refused.Field()), Message(err))
+		form.Add(refused.Field(), l.of(refused.Field()), Message(err))
 	}
 	if len(form.Fields) == 0 {
 		return nil
@@ -100,14 +100,27 @@ func (l Labels) Fields(refusals ...error) error {
 // them names them by their json names.
 func Fields(refusals ...error) error { return Labels(nil).Fields(refusals...) }
 
-// add records messages against the field named name, after its earlier ones when it was refused
-// already.
-func (e *FieldsError) add(name string, label i18n.ID, messages ...string) {
+// Add records messages against the field named name, worded by label (zero for none), after its
+// earlier ones when it was refused already: a field is listed once, in the place of its first
+// refusal.
+func (e *FieldsError) Add(name string, label i18n.ID, messages ...string) {
 	if i := slices.IndexFunc(e.Fields, func(f FieldRefusal) bool { return f.Name == name }); i >= 0 {
 		e.Fields[i].Messages = append(e.Fields[i].Messages, messages...)
 		return
 	}
 	e.Fields = append(e.Fields, FieldRefusal{Name: name, Label: label, Messages: slices.Clone(messages)})
+}
+
+// Under is the refusal with every field reported under the request field parent (Nested), each
+// keeping its label, its failures and its place: a form a part of a write refused, placed where the
+// write holds that part. e is left as it is.
+func (e *FieldsError) Under(parent string) *FieldsError {
+	nested := &FieldsError{Fields: make([]FieldRefusal, len(e.Fields))}
+	for i, f := range e.Fields {
+		f.Name = Nested(parent, f.Name)
+		nested.Fields[i] = f
+	}
+	return nested
 }
 
 // of is the label of the field named name: its own, or its parent's for a Nested name; zero when l
