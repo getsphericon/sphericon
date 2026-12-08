@@ -1,6 +1,6 @@
 import { Button, EmptyState, Stack, Text, VisuallyHidden } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import type { DataGridColumnDef, UseDataGridOptions } from '@mantine/data-grid'
+import type { DataGridColumnDef, DataGridProps, UseDataGridOptions } from '@mantine/data-grid'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -40,6 +40,7 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   options: UseQueryOptions<TPage, TError, TPage, TKey>
   onPageChange: (page: number) => void
   columns: DataGridColumnDef<TPage['items'][number]>[]
+  tableLayout?: DataGridProps<TPage['items'][number]>['tableLayout']
   loadErrorTitle: string
   // The title of the page or embedded collection.
   collection: string
@@ -123,6 +124,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   empty,
   loadErrorTitle,
   columns,
+  tableLayout,
   rowClick,
   onPageChange,
   sort,
@@ -176,6 +178,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
         rowClick={rowClick}
         data={items}
         columns={columns}
+        {...(tableLayout && { tableLayout })}
         loading={list.isFetching}
         loadingVariant="bar"
         options={{

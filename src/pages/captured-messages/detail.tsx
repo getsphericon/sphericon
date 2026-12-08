@@ -90,7 +90,12 @@ function CapturedMessage() {
         </Tabs.List>
 
         <Tabs.Panel value="rendered" pt="md">
-          <MessageFrame html={message.html} title={t(($) => $.capturedMessages.renderedTitle)} />
+          <Stack gap="xs">
+            <Text c="dimmed" size="sm">
+              {t(($) => $.capturedMessages.description)}
+            </Text>
+            <MessageFrame html={message.html} title={t(($) => $.capturedMessages.renderedTitle)} />
+          </Stack>
         </Tabs.Panel>
         <Tabs.Panel value="html" pt="md">
           <CodeBlock>{message.html}</CodeBlock>

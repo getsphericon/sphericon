@@ -1022,7 +1022,7 @@ export default interface Resources {
       "deleteTitle": "Delete this captured message?",
       "deleted": "Captured message deleted",
       "deletedAll": "Captured messages deleted",
-      "description": "What the Test inbox kept instead of sending. A message's images load when you show them, which counts as a real open, and its links work.",
+      "description": "Showing images can record an open. Following a tracked link can record a click.",
       "envelope": "From {{from}} to {{recipient}}, captured {{at}}",
       "fromUnverified": "From not verified",
       "loadError": "Failed to load captured messages",

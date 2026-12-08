@@ -36,7 +36,12 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <Group justify="space-between" align="center" wrap="nowrap" mb={order === 1 ? 'md' : 'sm'}>
+    <Group
+      justify="space-between"
+      align="center"
+      wrap={kind ? 'wrap' : 'nowrap'}
+      mb={order === 1 ? 'md' : 'sm'}
+    >
       <Group gap="sm" wrap="nowrap" align={kind ? 'baseline' : 'center'}>
         {leftSection}
         <Title order={order}>{title}</Title>

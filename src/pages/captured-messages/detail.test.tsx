@@ -106,7 +106,9 @@ test('deletes the message from its menu once the confirmation is accepted', asyn
   )
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
 
-  await screen.getByRole('button', { name: 'Message actions' }).click()
+  const actions = screen.getByRole('button', { name: 'Message actions' })
+  await expect.element(actions).toHaveTextContent('Message actions')
+  await actions.click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   expect(deleted).toBe(false)
