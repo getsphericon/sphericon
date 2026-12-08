@@ -482,6 +482,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   not `gap={12}`; `<ActionIcon size="sm">`, not `size={20}`. `0` stays a number. A number is kept
   where the theme has no name for it: a spacing below `xs` (`gap={4}`), a content width or height
   (`maw={520}`, as Mantine's own examples write it), an icon's pixel size, a font weight.
+- **A menu or popover opened from a control at an edge aligns to that edge** (`position="bottom-end"`
+  for one at the right, `bottom-start` at the left): it reads as the control's own and stays on
+  screen. One in the open takes Mantine's centered default.
 - **A pull request runs the whole frontend suite (rule 12).** `*.test.ts` files are logic and run
   in Node (the `logic` project of `vite.config.ts`); `*.test.tsx` files render pages in Chromium
   and are written only for a critical path. A logic test that needs a page (the MSW worker, the DOM,
