@@ -54,7 +54,7 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
       {secret ? (
         <Group gap="sm" mb="sm">
           <Code>{secret}</Code>
-          <CopyTextButton value={secret} size="xs" />
+          <CopyTextButton value={secret} />
         </Group>
       ) : (
         <Text size="sm" mb="sm">
@@ -63,7 +63,6 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
       )}
       <CodeBlock>{IDENTIFY_SNIPPET}</CodeBlock>
       <Button
-        size="xs"
         mt="sm"
         variant={secret ? 'default' : 'filled'}
         loading={regenerate.isPending}
