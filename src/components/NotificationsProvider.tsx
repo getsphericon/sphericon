@@ -27,7 +27,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   return (
     <NotifyContext value={notify}>
       {children}
-      <Notifications store={store} position="top-right" layout="stacked" />
+      {/* Top right, not Mantine's bottom right: a form's actions sit at its bottom right, and an
+          error toast stays until dismissed, so at the bottom it would cover the Save it refuses. */}
+      <Notifications store={store} position="top-right" />
     </NotifyContext>
   )
 }

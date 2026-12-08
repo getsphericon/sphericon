@@ -190,6 +190,7 @@ function Library({ onInsert }: { onInsert: (src: string) => void }) {
       </SimpleGrid>
       {data.totalPages > 1 ? (
         <Pagination
+          aria-label={t(($) => $.insertImage.libraryPages)}
           size="sm"
           total={data.totalPages}
           value={page}

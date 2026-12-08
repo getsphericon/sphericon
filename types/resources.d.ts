@@ -1989,6 +1989,7 @@ export default interface Resources {
       "libraryEmpty": "No uploads yet",
       "libraryEmptyHint": "Pictures uploaded to this workspace show here to reuse",
       "libraryFailed": "Could not load the uploads",
+      "libraryPages": "Pages of earlier uploads",
       "libraryTitle": "Earlier uploads",
       "open": "Insert image",
       "title": "Insert image",

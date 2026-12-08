@@ -1,4 +1,4 @@
-import { Button, Menu, ScrollArea } from '@mantine/core'
+import { Button, Menu } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconBan, IconChevronDown } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -124,7 +124,7 @@ function EmailScopes({
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
-        <ScrollArea.Autosize mah={320} type="auto">
+        <Menu.ScrollArea mah={320}>
           {stands(optOuts, { kind: 'broadcasts' }) ? null : (
             <Menu.Item
               onClick={() =>
@@ -166,7 +166,7 @@ function EmailScopes({
               {a.name}
             </Menu.Item>
           ))}
-        </ScrollArea.Autosize>
+        </Menu.ScrollArea>
       </Menu.Dropdown>
     </Menu>
   )
