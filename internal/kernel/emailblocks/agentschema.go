@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 )
 
 // AgentDescription is the document and the style as an agent is told them (email_schema, ADR
@@ -89,7 +88,6 @@ const (
 
 // agentRules are the rules Check holds a write to that a JSON Schema does not say.
 func agentRules(spec Spec) []string {
-	limits := emaildoc.DefaultLimits()
 	return []string{
 		"A document is BlockNote's Block[]: a JSON array of blocks, written as the document schema says; a block's \"id\" is optional. " +
 			"Write only the blocks, props, inline content and styles the schema lists: anything else is refused with its path and the reason, never repaired or dropped.",
@@ -100,7 +98,7 @@ func agentRules(spec Spec) []string {
 		"Put a merge tag in text as a variable, {\"type\":\"variable\",\"props\":{\"name\":\"first_name\"}}, which is written into the email as {{ first_name }}. " +
 			"Text is HTML-escaped; write no {% %} tags.",
 		fmt.Sprintf("A document is at most %d bytes, nests at most %d levels and holds at most %d blocks and inline content in all.",
-			limits.MaxBytes, limits.MaxDepth, limits.MaxNodes),
+			maxBytes, maxDepth, maxNodes),
 		"The style sets the message's background, text, accent and button text colors, its heading and body fonts and its button radius, all of them at once. " +
 			"A write without a style takes the Workspace's Brand kit (brand_get). A named color of a block or a text is drawn over the style's colors.",
 		"The preview text, beside the subject, is the line an inbox shows after the subject: text with merge tags, not a block.",

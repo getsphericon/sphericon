@@ -15,7 +15,6 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 )
 
 // ErrInvalid is matched by every *InvalidError (errors.Is).
@@ -51,8 +50,7 @@ type Violation struct {
 
 // Check holds a document (BlockNote's Block[] as JSON) and a style to the schema of the Email blocks,
 // and returns an *InvalidError with every violation, or nil. It repairs nothing (ADR 0040). The
-// document is held to the size, depth and node-count limits of the document module before
-// anything else.
+// document is held to its limits of size, depth and node count before anything else.
 func Check(doc []byte, style Style) error {
 	c := newChecker()
 	c.document(doc)
@@ -136,14 +134,13 @@ func indexed(spec Spec) index {
 }
 
 type checker struct {
-	limits     emaildoc.Limits
 	violations []Violation
 	nodes      int
 	// full is set once the document holds more nodes than the limit: the walk stops there.
 	full bool
 }
 
-func newChecker() *checker { return &checker{limits: emaildoc.DefaultLimits()} }
+func newChecker() *checker { return &checker{} }
 
 func (c *checker) addf(path, blockID, format string, args ...any) {
 	c.violations = append(c.violations, Violation{Path: path, BlockID: blockID, Reason: fmt.Sprintf(format, args...)})
@@ -155,9 +152,9 @@ func (c *checker) count() bool {
 		return false
 	}
 	c.nodes++
-	if c.nodes > c.limits.MaxNodes {
+	if c.nodes > maxNodes {
 		c.full = true
-		c.addf("doc", "", "The document has more than %d blocks and inline content in all, the limit.", c.limits.MaxNodes)
+		c.addf("doc", "", "The document has more than %d blocks and inline content in all, the limit.", maxNodes)
 		return false
 	}
 	return true
@@ -165,16 +162,16 @@ func (c *checker) count() bool {
 
 // deep says whether a node at depth is past the depth limit, and reports it once there.
 func (c *checker) deep(path, blockID string, depth int) bool {
-	if depth <= c.limits.MaxDepth {
+	if depth <= maxDepth {
 		return false
 	}
-	c.addf(path, blockID, "The document nests deeper than %d levels here, the limit.", c.limits.MaxDepth)
+	c.addf(path, blockID, "The document nests deeper than %d levels here, the limit.", maxDepth)
 	return true
 }
 
 func (c *checker) document(doc []byte) {
-	if len(doc) > c.limits.MaxBytes {
-		c.addf("doc", "", "The document is %d bytes and the limit is %d.", len(doc), c.limits.MaxBytes)
+	if len(doc) > maxBytes {
+		c.addf("doc", "", "The document is %d bytes and the limit is %d.", len(doc), maxBytes)
 		return
 	}
 	decoder := json.NewDecoder(bytes.NewReader(doc))

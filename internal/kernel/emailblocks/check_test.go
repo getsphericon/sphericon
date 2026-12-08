@@ -169,7 +169,7 @@ var refusals = []refusal{
 		"doc[0].children[0].content[0].content[0].type", "p1", `Use one of "text".`,
 	},
 	{
-		"a container-shaped document",
+		"an object for a document",
 		`{"type":"doc","content":[]}`,
 		"doc", "", "The document must be an array of blocks",
 	},
@@ -241,7 +241,7 @@ var styleRefusals = []struct {
 	{"a radius over the bound", func(s *emailblocks.Style) { s.ButtonRadius = 33 }, "style.buttonRadius"},
 }
 
-// The limits are the document module's: its size, its depth and its count of nodes.
+// A document is held to its limits: its size, its depth and its count of nodes.
 func TestCheckHoldsTheDocumentToTheLimits(t *testing.T) {
 	paragraph := `{"type":"paragraph","content":[{"type":"text","text":"x","styles":{}}]}`
 	nestedDoc := func(depth int) string {
