@@ -38,7 +38,7 @@ test('General is not current on a page under settings', async () => {
     .toHaveAttribute('href', '/workspaces/1/settings/channels')
   await expectAccessible()
   await expect
-    .element(screen.getByRole('link', { name: 'Team and security', exact: true }))
+    .element(screen.getByRole('link', { name: 'Team', exact: true }))
     .toHaveAttribute('aria-current', 'page')
   await expect
     .element(screen.getByRole('link', { name: 'General', exact: true }))
