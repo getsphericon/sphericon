@@ -8,6 +8,7 @@ import {
   IconRadar,
   IconRobot,
   IconSettings,
+  IconShieldLock,
   IconUsers,
 } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -20,6 +21,7 @@ import { Route as channelsRoute } from '../routes/workspaces/$workspaceId/settin
 import { Route as generalRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as mcpRoute } from '../routes/workspaces/$workspaceId/settings/mcp.tsx'
 import { Route as privacyRoute } from '../routes/workspaces/$workspaceId/settings/privacy.tsx'
+import { Route as securityRoute } from '../routes/workspaces/$workspaceId/settings/security.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { Route as trackingRoute } from '../routes/workspaces/$workspaceId/settings/tracking.tsx'
 import { Route as webhooksRoute } from '../routes/workspaces/$workspaceId/settings/webhooks.tsx'
@@ -52,6 +54,11 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
       exact: true,
     },
     { route: teamRoute, label: t(($) => $.settings.nav.team), icon: <IconUsers size={18} /> },
+    {
+      route: securityRoute,
+      label: t(($) => $.settings.nav.security),
+      icon: <IconShieldLock size={18} />,
+    },
     {
       route: auditLogRoute,
       label: t(($) => $.settings.nav.auditLog),

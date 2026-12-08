@@ -3022,7 +3022,8 @@ export default interface Resources {
         "general": "General",
         "mcp": "AI agents (MCP)",
         "privacy": "Privacy requests",
-        "team": "Team and security",
+        "security": "Security",
+        "team": "Team",
         "tracking": "Tracking",
         "webhooks": "Webhooks"
       },
