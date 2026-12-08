@@ -115,6 +115,7 @@ export const EmailContentFields = withFieldGroup({
                     bound={bound}
                     actions={
                       <>
+                        <LintWarnings warnings={warnings} compact />
                         {fromTemplate && (
                           <TemplatePicker written={written} onCopied={copyTemplate} />
                         )}
@@ -133,7 +134,6 @@ export const EmailContentFields = withFieldGroup({
                             doc: doc.state.value ?? [],
                           })}
                         />
-                        <LintWarnings warnings={warnings} compact />
                       </>
                     }
                   />

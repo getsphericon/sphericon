@@ -44,13 +44,14 @@ export function LintWarnings({
     return (
       <HoverCard
         role="tooltip"
-        position="bottom-end"
+        position="bottom-start"
         width="min(26rem, calc(100vw - 2rem))"
         events={{ touch: true }}
         interactive
       >
         <HoverCard.Target>
           <Button
+            me="auto"
             size="compact-sm"
             variant="default"
             aria-label={label}
