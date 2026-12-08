@@ -77,7 +77,7 @@ function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl:
         {t(($) => $.settings.testEventDescription)}
       </Text>
       <CodeBlock>{command}</CodeBlock>
-      <CopyTextButton value={command} size="xs" mt="sm" />
+      <CopyTextButton value={command} mt="sm" />
     </Box>
   )
 }
@@ -117,7 +117,7 @@ function TrackingSection({
         {t(($) => $.settings.trackingDescription)}
       </Text>
       <CodeBlock>{snippet}</CodeBlock>
-      <CopyTextButton value={snippet} size="xs" mt="sm" />
+      <CopyTextButton value={snippet} mt="sm" />
       <InstallStatus workspaceId={workspaceId} />
     </Box>
   )

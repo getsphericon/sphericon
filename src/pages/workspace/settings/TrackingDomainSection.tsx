@@ -157,7 +157,6 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
   const remove = (id: string) => removeMutation.mutate({ path: { workspaceId, id } })
   const verifyButton = (domain: TrackingDomainResource) => (
     <Button
-      size="xs"
       loading={verifyingId === domain.id}
       onClick={() => verifyMutation.mutate({ path: { workspaceId, id: domain.id } })}
     >
@@ -213,15 +212,10 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
               {canManage ? (
                 <Group gap="xs">
                   {verifyButton(current)}
-                  <Button size="xs" variant="default" onClick={openChange}>
+                  <Button variant="default" onClick={openChange}>
                     {t(($) => $.settings.trackingDomain.change)}
                   </Button>
-                  <Button
-                    size="xs"
-                    variant="light"
-                    color="red"
-                    onClick={() => onRemoveCurrent(current)}
-                  >
+                  <Button variant="light" color="red" onClick={() => onRemoveCurrent(current)}>
                     {t(($) => $.settings.trackingDomain.remove)}
                   </Button>
                 </Group>
@@ -261,7 +255,6 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
                 <Group gap="xs">
                   {verifyButton(replacement)}
                   <Button
-                    size="xs"
                     variant="light"
                     color="red"
                     loading={removeMutation.isPending}
@@ -298,7 +291,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
             <Group key={domain.id} justify="space-between">
               <Text>{domain.host}</Text>
               {canManage ? (
-                <Button size="xs" variant="subtle" color="red" onClick={() => onForget(domain)}>
+                <Button variant="subtle" color="red" onClick={() => onForget(domain)}>
                   {t(($) => $.settings.trackingDomain.forget)}
                 </Button>
               ) : null}
