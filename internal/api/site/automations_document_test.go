@@ -140,7 +140,7 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 
 // A step saved again as it was read is the one the step holds, though jsonb keeps its keys in
 // another order (ADR 0169): the save changes nothing and the Automation's revision stays. A step a
-// client writes again without its style takes the Brand kit's, which is still the one it holds.
+// client writes again without its style keeps the one it holds.
 func TestSiteAutomationDocumentSavedAgainIsNoChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -196,4 +196,32 @@ func TestSiteAutomationStepKeepsItsStyleWhenTheBrandKitChanges(t *testing.T) {
 		BackgroundColor: "#ffffff", TextColor: "#202124", AccentColor: "#1a73e8", ButtonTextColor: "#ffffff",
 		HeadingFont: "Arial, sans-serif", BodyFont: "Arial, sans-serif", ButtonRadius: 4,
 	}, stored.Style)
+}
+
+// A step written again without a style keeps the one it holds, as a Template or a Broadcast does,
+// whatever the Brand kit is now; a new step written without one takes the Brand kit's (ADR 0218).
+func TestSiteAutomationStepWrittenAgainWithoutAStyleKeepsItsOwn(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	step := docStep(t, "Hi", testhelper.ParagraphBlocks("In spring colors"))
+	step.Style = siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))
+	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
+		Name: "Spring", Trigger: testhelper.SiteTrigger("spring.signup"), Steps: testhelper.SitePathEdit(step),
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+	read := created.Draft.Value.Steps
+	again := docStep(t, "Hi", testhelper.ParagraphBlocks("In spring colors"))
+	again.ID = siteapi.NewOptStepId(read.Steps[0].OneOf.EmailStep.ID)
+	path := testhelper.SitePath(again, docStep(t, "Later", testhelper.ParagraphBlocks("Branded")))
+	path.ID = siteapi.NewOptStepId(read.ID)
+
+	saved, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: siteapi.NewOptAutomationPathInput(path)},
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+
+	require.NoError(t, err)
+	steps := saved.Draft.Value.Steps.Steps
+	assert.Equal(t, []siteapi.MessageStyle{springStyle, acmeStyle}, []siteapi.MessageStyle{steps[0].OneOf.EmailStep.Style, steps[1].OneOf.EmailStep.Style})
+	assert.Equal(t, created.Draft.Value.Steps.Steps[0].OneOf.EmailStep.Body, steps[0].OneOf.EmailStep.Body)
 }

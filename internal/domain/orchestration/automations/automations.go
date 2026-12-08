@@ -561,34 +561,29 @@ func (m *Module) checkDateFields(ctx context.Context, s *ent.Scoped, steps autom
 }
 
 // build renders every email step's content to its body, in the same save (emailrender.Build, ADR
-// 0218): a step written without a style takes the Workspace's Brand kit's, which it stores. An
-// invalid document, style or preview text refuses the whole save, naming the step by its id and
-// kind with every reason, at the step's place in the request. A step with no document has
-// nothing written, and an empty body. The steps are identified first (identify), so every refusal
-// of the save can name its Step.
-func (m *Module) build(ctx context.Context, s *ent.Scoped, written automationstep.Path) (automationstep.Path, error) {
-	steps, err := identify(written)
-	if err != nil {
-		return automationstep.Path{}, err
+// 0218). A step written without a style keeps the one the step stored holds (stored, the steps of
+// the version the save is laid over), as a Template or a Broadcast keeps its own; a new step takes
+// the Workspace's Brand kit's, which it stores. An invalid document, style or preview text refuses
+// the whole save, naming the step by its id and kind with every reason. A step with no document has
+// nothing written, and an empty body. The steps carry their ids (identify).
+func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automationstep.Path) (automationstep.Path, error) {
+	held := map[automationstep.ID]*emailblocks.Style{}
+	for _, st := range automationstep.All(stored) {
+		if e, ok := st.Payload.(automationstep.Email); ok {
+			held[st.ID] = e.Style
+		}
 	}
-	// The Brand kit is read once, by the first step that takes its style.
-	var kit *emailblocks.Style
-	built, err := automationstep.Map(steps, func(_ int, st *automationstep.Step) (automationstep.Step, error) {
+	return automationstep.Map(steps, func(_ int, st *automationstep.Step) (automationstep.Step, error) {
 		e, ok := st.Payload.(automationstep.Email)
 		if !ok {
 			return *st, nil
 		}
-		if e.Style == nil && kit == nil {
-			k, err := m.kits.Get(ctx, s)
-			if err != nil {
-				return automationstep.Step{}, err
-			}
-			kit = new(k.Style())
+		style, err := m.kits.StyleOr(ctx, s, lo.CoalesceOrEmpty(e.Style, held[st.ID]))
+		if err != nil {
+			return automationstep.Step{}, err
 		}
-		if e.Style == nil {
-			e.Style = kit
-		}
-		body, err := emailrender.Build(emailrender.Written{Subject: &e.Subject, PreviewText: e.PreviewText, Style: *e.Style, Doc: e.Doc})
+		e.Style = &style
+		body, err := emailrender.Build(emailrender.Written{Subject: &e.Subject, PreviewText: e.PreviewText, Style: style, Doc: e.Doc})
 		if refused, ok := errors.AsType[*validation.FieldsError](err); ok {
 			return automationstep.Step{}, refuse(st, refusedContent(refused))
 		}
@@ -601,10 +596,6 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, written automationste
 		e.Body = body
 		return automationstep.Step{ID: st.ID, Payload: e}, nil
 	})
-	if err != nil {
-		return automationstep.Path{}, placeStep(err, steps)
-	}
-	return built, nil
 }
 
 // refusedContent is every reason a save refused an email step's content for, each under its path
@@ -1035,7 +1026,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 	in.Name = name
 	var steps automationstep.Path
 	if in.Steps != nil {
-		if steps, err = m.build(ctx, s, *in.Steps); err != nil {
+		if steps, err = identify(*in.Steps); err != nil {
 			return nil, err
 		}
 	}
@@ -1067,17 +1058,18 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	in.Name = name
 	e := edit{trigger: in.Trigger, entry: in.Entry, exits: in.ExitEvents, goal: in.GoalEvent}
 	if in.Steps != nil {
-		built, err := m.build(ctx, s, *in.Steps)
+		identified, err := identify(*in.Steps)
 		if err != nil {
 			return nil, err
 		}
-		e.steps = &built
+		e.steps = &identified
 	}
 	return m.life.Edit(ctx, s, id, versioneddefinition.EditInput[edit]{Revision: in.Revision, Name: in.Name, Edit: e})
 }
 
-// edit is a change of an Automation's definition; nil fields keep the base's. The steps are built
-// (their documents rendered) before the transaction.
+// edit is a change of an Automation's definition; nil fields keep the base's. The steps carry their
+// ids (identify), so that every refusal of the save names its Step; their documents are rendered as
+// they are merged over the base's (mergeSteps).
 type edit struct {
 	trigger Trigger
 	entry   *Entry
@@ -1201,10 +1193,15 @@ func (v versioned) mergeTree(ctx context.Context, ts *ent.Scoped, base *ent.Auto
 	return def, nil
 }
 
-// mergeSteps validates the steps an edit writes, each send step's Integration kept (not archived),
-// and seals them over the stored ones: an HTTP step that names one of them by ID keeps the secrets
-// it does not resend. The steps carry their ids: build identified them.
+// mergeSteps renders the email steps an edit writes over the stored ones (build: a step written
+// without a style keeps its own), validates the steps, each send step's Integration kept (not
+// archived), and seals them over the stored ones: an HTTP step that names one of them by ID keeps
+// the secrets it does not resend. The steps carry their ids (identify).
 func (v versioned) mergeSteps(ctx context.Context, ts *ent.Scoped, steps, stored automationstep.Path) (automationstep.Path, error) {
+	steps, err := v.m.build(ctx, ts, steps, stored)
+	if err != nil {
+		return automationstep.Path{}, err
+	}
 	linkLength, err := v.m.out.ShortLinkLength(ctx, ts)
 	if err != nil {
 		return automationstep.Path{}, err
