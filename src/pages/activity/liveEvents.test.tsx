@@ -60,3 +60,32 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
   await userEvent.keyboard(' ')
   await expect.element(live).toBeChecked()
 })
+
+test('names a tracked action the system words, its code under the name', async () => {
+  worker.use(
+    handleSiteLiveEventsList(() =>
+      HttpResponse.json(
+        page([
+          {
+            id: testId(1),
+            requestId: 'request-one',
+            receivedAt: '2026-01-02T00:00:00Z',
+            source: 'browser',
+            action: 'page.view',
+            outcome: 'accepted',
+            reason: '',
+            payload: null,
+            identityTokenPresent: false,
+            identityVerification: '',
+          },
+        ]),
+      ),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <LiveEventsPage />,
+    routeMount(Route, { workspaceId: '101' }),
+  )
+  await expect.element(screen.getByText('Visited a page')).toBeVisible()
+  await expect.element(screen.getByText('page.view')).toBeVisible()
+})

@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
+import { EventActionCell } from '../../components/EventActionName.tsx'
 import { FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -76,7 +77,11 @@ export function LiveEventsPage() {
             header: t(($) => $.liveEvents.source),
             filterFn: selectFilterFn,
           },
-          { accessorKey: 'action', header: t(($) => $.activity.action) },
+          {
+            accessorKey: 'action',
+            header: t(($) => $.activity.action),
+            cell: ({ row: { original: record } }) => <EventActionCell action={record.action} />,
+          },
           {
             accessorKey: 'outcome',
             header: t(($) => $.liveEvents.outcome),
