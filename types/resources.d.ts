@@ -2763,8 +2763,8 @@ export default interface Resources {
       },
       "domainsNote": {
         "open": "Open domains",
-        "sending": "Sending domains are set up on Domains.",
-        "tracking": "The tracking domain is set up on Domains."
+        "sending": "Sending domains are set up on Domains",
+        "tracking": "The tracking domain is set up on Domains"
       },
       "editName": "Edit workspace name",
       "editPostalAddress": "Edit postal address",
