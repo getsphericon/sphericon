@@ -6,21 +6,28 @@ import {
   handleSiteSendingDomainsDelete,
   handleSiteSendingDomainsList,
   handleSiteSendingDomainsVerify,
+  handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
+  Permission,
   SendingDomainEnvelope,
   SendingDomainResource,
 } from '../../generated/site/types.gen.ts'
+import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { page, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { SendingDomainsSection } from './SendingDomainsSection.tsx'
+import { DomainsPage } from './settings/domains.tsx'
 
-const WORKSPACE_ID = '101'
+async function renderDomains(permissions: Permission[] = ['sending_domains:manage']) {
+  worker.use(handleSiteWorkspacesList({ body: [workspace({ permissions })] }))
+  return renderWithRouter(<DomainsPage />, routeMount(domainsRoute, { workspaceId: '101' }))
+}
 
 function domain(over: Partial<SendingDomainResource> = {}): SendingDomainResource {
   return {
@@ -46,9 +53,7 @@ const list = (items: SendingDomainResource[]) => handleSiteSendingDomainsList({ 
 
 test('shows pending and verified domains', async () => {
   worker.use(list([domain(), domain({ id: testId(2), domain: 'ok.acme.com', verified: true })]))
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
   await expectAccessible()
@@ -58,12 +63,12 @@ test('shows pending and verified domains', async () => {
 
 test('offers a member the domains to read, without adding or managing them', async () => {
   worker.use(list([domain()]))
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit={false} />,
-  )
+  const { screen } = await renderDomains([])
 
   await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Add domain' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Add sending domain' }))
+    .not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
 })
 
@@ -79,9 +84,7 @@ test('shows a domain whose verification was lost apart from one never verified',
       }),
     ]),
   )
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Verification lost', { exact: true })).toBeInTheDocument()
@@ -90,15 +93,13 @@ test('shows a domain whose verification was lost apart from one never verified',
 test('adds a domain', async () => {
   const bodies: unknown[] = []
   worker.use(list([]), handleSiteSendingDomainsCreate(recording(bodies, domain(), 201)))
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
-  await screen.getByRole('button', { name: 'Add domain' }).click()
+  await screen.getByRole('button', { name: 'Add sending domain' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Domain/).fill(' mail.acme.com ')
   await expectAccessible()
-  await dialog.getByRole('button', { name: 'Add domain' }).click()
+  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
 
   // The domain goes as typed: the server trims it.
   await expect.poll(() => bodies).toEqual([{ domain: ' mail.acme.com ' }])
@@ -113,9 +114,7 @@ test('waits for the check, then says the domain is verified', async () => {
       return HttpResponse.json(domain({ verified: true }))
     }),
   )
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Verify' }).click()
@@ -129,9 +128,7 @@ test('says the domain is not verified yet when the check finds no record', async
     list([domain()]),
     handleSiteSendingDomainsVerify(() => HttpResponse.json(domain())),
   )
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Verify' }).click()
@@ -159,9 +156,7 @@ test('deletes a domain once it is typed', async () => {
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await confirmDelete(screen)
 
@@ -176,9 +171,7 @@ test('a domain that live work sends from is not deleted and the work is named', 
       problem(409, { usedBy: [{ kind: 'automation', id: testId(3), name: 'Welcome series' }] }),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await confirmDelete(screen)
 
@@ -188,9 +181,7 @@ test('a domain that live work sends from is not deleted and the work is named', 
 
 test('clicking a domain row opens its DNS records in a modal', async () => {
   worker.use(list([domain()]))
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await screen.getByText('mail.acme.com').click()
 
@@ -213,9 +204,7 @@ test.each([
   ['no record found', checked, 'Not bulk-ready'],
 ])('says next to the DMARC record when the last check found %s', async (_, over, badge) => {
   worker.use(list([domain(over)]))
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await screen.getByText('mail.acme.com').click()
 
@@ -239,16 +228,14 @@ test('shows the records of a domain right after it is added', async () => {
       return HttpResponse.json(domain(), { status: 201 })
     }),
   )
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
-  await screen.getByRole('button', { name: 'Add domain' }).click()
+  await screen.getByRole('button', { name: 'Add sending domain' }).click()
   await screen
     .getByRole('dialog')
     .getByLabelText(/^Domain/)
     .fill('mail.acme.com')
-  await screen.getByRole('dialog').getByRole('button', { name: 'Add domain' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Add sending domain' }).click()
 
   await expect.element(screen.getByText('om1._domainkey.mail.acme.com')).toBeInTheDocument()
 })
@@ -262,9 +249,7 @@ test('verifies a domain from its records modal and offers the agent prompt', asy
       return HttpResponse.json(domain())
     }),
   )
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await screen.getByText('mail.acme.com').click()
   await screen.getByRole('tab', { name: 'Prompt for agent' }).click()
@@ -339,9 +324,7 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
       }),
     ]),
   )
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await screen.getByText('mail.acme.com').click()
 
@@ -388,9 +371,7 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
 
 test("says no email integration sends the domain's mail when there is none", async () => {
   worker.use(list([domain()]))
-  const { screen } = await renderWithRouter(
-    <SendingDomainsSection workspaceId={WORKSPACE_ID} canEdit />,
-  )
+  const { screen } = await renderDomains()
 
   await screen.getByText('mail.acme.com').click()
 

@@ -75,9 +75,7 @@ test('shows the Sending domains and the Tracking domain', async () => {
   await expect
     .element(screen.getByRole('heading', { name: 'Domains', level: 1 }))
     .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('heading', { name: 'Sending domains', level: 4 }))
-    .toBeInTheDocument()
+  await expect.element(screen.getByRole('table', { name: 'Sending domains' })).toBeInTheDocument()
   await expect.element(screen.getByRole('heading', { name: 'Tracking domain' })).toBeInTheDocument()
   await expect.element(screen.getByText('DNS verified')).toBeInTheDocument()
   await expectAccessible()
@@ -91,9 +89,7 @@ test('shows only the Sending domains when the Instance offers no Tracking domain
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
 
-  await expect
-    .element(screen.getByRole('heading', { name: 'Sending domains', level: 4 }))
-    .toBeInTheDocument()
+  await expect.element(screen.getByRole('table', { name: 'Sending domains' })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('heading', { name: 'Tracking domain' }))
     .not.toBeInTheDocument()

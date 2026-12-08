@@ -1,12 +1,11 @@
-import { Box, EmptyState, Button, Menu, Modal, Stack } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { EmptyState, Button, Menu, Modal, Stack } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { IconListDetails, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
@@ -52,13 +51,18 @@ function SendingDomainsTable({
   onDelete: (record: SendingDomainResource) => void
 }) {
   const { t } = useTranslation()
-  const records = useSuspenseQuery(siteSendingDomainsListOptions({ path: { workspaceId } })).data
-    .items
+  const list = siteSendingDomainsListOptions({ path: { workspaceId } })
+  const records = useSuspenseQuery(list).data.items
   const recordsDomain = records.find((record) => record.id === recordsId)
 
   return (
     <>
       <DataTable
+        striped
+        withColumnBorders
+        tableLayout="auto"
+        textOverflow="wrap"
+        attributes={{ table: { 'aria-label': t(($) => $.settings.sendingDomains.title) } }}
         rowClick={{ open: (record) => onShowRecords(record.id) }}
         data={records}
         emptyState={<EmptyState title={t(($) => $.settings.sendingDomains.empty)} />}
@@ -110,7 +114,11 @@ function SendingDomainsTable({
             },
           },
         ]}
-      />
+      >
+        <DataGrid.Toolbar>
+          <TableRefresh queryKey={list.queryKey} size="grid-toolbar" />
+        </DataGrid.Toolbar>
+      </DataTable>
 
       <SendingDomainRecordsModal
         workspaceId={workspaceId}
@@ -125,12 +133,13 @@ function SendingDomainsTable({
 export function SendingDomainsSection({
   workspaceId,
   canEdit,
+  create,
 }: {
   workspaceId: string
   canEdit: boolean
+  create: { opened: boolean; close: () => void }
 }) {
   const { t } = useTranslation()
-  const [addOpened, { open: openAdd, close: closeAdd }] = useDisclosure(false)
   const [recordsId, setRecordsId] = useState<string | null>(null)
 
   const verifyMutation = useVerifySendingDomain()
@@ -145,48 +154,37 @@ export function SendingDomainsSection({
   })
 
   return (
-    <Box>
-      <PageHeader order={4} title={t(($) => $.settings.sendingDomains.title)}>
-        {canEdit ? (
-          <AddButton label={t(($) => $.settings.sendingDomains.create)} onClick={openAdd} />
-        ) : null}
-      </PageHeader>
-
-      <Stack>
-        <TableRefresh
-          queryKey={siteSendingDomainsListOptions({ path: { workspaceId } }).queryKey}
+    <>
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.sendingDomains.loadError)}
+      >
+        <SendingDomainsTable
+          workspaceId={workspaceId}
+          canEdit={canEdit}
+          recordsId={recordsId}
+          onShowRecords={setRecordsId}
+          onCloseRecords={() => setRecordsId(null)}
+          verifying={verifyMutation.isPending}
+          onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
+          onDelete={(record) => deleteDomain(record.id, record.domain)}
         />
-        <QueryBoundary
-          fallback={<TableSkeleton />}
-          errorTitle={t(($) => $.settings.sendingDomains.loadError)}
-        >
-          <SendingDomainsTable
-            workspaceId={workspaceId}
-            canEdit={canEdit}
-            recordsId={recordsId}
-            onShowRecords={setRecordsId}
-            onCloseRecords={() => setRecordsId(null)}
-            verifying={verifyMutation.isPending}
-            onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
-            onDelete={(record) => deleteDomain(record.id, record.domain)}
-          />
-        </QueryBoundary>
-      </Stack>
+      </QueryBoundary>
 
       <Modal
-        opened={addOpened}
-        onClose={closeAdd}
+        opened={create.opened}
+        onClose={create.close}
         title={t(($) => $.settings.sendingDomains.create)}
       >
         <SendingDomainAdd
           workspaceId={workspaceId}
           onCreated={(created) => {
-            closeAdd()
+            create.close()
             setRecordsId(created.id)
           }}
         />
       </Modal>
-    </Box>
+    </>
   )
 }
 

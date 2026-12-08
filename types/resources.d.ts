@@ -3124,7 +3124,7 @@ export default interface Resources {
         "agentTab": "Prompt for agent",
         "bulkReady": "Bulk-ready",
         "copyAgentPrompt": "Copy prompt for agent",
-        "create": "Add domain",
+        "create": "Add sending domain",
         "createError": "Failed to add domain",
         "deleteConsequence": "Mail can no longer be sent from this domain, and it is deleted for good: it cannot be restored. What was already sent keeps its history and reports.",
         "deleteError": "Failed to delete the domain",
