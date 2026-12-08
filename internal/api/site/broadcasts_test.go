@@ -24,7 +24,7 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Spring sale",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Big news"), Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("Hi {{ first_name }}"))}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Big news"), Doc: testhelper.Blocks[siteapi.EmailDocument](t, testhelper.ParagraphBlocks("Hi {{ first_name }}"))}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)

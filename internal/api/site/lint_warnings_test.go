@@ -28,8 +28,11 @@ const hiddenText = "Fr\u200bee gift"
 // hiddenWarning is the finding of hiddenText's paragraph, as findings lists it.
 var hiddenWarning = []string{`<p> "Fr\u200bee gift" U+200B`}
 
-// hiddenDoc is a document of one paragraph holding hiddenText.
-func hiddenDoc() siteapi.EditorDocument { return testhelper.ParagraphDoc(hiddenText) }
+// hiddenEmailDocument is a Broadcast's document of one paragraph holding hiddenText.
+func hiddenEmailDocument(t *testing.T) siteapi.EmailDocument {
+	t.Helper()
+	return testhelper.Blocks[siteapi.EmailDocument](t, testhelper.ParagraphBlocks(hiddenText))
+}
 
 // hiddenBlocks is a Template's document of one paragraph holding hiddenText.
 func hiddenBlocks(t *testing.T) siteapi.OptNilEmailDocument {
@@ -83,7 +86,7 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Warned",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptEditorDocument(hiddenDoc())}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: hiddenEmailDocument(t)}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
@@ -137,7 +140,7 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Warned",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptEditorDocument(hiddenDoc())}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: hiddenEmailDocument(t)}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)

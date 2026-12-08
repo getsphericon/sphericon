@@ -1353,13 +1353,16 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) e
 		if (*source).Subject != nil {
 			externalapiEmailBroadcastContent.Subject = *(*source).Subject
 		}
+		if (*source).PreviewText != nil {
+			externalapiEmailBroadcastContent.PreviewText = *(*source).PreviewText
+		}
+		externalapiEmailBroadcastContent.Style = broadcastStyle(c, (*source).Style)
 		externalapiEmailBroadcastContent.FromName = external.NewNilStringFromPtr((*source).FromName)
 		externalapiEmailBroadcastContent.FromEmail = nilEmailAddress((*source).FromEmail)
 		if (*source).Body != nil {
 			externalapiEmailBroadcastContent.Body = *(*source).Body
 		}
-		externalapiEmailBroadcastContent.Doc = editorDocument((*source).Doc)
-		externalapiEmailBroadcastContent.EditorVersion = external.NewNilStringFromPtr((*source).EditorVersion)
+		externalapiEmailBroadcastContent.Doc = emailBlocks((*source).Doc)
 	}
 	return externalapiEmailBroadcastContent
 }
@@ -3420,13 +3423,16 @@ func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source en
 	if source.Subject != nil {
 		externalapiEmailBroadcastContent.Subject = *source.Subject
 	}
+	if source.PreviewText != nil {
+		externalapiEmailBroadcastContent.PreviewText = *source.PreviewText
+	}
+	externalapiEmailBroadcastContent.Style = broadcastStyle(c, source.Style)
 	externalapiEmailBroadcastContent.FromName = external.NewNilStringFromPtr(source.FromName)
 	externalapiEmailBroadcastContent.FromEmail = nilEmailAddress(source.FromEmail)
 	if source.Body != nil {
 		externalapiEmailBroadcastContent.Body = *source.Body
 	}
-	externalapiEmailBroadcastContent.Doc = editorDocument(source.Doc)
-	externalapiEmailBroadcastContent.EditorVersion = external.NewNilStringFromPtr(source.EditorVersion)
+	externalapiEmailBroadcastContent.Doc = emailBlocks(source.Doc)
 	return externalapiEmailBroadcastContent
 }
 func (c *ConverterImpl) entBroadcastToExternalapiSmsBroadcastContent(source ent.Broadcast) external.SmsBroadcastContent {

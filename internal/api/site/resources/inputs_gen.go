@@ -714,9 +714,11 @@ func (c *InputsImpl) DateTriggerIn(source site.DateTriggerInput) datetrigger.Dat
 func (c *InputsImpl) EmailBroadcastContentIn(source site.EmailBroadcastContentInput) broadcasts.EmailContentInput {
 	var broadcastsEmailContentInput broadcasts.EmailContentInput
 	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
+	broadcastsEmailContentInput.PreviewText = previewTextIn(source.PreviewText)
+	broadcastsEmailContentInput.Style = styleIn(c, source.Style)
 	broadcastsEmailContentInput.FromName = nilStringPtrIn(source.FromName)
 	broadcastsEmailContentInput.FromEmail = nilEmailPtrIn(source.FromEmail)
-	broadcastsEmailContentInput.Doc = documentIn(source.Doc)
+	broadcastsEmailContentInput.Doc = emailBlocksIn(source.Doc)
 	return broadcastsEmailContentInput
 }
 func (c *InputsImpl) EmailBroadcastCreate(source *site.SiteCreateEmailBroadcastInput) broadcasts.CreateInput {
@@ -1556,9 +1558,11 @@ func (c *InputsImpl) SignupSurvey(source *site.SiteSignupSurveyInput) signupsurv
 func (c *InputsImpl) SiteEmailBroadcastContentPatch(source site.SiteEmailBroadcastContentInput) broadcasts.EmailContentPatch {
 	var broadcastsEmailContentPatch broadcasts.EmailContentPatch
 	broadcastsEmailContentPatch.Subject = stringSet(source.Subject)
+	broadcastsEmailContentPatch.PreviewText = previewTextSet(source.PreviewText)
+	broadcastsEmailContentPatch.Style = styleSet(c, source.Style)
 	broadcastsEmailContentPatch.FromName = emptyClears(source.FromName)
 	broadcastsEmailContentPatch.FromEmail = emptyClears(source.FromEmail)
-	broadcastsEmailContentPatch.Doc = siteDocPatch(source)
+	broadcastsEmailContentPatch.Doc = blocksPatch(source.Doc)
 	return broadcastsEmailContentPatch
 }
 func (c *InputsImpl) SiteSmsBroadcastContentPatch(source site.SiteSmsBroadcastContentInput) broadcasts.SMSContentPatch {

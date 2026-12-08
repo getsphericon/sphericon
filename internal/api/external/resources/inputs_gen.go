@@ -328,17 +328,21 @@ func (c *InputsImpl) DateTriggerIn(source external.DateTriggerInput) datetrigger
 func (c *InputsImpl) EmailBroadcastContentIn(source external.EmailBroadcastContentInput) broadcasts.EmailContentInput {
 	var broadcastsEmailContentInput broadcasts.EmailContentInput
 	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
+	broadcastsEmailContentInput.PreviewText = previewTextIn(source.PreviewText)
+	broadcastsEmailContentInput.Style = messageStyleIn(c, source.Style)
 	broadcastsEmailContentInput.FromName = nilStringPtrIn(source.FromName)
 	broadcastsEmailContentInput.FromEmail = nilEmailPtrIn(source.FromEmail)
-	broadcastsEmailContentInput.Doc = documentIn(source.Doc)
+	broadcastsEmailContentInput.Doc = blocksIn(source.Doc)
 	return broadcastsEmailContentInput
 }
 func (c *InputsImpl) EmailBroadcastContentPatch(source external.EmailBroadcastContentInput) broadcasts.EmailContentPatch {
 	var broadcastsEmailContentPatch broadcasts.EmailContentPatch
 	broadcastsEmailContentPatch.Subject = stringPatch(source.Subject)
+	broadcastsEmailContentPatch.PreviewText = previewTextPatch(source.PreviewText)
+	broadcastsEmailContentPatch.Style = stylePatch(c, source.Style)
 	broadcastsEmailContentPatch.FromName = nilStringPatch(source.FromName)
 	broadcastsEmailContentPatch.FromEmail = nilEmailPatch(source.FromEmail)
-	broadcastsEmailContentPatch.Doc = documentPatch(source.Doc)
+	broadcastsEmailContentPatch.Doc = blocksPatch(source.Doc)
 	return broadcastsEmailContentPatch
 }
 func (c *InputsImpl) EmailBroadcastCreate(source *external.CreateEmailBroadcastInput) broadcasts.CreateInput {

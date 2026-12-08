@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -40,7 +41,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -99,10 +99,11 @@ func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{Queue: Q
 // call receives the Workspace-scoped client (ADR 0017) built by the entry point, so
 // the module writes no Workspace predicate and cannot name another Workspace.
 type Module struct {
-	bus      *events.Bus
-	renderer *emaildoc.Renderer
-	out      *outboundmessages.Module
-	clicks   *linkclick.Module
+	bus    *events.Bus
+	out    *outboundmessages.Module
+	clicks *linkclick.Module
+	// kits reads the Brand kit, whose style an email Broadcast made without one takes (ADR 0218).
+	kits *brandkits.Module
 	// limits reads the Send cap bucket the scheduled Broadcasts draw from (ScheduledOverSendCap).
 	limits *providerlimit.Module
 	// audiences resolves the Contacts a plan takes; revenues reads what a Broadcast earned.
@@ -116,13 +117,13 @@ type Module struct {
 	hosts *knownhosts.Module
 }
 
-// New builds the module. The bus runs a claim and its send job in one transaction; the renderer
-// builds a body from its document; out is Outbound send, whose Send route Schedule asks whether the
+// New builds the module. The bus runs a claim and its send job in one transaction; out is Outbound
+// send, whose Send route Schedule asks whether the
 // Broadcast can send and the progress estimate paces by; clicks counts its Link clicks; limits
 // reads the Send cap bucket the scheduled Broadcasts are judged against; hosts marks the hosts a
 // review lists new (ADR 0132).
-func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module) *Module {
-	return &Module{bus: bus, renderer: renderer, out: out, clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit()}
+func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module) *Module {
+	return &Module{bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit()}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues

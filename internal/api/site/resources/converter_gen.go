@@ -2122,6 +2122,10 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 		if (*source).Subject != nil {
 			siteapiSiteEmailBroadcastContent.Subject = *(*source).Subject
 		}
+		if (*source).PreviewText != nil {
+			siteapiSiteEmailBroadcastContent.PreviewText = *(*source).PreviewText
+		}
+		siteapiSiteEmailBroadcastContent.Style = broadcastStyle(c, (*source).Style)
 		if (*source).FromName != nil {
 			siteapiSiteEmailBroadcastContent.FromName = *(*source).FromName
 		}
@@ -2131,7 +2135,7 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 		if (*source).Body != nil {
 			siteapiSiteEmailBroadcastContent.Body = *(*source).Body
 		}
-		siteapiSiteEmailBroadcastContent.Doc = editorDocument((*source).Doc)
+		siteapiSiteEmailBroadcastContent.Doc = emailBlocks((*source).Doc)
 	}
 	return siteapiSiteEmailBroadcastContent
 }
@@ -2209,7 +2213,6 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) site.Sit
 		siteapiSiteEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
 		siteapiSiteEmailBroadcastResource.Content = c.entBroadcastToSiteapiSiteEmailBroadcastContent((*source))
-		siteapiSiteEmailBroadcastResource.EditorVersion = site.NewNilStringFromPtr((*source).EditorVersion)
 		// siteapiSiteEmailBroadcastResource.Warnings: ignore
 	}
 	return siteapiSiteEmailBroadcastResource
@@ -5378,6 +5381,10 @@ func (c *ConverterImpl) entBroadcastToSiteapiSiteEmailBroadcastContent(source en
 	if source.Subject != nil {
 		siteapiSiteEmailBroadcastContent.Subject = *source.Subject
 	}
+	if source.PreviewText != nil {
+		siteapiSiteEmailBroadcastContent.PreviewText = *source.PreviewText
+	}
+	siteapiSiteEmailBroadcastContent.Style = broadcastStyle(c, source.Style)
 	if source.FromName != nil {
 		siteapiSiteEmailBroadcastContent.FromName = *source.FromName
 	}
@@ -5387,7 +5394,7 @@ func (c *ConverterImpl) entBroadcastToSiteapiSiteEmailBroadcastContent(source en
 	if source.Body != nil {
 		siteapiSiteEmailBroadcastContent.Body = *source.Body
 	}
-	siteapiSiteEmailBroadcastContent.Doc = editorDocument(source.Doc)
+	siteapiSiteEmailBroadcastContent.Doc = emailBlocks(source.Doc)
 	return siteapiSiteEmailBroadcastContent
 }
 func (c *ConverterImpl) entBroadcastToSiteapiSiteSmsBroadcastContent(source ent.Broadcast) site.SiteSmsBroadcastContent {

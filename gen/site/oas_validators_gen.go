@@ -8048,6 +8048,24 @@ func (s *EmailBroadcastContentInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.PreviewText.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "previewText",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.FromEmail.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -8078,14 +8096,6 @@ func (s EmailBroadcastContentInputChannel) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
-}
-
-func (s EmailDocument) Validate() error {
-	alias := ([]EmailBlock)(s)
-	if alias == nil {
-		return errors.New("nil is invalid value")
-	}
-	return nil
 }
 
 func (s *EmailStep) Validate() error {
@@ -8143,24 +8153,6 @@ func (s *EmailStepInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "previewText",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.Doc.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "doc",
 			Error: err,
 		})
 	}
@@ -18065,24 +18057,6 @@ func (s *SiteCreateTemplateInput) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if value, ok := s.Doc.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "doc",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -18409,6 +18383,17 @@ func (s *SiteEmailBroadcastContentInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.PreviewText.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "previewText",
 			Error: err,
 		})
 	}
@@ -20854,17 +20839,6 @@ func (s *SitePreviewEmailInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "previewText",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Doc.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "doc",
 			Error: err,
 		})
 	}
@@ -24996,24 +24970,6 @@ func (s *SiteUpdateTemplateInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "previewText",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.Doc.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "doc",
 			Error: err,
 		})
 	}

@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -42,11 +43,11 @@ func TestExternalEmailBroadcastReadHoldsOnlyEmailFields(t *testing.T) {
 
 	assert.Equal(t, fixtures.BroadcastDraftName, read.Name)
 	assert.Empty(t, lo.Intersect(resource, []string{"channel", "recipients", "unsent"}))
-	assert.Equal(t, []string{"body", "channel", "doc", "editorVersion", "fromEmail", "fromName", "subject"}, content)
+	assert.Equal(t, []string{"body", "channel", "doc", "fromEmail", "fromName", "previewText", "style", "subject"}, content)
 }
 
-// An email create that names no content takes email's defaults: an empty subject and body, and the
-// Integration's From, which no From of its own names.
+// An email create that names no content takes email's defaults: an empty subject and body, the Brand
+// kit's style, and the Integration's From, which no From of its own names.
 func TestExternalEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
@@ -54,10 +55,15 @@ func TestExternalEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testin
 	created, err := c.BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{Name: "Spring"})
 
 	require.NoError(t, err)
+	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(t.Context())
+	require.NoError(t, err)
 	assert.Equal(t, externalapi.EmailBroadcastContent{
-		Channel:  externalapi.EmailBroadcastContentChannelEmail,
+		Channel: externalapi.EmailBroadcastContentChannelEmail,
+		Style: externalapi.MessageStyle{
+			BackgroundColor: kit.BackgroundColor, TextColor: kit.TextColor, AccentColor: kit.AccentColor, ButtonTextColor: kit.ButtonTextColor,
+			HeadingFont: kit.HeadingFont, BodyFont: kit.BodyFont, ButtonRadius: kit.ButtonRadius,
+		},
 		FromName: externalapi.NilString{Null: true}, FromEmail: externalapi.NilEmailAddress{Null: true},
-		Doc: externalapi.NilEditorDocument{Null: true}, EditorVersion: externalapi.NilString{Null: true},
 	}, created.Content)
 	assert.True(t, created.SegmentId.Null, "the audience is chosen later (ADR 0202)")
 }

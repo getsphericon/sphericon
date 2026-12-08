@@ -15423,20 +15423,6 @@ func (s *DryRunRuleInput) SetEventId(val EntityId) {
 	s.EventId = val
 }
 
-// The email editor's JSON document, an opaque object the server checks against the schema
-// `email_schema` returns. One named model, as JsonObject.
-// Ref: #/components/schemas/EditorDocument
-type EditorDocument map[string]jx.Raw
-
-func (s *EditorDocument) init() EditorDocument {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
 type EmailAddress string
 
 // One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
@@ -15461,16 +15447,20 @@ type EmailBroadcastContent struct {
 	Channel EmailBroadcastContentChannel `json:"channel"`
 	// Email subject line.
 	Subject string `json:"subject"`
+	// The line an inbox shows after the subject; empty for none.
+	PreviewText string `json:"previewText"`
+	// The message's style, copied from the Brand kit when the broadcast was made.
+	Style MessageStyle `json:"style"`
 	// Sender display name (defaults to the integration's).
 	FromName NilString `json:"fromName"`
 	// Sender email address (defaults to the integration's).
 	FromEmail NilEmailAddress `json:"fromEmail"`
-	// HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null.
+	// HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its
+	// preheader, empty while `doc` is null.
 	Body string `json:"body"`
-	// The editor's JSON document the body is built from; null while nothing is written.
-	Doc NilEditorDocument `json:"doc"`
-	// Version of the editor that rendered the document; null with it.
-	EditorVersion NilString `json:"editorVersion"`
+	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
+	// written.
+	Doc []EmailBlock `json:"doc"`
 }
 
 // GetChannel returns the value of Channel.
@@ -15481,6 +15471,16 @@ func (s *EmailBroadcastContent) GetChannel() EmailBroadcastContentChannel {
 // GetSubject returns the value of Subject.
 func (s *EmailBroadcastContent) GetSubject() string {
 	return s.Subject
+}
+
+// GetPreviewText returns the value of PreviewText.
+func (s *EmailBroadcastContent) GetPreviewText() string {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *EmailBroadcastContent) GetStyle() MessageStyle {
+	return s.Style
 }
 
 // GetFromName returns the value of FromName.
@@ -15499,13 +15499,8 @@ func (s *EmailBroadcastContent) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailBroadcastContent) GetDoc() NilEditorDocument {
+func (s *EmailBroadcastContent) GetDoc() []EmailBlock {
 	return s.Doc
-}
-
-// GetEditorVersion returns the value of EditorVersion.
-func (s *EmailBroadcastContent) GetEditorVersion() NilString {
-	return s.EditorVersion
 }
 
 // SetChannel sets the value of Channel.
@@ -15516,6 +15511,16 @@ func (s *EmailBroadcastContent) SetChannel(val EmailBroadcastContentChannel) {
 // SetSubject sets the value of Subject.
 func (s *EmailBroadcastContent) SetSubject(val string) {
 	s.Subject = val
+}
+
+// SetPreviewText sets the value of PreviewText.
+func (s *EmailBroadcastContent) SetPreviewText(val string) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *EmailBroadcastContent) SetStyle(val MessageStyle) {
+	s.Style = val
 }
 
 // SetFromName sets the value of FromName.
@@ -15534,13 +15539,8 @@ func (s *EmailBroadcastContent) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailBroadcastContent) SetDoc(val NilEditorDocument) {
+func (s *EmailBroadcastContent) SetDoc(val []EmailBlock) {
 	s.Doc = val
-}
-
-// SetEditorVersion sets the value of EditorVersion.
-func (s *EmailBroadcastContent) SetEditorVersion(val NilString) {
-	s.EditorVersion = val
 }
 
 // The Channel the content is for.
@@ -15586,6 +15586,12 @@ type EmailBroadcastContentInput struct {
 	Channel EmailBroadcastContentInputChannel `json:"channel"`
 	// Email subject line.
 	Subject OptString `json:"subject"`
+	// The line an inbox shows after the subject; empty for none. Omitted on create is none, on update
+	// keeps the stored one.
+	PreviewText OptPreviewText `json:"previewText"`
+	// The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored
+	// one.
+	Style OptMessageStyleInput `json:"style"`
 	// Sender display name; null or omitted on create means the integration's default, null on update goes
 	// back to it.
 	FromName OptNilString `json:"fromName"`
@@ -15593,10 +15599,10 @@ type EmailBroadcastContentInput struct {
 	// write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays
 	// editable. Null or omitted on create means the integration's default, null on update goes back to it.
 	FromEmail OptNilEmailAddress `json:"fromEmail"`
-	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns (ADR 0216). The server renders the body from it in the same save; a document that cannot be
-	// rendered is a 422 with the reason and nothing is stored.
-	Doc OptEditorDocument `json:"doc"`
+	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
+	// the body from them, the subject and the preview text in the same save; an invalid document or style
+	// is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+	Doc EmailDocument `json:"doc"`
 }
 
 // GetChannel returns the value of Channel.
@@ -15607,6 +15613,16 @@ func (s *EmailBroadcastContentInput) GetChannel() EmailBroadcastContentInputChan
 // GetSubject returns the value of Subject.
 func (s *EmailBroadcastContentInput) GetSubject() OptString {
 	return s.Subject
+}
+
+// GetPreviewText returns the value of PreviewText.
+func (s *EmailBroadcastContentInput) GetPreviewText() OptPreviewText {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *EmailBroadcastContentInput) GetStyle() OptMessageStyleInput {
+	return s.Style
 }
 
 // GetFromName returns the value of FromName.
@@ -15620,7 +15636,7 @@ func (s *EmailBroadcastContentInput) GetFromEmail() OptNilEmailAddress {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailBroadcastContentInput) GetDoc() OptEditorDocument {
+func (s *EmailBroadcastContentInput) GetDoc() EmailDocument {
 	return s.Doc
 }
 
@@ -15634,6 +15650,16 @@ func (s *EmailBroadcastContentInput) SetSubject(val OptString) {
 	s.Subject = val
 }
 
+// SetPreviewText sets the value of PreviewText.
+func (s *EmailBroadcastContentInput) SetPreviewText(val OptPreviewText) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *EmailBroadcastContentInput) SetStyle(val OptMessageStyleInput) {
+	s.Style = val
+}
+
 // SetFromName sets the value of FromName.
 func (s *EmailBroadcastContentInput) SetFromName(val OptNilString) {
 	s.FromName = val
@@ -15645,7 +15671,7 @@ func (s *EmailBroadcastContentInput) SetFromEmail(val OptNilEmailAddress) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailBroadcastContentInput) SetDoc(val OptEditorDocument) {
+func (s *EmailBroadcastContentInput) SetDoc(val EmailDocument) {
 	s.Doc = val
 }
 
@@ -23040,72 +23066,6 @@ func (o NilDestinationSuppression) Ptr() *DestinationSuppression {
 	return &v
 }
 
-// NewNilEditorDocument returns new NilEditorDocument with value set to v.
-func NewNilEditorDocument(v EditorDocument) NilEditorDocument {
-	return NilEditorDocument{
-		Value: v,
-	}
-}
-
-// NilEditorDocument is nullable EditorDocument.
-type NilEditorDocument struct {
-	Value EditorDocument
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilEditorDocument) SetTo(v EditorDocument) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilEditorDocument) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilEditorDocument) SetToNull() {
-	o.Null = true
-	var v EditorDocument
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilEditorDocument) Get() (v EditorDocument, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilEditorDocument) Or(d EditorDocument) EditorDocument {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilEditorDocumentFromPtr returns new NilEditorDocument with value set to *v.
-//
-// A nil v is null.
-func NewNilEditorDocumentFromPtr(v *EditorDocument) NilEditorDocument {
-	if v == nil {
-		return NilEditorDocument{
-			Null: true,
-		}
-	}
-	return NewNilEditorDocument(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilEditorDocument) Ptr() *EditorDocument {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilEmailAddress returns new NilEmailAddress with value set to v.
 func NewNilEmailAddress(v EmailAddress) NilEmailAddress {
 	return NilEmailAddress{
@@ -26694,71 +26654,6 @@ func NewOptDeferralCauseFromPtr(v *DeferralCause) OptDeferralCause {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptDeferralCause) Ptr() *DeferralCause {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptEditorDocument returns new OptEditorDocument with value set to v.
-func NewOptEditorDocument(v EditorDocument) OptEditorDocument {
-	return OptEditorDocument{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptEditorDocument is optional EditorDocument.
-type OptEditorDocument struct {
-	Value EditorDocument
-	Set   bool
-}
-
-// IsSet returns true if OptEditorDocument was set.
-func (o OptEditorDocument) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptEditorDocument) Reset() {
-	var v EditorDocument
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptEditorDocument) SetTo(v EditorDocument) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptEditorDocument) Get() (v EditorDocument, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptEditorDocument) Or(d EditorDocument) EditorDocument {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptEditorDocumentFromPtr returns new OptEditorDocument with value set to *v.
-//
-// A nil v is not set.
-func NewOptEditorDocumentFromPtr(v *EditorDocument) OptEditorDocument {
-	if v == nil {
-		return OptEditorDocument{}
-	}
-	return NewOptEditorDocument(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptEditorDocument) Ptr() *EditorDocument {
 	v, ok := o.Get()
 	if !ok {
 		return nil

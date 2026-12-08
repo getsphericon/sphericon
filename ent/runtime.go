@@ -469,11 +469,11 @@ func init() {
 	// broadcast.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	broadcast.NameValidator = broadcastDescName.Validators[0].(func(string) error)
 	// broadcastDescLinkPreview is the schema descriptor for link_preview field.
-	broadcastDescLinkPreview := broadcastFields[9].Descriptor()
+	broadcastDescLinkPreview := broadcastFields[11].Descriptor()
 	// broadcast.DefaultLinkPreview holds the default value on creation for the link_preview field.
 	broadcast.DefaultLinkPreview = broadcastDescLinkPreview.Default.(bool)
 	// broadcastDescLinkTracking is the schema descriptor for link_tracking field.
-	broadcastDescLinkTracking := broadcastFields[11].Descriptor()
+	broadcastDescLinkTracking := broadcastFields[13].Descriptor()
 	// broadcast.DefaultLinkTracking holds the default value on creation for the link_tracking field.
 	broadcast.DefaultLinkTracking = broadcastDescLinkTracking.Default.(bool)
 	broadcastauthorMixin := schema.BroadcastAuthor{}.Mixin()

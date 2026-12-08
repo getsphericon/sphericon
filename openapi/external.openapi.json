@@ -13030,7 +13030,16 @@
       },
       "EmailBroadcastContent": {
         "type": "object",
-        "required": ["channel", "subject", "fromName", "fromEmail", "body", "doc", "editorVersion"],
+        "required": [
+          "channel",
+          "subject",
+          "previewText",
+          "style",
+          "fromName",
+          "fromEmail",
+          "body",
+          "doc"
+        ],
         "properties": {
           "channel": {
             "type": "string",
@@ -13041,6 +13050,19 @@
             "type": "string",
             "description": "Email subject line",
             "x-untrusted": true
+          },
+          "previewText": {
+            "type": "string",
+            "description": "The line an inbox shows after the subject; empty for none",
+            "x-untrusted": true
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyle"
+              }
+            ],
+            "description": "The message's style, copied from the Brand kit when the broadcast was made"
           },
           "fromName": {
             "type": "string",
@@ -13060,24 +13082,17 @@
           },
           "body": {
             "type": "string",
-            "description": "HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null",
+            "description": "HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null",
             "x-untrusted": true
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EditorDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
-            "description": "The editor's JSON document the body is built from; null while nothing is written",
+            "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
-          },
-          "editorVersion": {
-            "type": "string",
-            "nullable": true,
-            "description": "Version of the editor that rendered the document; null with it"
           }
         },
         "description": "Email's content of a Broadcast as stored"
@@ -13095,6 +13110,22 @@
             "type": "string",
             "description": "Email subject line"
           },
+          "previewText": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PreviewText"
+              }
+            ],
+            "description": "The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one."
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyleInput"
+              }
+            ],
+            "description": "The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored one"
+          },
           "fromName": {
             "type": "string",
             "nullable": true,
@@ -13111,12 +13142,8 @@
             "description": "Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it."
           },
           "doc": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EditorDocument"
-              }
-            ],
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server\nrenders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+            "$ref": "#/components/schemas/EmailDocument",
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one."
           }
         },
         "description": "Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on\nupdate an omitted field keeps its value and null clears it.",

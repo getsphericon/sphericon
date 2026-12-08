@@ -1106,31 +1106,6 @@ export const zEmailAddress = z.email().max(320);
 export const zEmailBlock = z.record(z.string(), z.unknown());
 
 /**
- * Email's content of a Broadcast as stored
- */
-export const zEmailBroadcastContent = z.object({
-  channel: z.enum(['email']),
-  subject: z.string(),
-  fromName: z.string().nullable(),
-  fromEmail: zEmailAddress.nullable(),
-  body: z.string(),
-  doc: zEditorDocument.nullable(),
-  editorVersion: z.string().nullable()
-});
-
-/**
- * Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on
- * update an omitted field keeps its value and null clears it.
- */
-export const zEmailBroadcastContentInput = z.strictObject({
-  channel: z.enum(['email']),
-  subject: z.string().exactOptional(),
-  fromName: z.string().nullable().exactOptional(),
-  fromEmail: zEmailAddress.nullable().exactOptional(),
-  doc: zEditorDocument.exactOptional()
-});
-
-/**
  * A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218)
  */
 export const zEmailDocument = z.array(zEmailBlock);
@@ -1703,6 +1678,20 @@ export const zMessageStyle = z.object({
 });
 
 /**
+ * Email's content of a Broadcast as stored
+ */
+export const zEmailBroadcastContent = z.object({
+  channel: z.enum(['email']),
+  subject: z.string(),
+  previewText: z.string(),
+  style: zMessageStyle,
+  fromName: z.string().nullable(),
+  fromEmail: zEmailAddress.nullable(),
+  body: z.string(),
+  doc: z.array(zEmailBlock).nullable()
+});
+
+/**
  * The style of an email message as a request writes it: a model of its own beside MessageStyle,
  * which a response gives (ADR 0148)
  */
@@ -2106,6 +2095,20 @@ export const zCreateTemplateInput = z.object({
   subject: z.string().exactOptional(),
   previewText: zPreviewText.exactOptional(),
   style: zMessageStyleInput.exactOptional(),
+  doc: zEmailDocument.exactOptional()
+});
+
+/**
+ * Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on
+ * update an omitted field keeps its value and null clears it.
+ */
+export const zEmailBroadcastContentInput = z.strictObject({
+  channel: z.enum(['email']),
+  subject: z.string().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  fromName: z.string().nullable().exactOptional(),
+  fromEmail: zEmailAddress.nullable().exactOptional(),
   doc: zEmailDocument.exactOptional()
 });
 
@@ -3271,23 +3274,27 @@ export const zSiteDomainJoinResource = z.object({
 export const zSiteEmailBroadcastContent = z.object({
   channel: z.enum(['email']),
   subject: z.string(),
+  previewText: z.string(),
+  style: zMessageStyle,
   fromName: z.string(),
   fromEmail: z.string().max(320),
   body: z.string(),
-  doc: zEditorDocument.nullable()
+  doc: z.array(zEmailBlock).nullable()
 });
 
 /**
- * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
- * written whole by an update. A text with no value is an empty string.
+ * Email's content of a broadcast as its editor writes it whole (ADR 0203): the server renders the
+ * body from it, and the read's `body` is taken and ignored (ADR 0206).
  */
 export const zSiteEmailBroadcastContentInput = z.strictObject({
   channel: z.enum(['email']),
   subject: z.string(),
+  previewText: zPreviewText,
+  style: zMessageStyleInput,
   fromName: z.string(),
   fromEmail: z.string().max(320),
-  body: z.string(),
-  doc: zEditorDocument.nullable()
+  doc: zEmailDocument.nullable().exactOptional(),
+  body: z.unknown().exactOptional()
 });
 
 /**
@@ -4560,7 +4567,6 @@ export const zSiteUpdateEmailBroadcastInput = z.strictObject({
   updatedAt: z.unknown().exactOptional(),
   progress: z.unknown().exactOptional(),
   stats: z.unknown().exactOptional(),
-  editorVersion: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional()
 });
 
@@ -6733,7 +6739,6 @@ export const zSiteEmailBroadcastResource = z.object({
   segmentId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
   content: zSiteEmailBroadcastContent,
-  editorVersion: z.string().nullable(),
   warnings: z.array(zLintFinding).exactOptional()
 });
 

@@ -51,6 +51,13 @@ model SiteEmailBroadcastContent {
   @untrusted
   subject: string;
 
+  /** The line an inbox shows after the subject; empty for none */
+  @untrusted
+  previewText: string;
+
+  /** The message's style, copied from the Brand kit when the broadcast was made */
+  style: MessageStyle;
+
   /** Sender display name; empty for the integration's default */
   @untrusted
   fromName: string;
@@ -59,16 +66,43 @@ model SiteEmailBroadcastContent {
   @maxLength(320)
   fromEmail: string;
 
-  /** HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null. A write's is ignored. */
+  /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
   @untrusted
   body: string;
 
-  /** The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null while nothing is written, and a write of null keeps the stored one. A document that cannot be rendered is a 422 with the reason, and nothing is stored. */
+  /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
   @untrusted
-  doc: EditorDocument | null;
+  doc: EmailBlock[] | null;
 }
 
-model SiteEmailBroadcastContentInput is SiteEmailBroadcastContent;
+/**
+ * Email's content of a broadcast as its editor writes it whole (ADR 0203): the server renders the
+ * body from it, and the read's `body` is taken and ignored (ADR 0206).
+ */
+@takesTheRead(SiteEmailBroadcastContent)
+model SiteEmailBroadcastContentInput {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: "email";
+
+  /** Email subject line */
+  subject: string;
+
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: PreviewText;
+
+  /** The message's style */
+  style: MessageStyleInput;
+
+  /** Sender display name; empty for the integration's default */
+  fromName: string;
+
+  /** Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable. */
+  @maxLength(320)
+  fromEmail: string;
+
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null, as absent, keeps the stored one. */
+  doc?: EmailDocument | null;
+}
 
 /** Telegram's content of a broadcast as its editor holds it (ADR 0203) */
 model SiteTelegramBroadcastContentOf<Button> {

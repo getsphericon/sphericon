@@ -92,6 +92,11 @@ func Subject(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldSubject, v))
 }
 
+// PreviewText applies equality check predicate on the "preview_text" field. It's identical to PreviewTextEQ.
+func PreviewText(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldPreviewText, v))
+}
+
 // FromName applies equality check predicate on the "from_name" field. It's identical to FromNameEQ.
 func FromName(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldFromName, v))
@@ -130,11 +135,6 @@ func LinkTracking(v bool) predicate.Broadcast {
 // Body applies equality check predicate on the "body" field. It's identical to BodyEQ.
 func Body(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldBody, v))
-}
-
-// EditorVersion applies equality check predicate on the "editor_version" field. It's identical to EditorVersionEQ.
-func EditorVersion(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldEQ(FieldEditorVersion, v))
 }
 
 // SegmentID applies equality check predicate on the "segment_id" field. It's identical to SegmentIDEQ.
@@ -535,6 +535,91 @@ func SubjectEqualFold(v string) predicate.Broadcast {
 // SubjectContainsFold applies the ContainsFold predicate on the "subject" field.
 func SubjectContainsFold(v string) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldContainsFold(FieldSubject, v))
+}
+
+// PreviewTextEQ applies the EQ predicate on the "preview_text" field.
+func PreviewTextEQ(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldPreviewText, v))
+}
+
+// PreviewTextNEQ applies the NEQ predicate on the "preview_text" field.
+func PreviewTextNEQ(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldPreviewText, v))
+}
+
+// PreviewTextIn applies the In predicate on the "preview_text" field.
+func PreviewTextIn(vs ...string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldPreviewText, vs...))
+}
+
+// PreviewTextNotIn applies the NotIn predicate on the "preview_text" field.
+func PreviewTextNotIn(vs ...string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldPreviewText, vs...))
+}
+
+// PreviewTextGT applies the GT predicate on the "preview_text" field.
+func PreviewTextGT(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldPreviewText, v))
+}
+
+// PreviewTextGTE applies the GTE predicate on the "preview_text" field.
+func PreviewTextGTE(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldPreviewText, v))
+}
+
+// PreviewTextLT applies the LT predicate on the "preview_text" field.
+func PreviewTextLT(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldPreviewText, v))
+}
+
+// PreviewTextLTE applies the LTE predicate on the "preview_text" field.
+func PreviewTextLTE(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldPreviewText, v))
+}
+
+// PreviewTextContains applies the Contains predicate on the "preview_text" field.
+func PreviewTextContains(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldContains(FieldPreviewText, v))
+}
+
+// PreviewTextHasPrefix applies the HasPrefix predicate on the "preview_text" field.
+func PreviewTextHasPrefix(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldHasPrefix(FieldPreviewText, v))
+}
+
+// PreviewTextHasSuffix applies the HasSuffix predicate on the "preview_text" field.
+func PreviewTextHasSuffix(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldHasSuffix(FieldPreviewText, v))
+}
+
+// PreviewTextIsNil applies the IsNil predicate on the "preview_text" field.
+func PreviewTextIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldPreviewText))
+}
+
+// PreviewTextNotNil applies the NotNil predicate on the "preview_text" field.
+func PreviewTextNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldPreviewText))
+}
+
+// PreviewTextEqualFold applies the EqualFold predicate on the "preview_text" field.
+func PreviewTextEqualFold(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEqualFold(FieldPreviewText, v))
+}
+
+// PreviewTextContainsFold applies the ContainsFold predicate on the "preview_text" field.
+func PreviewTextContainsFold(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldContainsFold(FieldPreviewText, v))
+}
+
+// StyleIsNil applies the IsNil predicate on the "style" field.
+func StyleIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldStyle))
+}
+
+// StyleNotNil applies the NotNil predicate on the "style" field.
+func StyleNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldStyle))
 }
 
 // FromNameEQ applies the EQ predicate on the "from_name" field.
@@ -1025,81 +1110,6 @@ func DocIsNil() predicate.Broadcast {
 // DocNotNil applies the NotNil predicate on the "doc" field.
 func DocNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldDoc))
-}
-
-// EditorVersionEQ applies the EQ predicate on the "editor_version" field.
-func EditorVersionEQ(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldEQ(FieldEditorVersion, v))
-}
-
-// EditorVersionNEQ applies the NEQ predicate on the "editor_version" field.
-func EditorVersionNEQ(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNEQ(FieldEditorVersion, v))
-}
-
-// EditorVersionIn applies the In predicate on the "editor_version" field.
-func EditorVersionIn(vs ...string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldIn(FieldEditorVersion, vs...))
-}
-
-// EditorVersionNotIn applies the NotIn predicate on the "editor_version" field.
-func EditorVersionNotIn(vs ...string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNotIn(FieldEditorVersion, vs...))
-}
-
-// EditorVersionGT applies the GT predicate on the "editor_version" field.
-func EditorVersionGT(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldGT(FieldEditorVersion, v))
-}
-
-// EditorVersionGTE applies the GTE predicate on the "editor_version" field.
-func EditorVersionGTE(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldGTE(FieldEditorVersion, v))
-}
-
-// EditorVersionLT applies the LT predicate on the "editor_version" field.
-func EditorVersionLT(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldLT(FieldEditorVersion, v))
-}
-
-// EditorVersionLTE applies the LTE predicate on the "editor_version" field.
-func EditorVersionLTE(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldLTE(FieldEditorVersion, v))
-}
-
-// EditorVersionContains applies the Contains predicate on the "editor_version" field.
-func EditorVersionContains(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldContains(FieldEditorVersion, v))
-}
-
-// EditorVersionHasPrefix applies the HasPrefix predicate on the "editor_version" field.
-func EditorVersionHasPrefix(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldHasPrefix(FieldEditorVersion, v))
-}
-
-// EditorVersionHasSuffix applies the HasSuffix predicate on the "editor_version" field.
-func EditorVersionHasSuffix(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldHasSuffix(FieldEditorVersion, v))
-}
-
-// EditorVersionIsNil applies the IsNil predicate on the "editor_version" field.
-func EditorVersionIsNil() predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldIsNull(FieldEditorVersion))
-}
-
-// EditorVersionNotNil applies the NotNil predicate on the "editor_version" field.
-func EditorVersionNotNil() predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNotNull(FieldEditorVersion))
-}
-
-// EditorVersionEqualFold applies the EqualFold predicate on the "editor_version" field.
-func EditorVersionEqualFold(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldEqualFold(FieldEditorVersion, v))
-}
-
-// EditorVersionContainsFold applies the ContainsFold predicate on the "editor_version" field.
-func EditorVersionContainsFold(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldContainsFold(FieldEditorVersion, v))
 }
 
 // SegmentIDEQ applies the EQ predicate on the "segment_id" field.

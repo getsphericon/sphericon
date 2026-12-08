@@ -123,7 +123,6 @@ import (
 // goverter:extend automationStepsIn
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
-// goverter:extend documentIn
 // goverter:extend objectIn
 // goverter:extend objectPatch
 // goverter:extend signupSourcePtrIn
@@ -281,12 +280,14 @@ type Inputs interface {
 	TelegramBroadcastUpdate(source *siteapi.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput
 
 	// The content of each Channel's update, written whole: each field is set, an empty sender clears
-	// it, and a document is written, from which the server renders the body; the body the content
-	// takes with the read is not read.
+	// it, and the document, its style and its preview text are written, from which the server renders
+	// the body (ADR 0218); the body the content takes with the read is not read.
 	// goverter:map Subject | stringSet
+	// goverter:map PreviewText | previewTextSet
+	// goverter:map Style | styleSet
+	// goverter:map Doc | blocksPatch
 	// goverter:map FromName | emptyClears
 	// goverter:map FromEmail | emptyClears
-	// goverter:map . Doc | siteDocPatch
 	SiteEmailBroadcastContentPatch(source siteapi.SiteEmailBroadcastContentInput) broadcasts.EmailContentPatch
 	// goverter:map Text | stringSet
 	// goverter:map ImageUrl ImageURL | stringSet
@@ -297,7 +298,10 @@ type Inputs interface {
 	// goverter:map Text | stringSet
 	// goverter:map LinkTracking | boolSet
 	SiteSmsBroadcastContentPatch(source siteapi.SiteSmsBroadcastContentInput) broadcasts.SMSContentPatch
-	// The content of each Channel's create.
+	// The content of each Channel's create; an email one without a style takes the Brand kit's.
+	// goverter:map Doc | emailBlocksIn
+	// goverter:map Style | styleIn
+	// goverter:map PreviewText | previewTextIn
 	EmailBroadcastContentIn(source siteapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
 	TelegramBroadcastContentIn(source siteapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
 	SmsBroadcastContentIn(source siteapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
@@ -1082,10 +1086,6 @@ func ruleConditionSetIn(in siteapi.RuleConditionInput) (*conditiontree.Rule, err
 	return &cond, nil
 }
 
-// documentIn is the editor document of a write as the JSON the modules render; nil when the
-// request names none.
-func documentIn(o siteapi.OptEditorDocument) json.RawMessage { return convert.DocJSON(o.Value, o.Set) }
-
 // objectIn is an opaque object of a write as plain values; nil when absent.
 func objectIn(o siteapi.OptJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
 
@@ -1250,13 +1250,17 @@ func previewTextPatch(o siteapi.OptPreviewText) patch.Field[string] {
 	return patch.Set(string(o.Value))
 }
 
-// siteDocPatch is an email's document: null keeps the stored one.
-func siteDocPatch(e siteapi.SiteEmailBroadcastContentInput) patch.Field[json.RawMessage] {
-	if e.Doc.Null {
-		return patch.Keep[json.RawMessage]()
-	}
-	return patch.Set(convert.DocJSON(e.Doc.Value, true))
+// emailBlocksIn is the document of Email blocks of a Broadcast's create: absent writes none.
+func emailBlocksIn(doc siteapi.EmailDocument) json.RawMessage {
+	return convert.BlocksJSON(doc, doc != nil)
 }
+
+// styleSet and previewTextSet are a Broadcast's email content written whole (ADR 0203).
+func styleSet(c Inputs, style siteapi.MessageStyleInput) patch.Field[emailblocks.Style] {
+	return patch.Set(c.MessageStyleIn(style))
+}
+
+func previewTextSet(v siteapi.PreviewText) patch.Field[string] { return patch.Set(string(v)) }
 
 // nameSet is the name of a write that takes it whole.
 func nameSet(n siteapi.Name) patch.Field[string] { return patch.Set(string(n)) }

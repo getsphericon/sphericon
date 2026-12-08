@@ -106,8 +106,6 @@ import (
 // goverter:extend automationStepsIn
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
-// goverter:extend documentIn
-// goverter:extend documentPatch
 // goverter:extend objectIn
 // goverter:extend objectPatch
 // goverter:extend nilObjectIn
@@ -142,8 +140,14 @@ type Inputs interface {
 	EmailLint(source *externalapi.LintEmailInput) emailtemplates.LintInput
 	MessageStyleIn(source externalapi.MessageStyleInput) emailblocks.Style
 
-	// The content of each Channel's create and update.
+	// The content of each Channel's create and update. An email one is rendered from its document,
+	// style and preview text (ADR 0218); a create without a style takes the Brand kit's.
+	// goverter:map Doc | blocksIn
+	// goverter:map PreviewText | previewTextIn
 	EmailBroadcastContentIn(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
+	// goverter:map Doc | blocksPatch
+	// goverter:map Style | stylePatch
+	// goverter:map PreviewText | previewTextPatch
 	EmailBroadcastContentPatch(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentPatch
 	TelegramBroadcastContentIn(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
 	TelegramBroadcastContentPatch(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch
@@ -873,20 +877,9 @@ func nilBlocksIn(o externalapi.OptNilEmailDocument) json.RawMessage {
 	return convert.BlocksJSON(o.Value, o.Set && !o.Null)
 }
 
-// documentIn is the editor document of a write as the JSON the modules render; nil when the
-// request names none.
-func documentIn(o externalapi.OptEditorDocument) json.RawMessage {
-	return convert.DocJSON(o.Value, o.Set)
-}
-
 // messageStyleIn is a message's style, nil when the request names none: the Brand kit's then.
 func messageStyleIn(c Inputs, o externalapi.OptMessageStyleInput) *emailblocks.Style {
 	return convert.PtrVia(o, c.MessageStyleIn)
-}
-
-// documentPatch is the editor document of an update: an absent key keeps the stored document.
-func documentPatch(o externalapi.OptEditorDocument) patch.Field[json.RawMessage] {
-	return convert.DocPatch(o)
 }
 
 // objectIn and nilObjectIn are an opaque object of a write as plain values; nil when absent or null.

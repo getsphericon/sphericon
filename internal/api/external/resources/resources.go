@@ -350,7 +350,8 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
 // goverter:extend ruleActions
-// goverter:extend editorDocument
+// goverter:extend emailBlocks
+// goverter:extend broadcastStyle
 // goverter:extend openCount
 // goverter:extend nilOpenCount
 // goverter:extend nilOpenRate
@@ -455,7 +456,8 @@ type Converter interface {
 	// The result of an email Broadcast's Test send: the address it went out from and whether a Test
 	// inbox captured it.
 	EmailTestSendResultToResource(source outboundmessages.Result) externalapi.TestSendEmailBroadcastResult
-	// The email content of an email Broadcast, which its resource carries.
+	// The email content of an email Broadcast, which its resource carries: its document of Email
+	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
 	EmailBroadcastContentToResource(source *ent.Broadcast) externalapi.EmailBroadcastContent
 	// The Telegram content of a Telegram Broadcast, which its resource carries.
 	TelegramBroadcastContentToResource(source *ent.Broadcast) externalapi.TelegramBroadcastContent
@@ -1201,16 +1203,21 @@ func emailContentChannel(channels.Channel) externalapi.EmailBroadcastContentChan
 	return externalapi.EmailBroadcastContentChannelEmail
 }
 
+// emailBlocks is a stored document of Email blocks as a resource's list of blocks; a message with
+// nothing written has none.
+func emailBlocks(doc json.RawMessage) []externalapi.EmailBlock {
+	return convert.Blocks[[]externalapi.EmailBlock](doc)
+}
+
+// broadcastStyle is an email Broadcast's style, which every email Broadcast has.
+func broadcastStyle(c Converter, style *emailblocks.Style) externalapi.MessageStyle {
+	return c.MessageStyleToResource(lo.FromPtr(style))
+}
+
 // emailDocument is a stored document of Email blocks (ADR 0218) as the contract's; a message with
 // nothing written has none.
 func emailDocument(doc json.RawMessage) externalapi.EmailDocument {
 	return convert.Blocks[externalapi.EmailDocument](doc)
-}
-
-// editorDocument is a stored editor document (a Template's, a Broadcast's) as the opaque object of
-// the contract; a message with nothing written has none.
-func editorDocument(doc json.RawMessage) externalapi.NilEditorDocument {
-	return convert.NilObject[externalapi.NilEditorDocument](convert.DocObject[externalapi.EditorDocument](doc))
 }
 
 func timestamp(t time.Time) externalapi.Timestamp {

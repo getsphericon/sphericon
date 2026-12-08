@@ -150,7 +150,8 @@ import (
 // goverter:extend workspaceTimezone
 // goverter:extend nilTimestamp
 // goverter:extend jsonObject
-// goverter:extend editorDocument
+// goverter:extend emailBlocks
+// goverter:extend broadcastStyle
 // goverter:extend automationPath
 // goverter:extend automationStepViews
 // goverter:extend emailStepType
@@ -471,7 +472,8 @@ type Converter interface {
 	// The unsent are counted by Cancel (ADR 0150): the handler attaches them to its answer.
 	// goverter:ignore Unsent
 	BroadcastToSummary(source *ent.Broadcast) siteapi.SiteBroadcastSummary
-	// The email content of an email Broadcast, which its resource carries.
+	// The email content of an email Broadcast, which its resource carries: its document of Email
+	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastContent
 	// The Telegram content of a Telegram Broadcast, which its resource carries.
 	TelegramBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteTelegramBroadcastContent
@@ -1444,10 +1446,15 @@ func jsonObject(m map[string]any) siteapi.NilJsonObject {
 	return convert.NilObject[siteapi.NilJsonObject](convert.RawObject[siteapi.JsonObject](m))
 }
 
-// editorDocument is a stored editor document (a Template's, a Broadcast's) as the opaque object of
-// the contract; a message with nothing written has none.
-func editorDocument(doc json.RawMessage) siteapi.NilEditorDocument {
-	return convert.NilObject[siteapi.NilEditorDocument](convert.DocObject[siteapi.EditorDocument](doc))
+// emailBlocks is a stored document of Email blocks as a resource's list of blocks; a message with
+// nothing written has none.
+func emailBlocks(doc json.RawMessage) []siteapi.EmailBlock {
+	return convert.Blocks[[]siteapi.EmailBlock](doc)
+}
+
+// broadcastStyle is an email Broadcast's style, which every email Broadcast has.
+func broadcastStyle(c Converter, style *emailblocks.Style) siteapi.MessageStyle {
+	return c.MessageStyleToResource(lo.FromPtr(style))
 }
 
 // emailDocument is a stored document of Email blocks (ADR 0218) as the contract's; a message with

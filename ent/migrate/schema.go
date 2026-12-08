@@ -827,6 +827,8 @@ var (
 		{Name: "name", Type: field.TypeString},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "subject", Type: field.TypeString, Nullable: true},
+		{Name: "preview_text", Type: field.TypeString, Nullable: true},
+		{Name: "style", Type: field.TypeJSON, Nullable: true},
 		{Name: "from_name", Type: field.TypeString, Nullable: true},
 		{Name: "from_email", Type: field.TypeString, Nullable: true},
 		{Name: "text", Type: field.TypeString, Nullable: true},
@@ -837,7 +839,6 @@ var (
 		{Name: "link_tracking", Type: field.TypeBool, Default: true},
 		{Name: "body", Type: field.TypeString, Nullable: true},
 		{Name: "doc", Type: field.TypeJSON, Nullable: true},
-		{Name: "editor_version", Type: field.TypeString, Nullable: true},
 		{Name: "condition", Type: field.TypeJSON, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"draft", "scheduled", "sending", "sent", "failed", "cancelled"}, Default: "draft"},
 		{Name: "scheduled_at", Type: field.TypeTime, Nullable: true},
@@ -859,19 +860,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcasts_segments_segment",
-				Columns:    []*schema.Column{BroadcastsColumns[28]},
+				Columns:    []*schema.Column{BroadcastsColumns[29]},
 				RefColumns: []*schema.Column{SegmentsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_integrations_integration",
-				Columns:    []*schema.Column{BroadcastsColumns[29]},
+				Columns:    []*schema.Column{BroadcastsColumns[30]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_workspaces_broadcasts",
-				Columns:    []*schema.Column{BroadcastsColumns[30]},
+				Columns:    []*schema.Column{BroadcastsColumns[31]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -880,12 +881,12 @@ var (
 			{
 				Name:    "broadcast_workspace_id_segment_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[30], BroadcastsColumns[28]},
+				Columns: []*schema.Column{BroadcastsColumns[31], BroadcastsColumns[29]},
 			},
 			{
 				Name:    "broadcast_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[30], BroadcastsColumns[29]},
+				Columns: []*schema.Column{BroadcastsColumns[31], BroadcastsColumns[30]},
 			},
 		},
 	}

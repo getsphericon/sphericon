@@ -90,15 +90,17 @@ func TestBroadcastWrittenInTheEditorIsDelivered(t *testing.T) {
 
 	w.ImportContacts(to)
 	w.SendBroadcast(Broadcast{
-		Subject: "From the editor",
-		Doc: []byte(`{"type":"doc","content":[{"type":"container","content":[` +
-			`{"type":"heading","attrs":{"level":1},"content":[{"type":"text","text":"Big news"}]},` +
-			`{"type":"paragraph","content":[{"type":"text","text":"Hello {{ email }}"}]},` +
-			`{"type":"button","attrs":{"href":"https://example.com/news","alignment":"center"},"content":[{"type":"text","text":"Read more"}]}]}]}`),
+		Subject:     "From the editor",
+		PreviewText: "Three things worth a look",
+		Doc: []byte(`[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Big news","styles":{}}]},` +
+			`{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"email"}}]},` +
+			`{"type":"button","props":{"text":"Read more","url":"https://example.com/news","alignment":"center"}}]`),
 	})
 	msg := w.Inbox.Wait(Match{To: to})
 
 	assert.Equal(t, "From the editor", msg.Subject)
+	assert.Contains(t, msg.HTML, "Three things worth a look", "the preview text is the preheader")
+	assert.NotContains(t, msg.Text, "Three things worth a look", "the text part leaves the preheader out")
 	assert.Contains(t, msg.HTML, "Big news")
 	assert.Contains(t, msg.HTML, "Hello "+to, "the merge tag is filled for the recipient")
 	assert.Contains(t, msg.HTML, "Read more")

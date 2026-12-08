@@ -4238,6 +4238,14 @@ export type EmailBroadcastContent = {
    */
   subject: string;
   /**
+   * The line an inbox shows after the subject; empty for none
+   */
+  previewText: string;
+  /**
+   * The message's style, copied from the Brand kit when the broadcast was made
+   */
+  style: MessageStyle;
+  /**
    * Sender display name (defaults to the integration's)
    */
   fromName: string | null;
@@ -4246,17 +4254,13 @@ export type EmailBroadcastContent = {
    */
   fromEmail: EmailAddress | null;
   /**
-   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null
+   * HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null
    */
   body: string;
   /**
-   * The editor's JSON document the body is built from; null while nothing is written
+   * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: EditorDocument | null;
-  /**
-   * Version of the editor that rendered the document; null with it
-   */
-  editorVersion: string | null;
+  doc: Array<EmailBlock> | null;
 };
 
 /**
@@ -4273,6 +4277,14 @@ export type EmailBroadcastContentInput = {
    */
   subject?: string;
   /**
+   * The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one.
+   */
+  previewText?: PreviewText;
+  /**
+   * The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored one
+   */
+  style?: MessageStyleInput;
+  /**
    * Sender display name; null or omitted on create means the integration's default, null on update goes back to it
    */
   fromName?: string | null;
@@ -4280,11 +4292,7 @@ export type EmailBroadcastContentInput = {
    * Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
    */
   fromEmail?: EmailAddress | null;
-  /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
-   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
-   */
-  doc?: EditorDocument;
+  doc?: EmailDocument;
 };
 
 /**
@@ -10588,6 +10596,14 @@ export type SiteEmailBroadcastContent = {
    */
   subject: string;
   /**
+   * The line an inbox shows after the subject; empty for none
+   */
+  previewText: string;
+  /**
+   * The message's style, copied from the Brand kit when the broadcast was made
+   */
+  style: MessageStyle;
+  /**
    * Sender display name; empty for the integration's default
    */
   fromName: string;
@@ -10596,18 +10612,18 @@ export type SiteEmailBroadcastContent = {
    */
   fromEmail: string;
   /**
-   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null. A write's is ignored.
+   * HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null
    */
   body: string;
   /**
-   * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null while nothing is written, and a write of null keeps the stored one. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
+   * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: EditorDocument | null;
+  doc: Array<EmailBlock> | null;
 };
 
 /**
- * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
- * written whole by an update. A text with no value is an empty string.
+ * Email's content of a broadcast as its editor writes it whole (ADR 0203): the server renders the
+ * body from it, and the read's `body` is taken and ignored (ADR 0206).
  */
 export type SiteEmailBroadcastContentInput = {
   /**
@@ -10619,6 +10635,14 @@ export type SiteEmailBroadcastContentInput = {
    */
   subject: string;
   /**
+   * The line an inbox shows after the subject; empty for none
+   */
+  previewText: PreviewText;
+  /**
+   * The message's style
+   */
+  style: MessageStyleInput;
+  /**
    * Sender display name; empty for the integration's default
    */
   fromName: string;
@@ -10627,13 +10651,13 @@ export type SiteEmailBroadcastContentInput = {
    */
   fromEmail: string;
   /**
-   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null. A write's is ignored.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null, as absent, keeps the stored one.
    */
-  body: string;
+  doc?: EmailDocument | null;
   /**
-   * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null while nothing is written, and a write of null keeps the stored one. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
+   * The resource's `body` as read: taken and ignored
    */
-  doc: EditorDocument | null;
+  body?: unknown;
 };
 
 /**
@@ -10820,10 +10844,6 @@ export type SiteEmailBroadcastResource = {
    * What the broadcast says, in the shape of its Channel
    */
   content: SiteEmailBroadcastContent;
-  /**
-   * Version of the editor that rendered the email document; null without one
-   */
-  editorVersion: string | null;
   /**
    * Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the response of a save, never block a save or Schedule
    */
@@ -14950,10 +14970,6 @@ export type SiteUpdateEmailBroadcastInput = {
    * The resource's `stats` as read: taken and ignored
    */
   stats?: unknown;
-  /**
-   * The resource's `editorVersion` as read: taken and ignored
-   */
-  editorVersion?: unknown;
   /**
    * The resource's `warnings` as read: taken and ignored
    */

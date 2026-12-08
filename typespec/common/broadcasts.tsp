@@ -32,15 +32,20 @@ model EmailBroadcastContentInput {
   /** Email subject line */
   subject?: string;
 
+  /** The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one. */
+  previewText?: PreviewText;
+
+  /** The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored one */
+  style?: MessageStyleInput;
+
   /** Sender display name; null or omitted on create means the integration's default, null on update goes back to it */
   fromName?: string | null;
 
   /** Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it. */
   fromEmail?: EmailAddress | null;
 
-  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
-   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored. */
-  doc?: EditorDocument;
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one. */
+  doc?: EmailDocument;
 }
 
 /**
@@ -95,6 +100,13 @@ model EmailBroadcastContent {
   @untrusted
   subject: string;
 
+  /** The line an inbox shows after the subject; empty for none */
+  @untrusted
+  previewText: string;
+
+  /** The message's style, copied from the Brand kit when the broadcast was made */
+  style: MessageStyle;
+
   /** Sender display name (defaults to the integration's) */
   @untrusted
   fromName: string | null;
@@ -102,16 +114,13 @@ model EmailBroadcastContent {
   /** Sender email address (defaults to the integration's) */
   fromEmail: EmailAddress | null;
 
-  /** HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null */
+  /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
   @untrusted
   body: string;
 
-  /** The editor's JSON document the body is built from; null while nothing is written */
+  /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
   @untrusted
-  doc: EditorDocument | null;
-
-  /** Version of the editor that rendered the document; null with it */
-  editorVersion: string | null;
+  doc: EmailBlock[] | null;
 }
 
 /** Telegram's content of a Broadcast as stored */

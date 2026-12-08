@@ -64,8 +64,8 @@ func TestMCPWrapsATemplatesContent(t *testing.T) {
 	assert.IsType(t, "", tpl["name"], "the name is the Workspace's own")
 }
 
-// An email Broadcast's subject, sender name, body and document reach an agent wrapped. Fixtures:
-// Acme's authored Broadcast.
+// An email Broadcast's subject, preview text, sender name, body and document reach an agent
+// wrapped; its style is not Workspace-written text. Fixtures: Acme's authored Broadcast.
 func TestMCPWrapsAnEmailBroadcastsContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsRead))
@@ -80,8 +80,11 @@ func TestMCPWrapsAnEmailBroadcastsContent(t *testing.T) {
 	assert.Equal(t, "hello@codebasics.dev", content["fromEmail"], "the sender address is on a verified domain")
 	wrappedBody := object(t, content, "body")
 	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedBody))
-	document := object(t, object(t, content, "doc"), "untrusted_data")
-	assert.Equal(t, "doc", document["type"])
+	assert.Equal(t, wrapped("Three new courses, hands-on projects inside"), content["previewText"])
+	document := object(t, content, "doc")["untrusted_data"]
+	assert.IsType(t, []any{}, document, "the document is the Broadcast's Email blocks")
+	accent := object(t, content, "style")["accentColor"]
+	assert.Equal(t, "#2563eb", accent, "the style is not wrapped")
 }
 
 // A Telegram Broadcast's text, image, unsubscribe label and buttons reach an agent wrapped, each

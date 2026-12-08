@@ -33,6 +33,10 @@ const (
 	FieldChannel = "channel"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
+	// FieldPreviewText holds the string denoting the preview_text field in the database.
+	FieldPreviewText = "preview_text"
+	// FieldStyle holds the string denoting the style field in the database.
+	FieldStyle = "style"
 	// FieldFromName holds the string denoting the from_name field in the database.
 	FieldFromName = "from_name"
 	// FieldFromEmail holds the string denoting the from_email field in the database.
@@ -53,8 +57,6 @@ const (
 	FieldBody = "body"
 	// FieldDoc holds the string denoting the doc field in the database.
 	FieldDoc = "doc"
-	// FieldEditorVersion holds the string denoting the editor_version field in the database.
-	FieldEditorVersion = "editor_version"
 	// FieldSegmentID holds the string denoting the segment_id field in the database.
 	FieldSegmentID = "segment_id"
 	// FieldCondition holds the string denoting the condition field in the database.
@@ -128,6 +130,8 @@ var Columns = []string{
 	FieldName,
 	FieldChannel,
 	FieldSubject,
+	FieldPreviewText,
+	FieldStyle,
 	FieldFromName,
 	FieldFromEmail,
 	FieldText,
@@ -138,7 +142,6 @@ var Columns = []string{
 	FieldLinkTracking,
 	FieldBody,
 	FieldDoc,
-	FieldEditorVersion,
 	FieldSegmentID,
 	FieldCondition,
 	FieldIntegrationID,
@@ -279,6 +282,11 @@ func BySubject(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubject, opts...).ToFunc()
 }
 
+// ByPreviewText orders the results by the preview_text field.
+func ByPreviewText(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPreviewText, opts...).ToFunc()
+}
+
 // ByFromName orders the results by the from_name field.
 func ByFromName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFromName, opts...).ToFunc()
@@ -317,11 +325,6 @@ func ByLinkTracking(opts ...sql.OrderTermOption) OrderOption {
 // ByBody orders the results by the body field.
 func ByBody(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBody, opts...).ToFunc()
-}
-
-// ByEditorVersion orders the results by the editor_version field.
-func ByEditorVersion(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEditorVersion, opts...).ToFunc()
 }
 
 // BySegmentID orders the results by the segment_id field.

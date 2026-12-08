@@ -7,7 +7,6 @@ import (
 	"testing"
 	"uuid"
 
-	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,18 +16,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The external API takes the editor's document under the same rules as the site (ADR 0040).
-
-func badHeadingDoc() map[string]jx.Raw {
-	return map[string]jx.Raw{
-		"type":    jx.Raw(`"doc"`),
-		"content": jx.Raw(`[{"type":"container","content":[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]}]`),
-	}
-}
 
 // An API client writes a Template as the editor does (ADR 0218): its subject, preview text, style
 // and document; it reads back the body rendered from them. A write without a style takes the Brand
@@ -113,32 +104,56 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 	assert.Empty(t, stored, "nothing is stored")
 }
 
+// An API client writes an email Broadcast as the editor does (ADR 0218): its subject, preview text,
+// style and document; it reads back the body rendered from them. A write without a style takes the
+// Brand kit's, an update without one keeps the stored style, and an invalid document is refused
+// with every reason under the request's `content`.
 func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	ctx := t.Context()
+	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]}]`
 
 	res, err := c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
-		Name:      "Authored",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hi"), Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}"))}),
+		Name: "Authored",
+		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
+			Subject:     externalapi.NewOptString("Hi"),
+			PreviewText: externalapi.NewOptPreviewText("A line for the inbox"),
+			Doc:         testhelper.Blocks[externalapi.EmailDocument](t, doc),
+		}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	require.NoError(t, err)
 	assert.Contains(t, res.Content.Body, "Hello {{ first_name }}")
-	assert.False(t, res.Content.Doc.Null)
-	assert.Equal(t, emaildoc.EditorVersion(), res.Content.EditorVersion.Value)
-	row := env.DB.Broadcast.GetX(ctx, int64(res.ID))
-	assert.Equal(t, res.Content.Body, *row.Body)
-	assert.NotEmpty(t, row.Doc)
+	assert.Contains(t, res.Content.Body, "A line for the inbox")
+	assert.Equal(t, "A line for the inbox", res.Content.PreviewText)
+	written, err := json.Marshal(res.Content.Doc)
+	require.NoError(t, err)
+	assert.JSONEq(t, doc, string(written))
+	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, kit.AccentColor, res.Content.Style.AccentColor, "a write without a style takes the Brand kit's")
 
-	// The edits go to a draft written in the editor.
+	// An update of the subject alone renders the body again from the stored content.
+	params := externalapi.BroadcastsEmailUpdateParams{ID: res.ID}
+	renamed, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID))),
+		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
+	}, params)
+	require.NoError(t, err)
+	assert.Equal(t, res.Content.Body, renamed.Content.Body)
+	assert.Equal(t, res.Content.Style, renamed.Content.Style)
+
+	// An invalid document of a draft written in the editor is refused with every reason.
 	authored := externalapi.BroadcastsEmailUpdateParams{ID: entityIDString(fixtures.BroadcastAuthoredID)}
 	stored := *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body
 	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(authored.ID))),
-		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: externalapi.NewOptEditorDocument(badHeadingDoc())}),
+		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
+			Doc: testhelper.Blocks[externalapi.EmailDocument](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
+		}),
 	}, authored)
 	r := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, r.Detail.Or(""), "level")
+	assert.Contains(t, r.Errors.Value, "content.doc[0].props.level")
+	assert.Contains(t, r.Errors.Value, "content.doc[1].props.url")
 	assert.Equal(t, stored, *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body, "nothing is stored")
 }
 

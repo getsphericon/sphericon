@@ -56,7 +56,10 @@ func TestFixtureBroadcastBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	messages := make([]authored, 0, len(rows))
 	for _, row := range rows {
 		require.NotNil(t, row.Body, "broadcasts.yml row %d has no body", row.ID)
-		messages = append(messages, authored{id: row.ID, doc: row.Doc, version: lo.FromPtr(row.EditorVersion), body: *row.Body})
+		require.NotNil(t, row.Style, "broadcasts.yml row %d has no style", row.ID)
+		messages = append(messages, authored{id: row.ID, doc: row.Doc, body: *row.Body, written: &emailrender.Written{
+			PreviewText: lo.FromPtr(row.PreviewText), Style: *row.Style, Doc: row.Doc,
+		}})
 	}
 	rewriteBodies(t, "broadcasts.yml", requireBodiesAreRenders(t, "broadcasts.yml", messages))
 }

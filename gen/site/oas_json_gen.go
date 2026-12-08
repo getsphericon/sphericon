@@ -28045,64 +28045,6 @@ func (s *DryRunRuleInput) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode implements json.Marshaler.
-func (s EditorDocument) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s EditorDocument) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
-}
-
-// Decode decodes EditorDocument from json.
-func (s *EditorDocument) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode EditorDocument to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem jx.Raw
-		if err := func() error {
-			v, err := d.RawAppend(nil)
-			elem = jx.Raw(v)
-			if err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode EditorDocument")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s EditorDocument) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EditorDocument) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes EmailAddress as json.
 func (s EmailAddress) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
@@ -28221,6 +28163,18 @@ func (s *EmailBroadcastContentInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.PreviewText.Set {
+			e.FieldStart("previewText")
+			s.PreviewText.Encode(e)
+		}
+	}
+	{
+		if s.Style.Set {
+			e.FieldStart("style")
+			s.Style.Encode(e)
+		}
+	}
+	{
 		if s.FromName.Set {
 			e.FieldStart("fromName")
 			s.FromName.Encode(e)
@@ -28233,19 +28187,21 @@ func (s *EmailBroadcastContentInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Doc.Set {
+		if s.Doc != nil {
 			e.FieldStart("doc")
 			s.Doc.Encode(e)
 		}
 	}
 }
 
-var jsonFieldsNameOfEmailBroadcastContentInput = [5]string{
+var jsonFieldsNameOfEmailBroadcastContentInput = [7]string{
 	0: "channel",
 	1: "subject",
-	2: "fromName",
-	3: "fromEmail",
-	4: "doc",
+	2: "previewText",
+	3: "style",
+	4: "fromName",
+	5: "fromEmail",
+	6: "doc",
 }
 
 // Decode decodes EmailBroadcastContentInput from json.
@@ -28277,6 +28233,26 @@ func (s *EmailBroadcastContentInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
 			}
+		case "previewText":
+			if err := func() error {
+				s.PreviewText.Reset()
+				if err := s.PreviewText.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"previewText\"")
+			}
+		case "style":
+			if err := func() error {
+				s.Style.Reset()
+				if err := s.Style.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"style\"")
+			}
 		case "fromName":
 			if err := func() error {
 				s.FromName.Reset()
@@ -28299,7 +28275,6 @@ func (s *EmailBroadcastContentInput) Decode(d *jx.Decoder) error {
 			}
 		case "doc":
 			if err := func() error {
-				s.Doc.Reset()
 				if err := s.Doc.Decode(d); err != nil {
 					return err
 				}
@@ -28404,12 +28379,17 @@ func (s *EmailBroadcastContentInputChannel) UnmarshalJSON(data []byte) error {
 // Encode encodes EmailDocument as json.
 func (s EmailDocument) Encode(e *jx.Encoder) {
 	unwrapped := []EmailBlock(s)
-
-	e.ArrStart()
-	for _, elem := range unwrapped {
-		elem.Encode(e)
+	if unwrapped == nil {
+		e.ArrEmpty()
+		return
 	}
-	e.ArrEnd()
+	if unwrapped != nil {
+		e.ArrStart()
+		for _, elem := range unwrapped {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
 }
 
 // Decode decodes EmailDocument from json.
@@ -38837,51 +38817,6 @@ func (s *NilDestinationSuppression) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes EditorDocument as json.
-func (o NilEditorDocument) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes EditorDocument from json.
-func (o *NilEditorDocument) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilEditorDocument to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v EditorDocument
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	o.Value = make(EditorDocument)
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilEditorDocument) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilEditorDocument) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes EngagementTrackingProvenance as json.
 func (o NilEngagementTrackingProvenance) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -41757,47 +41692,6 @@ func (s OptDeferralCause) MarshalJSON() ([]byte, error) {
 func (s *OptDeferralCause) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptDeferralCause{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes EditorDocument as json.
-func (o OptEditorDocument) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes EditorDocument from json.
-func (o *OptEditorDocument) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptEditorDocument to nil")
-	}
-	o.Set = true
-	o.Value = make(EditorDocument)
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptEditorDocument) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptEditorDocument) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptEditorDocument{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -72418,6 +72312,14 @@ func (s *SiteEmailBroadcastContent) encodeFields(e *jx.Encoder) {
 		e.Str(s.Subject)
 	}
 	{
+		e.FieldStart("previewText")
+		e.Str(s.PreviewText)
+	}
+	{
+		e.FieldStart("style")
+		s.Style.Encode(e)
+	}
+	{
 		e.FieldStart("fromName")
 		e.Str(s.FromName)
 	}
@@ -72431,17 +72333,27 @@ func (s *SiteEmailBroadcastContent) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("doc")
-		s.Doc.Encode(e)
+		if s.Doc == nil {
+			e.Null()
+		} else {
+			e.ArrStart()
+			for _, elem := range s.Doc {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
 	}
 }
 
-var jsonFieldsNameOfSiteEmailBroadcastContent = [6]string{
+var jsonFieldsNameOfSiteEmailBroadcastContent = [8]string{
 	0: "channel",
 	1: "subject",
-	2: "fromName",
-	3: "fromEmail",
-	4: "body",
-	5: "doc",
+	2: "previewText",
+	3: "style",
+	4: "fromName",
+	5: "fromEmail",
+	6: "body",
+	7: "doc",
 }
 
 // Decode decodes SiteEmailBroadcastContent from json.
@@ -72475,8 +72387,30 @@ func (s *SiteEmailBroadcastContent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
 			}
-		case "fromName":
+		case "previewText":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.PreviewText = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"previewText\"")
+			}
+		case "style":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Style.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"style\"")
+			}
+		case "fromName":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.FromName = string(v)
@@ -72488,7 +72422,7 @@ func (s *SiteEmailBroadcastContent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"fromName\"")
 			}
 		case "fromEmail":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.FromEmail = string(v)
@@ -72500,7 +72434,7 @@ func (s *SiteEmailBroadcastContent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"fromEmail\"")
 			}
 		case "body":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Str()
 				s.Body = string(v)
@@ -72512,10 +72446,26 @@ func (s *SiteEmailBroadcastContent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
-				if err := s.Doc.Decode(d); err != nil {
-					return err
+				switch tt := d.Next(); tt {
+				case jx.Null:
+					s.Doc = nil
+					if err := d.Skip(); err != nil {
+						return err
+					}
+				default:
+					s.Doc = make([]EmailBlock, 0)
+					if err := d.Arr(func(d *jx.Decoder) error {
+						var elem EmailBlock
+						if err := elem.Decode(d); err != nil {
+							return err
+						}
+						s.Doc = append(s.Doc, elem)
+						return nil
+					}); err != nil {
+						return err
+					}
 				}
 				return nil
 			}(); err != nil {
@@ -72531,7 +72481,7 @@ func (s *SiteEmailBroadcastContent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -72633,6 +72583,14 @@ func (s *SiteEmailBroadcastContentInput) encodeFields(e *jx.Encoder) {
 		e.Str(s.Subject)
 	}
 	{
+		e.FieldStart("previewText")
+		s.PreviewText.Encode(e)
+	}
+	{
+		e.FieldStart("style")
+		s.Style.Encode(e)
+	}
+	{
 		e.FieldStart("fromName")
 		e.Str(s.FromName)
 	}
@@ -72641,22 +72599,28 @@ func (s *SiteEmailBroadcastContentInput) encodeFields(e *jx.Encoder) {
 		e.Str(s.FromEmail)
 	}
 	{
-		e.FieldStart("body")
-		e.Str(s.Body)
+		if s.Doc.Set {
+			e.FieldStart("doc")
+			s.Doc.Encode(e)
+		}
 	}
 	{
-		e.FieldStart("doc")
-		s.Doc.Encode(e)
+		if len(s.Body) != 0 {
+			e.FieldStart("body")
+			e.Raw(s.Body)
+		}
 	}
 }
 
-var jsonFieldsNameOfSiteEmailBroadcastContentInput = [6]string{
+var jsonFieldsNameOfSiteEmailBroadcastContentInput = [8]string{
 	0: "channel",
 	1: "subject",
-	2: "fromName",
-	3: "fromEmail",
-	4: "body",
-	5: "doc",
+	2: "previewText",
+	3: "style",
+	4: "fromName",
+	5: "fromEmail",
+	6: "doc",
+	7: "body",
 }
 
 // Decode decodes SiteEmailBroadcastContentInput from json.
@@ -72690,8 +72654,28 @@ func (s *SiteEmailBroadcastContentInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
 			}
-		case "fromName":
+		case "previewText":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.PreviewText.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"previewText\"")
+			}
+		case "style":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Style.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"style\"")
+			}
+		case "fromName":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.FromName = string(v)
@@ -72703,7 +72687,7 @@ func (s *SiteEmailBroadcastContentInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"fromName\"")
 			}
 		case "fromEmail":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.FromEmail = string(v)
@@ -72714,27 +72698,26 @@ func (s *SiteEmailBroadcastContentInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"fromEmail\"")
 			}
-		case "body":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Str()
-				s.Body = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"body\"")
-			}
 		case "doc":
-			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
+				s.Doc.Reset()
 				if err := s.Doc.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"doc\"")
+			}
+		case "body":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Body = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"body\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -73446,10 +73429,6 @@ func (s *SiteEmailBroadcastResource) encodeFields(e *jx.Encoder) {
 		s.Content.Encode(e)
 	}
 	{
-		e.FieldStart("editorVersion")
-		s.EditorVersion.Encode(e)
-	}
-	{
 		if s.Warnings != nil {
 			e.FieldStart("warnings")
 			e.ArrStart()
@@ -73461,7 +73440,7 @@ func (s *SiteEmailBroadcastResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteEmailBroadcastResource = [18]string{
+var jsonFieldsNameOfSiteEmailBroadcastResource = [17]string{
 	0:  "id",
 	1:  "status",
 	2:  "holdReason",
@@ -73478,8 +73457,7 @@ var jsonFieldsNameOfSiteEmailBroadcastResource = [18]string{
 	13: "segmentId",
 	14: "integrationId",
 	15: "content",
-	16: "editorVersion",
-	17: "warnings",
+	16: "warnings",
 }
 
 // Decode decodes SiteEmailBroadcastResource from json.
@@ -73651,16 +73629,6 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"content\"")
 			}
-		case "editorVersion":
-			requiredBitSet[2] |= 1 << 0
-			if err := func() error {
-				if err := s.EditorVersion.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"editorVersion\"")
-			}
 		case "warnings":
 			if err := func() error {
 				s.Warnings = make([]LintFinding, 0)
@@ -73690,7 +73658,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000001,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -83770,8 +83738,10 @@ func (s *SitePreviewEmailInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		e.FieldStart("doc")
-		s.Doc.Encode(e)
+		if s.Doc != nil {
+			e.FieldStart("doc")
+			s.Doc.Encode(e)
+		}
 	}
 }
 
@@ -101840,12 +101810,6 @@ func (s *SiteUpdateEmailBroadcastInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if len(s.EditorVersion) != 0 {
-			e.FieldStart("editorVersion")
-			e.Raw(s.EditorVersion)
-		}
-	}
-	{
 		if len(s.Warnings) != 0 {
 			e.FieldStart("warnings")
 			e.Raw(s.Warnings)
@@ -101853,7 +101817,7 @@ func (s *SiteUpdateEmailBroadcastInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateEmailBroadcastInput = [18]string{
+var jsonFieldsNameOfSiteUpdateEmailBroadcastInput = [17]string{
 	0:  "name",
 	1:  "segmentId",
 	2:  "integrationId",
@@ -101870,8 +101834,7 @@ var jsonFieldsNameOfSiteUpdateEmailBroadcastInput = [18]string{
 	13: "updatedAt",
 	14: "progress",
 	15: "stats",
-	16: "editorVersion",
-	17: "warnings",
+	16: "warnings",
 }
 
 // Decode decodes SiteUpdateEmailBroadcastInput from json.
@@ -102054,17 +102017,6 @@ func (s *SiteUpdateEmailBroadcastInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"stats\"")
-			}
-		case "editorVersion":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.EditorVersion = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"editorVersion\"")
 			}
 		case "warnings":
 			if err := func() error {

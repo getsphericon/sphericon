@@ -89,7 +89,6 @@ const (
 	Doc                                = "doc"
 	Domain                             = "domain"
 	Draft                              = "draft"
-	EditorVersion                      = "editorVersion"
 	Email                              = "email"
 	EmailConsent                       = "emailConsent"
 	EmailVerified                      = "emailVerified"

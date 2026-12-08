@@ -160,7 +160,7 @@ func (m *BroadcastMutation) ifChanged() (func(context.Context) (Value, error), b
 		return nil, false
 	}
 	noise := []string{broadcast.FieldUpdatedAt, broadcast.FieldRevision}
-	differ, ok := differs(m, noise, broadcast.FieldButtons, broadcast.FieldDoc, broadcast.FieldCondition)
+	differ, ok := differs(m, noise, broadcast.FieldStyle, broadcast.FieldButtons, broadcast.FieldDoc, broadcast.FieldCondition)
 	if !ok {
 		return nil, false
 	}

@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/assert"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -17,8 +16,6 @@ import (
 // A domain error of the Broadcasts and Templates modules reads the same on the site and on the
 // external API: both render the module's own message, and none shows a package prefix. The
 // refusal is the surface's problem, whose detail problemDetail reads.
-
-var badDoc = map[string]jx.Raw{"type": jx.Raw(`"nope"`)}
 
 func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 	const missing = 99999
@@ -228,7 +225,7 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 		extDetail := problemDetail(t, extErr)
 		assert.Equal(t, want, extDetail)
 	})
-	t.Run("a Broadcast's document of the editor", testInvalidBroadcastContentReadsTheSameOnBothSurfaces)
+	t.Run("a Broadcast's document of Email blocks", testInvalidBroadcastContentReadsTheSameOnBothSurfaces)
 }
 
 func testInvalidBroadcastContentReadsTheSameOnBothSurfaces(t *testing.T) {
@@ -236,20 +233,21 @@ func testInvalidBroadcastContentReadsTheSameOnBothSurfaces(t *testing.T) {
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ext := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite, apitokens.ScopeBroadcastsWrite)
 	ws := siteapi.EntityId(fixtures.AcmeID)
+	const bad = `[{"type":"heading","props":{"level":4}}]`
 
 	_, err1 := site.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "x",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: siteapi.NewOptEditorDocument(badDoc)}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[siteapi.EmailDocument](t, bad)}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: ws})
 	_, err2 := ext.BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
 		Name:      "x",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: externalapi.NewOptEditorDocument(badDoc)}),
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[externalapi.EmailDocument](t, bad)}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 
 	want := problemDetail(t, err1)
-	assert.Contains(t, want, "cannot be rendered")
+	assert.Contains(t, want, "level")
 	extBroadcastDetail := problemDetail(t, err2)
 	assert.Equal(t, want, extBroadcastDetail)
 }

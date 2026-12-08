@@ -15,8 +15,10 @@ import (
 // Broadcast is what a scenario chooses about a Broadcast; the rest defaults.
 type Broadcast struct {
 	Subject string
-	// Doc is the editor's JSON document (Paragraph, ParagraphWithLink); the server renders the
-	// body from it (ADR 0216).
+	// PreviewText is the line an inbox shows after the subject; "" for none.
+	PreviewText string
+	// Doc is the document of Email blocks (Paragraph, ParagraphWithLink); the server renders the
+	// body from it in the Brand kit's style (ADR 0218).
 	Doc json.RawMessage
 	// WithoutFrom leaves the From unset, as a Workspace with no verified Sending domain has to:
 	// the Workspace's FromEmail is refused until its domain is verified.
@@ -68,9 +70,10 @@ func (w *Workspace) activate(id, segment externalapi.EntityId) {
 func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 	w.t.Helper()
 	email := externalapi.EmailBroadcastContentInput{
-		Channel: externalapi.EmailBroadcastContentInputChannelEmail,
-		Subject: externalapi.NewOptString(b.Subject),
-		Doc:     externalapi.NewOptEditorDocument(editorDocument(w.t, b.Doc)),
+		Channel:     externalapi.EmailBroadcastContentInputChannelEmail,
+		Subject:     externalapi.NewOptString(b.Subject),
+		PreviewText: externalapi.NewOptPreviewText(externalapi.PreviewText(b.PreviewText)),
+		Doc:         emailDocument(w.t, b.Doc),
 	}
 	if !b.WithoutFrom {
 		email.FromName = externalapi.NewOptNilString(w.FromName)
@@ -84,10 +87,10 @@ func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 	return ok[externalapi.EmailBroadcastResource](w.t, "create broadcast", res, err).ID
 }
 
-// editorDocument is a document's JSON as the opaque object the external API takes.
-func editorDocument(tb testing.TB, doc json.RawMessage) externalapi.EditorDocument {
+// emailDocument is a document's JSON as the array of Email blocks the external API takes.
+func emailDocument(tb testing.TB, doc json.RawMessage) externalapi.EmailDocument {
 	tb.Helper()
-	var out externalapi.EditorDocument
-	require.NoError(tb, out.UnmarshalJSON(doc), "the document is a JSON object")
+	var out externalapi.EmailDocument
+	require.NoError(tb, out.UnmarshalJSON(doc), "the document is a JSON array of blocks")
 	return out
 }
