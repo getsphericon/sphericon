@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 )
@@ -41,8 +42,11 @@ const agentExample = `[
   {"type": "button", "props": {"text": "Get started", "url": "https://example.com/start", "alignment": "center"}}
 ]`
 
-// AgentSchema describes the document and the style for an agent.
-func AgentSchema() AgentDescription {
+// AgentSchema describes the document and the style for an agent. It is built once, from tables
+// fixed at compile time: every caller shares the value, and none changes it.
+func AgentSchema() AgentDescription { return agentSchema() }
+
+var agentSchema = sync.OnceValue(func() AgentDescription {
 	spec := Schema()
 	return AgentDescription{
 		Document: mustJSON(documentSchema(spec)),
@@ -50,7 +54,7 @@ func AgentSchema() AgentDescription {
 		Rules:    agentRules(spec),
 		Example:  json.RawMessage(agentExample),
 	}
-}
+})
 
 // jsonSchema is the part of JSON Schema (draft 2020-12) the agent schema is written in.
 type jsonSchema struct {
@@ -113,7 +117,7 @@ func documentSchema(spec Spec) *jsonSchema {
 	blocks := make([]*jsonSchema, len(spec.Blocks))
 	for i, b := range spec.Blocks {
 		name := defBlock + "." + b.Type
-		defs[name] = blockSchema(b)
+		defs[name] = blockSchema(b, spec.Schemes)
 		blocks[i] = ref(name)
 	}
 	inline := make([]*jsonSchema, len(spec.Inline))
@@ -136,11 +140,11 @@ func documentSchema(spec Spec) *jsonSchema {
 }
 
 // blockSchema is a block of the type: the keys blockKeys lists, content only on a block of text.
-func blockSchema(b BlockSpec) *jsonSchema {
+func blockSchema(b BlockSpec, schemes Schemes) *jsonSchema {
 	props := map[string]*jsonSchema{
 		keyID:       {Type: jsonString},
 		keyType:     {Const: b.Type},
-		keyProps:    propsSchema(b.Props),
+		keyProps:    propsSchema(b.Props, schemes),
 		keyChildren: {Type: jsonArray, Items: ref(defBlock)},
 	}
 	if b.Content == ContentInline {
@@ -172,16 +176,16 @@ func inlineSchema(in InlineSpec, schemes Schemes) *jsonSchema {
 	default:
 		return object(map[string]*jsonSchema{
 			keyType:  {Const: in.Type},
-			keyProps: propsSchema(in.Props),
+			keyProps: propsSchema(in.Props, schemes),
 		}, []string{keyType, keyProps})
 	}
 }
 
-func propsSchema(props []Prop) *jsonSchema {
+func propsSchema(props []Prop, schemes Schemes) *jsonSchema {
 	properties := map[string]*jsonSchema{}
 	var required []string
 	for _, p := range props {
-		properties[p.Name] = propSchema(p)
+		properties[p.Name] = propSchema(p, schemes)
 		if p.Required {
 			required = append(required, p.Name)
 		}
@@ -189,7 +193,7 @@ func propsSchema(props []Prop) *jsonSchema {
 	return object(properties, required)
 }
 
-func propSchema(p Prop) *jsonSchema {
+func propSchema(p Prop, schemes Schemes) *jsonSchema {
 	s := &jsonSchema{Type: string(p.Type), Enum: p.Values}
 	if p.Type == TypeNumber && p.Integer {
 		s.Type = jsonInteger
@@ -203,9 +207,9 @@ func propSchema(p Prop) *jsonSchema {
 	switch p.Format {
 	case FormatNone:
 	case FormatLinkURL, FormatImageURL:
-		s.Description = urlDescription(p.Format, Schema().Schemes)
+		s.Description = urlDescription(p.Format, schemes)
 	case FormatVariableName:
-		s.Pattern = VariableNamePattern
+		s.Pattern = variableNamePattern
 		s.Description = "A Liquid variable: a name such as first_name or a dotted path such as event.action."
 	}
 	switch {

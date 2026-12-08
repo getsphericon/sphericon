@@ -28,9 +28,8 @@ const (
 // headingSizes are the font sizes of the three heading levels.
 var headingSizes = map[int]string{1: "28px", 2: "22px", 3: "18px"}
 
-// block is one block of a document that passed Check.
+// block is one block of a document that passed Check; its id is not read.
 type block struct {
-	ID       string         `json:"id"`
 	Type     string         `json:"type"`
 	Props    map[string]any `json:"props"`
 	Content  []inline       `json:"content"`
@@ -53,6 +52,12 @@ type inline struct {
 // Text is HTML-escaped; the address of a link or a button is written as it is (its Liquid runs
 // at send), with the characters around its Liquid tags escaped. A document Check refuses is an
 // *InvalidError, and nothing is rendered.
+//
+// The markup is written with fmt and html.EscapeString, not html/template: the address of a link,
+// a button or an image keeps its Liquid tags for the send (attrURL), and html/template's escaping of
+// a URL attribute would percent-encode them ({{ cta_url }} becomes %7b%7b%20cta_url%20%7d%7d) and
+// replace a tel: address with #ZgotmplZ. Every value written is either checked by Check against the
+// schema (colors, fonts, numbers, names) or escaped here.
 func Render(doc []byte, style Style, previewText string) (string, error) {
 	if err := Check(doc, style); err != nil {
 		return "", err
@@ -217,21 +222,16 @@ func (r renderer) image(b block, room int) string {
 		return ""
 	}
 	w, width := room, "auto;max-width:100%"
-	if pw, ok := b.Props["previewWidth"].(json.Number); ok {
-		if f, err := pw.Float64(); err == nil {
-			w = min(w, int(f))
-			width = fmt.Sprintf("100%%;max-width:%dpx", w)
-		}
+	if pw, ok := number(b.Props, "previewWidth"); ok {
+		w = min(w, pw)
+		width = fmt.Sprintf("100%%;max-width:%dpx", w)
 	}
 	align := str(b.Props, "textAlignment", alignLeft)
 	margin := map[string]string{"center": "0 auto", "right": "0 0 0 auto"}[align]
 	if margin == "" {
 		align, margin = alignLeft, "0"
 	}
-	background := ""
-	if c, ok := schema.colors[str(b.Props, "backgroundColor", "")]; ok {
-		background = ";background-color:" + c.Background
-	}
+	background := colorStyle("", str(b.Props, "backgroundColor", ""))
 	out := fmt.Sprintf(`<table role="presentation" width="100%%" border="0" cellpadding="0" cellspacing="0" style="margin:0 0 12px"><tr><td align="%s" style="text-align:%[1]s%s">`+
 		`<img src="%[3]s" alt="%[4]s" width="%[5]d" style="display:block;width:%[6]s;height:auto;margin:%[7]s;border:0;outline:none;text-decoration:none">`,
 		align, background, attrURL(src), html.EscapeString(str(b.Props, "name", "")), w, width, margin)

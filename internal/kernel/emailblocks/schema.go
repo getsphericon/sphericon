@@ -35,7 +35,7 @@ const (
 	// FormatImageURL is the address of an image: an absolute URL of one of ImageSchemes, or one that
 	// begins with a Liquid output tag. Empty is an image not chosen yet, which renders nothing.
 	FormatImageURL Format = "image-url"
-	// FormatVariableName is the name of a variable: a Liquid variable, VariableNamePattern.
+	// FormatVariableName is the name of a variable: a Liquid variable, variableNamePattern.
 	FormatVariableName Format = "variable-name"
 )
 
@@ -142,13 +142,13 @@ const (
 	styleBackground = "backgroundColor"
 )
 
-// VariableNamePattern is a variable's name: a Liquid variable, a name or a dotted path of names
+// variableNamePattern is a variable's name: a Liquid variable, a name or a dotted path of names
 // (first_name, event.action, awaited.signup.action), each name the ASCII part of a Liquid
 // identifier. A name is written into the body as Liquid code ({{ name }}), so nothing else, not a
 // space, a filter or a brace, may be in it.
-const VariableNamePattern = `^[A-Za-z_][A-Za-z0-9_-]*(\.[A-Za-z_][A-Za-z0-9_-]*)*$`
+const variableNamePattern = `^[A-Za-z_][A-Za-z0-9_-]*(\.[A-Za-z_][A-Za-z0-9_-]*)*$`
 
-var variableName = regexp.MustCompile(VariableNamePattern)
+var variableName = regexp.MustCompile(variableNamePattern)
 
 // Schema returns the schema of the Email blocks. Every call builds a new value, so a caller may
 // change what it gets.
