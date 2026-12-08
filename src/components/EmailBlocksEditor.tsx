@@ -297,10 +297,6 @@ function theme(style: MessageStyle): Theme {
   }
 }
 
-// The block handle's menu opens to the left of the sheet, over the app's navigation: its layer is
-// raised above the navigation's.
-const SIDE_MENU_LAYER = { elementProps: { style: { zIndex: 'var(--mantine-z-index-popover)' } } }
-
 export interface EmailBlocksEditorProps {
   // The message's document as stored, or null for a message with nothing written yet.
   initial: EmailDocument | null
@@ -411,7 +407,7 @@ export function EmailBlocksEditor({
             emojiPicker={false}
             onChange={() => onChange(editor.document)}
           >
-            <SideMenuController floatingUIOptions={SIDE_MENU_LAYER} />
+            <SideMenuController />
             <SuggestionMenuController
               triggerCharacter="/"
               // oxlint-disable-next-line typescript/require-await -- BlockNote's menu takes its items as a promise; these are at hand

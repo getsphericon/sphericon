@@ -10,6 +10,13 @@
   max-width: 100%;
 }
 
+/* BlockNote's menus are popovers, and the block handle's opens to the left of the sheet, over the
+   app's navigation: their base layer, BlockNote's own variable, is Mantine's popover layer. A root
+   of BlockNote's sets it to 0, so the selector names that root too. */
+.editor:global(.bn-root) {
+  --bn-ui-base-z-index: var(--mantine-z-index-popover);
+}
+
 .editor :global(.bn-editor) {
   padding: 24px;
 }

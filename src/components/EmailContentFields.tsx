@@ -1,6 +1,7 @@
 import { Button, Drawer, Group, SimpleGrid, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPalette } from '@tabler/icons-react'
+import { useSelector } from '@tanstack/react-form'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -55,6 +56,7 @@ export const EmailContentFields = withFieldGroup({
   render: function Render({ group, bound, actions }) {
     const { t } = useTranslation()
     const [opened, { open, close }] = useDisclosure(false)
+    const previewText = useSelector(group.store, (state) => state.values.previewText)
     return (
       <Stack>
         <group.AppField name="previewText">
@@ -142,10 +144,11 @@ export const EmailContentFields = withFieldGroup({
                           {t(($) => $.emailEditor.styleButton)}
                         </Button>
                         <EmailPreview
-                          content={() => {
-                            const values = group.state.values
-                            return { ...values, doc: values.doc ?? [] }
-                          }}
+                          content={() => ({
+                            previewText,
+                            style: style.state.value,
+                            doc: doc.state.value ?? [],
+                          })}
                         />
                       </Group>
                     }
