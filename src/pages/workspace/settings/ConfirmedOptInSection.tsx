@@ -173,7 +173,7 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
           </Text>
         ) : null}
       </Stack>
-      <DataList>
+      <DataList labelWidth="max-content">
         <Setting
           label={t(($) => $.settings.confirmedOptIn.emailTitle)}
           value={setUp ? <ConfirmationEmailLines email={email} /> : null}
