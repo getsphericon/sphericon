@@ -11,12 +11,11 @@ import {
   siteEmailBroadcastsUpdateMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteEmailBroadcastResource } from '../../../generated/site/types.gen.ts'
-import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
-import { EmailBroadcastForm } from './EmailBroadcastForm.tsx'
+import { EmailBroadcastForm, emailBroadcastUpdate } from './EmailBroadcastForm.tsx'
 import type { EmailBroadcastValues } from './EmailBroadcastForm.tsx'
 import { EmailTestSendForm } from './EmailTestSendForm.tsx'
 
@@ -62,7 +61,7 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
   const values: EmailBroadcastValues = broadcast
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: zSiteUpdateEmailBroadcastInput },
+    validators: { onChange: emailBroadcastUpdate },
     onSubmit: ({ value }) => save(value),
   })
   const update = useResourceMutation({

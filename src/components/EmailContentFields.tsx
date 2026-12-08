@@ -1,6 +1,7 @@
 import { Button, Drawer, Group, SimpleGrid, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPalette } from '@tabler/icons-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
@@ -8,6 +9,7 @@ import type { EmailDocument, SitePreviewEmailInput } from '../generated/site/typ
 import { zSiteSaveBrandKitInput } from '../generated/site/zod.gen.ts'
 import { boundsOf } from '../utils/bounds.ts'
 import { NOTHING_BOUND } from '../utils/mergeTags.ts'
+import type { BoundTags } from '../utils/mergeTags.ts'
 import { EmailMessageEditor } from './EmailMessageEditor.tsx'
 import { EmailPreview } from './EmailPreview.tsx'
 
@@ -34,14 +36,23 @@ const noContent: EmailContentValues = {
   doc: null,
 }
 
+// What a surface gives the fields: the tags it binds and, optionally, its own controls.
+interface EmailContentProps {
+  bound: BoundTags
+  actions?: ReactNode
+}
+
+const noProps: EmailContentProps = { bound: NOTHING_BOUND }
+
 // The fields of a message's content on email, for every place that holds one; a form renders them
 // with `fields={{ previewText: 'previewText', style: 'style', doc: 'doc' }}`. The style is the
 // message's own: it starts as the Brand kit's and is changed in its panel for this message alone,
-// and the editor draws the message in it.
+// and the editor draws the message in it. `actions` are the surface's own controls, put beside the
+// Style button.
 export const EmailContentFields = withFieldGroup({
   defaultValues: noContent,
-  props: { bound: NOTHING_BOUND },
-  render: function Render({ group, bound }) {
+  props: noProps,
+  render: function Render({ group, bound, actions }) {
     const { t } = useTranslation()
     const [opened, { open, close }] = useDisclosure(false)
     return (
@@ -121,6 +132,7 @@ export const EmailContentFields = withFieldGroup({
                     bound={bound}
                     actions={
                       <Group justify="flex-end" mb="xs">
+                        {actions}
                         <Button
                           variant="default"
                           size="xs"
