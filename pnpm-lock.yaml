@@ -46,6 +46,9 @@ importers:
       '@mantine/notifications':
         specifier: 10.0.0-alpha.0
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@mantine/spotlight':
+        specifier: 10.0.0-alpha.0
+        version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-email/editor':
         specifier: 1.8.15
         version: 1.8.15(patch_hash=7fec15741b7a722990e71974a854bb1a73b3f91de58a71623eadb7fbc683b907)(@floating-ui/dom@1.8.0)(@tiptap/extension-list@3.35.1(@tiptap/core@3.35.1(@tiptap/pm@3.35.1))(@tiptap/pm@3.35.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(happy-dom@21.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1083,6 +1086,14 @@ packages:
 
   '@mantine/notifications@10.0.0-alpha.0':
     resolution: {integrity: sha512-3Q/q/jeETuXaiKPUzlJeb3wvI1Zvbn+9IbRZOlb2D2cDzA63+k+sgok/inx5eY8QfDVu3aseAZDZk7+p8iGjag==}
+    peerDependencies:
+      '@mantine/core': 10.0.0-alpha.0
+      '@mantine/hooks': 10.0.0-alpha.0
+      react: ^19.2.0
+      react-dom: ^19.2.0
+
+  '@mantine/spotlight@10.0.0-alpha.0':
+    resolution: {integrity: sha512-LE5fACo0b/sOM6t1NfftyOa9O7RXtyZqyA77evcUtxO3LesTEPXcTBGRa+ERGo3Xg4sKipfFsEvWG97+74P6kg==}
     peerDependencies:
       '@mantine/core': 10.0.0-alpha.0
       '@mantine/hooks': 10.0.0-alpha.0
@@ -6381,6 +6392,14 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-transition-group: 4.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+
+  '@mantine/spotlight@10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@mantine/core': 10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@mantine/hooks': 10.0.0-alpha.0(react@19.3.1)
+      '@mantine/store': 10.0.0-alpha.0(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@mantine/store@10.0.0-alpha.0(react@19.3.1)':
     dependencies:

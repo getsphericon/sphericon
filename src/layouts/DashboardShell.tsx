@@ -2,6 +2,7 @@ import {
   AppShell,
   Box,
   Burger,
+  Button,
   Group,
   NavLink,
   ScrollArea,
@@ -24,28 +25,36 @@ const NAVBAR_WIDTH = 260
 const NAVBAR_OPENED_KEY = 'sphericon-navbar-opened'
 const NAVBAR_SIZES_KEY = 'sphericon-navbar-sizes'
 
-// DashboardShell is the common authenticated chrome shared by the
-// workspace-scoped and account (workspace-independent) layouts: the brand
-// header with a right-side slot, the sidebar, and the routed main area. The sidebar is Mantine's
-// sections: what it applies to on top (the Workspace switcher), the navigation in the middle, which
-// scrolls, and at the bottom what stands apart from it (the settings) and the documentation.
-// On narrow viewports the sidebar collapses behind a burger; it reopens per
-// navigation and auto-closes whenever the route changes. On wider ones a burger of its own hides
-// and shows it, and its edge drags to another width (Mantine's resizable AppShell); both stay in
-// the browser's storage from visit to visit, as Mantine documents.
+// DashboardShell is the common authenticated chrome shared by the workspace-scoped, account
+// (workspace-independent) and console layouts. The header is Mantine's three zones: at the left the
+// brand and the documentation, in the middle the layout's search (`headerCenter`), at the right
+// what the pages apply to (`context`, the Workspace switcher), the account menu (`headerRight`) and
+// the color scheme. The two sides share the room
+// left of the middle equally, so it stays in the center. The sidebar is Mantine's sections: the
+// navigation, which scrolls, and at the bottom what stands apart from it (the settings). On narrow
+// viewports the header keeps no room for the context and the documentation, so they sit at the top
+// and the foot of the sidebar, which collapses behind a burger; it reopens per navigation and
+// auto-closes whenever the route changes. On wider ones a burger of its own hides and shows it, and
+// its edge drags to another width (Mantine's resizable AppShell); both stay in the browser's
+// storage from visit to visit, as Mantine documents.
 export function DashboardShell({
-  sidebarTop,
+  context,
   sidebar,
   sidebarBottom,
+  headerCenter,
   headerRight,
   banner,
   content,
 }: {
-  /** Above the navigation, outside its scroll (e.g. the Workspace switcher). */
-  sidebarTop?: ReactNode
+  /** What the pages apply to (e.g. the Workspace switcher): at the right of the header, or on top
+   * of the sidebar on a narrow viewport. */
+  context?: ReactNode
   sidebar: ReactNode
-  /** Below the navigation, outside its scroll, above the documentation (e.g. the settings). */
+  /** Below the navigation, outside its scroll (e.g. the settings). */
   sidebarBottom?: ReactNode
+  /** The middle of the header (e.g. the search). */
+  headerCenter?: ReactNode
+  /** Before the color scheme, at the end of the header (the account menu). */
   headerRight?: ReactNode
   /** A notice shown above every routed page (e.g. a workspace suspension). */
   banner?: ReactNode
@@ -107,8 +116,8 @@ export function DashboardShell({
       padding="md"
     >
       <AppShell.Header>
-        <Group h="100%" px={{ base: 'xs', sm: 'md' }} justify="space-between" wrap="nowrap">
-          <Group gap="sm" wrap="nowrap">
+        <Group h="100%" px={{ base: 'xs', sm: 'md' }} gap="sm" wrap="nowrap">
+          <Group gap="sm" wrap="nowrap" flex={1}>
             <Burger
               opened={opened}
               onClick={toggle}
@@ -124,8 +133,27 @@ export function DashboardShell({
               aria-label={t(($) => $.accessibility.toggleNavigation)}
             />
             <Title order={3}>{t(($) => $.app.name)}</Title>
+            {/* A word, not an icon: the header's other controls are icons already, and a row of
+                them reads as a puzzle. */}
+            <Button
+              component="a"
+              href={DOCS_URL}
+              target="_blank"
+              rel="noreferrer"
+              variant="subtle"
+              color="gray"
+              visibleFrom="sm"
+            >
+              {t(($) => $.nav.docs)}
+            </Button>
           </Group>
-          <Group gap="sm" wrap="nowrap" flex={1} miw={0} justify="flex-end">
+          {headerCenter}
+          <Group gap="sm" wrap="nowrap" flex={1} justify="flex-end">
+            {context ? (
+              <Box visibleFrom="sm" w={240}>
+                {context}
+              </Box>
+            ) : null}
             {headerRight}
             <ThemeToggle />
           </Group>
@@ -133,9 +161,9 @@ export function DashboardShell({
       </AppShell.Header>
 
       <AppShell.Navbar>
-        {sidebarTop ? (
-          <AppShell.Section p="md" pb={0}>
-            {sidebarTop}
+        {context ? (
+          <AppShell.Section p="md" pb={0} hiddenFrom="sm">
+            {context}
           </AppShell.Section>
         ) : null}
         <AppShell.Section grow component={ScrollArea} scrollFade="y">
@@ -149,6 +177,7 @@ export function DashboardShell({
             rel="noreferrer"
             label={t(($) => $.nav.docs)}
             leftSection={<IconBook size={18} />}
+            hiddenFrom="sm"
           />
         </AppShell.Section>
       </AppShell.Navbar>

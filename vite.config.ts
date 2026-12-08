@@ -96,6 +96,7 @@ export default defineConfig({
       '@mantine/hooks',
       '@mantine/modals',
       '@mantine/notifications',
+      '@mantine/spotlight',
       '@react-querybuilder/mantine',
       '@rjsf/mantine',
       '@rjsf/validator-ajv8',

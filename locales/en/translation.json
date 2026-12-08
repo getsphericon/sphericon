@@ -2005,6 +2005,11 @@
   "form": {
     "createTitle": "New contact"
   },
+  "header": {
+    "nothingFound": "No page found",
+    "search": "Search",
+    "searchPlaceholder": "Go to a page"
+  },
   "holdReasons": {
     "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
     "provider_refused": "The provider refused the integration's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Save the integration again with working ones to resume.",

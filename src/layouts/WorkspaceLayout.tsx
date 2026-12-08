@@ -15,10 +15,12 @@ import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
 import { can } from '../utils/permissions.ts'
 import { secondFactorStanding } from '../utils/secondFactorStanding.ts'
 import { AppNavbar } from './AppNavbar.tsx'
+import { AttentionNavLink } from './AttentionNavLink.tsx'
 import { DashboardShell } from './DashboardShell.tsx'
 import { SecondFactorBlocked, SecondFactorGraceBanner } from './SecondFactorNotice.tsx'
 import { SettingsNavbar } from './SettingsNavbar.tsx'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
+import { WorkspaceSearch } from './WorkspaceSearch.tsx'
 
 // The last option of the switcher is not a Workspace: choosing it opens the create screen.
 const CREATE_OPTION = '+new'
@@ -146,7 +148,8 @@ function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
 }
 
 // WorkspaceLayout is the shell for workspace-scoped pages (overview, contacts,
-// activity; workspace settings under its own sidebar): workspace sidebar + switcher. Under a Two-factor
+// activity; workspace settings under its own sidebar): the workspace sidebar, the search in the
+// middle of the header, and the switcher at its right. Under a Two-factor
 // requirement it shows the grace banner, and once the grace is over it replaces
 // the page with the screen that leads to enrollment.
 export function WorkspaceLayout() {
@@ -163,19 +166,23 @@ export function WorkspaceLayout() {
 
   return (
     <DashboardShell
-      sidebarTop={<WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />}
-      // The settings stand apart from the workspace's sections, at the bottom; inside them their
-      // own sidebar leads back.
+      context={<WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />}
+      headerCenter={<WorkspaceSearch workspaceId={workspaceId} />}
+      // Needs attention and the settings stand apart from the workspace's sections, at the bottom;
+      // inside the settings their own sidebar leads back.
       sidebarBottom={
         inSettings ? null : (
-          <WorkspaceNavLink
-            workspaceId={workspaceId}
-            page={{
-              route: settingsRoute,
-              label: t(($) => $.nav.settings),
-              icon: <IconSettings size={18} />,
-            }}
-          />
+          <>
+            <AttentionNavLink workspaceId={workspaceId} />
+            <WorkspaceNavLink
+              workspaceId={workspaceId}
+              page={{
+                route: settingsRoute,
+                label: t(($) => $.nav.settings),
+                icon: <IconSettings size={18} />,
+              }}
+            />
+          </>
         )
       }
       sidebar={

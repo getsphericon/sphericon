@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
+import { page as browserPage } from 'vitest/browser'
 
 import { siteTagsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
 import {
@@ -14,6 +15,7 @@ import { Route as securityRoute } from '../routes/account/security.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
+import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { page, workspace as workspacePayload } from '../test/payloads.ts'
@@ -25,6 +27,8 @@ import { DOCS_URL } from '../utils/docs.ts'
 import { WorkspaceLayout } from './WorkspaceLayout.tsx'
 
 const MOUNT = routeMount(workspaceRoute, { workspaceId: '1' })
+const WIDE_WIDTH = 1280
+const WIDE_HEIGHT = 800
 
 // Most users own no Workspace: the release banner is refused to them.
 beforeEach(() => {
@@ -42,8 +46,8 @@ const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource 
 
 const list = (items: SiteWorkspaceResource[]) => handleSiteWorkspacesList({ body: items })
 
-// The switcher sits on top of the sidebar, which a narrow viewport (the tests') keeps behind the
-// burger: a person on a phone opens the navigation first.
+// A narrow viewport (the tests') has no room for the switcher in the header: it sits on top of the
+// sidebar, behind the burger, and a person on a phone opens the navigation first.
 async function openSwitcher(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
   await screen.getByRole('button', { name: 'Toggle navigation' }).click()
   await screen.getByRole('navigation').getByRole('combobox', { name: 'Workspace' }).click()
@@ -59,7 +63,7 @@ test('an active workspace renders its sidebar and neither a suspension nor a hol
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
 
-test('the sidebar holds the workspace switcher on top and the documentation at the bottom', async () => {
+test('on a narrow viewport the switcher and the docs sit in the sidebar, out of the header', async () => {
   worker.use(list([workspace({})]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
   await screen.getByRole('button', { name: 'Toggle navigation' }).click()
@@ -70,15 +74,44 @@ test('the sidebar holds the workspace switcher on top and the documentation at t
     .element(navigation.getByRole('link', { name: 'Docs', exact: true }))
     .toHaveAttribute('href', DOCS_URL)
   await expect.element(screen.getByRole('banner').getByRole('combobox')).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('banner').getByRole('link', { name: 'Docs' }))
+    .not.toBeInTheDocument()
 })
 
-test('the settings sit at the bottom of the sidebar, apart from the sections', async () => {
+test('on a wide viewport the switcher sits in the header, beside the brand', async () => {
+  await browserPage.viewport(WIDE_WIDTH, WIDE_HEIGHT)
+  worker.use(list([workspace({})]))
+  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+
+  await expect
+    .element(screen.getByRole('banner').getByRole('combobox', { name: 'Workspace' }))
+    .toBeVisible()
+  await expect.element(screen.getByRole('navigation').getByRole('combobox')).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('Needs attention and the settings sit at the bottom of the sidebar, apart from the sections', async () => {
   worker.use(list([workspace({})]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   const links = screen.getByRole('navigation').getByRole('link')
+  await expect.element(links.nth(-3)).toHaveAccessibleName(/^Needs attention/)
   await expect.element(links.nth(-2)).toHaveAccessibleName('Settings')
   await expect.element(links.nth(-1)).toHaveAccessibleName('Docs')
+})
+
+test("the header's search goes to a page of the workspace by its name", async () => {
+  worker.use(list([workspace({})]))
+  const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+
+  await screen.getByRole('banner').getByRole('button', { name: 'Search' }).click()
+  await screen.getByRole('combobox', { name: 'Search' }).fill('tags')
+  await screen.getByRole('option', { name: 'Tags' }).click()
+
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(tagsRoute, { workspaceId: '1' }).initialPath)
 })
 
 test('the last switcher option opens the create screen', async () => {
