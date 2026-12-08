@@ -128,7 +128,9 @@ func (h *Handlers) RulesDryRun(ctx context.Context, req *externalapi.DryRunRuleI
 
 // RuleFiringsList lists a Rule's Firings, newest first.
 func (h *Handlers) RuleFiringsList(ctx context.Context, params externalapi.RuleFiringsListParams) (*externalapi.RuleFiringsListOK, error) {
-	page, err := h.rules.Firings(ctx, auth.TokenScoped(ctx), int64(params.RuleId), pagination.ParamsOf(params.Page, params.PageSize), rules.FiringFilter{})
+	page, err := h.rules.Firings(ctx, auth.TokenScoped(ctx), int64(params.RuleId), rules.FiringsInput{
+		Page: pagination.ParamsOf(params.Page, params.PageSize),
+	})
 	if err != nil {
 		return nil, err
 	}

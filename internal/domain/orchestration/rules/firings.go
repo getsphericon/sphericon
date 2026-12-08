@@ -35,12 +35,6 @@ func (f *Firings) SourceOf(ctx context.Context, s *ent.Scoped, firingID int64) (
 	return firing.SourceID, nil
 }
 
-// FiringFilter narrows the history by its triggering Event and recorded Action results.
-type FiringFilter struct {
-	Event  string
-	Search string
-}
-
 // Match the Action names shown in run history and their stored types. A run can have several
 // results: any matching result includes the run once, with all its results.
 func resultActionContains(search string) predicate.RuleFiring {
