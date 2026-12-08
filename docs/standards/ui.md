@@ -443,9 +443,9 @@ Rule's with Publish and Revert, `src/pages/rules/resource.tsx`):
 A message on email is written in BlockNote with its own controls (ADR 0218): `/` adds a block, the
 block handle moves a block and its `+` adds one beside it, the handle's menu acts on the block, the
 toolbar over the selected text formats it and inserts links, and `{{` inserts a merge tag. The app
-adds beside it only what the editor lacks (the message's style, its preview text, the Preview, a
-template to start from), in one row over the sheet; it draws no toolbar of its own over the
-editor's.
+adds beside it only what the editor lacks (a template to start from, the message's style, the
+Preview), in one row over the sheet, and the preview text as a field of its own; it draws no toolbar
+of its own over the editor's.
 
 ## Settings
 

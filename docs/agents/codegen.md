@@ -145,8 +145,8 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   `default` response; a status code listed beside it would bring a per-operation sum type back.
 
 - **An opaque JSON object is a shared model, never an inline `Record<unknown>`.** A field whose
-  members the contract leaves open is `JsonObject` (custom fields, properties, params, a diff) or
-  `EditorDocument` (the email editor's document), both in `common/scalars.tsp`. ogen then emits one
+  members the contract leaves open is `JsonObject` (custom fields, properties, params, a diff), in
+  `common/scalars.tsp`. ogen then emits one
   Go type per surface (`JsonObject`, `OptNilJsonObject`, …), so one converter extend per type
   serves every field; an inline record would get a type, and an extend, of its own per field.
 
@@ -189,8 +189,8 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   reachable from its request bodies, through properties, arrays, unions and a spread body:
   `additionalProperties: false`, from which ogen generates a decoder that refuses an unexpected
   field and openapi-ts a `z.strictObject`. The closing is appended to each model's decorators, so
-  the copy versioning makes of /api's types is closed too. A map whose keys are data (`JsonObject`,
-  `EditorDocument`, a WebAuthn response) is declared `@openMap` and left open; any other map, an
+  the copy versioning makes of /api's types is closed too. A map whose keys are data (`JsonObject`, a
+  WebAuthn response) is declared `@openMap` and left open; any other map, an
   anonymous model and a model in an `extends` chain in a request body fail the compile, as none can
   be closed, and so does a raw `@extension("additionalProperties", …)` anywhere: whether a model
   takes an unknown property is decided by these two decorators alone. Responses, `/collect`,
