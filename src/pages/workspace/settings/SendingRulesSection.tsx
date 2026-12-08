@@ -23,9 +23,10 @@ import {
   zFrequencyCapPeriodMinutes,
   zSiteReplaceSendingRulesInput,
 } from '../../../generated/site/zod.gen.ts'
+import { useFormat } from '../../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
-import { countryOptions } from '../../../utils/countries.ts'
+import { countryName, countryOptions } from '../../../utils/countries.ts'
 import { weekdayName } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
 import { takesCountry } from '../../../utils/sendingRules.ts'
@@ -38,14 +39,17 @@ import { Setting, SettingActions } from './Setting.tsx'
 const MAX_MESSAGES = boundsOf(zFrequencyCapMaxMessages)
 const PERIOD_MINUTES = boundsOf(zFrequencyCapPeriodMinutes)
 
-// Where a rule applies: the Channel, or the Channel in one country.
+// Where a rule applies: the Channel, or the Channel in one country, named.
 function useRuleScope() {
   const { t } = useTranslation()
   const channels = useChannelNames()
   return (channel: FrequencyCapChannel, country: string | null) =>
     country === null
       ? channels[channel]
-      : t(($) => $.settings.sendingRules.inCountry, { channel: channels[channel], country })
+      : t(($) => $.settings.sendingRules.inCountry, {
+          channel: channels[channel],
+          country: countryName(country),
+        })
 }
 
 function CapLine({ cap }: { cap: FrequencyCap }) {
@@ -75,31 +79,39 @@ function CapLine({ cap }: { cap: FrequencyCap }) {
   )
 }
 
-// A close at 00:00 is the day's end, which the line reads as 24:00.
+// A close at 00:00 is the day's end; a day that opens then too is open around the clock.
 const END_OF_DAY = '00:00'
 
-// A window's open days with their hours, consecutive days with the same hours as one run: "Every
-// day 08:00–21:00", "Monday–Friday 08:00–20:00, Saturday 10:00–18:00".
+// A window's open days with their hours in the User's Regional format, consecutive days with the
+// same hours as one run: "Every day around the clock", "Monday–Friday 8:00 AM–8:00 PM, Saturday
+// 10:00 AM–6:00 PM".
 function WindowLine({ window }: { window: SiteSendingWindow }) {
   const { t, i18n } = useTranslation()
+  const { formatLocalTime } = useFormat()
   const scope = useRuleScope()
   const runs = dayRuns(window.days)
-  const hours = runs
+  const line = runs
     .map(({ first, last, opens, closes }) => {
-      const times = { opens, closes: closes === END_OF_DAY ? '24:00' : closes }
+      const hours =
+        opens === END_OF_DAY && closes === END_OF_DAY
+          ? t(($) => $.settings.sendingRules.allDay)
+          : t(($) => $.settings.sendingRules.hours, {
+              opens: formatLocalTime(opens),
+              closes: formatLocalTime(closes, closes === END_OF_DAY),
+            })
       if (runs.length === 1 && first === 'monday' && last === 'sunday') {
-        return t(($) => $.settings.sendingRules.everyDayHours, times)
+        return t(($) => $.settings.sendingRules.everyDay, { hours })
       }
       if (first === last) {
         return t(($) => $.settings.sendingRules.dayHours, {
           day: weekdayName(first, i18n.language),
-          ...times,
+          hours,
         })
       }
       return t(($) => $.settings.sendingRules.daysHours, {
         first: weekdayName(first, i18n.language),
         last: weekdayName(last, i18n.language),
-        ...times,
+        hours,
       })
     })
     .join(', ')
@@ -107,7 +119,7 @@ function WindowLine({ window }: { window: SiteSendingWindow }) {
     <Text size="sm">
       {t(($) => $.settings.sendingRules.windowLine, {
         scope: scope(window.channel, window.country),
-        hours,
+        hours: line,
       })}
     </Text>
   )

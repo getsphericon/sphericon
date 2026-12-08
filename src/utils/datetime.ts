@@ -61,6 +61,8 @@ const SHORT_DATE: Intl.DateTimeFormatOptions = {
 }
 // The locale's own medium time: "09:00:00" in de-DE and en-GB, "9:00:00 AM" in en-US.
 const TIME: Intl.DateTimeFormatOptions = { timeStyle: 'medium' }
+// The locale's own short time: "09:00" in de-DE and en-GB, "9:00 AM" in en-US.
+const SHORT_TIME: Intl.DateTimeFormatOptions = { timeStyle: 'short' }
 
 // A day of the week of 2024 (it began on a Monday) for each weekday, named as the contract names
 // them, at noon UTC.
@@ -91,6 +93,18 @@ export function formatDay(day: string, locale: string): string {
 // is in.
 export function formatLocalDateTime(value: string, locale: string): string {
   return formatDateTime(`${value}:00Z`, locale, 'UTC')
+}
+
+// A local time of day ("08:00", an hour of a Sending window) written in the locale: "08:00" in
+// de-DE, "8:00 AM" in en-US. `endOfDay` reads a 00:00 that ends the day: 24:00 on a 24-hour clock,
+// where 00:00 would read as the day's start, and 12:00 AM on a 12-hour one, which has no 24.
+export function formatLocalTime(value: string, locale: string, endOfDay = false): string {
+  const instant = Date.parse(`2024-01-01T${value}:00Z`)
+  const format = dateFormat(locale, 'UTC', SHORT_TIME)
+  if (endOfDay && format.resolvedOptions().hourCycle === 'h23') {
+    return dateFormat(locale, 'UTC', { ...SHORT_TIME, hourCycle: 'h24' }).format(instant)
+  }
+  return format.format(instant)
 }
 
 export function formatDate(value: DateInput, locale: string, timeZone?: string): string {
