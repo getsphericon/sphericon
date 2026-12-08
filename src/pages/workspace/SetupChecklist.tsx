@@ -34,7 +34,7 @@ const STATUS_ICON = {
 function StatusIcon({ status }: { status: SiteSetupStepStatus }) {
   const { color, variant, Icon } = STATUS_ICON[status]
   return (
-    <ThemeIcon color={color} variant={variant} radius="xl" size="md">
+    <ThemeIcon color={color} variant={variant} radius="xl">
       <Icon size={14} />
     </ThemeIcon>
   )
@@ -51,7 +51,7 @@ function StepLink({
 }) {
   const { t } = useTranslation()
   return (
-    <ButtonLink to={to} params={{ workspaceId }} variant="default" size="xs">
+    <ButtonLink to={to} params={{ workspaceId }} variant="default">
       {t(($) => $.setupChecklist.steps[step].action)}
     </ButtonLink>
   )
@@ -63,13 +63,13 @@ function ContactActions({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
     <Group gap="xs" wrap="wrap">
-      <ButtonLink to={trackingRoute.to} params={{ workspaceId }} variant="default" size="xs">
+      <ButtonLink to={trackingRoute.to} params={{ workspaceId }} variant="default">
         {t(($) => $.setupChecklist.steps.contact.actions.tracker)}
       </ButtonLink>
-      <ButtonLink to={apiKeysRoute.to} params={{ workspaceId }} variant="default" size="xs">
+      <ButtonLink to={apiKeysRoute.to} params={{ workspaceId }} variant="default">
         {t(($) => $.setupChecklist.steps.contact.actions.api)}
       </ButtonLink>
-      <ButtonLink to={contactsRoute.to} params={{ workspaceId }} variant="default" size="xs">
+      <ButtonLink to={contactsRoute.to} params={{ workspaceId }} variant="default">
         {t(($) => $.setupChecklist.steps.contact.actions.manual)}
       </ButtonLink>
     </Group>
@@ -83,10 +83,10 @@ function SendActions({ workspaceId }: { workspaceId: string }) {
   return (
     <Group gap="xs" wrap="wrap">
       {/* A broadcast is created in a modal of its list (easement.yml, web-pages). */}
-      <ButtonLink to={broadcastsRoute.to} params={{ workspaceId }} variant="default" size="xs">
+      <ButtonLink to={broadcastsRoute.to} params={{ workspaceId }} variant="default">
         {t(($) => $.setupChecklist.steps.sentEmail.actions.broadcast)}
       </ButtonLink>
-      <ButtonLink to={automationsRoute.to} params={{ workspaceId }} variant="default" size="xs">
+      <ButtonLink to={automationsRoute.to} params={{ workspaceId }} variant="default">
         {t(($) => $.setupChecklist.steps.sentEmail.actions.automation)}
       </ButtonLink>
     </Group>
@@ -171,7 +171,7 @@ function SMSOffer({ workspaceId }: { workspaceId: string }) {
       <Text size="sm" c="dimmed">
         {t(($) => $.setupChecklist.sms.description)}
       </Text>
-      <ButtonLink to={smsRoute.to} params={{ workspaceId }} variant="subtle" size="xs">
+      <ButtonLink to={smsRoute.to} params={{ workspaceId }} variant="subtle">
         {t(($) => $.setupChecklist.sms.action)}
       </ButtonLink>
     </Group>
