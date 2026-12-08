@@ -45,7 +45,7 @@ import { createContext, use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { EmailDocument, MessageStyle } from '../generated/site/types.gen.ts'
-import type { PictureUploads } from '../utils/pictures.ts'
+import type { UploadImage } from '../utils/pictures.ts'
 
 import { editor as editorClass } from './EmailBlocksEditor.module.css'
 
@@ -309,7 +309,9 @@ export interface EmailBlocksEditorProps {
   messageStyle: MessageStyle
   // The merge tags the `{{` menu offers.
   variables: readonly string[]
-  uploads: PictureUploads
+  // Stores a picture put into the message; null on an instance with no storage for uploads, where
+  // a picture goes in by its address.
+  upload: UploadImage | null
 }
 
 export function EmailBlocksEditor({
@@ -317,7 +319,7 @@ export function EmailBlocksEditor({
   onChange,
   messageStyle: style,
   variables,
-  uploads,
+  upload,
 }: EmailBlocksEditorProps) {
   const { t } = useTranslation()
   const scheme = useComputedColorScheme('light')
@@ -340,9 +342,9 @@ export function EmailBlocksEditor({
       initial.length > 0 && {
         initialContent: initial,
       }),
-    ...('upload' in uploads && {
+    ...(upload !== null && {
       uploadFile: async (file: File) => {
-        const picture = await uploads.upload(file)
+        const picture = await upload(file)
         return picture.url
       },
     }),

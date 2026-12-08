@@ -10,7 +10,7 @@ import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'
-import type { PictureUploads } from '../utils/pictures.ts'
+import type { UploadImage } from '../utils/pictures.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
 import { BlockSkeleton } from './Skeletons.tsx'
 
@@ -55,15 +55,13 @@ export function EmailMessageEditor({
     mutation: siteImagesUploadMutation(),
     errorTitle: t(($) => $.messageEditor.uploadFailedTitle),
   })
-  const uploads: PictureUploads =
+  const uploadImage: UploadImage | null =
     workspace.data?.imageUploadAvailable === true
-      ? {
-          upload: async (file) => {
-            const image = await upload.mutateAsync({ path: { workspaceId }, body: file })
-            return { url: image.url }
-          },
+      ? async (file) => {
+          const image = await upload.mutateAsync({ path: { workspaceId }, body: file })
+          return { url: image.url }
         }
-      : { off: t(($) => $.messageEditor.storageOff) }
+      : null
 
   return (
     <Input.Wrapper label={t(($) => $.messageEditor.label)}>
@@ -78,7 +76,7 @@ export function EmailMessageEditor({
             onChange={onChange}
             messageStyle={messageStyle}
             variables={channelTags('email', bound)}
-            uploads={uploads}
+            upload={uploadImage}
           />
         </Suspense>
       )}

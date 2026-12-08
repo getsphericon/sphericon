@@ -13008,11 +13008,6 @@
         "description": "Request body for dry-running a Rule on a stored Event",
         "additionalProperties": false
       },
-      "EditorDocument": {
-        "type": "object",
-        "additionalProperties": {},
-        "description": "The email editor's JSON document, an opaque object the server checks against the schema\n`email_schema` returns. One named model, as JsonObject."
-      },
       "Effect": {
         "type": "string",
         "enum": ["read", "create", "change", "remove", "send"],

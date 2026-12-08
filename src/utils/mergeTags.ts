@@ -129,7 +129,7 @@ export function channelTags(channel: IntegrationChannel, bound: BoundTags): read
 }
 
 // A merge tag as it is written in a message's text.
-export function mergeTag(name: string): string {
+function mergeTag(name: string): string {
   return `{{ ${name} }}`
 }
 

@@ -1090,12 +1090,6 @@ export const zDryRunHttpStepResult = z.object({
   detail: z.string().exactOptional()
 });
 
-/**
- * The email editor's JSON document, an opaque object the server checks against the schema
- * `email_schema` returns. One named model, as JsonObject.
- */
-export const zEditorDocument = z.record(z.string(), z.unknown());
-
 export const zEmailAddress = z.email().max(320);
 
 /**

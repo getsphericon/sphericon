@@ -2046,21 +2046,6 @@
     "rowNumbered": "Header {{number}}",
     "valueLabel": "Header value"
   },
-  "insertImage": {
-    "insert": "Insert",
-    "libraryEmpty": "No uploads yet",
-    "libraryEmptyHint": "Pictures uploaded to this workspace show here to reuse",
-    "libraryFailed": "Could not load the uploads",
-    "libraryPages": "Pages of earlier uploads",
-    "libraryTitle": "Earlier uploads",
-    "open": "Insert image",
-    "title": "Insert image",
-    "upload": "Upload new",
-    "uploaded": "{{type}} uploaded {{date}}",
-    "urlHint": "The http or https address of a picture hosted elsewhere",
-    "urlInvalid": "Enter an http or https address",
-    "urlLabel": "Picture URL"
-  },
   "instance": {
     "update": {
       "description": "Version {{version}} of Sphericon has been released. Run `sphericon upgrade` to update this instance, or see the upgrade guide for your deployment.",
@@ -2185,20 +2170,9 @@
     "insert": "Insert a merge tag"
   },
   "messageEditor": {
-    "block": {
-      "delete": "Delete",
-      "duplicate": "Duplicate",
-      "handle": "Drag to move, click for actions"
-    },
-    "collapse": "Collapse",
-    "expand": "Expand",
-    "inspector": "Styles",
     "label": "Message",
     "placeholder": "Write your message, or type / to add a heading, list or button",
-    "storageOff": "This instance has no storage for uploaded pictures, so a picture goes in by its URL or from the earlier uploads. Its operator can set storage up.",
-    "uploadFailedTitle": "Picture not uploaded",
-    "uploadRunning": "A picture is still uploading. Save once it shows in the message.",
-    "uploadRunningTitle": "Not saved yet"
+    "uploadFailedTitle": "Picture not uploaded"
   },
   "messageRevenue": {
     "orders": "Orders",

@@ -4206,14 +4206,6 @@ export type DryRunRuleInput = {
   eventId: EntityId;
 };
 
-/**
- * The email editor's JSON document, an opaque object the server checks against the schema
- * `email_schema` returns. One named model, as JsonObject.
- */
-export type EditorDocument = {
-  [key: string]: unknown;
-};
-
 export type EmailAddress = string;
 
 /**

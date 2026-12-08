@@ -18,7 +18,3 @@ export function isPictureAddress(address: string): boolean {
 // Stores a picture in the Workspace's image library and answers its public address. A failure is
 // told to the Member by the function itself, and rejects.
 export type UploadImage = (file: File) => Promise<{ url: string }>
-
-// How a message's editor uploads a picture: through upload, or, when the instance has no storage
-// for uploads, not at all, for the reason off says.
-export type PictureUploads = { upload: UploadImage } | { off: string }

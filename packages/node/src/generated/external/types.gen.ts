@@ -4337,14 +4337,6 @@ export type DryRunRuleInput = {
 };
 
 /**
- * The email editor's JSON document, an opaque object the server checks against the schema
- * `email_schema` returns. One named model, as JsonObject.
- */
-export type EditorDocument = {
-  [key: string]: unknown;
-};
-
-/**
  * What an operation does (ADR 0182).
  */
 export const Effect = {

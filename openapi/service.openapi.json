@@ -537,11 +537,6 @@
         "pattern": "^[A-Z]{2}$",
         "description": "An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)"
       },
-      "EditorDocument": {
-        "type": "object",
-        "additionalProperties": {},
-        "description": "The email editor's JSON document, an opaque object the server checks against the schema\n`email_schema` returns. One named model, as JsonObject."
-      },
       "EmailAddress": {
         "type": "string",
         "maxLength": 320,

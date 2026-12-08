@@ -15,7 +15,6 @@ import type { CSSVariablesResolver } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconInbox } from '@tabler/icons-react'
 
-import { editorVariables } from './editorCssVariables.ts'
 import { i18n } from './i18n.ts'
 import { queryBuilderVariables } from './queryBuilderCssVariables.ts'
 
@@ -103,6 +102,6 @@ export const theme = createTheme({
 // themselves from variables of their own: both App.tsx and the test providers mount it with the theme.
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: { ...editorVariables, ...queryBuilderVariables },
-  dark: { ...editorVariables, ...queryBuilderVariables },
+  light: queryBuilderVariables,
+  dark: queryBuilderVariables,
 })
