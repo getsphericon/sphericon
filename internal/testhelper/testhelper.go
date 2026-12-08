@@ -397,8 +397,7 @@ func testConfig(base *config.Config) config.Config {
 // own transaction. What differs from production is configuration, set here and by the Options,
 // and the seams the container names, replaced here: the clock, the database, the License, the
 // password hasher, the mail senders and the provider catalog, DNS, the job queue (run inline),
-// the Presets, the document renderer, the Private Relay list, the OAuth fetcher and the
-// Sign-in providers.
+// the Presets, the Private Relay list, the OAuth fetcher and the Sign-in providers.
 func Setup(t *testing.T, opts ...Option) *TestEnv {
 	t.Helper()
 	proc, err := process()
