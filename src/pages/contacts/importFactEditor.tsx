@@ -153,7 +153,6 @@ export const FactColumnFields = withForm({
           <Group>
             <Button
               variant="default"
-              size="xs"
               onClick={() =>
                 form.pushFieldValue(`columns[${at}].values`, {
                   value: '',

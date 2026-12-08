@@ -119,7 +119,6 @@ function Enrollment({
           <Code>{enrollment.secret}</Code>
           <CopyTextButton
             value={enrollment.secret}
-            size="xs"
             variant="subtle"
             label={t(($) => $.security.copyKey)}
             copiedLabel={t(($) => $.security.copied)}

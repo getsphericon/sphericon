@@ -212,7 +212,7 @@ export const EmailBroadcastForm = withForm({
       templates.length > 0 ? (
         <Menu position="bottom-start">
           <Menu.Target>
-            <Button variant="default" size="xs" loading={copy.isPending}>
+            <Button variant="default" loading={copy.isPending}>
               {t(($) => $.broadcasts.useTemplate)}
             </Button>
           </Menu.Target>

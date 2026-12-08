@@ -209,7 +209,6 @@ export function LoginPage() {
             <Text size="sm">{t(($) => $.login.verifyRequiredMessage)}</Text>
             <Button
               variant="light"
-              size="xs"
               loading={resendMutation.isPending}
               onClick={() => resendMutation.mutate({ body: { email: unverifiedEmail } })}
             >

@@ -111,7 +111,6 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
         ))}
         <Button
           variant="default"
-          size="xs"
           disabled={value.buttons.length >= TELEGRAM_MAX_BUTTONS}
           onClick={() => patch({ buttons: [...value.buttons, { label: '', url: '' }] })}
         >
