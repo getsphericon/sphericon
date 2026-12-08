@@ -1,3 +1,5 @@
+import { pick } from 'es-toolkit'
+
 import type { BrandKitResource, MessageStyle } from '../generated/site/types.gen.ts'
 
 // The style of a form's shape before it holds a message (a `withForm` part's default values): no
@@ -14,14 +16,13 @@ export const BLANK_STYLE: MessageStyle = {
 
 // The style a new message starts with: the Brand kit's, copied into it (ADR 0218).
 export function brandStyle(kit: BrandKitResource): MessageStyle {
-  const { backgroundColor, textColor, accentColor, buttonTextColor, headingFont, bodyFont } = kit
-  return {
-    backgroundColor,
-    textColor,
-    accentColor,
-    buttonTextColor,
-    headingFont,
-    bodyFont,
-    buttonRadius: kit.buttonRadius,
-  }
+  return pick(kit, [
+    'backgroundColor',
+    'textColor',
+    'accentColor',
+    'buttonTextColor',
+    'headingFont',
+    'bodyFont',
+    'buttonRadius',
+  ])
 }
