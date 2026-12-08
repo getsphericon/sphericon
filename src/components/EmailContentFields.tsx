@@ -141,7 +141,6 @@ export const EmailContentFields = withFieldGroup({
                         {actions}
                         <Button
                           variant="default"
-                          size="xs"
                           leftSection={<IconPalette size={14} />}
                           onClick={open}
                         >

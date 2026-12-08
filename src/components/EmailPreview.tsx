@@ -37,7 +37,6 @@ export function EmailPreview({ content }: { content: () => SitePreviewEmailInput
     <>
       <Button
         variant="default"
-        size="xs"
         leftSection={<IconEye size={14} />}
         onClick={() => {
           render.reset()

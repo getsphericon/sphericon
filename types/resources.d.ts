@@ -238,9 +238,7 @@ export default interface Resources {
       "title": "Something went wrong"
     },
     "archive": {
-      "active": "Current",
-      "archived": "Archived",
-      "view": "List view"
+      "archived": "Archived"
     },
     "attention": {
       "actions": {
@@ -566,7 +564,6 @@ export default interface Resources {
       "movePathDown": "Move path down",
       "movePathUp": "Move path up",
       "nameLabel": "Name",
-      "noArchivedRecords": "No archived automations",
       "noEndEvent": "None",
       "noEnrollments": "No contacts enrolled yet",
       "noRecords": "No automations",
@@ -947,7 +944,6 @@ export default interface Resources {
       },
       "nameDescription": "For you and your team: recipients never see it",
       "nameLabel": "Name",
-      "noArchived": "No archived broadcasts",
       "noRecords": "No broadcasts yet",
       "progress": {
         "almostDone": "almost done",
@@ -1985,6 +1981,11 @@ export default interface Resources {
     "form": {
       "createTitle": "New contact"
     },
+    "header": {
+      "nothingFound": "No page found",
+      "search": "Search",
+      "searchPlaceholder": "Go to a page"
+    },
     "holdReasons": {
       "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
       "provider_refused": "The provider refused the integration's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Save the integration again with working ones to resume.",
@@ -2607,7 +2608,6 @@ export default interface Resources {
       "loadMoreContacts": "Load more contacts",
       "matchingContacts": "Matching contacts",
       "nameLabel": "Name",
-      "noArchived": "No archived segments",
       "noMatchingContacts": "No contacts match this segment",
       "noRecords": "No segments yet",
       "previewButton": "Preview segment",
@@ -3022,7 +3022,8 @@ export default interface Resources {
         "domains": "Domains",
         "general": "General",
         "privacy": "Privacy requests",
-        "team": "Team and security",
+        "security": "Security",
+        "team": "Team",
         "tracking": "Tracking",
         "webhooks": "Webhooks"
       },
@@ -3176,6 +3177,7 @@ export default interface Resources {
       "sendingRules": {
         "addCap": "Add cap",
         "addWindow": "Add country window",
+        "allDay": "around the clock",
         "capLine": "{{scope}}: at most {{max, number}} marketing messages to one recipient per {{period}}",
         "capsDescription": "The most marketing messages one recipient gets on a channel per rolling period, from 1 minute to 7 days. A country's cap applies to the numbers of that country instead of the channel's. Leave the maximum and the period blank to remove the cap there. Transactional messages and test sends never count.",
         "capsTitle": "Frequency caps",
@@ -3188,9 +3190,13 @@ export default interface Resources {
         "closesLabel": "{{day}} closes at",
         "compliance": "Your workspace answers for its own compliance with the rules on marketing messages where your recipients are. Sphericon keeps no table of laws, and these defaults are not legal advice.",
         "countryLabel": "Country",
-        "dayHours": "{{day}} {{opens}}–{{closes}}",
-        "edit": "Edit sending rules",
+        "dayHours": "{{day}} {{hours}}",
+        "daysHours": "{{first}}–{{last}} {{hours}}",
+        "editCaps": "Edit frequency caps",
+        "editWindows": "Edit sending windows",
         "everyCountry": "Every country",
+        "everyDay": "Every day {{hours}}",
+        "hours": "{{opens}}–{{closes}}",
         "inCountry": "{{channel}} in {{country}}",
         "loadError": "Failed to load the sending rules",
         "maxMessagesLabel": "Maximum",
@@ -3516,7 +3522,6 @@ export default interface Resources {
         "soft_bounce_run": "Repeated soft bounces",
         "unsubscribed": "Unsubscribed"
       },
-      "showLifted": "Show lifted",
       "smsHint": "With its country code, such as +1",
       "smsLabel": "Phone number",
       "telegramHint": "The person's numeric user id, not the @username",

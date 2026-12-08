@@ -111,7 +111,7 @@ export const MessageControl = withForm({
               <Group>
                 <Menu position="bottom-start">
                   <Menu.Target>
-                    <Button variant="default" size="xs" loading={copy.isPending}>
+                    <Button variant="default" loading={copy.isPending}>
                       {t(($) => $.automations.useTemplate)}
                     </Button>
                   </Menu.Target>
