@@ -111,7 +111,6 @@ export default defineConfig({
       '@sphericon/analytics > xstate',
       '@tanstack/react-form',
       '@tanstack/react-table',
-      '@tiptap/react',
       '@xyflow/react',
       'ahooks',
       'axe-core',
