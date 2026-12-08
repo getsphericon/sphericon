@@ -17,7 +17,7 @@ func TestCheckFlagsEveryCopyAndUndeclaredFixtureScope(t *testing.T) {
 	locations := lo.Map(findings, func(f string, _ int) string { return filepath.Base(strings.SplitN(f, ": ", 2)[0]) })
 	require.Equal(t, []string{
 		"a.go:3", "a.go:7", "b.ts:1", "b.ts:2", "b.ts:3", "c.ts:1", "c.ts:6", "c.ts:10", "c.ts:11", "c.ts:12",
-		"d.ts:1", "d.ts:4", "t.yml:1",
+		"d.ts:1", "d.ts:4", "e.ts:1", "e.ts:2", "e.ts:3", "t.yml:1",
 	}, locations)
 	require.Contains(t, findings[0], "a.go:3")
 	require.Contains(t, findings[1], "a.go:7")
@@ -38,12 +38,19 @@ func TestCheckFlagsEveryCopyAndUndeclaredFixtureScope(t *testing.T) {
 	require.Contains(t, findings[10], "string constants repeat a TypeSpec enum")
 	require.Contains(t, findings[11], "d.ts:4")
 	require.Contains(t, findings[11], "repeats a TypeSpec enum")
-	require.Contains(t, findings[12], "t.yml:1")
-	require.Contains(t, findings[12], "contacts:erase")
+	require.Contains(t, findings[12], "e.ts:1")
+	require.Contains(t, findings[12], "an opt-out gives no reason")
+	require.Contains(t, findings[13], "e.ts:2")
+	require.Contains(t, findings[13], "MIN_NAME = 137")
+	require.Contains(t, findings[14], "e.ts:3")
+	require.Contains(t, findings[14], "an opt-out silences nothing")
+	require.Contains(t, findings[15], "t.yml:1")
+	require.Contains(t, findings[15], "contacts:erase")
 	require.Regexp(t, `rule 6: .*; fix: generate it from TypeSpec$`, findings[0])
 }
 
-// A Go bound is not read: the contract's bounds are generated into Go, and the owners use them.
+// A Go bound is not read: the contract's bounds are generated into Go, and the owners use them. A
+// value that only equals a limit passes on the line its opt-out names.
 func TestCheckPassesUnrelatedValuesAndGoBounds(t *testing.T) {
 	findings, err := contractcopy.Check("testdata/clean", "openapi")
 	require.NoError(t, err)

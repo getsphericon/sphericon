@@ -83,6 +83,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   | golangci-lint | `//nolint:<linter> // <why>`                                      | `nolintlint` (it also requires both parts) |
   | ast-grep      | `// ast-grep-ignore: <rule>`, under a comment that says why       | `--error=unused-suppression` (`check:ast`) |
   | Squawk        | `-- squawk-ignore <rule>` on the line before, under a comment why | not checked (`ent/schema/AGENTS.md`)       |
+  | check:copies  | `// contractcopy-ignore-next-line -- <why>`                       | the check itself                           |
 
 - **Rule 1, `handmapper`.** A function that takes an ent entity and returns a type of a `gen/*` package
   must map through a goverter converter (it calls a `...Converter`/`...ConverterImpl` method, directly or
@@ -105,16 +106,17 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   spreads aside) or union of literals, or a TypeScript file's top-level string constants together, that
   restates an enum (all of its values, or three or more that are a quarter of a larger one),
   the `value`s of a TypeScript list of options (a Select's `data`) that restate an enum, a TypeScript
-  `MAX_*`/`MIN_*`/`DEFAULT_*` constant or a request's `query: { pageSize }` equal to a declared length,
-  range or default, a TypeScript interface, object type or `z.object` whose fields are exactly those of a
-  contract schema (two or more; a `z.object` whose every field reads a generated `z…` schema is derived
-  and passes), and a fixture scope (`fixtures/*.yml`, which cannot import Go) the contract does not
+  `MAX_*`/`MIN_*`/`DEFAULT_*` constant, a `min`/`max`/`minLength`/`maxLength` (a prop or a key) or a
+  request's `query: { pageSize }` equal to a declared length, range or default, a TypeScript
+  interface, object type or `z.object` whose fields are exactly those of a contract schema (two or
+  more; a `z.object` whose every field reads a generated `z…` schema is derived and passes), and a fixture scope (`fixtures/*.yml`, which cannot import Go) the contract does not
   declare. A shape is taken from the generated type (`Pick`, `Omit`, an indexed access), a bound from the
   generated zod (`maxPageSize`, `maxLengthOf`, `maxItemsOf` in `src/utils/bounds.ts`), or, in a package
   that cannot import zod (the tracker), from the constants `tools/boundgen` writes for it. There is no
-  marker and no baseline file: a list that is the contract's takes its values from the generated
-  constants, and a display order is a rank map keyed by the generated type. Typed Go `const` blocks are
-  domain vocabulary and are not read. Tests use the generated constants
+  baseline file, and a copy has no marker: a list that is the contract's takes its values from the
+  generated constants, and a display order is a rank map keyed by the generated type. A number that
+  only equals one the contract declares (a sidebar's width in pixels) opts its line out (the table
+  above). Typed Go `const` blocks are domain vocabulary and are not read. Tests use the generated constants
   (`externalapi.ApiTokenScope…`, `tokenscope.…`) or the generated zod (`zSiteMembershipRole.options`), not
   string lists.
 - **Rule 5, `foreignrefusal` (analyzer, ADR 0107).** A module refuses in its own words: a reference
