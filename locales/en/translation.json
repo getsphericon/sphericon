@@ -1063,7 +1063,7 @@
     "deleteDescription": "The message is removed from the Test inbox. This cannot be undone.",
     "deleteError": "Failed to delete captured messages",
     "deleteTitle": "Delete this captured message?",
-    "description": "What the Test inbox kept instead of sending. A message's images load when you show them, which counts as a real open, and its links work.",
+    "description": "Showing images can record an open. Following a tracked link can record a click.",
     "envelope": "From {{from}} to {{recipient}}, captured {{at}}",
     "fromUnverified": "From not verified",
     "loadError": "Failed to load captured messages",

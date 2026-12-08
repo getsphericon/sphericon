@@ -1,4 +1,4 @@
-import { Badge, Group, Stack, Text } from '@mantine/core'
+import { Badge, Group, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconTrash } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
@@ -34,77 +34,71 @@ export function CapturedMessagesListPage() {
   })
 
   return (
-    <Stack flex={1}>
-      <PagedTable
-        onPageChange={(next) => void navigate({ search: withPage(next) })}
-        options={capturedMessagesListQuery(workspaceId, listSearch)}
-        search={listSearch}
-        loadErrorTitle={t(($) => $.capturedMessages.loadError)}
-        collection={t(($) => $.capturedMessages.title)}
-        pageHeader={{
-          search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchRecipientSubject)} />,
-          // Deleting every message acts on the table, so it is an icon in its toolbar, not red:
-          // a destructive action does not catch the eye. It asks first.
-          tableActions: (
-            <TableToolbarAction
-              label={t(($) => $.capturedMessages.deleteAll)}
-              size="grid-toolbar"
-              icon={<IconTrash size={16} />}
-              loading={deleteAll.isPending}
-              onClick={() => {
-                confirm({
-                  title: t(($) => $.capturedMessages.deleteAllTitle),
-                  description: t(($) => $.capturedMessages.deleteAllDescription),
-                  confirmLabel: t(($) => $.capturedMessages.deleteAll),
-                  destructive: true,
-                  onConfirm: () => deleteAll.mutate({ path: { workspaceId } }),
-                })
-              }}
-            />
+    <PagedTable
+      tableLayout="auto"
+      onPageChange={(next) => void navigate({ search: withPage(next) })}
+      options={capturedMessagesListQuery(workspaceId, listSearch)}
+      search={listSearch}
+      loadErrorTitle={t(($) => $.capturedMessages.loadError)}
+      collection={t(($) => $.capturedMessages.title)}
+      pageHeader={{
+        search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchRecipientSubject)} />,
+        // Deleting every message acts on the table, so it is an icon in its toolbar, not red:
+        // a destructive action does not catch the eye. It asks first.
+        tableActions: (
+          <TableToolbarAction
+            label={t(($) => $.capturedMessages.deleteAll)}
+            size="grid-toolbar"
+            icon={<IconTrash size={16} />}
+            loading={deleteAll.isPending}
+            onClick={() => {
+              confirm({
+                title: t(($) => $.capturedMessages.deleteAllTitle),
+                description: t(($) => $.capturedMessages.deleteAllDescription),
+                confirmLabel: t(($) => $.capturedMessages.deleteAll),
+                destructive: true,
+                onConfirm: () => deleteAll.mutate({ path: { workspaceId } }),
+              })
+            }}
+          />
+        ),
+      }}
+      empty={{ title: t(($) => $.capturedMessages.noRecords) }}
+      rowClick={{ link: capturedMessage }}
+      columns={[
+        {
+          accessorKey: 'recipient',
+          header: t(($) => $.capturedMessages.recipient),
+          cell: ({ row: { original: record } }) => (
+            <RowLink link={capturedMessage(record)}>{record.recipient}</RowLink>
           ),
-          toolbar: (
-            <Text c="dimmed" size="sm">
-              {t(($) => $.capturedMessages.description)}
-            </Text>
+        },
+        {
+          accessorKey: 'subject',
+          header: t(($) => $.capturedMessages.subject),
+          cell: ({ row: { original: record } }) => (
+            <Group gap="xs">
+              <Text size="sm">{record.subject}</Text>
+              {record.fromUnverified ? (
+                <Badge color="yellow" variant="light">
+                  {t(($) => $.capturedMessages.fromUnverified)}
+                </Badge>
+              ) : null}
+            </Group>
           ),
-        }}
-        empty={{ title: t(($) => $.capturedMessages.noRecords) }}
-        rowClick={{ link: capturedMessage }}
-        columns={[
-          {
-            accessorKey: 'recipient',
-            header: t(($) => $.capturedMessages.recipient),
-            cell: ({ row: { original: record } }) => (
-              <RowLink link={capturedMessage(record)}>{record.recipient}</RowLink>
-            ),
-          },
-          {
-            accessorKey: 'subject',
-            header: t(($) => $.capturedMessages.subject),
-            cell: ({ row: { original: record } }) => (
-              <Group gap="xs">
-                <Text size="sm">{record.subject}</Text>
-                {record.fromUnverified ? (
-                  <Badge color="yellow" variant="light">
-                    {t(($) => $.capturedMessages.fromUnverified)}
-                  </Badge>
-                ) : null}
-              </Group>
-            ),
-          },
-          {
-            accessorKey: 'surface',
-            header: t(($) => $.capturedMessages.surface),
-            cell: ({ row: { original: record } }) =>
-              t(($) => $.capturedMessages.surfaces[record.surface]),
-          },
-          {
-            accessorKey: 'createdAt',
-            header: t(($) => $.capturedMessages.capturedAt),
-            cell: ({ row: { original: record } }) => formatDateTime(record.createdAt),
-          },
-        ]}
-      />
-    </Stack>
+        },
+        {
+          accessorKey: 'surface',
+          header: t(($) => $.capturedMessages.surface),
+          cell: ({ row: { original: record } }) =>
+            t(($) => $.capturedMessages.surfaces[record.surface]),
+        },
+        {
+          accessorKey: 'createdAt',
+          header: t(($) => $.capturedMessages.capturedAt),
+          cell: ({ row: { original: record } }) => formatDateTime(record.createdAt),
+        },
+      ]}
+    />
   )
 }
