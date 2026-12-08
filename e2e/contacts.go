@@ -51,4 +51,3 @@ func (w *Workspace) upsertContacts(items ...externalapi.UpsertContactInput) []ex
 	require.Equal(w.t, expectedIndexes, indexes)
 	return out.Results
 }
-
