@@ -18,6 +18,7 @@
 }
 
 .editor :global(.bn-editor) {
+  outline: 1px solid var(--mantine-color-default-border);
   padding: 24px;
 }
 
