@@ -31,7 +31,8 @@ const channelColors = {
 type Count = Exclude<keyof SiteAnalyticsChannelFigures, 'clickRate'>
 
 // PeriodFigure is one figure of the table: its value in the range, and under it its value in the
-// period before with the change since, as a report's card shows it (usePeriodComparison).
+// period before with the change since, as a report's card shows it (usePeriodComparison), but
+// without the period's name: the table names it once, above it, rather than in every cell.
 function PeriodFigure({ range, ...figure }: PeriodChange & { range: SiteAnalyticsRange }) {
   const { formatNumber, formatPercent } = useFormat()
   const { comparisonOf } = usePeriodComparison(range)
@@ -43,7 +44,7 @@ function PeriodFigure({ range, ...figure }: PeriodChange & { range: SiteAnalytic
         {format(figure.current)}
       </Text>
       <Text size="xs" c="dimmed">
-        {comparison.label}: {format(figure.previous)}
+        {format(figure.previous)}
         {comparison.change === null ? null : ` (${comparison.change})`}
       </Text>
     </Stack>
@@ -102,6 +103,9 @@ export function ChannelTable({
 
   return (
     <Stack gap="md">
+      <Text size="xs" c="dimmed">
+        {t(($) => $.overview.channels.previous[range])}
+      </Text>
       <DataTable
         striped
         // Each column as wide as its figures, and a figure's line of the period before wraps when

@@ -465,7 +465,9 @@ test('a Channel with an Integration and nothing sent shows its row of zeros', as
 
   const telegram = screen.getByRole('row', { name: /^Telegram/ })
   await expect.element(screen.getByText('Channels', { exact: true })).toBeInTheDocument()
-  await expect.element(telegram.getByText('0%', { exact: true })).toBeInTheDocument()
+  // The click rate and, under it, the one of the period before.
+  await expect.element(telegram.getByText('0%', { exact: true }).first()).toBeInTheDocument()
+  await expect.element(telegram.getByText('0%', { exact: true }).nth(1)).toBeInTheDocument()
   await expect.element(screen.getByText('Last 30 days')).toBeInTheDocument()
 })
 
@@ -487,26 +489,18 @@ test('each figure of a row shows the previous period and the change since', asyn
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
+  // The table names the period once, and each cell shows only its figure and the change.
+  await expect
+    .element(screen.getByText('Under each figure: the previous 30 days and the change since'))
+    .toBeVisible()
   const email = screen.getByRole('row', { name: /^Email/ })
-  const previousFigures = email.getByText(/^Previous 30 days/)
+  await Promise.all(
+    ['50 (+100%)', '40 (+100%)', '4 (+400%)', '10% (+15 pp)', '1 (+200%)'].map(async (previous) =>
+      expect.element(email.getByText(previous, { exact: true })).toBeInTheDocument(),
+    ),
+  )
   await expect
-    .poll(() =>
-      previousFigures
-        .elements()
-        .map((el) => el.textContent)
-        .toSorted(),
-    )
-    .toEqual(
-      [
-        'Previous 30 days: 50 (+100%)',
-        'Previous 30 days: 40 (+100%)',
-        'Previous 30 days: 4 (+400%)',
-        'Previous 30 days: 10% (+15 pp)',
-        'Previous 30 days: 1 (+200%)',
-      ].toSorted(),
-    )
-  await expect
-    .element(screen.getByRole('row', { name: /^Total/ }).getByText('Previous 30 days: 50 (+160%)'))
+    .element(screen.getByRole('row', { name: /^Total/ }).getByText('50 (+160%)', { exact: true }))
     .toBeInTheDocument()
 })
 
@@ -517,9 +511,9 @@ test('a click rate the previous period tracked nothing for shows no change', asy
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect
-    .element(screen.getByRole('row', { name: /^SMS/ }).getByText('Previous 30 days: 0%'))
-    .toBeInTheDocument()
+  const sms = screen.getByRole('row', { name: /^SMS/ })
+  await expect.element(sms.getByText('0%', { exact: true }).first()).toBeInTheDocument()
+  await expect.element(sms.getByText(/ pp\)$/)).not.toBeInTheDocument()
 })
 
 test('the Contacts card shows the new Contacts by source and links to the report', async () => {

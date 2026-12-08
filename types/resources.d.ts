@@ -2261,6 +2261,11 @@ export default interface Resources {
       "channels": {
         "channel": "Channel",
         "note": "A click rate is its Channel's own: the total has none, as a rate over several Channels moves with their mix",
+        "previous": {
+          "30d": "Under each figure: the previous 30 days and the change since",
+          "7d": "Under each figure: the previous 7 days and the change since",
+          "90d": "Under each figure: the previous 90 days and the change since"
+        },
         "title": "Channels",
         "total": "Total"
       },
