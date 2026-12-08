@@ -1,7 +1,12 @@
+import { Outlet } from '@tanstack/react-router'
 import { beforeEach, expect, test } from 'vitest'
 
 import { handleSiteWorkspacesList } from '../generated/site/msw.gen.ts'
 import type { Permission } from '../generated/site/types.gen.ts'
+import { Route as domainsRoute } from '../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { Route as credentialsRoute } from '../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/route.tsx'
+import { Route as smsRoute } from '../routes/workspaces/$workspaceId/settings/sms.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../test/payloads.ts'
@@ -27,22 +32,34 @@ beforeEach(() => {
   )
 })
 
-test('the entries are flat, in the order of first setup, each at its own path', async () => {
-  const { screen } = await renderWithRouter(<SettingsNavbar workspaceId="1" />)
+test('a direct channel link expands Channels and keeps other settings at the top level', async () => {
+  const { screen } = await renderWithRouter(
+    <SettingsNavbar workspaceId="1" />,
+    routeMount(smsRoute, { workspaceId: '1' }),
+  )
 
+  const channels = screen.getByRole('button', { name: 'Channels', exact: true })
+  await expect.element(channels).toHaveAttribute('aria-expanded', 'true')
+  await expect
+    .element(screen.getByRole('link', { name: 'SMS', exact: true }))
+    .toHaveAttribute('aria-current', 'page')
   await expect
     .element(screen.getByRole('link', { name: 'Privacy requests', exact: true }))
-    .toBeInTheDocument()
+    .toBeVisible()
   await expectAccessible()
-  const links = screen.getByRole('link').elements()
-  expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+  expect(
+    screen
+      .getByRole('link')
+      .elements()
+      .map((link) => [link.textContent, link.getAttribute('href')]),
+  ).toEqual([
     ['Back to workspace', '/workspaces/1'],
     ['General', '/workspaces/1/settings'],
     ['Team', '/workspaces/1/settings/team'],
     ['Email', '/workspaces/1/settings/email'],
-    ['Domains', '/workspaces/1/settings/domains'],
     ['SMS', '/workspaces/1/settings/sms'],
     ['Telegram', '/workspaces/1/settings/telegram'],
+    ['Domains', '/workspaces/1/settings/domains'],
     ['Tracking', '/workspaces/1/settings/tracking'],
     ['AI agents', '/workspaces/1/settings/ai-agents'],
     ['API access', '/workspaces/1/settings/api-keys'],
@@ -51,7 +68,47 @@ test('the entries are flat, in the order of first setup, each at its own path', 
     ['Audit log', '/workspaces/1/settings/audit-log'],
     ['Privacy requests', '/workspaces/1/settings/privacy'],
   ])
-  expect(screen.getByRole('heading').elements()).toEqual([])
+  await channels.click()
+  await expect.element(channels).toHaveAttribute('aria-expanded', 'false')
+  await expect
+    .element(screen.getByRole('link', { name: 'SMS', exact: true }))
+    .not.toBeInTheDocument()
+})
+
+test('Channels opens on demand and collapses again on Domains', async () => {
+  const { screen } = await renderWithRouter(
+    <>
+      <SettingsNavbar workspaceId="1" />
+      <Outlet />
+    </>,
+    {
+      route: settingsRoute,
+      initialPath: routeMount(teamRoute, { workspaceId: '1' }).initialPath,
+      destinations: [teamRoute, smsRoute, domainsRoute].map((route) => ({ route, ui: <span /> })),
+    },
+  )
+  const channels = screen.getByRole('button', { name: 'Channels', exact: true })
+  const sms = screen.getByRole('link', { name: 'SMS', exact: true })
+  const domains = screen.getByRole('link', { name: 'Domains', exact: true })
+  await expect.element(channels).toHaveAttribute('aria-expanded', 'false')
+  await expect.element(sms).not.toBeInTheDocument()
+  await channels.click()
+  await sms.click()
+  await expect.element(sms).toHaveAttribute('aria-current', 'page')
+  await domains.click()
+  await expect.element(domains).toHaveAttribute('aria-current', 'page')
+  await expect.element(channels).toHaveAttribute('aria-expanded', 'false')
+  await expect.element(sms).not.toBeInTheDocument()
+})
+
+test('a direct link to provider credentials opens Channels', async () => {
+  const { screen } = await renderWithRouter(
+    <SettingsNavbar workspaceId="1" />,
+    routeMount(credentialsRoute, { workspaceId: '1', integrationId: '2' }),
+  )
+  await expect
+    .element(screen.getByRole('button', { name: 'Channels', exact: true }))
+    .toHaveAttribute('aria-expanded', 'true')
 })
 
 test('General is not current on a page under settings', async () => {
@@ -74,7 +131,7 @@ test('without their Permissions the Audit log, Webhooks and Privacy requests are
   const { screen } = await renderWithRouter(<SettingsNavbar workspaceId="1" />)
 
   await expect
-    .element(screen.getByRole('link', { name: 'General', exact: true }))
+    .element(screen.getByRole('link', { name: 'Security', exact: true }))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Audit log', exact: true }))
