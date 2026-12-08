@@ -1,0 +1,60 @@
+# Temporary: measures golangci-lint on a cold analysis cache on the hosted runner (memory, swap,
+# time) for three setups. Removed once read; never merged.
+name: Lint probe
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [base, no-contextcheck, no-contextcheck-memlimit]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - name: Cache Go
+        uses: $/.github/actions/go-cache
+        with:
+          scope: lint
+
+      - name: Build the custom golangci-lint
+        run: mise run build:lint
+
+      - name: Lint the module on a cold analysis cache
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          free -m
+          swapon --show
+          nproc
+          vmstat -t 10 > "$RUNNER_TEMP/vmstat.log" &
+          args=(run --allow-serial-runners -v)
+          case "$VARIANT" in
+            no-contextcheck) args+=(--disable contextcheck) ;;
+            no-contextcheck-memlimit) args+=(--disable contextcheck); export GOMEMLIMIT=10GiB ;;
+          esac
+          start=$(date +%s)
+          status=0
+          GOLANGCI_LINT_CACHE="$RUNNER_TEMP/gl-cache" .bin/custom-gcl "${args[@]}" ./... > "$RUNNER_TEMP/gl.log" 2>&1 || status=$?
+          echo "variant=$VARIANT exit=$status wall=$(( $(date +%s) - start ))s"
+          grep -E 'Memory:|Execution took|analyzers took|issues\.' "$RUNNER_TEMP/gl.log" | cut -c1-400
+          echo '--- vmstat (si/so = swap in/out per second)'
+          cat "$RUNNER_TEMP/vmstat.log"
