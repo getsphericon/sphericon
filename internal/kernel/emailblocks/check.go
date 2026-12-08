@@ -41,9 +41,6 @@ type Violation struct {
 	// Path is where it is, as a path into the write: doc[3].children[0].props.level, or
 	// style.accentColor.
 	Path string
-	// BlockID is the id of the block it is in, for the editor to point at; empty outside a block
-	// or for a block without an id.
-	BlockID string
 	// Reason says what is wrong and what is allowed, in words an author or an agent can act on.
 	Reason string
 }
@@ -142,8 +139,8 @@ type checker struct {
 
 func newChecker() *checker { return &checker{} }
 
-func (c *checker) addf(path, blockID, format string, args ...any) {
-	c.violations = append(c.violations, Violation{Path: path, BlockID: blockID, Reason: fmt.Sprintf(format, args...)})
+func (c *checker) addf(path, format string, args ...any) {
+	c.violations = append(c.violations, Violation{Path: path, Reason: fmt.Sprintf(format, args...)})
 }
 
 // count counts a node of the document against the limit, and answers whether the walk goes on.
@@ -154,91 +151,90 @@ func (c *checker) count() bool {
 	c.nodes++
 	if c.nodes > maxNodes {
 		c.full = true
-		c.addf("doc", "", "The document has more than %d blocks and inline content in all, the limit.", maxNodes)
+		c.addf("doc", "The document has more than %d blocks and inline content in all, the limit.", maxNodes)
 		return false
 	}
 	return true
 }
 
 // deep says whether a node at depth is past the depth limit, and reports it once there.
-func (c *checker) deep(path, blockID string, depth int) bool {
+func (c *checker) deep(path string, depth int) bool {
 	if depth <= maxDepth {
 		return false
 	}
-	c.addf(path, blockID, "The document nests deeper than %d levels here, the limit.", maxDepth)
+	c.addf(path, "The document nests deeper than %d levels here, the limit.", maxDepth)
 	return true
 }
 
 func (c *checker) document(doc []byte) {
 	if len(doc) > maxBytes {
-		c.addf("doc", "", "The document is %d bytes and the limit is %d.", len(doc), maxBytes)
+		c.addf("doc", "The document is %d bytes and the limit is %d.", len(doc), maxBytes)
 		return
 	}
 	decoder := json.NewDecoder(bytes.NewReader(doc))
 	decoder.UseNumber()
 	var root any
 	if err := decoder.Decode(&root); err != nil {
-		c.addf("doc", "", "The document is not valid JSON: %s.", err.Error())
+		c.addf("doc", "The document is not valid JSON: %s.", err.Error())
 		return
 	}
 	if _, err := decoder.Token(); !errors.Is(err, io.EOF) {
-		c.addf("doc", "", "The document is not valid JSON: there is more after its closing bracket.")
+		c.addf("doc", "The document is not valid JSON: there is more after its closing bracket.")
 		return
 	}
 	blocks, ok := root.([]any)
 	if !ok {
-		c.addf("doc", "", `The document must be an array of blocks, like [{"type":"paragraph","content":[{"type":"text","text":"Hello","styles":{}}]}], got %s.`, show(root))
+		c.addf("doc", `The document must be an array of blocks, like [{"type":"paragraph","content":[{"type":"text","text":"Hello","styles":{}}]}], got %s.`, show(root))
 		return
 	}
-	c.blocks(blocks, "doc", "", 1)
+	c.blocks(blocks, "doc", 1)
 }
 
-func (c *checker) blocks(blocks []any, path, parentID string, depth int) {
+func (c *checker) blocks(blocks []any, path string, depth int) {
 	for i, value := range blocks {
-		c.block(value, fmt.Sprintf("%s[%d]", path, i), parentID, depth)
+		c.block(value, fmt.Sprintf("%s[%d]", path, i), depth)
 	}
 }
 
-func (c *checker) block(value any, path, parentID string, depth int) {
-	if c.deep(path, parentID, depth) || !c.count() {
+func (c *checker) block(value any, path string, depth int) {
+	if c.deep(path, depth) || !c.count() {
 		return
 	}
 	block, ok := value.(map[string]any)
 	if !ok {
-		c.addf(path, parentID, `A block must be an object like {"type":"paragraph","content":[...]}, got %s.`, show(value))
+		c.addf(path, `A block must be an object like {"type":"paragraph","content":[...]}, got %s.`, show(value))
 		return
 	}
-	id, ok := block["id"].(string)
-	if raw, has := block["id"]; has && !ok {
-		c.addf(path+".id", parentID, "A block's id must be a string, got %s.", show(raw))
+	if raw, has := block["id"]; has && !isString(raw) {
+		c.addf(path+".id", "A block's id must be a string, got %s.", show(raw))
 	}
-	c.unknownKeys(block, blockKeys, path, id, "A block")
+	c.unknownKeys(block, blockKeys, path, "A block")
 	name, ok := block["type"].(string)
 	spec, known := schema.blocks[name]
 	switch {
 	case !ok:
-		c.addf(path+".type", id, "A block needs a type, one of %s.", quoted(blockTypes()))
+		c.addf(path+".type", "A block needs a type, one of %s.", quoted(blockTypes()))
 	case !known:
-		c.addf(path+".type", id, "Unknown block type %s. Use one of %s.", show(name), quoted(blockTypes()))
+		c.addf(path+".type", "Unknown block type %s. Use one of %s.", show(name), quoted(blockTypes()))
 	default:
-		c.props(block["props"], spec.Props, path+".props", id, fmt.Sprintf("A %s block", name))
-		c.content(block, spec, path, id, depth)
+		c.props(block["props"], spec.Props, path+".props", fmt.Sprintf("A %s block", name))
+		c.content(block, spec, path, depth)
 	}
 	if raw, has := block["children"]; has {
 		children, ok := raw.([]any)
 		if !ok {
-			c.addf(path+".children", id, "A block's children must be an array of blocks, got %s.", show(raw))
+			c.addf(path+".children", "A block's children must be an array of blocks, got %s.", show(raw))
 			return
 		}
-		c.blocks(children, path+".children", id, depth+1)
+		c.blocks(children, path+".children", depth+1)
 	}
 }
 
-func (c *checker) content(block map[string]any, spec BlockSpec, path, id string, depth int) {
+func (c *checker) content(block map[string]any, spec BlockSpec, path string, depth int) {
 	raw, has := block["content"]
 	if spec.Content == ContentNone {
 		if has {
-			c.addf(path+".content", id, "A %s block has no content: its text and address are props.", spec.Type)
+			c.addf(path+".content", "A %s block has no content: its text and address are props.", spec.Type)
 		}
 		return
 	}
@@ -247,21 +243,21 @@ func (c *checker) content(block map[string]any, spec BlockSpec, path, id string,
 	}
 	items, ok := raw.([]any)
 	if !ok {
-		c.addf(path+".content", id, "A %s block's content must be an array of inline content, got %s.", spec.Type, show(raw))
+		c.addf(path+".content", "A %s block's content must be an array of inline content, got %s.", spec.Type, show(raw))
 		return
 	}
 	for i, item := range items {
-		c.inline(item, fmt.Sprintf("%s.content[%d]", path, i), id, depth+1, false)
+		c.inline(item, fmt.Sprintf("%s.content[%d]", path, i), depth+1, false)
 	}
 }
 
-func (c *checker) inline(value any, path, id string, depth int, inLink bool) {
-	if c.deep(path, id, depth) || !c.count() {
+func (c *checker) inline(value any, path string, depth int, inLink bool) {
+	if c.deep(path, depth) || !c.count() {
 		return
 	}
 	item, ok := value.(map[string]any)
 	if !ok {
-		c.addf(path, id, `Inline content must be an object like {"type":"text","text":"Hello","styles":{}}, got %s.`, show(value))
+		c.addf(path, `Inline content must be an object like {"type":"text","text":"Hello","styles":{}}, got %s.`, show(value))
 		return
 	}
 	name, _ := item["type"].(string)
@@ -270,136 +266,136 @@ func (c *checker) inline(value any, path, id string, depth int, inLink bool) {
 		allowed = []string{inlineText}
 	}
 	if !slices.Contains(allowed, name) {
-		c.addf(path+".type", id, "Unknown inline content type %s here. Use one of %s.", show(item["type"]), quoted(allowed))
+		c.addf(path+".type", "Unknown inline content type %s here. Use one of %s.", show(item["type"]), quoted(allowed))
 		return
 	}
 	switch name {
 	case inlineText:
-		c.unknownKeys(item, textKeys, path, id, "A text")
+		c.unknownKeys(item, textKeys, path, "A text")
 		if _, ok := item["text"].(string); !ok {
-			c.addf(path+".text", id, "A text needs its text, a string, got %s.", show(item["text"]))
+			c.addf(path+".text", "A text needs its text, a string, got %s.", show(item["text"]))
 		}
-		c.styles(item["styles"], path+".styles", id)
+		c.styles(item["styles"], path+".styles")
 	case inlineLink:
-		c.unknownKeys(item, linkKeys, path, id, "A link")
+		c.unknownKeys(item, linkKeys, path, "A link")
 		href, ok := item["href"].(string)
 		if !ok {
-			c.addf(path+".href", id, "A link needs its href, the address it opens, got %s.", show(item["href"]))
+			c.addf(path+".href", "A link needs its href, the address it opens, got %s.", show(item["href"]))
 		} else {
-			c.url(href, FormatLinkURL, path+".href", id)
+			c.url(href, FormatLinkURL, path+".href")
 		}
 		content, ok := item["content"].([]any)
 		if !ok {
-			c.addf(path+".content", id, "A link's content must be an array of text, got %s.", show(item["content"]))
+			c.addf(path+".content", "A link's content must be an array of text, got %s.", show(item["content"]))
 			return
 		}
 		for i, text := range content {
-			c.inline(text, fmt.Sprintf("%s.content[%d]", path, i), id, depth+1, true)
+			c.inline(text, fmt.Sprintf("%s.content[%d]", path, i), depth+1, true)
 		}
 	case inlineVariable:
-		c.unknownKeys(item, variableKeys, path, id, "A variable")
-		c.props(item["props"], schema.inline[inlineVariable].Props, path+".props", id, "A variable")
+		c.unknownKeys(item, variableKeys, path, "A variable")
+		c.props(item["props"], schema.inline[inlineVariable].Props, path+".props", "A variable")
 	}
 }
 
-func (c *checker) styles(raw any, path, id string) {
+func (c *checker) styles(raw any, path string) {
 	if raw == nil {
 		return
 	}
 	styles, ok := raw.(map[string]any)
 	if !ok {
-		c.addf(path, id, `Styles must be an object like {"bold":true,"textColor":"red"}, got %s.`, show(raw))
+		c.addf(path, `Styles must be an object like {"bold":true,"textColor":"red"}, got %s.`, show(raw))
 		return
 	}
 	for _, name := range slices.Sorted(maps.Keys(styles)) {
 		spec, known := schema.styles[name]
 		if !known {
-			c.addf(path+"."+clip(name), id, "Unknown style %s. Use one of %s.", show(name), quoted(styleNames()))
+			c.addf(path+"."+clip(name), "Unknown style %s. Use one of %s.", show(name), quoted(styleNames()))
 			continue
 		}
 		if !slices.ContainsFunc(spec.Values, func(v any) bool { return sameValue(v, styles[name]) }) {
-			c.addf(path+"."+name, id, "The style %q must be %s, got %s.", name, oneOf(spec.Values), show(styles[name]))
+			c.addf(path+"."+name, "The style %q must be %s, got %s.", name, oneOf(spec.Values), show(styles[name]))
 		}
 	}
 }
 
 // props checks a props object against its specs.
-func (c *checker) props(raw any, specs []Prop, path, id, owner string) {
+func (c *checker) props(raw any, specs []Prop, path, owner string) {
 	props, ok := raw.(map[string]any)
 	if raw != nil && !ok {
-		c.addf(path, id, "Props must be an object, got %s.", show(raw))
+		c.addf(path, "Props must be an object, got %s.", show(raw))
 		return
 	}
 	for _, spec := range specs {
 		value, has := props[spec.Name]
 		text, isString := value.(string)
 		if spec.Required && (!has || isString && strings.TrimSpace(text) == "") {
-			c.addf(path+"."+spec.Name, id, "%s needs its %q, not empty.", owner, spec.Name)
+			c.addf(path+"."+spec.Name, "%s needs its %q, not empty.", owner, spec.Name)
 		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(props)) {
 		spec, known := findProp(specs, name)
 		if !known {
-			c.addf(path+"."+clip(name), id, "%s has no prop %s. Its props are %s.", owner, show(name), propNames(specs))
+			c.addf(path+"."+clip(name), "%s has no prop %s. Its props are %s.", owner, show(name), propNames(specs))
 			continue
 		}
 		if text, isString := props[name].(string); spec.Required && isString && strings.TrimSpace(text) == "" {
 			continue
 		}
-		c.prop(spec, props[name], path+"."+name, id)
+		c.prop(spec, props[name], path+"."+name)
 	}
 }
 
-func (c *checker) prop(spec Prop, value any, path, id string) {
+func (c *checker) prop(spec Prop, value any, path string) {
 	switch spec.Type {
 	case TypeString:
 		s, ok := value.(string)
 		if !ok {
-			c.addf(path, id, "The prop %q must be a string, got %s.", spec.Name, show(value))
+			c.addf(path, "The prop %q must be a string, got %s.", spec.Name, show(value))
 			return
 		}
 		if spec.Format != FormatNone {
-			c.format(spec, s, path, id)
+			c.format(spec, s, path)
 			return
 		}
 	case TypeBoolean:
 		if _, ok := value.(bool); !ok {
-			c.addf(path, id, "The prop %q must be true or false, got %s.", spec.Name, show(value))
+			c.addf(path, "The prop %q must be true or false, got %s.", spec.Name, show(value))
 			return
 		}
 	case TypeNumber:
 		n, ok := value.(json.Number)
 		f, err := n.Float64()
 		if !ok || err != nil {
-			c.addf(path, id, "The prop %q must be a number, got %s.", spec.Name, show(value))
+			c.addf(path, "The prop %q must be a number, got %s.", spec.Name, show(value))
 			return
 		}
 		outside := f < spec.Minimum || spec.Maximum > 0 && f > spec.Maximum
 		if len(spec.Values) == 0 && (outside || spec.Integer && f != math.Trunc(f)) {
-			c.addf(path, id, "The prop %q must be %s from %v to %v, got %s.", spec.Name, numberKind(spec), decimal(spec.Minimum), decimal(spec.Maximum), show(value))
+			c.addf(path, "The prop %q must be %s from %v to %v, got %s.", spec.Name, numberKind(spec), decimal(spec.Minimum), decimal(spec.Maximum), show(value))
 			return
 		}
 	}
 	if len(spec.Values) > 0 && !slices.ContainsFunc(spec.Values, func(v any) bool { return sameValue(v, value) }) {
-		c.addf(path, id, "The prop %q must be %s, got %s.", spec.Name, oneOf(spec.Values), show(value))
+		c.addf(path, "The prop %q must be %s, got %s.", spec.Name, oneOf(spec.Values), show(value))
 	}
 }
 
-func (c *checker) format(spec Prop, value, path, id string) {
+func (c *checker) format(spec Prop, value, path string) {
 	switch spec.Format {
 	case FormatNone:
 	case FormatLinkURL, FormatImageURL:
-		c.url(value, spec.Format, path, id)
+		c.url(value, spec.Format, path)
 	case FormatVariableName:
 		if !variableName.MatchString(value) {
-			c.addf(path, id, "The variable's name %s is not a Liquid name: write a name such as first_name or a dotted path such as event.action, letters, digits, _ and - only.", show(value))
+			c.addf(path, "The variable's name %s is not a Liquid name: write a name such as first_name or a dotted path such as event.action, letters, digits, _ and - only.", show(value))
 		}
 	}
 }
 
 // url holds the address of a link, a button or an image to an absolute URL of an allowed scheme,
 // or to one that begins with a Liquid output tag. An image's may be empty: an image not chosen yet.
-func (c *checker) url(value string, format Format, path, id string) {
+func (c *checker) url(value string, format Format, path string) {
 	schemes := schema.spec.Schemes.Link
 	what := "a link's or a button's address"
 	if format == FormatImageURL {
@@ -409,13 +405,13 @@ func (c *checker) url(value string, format Format, path, id string) {
 		}
 	}
 	if value == "" {
-		c.addf(path, id, "%s is empty: write the absolute URL it opens.", capitalized(what))
+		c.addf(path, "%s is empty: write the absolute URL it opens.", capitalized(what))
 		return
 	}
 	plain := liquidTags.ReplaceAllString(value, "x")
 	inside := strings.Join(liquidTags.FindAllString(value, -1), "")
 	if unsafeInURL.MatchString(plain) || unsafeInLiquid.MatchString(inside) {
-		c.addf(path, id, "%s %s holds a space, a control character, a quote or an angle bracket; write the URL without any.", capitalized(what), show(value))
+		c.addf(path, "%s %s holds a space, a control character, a quote or an angle bracket; write the URL without any.", capitalized(what), show(value))
 		return
 	}
 	// An address that begins with Liquid (a variable of the whole URL, or of its start) is known
@@ -423,7 +419,7 @@ func (c *checker) url(value string, format Format, path, id string) {
 	if rest := liquidLead.ReplaceAllString(value, ""); rest != value {
 		scheme := strings.ToLower(strings.TrimSuffix(schemePrefix.FindString(rest), ":"))
 		if scheme != "" && !slices.Contains(schemes, scheme) {
-			c.addf(path, id, "%s %s must be an absolute URL starting with %s, or begin with a {{ variable }}.", capitalized(what), show(value), quoted(prefixed(schemes)))
+			c.addf(path, "%s %s must be an absolute URL starting with %s, or begin with a {{ variable }}.", capitalized(what), show(value), quoted(prefixed(schemes)))
 		}
 		return
 	}
@@ -431,14 +427,14 @@ func (c *checker) url(value string, format Format, path, id string) {
 	parsed, err := url.Parse(plain)
 	webWithoutHost := (scheme == "http" || scheme == "https") && (err != nil || parsed.Host == "")
 	if !slices.Contains(schemes, scheme) || webWithoutHost {
-		c.addf(path, id, "%s %s must be an absolute URL starting with %s, or begin with a {{ variable }}.", capitalized(what), show(value), quoted(prefixed(schemes)))
+		c.addf(path, "%s %s must be an absolute URL starting with %s, or begin with a {{ variable }}.", capitalized(what), show(value), quoted(prefixed(schemes)))
 	}
 }
 
-func (c *checker) unknownKeys(object map[string]any, allowed []string, path, id, owner string) {
+func (c *checker) unknownKeys(object map[string]any, allowed []string, path, owner string) {
 	for _, key := range slices.Sorted(maps.Keys(object)) {
 		if !slices.Contains(allowed, key) {
-			c.addf(path+"."+clip(key), id, "%s has no %s. It has only %s.", owner, show(key), quoted(allowed))
+			c.addf(path+"."+clip(key), "%s has no %s. It has only %s.", owner, show(key), quoted(allowed))
 		}
 	}
 }
@@ -452,7 +448,7 @@ func (c *checker) style(style Style) {
 		{"buttonTextColor", style.ButtonTextColor},
 	} {
 		if !hexColor.MatchString(color.value) {
-			c.addf("style."+color.field, "", "A color is written #rrggbb, got %s.", show(color.value))
+			c.addf("style."+color.field, "A color is written #rrggbb, got %s.", show(color.value))
 		}
 	}
 	for _, font := range []struct{ field, value string }{
@@ -460,12 +456,18 @@ func (c *checker) style(style Style) {
 		{"bodyFont", style.BodyFont},
 	} {
 		if len(font.value) > bounds.FontFamilyMaxLength || !fontFamily.MatchString(font.value) {
-			c.addf("style."+font.field, "", "A font is a CSS font-family list of web-safe families, such as \"Arial, Helvetica, sans-serif\": letters, digits, spaces, commas and hyphens, at most %d characters, got %s.", bounds.FontFamilyMaxLength, show(font.value))
+			c.addf("style."+font.field, "A font is a CSS font-family list of web-safe families, such as \"Arial, Helvetica, sans-serif\": letters, digits, spaces, commas and hyphens, at most %d characters, got %s.", bounds.FontFamilyMaxLength, show(font.value))
 		}
 	}
 	if style.ButtonRadius < bounds.BrandKitButtonRadiusMin || style.ButtonRadius > bounds.BrandKitButtonRadiusMax {
-		c.addf("style.buttonRadius", "", "The button radius is from %d to %d pixels, got %d.", bounds.BrandKitButtonRadiusMin, bounds.BrandKitButtonRadiusMax, style.ButtonRadius)
+		c.addf("style.buttonRadius", "The button radius is from %d to %d pixels, got %d.", bounds.BrandKitButtonRadiusMin, bounds.BrandKitButtonRadiusMax, style.ButtonRadius)
 	}
+}
+
+// isString says whether a value of a document is a string.
+func isString(value any) bool {
+	_, ok := value.(string)
+	return ok
 }
 
 func findProp(specs []Prop, name string) (Prop, bool) {

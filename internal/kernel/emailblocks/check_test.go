@@ -29,11 +29,10 @@ func inParagraph(content string) []byte {
 
 // refusal is a document Check refuses for one reason, at one place.
 type refusal struct {
-	name    string
-	doc     string
-	path    string
-	blockID string
-	reason  string
+	name   string
+	doc    string
+	path   string
+	reason string
 }
 
 // refusals are the reasons Check refuses a document for.
@@ -41,147 +40,146 @@ var refusals = []refusal{
 	{
 		"an unknown block",
 		`[{"id":"b1","type":"paragraph","content":[]},{"id":"b2","type":"callout","content":[]}]`,
-		"doc[1].type", "b2", `Unknown block type "callout". Use one of "paragraph", "heading"`,
+		"doc[1].type", `Unknown block type "callout". Use one of "paragraph", "heading"`,
 	},
 	{
 		"an unknown inline content",
 		string(inParagraph(`{"type":"mention","props":{}}`)),
-		"doc[0].children[0].content[0].type", "p1", `Unknown inline content type "mention" here. Use one of "text", "link", "variable"`,
+		"doc[0].children[0].content[0].type", `Unknown inline content type "mention" here. Use one of "text", "link", "variable"`,
 	},
 	{
 		"an unknown style",
 		string(inParagraph(`{"type":"text","text":"x","styles":{"code":true}}`)),
-		"doc[0].children[0].content[0].styles.code", "p1", `Unknown style "code". Use one of "bold"`,
+		"doc[0].children[0].content[0].styles.code", `Unknown style "code". Use one of "bold"`,
 	},
 	{
 		"a heading of level 4",
 		`[{"id":"b1","type":"heading","props":{"level":4},"content":[]}]`,
-		"doc[0].props.level", "b1", `The prop "level" must be one of 1, 2, 3, got 4.`,
+		"doc[0].props.level", `The prop "level" must be one of 1, 2, 3, got 4.`,
 	},
 	{
 		"a heading level as text",
 		`[{"id":"b1","type":"heading","props":{"level":"2"},"content":[]}]`,
-		"doc[0].props.level", "b1", `The prop "level" must be a number, got "2".`,
+		"doc[0].props.level", `The prop "level" must be a number, got "2".`,
 	},
 	{
 		"an alignment outside the four",
 		`[{"id":"b1","type":"paragraph","props":{"textAlignment":"middle"},"content":[]}]`,
-		"doc[0].props.textAlignment", "b1", `must be one of "left", "center", "right", "justify", got "middle"`,
+		"doc[0].props.textAlignment", `must be one of "left", "center", "right", "justify", got "middle"`,
 	},
 	{
 		"a button alignment outside the three",
 		`[{"id":"b1","type":"button","props":{"text":"Go","url":"https://shop.test/","alignment":"justify"}}]`,
-		"doc[0].props.alignment", "b1", `must be one of "left", "center", "right", got "justify"`,
+		"doc[0].props.alignment", `must be one of "left", "center", "right", got "justify"`,
 	},
 	{
 		"a block color outside the nine",
 		`[{"id":"b1","type":"paragraph","props":{"textColor":"#ff0000"},"content":[]}]`,
-		"doc[0].props.textColor", "b1", `must be one of "default", "gray", "brown", "red", "orange", "yellow", "green", "blue", "purple", "pink", got "#ff0000"`,
+		"doc[0].props.textColor", `must be one of "default", "gray", "brown", "red", "orange", "yellow", "green", "blue", "purple", "pink", got "#ff0000"`,
 	},
 	{
 		"a text color outside the nine",
 		string(inParagraph(`{"type":"text","text":"x","styles":{"backgroundColor":"rgb(1, 2, 3)"}}`)),
-		"doc[0].children[0].content[0].styles.backgroundColor", "p1", `The style "backgroundColor" must be one of "default", "gray"`,
+		"doc[0].children[0].content[0].styles.backgroundColor", `The style "backgroundColor" must be one of "default", "gray"`,
 	},
 	{
 		"a prop the block does not have",
 		`[{"id":"b1","type":"quote","props":{"textAlignment":"center"},"content":[]}]`,
-		"doc[0].props.textAlignment", "b1", `A quote block has no prop "textAlignment". Its props are "backgroundColor", "textColor".`,
+		"doc[0].props.textAlignment", `A quote block has no prop "textAlignment". Its props are "backgroundColor", "textColor".`,
 	},
 	{
 		"a javascript link",
 		string(inParagraph(`{"type":"link","href":"JaVaScRiPt:alert(1)","content":[{"type":"text","text":"x","styles":{}}]}`)),
-		"doc[0].children[0].content[0].href", "p1", `must be an absolute URL starting with "https:", "http:", "mailto:", "tel:"`,
+		"doc[0].children[0].content[0].href", `must be an absolute URL starting with "https:", "http:", "mailto:", "tel:"`,
 	},
 	{
 		"a scheme hidden by a tab",
 		string(inParagraph(`{"type":"link","href":"java\tscript:alert(1)","content":[]}`)),
-		"doc[0].children[0].content[0].href", "p1", "holds a space, a control character",
+		"doc[0].children[0].content[0].href", "holds a space, a control character",
 	},
 	{
 		"a relative link",
 		string(inParagraph(`{"type":"link","href":"/pricing","content":[]}`)),
-		"doc[0].children[0].content[0].href", "p1", "must be an absolute URL",
+		"doc[0].children[0].content[0].href", "must be an absolute URL",
 	},
 	{
 		"a web link without a host",
 		string(inParagraph(`{"type":"link","href":"https:pricing","content":[]}`)),
-		"doc[0].children[0].content[0].href", "p1", "must be an absolute URL",
+		"doc[0].children[0].content[0].href", "must be an absolute URL",
 	},
 	{
 		"a javascript button",
 		`[{"id":"b1","type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`,
-		"doc[0].props.url", "b1", "must be an absolute URL starting with",
+		"doc[0].props.url", "must be an absolute URL starting with",
 	},
 	{
 		"a mailto image",
 		`[{"id":"b1","type":"image","props":{"url":"mailto:a@shop.test"}}]`,
-		"doc[0].props.url", "b1", `An image's address "mailto:a@shop.test" must be an absolute URL starting with "https:", "http:"`,
+		"doc[0].props.url", `An image's address "mailto:a@shop.test" must be an absolute URL starting with "https:", "http:"`,
 	},
 	{
 		"a button without its address",
 		`[{"id":"b1","type":"button","props":{"text":"Go"}}]`,
-		"doc[0].props.url", "b1", `A button block needs its "url", not empty.`,
+		"doc[0].props.url", `A button block needs its "url", not empty.`,
 	},
 	{
 		"a button without its text",
 		`[{"id":"b1","type":"button","props":{"text":" ","url":"https://shop.test/"}}]`,
-		"doc[0].props.text", "b1", `A button block needs its "text", not empty.`,
+		"doc[0].props.text", `A button block needs its "text", not empty.`,
 	},
 	{
 		"a variable name that is not a Liquid name",
 		string(inParagraph(`{"type":"variable","props":{"name":"first name"}}`)),
-		"doc[0].children[0].content[0].props.name", "p1", "is not a Liquid name",
+		"doc[0].children[0].content[0].props.name", "is not a Liquid name",
 	},
 	{
 		"a variable without its name",
 		string(inParagraph(`{"type":"variable"}`)),
-		"doc[0].children[0].content[0].props.name", "p1", `A variable needs its "name", not empty.`,
+		"doc[0].children[0].content[0].props.name", `A variable needs its "name", not empty.`,
 	},
 	{
 		"a list start out of bounds",
 		`[{"id":"b1","type":"numberedListItem","props":{"start":1e30},"content":[]}]`,
-		"doc[0].props.start", "b1", `The prop "start" must be a whole number from 1 to 1073741824, got 1e30.`,
+		"doc[0].props.start", `The prop "start" must be a whole number from 1 to 1073741824, got 1e30.`,
 	},
 	{
 		"an image width out of bounds",
 		`[{"id":"b1","type":"image","props":{"url":"https://media.shop.test/a.png","previewWidth":1e30}}]`,
-		"doc[0].props.previewWidth", "b1", `The prop "previewWidth" must be a number from 1 to 1073741824, got 1e30.`,
+		"doc[0].props.previewWidth", `The prop "previewWidth" must be a number from 1 to 1073741824, got 1e30.`,
 	},
 	{
 		"an image width of nothing",
 		`[{"id":"b1","type":"image","props":{"url":"https://media.shop.test/a.png","previewWidth":0}}]`,
-		"doc[0].props.previewWidth", "b1", `must be a number from 1 to`,
+		"doc[0].props.previewWidth", `must be a number from 1 to`,
 	},
 	{
 		"content on a block without text",
 		`[{"id":"b1","type":"divider","content":[]}]`,
-		"doc[0].content", "b1", "A divider block has no content",
+		"doc[0].content", "A divider block has no content",
 	},
 	{
 		"a key a block does not have",
 		`[{"id":"b1","type":"paragraph","attrs":{},"content":[]}]`,
-		"doc[0].attrs", "b1", `A block has no "attrs".`,
+		"doc[0].attrs", `A block has no "attrs".`,
 	},
 	{
 		"a link inside a link",
 		string(inParagraph(`{"type":"link","href":"https://shop.test/","content":[{"type":"link","href":"https://shop.test/","content":[]}]}`)),
-		"doc[0].children[0].content[0].content[0].type", "p1", `Use one of "text".`,
+		"doc[0].children[0].content[0].content[0].type", `Use one of "text".`,
 	},
 	{
 		"an object for a document",
 		`{"type":"doc","content":[]}`,
-		"doc", "", "The document must be an array of blocks",
+		"doc", "The document must be an array of blocks",
 	},
 	{
 		"not JSON",
 		`[{"type":"paragraph"`,
-		"doc", "", "The document is not valid JSON",
+		"doc", "The document is not valid JSON",
 	},
 }
 
-// Each refusal names where it is, as a path into the document and the id of its block, and says
-// what is allowed.
+// Each refusal names where it is, as a path into the document, and says what is allowed.
 func TestCheckRefusesWithThePathAndTheReason(t *testing.T) {
 	for _, tc := range refusals {
 		t.Run(tc.name, func(t *testing.T) {
@@ -190,7 +188,6 @@ func TestCheckRefusesWithThePathAndTheReason(t *testing.T) {
 			require.ErrorIs(t, err, emailblocks.ErrInvalid)
 			got := violations(t, err)
 			require.Equal(t, []string{tc.path}, lo.Map(got, func(v emailblocks.Violation, _ int) string { return v.Path }))
-			assert.Equal(t, tc.blockID, got[0].BlockID)
 			assert.Contains(t, got[0].Reason, tc.reason)
 		})
 	}
