@@ -865,10 +865,7 @@ func stylePatch(c Inputs, o externalapi.OptMessageStyleInput) patch.Field[emailb
 func previewTextIn(o externalapi.OptPreviewText) string { return string(o.Or("")) }
 
 func previewTextPatch(o externalapi.OptPreviewText) patch.Field[string] {
-	if !o.Set {
-		return patch.Keep[string]()
-	}
-	return patch.Set(string(o.Value))
+	return convert.StringPatch(o)
 }
 
 // nilBlocksIn is an email step's document of Email blocks (ADR 0218): null, as absent, is a step

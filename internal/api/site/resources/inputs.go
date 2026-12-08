@@ -1243,12 +1243,7 @@ func stylePatch(c Inputs, o siteapi.OptMessageStyleInput) patch.Field[emailblock
 // update keeps the stored one.
 func previewTextIn(o siteapi.OptPreviewText) string { return string(o.Or("")) }
 
-func previewTextPatch(o siteapi.OptPreviewText) patch.Field[string] {
-	if !o.Set {
-		return patch.Keep[string]()
-	}
-	return patch.Set(string(o.Value))
-}
+func previewTextPatch(o siteapi.OptPreviewText) patch.Field[string] { return convert.StringPatch(o) }
 
 // emailBlocksIn is the document of Email blocks of a Broadcast's create: absent writes none.
 func emailBlocksIn(doc siteapi.EmailDocument) json.RawMessage {
