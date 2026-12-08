@@ -45,6 +45,8 @@ function RecentActivity() {
   return (
     <DataTable
       striped
+      tableLayout="auto"
+      textOverflow="wrap"
       getRowId={(record) => record.contactId}
       data={data.items}
       rowClick={{ link: contactHistory }}
