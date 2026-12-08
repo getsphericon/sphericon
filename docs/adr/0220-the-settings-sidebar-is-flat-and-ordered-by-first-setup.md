@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2298]
 ---
 
 # The settings sidebar is flat and ordered by first setup
