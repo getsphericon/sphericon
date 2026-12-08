@@ -482,6 +482,11 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   not `gap={12}`; `<ActionIcon size="sm">`, not `size={20}`. `0` stays a number. A number is kept
   where the theme has no name for it: a spacing below `xs` (`gap={4}`), a content width or height
   (`maw={520}`, as Mantine's own examples write it), an icon's pixel size, a font weight.
+- **A control takes Mantine's default size, but where a table sets its own.** Inside the data
+  grid's toolbar a control takes `size="grid-toolbar"`, the size of the grid's own search and
+  filters; a button or select inside a table's cell takes `size="xs"`, so the row keeps the grid's
+  height. A secondary line of text (`<Text size="xs">`), and a link or badge inside it, keeps its
+  smaller size: that is the text's hierarchy, not a control's size.
 - **A menu or popover opened from a control at an edge aligns to that edge** (`position="bottom-end"`
   for one at the right, `bottom-start` at the left): it reads as the control's own and stays on
   screen. One in the open takes Mantine's centered default.
