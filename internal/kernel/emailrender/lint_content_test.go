@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 )
 
@@ -114,7 +115,7 @@ func TestLintLeavesTheTextOfThePreheaderAndTheFooterOutOfAnImagesOnlyMessage(t *
 		body  string
 		brand *emailrender.Brand
 	}{
-		"the preheader": {editorPreheader("Sale ends today") + image, nil},
+		"the preheader": {paddedPreheader("Sale ends today") + image, nil},
 		"a footer element": {
 			image + `<footer><p>Acme Inc, 1 Main St</p><img src="https://cdn.acme.co/x.png" alt="X"></footer>`, nil,
 		},
@@ -167,46 +168,49 @@ func TestLintTakesAMergeTagAloneForNoText(t *testing.T) {
 	assert.Equal(t, []string{`<img src="https://cdn.acme.co/sale.png">`}, elements(report, emailrender.CodeImagesOnly))
 }
 
-// ADR 0188: a check that fires on what the editor itself exports is wrong. The golden newsletter
+// ADR 0188: a check that fires on what the editor itself renders is wrong. The golden document
 // links to example.com on purpose, which only the reserved-host check is about.
-func TestLintFindsNoImagesOnlyOrInsecureOrShortenedLinkInTheEditorsExports(t *testing.T) {
-	docs := map[string][]byte{"code": []byte(codeDoc)}
-	for _, name := range []string{"layout", "newsletter"} {
-		doc, err := os.ReadFile(filepath.Join("..", "emaildoc", "testdata", "docs", name+".json"))
-		require.NoError(t, err)
-		docs[name] = doc
-	}
+func TestLintFindsNoImagesOnlyOrInsecureOrShortenedLinkInTheRenderOfTheGoldenDocument(t *testing.T) {
+	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: goldenBody(t)})
 
-	for name, doc := range docs {
-		t.Run(name, func(t *testing.T) {
-			content, err := emailrender.FromDocument(t.Context(), renderer, nil, doc)
-			require.NoError(t, err)
-
-			report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: content.Body})
-
-			require.NoError(t, report.Error)
-			assert.Empty(t, elements(report, emailrender.CodeImagesOnly))
-			assert.Empty(t, elements(report, emailrender.CodeInsecureURL))
-			assert.Empty(t, elements(report, emailrender.CodeURLShortener))
-		})
-	}
+	require.NoError(t, report.Error)
+	assert.Empty(t, elements(report, emailrender.CodeImagesOnly))
+	assert.Empty(t, elements(report, emailrender.CodeInsecureURL))
+	assert.Empty(t, elements(report, emailrender.CodeURLShortener))
 }
 
-// imageAndFooterDoc is a document of an image and the Brand kit's footer under a rule, as the
-// starter Templates print it.
-const imageAndFooterDoc = `{"type":"doc","content":[{"type":"container","content":[{"type":"section","attrs":{"style":"background-color:#ffffff"},"content":[
-	{"type":"image","attrs":{"src":"https://cdn.acme.co/sale.png","alt":"Sale","alignment":"left","width":"120","height":"auto"}},
-	{"type":"horizontalRule"},
-	{"type":"paragraph","attrs":{"style":"color:#111827;font-family:Arial;font-size:12px"},"content":[{"type":"text","text":"Acme Inc, 1 Main St"}]}]}]}]}`
+// imageAndFooterDoc is a document of an image and the Brand kit's footer under a divider, as the
+// starter Templates write it.
+const imageAndFooterDoc = `[
+	{"type":"image","props":{"url":"https://cdn.acme.co/sale.png","name":"Sale","previewWidth":120}},
+	{"type":"divider"},
+	{"type":"paragraph","content":[{"type":"text","text":"Acme Inc, 1 Main St","styles":{}}]}]`
 
-func TestLintLeavesTheBrandKitsFooterOutOfAnExportedImagesOnlyMessage(t *testing.T) {
-	content, err := emailrender.FromDocument(t.Context(), renderer, nil, []byte(imageAndFooterDoc))
+func TestLintLeavesTheBrandKitsFooterOutOfARenderedImagesOnlyMessage(t *testing.T) {
+	body, err := emailrender.Build(emailrender.Written{Style: testStyle, Doc: []byte(imageAndFooterDoc)})
 	require.NoError(t, err)
 
-	withKit := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: content.Body, Brand: &emailrender.Brand{FooterText: "Acme Inc, 1 Main St"}})
-	withoutKit := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: content.Body})
+	withKit := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: body, Brand: &emailrender.Brand{FooterText: "Acme Inc, 1 Main St"}})
+	withoutKit := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: body})
 
 	require.NoError(t, withKit.Error)
 	assert.Equal(t, []string{`<img src="https://cdn.acme.co/sale.png">`}, elements(withKit, emailrender.CodeImagesOnly))
 	assert.Empty(t, elements(withoutKit, emailrender.CodeImagesOnly), "with no Brand kit the footer is text of the message")
+}
+
+// testStyle is a message's style, as a Brand kit gives it.
+var testStyle = emailblocks.Style{
+	BackgroundColor: "#ffffff", TextColor: "#111827", AccentColor: "#2563eb", ButtonTextColor: "#ffffff",
+	HeadingFont: "Arial, sans-serif", BodyFont: "Arial, sans-serif", ButtonRadius: 4,
+}
+
+// goldenBody is the body a save stores of the golden document of the Email blocks, which holds
+// every block and style, with a preview text.
+func goldenBody(t *testing.T) string {
+	t.Helper()
+	doc, err := os.ReadFile(filepath.Join("..", "emailblocks", "testdata", "golden.json"))
+	require.NoError(t, err)
+	body, err := emailrender.Build(emailrender.Written{PreviewText: "Our spring sale starts today", Style: testStyle, Doc: doc})
+	require.NoError(t, err)
+	return body
 }

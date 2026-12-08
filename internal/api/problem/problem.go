@@ -34,13 +34,9 @@ import (
 	dbpkg "github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
-
-// RenderRetryAfter is the Retry-After (seconds) of a 503 for a document render that could not run.
-const RenderRetryAfter = "5"
 
 // CollectRetryAfter is the Retry-After (seconds) of a /collect 503: long enough for a restarting
 // database to come back, short enough that a client's events stay fresh.
@@ -132,14 +128,6 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 	// A refusal of a module that every surface answers alike (review rule 15).
 	if status, body, ok := refusal(err); ok {
 		return status, body
-	}
-	// A render that could not run (the request ended, a limit of ours stopped it) is no fault of
-	// the document and no crash: the client may try again.
-	if errors.Is(err, emailrender.ErrRenderUnavailable) {
-		if ex != nil {
-			ex.w.Header().Set("Retry-After", RenderRetryAfter)
-		}
-		return http.StatusServiceUnavailable, Body(http.StatusServiceUnavailable, emailrender.ErrRenderUnavailable.Error())
 	}
 	code := http.StatusInternalServerError
 	mbe, tooBig := errors.AsType[*http.MaxBytesError](err)

@@ -131,7 +131,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/mcpserver"
@@ -171,7 +170,7 @@ import (
 // already built): Clock, Version, Database, SystemSender, SigninEndpoints,
 // OAuthFetcher, *JobsUI, and the plain types *licensekey.License,
 // *credentials.Hasher, *messaging.Catalog, outboundmessages.Senders, domainname.TXTLookup, privaterelayranges.Source,
-// *preset.Registry, preset.Certificates, integrations.Confirmer, *emaildoc.Renderer, *db.SchemaWatch and
+// *preset.Registry, preset.Certificates, integrations.Confirmer, *db.SchemaWatch and
 // apisite.Migrations. Every other
 // difference from production is configuration.
 //
@@ -547,10 +546,6 @@ var infraPackage = do.Package(
 		return throttle.NewAttempts(do.MustInvoke[*ent.Client](i),
 			do.MustInvoke[Clock](i),
 			throttle.WithRateLimits(do.MustInvoke[*config.Config](i).RateLimits)), nil
-	}),
-	// One document renderer for every save that holds a document; the server warms it at start.
-	do.Lazy(func(do.Injector) (*emaildoc.Renderer, error) {
-		return emaildoc.New(), nil
 	}),
 	do.Lazy(func(i do.Injector) (deliveryClient, error) {
 		return deliveryClient{webhook.NewClientAllowing(webhook.DeliveryTimeout, do.MustInvoke[*config.Config](i).OutboundAllow)}, nil

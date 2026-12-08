@@ -180,11 +180,6 @@ func Boot() (_ *Env, _ func(), err error) {
 		stops = stops[:len(stops)-1]
 		return nil, nil, err
 	}
-	// The binary starts the document renderer in the background too: the first save of a document
-	// would otherwise pay its start.
-	if err := a.WarmDocuments(ctx); err != nil {
-		return nil, nil, fmt.Errorf("warm the document renderer: %w", err)
-	}
 
 	return &Env{
 		BaseURL:     a.Config.AppURL.String(),

@@ -387,10 +387,10 @@ linters:
         linters:
           - cyclop
       # The reads of the wall clock the Instance keeps (#1172): the container provides app.Clock
-      # from it; the access log and the document runtime measure a duration on it; httprate's
+      # from it; the access log measures a duration on it; httprate's
       # windows run on it, so its reset header counts from it; the doctor and a CLI command run
       # outside the container and default to it.
-      - path: ^(internal/app/container\.go|internal/server/accesslog\.go|internal/kernel/emaildoc/emaildoc\.go|internal/infra/ratelimit/ratelimit\.go|internal/doctor/diagnose\.go|cmd/sphericon/cli\.go)$
+      - path: ^(internal/app/container\.go|internal/server/accesslog\.go|internal/infra/ratelimit/ratelimit\.go|internal/doctor/diagnose\.go|cmd/sphericon/cli\.go)$
         linters:
           - forbidigo
         text: the Instance reads one clock

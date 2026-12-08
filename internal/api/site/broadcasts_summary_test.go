@@ -50,7 +50,7 @@ func TestSiteBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
 		listedKeys := summaryKeys(t, &listedOne)
 		assert.Contains(t, keys, "channel", "broadcast %d", id)
 		assert.Contains(t, keys, "stats", "broadcast %d", id)
-		for _, absent := range []string{"content", "progress", "warnings", "editorVersion", "integrationId"} {
+		for _, absent := range []string{"content", "progress", "warnings", "integrationId"} {
 			assert.NotContains(t, keys, absent, "broadcast %d", id)
 			assert.NotContains(t, listedKeys, absent, "broadcast %d listed", id)
 		}

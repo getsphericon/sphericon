@@ -106,47 +106,20 @@ func ListPatch[S ~[]E, E any](list S) patch.Field[[]E] {
 	return patch.Set([]E(list))
 }
 
-// DocPatch is an opaque editor-document field as a patch field of the JSON the modules render: an
-// absent key keeps the stored document.
-func DocPatch[M ~map[string]jx.Raw, O option[M]](o O) patch.Field[json.RawMessage] {
-	v, ok := o.Get()
-	if !ok {
-		return patch.Keep[json.RawMessage]()
-	}
-	return patch.Set(DocJSON(v, true))
-}
-
 // MapPatch is an opaque object field (a Record of raw JSON values) as a patch field of plain values:
 // an absent key keeps, an explicit null clears.
 func MapPatch[M ~map[string]jx.Raw, O option[M]](o O) patch.Field[map[string]any] {
 	return Patch(o).Map(RawMap[M])
 }
 
-// DocJSON is the opaque editor-document object of a write as the JSON the modules render; nil when
-// the request names none. An empty object is a document (an invalid one), not an absent one.
-func DocJSON[M ~map[string]jx.Raw](fields M, set bool) json.RawMessage {
-	if !set {
-		return nil
-	}
-	raw := make(map[string]json.RawMessage, len(fields))
-	for k, v := range fields {
-		raw[k] = json.RawMessage(v)
-	}
-	b, err := json.Marshal(raw)
-	if err != nil {
-		return nil
-	}
-	return b
-}
-
-// DocObject is a stored editor document as the opaque object of a contract; nil for a message
-// with nothing written, which has none.
-func DocObject[M ~map[string]jx.Raw](doc json.RawMessage) M {
-	if len(doc) == 0 {
+// JSONObject is a stored JSON object as the opaque object of a contract; nil for none, or for JSON
+// that is not an object.
+func JSONObject[M ~map[string]jx.Raw](raw json.RawMessage) M {
+	if len(raw) == 0 {
 		return nil
 	}
 	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(doc, &fields); err != nil {
+	if err := json.Unmarshal(raw, &fields); err != nil {
 		return nil
 	}
 	out := make(M, len(fields))

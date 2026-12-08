@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -39,7 +38,7 @@ func TestFixtureTemplateBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 
 	messages := make([]authored, 0, len(rows))
 	for _, row := range rows {
-		messages = append(messages, authored{id: row.ID, doc: row.Doc, body: row.Body, written: &emailrender.Written{
+		messages = append(messages, authored{id: row.ID, body: row.Body, written: emailrender.Written{
 			PreviewText: row.PreviewText, Style: row.Style, Doc: row.Doc,
 		}})
 	}
@@ -57,7 +56,7 @@ func TestFixtureBroadcastBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	for _, row := range rows {
 		require.NotNil(t, row.Body, "broadcasts.yml row %d has no body", row.ID)
 		require.NotNil(t, row.Style, "broadcasts.yml row %d has no style", row.ID)
-		messages = append(messages, authored{id: row.ID, doc: row.Doc, body: *row.Body, written: &emailrender.Written{
+		messages = append(messages, authored{id: row.ID, body: *row.Body, written: emailrender.Written{
 			PreviewText: lo.FromPtr(row.PreviewText), Style: *row.Style, Doc: row.Doc,
 		}})
 	}
@@ -75,29 +74,20 @@ func TestFixtureAutomationStepBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	rewriteStepBodies(t, requireBodiesAreRenders(t, "automation_versions.yml", messages))
 }
 
-// authored is a fixture email message, whatever table it sits in; id is its row's. A message written
-// in Email blocks has its content in written (ADR 0218); one written in the editor's former
-// document names the editor version that rendered it.
+// authored is a fixture email message, whatever table it sits in; id is its row's, and written is
+// its content in Email blocks (ADR 0218).
 type authored struct {
 	id      int64
-	doc     json.RawMessage
-	version string
 	body    string
-	written *emailrender.Written
+	written emailrender.Written
 }
 
 // render is the body a save makes of the message's content.
 func (m authored) render(t *testing.T, file string) string {
 	t.Helper()
-	if m.written != nil {
-		body, err := emailrender.Build(*m.written)
-		require.NoError(t, err, "%s row %d", file, m.id)
-		return body
-	}
-	got, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), nil, m.doc)
+	body, err := emailrender.Build(m.written)
 	require.NoError(t, err, "%s row %d", file, m.id)
-	require.Equal(t, emaildoc.EditorVersion(), m.version, "%s row %d: the fixture names the editor version of the bundle", file, m.id)
-	return got.Body
+	return body
 }
 
 // emailSteps are the email Steps of the versions, each under its version's row.
@@ -106,7 +96,7 @@ func emailSteps(versions []*ent.AutomationVersion) []authored {
 	for _, v := range versions {
 		for _, st := range automationstep.All(v.Steps) {
 			if email, ok := st.Payload.(automationstep.Email); ok {
-				out = append(out, authored{id: v.ID, doc: email.Doc, body: email.Body, written: &emailrender.Written{
+				out = append(out, authored{id: v.ID, body: email.Body, written: emailrender.Written{
 					PreviewText: email.PreviewText, Style: lo.FromPtr(email.Style), Doc: email.Doc,
 				}})
 			}
@@ -128,7 +118,7 @@ func requireBodiesAreRenders(t *testing.T, file string, messages []authored) []r
 	t.Helper()
 	var rewrites []rewrite
 	for _, m := range messages {
-		require.NotEmpty(t, m.doc, "%s row %d: an email message is written in the editor (ADR 0040)", file, m.id)
+		require.NotEmpty(t, m.written.Doc, "%s row %d: an email message is written in the editor (ADR 0040)", file, m.id)
 		if got := m.render(t, file); m.body != got {
 			rewrites = append(rewrites, rewrite{id: m.id, old: m.body, new: got})
 		}

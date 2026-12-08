@@ -36,8 +36,8 @@ func newHosts(r *siteapi.BroadcastReview) []string {
 }
 
 // writeBody stores html as the body of the Acme email Broadcast id. The review reads the stored
-// body, and a test's save renders a document as plain paragraphs (testhelper.Renderer), with no
-// link or image: the fixture row is given the body the editor's export would store.
+// body, so the test gives it the very spellings of a host it is about (a port, an upper-case or a
+// Unicode name), which no render of a document writes.
 func writeBody(t *testing.T, env *testhelper.TestEnv, id int64, html string) {
 	t.Helper()
 	err := env.DB.Scoped(fixtures.AcmeID).Broadcast().UpdateOneID(id).SetBody(html).Exec(t.Context())

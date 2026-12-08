@@ -136,9 +136,8 @@ func editWelcomeSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 }
 
 // storeWelcomeEmailBody stores html as the body of the email Step at i of the Welcome series'
-// draft. The review reads the stored body, and a test's save renders a document as plain
-// paragraphs (testhelper.Renderer), with no link or image: the draft's row is given the body the
-// editor's export would store.
+// draft. The review reads the stored body, so the test gives it the hosts it is about, as
+// writeBody does a Broadcast's.
 func storeWelcomeEmailBody(t *testing.T, env *testhelper.TestEnv, i int, html string) {
 	t.Helper()
 	ctx := t.Context()

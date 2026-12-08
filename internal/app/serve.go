@@ -71,12 +71,6 @@ func Serve(ctx context.Context, env string) error {
 		return fmt.Errorf("start app: %w", err)
 	}
 
-	// The document renderer's runtime takes longer to start than a request may run on a small
-	// machine, so it starts now, in the background, and not on the first save of a Broadcast.
-	if err := application.WarmDocuments(ctx); err != nil {
-		return fmt.Errorf("warm the document renderer: %w", err)
-	}
-
 	select {
 	case <-ctx.Done():
 	case err := <-application.Done():

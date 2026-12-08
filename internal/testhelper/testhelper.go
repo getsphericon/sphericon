@@ -473,7 +473,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
 	do.Override(injector, fixtureStorage)
 	do.OverrideValue(injector, presets)
-	do.OverrideValue(injector, Renderer())
 	do.OverrideValue(injector, migrated)
 	// No error-page button that runs the migrations: it would migrate the process's database from
 	// under the test's transaction.

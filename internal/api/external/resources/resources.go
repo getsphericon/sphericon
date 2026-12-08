@@ -1599,7 +1599,7 @@ func nilHoldReason(c Converter, v *holdreason.Reason) externalapi.NilHoldReason 
 
 // schemaObject is a JSON Schema of the agent schema as the contract's opaque object.
 func schemaObject(schema json.RawMessage) externalapi.JsonObject {
-	return convert.DocObject[externalapi.JsonObject](schema)
+	return convert.JSONObject[externalapi.JsonObject](schema)
 }
 
 // customFieldConditionTests is what a Condition may ask of a Custom field of the type: the
