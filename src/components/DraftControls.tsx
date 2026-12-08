@@ -1,4 +1,4 @@
-import { Badge, Button, Group } from '@mantine/core'
+import { Badge, Button, Group, Tooltip } from '@mantine/core'
 import { IconArrowBackUp, IconUpload } from '@tabler/icons-react'
 import type { UseMutationOptions } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -122,15 +122,35 @@ export function DraftActions({
           {t(($) => $.draft.pending)}
         </Badge>
       )}
-      {/* Publish is the page's one filled button: the action of its state, first. */}
-      <Button
-        leftSection={<IconUpload size={14} aria-hidden />}
-        disabled={disabled || !publishable}
-        loading={publishing}
-        onClick={onPublish}
-      >
-        {t(($) => $.draft.publish)}
-      </Button>
+      {/* Publish is the page's one filled button: the action of its state, first. While an
+          editor holds an edit it is disabled, and the Save beside it is the next step. With
+          nothing to publish it stays in view, looks disabled and says when it is available
+          (docs/standards/ui.md, "Disabled actions"): `data-disabled` rather than `disabled`, so
+          the Tooltip shows on hover and focus (Mantine's "Disabled button with Tooltip"). */}
+      {publishable || disabled ? (
+        <Button
+          leftSection={<IconUpload size={14} aria-hidden />}
+          disabled={disabled}
+          loading={publishing}
+          onClick={onPublish}
+        >
+          {t(($) => $.draft.publish)}
+        </Button>
+      ) : (
+        <Tooltip
+          label={t(($) => $.draft.nothingToPublish)}
+          events={{ hover: true, focus: true, touch: true }}
+        >
+          <Button
+            leftSection={<IconUpload size={14} aria-hidden />}
+            data-disabled
+            aria-disabled
+            onClick={(event) => event.preventDefault()}
+          >
+            {t(($) => $.draft.publish)}
+          </Button>
+        </Tooltip>
+      )}
       {/* Revert and the page's other controls (`children`: Edit, its menu) are one group. */}
       {pending || children ? (
         <Button.Group>

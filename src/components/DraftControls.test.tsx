@@ -52,3 +52,34 @@ test('Revert asks first and drops the draft only once the confirmation is accept
 
   await expect.poll(() => reverted).toEqual([{ path: { workspaceId: '101', id: testId(1) } }])
 })
+
+// With nothing to publish, Publish stays in view, looks disabled, does nothing on a click and says
+// when it is available (docs/standards/ui.md, "Disabled actions").
+test('with nothing to publish, Publish says when it is available and does nothing', async () => {
+  const published: number[] = []
+  const screen = await renderWithProviders(
+    <DraftControls
+      workspaceId="101"
+      resource={{ id: testId(1), status: 'active', live: {}, draft: null }}
+      publishMutation={NOOP}
+      revertMutation={NOOP}
+      messages={{ published: 'Published', reverted: 'Reverted', errorTitle: 'Failed' }}
+      beforePublish={(publish) => {
+        published.push(1)
+        publish(1)
+      }}
+      reviewing={false}
+    />,
+  )
+
+  const publish = screen.getByRole('button', { name: 'Publish' })
+  await expect.element(publish).toHaveAttribute('aria-disabled', 'true')
+  await publish.hover()
+  await expect
+    .element(screen.getByRole('tooltip'))
+    .toHaveTextContent('Available when there are changes to publish')
+  // A click on an aria-disabled button reaches it only when forced.
+  await publish.click({ force: true })
+  expect(published).toEqual([])
+  await expectAccessible()
+})

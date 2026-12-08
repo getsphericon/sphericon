@@ -236,6 +236,9 @@ prerequisite the person can meet on the same page stays enabled and shows what i
 review, whose error marks the checklist row of the audience, and Schedule with no time marks the
 Send row. An operation on the stored content (Publish, Revert, Send now, Schedule) is disabled
 while the form holds an edit, and the Save beside it is the next step ("Editors").
+An action with nothing to act on yet stays in view and says when it is available: Publish with no
+changes looks disabled and its tooltip reads "Available when there are changes to publish"
+(`DraftActions`, `data-disabled` rather than `disabled`, so the tooltip shows on hover and focus).
 [Disabled and read-only states](https://cloudscape.design/patterns/general/disabled-and-read-only-states/).
 
 ## Scheduling
