@@ -39,7 +39,7 @@ export function OverviewPage() {
   const navigate = useNavigate({ from: overviewRoute.fullPath })
 
   return (
-    <Stack>
+    <Stack gap="xl">
       <PageHeader title={t(($) => $.nav.overview)} />
       <AttentionSummary workspaceId={workspaceId} />
 

@@ -547,7 +547,7 @@ test('the Contacts card shows the new Contacts by source and links to the report
   // Each source with its count over the period, in the order of the report's legend.
   const label = screen.getByText('New contacts', { exact: true })
   await expect.element(label).toBeVisible()
-  expect(label.element().closest('.mantine-Card-root')?.textContent).toMatch(/API3CSV import2/)
+  expect(label.element().closest('section')?.textContent).toMatch(/API3CSV import2/)
   await expect
     .element(screen.getByRole('link', { name: 'New people' }))
     .toHaveAttribute('href', '/workspaces/101/analytics/new-people?range=30d')

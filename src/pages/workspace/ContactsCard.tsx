@@ -1,5 +1,5 @@
 import { BarChart } from '@mantine/charts'
-import { Badge, Card, Grid, Group, Stack, Text } from '@mantine/core'
+import { Badge, Grid, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -65,62 +65,60 @@ export function ContactsCard({
     .filter((s) => s.count > 0)
 
   return (
-    <Card withBorder padding="lg">
-      <Stack gap="sm">
-        <PageHeader order={4} title={t(($) => $.overview.contacts.title)}>
-          <AnchorLink to={newPeopleRoute.to} params={{ workspaceId }} search={{ range }} size="sm">
-            {t(($) => $.overview.contacts.report)}
-          </AnchorLink>
-        </PageHeader>
-        <Grid gap="xl">
-          <Grid.Col span={{ base: 12, md: 4 }}>
-            <Stack gap="md">
-              <Figure
-                label={t(($) => $.overview.contacts.total)}
-                value={
-                  <AnchorLink to={contactsRoute.to} params={{ workspaceId }} inherit>
-                    {formatNumber(contacts.total)}
-                  </AnchorLink>
-                }
-              />
-              <Figure
-                label={t(($) => $.overview.contacts.new)}
-                value={formatNumber(current.newContacts)}
-              >
-                <Text size="xs" c="dimmed">
-                  {t(($) => $.overview.previous[range])}: {formatNumber(previous.newContacts)}
-                  {change === null ? null : ` (${change})`}
-                </Text>
-              </Figure>
-              {bySource.length > 0 && (
-                <Stack gap={4}>
-                  {bySource.map((s) => (
-                    <Group key={s.name} justify="space-between" gap="xs">
-                      <Badge variant="dot" color={s.color} size="sm" tt="none" fw={400}>
-                        {s.label}
-                      </Badge>
-                      <Text size="sm">{formatNumber(s.count)}</Text>
-                    </Group>
-                  ))}
-                </Stack>
-              )}
-            </Stack>
+    <Stack component="section" gap="sm">
+      <PageHeader order={4} title={t(($) => $.overview.contacts.title)}>
+        <AnchorLink to={newPeopleRoute.to} params={{ workspaceId }} search={{ range }} size="sm">
+          {t(($) => $.overview.contacts.report)}
+        </AnchorLink>
+      </PageHeader>
+      <Grid gap="xl">
+        <Grid.Col span={{ base: 12, md: 4 }}>
+          <Stack gap="md">
+            <Figure
+              label={t(($) => $.overview.contacts.total)}
+              value={
+                <AnchorLink to={contactsRoute.to} params={{ workspaceId }} inherit>
+                  {formatNumber(contacts.total)}
+                </AnchorLink>
+              }
+            />
+            <Figure
+              label={t(($) => $.overview.contacts.new)}
+              value={formatNumber(current.newContacts)}
+            >
+              <Text size="xs" c="dimmed">
+                {t(($) => $.overview.previous[range])}: {formatNumber(previous.newContacts)}
+                {change === null ? null : ` (${change})`}
+              </Text>
+            </Figure>
+            {bySource.length > 0 && (
+              <Stack gap={4}>
+                {bySource.map((s) => (
+                  <Group key={s.name} justify="space-between" gap="xs">
+                    <Badge variant="dot" color={s.color} size="sm" tt="none" fw={400}>
+                      {s.label}
+                    </Badge>
+                    <Text size="sm">{formatNumber(s.count)}</Text>
+                  </Group>
+                ))}
+              </Stack>
+            )}
+          </Stack>
+        </Grid.Col>
+        {current.newContacts > 0 && (
+          <Grid.Col span={{ base: 12, md: 8 }}>
+            <BarChart
+              h={180}
+              data={people.timeseries}
+              dataKey="date"
+              type="stacked"
+              xAxisProps={{ tickFormatter: formatDay }}
+              valueFormatter={formatNumber}
+              series={series}
+            />
           </Grid.Col>
-          {current.newContacts > 0 && (
-            <Grid.Col span={{ base: 12, md: 8 }}>
-              <BarChart
-                h={180}
-                data={people.timeseries}
-                dataKey="date"
-                type="stacked"
-                xAxisProps={{ tickFormatter: formatDay }}
-                valueFormatter={formatNumber}
-                series={series}
-              />
-            </Grid.Col>
-          )}
-        </Grid>
-      </Stack>
-    </Card>
+        )}
+      </Grid>
+    </Stack>
   )
 }

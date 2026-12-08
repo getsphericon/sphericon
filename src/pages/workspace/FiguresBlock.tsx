@@ -1,4 +1,4 @@
-import { Card, Stack } from '@mantine/core'
+import { Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,12 +14,12 @@ import { ContactsCard } from './ContactsCard.tsx'
 interface FiguresProps {
   workspaceId: string
   range: SiteAnalyticsRange
-  // periodControl picks the period; it is shown above the cards, and not at all when there is no
-  // card, so a new Workspace sees no control over nothing.
+  // periodControl picks the period; it is shown above the blocks, and not at all when there is no
+  // block, so a new Workspace sees no control over nothing.
   periodControl: ReactNode
 }
 
-// Figures is the period's Channels and audience, each card only once it has something to show:
+// Figures is the period's Channels and audience, each block only once it has something to show:
 // the Channels from the first row the overview answers (a Channel with a live Integration, or one
 // that sent in the period or the one before), the audience from the first Contact. A new Workspace
 // sees neither, rather than a wall of zeros. Every figure of the period has the previous period
@@ -39,12 +39,10 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
     <>
       {periodControl}
       {hasChannels && (
-        <Card withBorder padding="lg">
-          <Stack gap="sm">
-            <PageHeader order={4} title={t(($) => $.overview.channels.title)} />
-            <ChannelTable overview={overview} workspaceId={workspaceId} range={range} />
-          </Stack>
-        </Card>
+        <Stack component="section" gap="sm">
+          <PageHeader order={4} title={t(($) => $.overview.channels.title)} />
+          <ChannelTable overview={overview} workspaceId={workspaceId} range={range} />
+        </Stack>
       )}
       <ContactsCard workspaceId={workspaceId} range={range} overview={overview} />
     </>

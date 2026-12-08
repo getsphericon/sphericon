@@ -1,4 +1,4 @@
-import { Button, Card, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -156,32 +156,27 @@ function SendsTable({ workspaceId }: { workspaceId: string }) {
 export function SendsBlock({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
-    <Card withBorder padding="lg">
-      <Stack gap="md">
-        <PageHeader order={4} title={t(($) => $.overview.sends.title)}>
-          <Button.Group>
-            {/* An automation and a broadcast are each created in a modal of its list, which a page
+    <Stack component="section" gap="md">
+      <PageHeader order={4} title={t(($) => $.overview.sends.title)}>
+        <Button.Group>
+          {/* An automation and a broadcast are each created in a modal of its list, which a page
                 of another feature cannot open (easement.yml, web-pages): each Add leads to the
                 list. */}
-            <AddButtonLink
-              label={t(($) => $.automations.addAutomation)}
-              to={automationsRoute.to}
-              params={{ workspaceId }}
-            />
-            <AddButtonLink
-              label={t(($) => $.broadcasts.addBroadcast)}
-              to={broadcastsRoute.to}
-              params={{ workspaceId }}
-            />
-          </Button.Group>
-        </PageHeader>
-        <QueryBoundary
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.overview.sends.loadError)}
-        >
-          <SendsTable workspaceId={workspaceId} />
-        </QueryBoundary>
-      </Stack>
-    </Card>
+          <AddButtonLink
+            label={t(($) => $.automations.addAutomation)}
+            to={automationsRoute.to}
+            params={{ workspaceId }}
+          />
+          <AddButtonLink
+            label={t(($) => $.broadcasts.addBroadcast)}
+            to={broadcastsRoute.to}
+            params={{ workspaceId }}
+          />
+        </Button.Group>
+      </PageHeader>
+      <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.overview.sends.loadError)}>
+        <SendsTable workspaceId={workspaceId} />
+      </QueryBoundary>
+    </Stack>
   )
 }

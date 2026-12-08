@@ -1,4 +1,4 @@
-import { Badge, Card, Flex, Grid, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { Badge, Flex, Grid, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { IconCheck, IconCircle, IconClock } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
@@ -106,60 +106,58 @@ export function SetupChecklist({
 }) {
   const { t } = useTranslation()
   return (
-    <Card withBorder padding="lg">
-      <Stack gap="md">
-        <Stack gap={2}>
-          <Title order={3}>{t(($) => $.setupChecklist.title)}</Title>
-          <Text size="sm" c="dimmed">
-            {t(($) => $.setupChecklist.description)}
-          </Text>
-        </Stack>
-        {STEPS.map(({ key: step, to }) => {
-          const status = checklist.steps[step]
-          return (
-            <Grid key={step} align="center" gap="sm">
-              <Grid.Col span={{ base: 12, md: 7 }}>
-                <Group gap="sm" wrap="nowrap" align="flex-start">
-                  <StatusIcon status={status} />
-                  <Stack gap={0} flex={1} miw={0}>
-                    <Group gap="xs">
-                      <Text fw={500}>{t(($) => $.setupChecklist.steps[step].title)}</Text>
-                      {status === 'pending' && (
-                        <Badge color="yellow" variant="light">
-                          {t(($) => $.setupChecklist.waitingForDns)}
-                        </Badge>
-                      )}
-                      {status === 'done' && (
-                        <Badge color="teal" variant="light">
-                          {t(($) => $.setupChecklist.done)}
-                        </Badge>
-                      )}
-                    </Group>
-                    <Text size="sm" c="dimmed">
-                      {t(($) => $.setupChecklist.steps[step].description)}
-                    </Text>
-                  </Stack>
-                </Group>
-              </Grid.Col>
-              <Grid.Col span={{ base: 12, md: 5 }}>
-                <Flex justify={{ base: 'flex-start', md: 'flex-end' }}>
-                  {status !== 'done' && to === null && step === 'contact' ? (
-                    <ContactActions workspaceId={workspaceId} />
-                  ) : null}
-                  {status !== 'done' && to === null && step !== 'contact' ? (
-                    <SendActions workspaceId={workspaceId} />
-                  ) : null}
-                  {status !== 'done' && to !== null ? (
-                    <StepLink step={step} to={to} workspaceId={workspaceId} />
-                  ) : null}
-                </Flex>
-              </Grid.Col>
-            </Grid>
-          )
-        })}
-        <SMSOffer workspaceId={workspaceId} />
+    <Stack component="section" gap="md">
+      <Stack gap={2}>
+        <Title order={3}>{t(($) => $.setupChecklist.title)}</Title>
+        <Text size="sm" c="dimmed">
+          {t(($) => $.setupChecklist.description)}
+        </Text>
       </Stack>
-    </Card>
+      {STEPS.map(({ key: step, to }) => {
+        const status = checklist.steps[step]
+        return (
+          <Grid key={step} align="center" gap="sm">
+            <Grid.Col span={{ base: 12, md: 7 }}>
+              <Group gap="sm" wrap="nowrap" align="flex-start">
+                <StatusIcon status={status} />
+                <Stack gap={0} flex={1} miw={0}>
+                  <Group gap="xs">
+                    <Text fw={500}>{t(($) => $.setupChecklist.steps[step].title)}</Text>
+                    {status === 'pending' && (
+                      <Badge color="yellow" variant="light">
+                        {t(($) => $.setupChecklist.waitingForDns)}
+                      </Badge>
+                    )}
+                    {status === 'done' && (
+                      <Badge color="teal" variant="light">
+                        {t(($) => $.setupChecklist.done)}
+                      </Badge>
+                    )}
+                  </Group>
+                  <Text size="sm" c="dimmed">
+                    {t(($) => $.setupChecklist.steps[step].description)}
+                  </Text>
+                </Stack>
+              </Group>
+            </Grid.Col>
+            <Grid.Col span={{ base: 12, md: 5 }}>
+              <Flex justify={{ base: 'flex-start', md: 'flex-end' }}>
+                {status !== 'done' && to === null && step === 'contact' ? (
+                  <ContactActions workspaceId={workspaceId} />
+                ) : null}
+                {status !== 'done' && to === null && step !== 'contact' ? (
+                  <SendActions workspaceId={workspaceId} />
+                ) : null}
+                {status !== 'done' && to !== null ? (
+                  <StepLink step={step} to={to} workspaceId={workspaceId} />
+                ) : null}
+              </Flex>
+            </Grid.Col>
+          </Grid>
+        )
+      })}
+      <SMSOffer workspaceId={workspaceId} />
+    </Stack>
   )
 }
 

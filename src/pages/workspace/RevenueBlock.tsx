@@ -1,5 +1,5 @@
 import { BarChart } from '@mantine/charts'
-import { Alert, Card, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Alert, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -67,75 +67,71 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
   }
 
   return (
-    <Card withBorder padding="lg">
-      <Stack gap="sm">
-        <Title order={4}>{t(($) => $.overview.revenue.title)}</Title>
-        <SimpleGrid cols={{ base: 1, sm: 3 }}>
-          <StatCard
-            label={t(($) => $.overview.revenue.total)}
-            value={formatMoney(current.total, currency)}
-            comparison={moneyComparison(current.total, previous.total)}
-          />
-          <StatCard
-            label={t(($) => $.overview.revenue.credited)}
-            value={formatShare(share)}
-            comparison={shareComparison}
-          />
-          <StatCard
-            label={t(($) => $.overview.revenue.orders)}
-            value={current.orders}
-            comparison={comparisonOf({ current: current.orders, previous: previous.orders })}
-          />
-        </SimpleGrid>
-        <SimpleGrid cols={{ base: 1, sm: current.creditedByChannel.length }}>
-          {current.creditedByChannel.map((part) => {
-            const before = creditedOf(previous, part.channel)
-            return (
-              <StatCard
-                key={part.channel}
-                label={t(($) => $.overview.revenue.creditedThrough, {
-                  channel: channelNames[part.channel],
-                })}
-                value={formatMoney(part.credited, currency)}
-                comparison={moneyComparison(part.credited, before)}
-              >
-                <Text size="sm">
-                  {t(($) => $.overview.revenue.creditedOrders, { count: part.creditedOrders })}
-                </Text>
-              </StatCard>
-            )
-          })}
-        </SimpleGrid>
-        {current.orders > 0 && (
-          <BarChart
-            h={160}
-            data={revenue.series}
-            dataKey="date"
-            valueFormatter={(amount) => formatMoney(amount, currency)}
-            series={[
-              { name: 'amount', label: t(($) => $.overview.revenue.total), color: 'teal.6' },
-            ]}
-          />
-        )}
-        {current.otherCurrencyOrders.map((other) => (
-          <Alert key={other.currency} color="yellow">
-            <Text size="sm">
-              {t(($) => $.overview.revenue.otherCurrency, {
-                count: other.orders,
-                currency: other.currency,
-                reportingCurrency: currency,
-              })}{' '}
-              <AnchorLink to={settingsRoute.to} params={{ workspaceId }}>
-                {t(($) => $.overview.revenue.changeCurrency)}
-              </AnchorLink>
-            </Text>
-          </Alert>
-        ))}
-        <Text size="xs" c="dimmed">
-          {t(($) => $.overview.revenue.note)}
-        </Text>
-      </Stack>
-    </Card>
+    <Stack component="section" gap="sm">
+      <Title order={4}>{t(($) => $.overview.revenue.title)}</Title>
+      <SimpleGrid cols={{ base: 1, sm: 3 }}>
+        <StatCard
+          label={t(($) => $.overview.revenue.total)}
+          value={formatMoney(current.total, currency)}
+          comparison={moneyComparison(current.total, previous.total)}
+        />
+        <StatCard
+          label={t(($) => $.overview.revenue.credited)}
+          value={formatShare(share)}
+          comparison={shareComparison}
+        />
+        <StatCard
+          label={t(($) => $.overview.revenue.orders)}
+          value={current.orders}
+          comparison={comparisonOf({ current: current.orders, previous: previous.orders })}
+        />
+      </SimpleGrid>
+      <SimpleGrid cols={{ base: 1, sm: current.creditedByChannel.length }}>
+        {current.creditedByChannel.map((part) => {
+          const before = creditedOf(previous, part.channel)
+          return (
+            <StatCard
+              key={part.channel}
+              label={t(($) => $.overview.revenue.creditedThrough, {
+                channel: channelNames[part.channel],
+              })}
+              value={formatMoney(part.credited, currency)}
+              comparison={moneyComparison(part.credited, before)}
+            >
+              <Text size="sm">
+                {t(($) => $.overview.revenue.creditedOrders, { count: part.creditedOrders })}
+              </Text>
+            </StatCard>
+          )
+        })}
+      </SimpleGrid>
+      {current.orders > 0 && (
+        <BarChart
+          h={160}
+          data={revenue.series}
+          dataKey="date"
+          valueFormatter={(amount) => formatMoney(amount, currency)}
+          series={[{ name: 'amount', label: t(($) => $.overview.revenue.total), color: 'teal.6' }]}
+        />
+      )}
+      {current.otherCurrencyOrders.map((other) => (
+        <Alert key={other.currency} color="yellow">
+          <Text size="sm">
+            {t(($) => $.overview.revenue.otherCurrency, {
+              count: other.orders,
+              currency: other.currency,
+              reportingCurrency: currency,
+            })}{' '}
+            <AnchorLink to={settingsRoute.to} params={{ workspaceId }}>
+              {t(($) => $.overview.revenue.changeCurrency)}
+            </AnchorLink>
+          </Text>
+        </Alert>
+      ))}
+      <Text size="xs" c="dimmed">
+        {t(($) => $.overview.revenue.note)}
+      </Text>
+    </Stack>
   )
 }
 
