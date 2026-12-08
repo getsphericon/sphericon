@@ -68,6 +68,7 @@ export function DashboardShell({
     getInitialValueInEffect: false,
   })
   const resize = useAppShellResize({
+    // contractcopy-ignore-next-line -- a width in pixels that only equals a length limit
     navbar: { min: 200, max: 420, label: t(($) => $.accessibility.resizeNavigation) },
     initialSizes: navbarSizes,
     onResizeEnd: setNavbarSizes,

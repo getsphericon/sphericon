@@ -27,9 +27,51 @@ func format(path string, fs []finding) []string {
 	return out
 }
 
+// optOut is the comment that opts the line after it out of the check, with the reason after `--`:
+// `// contractcopy-ignore-next-line -- <why>`. It is for a value that only equals one the contract
+// declares (a sidebar's width in pixels that is also a length limit), never for a copy.
+var optOut = regexp.MustCompile(`^\s*//\s*contractcopy-ignore-next-line\b(.*)$`)
+
+// optedOut drops the findings of the lines src opts out, and reports an opt-out that gives no reason
+// or silences nothing, as oxlint's reportUnusedDisableDirectives does.
+func optedOut(src string, found []finding) []finding {
+	flagged := map[int]bool{}
+	for _, f := range found {
+		flagged[f.line] = true
+	}
+	silenced := map[int]bool{}
+	var out []finding
+	for i, l := range strings.Split(src, "\n") {
+		m := optOut.FindStringSubmatch(l)
+		if m == nil {
+			continue
+		}
+		line := i + 1
+		why, ok := strings.CutPrefix(strings.TrimSpace(m[1]), "--")
+		switch {
+		case !ok || strings.TrimSpace(why) == "":
+			out = append(out, finding{line, "rule 6: an opt-out gives no reason; fix: say why after `--`"})
+		case !flagged[line+1]:
+			out = append(out, finding{line, "rule 6: an opt-out silences nothing; fix: remove it"})
+		default:
+			silenced[line+1] = true
+		}
+	}
+	for _, f := range found {
+		if !silenced[f.line] {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
 func scanGo(path string, c Contract) ([]string, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
 	fset := token.NewFileSet()
-	file, err := parser.ParseFile(fset, path, nil, 0)
+	file, err := parser.ParseFile(fset, path, raw, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +90,7 @@ func scanGo(path string, c Contract) ([]string, error) {
 		}
 		return true
 	})
-	return format(path, found), nil
+	return format(path, optedOut(string(raw), found)), nil
 }
 
 // literalKeys are the string literals a composite literal lists: its elements, or the keys of a
@@ -166,7 +208,7 @@ func scanTS(path string, c Contract) ([]string, error) {
 	for _, re := range []*regexp.Regexp{tsLimit, tsQueryLimit} {
 		found = append(found, limitMatches(src, re, c, lineOf)...)
 	}
-	return format(path, found), nil
+	return format(path, optedOut(src, found)), nil
 }
 
 // limitMatches are the matches of re (a name, then an integer) whose value is a contract limit.
