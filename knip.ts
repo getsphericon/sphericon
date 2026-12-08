@@ -6,7 +6,6 @@ const config: KnipConfig = {
     'packages/analytics/src/generated/**',
     'packages/node/src/generated/**',
     'internal/server/assets/**',
-    'internal/kernel/emaildoc/assets/**',
     // The types of a component's CSS module: TypeScript pairs `X.module.d.css.ts` with the import of
     // `X.module.css` (allowArbitraryExtensions), which knip does not follow (CODING_STANDARDS.md).
     'src/components/*.module.d.css.ts',
@@ -27,12 +26,6 @@ const config: KnipConfig = {
       // The scripts that node runs: mise tasks, the CI workflows and the hook of .claude/settings.json.
       // The TypeSpec decorators, which `typespec/lib/main.tsp` imports.
       entry: ['i18next.config.ts', 'mise/scripts/*.ts', 'typespec/lib/decorators.ts'],
-    },
-    'packages/emaildoc': {
-      // esbuild reads the entry and the shims; `#editor-image-extension` has only types, and
-      // build.ts resolves it to the editor's internal image chunk.
-      entry: ['src/entry.ts', 'src/shims.ts'],
-      ignoreUnresolved: ['#editor-image-extension'],
     },
   },
 }

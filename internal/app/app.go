@@ -30,7 +30,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/sidelistener"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -326,18 +325,6 @@ func (a *App) prepareInstance(ctx context.Context) error {
 		return err
 	}
 	return inst.AnnounceRelease(ctx)
-}
-
-// WarmDocuments starts the document renderer's runtime in the background
-// (emaildoc.Renderer.Warm). Its start cannot be interrupted, so it is the server binary's call,
-// not part of Start: a process that only opens and closes an App never starts one.
-func (a *App) WarmDocuments(ctx context.Context) error {
-	renderer, err := do.Invoke[*emaildoc.Renderer](a.injector)
-	if err != nil {
-		return err
-	}
-	renderer.Warm(ctx)
-	return nil
 }
 
 // Done delivers, once, how the public server ended. A failure to serve arrives as an

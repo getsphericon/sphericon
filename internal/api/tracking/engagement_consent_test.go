@@ -58,10 +58,7 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv) string {
 	_, err := jane.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
 		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.IntegrationGlobexInboxID)})
 	require.NoError(t, err)
-	// The test renderer writes no links, so the body with one is stored as a save would render it.
-	err = env.DB.Scoped(fixtures.GlobexID).Broadcast().UpdateOneID(fixtures.BroadcastGlobexID).
-		SetBody(`<p>Read <a href="` + readerLink + `">this</a>.</p>`).Exec(ctx)
-	require.NoError(t, err)
+	writeGlobexLink(t, jane, readerLink)
 	_, err = jane.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(siteapi.EntityId(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
 		WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID),
 	})
@@ -69,6 +66,19 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv) string {
 	env.DeliverQueuedBroadcasts(t)
 	kept := env.DB.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexReaderEmail)).OnlyX(ctx)
 	return kept.HTML
+}
+
+// writeGlobexLink saves the Globex Broadcast as one paragraph that links to href, as its editor
+// writes it.
+func writeGlobexLink(t *testing.T, jane *siteapi.Client, href string) {
+	t.Helper()
+	ctx := t.Context()
+	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Read ","styles":{}},` +
+		`{"type":"link","href":"` + href + `","content":[{"type":"text","text":"this","styles":{}}]}]}]`
+	_, err := jane.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, jane, fixtures.GlobexID, fixtures.BroadcastGlobexID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.Content.Doc = testhelper.SiteBlocks(t, doc)
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: fixtures.BroadcastGlobexID})
+	require.NoError(t, err)
 }
 
 // globexFigures is the Globex Broadcast's opened and clicked figures, once the stamps' projection

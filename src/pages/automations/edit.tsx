@@ -1,13 +1,17 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { Navigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { siteAutomationsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteAutomationsGetOptions,
+  siteBrandKitGetOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { brandStyle } from '../../utils/messageStyle.ts'
 import { AutomationBuilder } from './AutomationBuilder.tsx'
 
 export function AutomationEditPage() {
@@ -26,9 +30,13 @@ function AutomationEdit() {
   const { t } = useTranslation()
   const { workspaceId, automationId } = automationsEditRoute.useParams()
 
-  const automation = useSuspenseQuery(
-    siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
-  ).data
+  // The Brand kit gives a new email step its style (ADR 0218), as it does a new Template.
+  const [{ data: automation }, { data: kit }] = useSuspenseQueries({
+    queries: [
+      siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
+      siteBrandKitGetOptions({ path: { workspaceId } }),
+    ],
+  })
 
   // An archived Automation is read-only until it is unarchived (ADR 0100): its page, which offers
   // no Edit, stands in for the builder.
@@ -49,6 +57,7 @@ function AutomationEdit() {
       key={`${workspaceId}:${automation.id}`}
       workspaceId={workspaceId}
       automation={automation}
+      brandStyle={brandStyle(kit)}
     />
   )
 }

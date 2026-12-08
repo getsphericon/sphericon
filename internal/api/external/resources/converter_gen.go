@@ -4,7 +4,6 @@
 package resources
 
 import (
-	"encoding/json"
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	automation "github.com/getsphericon/sphericon/ent/automation"
@@ -57,7 +56,7 @@ import (
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
-	emaildoc "github.com/getsphericon/sphericon/internal/kernel/emaildoc"
+	emailblocks "github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
@@ -71,7 +70,6 @@ import (
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	jx "github.com/go-faster/jx"
 )
 
 type ConverterImpl struct{}
@@ -1355,13 +1353,16 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) e
 		if (*source).Subject != nil {
 			externalapiEmailBroadcastContent.Subject = *(*source).Subject
 		}
+		if (*source).PreviewText != nil {
+			externalapiEmailBroadcastContent.PreviewText = *(*source).PreviewText
+		}
+		externalapiEmailBroadcastContent.Style = broadcastStyle(c, (*source).Style)
 		externalapiEmailBroadcastContent.FromName = external.NewNilStringFromPtr((*source).FromName)
 		externalapiEmailBroadcastContent.FromEmail = nilEmailAddress((*source).FromEmail)
 		if (*source).Body != nil {
 			externalapiEmailBroadcastContent.Body = *(*source).Body
 		}
-		externalapiEmailBroadcastContent.Doc = editorDocument((*source).Doc)
-		externalapiEmailBroadcastContent.EditorVersion = external.NewNilStringFromPtr((*source).EditorVersion)
+		externalapiEmailBroadcastContent.Doc = emailBlocks((*source).Doc)
 	}
 	return externalapiEmailBroadcastContent
 }
@@ -1383,35 +1384,26 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 	}
 	return externalapiEmailBroadcastResource
 }
-func (c *ConverterImpl) EmailSchemaToResource(source emaildoc.AgentDescription) external.EmailSchemaResult {
+func (c *ConverterImpl) EmailSchemaToResource(source emailblocks.AgentDescription) external.EmailSchemaResult {
 	var externalapiEmailSchemaResult external.EmailSchemaResult
-	externalapiEmailSchemaResult.EditorVersion = source.EditorVersion
-	externalapiEmailSchemaResult.Nodes = c.mapStringEmaildocAgentTypeToExternalapiEmailSchemaResultNodes(source.Nodes)
-	externalapiEmailSchemaResult.Marks = c.mapStringEmaildocAgentTypeToExternalapiEmailSchemaResultMarks(source.Marks)
-	if source.Rules != nil {
-		externalapiEmailSchemaResult.Rules = make([]string, len(source.Rules))
-		for i := 0; i < len(source.Rules); i++ {
-			externalapiEmailSchemaResult.Rules[i] = source.Rules[i]
-		}
+	externalapiEmailSchemaResult.Document = schemaObject(source.Document)
+	externalapiEmailSchemaResult.Style = schemaObject(source.Style)
+	externalapiEmailSchemaResult.Rules = make([]string, len(source.Rules))
+	for i := 0; i < len(source.Rules); i++ {
+		externalapiEmailSchemaResult.Rules[i] = source.Rules[i]
 	}
-	externalapiEmailSchemaResult.Example = schemaExample(source.Example)
+	externalapiEmailSchemaResult.Example = emailBlocks(source.Example)
 	return externalapiEmailSchemaResult
-}
-func (c *ConverterImpl) EmailSchemaTypeToResource(source emaildoc.AgentType) external.EmailSchemaType {
-	var externalapiEmailSchemaType external.EmailSchemaType
-	externalapiEmailSchemaType.Content = optNonEmpty(source.Content)
-	externalapiEmailSchemaType.Group = optNonEmpty(source.Group)
-	externalapiEmailSchemaType.Attrs = c.mapStringEmaildocAgentAttrToExternalapiEmailSchemaTypeAttrs(source.Attrs)
-	return externalapiEmailSchemaType
 }
 func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) external.EmailStep {
 	var externalapiEmailStep external.EmailStep
 	externalapiEmailStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
 	externalapiEmailStep.Type = emailStepType(source.Type)
 	externalapiEmailStep.Subject = source.Subject
+	externalapiEmailStep.PreviewText = source.PreviewText
+	externalapiEmailStep.Style = c.MessageStyleToResource(source.Style)
 	externalapiEmailStep.Body = source.Body
-	externalapiEmailStep.Doc = editorDocument(source.Doc)
-	externalapiEmailStep.EditorVersion = external.NewOptStringFromPtr(source.EditorVersion)
+	externalapiEmailStep.Doc = emailBlocks(source.Doc)
 	externalapiEmailStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return externalapiEmailStep
 }
@@ -1421,9 +1413,10 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) exter
 		externalapiTemplateResource.ID = external.EntityId((*source).ID)
 		externalapiTemplateResource.Name = (*source).Name
 		externalapiTemplateResource.Subject = (*source).Subject
+		externalapiTemplateResource.PreviewText = (*source).PreviewText
+		externalapiTemplateResource.Style = c.MessageStyleToResource((*source).Style)
 		externalapiTemplateResource.Body = (*source).Body
-		externalapiTemplateResource.Doc = editorDocument((*source).Doc)
-		externalapiTemplateResource.EditorVersion = external.NewNilStringFromPtr((*source).EditorVersion)
+		externalapiTemplateResource.Doc = emailBlocks((*source).Doc)
 		externalapiTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		externalapiTemplateResource.Revision = revision((*source).Revision)
 		externalapiTemplateResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -1844,10 +1837,6 @@ func (c *ConverterImpl) LintCodeToResource(source emailrender.Code) external.Lin
 		externalapiLintCode = external.LintCodeMissingAlt
 	case emailrender.CodeNoReplySender:
 		externalapiLintCode = external.LintCodeNoReplySender
-	case emailrender.CodeOffBrandColor:
-		externalapiLintCode = external.LintCodeOffBrandColor
-	case emailrender.CodeOffBrandFont:
-		externalapiLintCode = external.LintCodeOffBrandFont
 	case emailrender.CodeReservedHost:
 		externalapiLintCode = external.LintCodeReservedHost
 	case emailrender.CodeURLShortener:
@@ -1960,6 +1949,17 @@ func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) external
 	externalapiMessageRevenue.Orders = count(source.Credited.Orders)
 	externalapiMessageRevenue.Amount = source.Credited.Amount
 	return externalapiMessageRevenue
+}
+func (c *ConverterImpl) MessageStyleToResource(source emailblocks.Style) external.MessageStyle {
+	var externalapiMessageStyle external.MessageStyle
+	externalapiMessageStyle.BackgroundColor = external.HexColor(source.BackgroundColor)
+	externalapiMessageStyle.TextColor = external.HexColor(source.TextColor)
+	externalapiMessageStyle.AccentColor = external.HexColor(source.AccentColor)
+	externalapiMessageStyle.ButtonTextColor = external.HexColor(source.ButtonTextColor)
+	externalapiMessageStyle.HeadingFont = external.FontFamily(source.HeadingFont)
+	externalapiMessageStyle.BodyFont = external.FontFamily(source.BodyFont)
+	externalapiMessageStyle.ButtonRadius = count(source.ButtonRadius)
+	return externalapiMessageStyle
 }
 func (c *ConverterImpl) MomentOperatorToResource(source conditiontree.MomentOperator) external.MomentOperator {
 	var externalapiMomentOperator external.MomentOperator
@@ -3417,32 +3417,22 @@ func (c *ConverterImpl) automationstepIDToExternalapiStepId(source automationste
 	}
 	return externalapiStepId
 }
-func (c *ConverterImpl) emaildocAgentAttrToExternalapiEmailSchemaAttribute(source emaildoc.AgentAttr) external.EmailSchemaAttribute {
-	var externalapiEmailSchemaAttribute external.EmailSchemaAttribute
-	externalapiEmailSchemaAttribute.Default = c.jsonRawMessageToJxRaw(source.Default)
-	externalapiEmailSchemaAttribute.Type = source.Type
-	if source.Allowed != nil {
-		externalapiEmailSchemaAttribute.Allowed = make([]string, len(source.Allowed))
-		for i := 0; i < len(source.Allowed); i++ {
-			externalapiEmailSchemaAttribute.Allowed[i] = source.Allowed[i]
-		}
-	}
-	externalapiEmailSchemaAttribute.Rule = source.Rule
-	return externalapiEmailSchemaAttribute
-}
 func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source ent.Broadcast) external.EmailBroadcastContent {
 	var externalapiEmailBroadcastContent external.EmailBroadcastContent
 	externalapiEmailBroadcastContent.Channel = emailContentChannel(source.Channel)
 	if source.Subject != nil {
 		externalapiEmailBroadcastContent.Subject = *source.Subject
 	}
+	if source.PreviewText != nil {
+		externalapiEmailBroadcastContent.PreviewText = *source.PreviewText
+	}
+	externalapiEmailBroadcastContent.Style = broadcastStyle(c, source.Style)
 	externalapiEmailBroadcastContent.FromName = external.NewNilStringFromPtr(source.FromName)
 	externalapiEmailBroadcastContent.FromEmail = nilEmailAddress(source.FromEmail)
 	if source.Body != nil {
 		externalapiEmailBroadcastContent.Body = *source.Body
 	}
-	externalapiEmailBroadcastContent.Doc = editorDocument(source.Doc)
-	externalapiEmailBroadcastContent.EditorVersion = external.NewNilStringFromPtr(source.EditorVersion)
+	externalapiEmailBroadcastContent.Doc = emailBlocks(source.Doc)
 	return externalapiEmailBroadcastContent
 }
 func (c *ConverterImpl) entBroadcastToExternalapiSmsBroadcastContent(source ent.Broadcast) external.SmsBroadcastContent {
@@ -3471,51 +3461,11 @@ func (c *ConverterImpl) entBroadcastToExternalapiTelegramBroadcastContent(source
 	externalapiTelegramBroadcastContent.UnsubscribeButton = external.NewNilStringFromPtr(source.UnsubscribeButton)
 	return externalapiTelegramBroadcastContent
 }
-func (c *ConverterImpl) jsonRawMessageToJxRaw(source json.RawMessage) jx.Raw {
-	var jxRaw jx.Raw
-	if source != nil {
-		jxRaw = make(jx.Raw, len(source))
-		for i := 0; i < len(source); i++ {
-			jxRaw[i] = source[i]
-		}
-	}
-	return jxRaw
-}
 func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.Clicks) external.LinkClicks {
 	var externalapiLinkClicks external.LinkClicks
 	externalapiLinkClicks.URL = source.URL
 	externalapiLinkClicks.Clicks = count(source.Clicks)
 	return externalapiLinkClicks
-}
-func (c *ConverterImpl) mapStringEmaildocAgentAttrToExternalapiEmailSchemaTypeAttrs(source map[string]emaildoc.AgentAttr) external.EmailSchemaTypeAttrs {
-	var externalapiEmailSchemaTypeAttrs external.EmailSchemaTypeAttrs
-	if source != nil {
-		externalapiEmailSchemaTypeAttrs = make(external.EmailSchemaTypeAttrs, len(source))
-		for key, value := range source {
-			externalapiEmailSchemaTypeAttrs[key] = c.emaildocAgentAttrToExternalapiEmailSchemaAttribute(value)
-		}
-	}
-	return externalapiEmailSchemaTypeAttrs
-}
-func (c *ConverterImpl) mapStringEmaildocAgentTypeToExternalapiEmailSchemaResultMarks(source map[string]emaildoc.AgentType) external.EmailSchemaResultMarks {
-	var externalapiEmailSchemaResultMarks external.EmailSchemaResultMarks
-	if source != nil {
-		externalapiEmailSchemaResultMarks = make(external.EmailSchemaResultMarks, len(source))
-		for key, value := range source {
-			externalapiEmailSchemaResultMarks[key] = c.EmailSchemaTypeToResource(value)
-		}
-	}
-	return externalapiEmailSchemaResultMarks
-}
-func (c *ConverterImpl) mapStringEmaildocAgentTypeToExternalapiEmailSchemaResultNodes(source map[string]emaildoc.AgentType) external.EmailSchemaResultNodes {
-	var externalapiEmailSchemaResultNodes external.EmailSchemaResultNodes
-	if source != nil {
-		externalapiEmailSchemaResultNodes = make(external.EmailSchemaResultNodes, len(source))
-		for key, value := range source {
-			externalapiEmailSchemaResultNodes[key] = c.EmailSchemaTypeToResource(value)
-		}
-	}
-	return externalapiEmailSchemaResultNodes
 }
 func (c *ConverterImpl) providerlimitValueToExternalapiProviderLimitValue(source providerlimit.Value) external.ProviderLimitValue {
 	var externalapiProviderLimitValue external.ProviderLimitValue

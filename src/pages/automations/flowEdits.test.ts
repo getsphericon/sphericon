@@ -6,13 +6,14 @@ import type {
   AutomationVersion,
   BranchCondition,
 } from '../../generated/site/types.gen.ts'
-import { stepId } from '../../test/payloads.ts'
+import { stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
 import { flowOf, forkPaths, pathInputOf } from './definition.ts'
 import type { BranchStep, Flow } from './definition.ts'
 import {
   addPath,
   copyStep,
   insertStep,
+  newStep,
   movePath,
   nestedSteps,
   removePath,
@@ -49,30 +50,33 @@ function version(steps: AutomationStep[]): AutomationVersion {
 
 test('a Step inserted on an edge goes there, with a new id of its own', () => {
   const flow = flowOf(version(STEPS))
+  const tag = newStep('remove_tag', DEFAULT_STYLE)
+  const wait = newStep('wait', DEFAULT_STYLE)
+  const other = newStep('apply_tag', DEFAULT_STYLE)
 
-  const between = insertStep(flow, { path: ROOT, at: 1 }, 'remove_tag')
-  const first = insertStep(flow, { path: ROOT, at: 0 }, 'wait')
-  const last = insertStep(flow, { path: ROOT, at: 2 }, 'apply_tag')
+  const between = insertStep(flow, { path: ROOT, at: 1 }, tag)
+  const first = insertStep(flow, { path: ROOT, at: 0 }, wait)
+  const last = insertStep(flow, { path: ROOT, at: 2 }, other)
 
-  expect(between.id).toMatch(UUID)
-  expect(pathInputOf(between.flow)?.steps).toEqual([
+  expect(tag.id).toMatch(UUID)
+  expect(pathInputOf(between)?.steps).toEqual([
     STEPS[0],
-    { id: between.id, type: 'remove_tag', tag: '' },
+    { id: tag.id, type: 'remove_tag', tag: '' },
     STEPS[1],
   ])
-  expect(pathInputOf(first.flow)?.steps.map((step) => step.id)).toEqual([
-    first.id,
+  expect(pathInputOf(first)?.steps.map((step) => step.id)).toEqual([
+    wait.id,
     stepId(11),
     stepId(12),
   ])
-  expect(pathInputOf(last.flow)?.steps.map((step) => step.id)).toEqual([
+  expect(pathInputOf(last)?.steps.map((step) => step.id)).toEqual([
     stepId(11),
     stepId(12),
-    last.id,
+    other.id,
   ])
-  expect(between.id).not.toBe(first.id)
-  expect(between.id).not.toBe(last.id)
-  expect(first.id).not.toBe(last.id)
+  expect(tag.id).not.toBe(wait.id)
+  expect(tag.id).not.toBe(other.id)
+  expect(wait.id).not.toBe(other.id)
 })
 
 test('a removed Step leaves the path, the others keeping their order', () => {
@@ -161,10 +165,12 @@ function branchOf(flow: Flow): BranchStep {
 test('a Step inserted into an empty path of a fork goes there', () => {
   const flow = flowOf(version(BRANCHING))
 
-  const inserted = insertStep(flow, { path: stepId(23), at: 0 }, 'end')
+  const end = newStep('end', DEFAULT_STYLE)
 
-  expect(pathInputOf(inserted.flow)?.steps[0]).toMatchObject({
-    otherwise: { id: stepId(23), steps: [{ id: inserted.id, type: 'end' }] },
+  const inserted = insertStep(flow, { path: stepId(23), at: 0 }, end)
+
+  expect(pathInputOf(inserted)?.steps[0]).toMatchObject({
+    otherwise: { id: stepId(23), steps: [{ id: end.id, type: 'end' }] },
   })
 })
 
@@ -183,7 +189,11 @@ test("a Branch's path is added before otherwise, moved and removed", () => {
 })
 
 test("a fork's Conditions and weights are set by path id, its paths' Steps left as they are", () => {
-  const flow = insertStep(flowOf(version(BRANCHING)), { path: stepId(21), at: 1 }, 'end').flow
+  const flow = insertStep(
+    flowOf(version(BRANCHING)),
+    { path: stepId(21), at: 1 },
+    newStep('end', DEFAULT_STYLE),
+  )
 
   const edited = updateFork(flow, stepId(20), [{ id: stepId(21), condition: BUYER }])
 
@@ -306,6 +316,8 @@ const WELCOME: AutomationStep = {
   id: stepId(30),
   type: 'email',
   subject: 'Welcome',
+  previewText: '',
+  style: DEFAULT_STYLE,
   body: '<p></p>',
   integrationId: null,
   doc: null,
@@ -327,7 +339,11 @@ test('switching a Wait for event to an open or click adds an empty unknown path,
   })
   // The Wait for event's paths, the only fork's: `arrived`, `timedOut` and the unknown path.
   const [, , unknown] = onClick.path.steps.flatMap((step) => forkPaths(step))
-  const filled = insertStep(onClick, { path: unknown?.id ?? '', at: 0 }, 'apply_tag').flow
+  const filled = insertStep(
+    onClick,
+    { path: unknown?.id ?? '', at: 0 },
+    newStep('apply_tag', DEFAULT_STYLE),
+  )
   const back = setAwaitedForm(filled, stepId(40), 'event')
 
   expect(pathInputOf(filled)?.steps[1]).toEqual({

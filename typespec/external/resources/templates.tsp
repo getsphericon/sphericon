@@ -18,16 +18,20 @@ model TemplateResource {
   @untrusted
   subject: string;
 
-  /** HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null */
+  /** The line an inbox shows after the subject; empty for none */
+  @untrusted
+  previewText: string;
+
+  /** The message's style, copied from the Brand kit when the template was made */
+  style: MessageStyle;
+
+  /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
   @untrusted
   body: string;
 
-  /** The editor's JSON document the body is built from; null while nothing is written */
+  /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
   @untrusted
-  doc: EditorDocument | null;
-
-  /** Version of the editor that rendered the document; null with it */
-  editorVersion: string | null;
+  doc: EmailBlock[] | null;
 
   /** Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it */
   authors: Author[];

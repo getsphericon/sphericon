@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/assert"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -17,8 +16,6 @@ import (
 // A domain error of the Broadcasts and Templates modules reads the same on the site and on the
 // external API: both render the module's own message, and none shows a package prefix. The
 // refusal is the surface's problem, whose detail problemDetail reads.
-
-var badDoc = map[string]jx.Raw{"type": jx.Raw(`"nope"`)}
 
 func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 	const missing = 99999
@@ -208,36 +205,52 @@ func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 	}
 }
 
-// An invalid document is refused with the reason the renderer gives, which both surfaces show.
+// An invalid document is refused with the reason the check gives at the field's path, which both
+// surfaces show.
 func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
+	t.Run("a Template's document of Email blocks", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		site := env.SiteActor(t, fixtures.OwnerJohnEmail)
+		ext := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite)
+		const bad = `[{"type":"heading","props":{"level":4}}]`
+
+		_, siteErr := site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
+			Name: "x", Doc: testhelper.SiteBlocks(t, bad),
+		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
+		_, extErr := ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
+			Name: "x", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad),
+		})
+
+		want, wantDetail := problemErrors(t, siteErr), problemDetail(t, siteErr)
+		assert.Contains(t, want, "doc[0].props.level")
+		extErrors, extDetail := problemErrors(t, extErr), problemDetail(t, extErr)
+		assert.Equal(t, wantDetail, extDetail)
+		assert.Equal(t, want, extErrors)
+	})
+	t.Run("a Broadcast's document of Email blocks", testInvalidBroadcastContentReadsTheSameOnBothSurfaces)
+}
+
+func testInvalidBroadcastContentReadsTheSameOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ext := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite, apitokens.ScopeBroadcastsWrite)
 	ws := siteapi.EntityId(fixtures.AcmeID)
+	const bad = `[{"type":"heading","props":{"level":4}}]`
 
 	_, err1 := site.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "x",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: siteapi.NewOptEditorDocument(badDoc)}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, bad)}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: ws})
 	_, err2 := ext.BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
 		Name:      "x",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: externalapi.NewOptEditorDocument(badDoc)}),
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad)}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
-	_, err3 := site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-		Name: "x", Doc: siteapi.NewOptNilEditorDocument(badDoc),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: ws})
-	_, err4 := ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
-		Name: "x", Doc: externalapi.NewOptEditorDocument(badDoc),
-	})
 
-	want := problemDetail(t, err1)
-	assert.Contains(t, want, "cannot be rendered")
-	extBroadcastDetail := problemDetail(t, err2)
-	assert.Equal(t, want, extBroadcastDetail)
-	siteTemplateDetail := problemDetail(t, err3)
-	assert.Equal(t, want, siteTemplateDetail)
-	extTemplateDetail := problemDetail(t, err4)
-	assert.Equal(t, want, extTemplateDetail)
+	want, wantDetail := problemErrors(t, err1), problemDetail(t, err1)
+	assert.Contains(t, want, "content.doc[0].props.level")
+	extErrors, extDetail := problemErrors(t, err2), problemDetail(t, err2)
+	assert.Equal(t, wantDetail, extDetail)
+	assert.Equal(t, want, extErrors)
 }

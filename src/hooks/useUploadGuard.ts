@@ -1,17 +1,19 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { uploading } from '../utils/messageDoc.ts'
 import { useNotify } from './useNotify.ts'
 
-// useUploadGuard returns the check that a message's picture is still uploading: while one of the
-// values is, it tells the Member so and answers true. Every write runs it (useResourceMutation),
-// since the message would point at a picture only this browser has; so does a dialog that would
-// take the editor away before the upload answers.
-export function useUploadGuard(): (values: unknown) => boolean {
+// useUploadGuard returns the check that a picture put into a message is still uploading: while one
+// is, it tells the Member so and answers true. BlockNote holds the picture's block with no address
+// until the upload answers, so a write made meanwhile would store an empty picture. Every write
+// runs it (useResourceMutation); so does a dialog that would take the editor away before the
+// upload answers, and with it the address it puts into the message.
+export function useUploadGuard(): () => boolean {
   const { t } = useTranslation()
   const notify = useNotify()
-  return (values) => {
-    if (!uploading(values)) {
+  const queryClient = useQueryClient()
+  return () => {
+    if (queryClient.isMutating({ predicate: (m) => m.meta?.messagePicture === true }) === 0) {
       return false
     }
     notify({

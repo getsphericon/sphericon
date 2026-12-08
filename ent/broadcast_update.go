@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
@@ -130,6 +131,38 @@ func (_u *BroadcastUpdate) SetNillableSubject(v *string) *BroadcastUpdate {
 // ClearSubject clears the value of the "subject" field.
 func (_u *BroadcastUpdate) ClearSubject() *BroadcastUpdate {
 	_u.mutation.ClearSubject()
+	return _u
+}
+
+// SetPreviewText sets the "preview_text" field.
+func (_u *BroadcastUpdate) SetPreviewText(v string) *BroadcastUpdate {
+	_u.mutation.SetPreviewText(v)
+	return _u
+}
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillablePreviewText(v *string) *BroadcastUpdate {
+	if v != nil {
+		_u.SetPreviewText(*v)
+	}
+	return _u
+}
+
+// ClearPreviewText clears the value of the "preview_text" field.
+func (_u *BroadcastUpdate) ClearPreviewText() *BroadcastUpdate {
+	_u.mutation.ClearPreviewText()
+	return _u
+}
+
+// SetStyle sets the "style" field.
+func (_u *BroadcastUpdate) SetStyle(v *emailblocks.Style) *BroadcastUpdate {
+	_u.mutation.SetStyle(v)
+	return _u
+}
+
+// ClearStyle clears the value of the "style" field.
+func (_u *BroadcastUpdate) ClearStyle() *BroadcastUpdate {
+	_u.mutation.ClearStyle()
 	return _u
 }
 
@@ -314,26 +347,6 @@ func (_u *BroadcastUpdate) AppendDoc(v json.RawMessage) *BroadcastUpdate {
 // ClearDoc clears the value of the "doc" field.
 func (_u *BroadcastUpdate) ClearDoc() *BroadcastUpdate {
 	_u.mutation.ClearDoc()
-	return _u
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (_u *BroadcastUpdate) SetEditorVersion(v string) *BroadcastUpdate {
-	_u.mutation.SetEditorVersion(v)
-	return _u
-}
-
-// SetNillableEditorVersion sets the "editor_version" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableEditorVersion(v *string) *BroadcastUpdate {
-	if v != nil {
-		_u.SetEditorVersion(*v)
-	}
-	return _u
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (_u *BroadcastUpdate) ClearEditorVersion() *BroadcastUpdate {
-	_u.mutation.ClearEditorVersion()
 	return _u
 }
 
@@ -723,6 +736,18 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.SubjectCleared() {
 		_spec.ClearField(broadcast.FieldSubject, field.TypeString)
 	}
+	if value, ok := _u.mutation.PreviewText(); ok {
+		_spec.SetField(broadcast.FieldPreviewText, field.TypeString, value)
+	}
+	if _u.mutation.PreviewTextCleared() {
+		_spec.ClearField(broadcast.FieldPreviewText, field.TypeString)
+	}
+	if value, ok := _u.mutation.Style(); ok {
+		_spec.SetField(broadcast.FieldStyle, field.TypeJSON, value)
+	}
+	if _u.mutation.StyleCleared() {
+		_spec.ClearField(broadcast.FieldStyle, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.FromName(); ok {
 		_spec.SetField(broadcast.FieldFromName, field.TypeString, value)
 	}
@@ -786,12 +811,6 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.DocCleared() {
 		_spec.ClearField(broadcast.FieldDoc, field.TypeJSON)
-	}
-	if value, ok := _u.mutation.EditorVersion(); ok {
-		_spec.SetField(broadcast.FieldEditorVersion, field.TypeString, value)
-	}
-	if _u.mutation.EditorVersionCleared() {
-		_spec.ClearField(broadcast.FieldEditorVersion, field.TypeString)
 	}
 	if value, ok := _u.mutation.Condition(); ok {
 		_spec.SetField(broadcast.FieldCondition, field.TypeJSON, value)
@@ -1093,6 +1112,38 @@ func (_u *BroadcastUpdateOne) ClearSubject() *BroadcastUpdateOne {
 	return _u
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (_u *BroadcastUpdateOne) SetPreviewText(v string) *BroadcastUpdateOne {
+	_u.mutation.SetPreviewText(v)
+	return _u
+}
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillablePreviewText(v *string) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetPreviewText(*v)
+	}
+	return _u
+}
+
+// ClearPreviewText clears the value of the "preview_text" field.
+func (_u *BroadcastUpdateOne) ClearPreviewText() *BroadcastUpdateOne {
+	_u.mutation.ClearPreviewText()
+	return _u
+}
+
+// SetStyle sets the "style" field.
+func (_u *BroadcastUpdateOne) SetStyle(v *emailblocks.Style) *BroadcastUpdateOne {
+	_u.mutation.SetStyle(v)
+	return _u
+}
+
+// ClearStyle clears the value of the "style" field.
+func (_u *BroadcastUpdateOne) ClearStyle() *BroadcastUpdateOne {
+	_u.mutation.ClearStyle()
+	return _u
+}
+
 // SetFromName sets the "from_name" field.
 func (_u *BroadcastUpdateOne) SetFromName(v string) *BroadcastUpdateOne {
 	_u.mutation.SetFromName(v)
@@ -1274,26 +1325,6 @@ func (_u *BroadcastUpdateOne) AppendDoc(v json.RawMessage) *BroadcastUpdateOne {
 // ClearDoc clears the value of the "doc" field.
 func (_u *BroadcastUpdateOne) ClearDoc() *BroadcastUpdateOne {
 	_u.mutation.ClearDoc()
-	return _u
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (_u *BroadcastUpdateOne) SetEditorVersion(v string) *BroadcastUpdateOne {
-	_u.mutation.SetEditorVersion(v)
-	return _u
-}
-
-// SetNillableEditorVersion sets the "editor_version" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableEditorVersion(v *string) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetEditorVersion(*v)
-	}
-	return _u
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (_u *BroadcastUpdateOne) ClearEditorVersion() *BroadcastUpdateOne {
-	_u.mutation.ClearEditorVersion()
 	return _u
 }
 
@@ -1713,6 +1744,18 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	if _u.mutation.SubjectCleared() {
 		_spec.ClearField(broadcast.FieldSubject, field.TypeString)
 	}
+	if value, ok := _u.mutation.PreviewText(); ok {
+		_spec.SetField(broadcast.FieldPreviewText, field.TypeString, value)
+	}
+	if _u.mutation.PreviewTextCleared() {
+		_spec.ClearField(broadcast.FieldPreviewText, field.TypeString)
+	}
+	if value, ok := _u.mutation.Style(); ok {
+		_spec.SetField(broadcast.FieldStyle, field.TypeJSON, value)
+	}
+	if _u.mutation.StyleCleared() {
+		_spec.ClearField(broadcast.FieldStyle, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.FromName(); ok {
 		_spec.SetField(broadcast.FieldFromName, field.TypeString, value)
 	}
@@ -1776,12 +1819,6 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	}
 	if _u.mutation.DocCleared() {
 		_spec.ClearField(broadcast.FieldDoc, field.TypeJSON)
-	}
-	if value, ok := _u.mutation.EditorVersion(); ok {
-		_spec.SetField(broadcast.FieldEditorVersion, field.TypeString, value)
-	}
-	if _u.mutation.EditorVersionCleared() {
-		_spec.ClearField(broadcast.FieldEditorVersion, field.TypeString)
 	}
 	if value, ok := _u.mutation.Condition(); ok {
 		_spec.SetField(broadcast.FieldCondition, field.TypeJSON, value)

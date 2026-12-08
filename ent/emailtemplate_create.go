@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 )
 
 // EmailTemplateCreate is the builder for creating a EmailTemplate entity.
@@ -94,6 +95,26 @@ func (_c *EmailTemplateCreate) SetNillableSubject(v *string) *EmailTemplateCreat
 	return _c
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (_c *EmailTemplateCreate) SetPreviewText(v string) *EmailTemplateCreate {
+	_c.mutation.SetPreviewText(v)
+	return _c
+}
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (_c *EmailTemplateCreate) SetNillablePreviewText(v *string) *EmailTemplateCreate {
+	if v != nil {
+		_c.SetPreviewText(*v)
+	}
+	return _c
+}
+
+// SetStyle sets the "style" field.
+func (_c *EmailTemplateCreate) SetStyle(v emailblocks.Style) *EmailTemplateCreate {
+	_c.mutation.SetStyle(v)
+	return _c
+}
+
 // SetBody sets the "body" field.
 func (_c *EmailTemplateCreate) SetBody(v string) *EmailTemplateCreate {
 	_c.mutation.SetBody(v)
@@ -111,20 +132,6 @@ func (_c *EmailTemplateCreate) SetNillableBody(v *string) *EmailTemplateCreate {
 // SetDoc sets the "doc" field.
 func (_c *EmailTemplateCreate) SetDoc(v json.RawMessage) *EmailTemplateCreate {
 	_c.mutation.SetDoc(v)
-	return _c
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (_c *EmailTemplateCreate) SetEditorVersion(v string) *EmailTemplateCreate {
-	_c.mutation.SetEditorVersion(v)
-	return _c
-}
-
-// SetNillableEditorVersion sets the "editor_version" field if the given value is not nil.
-func (_c *EmailTemplateCreate) SetNillableEditorVersion(v *string) *EmailTemplateCreate {
-	if v != nil {
-		_c.SetEditorVersion(*v)
-	}
 	return _c
 }
 
@@ -224,6 +231,10 @@ func (_c *EmailTemplateCreate) defaults() {
 		v := emailtemplate.DefaultSubject
 		_c.mutation.SetSubject(v)
 	}
+	if _, ok := _c.mutation.PreviewText(); !ok {
+		v := emailtemplate.DefaultPreviewText
+		_c.mutation.SetPreviewText(v)
+	}
 	if _, ok := _c.mutation.Body(); !ok {
 		v := emailtemplate.DefaultBody
 		_c.mutation.SetBody(v)
@@ -259,6 +270,12 @@ func (_c *EmailTemplateCreate) check() error {
 	}
 	if _, ok := _c.mutation.Subject(); !ok {
 		return &ValidationError{Name: "subject", err: errors.New(`ent: missing required field "EmailTemplate.subject"`)}
+	}
+	if _, ok := _c.mutation.PreviewText(); !ok {
+		return &ValidationError{Name: "preview_text", err: errors.New(`ent: missing required field "EmailTemplate.preview_text"`)}
+	}
+	if _, ok := _c.mutation.Style(); !ok {
+		return &ValidationError{Name: "style", err: errors.New(`ent: missing required field "EmailTemplate.style"`)}
 	}
 	if _, ok := _c.mutation.Body(); !ok {
 		return &ValidationError{Name: "body", err: errors.New(`ent: missing required field "EmailTemplate.body"`)}
@@ -319,6 +336,14 @@ func (_c *EmailTemplateCreate) createSpec() (*EmailTemplate, *sqlgraph.CreateSpe
 		_spec.SetField(emailtemplate.FieldSubject, field.TypeString, value)
 		_node.Subject = value
 	}
+	if value, ok := _c.mutation.PreviewText(); ok {
+		_spec.SetField(emailtemplate.FieldPreviewText, field.TypeString, value)
+		_node.PreviewText = value
+	}
+	if value, ok := _c.mutation.Style(); ok {
+		_spec.SetField(emailtemplate.FieldStyle, field.TypeJSON, value)
+		_node.Style = value
+	}
 	if value, ok := _c.mutation.Body(); ok {
 		_spec.SetField(emailtemplate.FieldBody, field.TypeString, value)
 		_node.Body = value
@@ -326,10 +351,6 @@ func (_c *EmailTemplateCreate) createSpec() (*EmailTemplate, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.Doc(); ok {
 		_spec.SetField(emailtemplate.FieldDoc, field.TypeJSON, value)
 		_node.Doc = value
-	}
-	if value, ok := _c.mutation.EditorVersion(); ok {
-		_spec.SetField(emailtemplate.FieldEditorVersion, field.TypeString, value)
-		_node.EditorVersion = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -498,6 +519,30 @@ func (u *EmailTemplateUpsert) UpdateSubject() *EmailTemplateUpsert {
 	return u
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (u *EmailTemplateUpsert) SetPreviewText(v string) *EmailTemplateUpsert {
+	u.Set(emailtemplate.FieldPreviewText, v)
+	return u
+}
+
+// UpdatePreviewText sets the "preview_text" field to the value that was provided on create.
+func (u *EmailTemplateUpsert) UpdatePreviewText() *EmailTemplateUpsert {
+	u.SetExcluded(emailtemplate.FieldPreviewText)
+	return u
+}
+
+// SetStyle sets the "style" field.
+func (u *EmailTemplateUpsert) SetStyle(v emailblocks.Style) *EmailTemplateUpsert {
+	u.Set(emailtemplate.FieldStyle, v)
+	return u
+}
+
+// UpdateStyle sets the "style" field to the value that was provided on create.
+func (u *EmailTemplateUpsert) UpdateStyle() *EmailTemplateUpsert {
+	u.SetExcluded(emailtemplate.FieldStyle)
+	return u
+}
+
 // SetBody sets the "body" field.
 func (u *EmailTemplateUpsert) SetBody(v string) *EmailTemplateUpsert {
 	u.Set(emailtemplate.FieldBody, v)
@@ -525,24 +570,6 @@ func (u *EmailTemplateUpsert) UpdateDoc() *EmailTemplateUpsert {
 // ClearDoc clears the value of the "doc" field.
 func (u *EmailTemplateUpsert) ClearDoc() *EmailTemplateUpsert {
 	u.SetNull(emailtemplate.FieldDoc)
-	return u
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (u *EmailTemplateUpsert) SetEditorVersion(v string) *EmailTemplateUpsert {
-	u.Set(emailtemplate.FieldEditorVersion, v)
-	return u
-}
-
-// UpdateEditorVersion sets the "editor_version" field to the value that was provided on create.
-func (u *EmailTemplateUpsert) UpdateEditorVersion() *EmailTemplateUpsert {
-	u.SetExcluded(emailtemplate.FieldEditorVersion)
-	return u
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (u *EmailTemplateUpsert) ClearEditorVersion() *EmailTemplateUpsert {
-	u.SetNull(emailtemplate.FieldEditorVersion)
 	return u
 }
 
@@ -674,6 +701,34 @@ func (u *EmailTemplateUpsertOne) UpdateSubject() *EmailTemplateUpsertOne {
 	})
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (u *EmailTemplateUpsertOne) SetPreviewText(v string) *EmailTemplateUpsertOne {
+	return u.Update(func(s *EmailTemplateUpsert) {
+		s.SetPreviewText(v)
+	})
+}
+
+// UpdatePreviewText sets the "preview_text" field to the value that was provided on create.
+func (u *EmailTemplateUpsertOne) UpdatePreviewText() *EmailTemplateUpsertOne {
+	return u.Update(func(s *EmailTemplateUpsert) {
+		s.UpdatePreviewText()
+	})
+}
+
+// SetStyle sets the "style" field.
+func (u *EmailTemplateUpsertOne) SetStyle(v emailblocks.Style) *EmailTemplateUpsertOne {
+	return u.Update(func(s *EmailTemplateUpsert) {
+		s.SetStyle(v)
+	})
+}
+
+// UpdateStyle sets the "style" field to the value that was provided on create.
+func (u *EmailTemplateUpsertOne) UpdateStyle() *EmailTemplateUpsertOne {
+	return u.Update(func(s *EmailTemplateUpsert) {
+		s.UpdateStyle()
+	})
+}
+
 // SetBody sets the "body" field.
 func (u *EmailTemplateUpsertOne) SetBody(v string) *EmailTemplateUpsertOne {
 	return u.Update(func(s *EmailTemplateUpsert) {
@@ -706,27 +761,6 @@ func (u *EmailTemplateUpsertOne) UpdateDoc() *EmailTemplateUpsertOne {
 func (u *EmailTemplateUpsertOne) ClearDoc() *EmailTemplateUpsertOne {
 	return u.Update(func(s *EmailTemplateUpsert) {
 		s.ClearDoc()
-	})
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (u *EmailTemplateUpsertOne) SetEditorVersion(v string) *EmailTemplateUpsertOne {
-	return u.Update(func(s *EmailTemplateUpsert) {
-		s.SetEditorVersion(v)
-	})
-}
-
-// UpdateEditorVersion sets the "editor_version" field to the value that was provided on create.
-func (u *EmailTemplateUpsertOne) UpdateEditorVersion() *EmailTemplateUpsertOne {
-	return u.Update(func(s *EmailTemplateUpsert) {
-		s.UpdateEditorVersion()
-	})
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (u *EmailTemplateUpsertOne) ClearEditorVersion() *EmailTemplateUpsertOne {
-	return u.Update(func(s *EmailTemplateUpsert) {
-		s.ClearEditorVersion()
 	})
 }
 
@@ -1024,6 +1058,34 @@ func (u *EmailTemplateUpsertBulk) UpdateSubject() *EmailTemplateUpsertBulk {
 	})
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (u *EmailTemplateUpsertBulk) SetPreviewText(v string) *EmailTemplateUpsertBulk {
+	return u.Update(func(s *EmailTemplateUpsert) {
+		s.SetPreviewText(v)
+	})
+}
+
+// UpdatePreviewText sets the "preview_text" field to the value that was provided on create.
+func (u *EmailTemplateUpsertBulk) UpdatePreviewText() *EmailTemplateUpsertBulk {
+	return u.Update(func(s *EmailTemplateUpsert) {
+		s.UpdatePreviewText()
+	})
+}
+
+// SetStyle sets the "style" field.
+func (u *EmailTemplateUpsertBulk) SetStyle(v emailblocks.Style) *EmailTemplateUpsertBulk {
+	return u.Update(func(s *EmailTemplateUpsert) {
+		s.SetStyle(v)
+	})
+}
+
+// UpdateStyle sets the "style" field to the value that was provided on create.
+func (u *EmailTemplateUpsertBulk) UpdateStyle() *EmailTemplateUpsertBulk {
+	return u.Update(func(s *EmailTemplateUpsert) {
+		s.UpdateStyle()
+	})
+}
+
 // SetBody sets the "body" field.
 func (u *EmailTemplateUpsertBulk) SetBody(v string) *EmailTemplateUpsertBulk {
 	return u.Update(func(s *EmailTemplateUpsert) {
@@ -1056,27 +1118,6 @@ func (u *EmailTemplateUpsertBulk) UpdateDoc() *EmailTemplateUpsertBulk {
 func (u *EmailTemplateUpsertBulk) ClearDoc() *EmailTemplateUpsertBulk {
 	return u.Update(func(s *EmailTemplateUpsert) {
 		s.ClearDoc()
-	})
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (u *EmailTemplateUpsertBulk) SetEditorVersion(v string) *EmailTemplateUpsertBulk {
-	return u.Update(func(s *EmailTemplateUpsert) {
-		s.SetEditorVersion(v)
-	})
-}
-
-// UpdateEditorVersion sets the "editor_version" field to the value that was provided on create.
-func (u *EmailTemplateUpsertBulk) UpdateEditorVersion() *EmailTemplateUpsertBulk {
-	return u.Update(func(s *EmailTemplateUpsert) {
-		s.UpdateEditorVersion()
-	})
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (u *EmailTemplateUpsertBulk) ClearEditorVersion() *EmailTemplateUpsertBulk {
-	return u.Update(func(s *EmailTemplateUpsert) {
-		s.ClearEditorVersion()
 	})
 }
 

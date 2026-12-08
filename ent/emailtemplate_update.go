@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 )
 
 // EmailTemplateUpdate is the builder for updating EmailTemplate entities.
@@ -103,6 +104,34 @@ func (_u *EmailTemplateUpdate) SetNillableSubject(v *string) *EmailTemplateUpdat
 	return _u
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (_u *EmailTemplateUpdate) SetPreviewText(v string) *EmailTemplateUpdate {
+	_u.mutation.SetPreviewText(v)
+	return _u
+}
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (_u *EmailTemplateUpdate) SetNillablePreviewText(v *string) *EmailTemplateUpdate {
+	if v != nil {
+		_u.SetPreviewText(*v)
+	}
+	return _u
+}
+
+// SetStyle sets the "style" field.
+func (_u *EmailTemplateUpdate) SetStyle(v emailblocks.Style) *EmailTemplateUpdate {
+	_u.mutation.SetStyle(v)
+	return _u
+}
+
+// SetNillableStyle sets the "style" field if the given value is not nil.
+func (_u *EmailTemplateUpdate) SetNillableStyle(v *emailblocks.Style) *EmailTemplateUpdate {
+	if v != nil {
+		_u.SetStyle(*v)
+	}
+	return _u
+}
+
 // SetBody sets the "body" field.
 func (_u *EmailTemplateUpdate) SetBody(v string) *EmailTemplateUpdate {
 	_u.mutation.SetBody(v)
@@ -132,26 +161,6 @@ func (_u *EmailTemplateUpdate) AppendDoc(v json.RawMessage) *EmailTemplateUpdate
 // ClearDoc clears the value of the "doc" field.
 func (_u *EmailTemplateUpdate) ClearDoc() *EmailTemplateUpdate {
 	_u.mutation.ClearDoc()
-	return _u
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (_u *EmailTemplateUpdate) SetEditorVersion(v string) *EmailTemplateUpdate {
-	_u.mutation.SetEditorVersion(v)
-	return _u
-}
-
-// SetNillableEditorVersion sets the "editor_version" field if the given value is not nil.
-func (_u *EmailTemplateUpdate) SetNillableEditorVersion(v *string) *EmailTemplateUpdate {
-	if v != nil {
-		_u.SetEditorVersion(*v)
-	}
-	return _u
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (_u *EmailTemplateUpdate) ClearEditorVersion() *EmailTemplateUpdate {
-	_u.mutation.ClearEditorVersion()
 	return _u
 }
 
@@ -319,6 +328,12 @@ func (_u *EmailTemplateUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.Subject(); ok {
 		_spec.SetField(emailtemplate.FieldSubject, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.PreviewText(); ok {
+		_spec.SetField(emailtemplate.FieldPreviewText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Style(); ok {
+		_spec.SetField(emailtemplate.FieldStyle, field.TypeJSON, value)
+	}
 	if value, ok := _u.mutation.Body(); ok {
 		_spec.SetField(emailtemplate.FieldBody, field.TypeString, value)
 	}
@@ -332,12 +347,6 @@ func (_u *EmailTemplateUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.DocCleared() {
 		_spec.ClearField(emailtemplate.FieldDoc, field.TypeJSON)
-	}
-	if value, ok := _u.mutation.EditorVersion(); ok {
-		_spec.SetField(emailtemplate.FieldEditorVersion, field.TypeString, value)
-	}
-	if _u.mutation.EditorVersionCleared() {
-		_spec.ClearField(emailtemplate.FieldEditorVersion, field.TypeString)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -533,6 +542,34 @@ func (_u *EmailTemplateUpdateOne) SetNillableSubject(v *string) *EmailTemplateUp
 	return _u
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (_u *EmailTemplateUpdateOne) SetPreviewText(v string) *EmailTemplateUpdateOne {
+	_u.mutation.SetPreviewText(v)
+	return _u
+}
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (_u *EmailTemplateUpdateOne) SetNillablePreviewText(v *string) *EmailTemplateUpdateOne {
+	if v != nil {
+		_u.SetPreviewText(*v)
+	}
+	return _u
+}
+
+// SetStyle sets the "style" field.
+func (_u *EmailTemplateUpdateOne) SetStyle(v emailblocks.Style) *EmailTemplateUpdateOne {
+	_u.mutation.SetStyle(v)
+	return _u
+}
+
+// SetNillableStyle sets the "style" field if the given value is not nil.
+func (_u *EmailTemplateUpdateOne) SetNillableStyle(v *emailblocks.Style) *EmailTemplateUpdateOne {
+	if v != nil {
+		_u.SetStyle(*v)
+	}
+	return _u
+}
+
 // SetBody sets the "body" field.
 func (_u *EmailTemplateUpdateOne) SetBody(v string) *EmailTemplateUpdateOne {
 	_u.mutation.SetBody(v)
@@ -562,26 +599,6 @@ func (_u *EmailTemplateUpdateOne) AppendDoc(v json.RawMessage) *EmailTemplateUpd
 // ClearDoc clears the value of the "doc" field.
 func (_u *EmailTemplateUpdateOne) ClearDoc() *EmailTemplateUpdateOne {
 	_u.mutation.ClearDoc()
-	return _u
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (_u *EmailTemplateUpdateOne) SetEditorVersion(v string) *EmailTemplateUpdateOne {
-	_u.mutation.SetEditorVersion(v)
-	return _u
-}
-
-// SetNillableEditorVersion sets the "editor_version" field if the given value is not nil.
-func (_u *EmailTemplateUpdateOne) SetNillableEditorVersion(v *string) *EmailTemplateUpdateOne {
-	if v != nil {
-		_u.SetEditorVersion(*v)
-	}
-	return _u
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (_u *EmailTemplateUpdateOne) ClearEditorVersion() *EmailTemplateUpdateOne {
-	_u.mutation.ClearEditorVersion()
 	return _u
 }
 
@@ -779,6 +796,12 @@ func (_u *EmailTemplateUpdateOne) sqlSave(ctx context.Context) (_node *EmailTemp
 	if value, ok := _u.mutation.Subject(); ok {
 		_spec.SetField(emailtemplate.FieldSubject, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.PreviewText(); ok {
+		_spec.SetField(emailtemplate.FieldPreviewText, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Style(); ok {
+		_spec.SetField(emailtemplate.FieldStyle, field.TypeJSON, value)
+	}
 	if value, ok := _u.mutation.Body(); ok {
 		_spec.SetField(emailtemplate.FieldBody, field.TypeString, value)
 	}
@@ -792,12 +815,6 @@ func (_u *EmailTemplateUpdateOne) sqlSave(ctx context.Context) (_node *EmailTemp
 	}
 	if _u.mutation.DocCleared() {
 		_spec.ClearField(emailtemplate.FieldDoc, field.TypeJSON)
-	}
-	if value, ok := _u.mutation.EditorVersion(); ok {
-		_spec.SetField(emailtemplate.FieldEditorVersion, field.TypeString, value)
-	}
-	if _u.mutation.EditorVersionCleared() {
-		_spec.ClearField(emailtemplate.FieldEditorVersion, field.TypeString)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{

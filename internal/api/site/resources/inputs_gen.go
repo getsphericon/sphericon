@@ -46,6 +46,7 @@ import (
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	csvimport "github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
+	emailblocks "github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	httpspec "github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -713,9 +714,11 @@ func (c *InputsImpl) DateTriggerIn(source site.DateTriggerInput) datetrigger.Dat
 func (c *InputsImpl) EmailBroadcastContentIn(source site.EmailBroadcastContentInput) broadcasts.EmailContentInput {
 	var broadcastsEmailContentInput broadcasts.EmailContentInput
 	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
+	broadcastsEmailContentInput.PreviewText = previewTextIn(source.PreviewText)
+	broadcastsEmailContentInput.Style = styleIn(c, source.Style)
 	broadcastsEmailContentInput.FromName = nilStringPtrIn(source.FromName)
 	broadcastsEmailContentInput.FromEmail = nilEmailPtrIn(source.FromEmail)
-	broadcastsEmailContentInput.Doc = documentIn(source.Doc)
+	broadcastsEmailContentInput.Doc = emailBlocksIn(source.Doc)
 	return broadcastsEmailContentInput
 }
 func (c *InputsImpl) EmailBroadcastCreate(source *site.SiteCreateEmailBroadcastInput) broadcasts.CreateInput {
@@ -748,13 +751,23 @@ func (c *InputsImpl) EmailChange(source *site.SiteEmailChangeInput) users.EmailC
 	}
 	return usersEmailChangeInput
 }
+func (c *InputsImpl) EmailPreview(source *site.SitePreviewEmailInput) brandkits.PreviewInput {
+	var brandkitsPreviewInput brandkits.PreviewInput
+	if source != nil {
+		brandkitsPreviewInput.PreviewText = previewTextIn((*source).PreviewText)
+		brandkitsPreviewInput.Style = styleIn(c, (*source).Style)
+		brandkitsPreviewInput.Doc = blocksOf((*source).Doc)
+	}
+	return brandkitsPreviewInput
+}
 func (c *InputsImpl) EmailStepIn(source site.EmailStepInput) automationstep.Email {
 	var automationstepEmail automationstep.Email
 	automationstepEmail.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	automationstepEmail.Subject = source.Subject
+	automationstepEmail.PreviewText = previewTextIn(source.PreviewText)
+	automationstepEmail.Style = styleIn(c, source.Style)
 	// automationstepEmail.Body: ignore
-	automationstepEmail.Doc = nilDocumentIn(source.Doc)
-	// automationstepEmail.EditorVersion: ignore
+	automationstepEmail.Doc = blocksIn(source.Doc)
 	return automationstepEmail
 }
 func (c *InputsImpl) EmailTestAddress(source *site.SiteTestSendEmailBroadcastInput) outboundmessages.EmailTestAddress {
@@ -1002,6 +1015,17 @@ func (c *InputsImpl) MessageEngagementIn(source site.MessageEngagement) conditio
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return conditiontreeEngagement
+}
+func (c *InputsImpl) MessageStyleIn(source site.MessageStyleInput) emailblocks.Style {
+	var emailblocksStyle emailblocks.Style
+	emailblocksStyle.BackgroundColor = c.siteapiHexColorToString(source.BackgroundColor)
+	emailblocksStyle.TextColor = c.siteapiHexColorToString(source.TextColor)
+	emailblocksStyle.AccentColor = c.siteapiHexColorToString(source.AccentColor)
+	emailblocksStyle.ButtonTextColor = c.siteapiHexColorToString(source.ButtonTextColor)
+	emailblocksStyle.HeadingFont = c.siteapiFontFamilyToString(source.HeadingFont)
+	emailblocksStyle.BodyFont = c.siteapiFontFamilyToString(source.BodyFont)
+	emailblocksStyle.ButtonRadius = int32ToInt(source.ButtonRadius)
+	return emailblocksStyle
 }
 func (c *InputsImpl) OptionalConsentChange(source *site.SiteOptionalConsentChange) consentrecords.SetOptionalConsentInput {
 	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
@@ -1534,9 +1558,11 @@ func (c *InputsImpl) SignupSurvey(source *site.SiteSignupSurveyInput) signupsurv
 func (c *InputsImpl) SiteEmailBroadcastContentPatch(source site.SiteEmailBroadcastContentInput) broadcasts.EmailContentPatch {
 	var broadcastsEmailContentPatch broadcasts.EmailContentPatch
 	broadcastsEmailContentPatch.Subject = stringSet(source.Subject)
+	broadcastsEmailContentPatch.PreviewText = previewTextSet(source.PreviewText)
+	broadcastsEmailContentPatch.Style = styleSet(c, source.Style)
 	broadcastsEmailContentPatch.FromName = emptyClears(source.FromName)
 	broadcastsEmailContentPatch.FromEmail = emptyClears(source.FromEmail)
-	broadcastsEmailContentPatch.Doc = siteDocPatch(source)
+	broadcastsEmailContentPatch.Doc = blocksPatch(source.Doc)
 	return broadcastsEmailContentPatch
 }
 func (c *InputsImpl) SiteSmsBroadcastContentPatch(source site.SiteSmsBroadcastContentInput) broadcasts.SMSContentPatch {
@@ -1727,7 +1753,9 @@ func (c *InputsImpl) TemplateCreate(source *site.SiteCreateTemplateInput) emailt
 	if source != nil {
 		emailtemplatesCreateInput.Name = nameIn((*source).Name)
 		emailtemplatesCreateInput.Subject = stringPtrIn((*source).Subject)
-		emailtemplatesCreateInput.Doc = nilDocumentIn((*source).Doc)
+		emailtemplatesCreateInput.PreviewText = previewTextIn((*source).PreviewText)
+		emailtemplatesCreateInput.Style = styleIn(c, (*source).Style)
+		emailtemplatesCreateInput.Doc = blocksIn((*source).Doc)
 	}
 	return emailtemplatesCreateInput
 }
@@ -1737,7 +1765,9 @@ func (c *InputsImpl) TemplateUpdate(source *site.SiteUpdateTemplateInput) emailt
 		emailtemplatesUpdateInput.Revision = noRevision((*source).Revision)
 		emailtemplatesUpdateInput.Name = namePatch((*source).Name)
 		emailtemplatesUpdateInput.Subject = stringPatch((*source).Subject)
-		emailtemplatesUpdateInput.Doc = nilDocumentPatch((*source).Doc)
+		emailtemplatesUpdateInput.PreviewText = previewTextPatch((*source).PreviewText)
+		emailtemplatesUpdateInput.Style = stylePatch(c, (*source).Style)
+		emailtemplatesUpdateInput.Doc = blocksPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput
 }

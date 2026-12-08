@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -122,7 +123,6 @@ import (
 // goverter:extend automationStepsIn
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
-// goverter:extend documentIn
 // goverter:extend objectIn
 // goverter:extend objectPatch
 // goverter:extend signupSourcePtrIn
@@ -203,12 +203,22 @@ type Inputs interface {
 	// goverter:ignore Flow Session
 	SigninCallback(source siteapi.SiteAuthSigninCallbackParams) signup.ProviderSignInInput
 
-	// A Template's document, from which the server renders its body (ADR 0216); the body an update
+	// A Template's content, from which the server renders its body (ADR 0218); the body an update
 	// takes with the read is not read (ADR 0206).
-	// goverter:map Doc | nilDocumentIn
+	// goverter:map Doc | blocksIn
+	// goverter:map Style | styleIn
+	// goverter:map PreviewText | previewTextIn
 	TemplateCreate(source *siteapi.SiteCreateTemplateInput) emailtemplates.CreateInput
-	// goverter:map Doc | nilDocumentPatch
+	// goverter:map Doc | blocksPatch
+	// goverter:map Style | stylePatch
+	// goverter:map PreviewText | previewTextPatch
 	TemplateUpdate(source *siteapi.SiteUpdateTemplateInput) emailtemplates.UpdateInput
+	MessageStyleIn(source siteapi.MessageStyleInput) emailblocks.Style
+	// What a message's editor holds, unsaved, for its Preview (ADR 0218).
+	// goverter:map Doc | blocksOf
+	// goverter:map Style | styleIn
+	// goverter:map PreviewText | previewTextIn
+	EmailPreview(source *siteapi.SitePreviewEmailInput) brandkits.PreviewInput
 
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt
@@ -270,12 +280,14 @@ type Inputs interface {
 	TelegramBroadcastUpdate(source *siteapi.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput
 
 	// The content of each Channel's update, written whole: each field is set, an empty sender clears
-	// it, and a document is written, from which the server renders the body; the body the content
-	// takes with the read is not read.
+	// it, and the document, its style and its preview text are written, from which the server renders
+	// the body (ADR 0218); the body the content takes with the read is not read.
 	// goverter:map Subject | stringSet
+	// goverter:map PreviewText | previewTextSet
+	// goverter:map Style | styleSet
+	// goverter:map Doc | blocksPatch
 	// goverter:map FromName | emptyClears
 	// goverter:map FromEmail | emptyClears
-	// goverter:map . Doc | siteDocPatch
 	SiteEmailBroadcastContentPatch(source siteapi.SiteEmailBroadcastContentInput) broadcasts.EmailContentPatch
 	// goverter:map Text | stringSet
 	// goverter:map ImageUrl ImageURL | stringSet
@@ -286,7 +298,10 @@ type Inputs interface {
 	// goverter:map Text | stringSet
 	// goverter:map LinkTracking | boolSet
 	SiteSmsBroadcastContentPatch(source siteapi.SiteSmsBroadcastContentInput) broadcasts.SMSContentPatch
-	// The content of each Channel's create.
+	// The content of each Channel's create; an email one without a style takes the Brand kit's.
+	// goverter:map Doc | emailBlocksIn
+	// goverter:map Style | styleIn
+	// goverter:map PreviewText | previewTextIn
 	EmailBroadcastContentIn(source siteapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
 	TelegramBroadcastContentIn(source siteapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
 	SmsBroadcastContentIn(source siteapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
@@ -422,10 +437,12 @@ type Inputs interface {
 	// A version's root path; each Step is picked by automationStepIn.
 	AutomationPath(source siteapi.AutomationPathInput) (automationstep.Path, error)
 	// The arms of a Step, which automationStepIn picks; the Step's id is the arm's, which it
-	// takes. The body and the editor version are the save's own: the module renders the document
-	// to the body and stamps it (ADR 0216).
-	// goverter:ignore Body EditorVersion
-	// goverter:map Doc | nilDocumentIn
+	// takes. The body is the save's own: the module renders it from the step's content (ADR 0218).
+	// A step without a style takes the Brand kit's (styleIn).
+	// goverter:ignore Body
+	// goverter:map Doc | blocksIn
+	// goverter:map Style | styleIn
+	// goverter:map PreviewText | previewTextIn
 	EmailStepIn(source siteapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source siteapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source siteapi.SmsStepInput) automationstep.SMS
@@ -1069,10 +1086,6 @@ func ruleConditionSetIn(in siteapi.RuleConditionInput) (*conditiontree.Rule, err
 	return &cond, nil
 }
 
-// documentIn is the editor document of a write as the JSON the modules render; nil when the
-// request names none.
-func documentIn(o siteapi.OptEditorDocument) json.RawMessage { return convert.DocJSON(o.Value, o.Set) }
-
 // objectIn is an opaque object of a write as plain values; nil when absent.
 func objectIn(o siteapi.OptJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
 
@@ -1200,26 +1213,49 @@ func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]tele
 	return patch.Set(lo.FromPtr(buttonsPtrIn(c, list)))
 }
 
-// nilDocumentIn and nilDocumentPatch are a message's document: null, as absent, writes none, and
-// an update keeps the stored one.
-func nilDocumentIn(o siteapi.OptNilEditorDocument) json.RawMessage {
-	return convert.DocJSON(o.Value, o.Set && !o.Null)
+// blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): null, as absent,
+// writes none, and an update keeps the stored one.
+func blocksIn(o siteapi.OptNilEmailBlockArray) json.RawMessage {
+	return convert.BlocksJSON(o.Value, o.Set && !o.Null)
 }
 
-func nilDocumentPatch(o siteapi.OptNilEditorDocument) patch.Field[json.RawMessage] {
+func blocksPatch(o siteapi.OptNilEmailBlockArray) patch.Field[json.RawMessage] {
 	if !o.Set || o.Null {
 		return patch.Keep[json.RawMessage]()
 	}
-	return patch.Set(convert.DocJSON(o.Value, true))
+	return patch.Set(convert.BlocksJSON(o.Value, true))
 }
 
-// siteDocPatch is an email's document: null keeps the stored one.
-func siteDocPatch(e siteapi.SiteEmailBroadcastContentInput) patch.Field[json.RawMessage] {
-	if e.Doc.Null {
-		return patch.Keep[json.RawMessage]()
-	}
-	return patch.Set(convert.DocJSON(e.Doc.Value, true))
+// blocksOf is a document of Email blocks a request requires.
+func blocksOf(doc []siteapi.EmailBlock) json.RawMessage { return convert.BlocksJSON(doc, true) }
+
+// styleIn and stylePatch are a message's style: absent, a create takes the Brand kit's and an update
+// keeps the stored one.
+func styleIn(c Inputs, o siteapi.OptMessageStyleInput) *emailblocks.Style {
+	return convert.PtrVia(o, c.MessageStyleIn)
 }
+
+func stylePatch(c Inputs, o siteapi.OptMessageStyleInput) patch.Field[emailblocks.Style] {
+	return patch.FromPtr(styleIn(c, o))
+}
+
+// previewTextIn and previewTextPatch are a message's preview text: absent, a create has none and an
+// update keeps the stored one.
+func previewTextIn(o siteapi.OptPreviewText) string { return string(o.Or("")) }
+
+func previewTextPatch(o siteapi.OptPreviewText) patch.Field[string] { return convert.StringPatch(o) }
+
+// emailBlocksIn is the document of Email blocks of a Broadcast's create: absent writes none.
+func emailBlocksIn(doc []siteapi.EmailBlock) json.RawMessage {
+	return convert.BlocksJSON(doc, doc != nil)
+}
+
+// styleSet and previewTextSet are a Broadcast's email content written whole (ADR 0203).
+func styleSet(c Inputs, style siteapi.MessageStyleInput) patch.Field[emailblocks.Style] {
+	return patch.Set(c.MessageStyleIn(style))
+}
+
+func previewTextSet(v siteapi.PreviewText) patch.Field[string] { return patch.Set(string(v)) }
 
 // nameSet is the name of a write that takes it whole.
 func nameSet(n siteapi.Name) patch.Field[string] { return patch.Set(string(n)) }

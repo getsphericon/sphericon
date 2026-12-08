@@ -1012,6 +1012,12 @@ func ScopedEntities() []*ScopedEntity {
 				if src.Subject != nil {
 					b.SetSubject(*src.Subject)
 				}
+				if src.PreviewText != nil {
+					b.SetPreviewText(*src.PreviewText)
+				}
+				if !reflect.ValueOf(src.Style).IsZero() {
+					b.SetStyle(src.Style)
+				}
 				if src.FromName != nil {
 					b.SetFromName(*src.FromName)
 				}
@@ -1037,9 +1043,6 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if !reflect.ValueOf(src.Doc).IsZero() {
 					b.SetDoc(src.Doc)
-				}
-				if src.EditorVersion != nil {
-					b.SetEditorVersion(*src.EditorVersion)
 				}
 				if src.SegmentID != nil {
 					b.SetSegmentID(remap("Segment", *src.SegmentID))
@@ -1905,12 +1908,11 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
 				b.SetSubject(src.Subject)
+				b.SetPreviewText(src.PreviewText)
+				b.SetStyle(src.Style)
 				b.SetBody(src.Body)
 				if !reflect.ValueOf(src.Doc).IsZero() {
 					b.SetDoc(src.Doc)
-				}
-				if src.EditorVersion != nil {
-					b.SetEditorVersion(*src.EditorVersion)
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

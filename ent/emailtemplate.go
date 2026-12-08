@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 )
 
 // EmailTemplate is the model entity for the EmailTemplate schema.
@@ -32,12 +33,14 @@ type EmailTemplate struct {
 	Name string `json:"name,omitempty"`
 	// Subject holds the value of the "subject" field.
 	Subject string `json:"subject,omitempty"`
+	// PreviewText holds the value of the "preview_text" field.
+	PreviewText string `json:"preview_text,omitempty"`
+	// Style holds the value of the "style" field.
+	Style emailblocks.Style `json:"style,omitempty"`
 	// Body holds the value of the "body" field.
 	Body string `json:"body,omitempty"`
 	// Doc holds the value of the "doc" field.
 	Doc json.RawMessage `json:"doc,omitempty"`
-	// EditorVersion holds the value of the "editor_version" field.
-	EditorVersion *string `json:"editor_version,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the EmailTemplateQuery when eager-loading is set.
 	Edges        EmailTemplateEdges `json:"edges"`
@@ -93,11 +96,11 @@ func (*EmailTemplate) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case emailtemplate.FieldDoc:
+		case emailtemplate.FieldStyle, emailtemplate.FieldDoc:
 			values[i] = new([]byte)
 		case emailtemplate.FieldID, emailtemplate.FieldWorkspaceID, emailtemplate.FieldRevision:
 			values[i] = new(sql.NullInt64)
-		case emailtemplate.FieldName, emailtemplate.FieldSubject, emailtemplate.FieldBody, emailtemplate.FieldEditorVersion:
+		case emailtemplate.FieldName, emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldBody:
 			values[i] = new(sql.NullString)
 		case emailtemplate.FieldCreatedAt, emailtemplate.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -158,6 +161,20 @@ func (_m *EmailTemplate) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Subject = value.String
 			}
+		case emailtemplate.FieldPreviewText:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field preview_text", values[i])
+			} else if value.Valid {
+				_m.PreviewText = value.String
+			}
+		case emailtemplate.FieldStyle:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field style", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Style); err != nil {
+					return fmt.Errorf("unmarshal field style: %w", err)
+				}
+			}
 		case emailtemplate.FieldBody:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field body", values[i])
@@ -171,13 +188,6 @@ func (_m *EmailTemplate) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.Doc); err != nil {
 					return fmt.Errorf("unmarshal field doc: %w", err)
 				}
-			}
-		case emailtemplate.FieldEditorVersion:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field editor_version", values[i])
-			} else if value.Valid {
-				_m.EditorVersion = new(string)
-				*_m.EditorVersion = value.String
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -248,16 +258,17 @@ func (_m *EmailTemplate) String() string {
 	builder.WriteString("subject=")
 	builder.WriteString(_m.Subject)
 	builder.WriteString(", ")
+	builder.WriteString("preview_text=")
+	builder.WriteString(_m.PreviewText)
+	builder.WriteString(", ")
+	builder.WriteString("style=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Style))
+	builder.WriteString(", ")
 	builder.WriteString("body=")
 	builder.WriteString(_m.Body)
 	builder.WriteString(", ")
 	builder.WriteString("doc=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Doc))
-	builder.WriteString(", ")
-	if v := _m.EditorVersion; v != nil {
-		builder.WriteString("editor_version=")
-		builder.WriteString(*v)
-	}
 	builder.WriteByte(')')
 	return builder.String()
 }

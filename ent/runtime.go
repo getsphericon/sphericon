@@ -469,11 +469,11 @@ func init() {
 	// broadcast.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	broadcast.NameValidator = broadcastDescName.Validators[0].(func(string) error)
 	// broadcastDescLinkPreview is the schema descriptor for link_preview field.
-	broadcastDescLinkPreview := broadcastFields[9].Descriptor()
+	broadcastDescLinkPreview := broadcastFields[11].Descriptor()
 	// broadcast.DefaultLinkPreview holds the default value on creation for the link_preview field.
 	broadcast.DefaultLinkPreview = broadcastDescLinkPreview.Default.(bool)
 	// broadcastDescLinkTracking is the schema descriptor for link_tracking field.
-	broadcastDescLinkTracking := broadcastFields[11].Descriptor()
+	broadcastDescLinkTracking := broadcastFields[13].Descriptor()
 	// broadcast.DefaultLinkTracking holds the default value on creation for the link_tracking field.
 	broadcast.DefaultLinkTracking = broadcastDescLinkTracking.Default.(bool)
 	broadcastauthorMixin := schema.BroadcastAuthor{}.Mixin()
@@ -863,8 +863,12 @@ func init() {
 	emailtemplateDescSubject := emailtemplateFields[2].Descriptor()
 	// emailtemplate.DefaultSubject holds the default value on creation for the subject field.
 	emailtemplate.DefaultSubject = emailtemplateDescSubject.Default.(string)
+	// emailtemplateDescPreviewText is the schema descriptor for preview_text field.
+	emailtemplateDescPreviewText := emailtemplateFields[3].Descriptor()
+	// emailtemplate.DefaultPreviewText holds the default value on creation for the preview_text field.
+	emailtemplate.DefaultPreviewText = emailtemplateDescPreviewText.Default.(string)
 	// emailtemplateDescBody is the schema descriptor for body field.
-	emailtemplateDescBody := emailtemplateFields[3].Descriptor()
+	emailtemplateDescBody := emailtemplateFields[5].Descriptor()
 	// emailtemplate.DefaultBody holds the default value on creation for the body field.
 	emailtemplate.DefaultBody = emailtemplateDescBody.Default.(string)
 	emailtemplateauthorMixin := schema.EmailTemplateAuthor{}.Mixin()

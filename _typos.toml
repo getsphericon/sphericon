@@ -14,8 +14,6 @@ extend-exclude = [
   "internal/kernel/i18n/locales",
   "locales",
   "internal/server/assets",
-  "internal/kernel/emaildoc/assets",
-  "internal/kernel/emaildoc/testdata/golden",
   "CHANGELOG.md",
   ".agents/skills",
   # IANA's zone.tab, kept as the time zone database ships it: its country codes and place names

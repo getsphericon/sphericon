@@ -1,0 +1,575 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "type": "heading",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left",
+      "level": 1
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Welcome to Acme",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "type": "paragraph",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left"
+    },
+    "content": [
+      {
+        "type": "variable",
+        "props": {
+          "name": "first_name"
+        }
+      },
+      {
+        "type": "text",
+        "text": ", this is ",
+        "styles": {}
+      },
+      {
+        "type": "text",
+        "text": "bold",
+        "styles": {
+          "bold": true
+        }
+      },
+      {
+        "type": "text",
+        "text": ", ",
+        "styles": {}
+      },
+      {
+        "type": "text",
+        "text": "italic",
+        "styles": {
+          "italic": true
+        }
+      },
+      {
+        "type": "text",
+        "text": ", ",
+        "styles": {}
+      },
+      {
+        "type": "text",
+        "text": "underlined",
+        "styles": {
+          "underline": true
+        }
+      },
+      {
+        "type": "text",
+        "text": ", ",
+        "styles": {}
+      },
+      {
+        "type": "text",
+        "text": "struck",
+        "styles": {
+          "strike": true
+        }
+      },
+      {
+        "type": "text",
+        "text": ", ",
+        "styles": {}
+      },
+      {
+        "type": "text",
+        "text": "red",
+        "styles": {
+          "textColor": "red"
+        }
+      },
+      {
+        "type": "text",
+        "text": " and ",
+        "styles": {}
+      },
+      {
+        "type": "text",
+        "text": "highlighted",
+        "styles": {
+          "backgroundColor": "yellow"
+        }
+      },
+      {
+        "type": "text",
+        "text": " text with ",
+        "styles": {}
+      },
+      {
+        "type": "link",
+        "href": "https://example.com/?ref={{ email }}",
+        "content": [
+          {
+            "type": "text",
+            "text": "a ",
+            "styles": {}
+          },
+          {
+            "type": "text",
+            "text": "link",
+            "styles": {
+              "bold": true
+            }
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": ".\nA second line, after Shift+Enter.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "type": "heading",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "blue",
+      "textAlignment": "center",
+      "level": 2
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "What you get",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "type": "bulletListItem",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "First point",
+        "styles": {}
+      }
+    ],
+    "children": [
+      {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "type": "bulletListItem",
+        "props": {
+          "backgroundColor": "default",
+          "textColor": "default",
+          "textAlignment": "left"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "A nested point",
+            "styles": {}
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "type": "bulletListItem",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Second point",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "type": "numberedListItem",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left",
+      "start": 3
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Step three",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000009",
+    "type": "numberedListItem",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Step four",
+        "styles": {}
+      }
+    ],
+    "children": [
+      {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "type": "paragraph",
+        "props": {
+          "backgroundColor": "default",
+          "textColor": "default",
+          "textAlignment": "left"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "A paragraph under a list item.",
+            "styles": {}
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000010",
+    "type": "quote",
+    "props": {
+      "backgroundColor": "yellow",
+      "textColor": "default"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "A quote from a happy customer.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000011",
+    "type": "divider",
+    "props": {},
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000013",
+    "type": "paragraph",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "A paragraph with a child block under it:",
+        "styles": {}
+      }
+    ],
+    "children": [
+      {
+        "id": "00000000-0000-4000-8000-000000000012",
+        "type": "paragraph",
+        "props": {
+          "backgroundColor": "default",
+          "textColor": "default",
+          "textAlignment": "justify"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "An indented child paragraph, justified. It runs long enough to wrap onto a second line, so that the justification shows.",
+            "styles": {}
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000014",
+    "type": "image",
+    "props": {
+      "textAlignment": "center",
+      "backgroundColor": "default",
+      "name": "Banner",
+      "url": "https://media.example.com/banner.png",
+      "caption": "A caption under the picture",
+      "showPreview": true
+    },
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000015",
+    "type": "image",
+    "props": {
+      "textAlignment": "right",
+      "backgroundColor": "default",
+      "name": "hero.png",
+      "url": "https://media.example.com/hero.png",
+      "caption": "",
+      "showPreview": true,
+      "previewWidth": 300
+    },
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000016",
+    "type": "image",
+    "props": {
+      "textAlignment": "left",
+      "backgroundColor": "default",
+      "name": "Wide picture",
+      "url": "https://media.example.com/wide.png",
+      "caption": "",
+      "showPreview": true,
+      "previewWidth": 900
+    },
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000017",
+    "type": "button",
+    "props": {
+      "text": "Shop now",
+      "url": "https://example.com/shop?c={{ contact.id }}",
+      "alignment": "center"
+    },
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000018",
+    "type": "button",
+    "props": {
+      "text": "Read more",
+      "url": "https://example.com/blog",
+      "alignment": "left"
+    },
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000019",
+    "type": "paragraph",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left"
+    },
+    "content": [],
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000020",
+    "type": "paragraph",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "gray ",
+        "styles": {
+          "textColor": "gray"
+        }
+      },
+      {
+        "type": "text",
+        "text": "brown ",
+        "styles": {
+          "textColor": "brown"
+        }
+      },
+      {
+        "type": "text",
+        "text": "red ",
+        "styles": {
+          "textColor": "red"
+        }
+      },
+      {
+        "type": "text",
+        "text": "orange ",
+        "styles": {
+          "textColor": "orange"
+        }
+      },
+      {
+        "type": "text",
+        "text": "yellow ",
+        "styles": {
+          "textColor": "yellow"
+        }
+      },
+      {
+        "type": "text",
+        "text": "green ",
+        "styles": {
+          "textColor": "green"
+        }
+      },
+      {
+        "type": "text",
+        "text": "blue ",
+        "styles": {
+          "textColor": "blue"
+        }
+      },
+      {
+        "type": "text",
+        "text": "purple ",
+        "styles": {
+          "textColor": "purple"
+        }
+      },
+      {
+        "type": "text",
+        "text": "pink ",
+        "styles": {
+          "textColor": "pink"
+        }
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000021",
+    "type": "paragraph",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "gray ",
+        "styles": {
+          "backgroundColor": "gray"
+        }
+      },
+      {
+        "type": "text",
+        "text": "brown ",
+        "styles": {
+          "backgroundColor": "brown"
+        }
+      },
+      {
+        "type": "text",
+        "text": "red ",
+        "styles": {
+          "backgroundColor": "red"
+        }
+      },
+      {
+        "type": "text",
+        "text": "orange ",
+        "styles": {
+          "backgroundColor": "orange"
+        }
+      },
+      {
+        "type": "text",
+        "text": "yellow ",
+        "styles": {
+          "backgroundColor": "yellow"
+        }
+      },
+      {
+        "type": "text",
+        "text": "green ",
+        "styles": {
+          "backgroundColor": "green"
+        }
+      },
+      {
+        "type": "text",
+        "text": "blue ",
+        "styles": {
+          "backgroundColor": "blue"
+        }
+      },
+      {
+        "type": "text",
+        "text": "purple ",
+        "styles": {
+          "backgroundColor": "purple"
+        }
+      },
+      {
+        "type": "text",
+        "text": "pink ",
+        "styles": {
+          "backgroundColor": "pink"
+        }
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000022",
+    "type": "paragraph",
+    "props": {
+      "backgroundColor": "gray",
+      "textColor": "red",
+      "textAlignment": "right"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "A paragraph in a red block.",
+        "styles": {}
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000023",
+    "type": "heading",
+    "props": {
+      "backgroundColor": "default",
+      "textColor": "default",
+      "textAlignment": "left",
+      "level": 3
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Small print",
+        "styles": {}
+      }
+    ],
+    "children": []
+  }
+]

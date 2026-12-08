@@ -4,8 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
 
@@ -23,16 +26,16 @@ type PathView struct {
 // a secret is set.
 type StepView interface{ stepView() }
 
-// EmailView is an email step. Doc is its editor document and EditorVersion the editor that
-// rendered it; a step with nothing written has neither. IntegrationID is nil for the Channel's
-// default.
+// EmailView is an email step: its content on email (ADR 0218), the body rendered from it, and Doc,
+// its document of Email blocks, nil for a step with nothing written. IntegrationID is nil for the
+// Channel's default.
 type EmailView struct {
-	ID            automationstep.ID
-	Type          automationstep.Kind
-	Subject, Body string
-	Doc           json.RawMessage
-	EditorVersion *string
-	IntegrationID *int64
+	ID                         automationstep.ID
+	Type                       automationstep.Kind
+	Subject, PreviewText, Body string
+	Style                      emailblocks.Style
+	Doc                        json.RawMessage
+	IntegrationID              *int64
 }
 
 // TelegramView is a Telegram step: its message, its image and unsubscribe button (nil for none),
@@ -280,11 +283,10 @@ func leafView(st *automationstep.Step) StepView {
 	case automationstep.SMS:
 		return SMSView{ID: st.ID, Type: st.Kind(), IntegrationID: s.IntegrationID, Text: s.Text, LinkTracking: s.TracksLinks()}
 	case automationstep.Email:
-		v := EmailView{ID: st.ID, Type: st.Kind(), IntegrationID: s.IntegrationID, Subject: s.Subject, Body: s.Body}
-		if len(s.Doc) > 0 {
-			v.Doc, v.EditorVersion = s.Doc, &s.EditorVersion
+		return EmailView{
+			ID: st.ID, Type: st.Kind(), IntegrationID: s.IntegrationID, Subject: s.Subject,
+			PreviewText: s.PreviewText, Style: lo.FromPtr(s.Style), Body: s.Body, Doc: s.Doc,
 		}
-		return v
 	default:
 		return nil
 	}

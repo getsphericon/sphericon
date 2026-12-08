@@ -2,6 +2,7 @@ package brandkits
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 	"slices"
 	"strings"
@@ -11,6 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -63,6 +66,42 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped) (Kit, error) {
 		return Kit{}, err
 	}
 	return kitOf(row), nil
+}
+
+// StyleOr is the style a message is written with (ADR 0218): style when the write gives one, else
+// the Workspace's Brand kit's as it is now (its defaults while none is saved), which the message
+// then keeps.
+func (m *Module) StyleOr(ctx context.Context, s *ent.Scoped, style *emailblocks.Style) (emailblocks.Style, error) {
+	if style != nil {
+		return *style, nil
+	}
+	kit, err := m.Get(ctx, s)
+	if err != nil {
+		return emailblocks.Style{}, err
+	}
+	return kit.Style(), nil
+}
+
+// PreviewInput is a message's content on email as its editor holds it, unsaved (ADR 0218).
+type PreviewInput struct {
+	// PreviewText is the line an inbox shows after the subject; "" for none.
+	PreviewText string
+	// Style is the message's style; nil takes the Workspace's Brand kit's, as a save without one.
+	Style *emailblocks.Style
+	// Doc is the document of Email blocks, BlockNote's Block[].
+	Doc json.RawMessage
+}
+
+// Preview is the body a save of the content would store, for the Preview of any message's editor
+// (a Template's, a Broadcast's, a Step's): the same render (emailrender.Build), in the style
+// StyleOr gives. It writes nothing. A document or style the Email blocks refuse is the save's
+// refusal, a *validation.FieldsError naming every violation by its path.
+func (m *Module) Preview(ctx context.Context, s *ent.Scoped, in PreviewInput) (string, error) {
+	style, err := m.StyleOr(ctx, s, in.Style)
+	if err != nil {
+		return "", err
+	}
+	return emailrender.Build(emailrender.Written{PreviewText: in.PreviewText, Style: style, Doc: in.Doc})
 }
 
 // PreparedSave holds the checked and normalized values for both rendering and persistence.
@@ -199,35 +238,18 @@ func kitOf(row *ent.BrandKit) Kit {
 // validate checks every value and returns the input with its colors in lower case and its fonts,
 // logo and website trimmed: the console sends them as typed (ADR 0206). The values go into style
 // attributes and attribute values of a document, so each is held to a tight charset rather than
-// escaped.
+// escaped. The message fields are a message's style, held to the style's one schema
+// (emailblocks.CheckStyle) under their own names; the logo, the website and the footer are the
+// kit's alone.
 func validate(in Input) (Input, error) {
 	for _, text := range []*string{&in.HeadingFont, &in.BodyFont, &in.LogoURL, &in.WebsiteURL} {
 		*text = strings.TrimSpace(*text)
 	}
-	for _, c := range []struct {
-		field string
-		value *string
-	}{
-		{fieldname.AccentColor, &in.AccentColor},
-		{fieldname.TextColor, &in.TextColor},
-		{fieldname.BackgroundColor, &in.BackgroundColor},
-		{fieldname.ButtonTextColor, &in.ButtonTextColor},
-	} {
-		if err := validation.Pattern(c.field, *c.value, bounds.HexColorPattern); err != nil {
-			return in, err
-		}
-		*c.value = strings.ToLower(*c.value)
+	if err := emailblocks.CheckStyle(kitOfInput(in).Style()); err != nil {
+		return in, err
 	}
-	for _, f := range []struct {
-		field string
-		value string
-	}{{fieldname.HeadingFont, in.HeadingFont}, {fieldname.BodyFont, in.BodyFont}} {
-		if err := validation.MaxLength(f.field, f.value, bounds.FontFamilyMaxLength); err != nil {
-			return in, err
-		}
-		if err := validation.Pattern(f.field, f.value, bounds.FontFamilyPattern); err != nil {
-			return in, err
-		}
+	for _, color := range []*string{&in.AccentColor, &in.TextColor, &in.BackgroundColor, &in.ButtonTextColor} {
+		*color = strings.ToLower(*color)
 	}
 	if err := validation.MaxLength(fieldname.LogoURL, in.LogoURL, bounds.BrandKitLogoURLMaxLength); err != nil {
 		return in, err
@@ -240,10 +262,6 @@ func validate(in Input) (Input, error) {
 	}
 	if !validURL(in.WebsiteURL, "https") {
 		return in, ErrInvalidWebsite
-	}
-	if err := validation.Range(fieldname.ButtonRadius, in.ButtonRadius,
-		bounds.BrandKitButtonRadiusMin, bounds.BrandKitButtonRadiusMax); err != nil {
-		return in, err
 	}
 	if err := validation.MaxLength(fieldname.FooterText, in.FooterText, bounds.BrandKitFooterTextMaxLength); err != nil {
 		return in, err

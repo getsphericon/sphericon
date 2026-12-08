@@ -114,6 +114,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteEmailBroadcastsGetOperation:                     []string{},
 	SiteEmailBroadcastsTestSendOperation:                []string{},
 	SiteEmailBroadcastsUpdateOperation:                  []string{},
+	SiteEmailPreviewRenderOperation:                     []string{},
 	SiteEngagementTrackingCreateOperation:               []string{},
 	SiteEnrollmentsGetOperation:                         []string{},
 	SiteEnrollmentsListOperation:                        []string{},

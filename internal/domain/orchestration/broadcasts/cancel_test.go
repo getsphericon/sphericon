@@ -25,7 +25,7 @@ import (
 
 // module is the Broadcasts module over the delivery's Outbound send.
 func (d *delivery) module() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env))
+	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env))
 }
 
 // cancel cancels the Broadcast through the module.

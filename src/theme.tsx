@@ -15,7 +15,6 @@ import type { CSSVariablesResolver } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconInbox } from '@tabler/icons-react'
 
-import { editorVariables } from './editorCssVariables.ts'
 import { i18n } from './i18n.ts'
 import { queryBuilderVariables } from './queryBuilderCssVariables.ts'
 
@@ -28,6 +27,9 @@ export const theme = createTheme({
   // Mantine animates its transitions even when the person asked the system to reduce motion; with
   // this it turns them off for them (WCAG 2.3.3, Animation from Interactions).
   respectReducedMotion: true,
+  // A Modal and a Drawer opened from it (an email step's dialog and its Style panel) are one stack:
+  // Escape closes the top one only.
+  overlayStack: true,
   headings: {
     // Mantine's heading sizes are fixed, so on a narrow screen a page title stays as large as on a
     // desktop and takes several lines. Headings shrink with the viewport as Bootstrap's responsive
@@ -103,6 +105,6 @@ export const theme = createTheme({
 // themselves from variables of their own: both App.tsx and the test providers mount it with the theme.
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: { ...editorVariables, ...queryBuilderVariables },
-  dark: { ...editorVariables, ...queryBuilderVariables },
+  light: queryBuilderVariables,
+  dark: queryBuilderVariables,
 })

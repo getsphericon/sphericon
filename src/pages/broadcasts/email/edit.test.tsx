@@ -32,8 +32,10 @@ import { Route as emailReportRoute } from '../../../routes/workspaces/$workspace
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   broadcastSummary,
+  DEFAULT_STYLE,
   emailIntegration,
   page,
+  paragraphBlocks,
   testId,
   TIMESTAMPS,
   workspace as workspacePayload,
@@ -79,13 +81,14 @@ function broadcast(status: string, content: Record<string, unknown> = {}) {
     content: {
       channel: 'email',
       subject: 'Hello',
+      previewText: '',
+      style: DEFAULT_STYLE,
       fromName: 'Ada',
       fromEmail: 'ada@example.com',
       body: '<p></p>',
       doc: null,
       ...content,
     },
-    editorVersion: null,
     status,
     revision: 1,
     segmentId: EVERYONE.id,
@@ -241,17 +244,10 @@ test('a draft larger than the Send cap is warned about and can still be sent now
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
-const DOC = {
-  type: 'doc',
-  content: [
-    {
-      type: 'container',
-      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
-    },
-  ],
-}
+const DOC = paragraphBlocks('Hello there')
 
-// The server renders the body from the document (ADR 0203): the form sends both as it holds them.
+// The server renders the body from the document (ADR 0218): the form sends the Broadcast as it holds
+// it, the body it was read with beside the document, which the server does not read (ADR 0206).
 test('saving a broadcast written in the editor sends its document beside the body it was read with', async () => {
   const { bodies } = serve('draft')
   worker.use(
@@ -262,7 +258,7 @@ test('saving a broadcast written in the editor sends its document beside the bod
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
+  await expect.element(screen.getByText('Hello there')).toBeVisible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
@@ -281,7 +277,7 @@ test('a broadcast written in the editor opens clean: Send now asks without a Sav
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
+  await expect.element(screen.getByText('Hello there')).toBeVisible()
   await screen.getByRole('button', { name: 'Send now…' }).click()
 
   await expect

@@ -20,7 +20,6 @@ allowBuilds:
 minimumReleaseAgeExclude:
   # Mantine is taken as soon as it is released, without the release-age wait.
   - '@mantine/*'
-  - '@react-email/render@2.3.1'
   - i18next@27.2.1
   - knip@6.46.1 || 6.51.0 || 6.53.0
   - libphonenumber-js@1.13.16 || 1.13.18
@@ -58,12 +57,10 @@ minimumReleaseAgeExclude:
   - '@tanstack/react-query@5.108.2 || 5.108.6'
   - i18next-cli@1.93.1
   - oxlint-tsgolint@7.0.2008 || 7.0.2009
-  - '@react-email/editor@1.8.12'
   - '@types/node@26.6.11'
   - hono@4.13.23
   - msw@3.0.8
   - numeric-quantity@3.3.9
-  - react-email@6.11.17
   - vite@8.4.0
   - '@commitlint/cli@21.3.0'
   - '@commitlint/config-conventional@21.3.0'
@@ -83,6 +80,13 @@ minimumReleaseAgeExclude:
   - '@tanstack/router-plugin@1.170.0'
   - '@tanstack/eslint-plugin-query@5.108.6'
   - xstate@5.33.5
+# BlockNote 0.57.1 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
+# (#2279): the Email blocks editor takes BlockNote's Mantine view on 10 all the same (`-0` takes in
+# 10's pre-releases). Drop these once BlockNote's range covers Mantine 10.
+peerDependencyRules:
+  allowedVersions:
+    '@blocknote/mantine>@mantine/core': '^10.0.0-0'
+    '@blocknote/mantine>@mantine/hooks': '^10.0.0-0'
 # Transitive dependencies of the build tooling that an advisory has fixed; pnpm picks the fixed
 # release whichever package asks for them.
 overrides:
@@ -109,11 +113,6 @@ permissions:
 skills:
   dirs:
     - .agents/skills
-# The editor's Inspector leaves its inputs without an accessible name (its row labels are tied to
-# nothing, a side's or corner's input shows only an icon): the patch names each control by its row's
-# label (aria-labelledby) and each side's input by its side (ADR 0201). Drop it once the editor
-# ships the fix upstream: https://github.com/resend/react-email/issues/3958
-#
 # The OpenAPI 3.0 parser of the client generator drops the `default` of a property it reads as an
 # `allOf` (a nullable reference: a Contact's `timeZone` and `country`), so the generated create
 # defaults lacked their `null` (ADR 0203). The patch keeps it, as the 3.1 parser does. Drop it once
@@ -126,4 +125,3 @@ skills:
 patchedDependencies:
   '@hey-api/shared@0.0.0-next-20260930190945': patches/@hey-api__shared@0.0.0-next-20260930190945.patch
   '@mantine/data-grid@10.0.0-alpha.0': patches/@mantine__data-grid@10.0.0-alpha.0.patch
-  '@react-email/editor@1.8.15': patches/@react-email__editor@1.8.15.patch

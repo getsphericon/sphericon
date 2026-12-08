@@ -220,7 +220,7 @@ func openWait(unknown string) string {
 // open as the Wait for event written as doc.
 func saveOpenWait(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	welcome := externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(welcomeID)), Subject: "Welcome", Doc: externalapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi"))}
+	welcome := externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(welcomeID)), Subject: "Welcome", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))}
 	return c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Waits for an open", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(welcome, testhelper.ExternalWaitForEvent(t, doc))),

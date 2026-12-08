@@ -103,6 +103,7 @@ const (
 	SiteEmailBroadcastsGetOperation                     OperationName = "SiteEmailBroadcastsGet"
 	SiteEmailBroadcastsTestSendOperation                OperationName = "SiteEmailBroadcastsTestSend"
 	SiteEmailBroadcastsUpdateOperation                  OperationName = "SiteEmailBroadcastsUpdate"
+	SiteEmailPreviewRenderOperation                     OperationName = "SiteEmailPreviewRender"
 	SiteEngagementTrackingCreateOperation               OperationName = "SiteEngagementTrackingCreate"
 	SiteEnrollmentsGetOperation                         OperationName = "SiteEnrollmentsGet"
 	SiteEnrollmentsListOperation                        OperationName = "SiteEnrollmentsList"

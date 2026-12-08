@@ -27,7 +27,7 @@ func TestMCPReadsAnAutomationVersionBackAsItsStepsInOrder(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 	var steps map[string]any
 	require.NoError(t, json.Unmarshal([]byte(`{"steps":[
-		{"type":"email","subject":"Welcome","doc":{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Hi"}]}]}]}},
+		{"type":"email","subject":"Welcome","doc":[{"type":"paragraph","content":[{"type":"text","text":"Hi","styles":{}}]}]},
 		{"type":"wait","seconds":3600},
 		{"type":"apply_tag","tag":"welcomed"},
 		{"type":"end"}

@@ -9,12 +9,14 @@ import (
 	"encoding/json"
 	"errors"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -32,79 +34,98 @@ var (
 )
 
 // Module holds no Workspace state: every call receives the Workspace-scoped client (ADR 0017).
-// It holds the document renderer a save with a document runs, and builds the Brand kit module whose
-// brand a lint compares a message to: Lint, and the lint of a save in Views.
+// It builds the Brand kit module, whose style a Template made without one takes and whose
+// colors of text and footer the lint reads.
 type Module struct {
-	renderer *emaildoc.Renderer
-	kits     *brandkits.Module
+	kits *brandkits.Module
 }
 
-// New builds the templates module over the document renderer.
-func New(renderer *emaildoc.Renderer) *Module {
-	return &Module{renderer: renderer, kits: brandkits.New()}
+// New builds the templates module.
+func New() *Module {
+	return &Module{kits: brandkits.New()}
 }
 
-// Prepare renders a document to the body a save stores (emailrender.FromDocument), for a caller
-// that renders before it opens a transaction (CreatePrepared) or renders without saving.
-func (m *Module) Prepare(ctx context.Context, subject *string, doc []byte) (emailrender.Authored, error) {
-	return emailrender.FromDocument(ctx, m.renderer, subject, doc)
-}
-
-// LintInput is a message to lint without a save: its subject and its document.
+// LintInput is a message to lint without a save: its subject, preview text, style and document
+// (ADR 0218).
 type LintInput struct {
-	Subject string
-	// Doc is the editor's JSON document, rendered as a save renders it (Prepare).
+	Subject     string
+	PreviewText string
+	// Style is the message's style; nil takes the Workspace's Brand kit's, as a save without one.
+	Style *emailblocks.Style
+	// Doc is the email's document, BlockNote's Block[], checked and rendered with the style and the
+	// preview text (emailblocks.Render).
 	Doc json.RawMessage
 	// FromEmail is the address the message goes out with, checked as its sender; "" for none (a
 	// Template's).
 	FromEmail string
 }
 
-// Lint is the lint of ADR 0040 without a save, against the Workspace's Brand kit: of the document
-// rendered as a save renders it (Prepare). A message that cannot render, its document included, is
-// the report's Error; its warnings are advice for the author.
+// Lint is the lint of ADR 0040 without a save: of the body a save builds from the content
+// (emailrender.Build, ADR 0218), the style the Workspace's Brand kit's when the input names none,
+// as a create without one takes it. A message that cannot render, its document or style included,
+// is the report's Error with every reason; its warnings are advice for the author.
 func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailrender.Report, error) {
-	subject := in.Subject
-	authored, err := m.Prepare(ctx, &subject, in.Doc)
+	kit, err := m.kits.Get(ctx, s)
+	if err != nil {
+		return emailrender.Report{}, err
+	}
+	// The kit is read for the lint already: a write without a style takes its style.
+	style := lo.FromPtrOr(in.Style, kit.Style())
+	body, err := emailrender.Build(emailrender.Written{Subject: &in.Subject, PreviewText: in.PreviewText, Style: style, Doc: in.Doc})
+	if refused, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return emailrender.Report{Error: emailrender.InvalidContent("", refused.Reasons())}, nil
+	}
 	if errors.Is(err, emailrender.ErrInvalidContent) {
 		return emailrender.Report{Error: err}, nil
 	}
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	return m.lint(ctx, s, emailrender.Message{Subject: subject, Body: authored.Body, From: in.FromEmail})
+	return lintWith(kit, emailrender.Message{Subject: in.Subject, Body: body, From: in.FromEmail}), nil
 }
 
-// lint runs emailrender.Lint over a message against the Workspace's Brand kit.
+// lint runs emailrender.Lint over a message with the Workspace's Brand kit.
 func (m *Module) lint(ctx context.Context, s *ent.Scoped, msg emailrender.Message) (emailrender.Report, error) {
 	kit, err := m.kits.Get(ctx, s)
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	// A Workspace that has saved no Brand kit has no brand: no brand warnings.
+	return lintWith(kit, msg), nil
+}
+
+// lintWith runs emailrender.Lint over a message with the kit: the colors of text that names none
+// and the footer, none for a Workspace that has saved no kit.
+func lintWith(kit brandkits.Kit, msg emailrender.Message) emailrender.Report {
 	msg.Brand = kit.Brand()
-	return emailrender.Lint(msg), nil
+	return emailrender.Lint(msg)
 }
 
 // CreateInput is a new Template; a nil Subject keeps its default.
 type CreateInput struct {
 	Name    string
 	Subject *string
-	// Doc is the editor's JSON document, empty while nothing is written. The body is built from it
-	// in the same save (ADR 0040, ADR 0216).
+	// PreviewText is the line an inbox shows after the subject; "" for none.
+	PreviewText string
+	// Style is the message's style; nil takes the Workspace's Brand kit (its defaults while none is
+	// saved), copied into the Template (ADR 0218).
+	Style *emailblocks.Style
+	// Doc is the document of Email blocks, empty while nothing is written. The body is rendered from
+	// it in the same save (emailrender.Build).
 	Doc json.RawMessage
 }
 
-// UpdateInput is a patch of a Template: a field that keeps leaves the stored value. A Doc is
-// rendered to the body in the same save and stored with it, so the two never disagree. None of
-// the fields can be cleared.
+// UpdateInput is a patch of a Template: a field that keeps leaves the stored value. A change of its
+// content renders the body again from the content as it then is, in the same save, so the body
+// never disagrees with what it is rendered from. None of the fields can be cleared.
 type UpdateInput struct {
 	// Revision is the Template's revision the edit was made on (ADR 0119); nil names none, and
 	// the last write wins (ADR 0205).
-	Revision *int64
-	Name     patch.Field[string]
-	Subject  patch.Field[string]
-	Doc      patch.Field[json.RawMessage]
+	Revision    *int64
+	Name        patch.Field[string]
+	Subject     patch.Field[string]
+	PreviewText patch.Field[string]
+	Style       patch.Field[emailblocks.Style]
+	Doc         patch.Field[json.RawMessage]
 }
 
 // List returns a page of the Workspace's Templates with their authors, ascending by id (a
@@ -123,60 +144,62 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.EmailTe
 	return tpl, db.NotFoundAs(err, ErrNotFound)
 }
 
-// Create stores a Template and returns it with its authors. The name is held to the name rule (validation.Name); a
-// subject or document that cannot render is emailrender.ErrInvalidContent; the body is the
-// document's render.
+// Create stores a Template and returns it with its authors. The name is held to the name rule
+// (validation.Name); a write without a style takes the Brand kit's; the body is the render of the
+// content (emailrender.Build), which refuses a document or style that does not fit the Email blocks
+// with every reason.
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.EmailTemplate, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
 	}
-	c, err := emailrender.ResolveContent(ctx, m.renderer, in.Subject, in.Doc)
+	style, err := m.kits.StyleOr(ctx, s, in.Style)
 	if err != nil {
 		return nil, err
 	}
-	tpl, err := create(ctx, s, name, in.Subject, c, in.Doc)
+	written := emailrender.Written{Subject: in.Subject, PreviewText: in.PreviewText, Style: style, Doc: in.Doc}
+	tpl, err := create(ctx, s, name, written)
 	if err != nil {
 		return nil, err
 	}
 	return m.Get(ctx, s, tpl.ID)
 }
 
-// CreatePreparedInput is a Template of a document already rendered by Prepare: its name, its
-// subject, the document and what Prepare rendered of it.
-type CreatePreparedInput struct {
-	Name     string
-	Subject  string
-	Doc      json.RawMessage
-	Authored emailrender.Authored
-}
-
-// CreatePrepared stores a Template of a document already rendered by Prepare, for a caller that
-// renders before it opens a transaction so that no database connection is held through the render
-// (the Brand kit's starters). It is not linted, and it records no author (ADR 0132): the app wrote
-// the document, not the person whose request made it.
-func (m *Module) CreatePrepared(ctx context.Context, s *ent.Scoped, in CreatePreparedInput) (*ent.EmailTemplate, error) {
-	name, err := validation.Name(in.Name)
+// CreateStarter stores a starter Template of the Brand kit (brandkits.Starters) in the caller's
+// transaction, rendered as any Template is. It is not linted, and it records no author (ADR 0132):
+// the app wrote the document, not the person whose request made it.
+func (m *Module) CreateStarter(ctx context.Context, s *ent.Scoped, starter brandkits.Starter) (*ent.EmailTemplate, error) {
+	name, err := validation.Name(starter.Name)
 	if err != nil {
 		return nil, err
 	}
-	return create(ctx, s.WithAuthor(ent.Author{}), name, &in.Subject, emailrender.Content{Body: &in.Authored.Body, Authored: &in.Authored}, in.Doc)
+	return create(ctx, s.WithAuthor(ent.Author{}), name, emailrender.Written{
+		Subject: &starter.Subject, Style: starter.Style, Doc: starter.Doc,
+	})
 }
 
-func create(ctx context.Context, s *ent.Scoped, name string, subject *string, c emailrender.Content, doc json.RawMessage) (*ent.EmailTemplate, error) {
+func create(ctx context.Context, s *ent.Scoped, name string, w emailrender.Written) (*ent.EmailTemplate, error) {
+	body, err := emailrender.Build(w)
+	if err != nil {
+		return nil, err
+	}
 	q := s.EmailTemplate().Create().
 		SetName(name).
-		SetNillableSubject(subject).
-		SetNillableBody(c.Body)
-	if c.Authored != nil {
-		q.SetDoc(doc).SetEditorVersion(c.Authored.EditorVersion)
+		SetNillableSubject(w.Subject).
+		SetPreviewText(w.PreviewText).
+		SetStyle(w.Style).
+		SetBody(body)
+	if len(w.Doc) > 0 {
+		q.SetDoc(w.Doc)
 	}
 	return q.Save(ctx)
 }
 
 // Update applies the given fields and returns the Template with its authors, conditional on the revision the edit
 // was made on (ADR 0119): ErrRevisionChanged when the Template has moved past it. A new name is
-// held to the name rule (validation.Name). Through an Agent connection without mcp:send, a Template a
+// held to the name rule (validation.Name). A change of the content renders the body again from the
+// stored content with the change (emailrender.Build) and writes all of it, so a body always is the
+// render of the content stored beside it. Through an Agent connection without mcp:send, a Template a
 // Transactional send has referenced is ErrSendLocked (ADR 0132).
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.EmailTemplate, error) {
 	if err := refuseSendLocked(ctx, s, id); err != nil {
@@ -186,24 +209,44 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err != nil {
 		return nil, err
 	}
-	in.Name = name
-	doc, _ := in.Doc.Get()
-	c, err := emailrender.ResolveContent(ctx, m.renderer, in.Subject.Ptr(), doc)
-	if err != nil {
-		return nil, err
-	}
 	update := s.EmailTemplate().EditAt(id, in.Revision).Refusing(ErrNotFound, ErrRevisionChanged).
-		SetNillableName(in.Name.Ptr()).
-		SetNillableSubject(in.Subject.Ptr()).
-		SetNillableBody(c.Body)
-	if c.Authored != nil {
-		update.SetDoc(doc).SetEditorVersion(c.Authored.EditorVersion)
+		SetNillableName(name.Ptr())
+	content := emailrender.ContentPatch{Subject: in.Subject, PreviewText: in.PreviewText, Style: in.Style, Doc: in.Doc}
+	if content.Changes() {
+		stored, err := storedContent(ctx, s, id)
+		if err != nil {
+			return nil, err
+		}
+		written := content.Over(stored)
+		body, err := emailrender.Build(written)
+		if err != nil {
+			return nil, err
+		}
+		update.SetSubject(*written.Subject).
+			SetPreviewText(written.PreviewText).
+			SetStyle(written.Style).
+			SetBody(body)
+		if len(written.Doc) > 0 {
+			update.SetDoc(written.Doc)
+		}
 	}
 	tpl, err := update.Save(ctx)
 	if err != nil {
 		return nil, err
 	}
 	return m.Get(ctx, s, tpl.ID)
+}
+
+// storedContent is the content the Template id holds, read without its authors or its body, which
+// an edit of the content renders again.
+func storedContent(ctx context.Context, s *ent.Scoped, id int64) (emailrender.Written, error) {
+	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).
+		Select(emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldStyle, emailtemplate.FieldDoc).
+		Only(ctx)
+	if err != nil {
+		return emailrender.Written{}, db.NotFoundAs(err, ErrNotFound)
+	}
+	return emailrender.Written{Subject: &tpl.Subject, PreviewText: tpl.PreviewText, Style: tpl.Style, Doc: tpl.Doc}, nil
 }
 
 // The unique constraint of the Template's authors (ADR 0106): no client can break it.

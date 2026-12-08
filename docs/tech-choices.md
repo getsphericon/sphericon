@@ -9,10 +9,10 @@ Already in use (don't re-introduce; `go.mod` and `package.json` are the full lis
 goverter, chi, pgx, goose, river, samber/do, samber/lo, caarlos0/env,
 go-playground/validator, qmuntal/stateless, go-webauthn, golang-jwt, tink-go,
 go-crypt/crypt, osteele/liquid, k3a/html2text, wneessen/go-mail, nicksnyder/go-i18n,
-goja, gojq, otter, golang.org/x/net, ariga.io/atlas (the diff library in tools/db); frontend: React 19,
+gojq, otter, golang.org/x/net, ariga.io/atlas (the diff library in tools/db); frontend: React 19,
 Mantine (+ its data grid), TanStack Router/Query, zod, i18next, react-querybuilder +
-@react-querybuilder/mantine, @xyflow/react, @react-email/editor on @tiptap/react (the
-message editor, ADR 0040).
+@react-querybuilder/mantine, @xyflow/react, BlockNote (`@blocknote/core`, `@blocknote/react`,
+`@blocknote/mantine`: the message editor, ADR 0218).
 
 ## Quick wins — replace current hand-rolled utilities
 
@@ -28,10 +28,10 @@ library-grade and extractable).
 
 ## Phase 3 — email templates
 
-| Need                              | Pick                | Status              | Note                                                                                    |
-| --------------------------------- | ------------------- | ------------------- | --------------------------------------------------------------------------------------- |
-| Email body                        | **HTML** (ADR 0040) | accepted            | Liquid merge tags over email-ready HTML; parsed with `golang.org/x/net/html`            |
-| CSS inlining (required for email) | **none**            | rejected (ADR 0040) | the editor writes inline styles, stored and sent as written (ADR 0118); no inliner runs |
+| Need                              | Pick                | Status              | Note                                                                                                  |
+| --------------------------------- | ------------------- | ------------------- | ----------------------------------------------------------------------------------------------------- |
+| Email body                        | **HTML** (ADR 0040) | accepted            | Liquid merge tags over email-ready HTML; parsed with `golang.org/x/net/html`                          |
+| CSS inlining (required for email) | **none**            | rejected (ADR 0040) | the Go render writes inline styles (ADR 0218), stored and sent as written (ADR 0118); no inliner runs |
 
 ## Phase 4 — automations / workflows
 

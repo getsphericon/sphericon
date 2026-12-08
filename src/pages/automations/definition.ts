@@ -15,11 +15,12 @@ import type {
   DateOccurrence,
   DateOccurrenceInput,
   DateRecurrence,
-  EditorDocument,
+  EmailBlock,
   EntryPolicy,
   EventMatcher,
   EventMatcherInput,
   MessageEngagement,
+  MessageStyle,
   TelegramButton,
   WaitForEventAwaitsInput,
   WaitForEventConditionInput,
@@ -66,9 +67,16 @@ export interface TimeOfDayDraft {
 
 // What the side panel edits of each kind: every field a person types, as the form holds it.
 export interface StepDrafts {
-  // `integrationId` null is the Channel's default (ADR 0081). `doc` is the editor's document, null
-  // while nothing is written; the server renders the body from it (ADR 0216).
-  email: { integrationId: string | null; subject: string; doc: EditorDocument | null }
+  // `integrationId` null is the Channel's default (ADR 0081). The message is its preview text, its
+  // style (a new step's the Brand kit's) and `doc`, its document of Email blocks, null while nothing
+  // is written; the server renders the body from them (ADR 0218).
+  email: {
+    integrationId: string | null
+    subject: string
+    previewText: string
+    style: MessageStyle
+    doc: EmailBlock[] | null
+  }
   telegram: {
     integrationId: string | null
     text: string
@@ -252,6 +260,8 @@ function flowStepOf(step: AutomationStep): FlowStep {
         draft: {
           integrationId: step.integrationId,
           subject: step.subject,
+          previewText: step.previewText,
+          style: step.style,
           doc: step.doc,
         },
       }
@@ -612,7 +622,7 @@ export function triggerInputOf(flow: Flow): AutomationTriggerInput | null {
 
 // The Step a draft saves, with its id: the draft as its form holds it (ADR 0206). The server
 // trims what is typed, reads a blank text as none, keeps an HTTP step's stored secret left blank,
-// and renders an email's body from its document when it has one. Null for a Wait until whose
+// and renders an email's body from its content when it has a document. Null for a Wait until whose
 // moment is not one to save (waitUntilMomentOf).
 function stepInputOf(step: EditedStep): AutomationStepInput | null {
   const { id } = step

@@ -11,6 +11,9 @@ import type {
   AutomationResults,
   BroadcastFigures,
   BrandKitResource,
+  EmailBlock,
+  MessageStyle,
+  SiteEmailTemplateResource,
   CustomFieldConditionTests,
   MailboxProviderFigures,
   RevenuePerRecipient,
@@ -219,6 +222,30 @@ export const UNSAVED_BRAND_KIT: BrandKitResource = {
   revision: 1,
 }
 
+// The style a message starts with in a Workspace that has not saved a Brand kit: the defaults'.
+export const DEFAULT_STYLE: MessageStyle = {
+  backgroundColor: UNSAVED_BRAND_KIT.backgroundColor,
+  textColor: UNSAVED_BRAND_KIT.textColor,
+  accentColor: UNSAVED_BRAND_KIT.accentColor,
+  buttonTextColor: UNSAVED_BRAND_KIT.buttonTextColor,
+  headingFont: UNSAVED_BRAND_KIT.headingFont,
+  bodyFont: UNSAVED_BRAND_KIT.bodyFont,
+  buttonRadius: UNSAVED_BRAND_KIT.buttonRadius,
+}
+
+// A document of Email blocks (ADR 0218) of one paragraph of text, as the editor stores it.
+export function paragraphBlocks(text: string): EmailBlock[] {
+  return [
+    {
+      id: 'p1',
+      type: 'paragraph',
+      props: { backgroundColor: 'default', textColor: 'default', textAlignment: 'left' },
+      content: [{ type: 'text', text, styles: {} }],
+      children: [],
+    },
+  ]
+}
+
 // The Workspace 101 as the API lists it to its Owner, with a postal address (ADR 0156)
 // unless the test says otherwise.
 export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource {
@@ -308,6 +335,26 @@ export function emailIntegration(
 
 // testId is an id of the contract's form (EntityId: a key as a decimal string) for test data.
 export const testId = (n: number) => String(n)
+
+// A Template as /site reads it (ADR 0218): its preview text, style and document, and the body the
+// server rendered from them.
+export function emailTemplate(
+  fields: Partial<SiteEmailTemplateResource> = {},
+): SiteEmailTemplateResource {
+  return {
+    id: testId(7),
+    name: 'Welcome',
+    subject: 'Hi',
+    previewText: '',
+    style: DEFAULT_STYLE,
+    body: '<p>Hello there</p>',
+    doc: paragraphBlocks('Hello there'),
+    authors: [],
+    revision: 1,
+    ...TIMESTAMPS,
+    ...fields,
+  }
+}
 
 // A Step's or a path's id: a UUID in its lowercase text form, as the canvas and the server mint them.
 export const stepId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`

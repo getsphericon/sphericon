@@ -68,7 +68,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -350,7 +350,8 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
 // goverter:extend ruleActions
-// goverter:extend editorDocument
+// goverter:extend emailBlocks
+// goverter:extend broadcastStyle
 // goverter:extend openCount
 // goverter:extend nilOpenCount
 // goverter:extend nilOpenRate
@@ -455,7 +456,8 @@ type Converter interface {
 	// The result of an email Broadcast's Test send: the address it went out from and whether a Test
 	// inbox captured it.
 	EmailTestSendResultToResource(source outboundmessages.Result) externalapi.TestSendEmailBroadcastResult
-	// The email content of an email Broadcast, which its resource carries.
+	// The email content of an email Broadcast, which its resource carries: its document of Email
+	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
 	EmailBroadcastContentToResource(source *ent.Broadcast) externalapi.EmailBroadcastContent
 	// The Telegram content of a Telegram Broadcast, which its resource carries.
 	TelegramBroadcastContentToResource(source *ent.Broadcast) externalapi.TelegramBroadcastContent
@@ -564,6 +566,7 @@ type Converter interface {
 	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
+	MessageStyleToResource(source emailblocks.Style) externalapi.MessageStyle
 	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []externalapi.TemplateResource
 
@@ -582,14 +585,12 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	LintFindingsToResource(source []emailrender.Finding) []externalapi.LintFinding
 
-	// The editor's document described to an agent (ADR 0040); the example is an opaque object.
-	// goverter:map Example Example | schemaExample
-	// goverter:useEmptyOnNil:map
-	EmailSchemaToResource(source emaildoc.AgentDescription) externalapi.EmailSchemaResult
-	// goverter:map Content Content | optNonEmpty
-	// goverter:map Group Group | optNonEmpty
-	// goverter:useEmptyOnNil:map
-	EmailSchemaTypeToResource(source emaildoc.AgentType) externalapi.EmailSchemaType
+	// The email's document and style described to an agent (ADR 0218): two JSON Schemas as opaque
+	// objects and the example as an array of opaque blocks.
+	// goverter:map Document Document | schemaObject
+	// goverter:map Style Style | schemaObject
+	// goverter:useEmptyOnNil:slice
+	EmailSchemaToResource(source emailblocks.AgentDescription) externalapi.EmailSchemaResult
 	// goverter:useEmptyOnNil:slice
 	ConditionTestsToResource(source condition.Tests) externalapi.CustomFieldConditionTests
 	// goverter:enum:transform value
@@ -1199,10 +1200,15 @@ func emailContentChannel(channels.Channel) externalapi.EmailBroadcastContentChan
 	return externalapi.EmailBroadcastContentChannelEmail
 }
 
-// editorDocument is a stored editor document (a Template's, a Broadcast's) as the opaque object of
-// the contract; a message with nothing written has none.
-func editorDocument(doc json.RawMessage) externalapi.NilEditorDocument {
-	return convert.NilObject[externalapi.NilEditorDocument](convert.DocObject[externalapi.EditorDocument](doc))
+// emailBlocks is a stored document of Email blocks as a resource's list of blocks; a message with
+// nothing written has none.
+func emailBlocks(doc json.RawMessage) []externalapi.EmailBlock {
+	return convert.Blocks[[]externalapi.EmailBlock](doc)
+}
+
+// broadcastStyle is an email Broadcast's style, which every email Broadcast has.
+func broadcastStyle(c Converter, style *emailblocks.Style) externalapi.MessageStyle {
+	return c.MessageStyleToResource(lo.FromPtr(style))
 }
 
 func timestamp(t time.Time) externalapi.Timestamp {
@@ -1582,9 +1588,9 @@ func nilHoldReason(c Converter, v *holdreason.Reason) externalapi.NilHoldReason 
 	return convert.NilVia[externalapi.NilHoldReason](v, c.HoldReasonToResource)
 }
 
-// schemaExample is the agent schema's example document as the contract's opaque object.
-func schemaExample(doc json.RawMessage) externalapi.EditorDocument {
-	return convert.DocObject[externalapi.EditorDocument](doc)
+// schemaObject is a JSON Schema of the agent schema as the contract's opaque object.
+func schemaObject(schema json.RawMessage) externalapi.JsonObject {
+	return convert.JSONObject[externalapi.JsonObject](schema)
 }
 
 // customFieldConditionTests is what a Condition may ask of a Custom field of the type: the

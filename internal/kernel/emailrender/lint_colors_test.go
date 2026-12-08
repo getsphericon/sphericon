@@ -52,12 +52,24 @@ func TestLintSkipsATransparentBackground(t *testing.T) {
 	assert.Empty(t, details(report, emailrender.CodeLowContrast), "the black behind the transparent paragraph is what the text is read against")
 }
 
-func TestLintFindsTheColorInsideABackgroundShorthand(t *testing.T) {
-	brand := &emailrender.Brand{Colors: []string{"#1a73e8"}, Fonts: []string{"Arial"}, TextColor: "#202124", BackgroundColor: "#ffffff"}
+// Text that names no color is read in the Brand kit's text color on its background (ADR 0040).
+func TestLintReadsContrastAgainstTheBrandKitsColors(t *testing.T) {
+	body := `<p>Pale</p>`
 
-	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: `<table><tbody><tr><td style="background:url(https://cdn.example.com/a.png) no-repeat center hsl(120, 100%, 25%);color:#ffffff;font-family:Arial, sans-serif">Green</td></tr></tbody></table>`, Brand: brand})
+	plain := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: body})
+	branded := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: body, Brand: &emailrender.Brand{TextColor: "#eeeeee", BackgroundColor: "#ffffff"}})
+
+	require.NoError(t, branded.Error)
+	assert.Empty(t, details(plain, emailrender.CodeLowContrast), "black on white without a Brand kit")
+	assert.Equal(t, []string{"1.2:1, needs 4.5:1"}, details(branded, emailrender.CodeLowContrast))
+}
+
+// The lint compares nothing to the Brand kit (ADR 0218): a message's colors and fonts are its own.
+func TestLintWarnsOfNoColorOrFontOutsideTheBrandKit(t *testing.T) {
+	brand := &emailrender.Brand{TextColor: "#202124", BackgroundColor: "#ffffff"}
+
+	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: `<table><tbody><tr><td style="background:#0b6e99;color:#ffffff;font-family:Georgia, serif">Blue</td></tr></tbody></table>`, Brand: brand})
 
 	require.NoError(t, report.Error)
-	assert.Equal(t, []string{"#008000"}, details(report, emailrender.CodeOffBrandColor))
-	assert.Empty(t, details(report, emailrender.CodeOffBrandFont), "a font-family list with a comma is read whole")
+	assert.Empty(t, report.Warnings)
 }

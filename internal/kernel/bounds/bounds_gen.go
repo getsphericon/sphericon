@@ -155,13 +155,13 @@ const (
 	ContactAvatarMaxLength = 2048
 )
 
-// HexColor is a color written #rrggbb, a Brand kit's.
+// HexColor is a color written #rrggbb, a message style's and a Brand kit's.
 // From site HexColor.
 const (
 	HexColorPattern = `^#[0-9a-fA-F]{6}$`
 )
 
-// FontFamily is a CSS font-family list of web-safe families, a Brand kit's.
+// FontFamily is a CSS font-family list of web-safe families, a message style's and a Brand kit's.
 // From site FontFamily.
 const (
 	FontFamilyMaxLength = 200
@@ -181,10 +181,16 @@ const (
 )
 
 // BrandKitButtonRadius is the corner radius of a Brand kit's buttons, in pixels.
-// From site SiteSaveBrandKitInput.buttonRadius.
+// From site SiteSaveBrandKitInput.buttonRadius, site MessageStyleInput.buttonRadius.
 const (
 	BrandKitButtonRadiusMin = 0
 	BrandKitButtonRadiusMax = 32
+)
+
+// PreviewText is the line an inbox shows after a message's subject (ADR 0218).
+// From site PreviewText.
+const (
+	PreviewTextMaxLength = 500
 )
 
 // BrandKitFooterText is the footer text of a Brand kit.
@@ -600,13 +606,14 @@ var Owners = map[string][]string{
 	"ImageURLMaxLength":                     {"Contact"},
 	"ImageURLPattern":                       {"Contact"},
 	"ContactAvatarMaxLength":                {"Contact"},
-	"HexColorPattern":                       {"BrandKit"},
-	"FontFamilyMaxLength":                   {"BrandKit"},
-	"FontFamilyPattern":                     {"BrandKit"},
+	"HexColorPattern":                       {"internal/kernel/emailblocks"},
+	"FontFamilyMaxLength":                   {"internal/kernel/emailblocks"},
+	"FontFamilyPattern":                     {"internal/kernel/emailblocks"},
 	"BrandKitLogoURLMaxLength":              {"BrandKit"},
 	"BrandKitWebsiteURLMaxLength":           {"BrandKit"},
-	"BrandKitButtonRadiusMin":               {"BrandKit"},
-	"BrandKitButtonRadiusMax":               {"BrandKit"},
+	"BrandKitButtonRadiusMin":               {"internal/kernel/emailblocks"},
+	"BrandKitButtonRadiusMax":               {"internal/kernel/emailblocks"},
+	"PreviewTextMaxLength":                  {"internal/kernel/emailrender"},
 	"BrandKitFooterTextMaxLength":           {"BrandKit"},
 	"SignupSurveyOtherMaxLength":            {"SignupSurveyResponse"},
 	"CollectEventsMaxItems":                 {"packages/analytics/src"},

@@ -52,6 +52,27 @@ func TestApplyCallsTheSetterOnlyForASetAndTheClearerOnlyForAClear(t *testing.T) 
 	})
 }
 
+func TestOrIsTheSetValueElseTheStoredOne(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		v := rapid.Int().Draw(t, "v")
+		stored := rapid.Int().Draw(t, "stored")
+		f := rapid.SampledFrom([]patch.Field[int]{patch.Keep[int](), patch.Set(v), patch.Clear[int]()}).Draw(t, "field")
+
+		got := f.Or(stored)
+
+		assert.Equal(t, expectedOr(f, v, stored), got)
+	})
+}
+
+// expectedOr is the value a field that cannot be cleared holds after the Field: a set value, else
+// the stored one.
+func expectedOr(f patch.Field[int], v, stored int) int {
+	if f.IsKeep() || f.IsClear() {
+		return stored
+	}
+	return v
+}
+
 func TestMapConvertsASetValueAndKeepsTheState(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		v := rapid.Int().Draw(t, "v")

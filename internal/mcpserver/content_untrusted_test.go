@@ -57,13 +57,15 @@ func TestMCPWrapsATemplatesContent(t *testing.T) {
 	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedSubject))
 	wrappedBody := object(t, tpl, "body")
 	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedBody))
-	document := object(t, object(t, tpl, "doc"), "untrusted_data")
-	assert.Equal(t, "doc", document["type"])
+	wrappedPreview := object(t, tpl, "previewText")
+	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedPreview))
+	document := object(t, tpl, "doc")["untrusted_data"]
+	assert.IsType(t, []any{}, document, "the document is the Template's Email blocks")
 	assert.IsType(t, "", tpl["name"], "the name is the Workspace's own")
 }
 
-// An email Broadcast's subject, sender name, body and document reach an agent wrapped. Fixtures:
-// Acme's authored Broadcast.
+// An email Broadcast's subject, preview text, sender name, body and document reach an agent
+// wrapped; its style is not Workspace-written text. Fixtures: Acme's authored Broadcast.
 func TestMCPWrapsAnEmailBroadcastsContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsRead))
@@ -78,8 +80,11 @@ func TestMCPWrapsAnEmailBroadcastsContent(t *testing.T) {
 	assert.Equal(t, "hello@codebasics.dev", content["fromEmail"], "the sender address is on a verified domain")
 	wrappedBody := object(t, content, "body")
 	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedBody))
-	document := object(t, object(t, content, "doc"), "untrusted_data")
-	assert.Equal(t, "doc", document["type"])
+	assert.Equal(t, wrapped("Three new courses, hands-on projects inside"), content["previewText"])
+	document := object(t, content, "doc")["untrusted_data"]
+	assert.IsType(t, []any{}, document, "the document is the Broadcast's Email blocks")
+	accent := object(t, content, "style")["accentColor"]
+	assert.Equal(t, "#2563eb", accent, "the style is not wrapped")
 }
 
 // A Telegram Broadcast's text, image, unsubscribe label and buttons reach an agent wrapped, each
@@ -114,15 +119,15 @@ func TestMCPWrapsAnSMSBroadcastsText(t *testing.T) {
 }
 
 // The send Steps' content reaches an agent wrapped, the Step that wrote it being another agent's
-// draft as likely as a person's: an email Step's subject, body and document, a Telegram Step's text,
+// draft as likely as a person's: an email Step's subject, preview text, body and document, a Telegram Step's text,
 // image, unsubscribe label and buttons, an SMS Step's text.
 func TestMCPWrapsTheContentOfSendSteps(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	var doc map[string]any
-	require.NoError(t, json.Unmarshal([]byte(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"`+injection+`"}]}]}]}`), &doc))
+	var doc []any
+	require.NoError(t, json.Unmarshal([]byte(`[{"type":"paragraph","content":[{"type":"text","text":"`+injection+`","styles":{}}]}]`), &doc))
 	steps := map[string]any{"steps": []any{
-		map[string]any{"type": "email", "subject": injection, "doc": doc},
+		map[string]any{"type": "email", "subject": injection, "previewText": injection, "doc": doc},
 		map[string]any{
 			"type": "telegram", "text": injection, "imageUrl": "https://cdn.example.com/a.png", "unsubscribeButton": "Stop",
 			"buttons": []any{map[string]any{"label": "Open", "url": "https://example.com/a"}},
@@ -138,6 +143,7 @@ func TestMCPWrapsTheContentOfSendSteps(t *testing.T) {
 	draft := object(t, object(t, decode(t, res.Text), "draft"), "steps")
 	email := item(t, draft, "steps", 0)
 	assert.Equal(t, wrapped(injection), email["subject"])
+	assert.Equal(t, wrapped(injection), email["previewText"])
 	wrappedBody := object(t, email, "body")
 	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedBody))
 	assert.Equal(t, wrapped(doc), email["doc"])
@@ -196,7 +202,7 @@ func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
 	const subject = "Spring is here, {{ first_name }}"
 	const text = "Our spring courses are open."
 	_, err := site.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
-		Subject: siteapi.NewOptString(subject), Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc(text)),
+		Subject: siteapi.NewOptString(subject), Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks(text)),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 

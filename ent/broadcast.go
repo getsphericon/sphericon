@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
@@ -41,6 +42,10 @@ type Broadcast struct {
 	Channel channels.Channel `json:"channel,omitempty"`
 	// Subject holds the value of the "subject" field.
 	Subject *string `json:"subject,omitempty"`
+	// PreviewText holds the value of the "preview_text" field.
+	PreviewText *string `json:"preview_text,omitempty"`
+	// Style holds the value of the "style" field.
+	Style *emailblocks.Style `json:"style,omitempty"`
 	// FromName holds the value of the "from_name" field.
 	FromName *string `json:"from_name,omitempty"`
 	// FromEmail holds the value of the "from_email" field.
@@ -61,8 +66,6 @@ type Broadcast struct {
 	Body *string `json:"body,omitempty"`
 	// Doc holds the value of the "doc" field.
 	Doc json.RawMessage `json:"doc,omitempty"`
-	// EditorVersion holds the value of the "editor_version" field.
-	EditorVersion *string `json:"editor_version,omitempty"`
 	// SegmentID holds the value of the "segment_id" field.
 	SegmentID *int64 `json:"segment_id,omitempty"`
 	// Condition holds the value of the "condition" field.
@@ -153,13 +156,13 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case broadcast.FieldButtons, broadcast.FieldDoc, broadcast.FieldCondition:
+		case broadcast.FieldStyle, broadcast.FieldButtons, broadcast.FieldDoc, broadcast.FieldCondition:
 			values[i] = new([]byte)
 		case broadcast.FieldLinkPreview, broadcast.FieldLinkTracking:
 			values[i] = new(sql.NullBool)
 		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldIntegrationID:
 			values[i] = new(sql.NullInt64)
-		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldEditorVersion, broadcast.FieldStatus, broadcast.FieldHoldReason:
+		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldStatus, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
 		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldLastScheduledAt:
 			values[i] = new(sql.NullTime)
@@ -234,6 +237,21 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 				_m.Subject = new(string)
 				*_m.Subject = value.String
 			}
+		case broadcast.FieldPreviewText:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field preview_text", values[i])
+			} else if value.Valid {
+				_m.PreviewText = new(string)
+				*_m.PreviewText = value.String
+			}
+		case broadcast.FieldStyle:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field style", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Style); err != nil {
+					return fmt.Errorf("unmarshal field style: %w", err)
+				}
+			}
 		case broadcast.FieldFromName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field from_name", values[i])
@@ -303,13 +321,6 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.Doc); err != nil {
 					return fmt.Errorf("unmarshal field doc: %w", err)
 				}
-			}
-		case broadcast.FieldEditorVersion:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field editor_version", values[i])
-			} else if value.Valid {
-				_m.EditorVersion = new(string)
-				*_m.EditorVersion = value.String
 			}
 		case broadcast.FieldSegmentID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -472,6 +483,14 @@ func (_m *Broadcast) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
+	if v := _m.PreviewText; v != nil {
+		builder.WriteString("preview_text=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	builder.WriteString("style=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Style))
+	builder.WriteString(", ")
 	if v := _m.FromName; v != nil {
 		builder.WriteString("from_name=")
 		builder.WriteString(*v)
@@ -513,11 +532,6 @@ func (_m *Broadcast) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("doc=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Doc))
-	builder.WriteString(", ")
-	if v := _m.EditorVersion; v != nil {
-		builder.WriteString("editor_version=")
-		builder.WriteString(*v)
-	}
 	builder.WriteString(", ")
 	if v := _m.SegmentID; v != nil {
 		builder.WriteString("segment_id=")

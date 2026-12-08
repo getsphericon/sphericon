@@ -22,6 +22,9 @@
       "name": "Site Images"
     },
     {
+      "name": "Site Email Preview"
+    },
+    {
       "name": "Site Custom Fields"
     },
     {
@@ -8105,6 +8108,56 @@
         "x-required-permissions": ["join_domains:manage"]
       }
     },
+    "/workspaces/{workspaceId}/email-preview": {
+      "post": {
+        "operationId": "SiteEmailPreview_render",
+        "description": "Render a message's content on email that is not saved, for its editor's Preview: the body a\nsave of the same document, style and preview text would store, from the same render. It writes\nnothing. An invalid document or style is a 422 with every reason under its path, as a save's.\nEvery Member who may edit a message may preview it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePreviewEmailResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Email Preview"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitePreviewEmailInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/engagement-tracking-default": {
       "put": {
         "operationId": "SiteWorkspaces_setEngagementTrackingDefault",
@@ -15668,7 +15721,7 @@
             "description": "The revision of the state this answer shows (ADR 0119): a save names it. A Brand kit not saved yet is revision 1"
           }
         },
-        "description": "The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.\nIt sets the palette the editor offers and what an agent is told to use: write a message in these\nvalues.\nIts values are written into a message when the message is authored, so saving it never changes a\nmessage already written. A Workspace that has not saved one has the defaults and `saved` false."
+        "description": "The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.\nIt sets the style a message starts with (ADR 0218): a message written without a `style` takes\nits colors, fonts and button style.\nIts values are copied into a message when the message is authored, so saving it never changes a\nmessage already written. A Workspace that has not saved one has the defaults and `saved` false."
       },
       "BroadcastChannel": {
         "type": "string",
@@ -18601,13 +18654,28 @@
             "type": "string",
             "description": "Default subject line"
           },
-          "doc": {
+          "previewText": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/EditorDocument"
+                "$ref": "#/components/schemas/PreviewText"
               }
             ],
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server\nrenders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+            "description": "The line an inbox shows after the subject; empty for none"
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyleInput"
+              }
+            ],
+            "description": "The message's style; without one the template takes the Workspace's Brand kit"
+          },
+          "doc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored."
           }
         },
         "description": "Request body for creating a template"
@@ -19248,19 +19316,28 @@
         "description": "Request body for dry-running a Rule on a stored Event",
         "additionalProperties": false
       },
-      "EditorDocument": {
-        "type": "object",
-        "additionalProperties": {},
-        "description": "The email editor's JSON document, an opaque object the server checks against the schema\n`email_schema` returns. One named model, as JsonObject."
-      },
       "EmailAddress": {
         "type": "string",
         "maxLength": 320,
         "format": "email"
       },
+      "EmailBlock": {
+        "type": "object",
+        "additionalProperties": {},
+        "description": "One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,\n`{ id, type, props, content, children }`, which the server checks against the schema of the Email\nblocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks\nin order, BlockNote's `Block[]` stored as the editor gives it."
+      },
       "EmailBroadcastContent": {
         "type": "object",
-        "required": ["channel", "subject", "fromName", "fromEmail", "body", "doc", "editorVersion"],
+        "required": [
+          "channel",
+          "subject",
+          "previewText",
+          "style",
+          "fromName",
+          "fromEmail",
+          "body",
+          "doc"
+        ],
         "properties": {
           "channel": {
             "type": "string",
@@ -19271,6 +19348,19 @@
             "type": "string",
             "description": "Email subject line",
             "x-untrusted": true
+          },
+          "previewText": {
+            "type": "string",
+            "description": "The line an inbox shows after the subject; empty for none",
+            "x-untrusted": true
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyle"
+              }
+            ],
+            "description": "The message's style, copied from the Brand kit when the broadcast was made"
           },
           "fromName": {
             "type": "string",
@@ -19290,24 +19380,17 @@
           },
           "body": {
             "type": "string",
-            "description": "HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null",
+            "description": "HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null",
             "x-untrusted": true
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EditorDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
-            "description": "The editor's JSON document the body is built from; null while nothing is written",
+            "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
-          },
-          "editorVersion": {
-            "type": "string",
-            "nullable": true,
-            "description": "Version of the editor that rendered the document; null with it"
           }
         },
         "description": "Email's content of a Broadcast as stored"
@@ -19325,6 +19408,22 @@
             "type": "string",
             "description": "Email subject line"
           },
+          "previewText": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PreviewText"
+              }
+            ],
+            "description": "The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one."
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyleInput"
+              }
+            ],
+            "description": "The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored one"
+          },
           "fromName": {
             "type": "string",
             "nullable": true,
@@ -19341,12 +19440,11 @@
             "description": "Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it."
           },
           "doc": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EditorDocument"
-              }
-            ],
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server\nrenders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one."
           }
         },
         "description": "Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on\nupdate an omitted field keeps its value and null clears it.",
@@ -19354,7 +19452,16 @@
       },
       "EmailStep": {
         "type": "object",
-        "required": ["id", "type", "subject", "body", "doc", "integrationId"],
+        "required": [
+          "id",
+          "type",
+          "subject",
+          "previewText",
+          "style",
+          "body",
+          "doc",
+          "integrationId"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -19373,25 +19480,32 @@
             "description": "Email subject",
             "x-untrusted": true
           },
+          "previewText": {
+            "type": "string",
+            "description": "The line an inbox shows after the subject; empty for none",
+            "x-untrusted": true
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyle"
+              }
+            ],
+            "description": "The message's style, copied from the Brand kit when the Step was written without one"
+          },
           "body": {
             "type": "string",
-            "description": "Email body as HTML, the server's render of `doc`, empty while it is null. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it",
+            "description": "Email body as HTML, the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it",
             "x-untrusted": true
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EditorDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
-            "description": "The editor's JSON document the body is built from; null while nothing is written",
+            "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
-          },
-          "editorVersion": {
-            "type": "string",
-            "description": "Version of the editor that rendered the document; absent with it"
           },
           "integrationId": {
             "type": "string",
@@ -19426,15 +19540,29 @@
             "type": "string",
             "description": "Email subject"
           },
-          "doc": {
-            "type": "object",
+          "previewText": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/EditorDocument"
+                "$ref": "#/components/schemas/PreviewText"
               }
             ],
+            "description": "The line an inbox shows after the subject; empty for none"
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyleInput"
+              }
+            ],
+            "description": "The message's style. A Step is written whole: one written without a style takes the Workspace's Brand kit's as it is at that save"
+          },
+          "doc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step with nothing written yet."
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step with nothing written yet."
           },
           "integrationId": {
             "type": "string",
@@ -20957,8 +21085,6 @@
           "invalid_content",
           "missing_alt",
           "low_contrast",
-          "off_brand_color",
-          "off_brand_font",
           "no_reply_sender",
           "reserved_host",
           "hidden_text",
@@ -20992,11 +21118,11 @@
           },
           "detail": {
             "type": "string",
-            "description": "The offending value or the parser's reason, such as `#ff0000` or `3.2:1, needs 4.5:1`",
+            "description": "The offending value or the parser's reason, such as `3.2:1, needs 4.5:1` or `U+200B`",
             "x-untrusted": true
           }
         },
-        "description": "One finding of the lint over a message's rendered HTML. `message` is fixed text of the\nserver; `element` and `detail` quote the message or the Brand kit and are untrusted data."
+        "description": "One finding of the lint over a message's rendered HTML. `message` is fixed text of the\nserver; `element` and `detail` quote the message and are untrusted data."
       },
       "LocalDateTime": {
         "type": "string",
@@ -21161,6 +21287,147 @@
         "type": "string",
         "enum": ["broadcast", "automation"],
         "description": "What sends the message a message's System event is about"
+      },
+      "MessageStyle": {
+        "type": "object",
+        "required": [
+          "backgroundColor",
+          "textColor",
+          "accentColor",
+          "buttonTextColor",
+          "headingFont",
+          "bodyFont",
+          "buttonRadius"
+        ],
+        "properties": {
+          "backgroundColor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color behind the message, `#rrggbb`"
+          },
+          "textColor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color of text, `#rrggbb`"
+          },
+          "accentColor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color of buttons and links, `#rrggbb`"
+          },
+          "buttonTextColor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color of the text on a button, `#rrggbb`"
+          },
+          "headingFont": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FontFamily"
+              }
+            ],
+            "description": "Font of headings: a CSS font-family list of web-safe families"
+          },
+          "bodyFont": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FontFamily"
+              }
+            ],
+            "description": "Font of body text: a CSS font-family list of web-safe families"
+          },
+          "buttonRadius": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 32,
+            "description": "Corner radius of a button in pixels, 0 to 32"
+          }
+        },
+        "description": "The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's\nmessage fields copied when the message is authored and changed for that message alone, held to\nthe Brand kit's rules. A write without one takes the Workspace's Brand kit. Every field is\nrequired."
+      },
+      "MessageStyleInput": {
+        "type": "object",
+        "required": [
+          "backgroundColor",
+          "textColor",
+          "accentColor",
+          "buttonTextColor",
+          "headingFont",
+          "bodyFont",
+          "buttonRadius"
+        ],
+        "properties": {
+          "backgroundColor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color behind the message, `#rrggbb`"
+          },
+          "textColor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color of text, `#rrggbb`"
+          },
+          "accentColor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color of buttons and links, `#rrggbb`"
+          },
+          "buttonTextColor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color of the text on a button, `#rrggbb`"
+          },
+          "headingFont": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FontFamily"
+              }
+            ],
+            "description": "Font of headings: a CSS font-family list of web-safe families"
+          },
+          "bodyFont": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FontFamily"
+              }
+            ],
+            "description": "Font of body text: a CSS font-family list of web-safe families"
+          },
+          "buttonRadius": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 32,
+            "description": "Corner radius of a button in pixels, 0 to 32"
+          }
+        },
+        "description": "The style of an email message as a request writes it: a model of its own beside MessageStyle,\nwhich a response gives (ADR 0148)",
+        "additionalProperties": false
       },
       "MinuteOfDay": {
         "type": "integer",
@@ -21787,6 +22054,11 @@
           }
         },
         "description": "A Preset: how an Instance verifies and reads one provider's bounce and complaint callbacks"
+      },
+      "PreviewText": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part"
       },
       "ProblemCode": {
         "type": "string",
@@ -28023,15 +28295,29 @@
             "type": "string",
             "description": "Default subject line"
           },
-          "doc": {
-            "type": "object",
+          "previewText": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/EditorDocument"
+                "$ref": "#/components/schemas/PreviewText"
               }
             ],
+            "description": "The line an inbox shows after the subject; empty for none"
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyleInput"
+              }
+            ],
+            "description": "The message's style; without one the template takes the Workspace's Brand kit"
+          },
+          "doc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null for an empty template. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: a template made without one is empty."
           }
         },
         "description": "Request body for creating a template from the console: the fields its form holds, a blank text\n`''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the\nserver renders its body.",
@@ -28280,7 +28566,16 @@
       },
       "SiteEmailBroadcastContent": {
         "type": "object",
-        "required": ["channel", "subject", "fromName", "fromEmail", "body", "doc"],
+        "required": [
+          "channel",
+          "subject",
+          "previewText",
+          "style",
+          "fromName",
+          "fromEmail",
+          "body",
+          "doc"
+        ],
         "properties": {
           "channel": {
             "type": "string",
@@ -28291,6 +28586,19 @@
             "type": "string",
             "description": "Email subject line",
             "x-untrusted": true
+          },
+          "previewText": {
+            "type": "string",
+            "description": "The line an inbox shows after the subject; empty for none",
+            "x-untrusted": true
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyle"
+              }
+            ],
+            "description": "The message's style, copied from the Brand kit when the broadcast was made"
           },
           "fromName": {
             "type": "string",
@@ -28304,18 +28612,16 @@
           },
           "body": {
             "type": "string",
-            "description": "HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null. A write's is ignored.",
+            "description": "HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null",
             "x-untrusted": true
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EditorDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
-            "description": "The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null while nothing is written, and a write of null keeps the stored one. A document that cannot be rendered is a 422 with the reason, and nothing is stored.",
+            "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
           }
         },
@@ -28323,7 +28629,7 @@
       },
       "SiteEmailBroadcastContentInput": {
         "type": "object",
-        "required": ["channel", "subject", "fromName", "fromEmail", "body", "doc"],
+        "required": ["channel", "subject", "previewText", "style", "fromName", "fromEmail"],
         "properties": {
           "channel": {
             "type": "string",
@@ -28332,37 +28638,46 @@
           },
           "subject": {
             "type": "string",
-            "description": "Email subject line",
-            "x-untrusted": true
+            "description": "Email subject line"
+          },
+          "previewText": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PreviewText"
+              }
+            ],
+            "description": "The line an inbox shows after the subject; empty for none"
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyleInput"
+              }
+            ],
+            "description": "The message's style"
           },
           "fromName": {
             "type": "string",
-            "description": "Sender display name; empty for the integration's default",
-            "x-untrusted": true
+            "description": "Sender display name; empty for the integration's default"
           },
           "fromEmail": {
             "type": "string",
             "maxLength": 320,
             "description": "Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable."
           },
-          "body": {
-            "type": "string",
-            "description": "HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null. A write's is ignored.",
-            "x-untrusted": true
-          },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EditorDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
-            "description": "The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null while nothing is written, and a write of null keeps the stored one. A document that cannot be rendered is a 422 with the reason, and nothing is stored.",
-            "x-untrusted": true
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays."
+          },
+          "body": {
+            "description": "The resource's `body` as read: taken and ignored"
           }
         },
-        "description": "Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and\nwritten whole by an update. A text with no value is an empty string.",
+        "description": "Email's content of a broadcast as its editor writes it whole (ADR 0203): the server renders the\nbody from it, and the read's `body` is taken and ignored (ADR 0206).",
         "additionalProperties": false
       },
       "SiteEmailBroadcastFigures": {
@@ -28571,8 +28886,7 @@
           "name",
           "segmentId",
           "integrationId",
-          "content",
-          "editorVersion"
+          "content"
         ],
         "properties": {
           "id": {
@@ -28718,11 +29032,6 @@
             ],
             "description": "What the broadcast says, in the shape of its Channel"
           },
-          "editorVersion": {
-            "type": "string",
-            "nullable": true,
-            "description": "Version of the editor that rendered the email document; null without one"
-          },
           "warnings": {
             "type": "array",
             "items": {
@@ -28759,9 +29068,10 @@
           "id",
           "name",
           "subject",
+          "previewText",
+          "style",
           "body",
           "doc",
-          "editorVersion",
           "authors",
           "revision",
           "createdAt",
@@ -28785,26 +29095,32 @@
             "description": "Default subject line",
             "x-untrusted": true
           },
+          "previewText": {
+            "type": "string",
+            "description": "The line an inbox shows after the subject; empty for none",
+            "x-untrusted": true
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyle"
+              }
+            ],
+            "description": "The message's style, copied from the Brand kit when the template was made"
+          },
           "body": {
             "type": "string",
-            "description": "HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null",
+            "description": "HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null",
             "x-untrusted": true
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EditorDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
-            "description": "The editor's JSON document the body is built from; null while nothing is written",
+            "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
-          },
-          "editorVersion": {
-            "type": "string",
-            "nullable": true,
-            "description": "Version of the editor that rendered the document; null with it"
           },
           "authors": {
             "type": "array",
@@ -30581,6 +30897,49 @@
           }
         },
         "description": "The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `''`."
+      },
+      "SitePreviewEmailInput": {
+        "type": "object",
+        "required": ["doc"],
+        "properties": {
+          "previewText": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PreviewText"
+              }
+            ],
+            "description": "The line an inbox shows after the subject; empty for none"
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyleInput"
+              }
+            ],
+            "description": "The message's style; without one the preview takes the Workspace's Brand kit, as a save does"
+          },
+          "doc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
+            "description": "The message's document of Email blocks, checked and rendered as a save does"
+          }
+        },
+        "description": "Request body for a preview: a message's content on email as its editor holds it, unsaved (ADR 0218)",
+        "additionalProperties": false
+      },
+      "SitePreviewEmailResult": {
+        "type": "object",
+        "required": ["body"],
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "HTML body with Liquid merge tags: the body a save of the same content would store",
+            "x-untrusted": true
+          }
+        },
+        "description": "A message's content on email rendered as a save would store it"
       },
       "SitePreviewSegmentInput": {
         "type": "object",
@@ -34415,9 +34774,6 @@
           "stats": {
             "description": "The resource's `stats` as read: taken and ignored"
           },
-          "editorVersion": {
-            "description": "The resource's `editorVersion` as read: taken and ignored"
-          },
           "warnings": {
             "description": "The resource's `warnings` as read: taken and ignored"
           }
@@ -34911,24 +35267,35 @@
             "type": "string",
             "description": "Default subject line"
           },
-          "doc": {
-            "type": "object",
+          "previewText": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/EditorDocument"
+                "$ref": "#/components/schemas/PreviewText"
               }
             ],
+            "description": "The line an inbox shows after the subject; empty for none"
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyleInput"
+              }
+            ],
+            "description": "The message's style; left out, the stored style stays"
+          },
+          "doc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null keeps the stored one. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays."
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
           "body": {
             "description": "The resource's `body` as read: taken and ignored"
-          },
-          "editorVersion": {
-            "description": "The resource's `editorVersion` as read: taken and ignored"
           },
           "authors": {
             "description": "The resource's `authors` as read: taken and ignored"
@@ -37567,13 +37934,28 @@
             "type": "string",
             "description": "Default subject line"
           },
-          "doc": {
+          "previewText": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/EditorDocument"
+                "$ref": "#/components/schemas/PreviewText"
               }
             ],
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server\nrenders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+            "description": "The line an inbox shows after the subject; empty for none"
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageStyleInput"
+              }
+            ],
+            "description": "The message's style; left out, the stored style stays"
+          },
+          "doc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored."
           }
         },
         "description": "Request body for updating a template"

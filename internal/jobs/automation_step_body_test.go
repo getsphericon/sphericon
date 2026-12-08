@@ -1,0 +1,51 @@
+package jobs_test
+
+import (
+	"encoding/json"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// An email step's message, sent by the job, carries the body its save rendered from its content
+// (ADR 0218): the document in the step's style, the Liquid in it bound for the Contact, and the
+// preview text as the hidden preheader of the HTML, which the text part leaves out.
+func TestAnAutomationEmailStepSendsItsRenderedBodyWithItsPreheader(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*automations.Module](env)
+	doc := `[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Welcome, ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
+		`{"type":"paragraph","content":[{"type":"text","text":"Your first lesson is ready.","styles":{}}]}]`
+	created, err := m.Create(ctx, s, automations.CreateInput{
+		Name: "Preheaded", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "preheaded.signup"}},
+		Steps: new(automationstep.Root(automationstep.New(automationstep.Email{
+			Subject: "Hi", PreviewText: "Inside: a gift for {{ first_name }}", Doc: json.RawMessage(doc),
+		}))),
+	})
+	require.NoError(t, err)
+	_, err = m.Publish(ctx, s, created.ID, testhelper.AutomationRevisionIn(ctx, t, s, created.ID))
+	require.NoError(t, err)
+	in := automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "preheaded.signup", OccurredAt: time.Now()}}
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, s, in))
+
+	fs := &fakeSender{}
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+
+	require.Equal(t, []string{fixtures.ContactAliceEmail}, fs.recipients())
+	sent := fs.sent[0]
+	alice := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	assert.Contains(t, sent.HTML, "Welcome, "+*alice.FirstName+"</h1>")
+	assert.Contains(t, sent.HTML, "Inside: a gift for "+*alice.FirstName, "the preview text is the preheader")
+	assert.Contains(t, sent.HTML, "color:#202124", "the step's style is the Brand kit's it was saved with")
+	assert.Contains(t, sent.Text, "Your first lesson is ready.")
+	assert.NotContains(t, sent.Text, "Inside: a gift", "the text part leaves the preheader out")
+}

@@ -1090,38 +1090,15 @@ export const zDryRunHttpStepResult = z.object({
   detail: z.string().exactOptional()
 });
 
-/**
- * The email editor's JSON document, an opaque object the server checks against the schema
- * `email_schema` returns. One named model, as JsonObject.
- */
-export const zEditorDocument = z.record(z.string(), z.unknown());
-
 export const zEmailAddress = z.email().max(320);
 
 /**
- * Email's content of a Broadcast as stored
+ * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
+ * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
+ * blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+ * in order, BlockNote's `Block[]` stored as the editor gives it.
  */
-export const zEmailBroadcastContent = z.object({
-  channel: z.enum(['email']),
-  subject: z.string(),
-  fromName: z.string().nullable(),
-  fromEmail: zEmailAddress.nullable(),
-  body: z.string(),
-  doc: zEditorDocument.nullable(),
-  editorVersion: z.string().nullable()
-});
-
-/**
- * Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on
- * update an omitted field keeps its value and null clears it.
- */
-export const zEmailBroadcastContentInput = z.strictObject({
-  channel: z.enum(['email']),
-  subject: z.string().exactOptional(),
-  fromName: z.string().nullable().exactOptional(),
-  fromEmail: zEmailAddress.nullable().exactOptional(),
-  doc: zEditorDocument.exactOptional()
-});
+export const zEmailBlock = z.record(z.string(), z.unknown());
 
 /**
  * A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)
@@ -1518,8 +1495,6 @@ export const zLintCode = z.enum([
   'invalid_content',
   'missing_alt',
   'low_contrast',
-  'off_brand_color',
-  'off_brand_font',
   'no_reply_sender',
   'reserved_host',
   'hidden_text',
@@ -1531,7 +1506,7 @@ export const zLintCode = z.enum([
 
 /**
  * One finding of the lint over a message's rendered HTML. `message` is fixed text of the
- * server; `element` and `detail` quote the message or the Brand kit and are untrusted data.
+ * server; `element` and `detail` quote the message and are untrusted data.
  */
 export const zLintFinding = z.object({
   code: zLintCode,
@@ -1677,6 +1652,50 @@ export const zMessageRevenue = z.object({
 export const zMessageSender = z.enum(['broadcast', 'automation']);
 
 /**
+ * The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
+ * message fields copied when the message is authored and changed for that message alone, held to
+ * the Brand kit's rules. A write without one takes the Workspace's Brand kit. Every field is
+ * required.
+ */
+export const zMessageStyle = z.object({
+  backgroundColor: zHexColor,
+  textColor: zHexColor,
+  accentColor: zHexColor,
+  buttonTextColor: zHexColor,
+  headingFont: zFontFamily,
+  bodyFont: zFontFamily,
+  buttonRadius: z.int().gte(0).lte(32)
+});
+
+/**
+ * Email's content of a Broadcast as stored
+ */
+export const zEmailBroadcastContent = z.object({
+  channel: z.enum(['email']),
+  subject: z.string(),
+  previewText: z.string(),
+  style: zMessageStyle,
+  fromName: z.string().nullable(),
+  fromEmail: zEmailAddress.nullable(),
+  body: z.string(),
+  doc: z.array(zEmailBlock).nullable()
+});
+
+/**
+ * The style of an email message as a request writes it: a model of its own beside MessageStyle,
+ * which a response gives (ADR 0148)
+ */
+export const zMessageStyleInput = z.strictObject({
+  backgroundColor: zHexColor,
+  textColor: zHexColor,
+  accentColor: zHexColor,
+  buttonTextColor: zHexColor,
+  headingFont: zFontFamily,
+  bodyFont: zFontFamily,
+  buttonRadius: z.int().gte(0).lte(32)
+});
+
+/**
  * A minute of the day: 0 is midnight at its start, 1440 midnight at its end
  */
 export const zMinuteOfDay = z.int().gte(0).lte(1440);
@@ -1788,15 +1807,6 @@ export const zContactImportMappingInput = z.strictObject({
   tag: z.string(),
   onlyAddNew: z.boolean(),
   asNewSignUps: z.boolean()
-});
-
-/**
- * Request body for creating a template
- */
-export const zCreateTemplateInput = z.object({
-  name: zName,
-  subject: z.string().exactOptional(),
-  doc: zEditorDocument.exactOptional()
 });
 
 /**
@@ -2060,6 +2070,36 @@ export const zPresetResource = z.object({
   name: z.string(),
   description: z.string(),
   paramsSchema: zJsonObject
+});
+
+/**
+ * The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part
+ */
+export const zPreviewText = z.string().max(500);
+
+/**
+ * Request body for creating a template
+ */
+export const zCreateTemplateInput = z.object({
+  name: zName,
+  subject: z.string().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: z.array(zEmailBlock).exactOptional()
+});
+
+/**
+ * Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on
+ * update an omitted field keeps its value and null clears it.
+ */
+export const zEmailBroadcastContentInput = z.strictObject({
+  channel: z.enum(['email']),
+  subject: z.string().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  fromName: z.string().nullable().exactOptional(),
+  fromEmail: zEmailAddress.nullable().exactOptional(),
+  doc: z.array(zEmailBlock).exactOptional()
 });
 
 /**
@@ -3171,7 +3211,9 @@ export const zSiteCreatePersonalTokenInput = z.strictObject({
 export const zSiteCreateTemplateInput = z.strictObject({
   name: zName,
   subject: z.string().exactOptional(),
-  doc: zEditorDocument.nullable().exactOptional()
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: z.array(zEmailBlock).nullable().exactOptional()
 });
 
 /**
@@ -3222,23 +3264,27 @@ export const zSiteDomainJoinResource = z.object({
 export const zSiteEmailBroadcastContent = z.object({
   channel: z.enum(['email']),
   subject: z.string(),
+  previewText: z.string(),
+  style: zMessageStyle,
   fromName: z.string(),
   fromEmail: z.string().max(320),
   body: z.string(),
-  doc: zEditorDocument.nullable()
+  doc: z.array(zEmailBlock).nullable()
 });
 
 /**
- * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
- * written whole by an update. A text with no value is an empty string.
+ * Email's content of a broadcast as its editor writes it whole (ADR 0203): the server renders the
+ * body from it, and the read's `body` is taken and ignored (ADR 0206).
  */
 export const zSiteEmailBroadcastContentInput = z.strictObject({
   channel: z.enum(['email']),
   subject: z.string(),
+  previewText: zPreviewText,
+  style: zMessageStyleInput,
   fromName: z.string(),
   fromEmail: z.string().max(320),
-  body: z.string(),
-  doc: zEditorDocument.nullable()
+  doc: z.array(zEmailBlock).nullable().exactOptional(),
+  body: z.unknown().exactOptional()
 });
 
 /**
@@ -3692,6 +3738,22 @@ export const zSitePostalAddress = z.object({
   locality: z.string(),
   region: z.string(),
   postalCode: z.string()
+});
+
+/**
+ * Request body for a preview: a message's content on email as its editor holds it, unsaved (ADR 0218)
+ */
+export const zSitePreviewEmailInput = z.strictObject({
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: z.array(zEmailBlock)
+});
+
+/**
+ * A message's content on email rendered as a save would store it
+ */
+export const zSitePreviewEmailResult = z.object({
+  body: z.string()
 });
 
 /**
@@ -4495,7 +4557,6 @@ export const zSiteUpdateEmailBroadcastInput = z.strictObject({
   updatedAt: z.unknown().exactOptional(),
   progress: z.unknown().exactOptional(),
   stats: z.unknown().exactOptional(),
-  editorVersion: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional()
 });
 
@@ -4577,10 +4638,11 @@ export const zSiteUpdateSmsBroadcastInput = z.strictObject({
 export const zSiteUpdateTemplateInput = z.strictObject({
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
-  doc: zEditorDocument.nullable().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: z.array(zEmailBlock).nullable().exactOptional(),
   id: z.unknown().exactOptional(),
   body: z.unknown().exactOptional(),
-  editorVersion: z.unknown().exactOptional(),
   authors: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
@@ -4985,9 +5047,10 @@ export const zEmailStep = z.object({
   id: zStepId,
   type: z.enum(['email']),
   subject: z.string(),
+  previewText: z.string(),
+  style: zMessageStyle,
   body: z.string(),
-  doc: zEditorDocument.nullable(),
-  editorVersion: z.string().exactOptional(),
+  doc: z.array(zEmailBlock).nullable(),
   integrationId: zEntityId.nullable()
 });
 
@@ -4998,7 +5061,9 @@ export const zEmailStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['email']),
   subject: z.string(),
-  doc: zEditorDocument.nullable().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: z.array(zEmailBlock).nullable().exactOptional(),
   integrationId: zEntityId.nullable().exactOptional()
 });
 
@@ -5732,9 +5797,9 @@ export const zAutomationDraftReview = z.object({
 
 /**
  * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
- * It sets the palette the editor offers and what an agent is told to use: write a message in these
- * values.
- * Its values are written into a message when the message is authored, so saving it never changes a
+ * It sets the style a message starts with (ADR 0218): a message written without a `style` takes
+ * its colors, fonts and button style.
+ * Its values are copied into a message when the message is authored, so saving it never changes a
  * message already written. A Workspace that has not saved one has the defaults and `saved` false.
  */
 export const zBrandKitResource = z.object({
@@ -6664,7 +6729,6 @@ export const zSiteEmailBroadcastResource = z.object({
   segmentId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
   content: zSiteEmailBroadcastContent,
-  editorVersion: z.string().nullable(),
   warnings: z.array(zLintFinding).exactOptional()
 });
 
@@ -6675,9 +6739,10 @@ export const zSiteEmailTemplateResource = z.object({
   id: zEntityId,
   name: z.string(),
   subject: z.string(),
+  previewText: z.string(),
+  style: zMessageStyle,
   body: z.string(),
-  doc: zEditorDocument.nullable(),
-  editorVersion: z.string().nullable(),
+  doc: z.array(zEmailBlock).nullable(),
   authors: z.array(zAuthor),
   warnings: z.array(zLintFinding).exactOptional(),
   revision: zRevision,
@@ -7614,7 +7679,9 @@ export const zUpdateTemplateInput = z.object({
   revision: zRevision,
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
-  doc: zEditorDocument.exactOptional()
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: z.array(zEmailBlock).exactOptional()
 });
 
 /**
@@ -11222,6 +11289,17 @@ export const zSiteDomainJoinSetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteDomainJoinSetResponse = zSiteDomainJoinResource;
+
+export const zSiteEmailPreviewRenderBody = zSitePreviewEmailInput;
+
+export const zSiteEmailPreviewRenderPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEmailPreviewRenderResponse = zSitePreviewEmailResult;
 
 export const zSiteWorkspacesSetEngagementTrackingDefaultBody = zSiteSetEngagementTrackingDefaultInput;
 

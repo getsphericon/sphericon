@@ -3,7 +3,9 @@
 // liquid (ADR 0174): the subject as plain text, the body with every value HTML-escaped. The
 // plain-text part is derived from the HTML by the caller, which knows which HTML it sends
 // (HTMLToText, FinalHTMLToText). Each step is a maintained library (osteele/liquid,
-// k3a/html2text, x/net/html): we don't hand-roll templating or HTML stripping.
+// k3a/html2text, x/net/html): we don't hand-roll templating or HTML stripping. The body of a
+// document of Email blocks is written by emailblocks.Render, whose fixed markup is written with fmt
+// rather than html/template for the reason it gives.
 //
 // Tracking (open pixel, click rewriting, unsubscribe footer) is deliberately NOT
 // done here: the caller layers it on AFTER this pipeline so re-parsing can never
@@ -63,26 +65,27 @@ func RenderEmail(subject, body string, bindings map[string]any) (Email, error) {
 	return Email{Subject: renderedSubject, HTML: renderedBody}, nil
 }
 
-// HTMLToText derives a plain-text representation of an HTML body for the
-// text/plain MIME part.
+// HTMLToText derives the text/plain part of a send that adds nothing to its rendered HTML (an
+// untracked Transactional send): a link reads as its URL, as it always has, and the hidden elements
+// (its preheader) are left out, as from every send's text part.
 func HTMLToText(markup string) string {
 	return toText(markup, false)
 }
 
 // FinalHTMLToText derives the text/plain part of a send from its final per-recipient HTML
-// (ADR 0056): tracking and the unsubscribe footer are already in it, so a link reads as its
-// text followed by the URL it carries and the footer's unsubscribe link and postal address
-// appear as they do in the HTML. The style, script and head content is left out, and so is any
-// element whose inline style hides it (the open pixel, a preheader; see hidingDeclarations).
+// (ADR 0056): tracking and the unsubscribe footer are already in it, so a link reads as its text
+// followed by the URL it carries and the footer's unsubscribe link and postal address appear as they
+// do in the HTML.
 func FinalHTMLToText(finalHTML string) string {
 	return toText(finalHTML, true)
 }
 
-// toText is the derivation both text parts share; final drops the hidden elements and writes a
-// link as its text and URL. html2text separates words only where the markup has whitespace or a
-// paragraph, heading, list or line break, so the blocks of a body are first set apart in the
-// parsed tree (separateBlocks): the editor's export has no whitespace between them. The spaces
-// that leaves at the ends of a line are trimmed.
+// toText is the derivation both text parts share; final writes a link as its text and URL. The
+// style, script and head content is left out, and so is any element whose inline style hides it
+// (the open pixel, a preheader; see hidingDeclarations). html2text separates words only where the
+// markup has whitespace or a paragraph, heading, list or line break, so the blocks of a body are
+// first set apart in the parsed tree (separateBlocks). The spaces that leaves at the ends of a line
+// are trimmed.
 func toText(markup string, final bool) string {
 	lines := strings.Split(rawText(markup, final), "\r\n")
 	for i, line := range lines {
@@ -102,9 +105,7 @@ func rawText(markup string, final bool) string {
 	if err != nil {
 		return html2text.HTML2TextWithOptions(markup, opts...)
 	}
-	if final {
-		dropHidden(doc)
-	}
+	dropHidden(doc)
 	separateBlocks(doc)
 	var sb strings.Builder
 	if err := html.Render(&sb, doc); err != nil {
@@ -212,18 +213,4 @@ func dropHidden(n *html.Node) {
 		}
 		c = next
 	}
-}
-
-// CheckFields is what every save path calls (site API, external API and MCP all reach it through
-// the broadcasts and templates modules): it refuses content that cannot render (Check). The body is
-// stored as it was written (ADR 0118). A nil field is not provided, so it is not checked.
-func CheckFields(subject, body *string) error {
-	var s, b string
-	if subject != nil {
-		s = *subject
-	}
-	if body != nil {
-		b = *body
-	}
-	return Check(s, b)
 }

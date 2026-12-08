@@ -28,8 +28,17 @@ const hiddenText = "Fr\u200bee gift"
 // hiddenWarning is the finding of hiddenText's paragraph, as findings lists it.
 var hiddenWarning = []string{`<p> "Fr\u200bee gift" U+200B`}
 
-// hiddenDoc is a document of one paragraph holding hiddenText.
-func hiddenDoc() siteapi.EditorDocument { return testhelper.ParagraphDoc(hiddenText) }
+// hiddenEmailDocument is a Broadcast's document of one paragraph holding hiddenText.
+func hiddenEmailDocument(t *testing.T) []siteapi.EmailBlock {
+	t.Helper()
+	return testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks(hiddenText))
+}
+
+// hiddenBlocks is a Template's document of one paragraph holding hiddenText.
+func hiddenBlocks(t *testing.T) siteapi.OptNilEmailBlockArray {
+	t.Helper()
+	return testhelper.SiteBlocks(t, testhelper.ParagraphBlocks(hiddenText))
+}
 
 func findings(list []siteapi.LintFinding) map[siteapi.LintCode][]string {
 	got := map[siteapi.LintCode][]string{}
@@ -45,7 +54,7 @@ func TestSiteTemplateSaveReturnsWarningsAndStoresTheContent(t *testing.T) {
 	ctx := t.Context()
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptNilEditorDocument(hiddenDoc()),
+		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: hiddenBlocks(t),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
@@ -63,7 +72,7 @@ func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Broken", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("{% if %}")),
+		Name: "Broken", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	_, lookupErr := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name("Broken")).Only(ctx)
@@ -77,7 +86,7 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Warned",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptEditorDocument(hiddenDoc())}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: hiddenEmailDocument(t)}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
@@ -100,7 +109,7 @@ func TestSiteTemplateSaveOfACleanMessageHasNoWarnings(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-		Name: "Clean", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi")),
+		Name: "Clean", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	res := created
@@ -113,7 +122,7 @@ func TestSiteTemplateReadReturnsWarnings(t *testing.T) {
 	ctx := t.Context()
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptNilEditorDocument(hiddenDoc()),
+		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: hiddenBlocks(t),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
@@ -131,7 +140,7 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Warned",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: siteapi.NewOptEditorDocument(hiddenDoc())}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: hiddenEmailDocument(t)}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
@@ -161,12 +170,12 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 		Name:    "Warned",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps: testhelper.SitePathEdit(
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(hiddenDoc())},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: hiddenBlocks(t)},
 			siteapi.WaitStepInput{Seconds: 3600},
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi"))},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi"))},
 			testhelper.SiteSplit(t, `{"type":"split","paths":[`+
 				`{"weight":50,"steps":[{"type":"email","id":"`+nested+`","subject":"A","doc":`+
-				`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft"}]}]}]}}]},`+
+				`[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft","styles":{}}]}]}]},`+
 				`{"weight":50,"steps":[]}]}`),
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
@@ -208,7 +217,7 @@ func TestSiteAutomationSaveRefusesAnEmailStepThatCannotRender(t *testing.T) {
 	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name:    "Broken",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
-		Steps:   testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("{% if %}"))}),
+		Steps:   testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}"))}),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

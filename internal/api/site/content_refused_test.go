@@ -21,14 +21,14 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Broken", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("{% if %}")),
+		Name: "Broken", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "render body")
 
 	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Broken",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("{% if %}"))}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("{% if %}"))}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
 	refusedBroadcast := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
@@ -41,7 +41,7 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 
 	_, err = c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Broken", Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
-		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("{% if %}"))}),
+		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}"))}),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	refusedAutomation := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refusedAutomation.Detail.Or(""), "render body")

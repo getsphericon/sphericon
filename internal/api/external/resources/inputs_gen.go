@@ -27,6 +27,7 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
+	emailblocks "github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	httpspec "github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
@@ -327,17 +328,21 @@ func (c *InputsImpl) DateTriggerIn(source external.DateTriggerInput) datetrigger
 func (c *InputsImpl) EmailBroadcastContentIn(source external.EmailBroadcastContentInput) broadcasts.EmailContentInput {
 	var broadcastsEmailContentInput broadcasts.EmailContentInput
 	broadcastsEmailContentInput.Subject = stringPtrIn(source.Subject)
+	broadcastsEmailContentInput.PreviewText = previewTextIn(source.PreviewText)
+	broadcastsEmailContentInput.Style = messageStyleIn(c, source.Style)
 	broadcastsEmailContentInput.FromName = nilStringPtrIn(source.FromName)
 	broadcastsEmailContentInput.FromEmail = nilEmailPtrIn(source.FromEmail)
-	broadcastsEmailContentInput.Doc = documentIn(source.Doc)
+	broadcastsEmailContentInput.Doc = blocksIn(source.Doc)
 	return broadcastsEmailContentInput
 }
 func (c *InputsImpl) EmailBroadcastContentPatch(source external.EmailBroadcastContentInput) broadcasts.EmailContentPatch {
 	var broadcastsEmailContentPatch broadcasts.EmailContentPatch
 	broadcastsEmailContentPatch.Subject = stringPatch(source.Subject)
+	broadcastsEmailContentPatch.PreviewText = previewTextPatch(source.PreviewText)
+	broadcastsEmailContentPatch.Style = stylePatch(c, source.Style)
 	broadcastsEmailContentPatch.FromName = nilStringPatch(source.FromName)
 	broadcastsEmailContentPatch.FromEmail = nilEmailPatch(source.FromEmail)
-	broadcastsEmailContentPatch.Doc = documentPatch(source.Doc)
+	broadcastsEmailContentPatch.Doc = blocksPatch(source.Doc)
 	return broadcastsEmailContentPatch
 }
 func (c *InputsImpl) EmailBroadcastCreate(source *external.CreateEmailBroadcastInput) broadcasts.CreateInput {
@@ -366,7 +371,9 @@ func (c *InputsImpl) EmailLint(source *external.LintEmailInput) emailtemplates.L
 	var emailtemplatesLintInput emailtemplates.LintInput
 	if source != nil {
 		emailtemplatesLintInput.Subject = stringIn((*source).Subject)
-		emailtemplatesLintInput.Doc = requiredDocumentIn((*source).Doc)
+		emailtemplatesLintInput.PreviewText = previewTextIn((*source).PreviewText)
+		emailtemplatesLintInput.Style = messageStyleIn(c, (*source).Style)
+		emailtemplatesLintInput.Doc = blocksIn((*source).Doc)
 		emailtemplatesLintInput.FromEmail = emailIn((*source).FromEmail)
 	}
 	return emailtemplatesLintInput
@@ -375,9 +382,10 @@ func (c *InputsImpl) EmailStepIn(source external.EmailStepInput) automationstep.
 	var automationstepEmail automationstep.Email
 	automationstepEmail.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	automationstepEmail.Subject = source.Subject
+	automationstepEmail.PreviewText = previewTextIn(source.PreviewText)
+	automationstepEmail.Style = messageStyleIn(c, source.Style)
 	// automationstepEmail.Body: ignore
-	automationstepEmail.Doc = nilDocumentIn(source.Doc)
-	// automationstepEmail.EditorVersion: ignore
+	automationstepEmail.Doc = nilBlocksIn(source.Doc)
 	return automationstepEmail
 }
 func (c *InputsImpl) EmailTestAddress(source *external.TestSendEmailBroadcastInput) outboundmessages.EmailTestAddress {
@@ -530,6 +538,17 @@ func (c *InputsImpl) MessageEngagementIn(source external.MessageEngagement) cond
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return conditiontreeEngagement
+}
+func (c *InputsImpl) MessageStyleIn(source external.MessageStyleInput) emailblocks.Style {
+	var emailblocksStyle emailblocks.Style
+	emailblocksStyle.BackgroundColor = c.externalapiHexColorToString(source.BackgroundColor)
+	emailblocksStyle.TextColor = c.externalapiHexColorToString(source.TextColor)
+	emailblocksStyle.AccentColor = c.externalapiHexColorToString(source.AccentColor)
+	emailblocksStyle.ButtonTextColor = c.externalapiHexColorToString(source.ButtonTextColor)
+	emailblocksStyle.HeadingFont = c.externalapiFontFamilyToString(source.HeadingFont)
+	emailblocksStyle.BodyFont = c.externalapiFontFamilyToString(source.BodyFont)
+	emailblocksStyle.ButtonRadius = int32ToInt(source.ButtonRadius)
+	return emailblocksStyle
 }
 func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error) {
 	var unsubscriberecordingOptOutInput unsubscriberecording.OptOutInput
@@ -918,7 +937,9 @@ func (c *InputsImpl) TemplateCreate(source *external.CreateTemplateInput) emailt
 	if source != nil {
 		emailtemplatesCreateInput.Name = nameIn((*source).Name)
 		emailtemplatesCreateInput.Subject = stringPtrIn((*source).Subject)
-		emailtemplatesCreateInput.Doc = documentIn((*source).Doc)
+		emailtemplatesCreateInput.PreviewText = previewTextIn((*source).PreviewText)
+		emailtemplatesCreateInput.Style = messageStyleIn(c, (*source).Style)
+		emailtemplatesCreateInput.Doc = blocksIn((*source).Doc)
 	}
 	return emailtemplatesCreateInput
 }
@@ -928,7 +949,9 @@ func (c *InputsImpl) TemplateUpdate(source *external.UpdateTemplateInput) emailt
 		emailtemplatesUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		emailtemplatesUpdateInput.Name = namePatch((*source).Name)
 		emailtemplatesUpdateInput.Subject = stringPatch((*source).Subject)
-		emailtemplatesUpdateInput.Doc = documentPatch((*source).Doc)
+		emailtemplatesUpdateInput.PreviewText = previewTextPatch((*source).PreviewText)
+		emailtemplatesUpdateInput.Style = stylePatch(c, (*source).Style)
+		emailtemplatesUpdateInput.Doc = blocksPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput
 }
@@ -1024,6 +1047,12 @@ func (c *InputsImpl) externalapiCreateConfirmationInputToConfirmationsEvidence(s
 	confirmationsEvidence.Brand = source.Brand
 	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
 	return confirmationsEvidence
+}
+func (c *InputsImpl) externalapiFontFamilyToString(source external.FontFamily) string {
+	return string(source)
+}
+func (c *InputsImpl) externalapiHexColorToString(source external.HexColor) string {
+	return string(source)
 }
 func (c *InputsImpl) externalapiHttpStepInputToHttpspecCall(source external.HttpStepInput) httpspec.Call {
 	var httpspecCall httpspec.Call

@@ -1004,19 +1004,13 @@ export default interface Resources {
       },
       "statusLabel": "Status",
       "subjectLabel": "Subject",
-      "templateReplace": {
-        "confirm": "Replace",
-        "description": "The subject and the message are replaced with the template “{{template}}”. What you wrote here is lost.",
-        "title": "Replace the message?"
-      },
       "testSendButton": "Send test",
       "testSendCaptured": "Captured in your Test inbox, not sent to the address you named",
       "testSendEmailLabel": "Send a test to",
       "testSendFrom": "Sent from {{from}}. Until a sending domain is verified this is the platform's own address, not the one your contacts will see.",
       "testSendOpen": "Send test…",
       "testSendPhoneHint": "With its country code, like +1 415 555 0100. The test skips the confirmation check and counts in no figure.",
-      "testSendPhoneLabel": "Send a test text to",
-      "useTemplate": "Start from template"
+      "testSendPhoneLabel": "Send a test text to"
     },
     "capturedMessages": {
       "actions": "Message actions",
@@ -1862,6 +1856,36 @@ export default interface Resources {
       "revertDescription": "The unpublished changes are discarded for good. The live version stays as it is.",
       "revertTitle": "Revert to the live version?"
     },
+    "emailEditor": {
+      "alignCenter": "Center",
+      "alignLeft": "Left",
+      "alignRight": "Right",
+      "buttonAlignmentLabel": "Button alignment",
+      "buttonDefaultText": "Learn more",
+      "buttonItem": "Button",
+      "buttonItemHint": "A call to action that links to a page",
+      "buttonTextLabel": "Button text",
+      "buttonUrlDescription": "The https address the button opens, or a merge tag that gives one",
+      "buttonUrlLabel": "Button link",
+      "previewButton": "Preview",
+      "previewDesktop": "Desktop",
+      "previewDesktopTitle": "Preview at desktop width",
+      "previewFailedTitle": "The preview failed",
+      "previewPhone": "Phone",
+      "previewPhoneTitle": "Preview at phone width",
+      "previewRefusedTitle": "The email cannot be rendered",
+      "previewTextDescription": "The line an inbox shows after the subject",
+      "previewTextLabel": "Preview text",
+      "previewTitle": "Email preview",
+      "styleButton": "Style",
+      "styleTitle": "Message style",
+      "templateReplace": {
+        "confirm": "Replace",
+        "description": "The subject, the preview text, the style and the message are replaced with the template “{{template}}”. What you wrote here is lost.",
+        "title": "Replace the message?"
+      },
+      "useTemplate": "Start from template"
+    },
     "eventActions": {
       "auditEntry": "Audit log entry",
       "automationCompleted": "Completed an automation",
@@ -1971,21 +1995,6 @@ export default interface Resources {
       "remove": "Remove header",
       "rowNumbered": "Header {{number}}",
       "valueLabel": "Header value"
-    },
-    "insertImage": {
-      "insert": "Insert",
-      "libraryEmpty": "No uploads yet",
-      "libraryEmptyHint": "Pictures uploaded to this workspace show here to reuse",
-      "libraryFailed": "Could not load the uploads",
-      "libraryPages": "Pages of earlier uploads",
-      "libraryTitle": "Earlier uploads",
-      "open": "Insert image",
-      "title": "Insert image",
-      "upload": "Upload new",
-      "uploaded": "{{type}} uploaded {{date}}",
-      "urlHint": "The http or https address of a picture hosted elsewhere",
-      "urlInvalid": "Enter an http or https address",
-      "urlLabel": "Picture URL"
     },
     "instance": {
       "update": {
@@ -2110,17 +2119,8 @@ export default interface Resources {
       "insert": "Insert a merge tag"
     },
     "messageEditor": {
-      "block": {
-        "delete": "Delete",
-        "duplicate": "Duplicate",
-        "handle": "Drag to move, click for actions"
-      },
-      "collapse": "Collapse",
-      "expand": "Expand",
-      "inspector": "Styles",
       "label": "Message",
       "placeholder": "Write your message, or type / to add a heading, list or button",
-      "storageOff": "This instance has no storage for uploaded pictures, so a picture goes in by its URL or from the earlier uploads. Its operator can set storage up.",
       "uploadFailedTitle": "Picture not uploaded",
       "uploadRunning": "A picture is still uploading. Save once it shows in the message.",
       "uploadRunningTitle": "Not saved yet"

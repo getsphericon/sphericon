@@ -8,8 +8,8 @@ import { useApiErrorMessage } from './useApiErrorMessage.ts'
 import { useNotify } from './useNotify.ts'
 import { useUploadGuard } from './useUploadGuard.ts'
 
-// The refusal of a write whose message still holds a picture that uploads, for mutateAsync: the
-// guard told the Member, and no mutation started.
+// The refusal of a write made while a picture of a message uploads, for mutateAsync: the guard told
+// the Member, and no mutation started.
 class UploadRunning extends Error {}
 
 // Options layered on top of a generated mutation: the toasts every CRUD mutation of this app shows
@@ -89,18 +89,22 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
       })
     },
   })
-  // Every write of the console passes here, so a message still holding a picture that uploads is
-  // never sent, from whichever editor: it would point at a picture only this browser has. The write
-  // stops before it is a mutation, so nothing reads as refused and nothing is read again.
+  // Every write of the console passes here, so a message is never written while a picture put into
+  // it uploads, from whichever editor: it would be stored with no address for the picture. The
+  // write stops before it is a mutation, so nothing reads as refused and nothing is read again.
+  // Another picture's upload is no such write.
+  if (mutation.meta?.messagePicture === true) {
+    return result
+  }
   return {
     ...result,
     mutate: (...args: Parameters<typeof result.mutate>) => {
-      if (!uploadRunning(args[0])) {
+      if (!uploadRunning()) {
         result.mutate(...args)
       }
     },
     mutateAsync: async (...args: Parameters<typeof result.mutateAsync>) => {
-      if (uploadRunning(args[0])) {
+      if (uploadRunning()) {
         throw new UploadRunning()
       }
       return result.mutateAsync(...args)

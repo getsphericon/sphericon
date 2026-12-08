@@ -1,8 +1,6 @@
 package emailrender_test
 
 import (
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -26,24 +24,24 @@ func TestLintWarnsOnAParagraphHiddenMidBody(t *testing.T) {
 	assert.Equal(t, []string{`<p> "Claim your prize"`}, elements(report, emailrender.CodeHiddenText))
 }
 
-// editorPreheader is the preview text as the editor's export writes it (react-email's Preview): a
-// <title>, then a hidden div of the text and a child div that pads it to 200 characters with
-// invisible characters, so that the mail client shows no body text after it.
-func editorPreheader(text string) string {
+// paddedPreheader is the preview text as a sender commonly writes it: a <title>, then a hidden div
+// of the text and a child div that pads it to 200 characters with invisible characters, so that
+// the mail client shows no body text after it.
+func paddedPreheader(text string) string {
 	return `<title>` + text + `</title>` +
 		`<div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">` +
 		text + `<div>` + strings.Repeat("\u00a0\u200c\u200b\u200d\ufeff", 20) + `</div></div>`
 }
 
 func TestLintLeavesThePreheaderAndItsPaddingAlone(t *testing.T) {
-	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: editorPreheader("Sale ends today") + `<p>Hello</p>`})
+	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: paddedPreheader("Sale ends today") + `<p>Hello</p>`})
 
 	require.NoError(t, report.Error)
 	assert.Empty(t, report.Warnings)
 }
 
 func TestLintWarnsOnHiddenTextAfterThePreheader(t *testing.T) {
-	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: editorPreheader("Sale ends today") + `<p>Hello</p><div style="display:none">Claim your prize</div>`})
+	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: paddedPreheader("Sale ends today") + `<p>Hello</p><div style="display:none">Claim your prize</div>`})
 
 	require.NoError(t, report.Error)
 	assert.Equal(t, []string{`<div> "Claim your prize"`}, elements(report, emailrender.CodeHiddenText))
@@ -156,32 +154,12 @@ func TestLintLeavesEmojiAndTheJoinersOfScriptsAlone(t *testing.T) {
 	}
 }
 
-// codeDoc is the golden code.json without its merge tags, which a code block breaks: Liquid
-// cannot read a tag whose spaces the code block wrote as U+00A0 U+200D U+200B.
-const codeDoc = `{"type":"doc","content":[{"type":"container","content":[
-	{"type":"codeBlock","attrs":{"language":"bash","theme":"dracula"},"content":[{"type":"text","text":"pip install sphericon"}]},
-	{"type":"codeBlock","content":[{"type":"text","text":"const sent = await client.send({ to: 'a@example.com' }) // 202"}]}]}]}`
+// ADR 0188: a check that fires on what the editor itself renders is wrong. The golden document,
+// with its preview text, is linted as it is saved.
+func TestLintFindsNoHiddenContentInTheRenderOfTheGoldenDocument(t *testing.T) {
+	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: goldenBody(t)})
 
-// ADR 0188: a check that fires on what the editor itself exports is wrong. Each document of the
-// editor's golden exports is linted as it is saved: its body as FromDocument stores it.
-func TestLintFindsNoHiddenContentInTheEditorsExports(t *testing.T) {
-	docs := map[string][]byte{"code": []byte(codeDoc)}
-	for _, name := range []string{"layout", "newsletter"} {
-		doc, err := os.ReadFile(filepath.Join("..", "emaildoc", "testdata", "docs", name+".json"))
-		require.NoError(t, err)
-		docs[name] = doc
-	}
-
-	for name, doc := range docs {
-		t.Run(name, func(t *testing.T) {
-			content, err := emailrender.FromDocument(t.Context(), renderer, nil, doc)
-			require.NoError(t, err)
-
-			report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: content.Body})
-
-			require.NoError(t, report.Error)
-			assert.Empty(t, elements(report, emailrender.CodeHiddenText))
-			assert.Empty(t, elements(report, emailrender.CodeHiddenCharacters))
-		})
-	}
+	require.NoError(t, report.Error)
+	assert.Empty(t, elements(report, emailrender.CodeHiddenText))
+	assert.Empty(t, elements(report, emailrender.CodeHiddenCharacters))
 }

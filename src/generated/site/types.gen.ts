@@ -1647,9 +1647,9 @@ export type BranchUnknownPathResult = {
 
 /**
  * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
- * It sets the palette the editor offers and what an agent is told to use: write a message in these
- * values.
- * Its values are written into a message when the message is authored, so saving it never changes a
+ * It sets the style a message starts with (ADR 0218): a message written without a `style` takes
+ * its colors, fonts and button style.
+ * Its values are copied into a message when the message is authored, so saving it never changes a
  * message already written. A Workspace that has not saved one has the defaults and `saved` false.
  */
 export type BrandKitResource = {
@@ -3739,10 +3739,17 @@ export type CreateTemplateInput = {
    */
   subject?: string;
   /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
-   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The line an inbox shows after the subject; empty for none
    */
-  doc?: EditorDocument;
+  previewText?: PreviewText;
+  /**
+   * The message's style; without one the template takes the Workspace's Brand kit
+   */
+  style?: MessageStyleInput;
+  /**
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+   */
+  doc?: Array<EmailBlock>;
 };
 
 /**
@@ -4202,15 +4209,17 @@ export type DryRunRuleInput = {
   eventId: EntityId;
 };
 
+export type EmailAddress = string;
+
 /**
- * The email editor's JSON document, an opaque object the server checks against the schema
- * `email_schema` returns. One named model, as JsonObject.
+ * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
+ * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
+ * blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+ * in order, BlockNote's `Block[]` stored as the editor gives it.
  */
-export type EditorDocument = {
+export type EmailBlock = {
   [key: string]: unknown;
 };
-
-export type EmailAddress = string;
 
 /**
  * Email's content of a Broadcast as stored
@@ -4225,6 +4234,14 @@ export type EmailBroadcastContent = {
    */
   subject: string;
   /**
+   * The line an inbox shows after the subject; empty for none
+   */
+  previewText: string;
+  /**
+   * The message's style, copied from the Brand kit when the broadcast was made
+   */
+  style: MessageStyle;
+  /**
    * Sender display name (defaults to the integration's)
    */
   fromName: string | null;
@@ -4233,17 +4250,13 @@ export type EmailBroadcastContent = {
    */
   fromEmail: EmailAddress | null;
   /**
-   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null
+   * HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null
    */
   body: string;
   /**
-   * The editor's JSON document the body is built from; null while nothing is written
+   * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: EditorDocument | null;
-  /**
-   * Version of the editor that rendered the document; null with it
-   */
-  editorVersion: string | null;
+  doc: Array<EmailBlock> | null;
 };
 
 /**
@@ -4260,6 +4273,14 @@ export type EmailBroadcastContentInput = {
    */
   subject?: string;
   /**
+   * The line an inbox shows after the subject; empty for none. Omitted on create is none, on update keeps the stored one.
+   */
+  previewText?: PreviewText;
+  /**
+   * The message's style; omitted on create takes the Workspace's Brand kit, on update keeps the stored one
+   */
+  style?: MessageStyleInput;
+  /**
    * Sender display name; null or omitted on create means the integration's default, null on update goes back to it
    */
   fromName?: string | null;
@@ -4268,10 +4289,9 @@ export type EmailBroadcastContentInput = {
    */
   fromEmail?: EmailAddress | null;
   /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
-   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
    */
-  doc?: EditorDocument;
+  doc?: Array<EmailBlock>;
 };
 
 /**
@@ -4288,17 +4308,21 @@ export type EmailStep = {
    */
   subject: string;
   /**
-   * Email body as HTML, the server's render of `doc`, empty while it is null. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it
+   * The line an inbox shows after the subject; empty for none
+   */
+  previewText: string;
+  /**
+   * The message's style, copied from the Brand kit when the Step was written without one
+   */
+  style: MessageStyle;
+  /**
+   * Email body as HTML, the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it
    */
   body: string;
   /**
-   * The editor's JSON document the body is built from; null while nothing is written
+   * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: EditorDocument | null;
-  /**
-   * Version of the editor that rendered the document; absent with it
-   */
-  editorVersion?: string;
+  doc: Array<EmailBlock> | null;
   /**
    * The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081).
    */
@@ -4319,9 +4343,17 @@ export type EmailStepInput = {
    */
   subject: string;
   /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step with nothing written yet.
+   * The line an inbox shows after the subject; empty for none
    */
-  doc?: EditorDocument | null;
+  previewText?: PreviewText;
+  /**
+   * The message's style. A Step is written whole: one written without a style takes the Workspace's Brand kit's as it is at that save
+   */
+  style?: MessageStyleInput;
+  /**
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step with nothing written yet.
+   */
+  doc?: Array<EmailBlock> | null;
   /**
    * The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default
    */
@@ -5518,8 +5550,6 @@ export const LintCode = {
   INVALID_CONTENT: 'invalid_content',
   MISSING_ALT: 'missing_alt',
   LOW_CONTRAST: 'low_contrast',
-  OFF_BRAND_COLOR: 'off_brand_color',
-  OFF_BRAND_FONT: 'off_brand_font',
   NO_REPLY_SENDER: 'no_reply_sender',
   RESERVED_HOST: 'reserved_host',
   HIDDEN_TEXT: 'hidden_text',
@@ -5536,7 +5566,7 @@ export type LintCode = typeof LintCode[keyof typeof LintCode];
 
 /**
  * One finding of the lint over a message's rendered HTML. `message` is fixed text of the
- * server; `element` and `detail` quote the message or the Brand kit and are untrusted data.
+ * server; `element` and `detail` quote the message and are untrusted data.
  */
 export type LintFinding = {
   /**
@@ -5552,7 +5582,7 @@ export type LintFinding = {
    */
   element?: string;
   /**
-   * The offending value or the parser's reason, such as `#ff0000` or `3.2:1, needs 4.5:1`
+   * The offending value or the parser's reason, such as `3.2:1, needs 4.5:1` or `U+200B`
    */
   detail?: string;
 };
@@ -5716,6 +5746,78 @@ export const MessageSender = { BROADCAST: 'broadcast', AUTOMATION: 'automation' 
  * What sends the message a message's System event is about
  */
 export type MessageSender = typeof MessageSender[keyof typeof MessageSender];
+
+/**
+ * The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
+ * message fields copied when the message is authored and changed for that message alone, held to
+ * the Brand kit's rules. A write without one takes the Workspace's Brand kit. Every field is
+ * required.
+ */
+export type MessageStyle = {
+  /**
+   * Color behind the message, `#rrggbb`
+   */
+  backgroundColor: HexColor;
+  /**
+   * Color of text, `#rrggbb`
+   */
+  textColor: HexColor;
+  /**
+   * Color of buttons and links, `#rrggbb`
+   */
+  accentColor: HexColor;
+  /**
+   * Color of the text on a button, `#rrggbb`
+   */
+  buttonTextColor: HexColor;
+  /**
+   * Font of headings: a CSS font-family list of web-safe families
+   */
+  headingFont: FontFamily;
+  /**
+   * Font of body text: a CSS font-family list of web-safe families
+   */
+  bodyFont: FontFamily;
+  /**
+   * Corner radius of a button in pixels, 0 to 32
+   */
+  buttonRadius: number;
+};
+
+/**
+ * The style of an email message as a request writes it: a model of its own beside MessageStyle,
+ * which a response gives (ADR 0148)
+ */
+export type MessageStyleInput = {
+  /**
+   * Color behind the message, `#rrggbb`
+   */
+  backgroundColor: HexColor;
+  /**
+   * Color of text, `#rrggbb`
+   */
+  textColor: HexColor;
+  /**
+   * Color of buttons and links, `#rrggbb`
+   */
+  accentColor: HexColor;
+  /**
+   * Color of the text on a button, `#rrggbb`
+   */
+  buttonTextColor: HexColor;
+  /**
+   * Font of headings: a CSS font-family list of web-safe families
+   */
+  headingFont: FontFamily;
+  /**
+   * Font of body text: a CSS font-family list of web-safe families
+   */
+  bodyFont: FontFamily;
+  /**
+   * Corner radius of a button in pixels, 0 to 32
+   */
+  buttonRadius: number;
+};
 
 /**
  * A minute of the day: 0 is midnight at its start, 1440 midnight at its end
@@ -6236,6 +6338,11 @@ export type PresetResource = {
    */
   paramsSchema: JsonObject;
 };
+
+/**
+ * The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part
+ */
+export type PreviewText = string;
 
 /**
  * A machine-readable reason a client branches on, beyond the HTTP status
@@ -10303,9 +10410,17 @@ export type SiteCreateTemplateInput = {
    */
   subject?: string;
   /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null for an empty template. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The line an inbox shows after the subject; empty for none
    */
-  doc?: EditorDocument | null;
+  previewText?: PreviewText;
+  /**
+   * The message's style; without one the template takes the Workspace's Brand kit
+   */
+  style?: MessageStyleInput;
+  /**
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: a template made without one is empty.
+   */
+  doc?: Array<EmailBlock> | null;
 };
 
 /**
@@ -10475,6 +10590,14 @@ export type SiteEmailBroadcastContent = {
    */
   subject: string;
   /**
+   * The line an inbox shows after the subject; empty for none
+   */
+  previewText: string;
+  /**
+   * The message's style, copied from the Brand kit when the broadcast was made
+   */
+  style: MessageStyle;
+  /**
    * Sender display name; empty for the integration's default
    */
   fromName: string;
@@ -10483,18 +10606,18 @@ export type SiteEmailBroadcastContent = {
    */
   fromEmail: string;
   /**
-   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null. A write's is ignored.
+   * HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null
    */
   body: string;
   /**
-   * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null while nothing is written, and a write of null keeps the stored one. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
+   * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: EditorDocument | null;
+  doc: Array<EmailBlock> | null;
 };
 
 /**
- * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
- * written whole by an update. A text with no value is an empty string.
+ * Email's content of a broadcast as its editor writes it whole (ADR 0203): the server renders the
+ * body from it, and the read's `body` is taken and ignored (ADR 0206).
  */
 export type SiteEmailBroadcastContentInput = {
   /**
@@ -10506,6 +10629,14 @@ export type SiteEmailBroadcastContentInput = {
    */
   subject: string;
   /**
+   * The line an inbox shows after the subject; empty for none
+   */
+  previewText: PreviewText;
+  /**
+   * The message's style
+   */
+  style: MessageStyleInput;
+  /**
    * Sender display name; empty for the integration's default
    */
   fromName: string;
@@ -10514,13 +10645,13 @@ export type SiteEmailBroadcastContentInput = {
    */
   fromEmail: string;
   /**
-   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null. A write's is ignored.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays.
    */
-  body: string;
+  doc?: Array<EmailBlock> | null;
   /**
-   * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null while nothing is written, and a write of null keeps the stored one. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
+   * The resource's `body` as read: taken and ignored
    */
-  doc: EditorDocument | null;
+  body?: unknown;
 };
 
 /**
@@ -10708,10 +10839,6 @@ export type SiteEmailBroadcastResource = {
    */
   content: SiteEmailBroadcastContent;
   /**
-   * Version of the editor that rendered the email document; null without one
-   */
-  editorVersion: string | null;
-  /**
    * Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the response of a save, never block a save or Schedule
    */
   warnings?: Array<LintFinding>;
@@ -10749,17 +10876,21 @@ export type SiteEmailTemplateResource = {
    */
   subject: string;
   /**
-   * HTML body with Liquid merge tags: the server's render of `doc`, empty while it is null
+   * The line an inbox shows after the subject; empty for none
+   */
+  previewText: string;
+  /**
+   * The message's style, copied from the Brand kit when the template was made
+   */
+  style: MessageStyle;
+  /**
+   * HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null
    */
   body: string;
   /**
-   * The editor's JSON document the body is built from; null while nothing is written
+   * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: EditorDocument | null;
-  /**
-   * Version of the editor that rendered the document; null with it
-   */
-  editorVersion: string | null;
+  doc: Array<EmailBlock> | null;
   /**
    * Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it
    */
@@ -11970,6 +12101,34 @@ export type SitePostalAddress = {
    * Postal code
    */
   postalCode: string;
+};
+
+/**
+ * Request body for a preview: a message's content on email as its editor holds it, unsaved (ADR 0218)
+ */
+export type SitePreviewEmailInput = {
+  /**
+   * The line an inbox shows after the subject; empty for none
+   */
+  previewText?: PreviewText;
+  /**
+   * The message's style; without one the preview takes the Workspace's Brand kit, as a save does
+   */
+  style?: MessageStyleInput;
+  /**
+   * The message's document of Email blocks, checked and rendered as a save does
+   */
+  doc: Array<EmailBlock>;
+};
+
+/**
+ * A message's content on email rendered as a save would store it
+ */
+export type SitePreviewEmailResult = {
+  /**
+   * HTML body with Liquid merge tags: the body a save of the same content would store
+   */
+  body: string;
 };
 
 /**
@@ -14809,10 +14968,6 @@ export type SiteUpdateEmailBroadcastInput = {
    */
   stats?: unknown;
   /**
-   * The resource's `editorVersion` as read: taken and ignored
-   */
-  editorVersion?: unknown;
-  /**
    * The resource's `warnings` as read: taken and ignored
    */
   warnings?: unknown;
@@ -15253,9 +15408,17 @@ export type SiteUpdateTemplateInput = {
    */
   subject?: string;
   /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null keeps the stored one. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The line an inbox shows after the subject; empty for none
    */
-  doc?: EditorDocument | null;
+  previewText?: PreviewText;
+  /**
+   * The message's style; left out, the stored style stays
+   */
+  style?: MessageStyleInput;
+  /**
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays.
+   */
+  doc?: Array<EmailBlock> | null;
   /**
    * The resource's `id` as read: taken and ignored
    */
@@ -15264,10 +15427,6 @@ export type SiteUpdateTemplateInput = {
    * The resource's `body` as read: taken and ignored
    */
   body?: unknown;
-  /**
-   * The resource's `editorVersion` as read: taken and ignored
-   */
-  editorVersion?: unknown;
   /**
    * The resource's `authors` as read: taken and ignored
    */
@@ -17299,10 +17458,17 @@ export type UpdateTemplateInput = {
    */
   subject?: string;
   /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server
-   * renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The line an inbox shows after the subject; empty for none
    */
-  doc?: EditorDocument;
+  previewText?: PreviewText;
+  /**
+   * The message's style; left out, the stored style stays
+   */
+  style?: MessageStyleInput;
+  /**
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+   */
+  doc?: Array<EmailBlock>;
 };
 
 /**
@@ -24511,6 +24677,38 @@ export type SiteDomainJoinSetResponses = {
 };
 
 export type SiteDomainJoinSetResponse = SiteDomainJoinSetResponses[keyof SiteDomainJoinSetResponses];
+
+export type SiteEmailPreviewRenderData = {
+  body: SitePreviewEmailInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/email-preview';
+};
+
+export type SiteEmailPreviewRenderErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailPreviewRenderError = SiteEmailPreviewRenderErrors[keyof SiteEmailPreviewRenderErrors];
+
+export type SiteEmailPreviewRenderResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SitePreviewEmailResult;
+};
+
+export type SiteEmailPreviewRenderResponse = SiteEmailPreviewRenderResponses[keyof SiteEmailPreviewRenderResponses];
 
 export type SiteWorkspacesSetEngagementTrackingDefaultData = {
   body: SiteSetEngagementTrackingDefaultInput;

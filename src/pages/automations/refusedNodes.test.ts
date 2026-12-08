@@ -27,18 +27,9 @@ const SENT: UpdateAutomationInput = {
         id: stepId(12),
         type: 'email',
         subject: 'Hi',
+        previewText: '',
         integrationId: null,
-        doc: {
-          type: 'doc',
-          content: [
-            {
-              type: 'container',
-              content: [
-                { type: 'heading', attrs: { level: 9 }, content: [{ type: 'text', text: 'Hi' }] },
-              ],
-            },
-          ],
-        },
+        doc: [{ type: 'heading', props: { level: 9 }, content: [] }],
       },
       {
         id: stepId(22),

@@ -8,14 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/emailtemplate"
-	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 )
 
 type lintResult struct {
@@ -33,11 +30,19 @@ func lint(t *testing.T, env *testhelper.TestEnv, args map[string]any, scopes ...
 	return got
 }
 
-// paragraphDoc is an email document of one paragraph holding text, as an agent writes it.
-func paragraphDoc(text string) map[string]any {
-	return map[string]any{"type": "doc", "content": []any{map[string]any{"type": "container", "content": []any{map[string]any{
-		"type": "paragraph", "content": []any{map[string]any{"type": "text", "text": text}},
-	}}}}}
+// paragraphDoc is an email document (ADR 0218) of one paragraph holding text, as an agent writes it.
+func paragraphDoc(text string) []any {
+	return []any{map[string]any{"type": "paragraph", "content": []any{map[string]any{"type": "text", "text": text, "styles": map[string]any{}}}}}
+}
+
+// buttonDoc is an email document of a paragraph and a button to the address, closed by the
+// footer's text, as an agent writes a message with one call to action.
+func buttonDoc(url, footer string) []any {
+	return []any{
+		map[string]any{"type": "paragraph", "content": []any{map[string]any{"type": "text", "text": "Your order shipped.", "styles": map[string]any{}}}},
+		map[string]any{"type": "button", "props": map[string]any{"text": "Track it", "url": url}},
+		map[string]any{"type": "paragraph", "content": []any{map[string]any{"type": "text", "text": footer, "styles": map[string]any{}}}},
+	}
 }
 
 // finding is the first finding of the code, and whether there is one.
@@ -53,7 +58,7 @@ func codes(findings []map[string]any) []string {
 	return out
 }
 
-// The lint renders the document as a save would and stores nothing (ADR 0216). Its warnings read
+// The lint renders the document as a save would and stores nothing (ADR 0216, ADR 0218). Its warnings read
 // the message: here the invisible character in the subject.
 func TestMCPEmailLintReturnsWarningsAndSavesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -71,20 +76,47 @@ func TestMCPEmailLintReturnsWarningsAndSavesNothing(t *testing.T) {
 	assert.ElementsMatch(t, before, after, "linting stores nothing")
 }
 
+// A document, a subject or a preview text that cannot render is an error naming the reason; a
+// document is never repaired (ADR 0040). A style outside the contract's rules is refused as the
+// call's error, naming its field, as a Brand kit's is.
 func TestMCPEmailLintReportsWhatCannotRenderAsAnError(t *testing.T) {
 	env := testhelper.Setup(t)
-	badHeading := map[string]any{"type": "doc", "content": []any{map[string]any{"type": "container", "content": []any{map[string]any{
-		"type": "heading", "attrs": map[string]any{"level": 9}, "content": []any{map[string]any{"type": "text", "text": "x"}},
-	}}}}}
+	badHeading := []any{map[string]any{"id": "h1", "type": "heading", "props": map[string]any{"level": 9}, "content": []any{}}}
+	badStyle := map[string]any{
+		"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "blue", "buttonTextColor": "#ffffff",
+		"headingFont": "Arial", "bodyFont": "Arial", "buttonRadius": 4,
+	}
 
-	got := lint(t, env, map[string]any{"doc": badHeading}, "templates:read")
-	findingCodes := fieldValues(got.Errors, "code")
-	require.Equal(t, []any{"invalid_content"}, findingCodes)
-	assert.Equal(t, "invalid_content", got.Errors[0]["code"])
+	heading := lint(t, env, map[string]any{"doc": badHeading}, "templates:read")
+	refused := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead)), "email_lint",
+		map[string]any{"doc": paragraphDoc("ok"), "style": badStyle})
+	subject := lint(t, env, map[string]any{"subject": "{% if %}", "doc": paragraphDoc("ok")}, "templates:read")
+	preview := lint(t, env, map[string]any{"previewText": "{% if %}", "doc": paragraphDoc("ok")}, "templates:read")
+
+	require.Equal(t, []any{"invalid_content"}, fieldValues(heading.Errors, "code"))
+	headingDetail := object(t, heading.Errors[0], "detail")["untrusted_data"]
+
+	assert.Contains(t, headingDetail, "doc[0].props.level")
+	assert.Empty(t, heading.Warnings)
+	assert.True(t, refused.IsError)
+	assert.Contains(t, refused.Text, "style.accentColor")
+	assert.Equal(t, []string{"invalid_content"}, codes(subject.Errors))
+	assert.Equal(t, []string{"invalid_content"}, codes(preview.Errors), "the preview text is rendered into the body")
+}
+
+// The lint compares nothing to the Brand kit (ADR 0218): a style of the message's own, its colors
+// and fonts outside the kit, draws no warning.
+func TestMCPEmailLintWarnsOfNoStyleOutsideTheBrandKit(t *testing.T) {
+	env := testhelper.Setup(t)
+	ownStyle := map[string]any{
+		"backgroundColor": "#fff8f3", "textColor": "#1f2430", "accentColor": "#ff6b35", "buttonTextColor": "#1f2430",
+		"headingFont": "Georgia, serif", "bodyFont": "Verdana, sans-serif", "buttonRadius": 12,
+	}
+
+	got := lint(t, env, map[string]any{"subject": "Hi", "doc": buttonDoc("https://acme.co/track", "Acme"), "style": ownStyle}, "templates:read")
+
+	assert.Empty(t, got.Errors)
 	assert.Empty(t, got.Warnings)
-
-	got = lint(t, env, map[string]any{"subject": "{% if %}", "doc": paragraphDoc("ok")}, "templates:read")
-	assert.Equal(t, []string{"invalid_content"}, codes(got.Errors))
 }
 
 func TestMCPEmailLintNeedsTheTemplatesReadScope(t *testing.T) {
@@ -125,70 +157,57 @@ func TestMCPEmailLintWarnsOnANoReplySender(t *testing.T) {
 	assert.NotContains(t, codes(got.Warnings), string(emailrender.CodeNoReplySender))
 }
 
-// startersOfAFirstSave saves Vandelay's first Brand kit, the defaults with the given website, and
-// returns the starter Templates the save made.
-func startersOfAFirstSave(t *testing.T, env *testhelper.TestEnv, website string) []*ent.EmailTemplate {
-	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.VandelayID)
-	lastBefore := s.EmailTemplate().Query().Order(ent.Desc(emailtemplate.FieldID)).FirstX(ctx).ID
-	kit := brandkits.Defaults()
-	_, err := testhelper.Module[*brandkitsaving.UseCase](env).Save(ctx, s, brandkits.Input{
-		Revision: new(kit.Revision), AccentColor: kit.AccentColor, TextColor: kit.TextColor, BackgroundColor: kit.BackgroundColor,
-		HeadingFont: kit.HeadingFont, BodyFont: kit.BodyFont, WebsiteURL: website,
-		ButtonTextColor: kit.ButtonTextColor, ButtonRadius: kit.ButtonRadius, FooterText: "Vandelay Industries",
-	})
-	require.NoError(t, err)
-	starters := s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).AllX(ctx)
-	names := lo.Map(starters, func(tpl *ent.EmailTemplate, _ int) string { return tpl.Name })
-	require.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, names)
-	return starters
+// A message with one button to a real site, closed by the Brand kit's footer, has nothing to warn
+// about (ADR 0188).
+func TestMCPEmailLintFindsNothingInAButtonToARealSite(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	got := lintAsInitech(t, env, buttonDoc("https://vandelay.industries", "Initech, 4120 Freidrich Lane"))
+
+	assert.Empty(t, got.Errors)
+	assert.Empty(t, got.Warnings)
 }
 
-// lintVandelayStarter lints a starter Template as an agent of Vandelay would write it: its subject
-// and its document, which the lint renders as a save would.
-func lintVandelayStarter(t *testing.T, env *testhelper.TestEnv, tpl *ent.EmailTemplate) lintResult {
+// A button left at a name reserved for examples is warned about.
+func TestMCPEmailLintWarnsOnAButtonLeftAtAnExampleAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	got := lintAsInitech(t, env, buttonDoc("https://example.com", "Initech, 4120 Freidrich Lane"))
+
+	assert.Equal(t, []string{"reserved_host"}, codes(got.Warnings))
+}
+
+// lintAsInitech lints a document as an agent of Initech, whose Brand kit is saved, writes it: with
+// no style, so the kit's.
+func lintAsInitech(t *testing.T, env *testhelper.TestEnv, doc []any) lintResult {
 	t.Helper()
-	client := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeTemplatesRead))
-	res := call(t, client, "email_lint", map[string]any{"subject": tpl.Subject, "doc": tpl.Doc})
+	client := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeTemplatesRead))
+	res := call(t, client, "email_lint", map[string]any{"subject": "Your order", "doc": doc})
 	require.False(t, res.IsError, res.Text)
 	var got lintResult
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
 	return got
 }
 
-func oneButtonStarter(t *testing.T, starters []*ent.EmailTemplate) *ent.EmailTemplate {
-	t.Helper()
-	buttons := lo.Filter(starters, func(tpl *ent.EmailTemplate, _ int) bool { return tpl.Name == "One button" })
-	names := lo.Map(buttons, func(tpl *ent.EmailTemplate, _ int) string { return tpl.Name })
-	require.Equal(t, []string{"One button"}, names)
-	return buttons[0]
-}
+// email_lint is the lint of a save (ADR 0040, ADR 0218): a subject, preview text and document draw
+// the same warnings from it as from the Template a person saves with them, each in the Workspace's
+// Brand kit's style.
+func TestMCPEmailLintWarnsAsATemplateSaveDoes(t *testing.T) {
+	env := testhelper.Setup(t)
+	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]},` +
+		`{"type":"button","props":{"text":"Claim it","url":"https://example.com/claim"}}]`
+	var agentDoc []any
+	require.NoError(t, json.Unmarshal([]byte(doc), &agentDoc))
 
-// A starter Template made from a Brand kit with a website links its button there and has nothing
-// to warn about (ADR 0188).
-func TestMCPEmailLintFindsNothingInAStarterMadeWithAWebsite(t *testing.T) {
-	env := testhelper.SetupWithTheEditorsExport(t)
-	starters := startersOfAFirstSave(t, env, "https://vandelay.industries")
+	linted := lint(t, env, map[string]any{"subject": "Hi", "previewText": "A gift inside", "doc": agentDoc}, apitokens.ScopeTemplatesRead)
+	saved, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
+		Name: "Gift", Subject: siteapi.NewOptString("Hi"), PreviewText: siteapi.NewOptPreviewText("A gift inside"),
+		Doc: testhelper.SiteBlocks(t, doc),
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	savedCodes := lo.Map(saved.Warnings, func(f siteapi.LintFinding, _ int) string { return string(f.Code) })
 
-	for _, tpl := range starters {
-		t.Run(tpl.Name, func(t *testing.T) {
-			got := lintVandelayStarter(t, env, tpl)
-
-			assert.Empty(t, got.Errors)
-			assert.Empty(t, got.Warnings)
-		})
-	}
-	starter := oneButtonStarter(t, starters)
-	assert.Contains(t, string(starter.Doc), `"href": "https://vandelay.industries"`)
-}
-
-// Without a website the starters' button keeps the placeholder, which is warned about.
-func TestMCPEmailLintWarnsOnTheButtonOfAStarterMadeWithoutAWebsite(t *testing.T) {
-	env := testhelper.SetupWithTheEditorsExport(t)
-	button := oneButtonStarter(t, startersOfAFirstSave(t, env, ""))
-
-	got := lintVandelayStarter(t, env, button)
-
-	assert.Equal(t, []string{"reserved_host"}, codes(got.Warnings))
+	assert.Empty(t, linted.Errors)
+	assert.ElementsMatch(t, []string{"hidden_characters", "reserved_host"}, codes(linted.Warnings))
+	assert.Equal(t, savedCodes, codes(linted.Warnings))
 }

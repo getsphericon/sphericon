@@ -73,6 +73,7 @@ import (
 	csvimport "github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	emailblocks "github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
@@ -2121,6 +2122,10 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 		if (*source).Subject != nil {
 			siteapiSiteEmailBroadcastContent.Subject = *(*source).Subject
 		}
+		if (*source).PreviewText != nil {
+			siteapiSiteEmailBroadcastContent.PreviewText = *(*source).PreviewText
+		}
+		siteapiSiteEmailBroadcastContent.Style = broadcastStyle(c, (*source).Style)
 		if (*source).FromName != nil {
 			siteapiSiteEmailBroadcastContent.FromName = *(*source).FromName
 		}
@@ -2130,7 +2135,7 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 		if (*source).Body != nil {
 			siteapiSiteEmailBroadcastContent.Body = *(*source).Body
 		}
-		siteapiSiteEmailBroadcastContent.Doc = editorDocument((*source).Doc)
+		siteapiSiteEmailBroadcastContent.Doc = emailBlocks((*source).Doc)
 	}
 	return siteapiSiteEmailBroadcastContent
 }
@@ -2208,7 +2213,6 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) site.Sit
 		siteapiSiteEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
 		siteapiSiteEmailBroadcastResource.Content = c.entBroadcastToSiteapiSiteEmailBroadcastContent((*source))
-		siteapiSiteEmailBroadcastResource.EditorVersion = site.NewNilStringFromPtr((*source).EditorVersion)
 		// siteapiSiteEmailBroadcastResource.Warnings: ignore
 	}
 	return siteapiSiteEmailBroadcastResource
@@ -2218,9 +2222,10 @@ func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) site.E
 	siteapiEmailStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
 	siteapiEmailStep.Type = emailStepType(source.Type)
 	siteapiEmailStep.Subject = source.Subject
+	siteapiEmailStep.PreviewText = source.PreviewText
+	siteapiEmailStep.Style = c.MessageStyleToResource(source.Style)
 	siteapiEmailStep.Body = source.Body
-	siteapiEmailStep.Doc = editorDocument(source.Doc)
-	siteapiEmailStep.EditorVersion = site.NewOptStringFromPtr(source.EditorVersion)
+	siteapiEmailStep.Doc = emailBlocks(source.Doc)
 	siteapiEmailStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return siteapiEmailStep
 }
@@ -2230,9 +2235,10 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) site.
 		siteapiSiteEmailTemplateResource.ID = site.EntityId((*source).ID)
 		siteapiSiteEmailTemplateResource.Name = (*source).Name
 		siteapiSiteEmailTemplateResource.Subject = (*source).Subject
+		siteapiSiteEmailTemplateResource.PreviewText = (*source).PreviewText
+		siteapiSiteEmailTemplateResource.Style = c.MessageStyleToResource((*source).Style)
 		siteapiSiteEmailTemplateResource.Body = (*source).Body
-		siteapiSiteEmailTemplateResource.Doc = editorDocument((*source).Doc)
-		siteapiSiteEmailTemplateResource.EditorVersion = site.NewNilStringFromPtr((*source).EditorVersion)
+		siteapiSiteEmailTemplateResource.Doc = emailBlocks((*source).Doc)
 		siteapiSiteEmailTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		// siteapiSiteEmailTemplateResource.Warnings: ignore
 		siteapiSiteEmailTemplateResource.Revision = revision((*source).Revision)
@@ -2941,10 +2947,6 @@ func (c *ConverterImpl) LintCodeToResource(source emailrender.Code) site.LintCod
 		siteapiLintCode = site.LintCodeMissingAlt
 	case emailrender.CodeNoReplySender:
 		siteapiLintCode = site.LintCodeNoReplySender
-	case emailrender.CodeOffBrandColor:
-		siteapiLintCode = site.LintCodeOffBrandColor
-	case emailrender.CodeOffBrandFont:
-		siteapiLintCode = site.LintCodeOffBrandFont
 	case emailrender.CodeReservedHost:
 		siteapiLintCode = site.LintCodeReservedHost
 	case emailrender.CodeURLShortener:
@@ -3130,6 +3132,17 @@ func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) site.Mes
 	siteapiMessageRevenue.Orders = count(source.Credited.Orders)
 	siteapiMessageRevenue.Amount = source.Credited.Amount
 	return siteapiMessageRevenue
+}
+func (c *ConverterImpl) MessageStyleToResource(source emailblocks.Style) site.MessageStyle {
+	var siteapiMessageStyle site.MessageStyle
+	siteapiMessageStyle.BackgroundColor = site.HexColor(source.BackgroundColor)
+	siteapiMessageStyle.TextColor = site.HexColor(source.TextColor)
+	siteapiMessageStyle.AccentColor = site.HexColor(source.AccentColor)
+	siteapiMessageStyle.ButtonTextColor = site.HexColor(source.ButtonTextColor)
+	siteapiMessageStyle.HeadingFont = site.FontFamily(source.HeadingFont)
+	siteapiMessageStyle.BodyFont = site.FontFamily(source.BodyFont)
+	siteapiMessageStyle.ButtonRadius = count(source.ButtonRadius)
+	return siteapiMessageStyle
 }
 func (c *ConverterImpl) MomentOperatorToResource(source conditiontree.MomentOperator) site.MomentOperator {
 	var siteapiMomentOperator site.MomentOperator
@@ -5368,6 +5381,10 @@ func (c *ConverterImpl) entBroadcastToSiteapiSiteEmailBroadcastContent(source en
 	if source.Subject != nil {
 		siteapiSiteEmailBroadcastContent.Subject = *source.Subject
 	}
+	if source.PreviewText != nil {
+		siteapiSiteEmailBroadcastContent.PreviewText = *source.PreviewText
+	}
+	siteapiSiteEmailBroadcastContent.Style = broadcastStyle(c, source.Style)
 	if source.FromName != nil {
 		siteapiSiteEmailBroadcastContent.FromName = *source.FromName
 	}
@@ -5377,7 +5394,7 @@ func (c *ConverterImpl) entBroadcastToSiteapiSiteEmailBroadcastContent(source en
 	if source.Body != nil {
 		siteapiSiteEmailBroadcastContent.Body = *source.Body
 	}
-	siteapiSiteEmailBroadcastContent.Doc = editorDocument(source.Doc)
+	siteapiSiteEmailBroadcastContent.Doc = emailBlocks(source.Doc)
 	return siteapiSiteEmailBroadcastContent
 }
 func (c *ConverterImpl) entBroadcastToSiteapiSiteSmsBroadcastContent(source ent.Broadcast) site.SiteSmsBroadcastContent {

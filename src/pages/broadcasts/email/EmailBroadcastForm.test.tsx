@@ -1,12 +1,10 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browser, userEvent } from 'vitest/browser'
+import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteEmailBroadcastsGet,
   handleSiteEmailBroadcastsUpdate,
-  handleSiteImagesList,
-  handleSiteImagesUpload,
   handleSiteIntegrationsList,
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
@@ -15,17 +13,25 @@ import {
   handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
-import type { SegmentCondition, SendCap } from '../../../generated/site/types.gen.ts'
+import type {
+  MessageStyle,
+  SegmentCondition,
+  SendCap,
+  SiteEmailTemplateResource,
+} from '../../../generated/site/types.gen.ts'
+import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
+  DEFAULT_STYLE,
   emailIntegration,
+  emailTemplate,
+  hex,
   page,
+  paragraphBlocks,
   testId,
-  TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -50,28 +56,34 @@ const DRAFT = {
   revision: 1,
   segmentId: EVERYONE.id,
   integrationId: null,
-  editorVersion: null,
-  content: { channel: 'email', subject: '', fromName: '', fromEmail: '', body: '', doc: null },
+  content: {
+    channel: 'email',
+    subject: '',
+    previewText: '',
+    style: DEFAULT_STYLE,
+    fromName: '',
+    fromEmail: '',
+    body: '',
+    doc: null,
+  },
 }
 
-const DOC = {
-  type: 'doc',
-  content: [
-    {
-      type: 'container',
-      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
-    },
-  ],
+// A style of a Template's own, unlike the Brand kit's.
+const SPRING: MessageStyle = {
+  ...DEFAULT_STYLE,
+  backgroundColor: hex('fdf6e3'),
+  accentColor: hex('cc3300'),
+  headingFont: 'Georgia, serif',
 }
 
-const template = (n: number, subject: string, doc: object | null = null) => ({
-  id: testId(n),
-  name: `Template ${n}`,
-  subject,
-  body: `<p>${n}</p>`,
-  doc,
-  editorVersion: doc ? '1.7.14' : null,
-  ...TIMESTAMPS,
+// A Template written in Email blocks with a style and a preview text of its own (ADR 0218).
+const WELCOME = emailTemplate({
+  id: testId(3),
+  name: 'Welcome',
+  subject: 'Welcome to CodeBasics',
+  previewText: 'Your first course is one click away',
+  style: SPRING,
+  doc: paragraphBlocks('Welcome aboard'),
 })
 
 const workspace = workspacePayload({
@@ -120,16 +132,24 @@ async function chooseAudience(screen: Screen, audience: string) {
   await screen.getByRole('option', { name: audience }).click()
 }
 
-// Picks a Template for the message: its menu beside the merge tags.
+// Picks a Template for the message: its menu beside the Style button.
 async function pickTemplate(screen: Screen, name: string) {
   await screen.getByRole('button', { name: 'Start from template' }).click()
   await screen.getByRole('menuitem', { name }).click()
 }
 
+// The texts of the documents the saves sent, block by block.
+function savedTexts(bodies: unknown[]) {
+  return bodies
+    .flatMap((body) => zSiteUpdateEmailBroadcastInput.parse(body).content.doc ?? [])
+    .flatMap((block) => (Array.isArray(block.content) ? block.content : []))
+    .map((inline: { text?: string }) => inline.text)
+}
+
 function serve(
-  templates: ReturnType<typeof template>[],
   bodies: unknown[] = [],
   sendCap: SendCap | null = null,
+  templates: SiteEmailTemplateResource[] = [],
 ) {
   saved = bodies
   worker.use(
@@ -147,358 +167,75 @@ function serve(
   )
 }
 
-// A Save sends the content as the form holds it (ADR 0203): the server renders the body from its
-// document (ADR 0216).
-test('picking a template copies its subject and document, and saves them as they are', async () => {
+// A Template picked for the message is copied as it is stored then (ADR 0003): its subject,
+// preview text, style and document go into the form, and a Save sends them as they are.
+test('picking a template copies its subject, preview text, style and document, and saves them', async () => {
   const bodies: unknown[] = []
-  serve([template(1, 'Welcome aboard', DOC)], bodies)
+  serve(bodies, null, [WELCOME])
   const screen = await openEditor()
 
-  await pickTemplate(screen, 'Template 1')
+  await pickTemplate(screen, 'Welcome')
+  await expect.element(screen.getByText('Welcome aboard')).toBeVisible()
+  // The preview text is written beside the subject, in its row (ADR 0218).
   await openRow(screen, 'Subject')
   await expect
-    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
-    .toHaveValue('Welcome aboard')
+    .element(screen.getByRole('textbox', { name: 'Preview text' }))
+    .toHaveValue('Your first course is one click away')
+  await screen.getByRole('button', { name: 'Style' }).click()
+  await expect.element(screen.getByLabelText('Accent color')).toHaveValue(SPRING.accentColor)
+  await userEvent.keyboard('{Escape}')
   await expectAccessible()
-  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
-    .toMatchObject([{ content: { channel: 'email', subject: 'Welcome aboard', doc: DOC } }])
+    .toEqual([
+      expect.objectContaining({
+        content: expect.objectContaining({
+          channel: 'email',
+          subject: 'Welcome to CodeBasics',
+          previewText: 'Your first course is one click away',
+          style: SPRING,
+        }),
+      }),
+    ])
+  expect(savedTexts(bodies)).toEqual(['Welcome aboard'])
 })
 
-// A picture between two paragraphs, as an agent may write a message through the API (ADR 0078).
-const WITH_IMAGE = {
-  type: 'doc',
-  content: [
-    {
-      type: 'container',
-      content: [
-        { type: 'paragraph', content: [{ type: 'text', text: 'Before the picture' }] },
-        {
-          type: 'image',
-          attrs: { src: 'https://cdn.example.com/hero.png', alt: 'Our new product' },
-        },
-        { type: 'paragraph', content: [{ type: 'text', text: 'After the picture' }] },
-      ],
-    },
-  ],
-}
-
-// The editor opens a document it can read in full, an image included, instead of dropping it,
-// and an edit saves the editor's document with its picture. The "/" menu offers no image block.
-test('a message with an image opens with its picture and text, and an edit keeps the picture', async () => {
-  const bodies: unknown[] = []
-  serve([], bodies)
-  const screen = await openEditor({ ...DRAFT.content, subject: 'Launch', doc: WITH_IMAGE })
-
-  await expect
-    .element(screen.getByRole('img', { name: 'Our new product' }))
-    .toHaveAttribute('src', 'https://cdn.example.com/hero.png')
-  await expect.element(screen.getByText('Before the picture')).toBeInTheDocument()
-  await expect.element(screen.getByText('After the picture')).toBeInTheDocument()
-  // The editor's "/" menu lists its blocks, and an image is not among them: it would upload one.
-  await screen.getByText('After the picture').click()
-  await userEvent.keyboard('{End}{Enter}/')
-  await expect.element(screen.getByRole('button', { name: 'Divider' })).toBeVisible()
-  expect(screen.getByRole('button', { name: /^image/i }).elements()).toEqual([])
-  await userEvent.keyboard('{Escape}{Backspace}')
-  await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
-  await screen.getByRole('menuitem', { name: 'first_name' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.poll(() => JSON.stringify(bodies)).toContain('{{ first_name }}')
-  const doc = JSON.stringify(bodies)
-  expect(doc).toContain('"src":"https://cdn.example.com/hero.png"')
-  expect(doc).toContain('"alt":"Our new product"')
-  expect(doc).toContain('Before the picture')
-  expect(doc).toContain('After the picture')
-})
-
-// A picture copied to the clipboard (a screenshot), pasted into the message.
-function pastePicture(screen: Screen) {
-  const files = new DataTransfer()
-  files.items.add(
-    new File([new Uint8Array([137, 80, 78, 71])], 'q3-draft.png', { type: 'image/png' }),
-  )
-  screen
-    .getByRole('textbox', { name: 'Message' })
-    .element()
-    .dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData: files, bubbles: true, cancelable: true }),
-    )
-}
-
-// The address of the message's one picture, as the editor shows it.
-function pictureSrc() {
-  return document.querySelector('.ProseMirror img')?.getAttribute('src') ?? null
-}
-
-const UPLOADED = {
-  id: testId(30),
-  url: 'https://app.test/media/0123456789abcdef0123456789abcdef.png',
-  type: 'png',
-  size: 4,
-  createdAt: TIMESTAMPS.createdAt,
-}
-
-// A pasted picture goes to the image library and lands in the message at its public address. While
-// it uploads the message points at a picture only this browser has, so Save refuses and says why.
-test('a pasted picture uploads, and Save refuses until it has its address', async () => {
-  const bodies: unknown[] = []
-  serve([], bodies)
-  // The upload answers when the test says so.
-  const upload = Promise.withResolvers<Response>()
-  worker.use(handleSiteImagesUpload(async () => upload.promise))
-  const screen = await openEditor({ ...DRAFT.content, subject: 'Launch', doc: DOC })
-
-  await screen.getByText('Hello there').click()
-  pastePicture(screen)
-  await expect.poll(pictureSrc).toMatch(/^blob:/)
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .element(screen.getByText('A picture is still uploading.', { exact: false }))
-    .toBeVisible()
-  expect(bodies).toEqual([])
-  upload.resolve(HttpResponse.json(UPLOADED))
-  await expect.poll(pictureSrc).toBe(UPLOADED.url)
-  await expectAccessible()
-  await screen.getByRole('button', { name: 'Save' }).click()
-  await expect.poll(() => JSON.stringify(bodies)).toContain(`"src":"${UPLOADED.url}"`)
-})
-
-// The editor takes out a picture whose upload failed; the Member is told the server's reason.
-test('a failed upload shows its reason and leaves no picture', async () => {
-  serve([])
-  worker.use(
-    handleSiteImagesUpload(() =>
-      problem(422, { detail: 'the file is not a PNG, JPEG or GIF picture' }),
-    ),
-  )
-  const screen = await openEditor({ ...DRAFT.content, subject: 'Launch', doc: DOC })
-
-  await screen.getByText('Hello there').click()
-  pastePicture(screen)
-
-  await expect.element(screen.getByText('the file is not a PNG, JPEG or GIF picture')).toBeVisible()
-  await expect.poll(pictureSrc).toBeNull()
-})
-
-// Two paragraphs, for a picture to go between.
-const TWO_PARAGRAPHS = {
-  type: 'doc',
-  content: [
-    {
-      type: 'container',
-      content: [
-        { type: 'paragraph', content: [{ type: 'text', text: 'Opening line' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Closing line' }] },
-      ],
-    },
-  ],
-}
-
-// An upload of the library before UPLOADED.
-const EARLIER = {
-  id: testId(31),
-  url: 'https://app.test/media/fedcba9876543210fedcba9876543210.gif',
-  type: 'gif',
-  size: 2048,
-  createdAt: '2025-11-03T09:30:00Z',
-}
-
-// The draft opened with the caret at the end of its first paragraph, and "Insert image" opened.
-// On a desktop's width: in tests Mantine renders the dialog where its button stands, not at the end
-// of the page, and its layer starts at the button, which a narrow window would push the dialog past.
-async function openInsertImage() {
-  await browser.viewport(1280, 900)
-  const screen = await openEditor({ ...DRAFT.content, subject: 'Launch', doc: TWO_PARAGRAPHS })
-  await screen.getByText('Opening line').click()
-  await userEvent.keyboard('{End}')
-  await screen.getByRole('button', { name: 'Insert image' }).click()
-  return screen
-}
-
-// Whether the saved message holds src between its two paragraphs.
-function between(bodies: unknown[], src: string) {
-  const doc = JSON.stringify(bodies)
-  return [doc.indexOf('Opening line'), doc.indexOf(`"src":"${src}"`), doc.indexOf('Closing line')]
-}
-
-// The dialog lists the library newest first; the picture picked goes where the caret was.
-test('"Insert image" inserts an earlier upload at the caret', async () => {
-  const bodies: unknown[] = []
-  serve([], bodies)
-  worker.use(handleSiteImagesList(() => HttpResponse.json(page([UPLOADED, EARLIER]))))
-  const screen = await openInsertImage()
-
-  const dialog = screen.getByRole('dialog', { name: 'Insert image' })
-  await expect.element(dialog.getByRole('button', { name: / uploaded / }).first()).toBeVisible()
-  await expectAccessible()
-  await dialog.getByRole('button', { name: 'GIF uploaded 11/03/2025' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.poll(() => between(bodies, EARLIER.url)).toSatisfy(([a, b, c]) => a < b && b < c)
-})
-
-// A library with nothing in it says so, and a picture hosted elsewhere goes in by its address,
-// with Enter as with the button; an address of another scheme is refused under the field.
-test('"Insert image" inserts a picture by its URL', async () => {
-  const bodies: unknown[] = []
-  serve([], bodies)
-  worker.use(handleSiteImagesList(() => HttpResponse.json(page([]))))
-  const screen = await openInsertImage()
-
-  await expect.element(screen.getByText('No uploads yet')).toBeVisible()
-  const url = screen.getByRole('textbox', { name: 'Picture URL' })
-  await url.fill('ftp://cdn.example.com/banner.png')
-  await screen.getByRole('button', { name: 'Insert', exact: true }).click()
-  await expect.element(screen.getByText('Enter an http or https address')).toBeVisible()
-  await url.fill('https://cdn.example.com/banner.png')
-  await userEvent.keyboard('{Enter}')
-  await expect.poll(pictureSrc).toBe('https://cdn.example.com/banner.png')
-  expect(bodies).toEqual([])
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => between(bodies, 'https://cdn.example.com/banner.png'))
-    .toSatisfy(([a, b, c]) => a < b && b < c)
-})
-
-// The file a test picks with "Upload new": Mantine's FileButton opens the picker of a hidden file
-// input, which takes the file.
-async function pickFile(screen: Screen) {
-  await userEvent.upload(
-    screen.container.querySelector('input[type="file"]') ?? document.body,
-    new File([new Uint8Array([137, 80, 78, 71])], 'q3-draft.png', { type: 'image/png' }),
-  )
-}
-
-// "Upload new" opens the file picker; the file chosen shows at the caret at once from a local
-// address, as a dropped one does, and the dialog closes. Save refuses until the upload answers,
-// then the picture is at its public address.
-test('"Upload new" shows the picture chosen at once and swaps in its address', async () => {
-  const bodies: unknown[] = []
-  serve([], bodies)
-  // The upload answers when the test says so.
-  const upload = Promise.withResolvers<Response>()
-  worker.use(
-    handleSiteImagesList(() => HttpResponse.json(page([]))),
-    handleSiteImagesUpload(async () => upload.promise),
-  )
-  const screen = await openInsertImage()
-
-  const dialog = screen.getByRole('dialog', { name: 'Insert image' })
-  await expect.element(dialog.getByRole('button', { name: 'Upload new' })).toBeVisible()
-  await pickFile(screen)
-  await expect.poll(pictureSrc).toMatch(/^blob:/)
-  await expect.element(dialog).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Save' }).click()
-  await expect
-    .element(screen.getByText('A picture is still uploading.', { exact: false }))
-    .toBeVisible()
-  expect(bodies).toEqual([])
-  upload.resolve(HttpResponse.json(UPLOADED))
-  await expect.poll(pictureSrc).toBe(UPLOADED.url)
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.poll(() => between(bodies, UPLOADED.url)).toSatisfy(([a, b, c]) => a < b && b < c)
-})
-
-// A picture chosen with "Upload new" whose upload fails is taken out, and the Member is told why.
-test('"Upload new" takes out a picture whose upload failed and says why', async () => {
-  serve([])
-  worker.use(
-    handleSiteImagesList(() => HttpResponse.json(page([]))),
-    handleSiteImagesUpload(() =>
-      problem(422, { detail: 'the file is not a PNG, JPEG or GIF picture' }),
-    ),
-  )
-  const screen = await openInsertImage()
-
-  await pickFile(screen)
-
-  await expect.element(screen.getByText('the file is not a PNG, JPEG or GIF picture')).toBeVisible()
-  await expect.poll(pictureSrc).toBeNull()
-})
-
-// An instance with no storage for uploads offers none: the dialog says so and keeps the earlier
-// uploads and insert by URL, and a pasted picture is not sent anywhere and says why it is gone.
-test('without storage the editor offers no upload, says so, and keeps insert by URL', async () => {
-  const bodies: unknown[] = []
-  serve([], bodies)
-  const uploads: unknown[] = []
-  worker.use(
-    handleSiteWorkspacesList({ body: [{ ...workspace, imageUploadAvailable: false }] }),
-    handleSiteImagesList(() => HttpResponse.json(page([EARLIER]))),
-    handleSiteImagesUpload(recording(uploads, UPLOADED)),
-  )
-  const screen = await openInsertImage()
-
-  const dialog = screen.getByRole('dialog', { name: 'Insert image' })
-  await expect
-    .element(
-      dialog.getByText('This instance has no storage for uploaded pictures', { exact: false }),
-    )
-    .toBeVisible()
-  await expect
-    .element(dialog.getByRole('button', { name: 'GIF uploaded 11/03/2025' }))
-    .toBeVisible()
-  expect(dialog.getByRole('button', { name: 'Upload new' }).elements()).toEqual([])
-  await expectAccessible()
-  await dialog
-    .getByRole('textbox', { name: 'Picture URL' })
-    .fill('https://cdn.example.com/banner.png')
-  await dialog.getByRole('button', { name: 'Insert', exact: true }).click()
-  await expect.poll(pictureSrc).toBe('https://cdn.example.com/banner.png')
-
-  await screen.getByText('Closing line').click()
-  pastePicture(screen)
-  await expect
-    .element(
-      screen.getByText('This instance has no storage for uploaded pictures', { exact: false }),
-    )
-    .toBeVisible()
-  await expect
-    .poll(() =>
-      [...document.querySelectorAll('.ProseMirror img')].map((img) => img.getAttribute('src')),
-    )
-    .toEqual(['https://cdn.example.com/banner.png'])
-  expect(uploads).toEqual([])
-})
-
-test('a template without a subject keeps the subject already typed', async () => {
-  serve([template(3, '', DOC)])
-  const screen = await openEditor()
-
-  await openRow(screen, 'Subject')
-  await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('My subject')
-  await pickTemplate(screen, 'Template 3')
+// A message already written is replaced only once the Member confirms; a Template without a
+// subject keeps the subject typed.
+test('a template replaces a written message once confirmed, and keeps a typed subject it has none of', async () => {
+  serve([], null, [{ ...WELCOME, subject: '' }])
+  const screen = await openEditor({
+    ...DRAFT.content,
+    subject: 'My subject',
+    doc: paragraphBlocks('Hello there'),
+  })
 
   await expect.element(screen.getByText('Hello there')).toBeVisible()
+  await pickTemplate(screen, 'Welcome')
+  await screen.getByRole('button', { name: 'Replace' }).click()
+
+  await expect.element(screen.getByText('Welcome aboard')).toBeVisible()
+  await openRow(screen, 'Subject')
   await expect
     .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
     .toHaveValue('My subject')
 })
 
 test('the template picker is hidden when the workspace has no templates', async () => {
-  serve([])
+  serve()
   const screen = await openEditor()
 
-  await openRow(screen, 'Subject')
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
-    .toBeInTheDocument()
-  const startFromTemplateMessage = screen.getByText('Start from template').elements()
-  expect(startFromTemplateMessage).toEqual([])
+  await expect.element(screen.getByRole('button', { name: 'Style' })).toBeVisible()
+  const startFromTemplate = screen.getByText('Start from template').elements()
+  expect(startFromTemplate).toEqual([])
 })
 
 // No preview handler is installed: a count asked without a Send cap fails the test as an unmocked
 // request once it settles.
 test('without a Send cap nothing is warned about and the audience is not counted', async () => {
-  serve([])
+  serve()
   const screen = await openEditor()
 
   await openRow(screen, 'To')
@@ -517,7 +254,7 @@ test('the chosen Segment is counted by its condition', async () => {
     [EVERYONE.condition.entries.length, 3000],
     [VIPS.entries.length, 20_000],
   ])
-  serve([], [], { perDay: 5000, sentLast24h: 0 })
+  serve([], { perDay: 5000, sentLast24h: 0 })
   worker.use(
     handleSiteSegmentsPreview(async ({ request }) => {
       const body = await request.json()
@@ -537,7 +274,7 @@ test('the chosen Segment is counted by its condition', async () => {
 
 test('the Send cap warning does not stop the Broadcast from being saved', async () => {
   const bodies: unknown[] = []
-  serve([], bodies, { perDay: 5000, sentLast24h: 0 })
+  serve(bodies, { perDay: 5000, sentLast24h: 0 })
   worker.use(handleSiteSegmentsPreview({ body: { count: 12_000, unknownEngagement: 0 } }))
   const screen = await openEditor()
 

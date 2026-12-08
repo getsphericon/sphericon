@@ -568,7 +568,7 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 }
 
 // requestTimeout is how long a request may run before it is answered 504.
-const requestTimeout = 30 * time.Second * raceSlowdown
+const requestTimeout = 30 * time.Second
 
 // slowestUpload is the slowest upstream an upload is given time for: a megabit a second, in bytes.
 const slowestUpload = 125_000

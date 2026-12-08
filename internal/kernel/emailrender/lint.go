@@ -2,15 +2,12 @@ package emailrender
 
 import (
 	"fmt"
-	"maps"
 	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/mazznoer/csscolorparser"
-	"github.com/tdewolff/parse/v2"
-	"github.com/tdewolff/parse/v2/css"
 	"golang.org/x/net/html"
 
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -26,10 +23,6 @@ const (
 	CodeMissingAlt Code = "missing_alt"
 	// CodeLowContrast: text is below the WCAG AA contrast ratio against its background.
 	CodeLowContrast Code = "low_contrast"
-	// CodeOffBrandColor: a color is not one of the Brand kit's.
-	CodeOffBrandColor Code = "off_brand_color"
-	// CodeOffBrandFont: a font is not one of the Brand kit's.
-	CodeOffBrandFont Code = "off_brand_font"
 	// CodeNoReplySender: the From's local part is a no-reply word (ADR 0188).
 	CodeNoReplySender Code = "no_reply_sender"
 	// CodeReservedHost: a link or an image is at a name reserved for examples and tests
@@ -52,7 +45,7 @@ const (
 )
 
 // Finding is one result of Lint. Message is fixed text of the server; Element and Detail quote
-// the message or the Brand kit and are untrusted data wherever an agent reads them.
+// the message and are untrusted data wherever an agent reads them.
 type Finding struct {
 	Code    Code
 	Message string
@@ -62,14 +55,10 @@ type Finding struct {
 	Detail string
 }
 
-// Brand is what Lint compares a message's colors and fonts to: the Workspace's Brand kit.
-// A nil *Brand (no Brand kit saved) switches the brand warnings off.
+// Brand is what Lint reads of the Workspace's Brand kit: the colors text is read in when the
+// message names none, and the footer. It compares nothing in a message to the kit (ADR 0218). A nil
+// *Brand (no Brand kit saved) reads text as black on white and knows no footer.
 type Brand struct {
-	// Colors are the kit's colors; a message may use these.
-	Colors []string
-	// Fonts are the kit's font-family lists; a message's first family must be the first
-	// family of one of them.
-	Fonts []string
 	// TextColor and BackgroundColor are what text and a page get when the message names none,
 	// for the contrast check.
 	TextColor, BackgroundColor string
@@ -79,7 +68,7 @@ type Brand struct {
 }
 
 // Message is what Lint reads of one message: its content as the author wrote it, who sends it and
-// the Brand kit it is compared to. A check reads the field it needs; a field that is empty has
+// the Workspace's Brand kit. A check reads the field it needs; a field that is empty has
 // nothing to check.
 type Message struct {
 	// Subject and Body are the message as written, with Liquid merge tags; Body is HTML.
@@ -88,7 +77,7 @@ type Message struct {
 	// default (a Broadcast, an Automation's email step). "" when it has none to check: a Template,
 	// whose sender is its sender's to choose at send time.
 	From string
-	// Brand is the Workspace's Brand kit; nil switches the brand warnings off.
+	// Brand is the Workspace's Brand kit; nil for a Workspace that has saved none.
 	Brand *Brand
 }
 
@@ -118,7 +107,7 @@ const maxWarnings = 50
 // the send planner use its Error, the editor's responses and the MCP tool email_lint return its
 // Warnings too. Error is a Liquid syntax error or HTML that does not parse; the warnings are the
 // Content checks (ADR 0188): of the message itself (a no-reply sender), then of its HTML (a missing
-// image description, low contrast, a color or font outside the Brand kit, text the reader cannot
+// image description, low contrast, text the reader cannot
 // see: hidden text and invisible characters, hidden.go, a link or an image at a name reserved for
 // examples or not on https and a link through a URL shortener, lint_urls.go, and a message of
 // images with no text, lint_images.go). It runs on the message as the author wrote it, with no
@@ -228,25 +217,10 @@ func (l *linter) element(n *html.Node) {
 	if n.Data == "img" && !hasAttr(n, "alt") {
 		l.add(Finding{Code: CodeMissingAlt, Message: "this image has no alt attribute", Element: el})
 	}
-	if l.brand != nil {
-		l.brandCheck(n, el)
-	}
 	if hasOwnText(n) {
 		l.contrast(n, el)
 	}
 	l.urlChecks(n, el)
-}
-
-func (l *linter) brandCheck(n *html.Node, el string) {
-	text := hasOwnText(n)
-	for _, c := range l.colorsOf(n, text) {
-		if !slices.Contains(l.brand.Colors, c) && !neutral[c] {
-			l.add(Finding{Code: CodeOffBrandColor, Message: "this color is not one of the Brand kit's colors", Element: el, Detail: c})
-		}
-	}
-	if font := l.fontOf(n); text && font != "" && !slices.Contains(l.brand.Fonts, firstFamily(font)) {
-		l.add(Finding{Code: CodeOffBrandFont, Message: "this font is not one of the Brand kit's fonts", Element: el, Detail: font})
-	}
 }
 
 func (l *linter) contrast(n *html.Node, el string) {
@@ -313,92 +287,6 @@ func (l *linter) inherited(n *html.Node, prop string, legacy func(*html.Node) st
 		return c, ok
 	}
 	return "", true
-}
-
-// neutral colors are allowed in any message: white and black belong to no brand.
-var neutral = map[string]bool{"#ffffff": true, "#000000": true}
-
-// colorsOf lists the normalized colors an element sets: its text color when it has text of its
-// own (a wrapper's color is only inherited by what it holds), its background declarations and
-// bgcolor. Border colors are decoration and are not checked.
-func (l *linter) colorsOf(n *html.Node, text bool) []string {
-	var out []string
-	add := func(value string) {
-		for _, c := range colorsIn(value) {
-			if !slices.Contains(out, c) {
-				out = append(out, c)
-			}
-		}
-	}
-	decl := l.style(n)
-	for _, prop := range slices.Sorted(maps.Keys(decl)) {
-		if (prop == "color" && text) || strings.HasPrefix(prop, "background") {
-			add(decl[prop])
-		}
-	}
-	add(attr(n, "bgcolor"))
-	if n.Data == "font" && text {
-		add(attr(n, "color"))
-	}
-	return out
-}
-
-// colorsIn lists the normalized colors a CSS value names, such as the color among a background
-// shorthand's image, position and repeat: each hash, word and function of the value that is a
-// color. A fully transparent color names none.
-func colorsIn(value string) []string {
-	var out []string
-	try := func(candidate string) {
-		if c, ok := normalizeColor(candidate); ok && c != "" {
-			out = append(out, c)
-		}
-	}
-	l := css.NewLexer(parse.NewInputString(value))
-	for {
-		tt, data := l.Next()
-		switch tt {
-		case css.ErrorToken:
-			return out
-		case css.HashToken, css.IdentToken:
-			try(string(data))
-		case css.FunctionToken:
-			var fn strings.Builder
-			fn.Write(data)
-			for depth := 1; depth > 0; {
-				tt, data = l.Next()
-				if tt == css.ErrorToken {
-					return out
-				}
-				fn.Write(data)
-				switch tt {
-				case css.FunctionToken, css.LeftParenthesisToken:
-					depth++
-				case css.RightParenthesisToken:
-					depth--
-				default:
-				}
-			}
-			try(fn.String())
-		default:
-		}
-	}
-}
-
-// fontOf is the element's own font-family list (style, or <font face>).
-func (l *linter) fontOf(n *html.Node) string {
-	if v := l.style(n)["font-family"]; v != "" {
-		return v
-	}
-	if n.Data == "font" {
-		return attr(n, "face")
-	}
-	return ""
-}
-
-// firstFamily is the first family of a font-family list: lower-case, unquoted.
-func firstFamily(list string) string {
-	first, _, _ := strings.Cut(list, ",")
-	return strings.ToLower(strings.Trim(strings.TrimSpace(first), `"'`))
 }
 
 // isLarge is WCAG's large text: at least 18 pt (24 px), or 14 pt (18.66 px) and bold, from the
@@ -542,14 +430,6 @@ func (b *Brand) normalized() *Brand {
 		return nil
 	}
 	out := &Brand{}
-	for _, c := range b.Colors {
-		if n, ok := normalizeColor(c); ok && n != "" {
-			out.Colors = append(out.Colors, n)
-		}
-	}
-	for _, f := range b.Fonts {
-		out.Fonts = append(out.Fonts, firstFamily(f))
-	}
 	out.TextColor, _ = normalizeColor(b.TextColor)
 	out.BackgroundColor, _ = normalizeColor(b.BackgroundColor)
 	out.FooterText = strings.Join(strings.FieldsFunc(b.FooterText, isFiller), " ")

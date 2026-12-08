@@ -75,10 +75,3 @@ scalar EntityId extends string;
  */
 @openMap
 model JsonObject is Record<unknown>;
-
-/**
- * The email editor's JSON document, an opaque object the server checks against the schema
- * `email_schema` returns. One named model, as JsonObject.
- */
-@openMap
-model EditorDocument is Record<unknown>;

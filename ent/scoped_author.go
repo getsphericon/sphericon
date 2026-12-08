@@ -174,6 +174,8 @@ func authoredBroadcast(before, after *Broadcast) bool {
 	}
 	return !reflect.DeepEqual(before.Name, after.Name) ||
 		!reflect.DeepEqual(before.Subject, after.Subject) ||
+		!reflect.DeepEqual(before.PreviewText, after.PreviewText) ||
+		!reflect.DeepEqual(before.Style, after.Style) ||
 		!reflect.DeepEqual(before.FromName, after.FromName) ||
 		!reflect.DeepEqual(before.FromEmail, after.FromEmail) ||
 		!reflect.DeepEqual(before.Text, after.Text) ||
@@ -184,7 +186,6 @@ func authoredBroadcast(before, after *Broadcast) bool {
 		!reflect.DeepEqual(before.LinkTracking, after.LinkTracking) ||
 		!reflect.DeepEqual(before.Body, after.Body) ||
 		!reflect.DeepEqual(before.Doc, after.Doc) ||
-		!reflect.DeepEqual(before.EditorVersion, after.EditorVersion) ||
 		!reflect.DeepEqual(before.SegmentID, after.SegmentID) ||
 		!reflect.DeepEqual(before.IntegrationID, after.IntegrationID)
 }
@@ -206,9 +207,10 @@ func authoredEmailTemplate(before, after *EmailTemplate) bool {
 	}
 	return !reflect.DeepEqual(before.Name, after.Name) ||
 		!reflect.DeepEqual(before.Subject, after.Subject) ||
+		!reflect.DeepEqual(before.PreviewText, after.PreviewText) ||
+		!reflect.DeepEqual(before.Style, after.Style) ||
 		!reflect.DeepEqual(before.Body, after.Body) ||
-		!reflect.DeepEqual(before.Doc, after.Doc) ||
-		!reflect.DeepEqual(before.EditorVersion, after.EditorVersion)
+		!reflect.DeepEqual(before.Doc, after.Doc)
 }
 
 // authorObjectEmailTemplate is the id of the EmailTemplate whose authors a write of the EmailTemplate row

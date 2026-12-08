@@ -118,6 +118,47 @@ func TestTwoFailuresOfOneFieldAreListedUnderIt(t *testing.T) {
 	assert.Equal(t, "check the phone", form.Detail())
 }
 
+// A field refused again keeps the place of its first refusal, its failures after the earlier ones.
+func TestAddListsTheFailuresOfAFieldRefusedAgainUnderItsFirstPlace(t *testing.T) {
+	var form validation.FieldsError
+
+	form.Add("doc[0].type", i18n.ID{}, "unknown type")
+	form.Add("style.textColor", i18n.ID{}, "not a color")
+	form.Add("doc[0].type", i18n.ID{}, "still unknown")
+
+	assert.Equal(t, []string{"doc[0].type", "style.textColor"}, namesOf(&form))
+	assert.Equal(t, map[string][]string{
+		"doc[0].type":     {"unknown type", "still unknown"},
+		"style.textColor": {"not a color"},
+	}, form.Messages())
+}
+
+// Reasons lists every refused field on a line of its own, in the order reported, by its name with
+// its failures: what a report shows a person who has no form to point at.
+func TestReasonsListEveryFieldWithItsFailures(t *testing.T) {
+	var form validation.FieldsError
+	form.Add("doc[0].type", i18n.ID{}, "Unknown type.")
+	form.Add("style.textColor", i18n.ID{}, "Not a color.")
+	form.Add("doc[0].type", i18n.ID{}, "Still unknown.")
+
+	reasons := form.Reasons()
+
+	assert.Equal(t, "doc[0].type: Unknown type.; Still unknown.\nstyle.textColor: Not a color.", reasons)
+}
+
+// A form placed under a request field names each of its fields within it, keeps their labels and
+// order, and leaves the form it was made from as it was.
+func TestUnderNamesEveryFieldWithinTheParent(t *testing.T) {
+	labels := validation.Labels{fieldname.Name: i18n.FieldsName}
+	inner := fieldsOf(t, labels.Fields(errTooLong.On(fieldname.Name), errTooLong.On(fieldname.Phone)))
+
+	nested := inner.Under(fieldname.Content)
+
+	assert.Equal(t, []string{"content.name", "content.phone"}, namesOf(nested))
+	assert.Equal(t, "check the name and content.phone", nested.Detail())
+	assert.Equal(t, []string{"name", "phone"}, namesOf(inner))
+}
+
 func fieldsOf(t *testing.T, err error) *validation.FieldsError {
 	t.Helper()
 	form, ok := errors.AsType[*validation.FieldsError](err)

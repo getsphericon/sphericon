@@ -934,23 +934,17 @@ manifests: true
 strict: true
 
 # Files behind a build tag are indexed only with that tag; a file and its `!tag` twin cannot both
-# be read, so the twin not read is accepted below. `race` stays off (`race_off.go` is read).
+# be read, so the twin not read is accepted below.
 indexers:
   go:
     tags: [e2e, embed_spa, embed_changelog]
 accepted_gaps:
-  - kind: uncovered
-    files: '**/race_on.go'
-    because: the race-detector twin of race_off.go, built only under -race
   - kind: uncovered
     files: internal/domain/instance/upgradenote/embed_none.go
     because: the twin of embed.go, built when embed_changelog is off
   - kind: uncovered
     files: internal/server/spa_noembed.go
     because: the twin of spa_embed.go, built when embed_spa is off
-  - kind: uncovered
-    files: internal/kernel/emaildoc/assets/emaildoc.js
-    because: the generated document renderer bundle, not source
   - kind: uncovered
     files: ent/entc.go
     because: the ent codegen entry point, built with the `ignore` tag

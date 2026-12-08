@@ -90,6 +90,24 @@ test('brand_kit:manage saves the Brand kit and the first save announces the star
     .toEqual([{ ...UNSAVED, footerText: 'Acme Inc', websiteUrl: ' https://acme.co/shop ' }])
 })
 
+// The Brand kit's style is the fields a message's Style panel edits (ADR 0218): each shows the
+// kit's value and its edit is saved into the kit.
+test("the kit's style fields show its values and save their edits", async () => {
+  const bodies: unknown[] = []
+  worker.use(handleSiteBrandKitGet({ body: KIT }), handleSiteBrandKitSave(recording(bodies, KIT)))
+  const { screen } = await renderPage(['brand_kit:manage'])
+
+  await expect.element(screen.getByLabelText('Accent color')).toHaveValue(KIT.accentColor)
+  await expect.element(screen.getByLabelText('Body font')).toHaveValue(KIT.bodyFont)
+  await screen.getByLabelText('Heading font').fill('Helvetica, sans-serif')
+  await screen.getByLabelText('Button corner radius (px)').fill('6')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ ...KIT, headingFont: 'Helvetica, sans-serif', buttonRadius: 6 }])
+})
+
 test('a saved kit is recreated into starter templates only after a confirmation', async () => {
   const recreateRequests: string[] = []
   worker.use(

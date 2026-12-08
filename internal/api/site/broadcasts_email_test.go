@@ -10,7 +10,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -24,7 +23,7 @@ func emailRead(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteEmailBro
 }
 
 // A draft made through email's create is read and saved through email's endpoints, its content
-// email's: its subject, From and body, the editor's version and the lint's warnings beside it. The
+// email's: its subject, From, style and body, and the lint's warnings beside it. The
 // resource names no Channel, which its path already fixes.
 func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -33,7 +32,7 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Spring",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello"), Doc: siteapi.NewOptEditorDocument(hiddenDoc())}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello"), Doc: hiddenEmailDocument(t)}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
@@ -48,7 +47,6 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 	assert.Equal(t, "Hello again", saved.Content.Subject)
 	assert.Equal(t, "Hello again", read.Content.Subject)
 	assert.Equal(t, siteapi.BroadcastStatusDraft, read.Status)
-	assert.Equal(t, emaildoc.EditorVersion(), read.EditorVersion.Value)
 	assert.Contains(t, read.Content.Body, hiddenText)
 	hidden := findings(read.Warnings)[siteapi.LintCodeHiddenCharacters]
 	assert.Equal(t, hiddenWarning, hidden)
@@ -76,8 +74,8 @@ func TestSiteEmailBroadcastReadHoldsOnlyEmailFigures(t *testing.T) {
 	assert.NotContains(t, stats, "eventsRetentionDays", "every Event is kept (ADR 0215)")
 }
 
-// An email create that names no content takes email's defaults: an empty subject and body, and the
-// Integration's From.
+// An email create that names no content takes email's defaults: an empty subject and body, the Brand
+// kit's style and the Integration's From.
 func TestSiteEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -86,7 +84,8 @@ func TestSiteEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testing.T)
 		siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SiteEmailBroadcastContent{Channel: siteapi.SiteEmailBroadcastContentChannelEmail, Doc: siteapi.NilEditorDocument{Null: true}}, created.Content)
+	kit := getBrandKit(t, c, fixtures.AcmeID)
+	assert.Equal(t, siteapi.SiteEmailBroadcastContent{Channel: siteapi.SiteEmailBroadcastContentChannelEmail, Style: testhelper.SiteKitStyle(kit)}, created.Content)
 	assert.True(t, created.SegmentId.Null, "the audience is chosen later (ADR 0202)")
 }
 

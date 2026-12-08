@@ -80,7 +80,11 @@ read in a browser at desktop and phone widths.
    app's scheme; if BlockNote cannot tell the two apart, the whole editor stays light. Its colors come from Mantine's variables through BlockNote's theme; the app's font
    takes one rule of a CSS module (ADR 0201), since BlockNote sets its own.
 9. **An agent writes `Block[]`**, from the JSON Schema `email_schema` returns, which we write: BlockNote
-   publishes none.
+   publishes none. It is the one definition of a document and of a style: the server validates a
+   write by the same two schemas (draft 2020-12), with a JSON Schema validator, and each violation
+   is refused at its path with the reason in words. The rules a schema has no keyword for are
+   custom formats of it (a link's, a button's and an image's address, a variable's name); only the
+   limits of a document (its size, depth and count of blocks) are checked by hand, before it.
 10. **One golden document holds every Email block and style**, a test fails when a block of the schema
     is missing from it, and its render is a fixture. A release of the renderer is read in Gmail,
     Outlook and Apple Mail through test sends.

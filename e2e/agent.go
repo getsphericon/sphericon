@@ -121,15 +121,17 @@ func (a *Agent) mustCall(name string, args map[string]any) map[string]any {
 	return out
 }
 
-// Draft is the message an agent is writing: a subject and the editor's document.
+// Draft is the message an agent is writing: a subject, the message's style and its document of
+// Email blocks (ADR 0218).
 type Draft struct {
 	Subject string
-	Doc     map[string]any
+	Style   any
+	Doc     []any
 }
 
 // CopyStarter copies the starter Template of that name: the agent reads the Brand kit and the
-// schema, finds the Template in the list, reads it with its document and writes a new Template
-// from it, as there is no server-side copy.
+// schema, finds the Template in the list, reads it with its style and document and writes a new
+// Template from them, as there is no server-side copy.
 func (a *Agent) CopyStarter(name string) Draft {
 	a.w.t.Helper()
 	a.mustCall("brand_get", map[string]any{})
@@ -150,14 +152,16 @@ func (a *Agent) CopyStarter(name string) Draft {
 
 	// Message content reaches an agent wrapped as data (ADR 0132): it writes back the value inside.
 	tpl := a.mustCall("templates_get", map[string]any{"id": id})
-	doc, isDoc := a.untrusted(tpl, "doc").(map[string]any)
-	require.True(a.w.t, isDoc, "the starter Template carries its document")
-	copied := a.mustCall("templates_create", map[string]any{"name": name + " (copy)", "subject": a.untrusted(tpl, "subject"), "doc": doc})
+	doc, isDoc := a.untrusted(tpl, "doc").([]any)
+	require.True(a.w.t, isDoc, "the starter Template carries its document of Email blocks")
+	copied := a.mustCall("templates_create", map[string]any{
+		"name": name + " (copy)", "subject": a.untrusted(tpl, "subject"), "style": tpl["style"], "doc": doc,
+	})
 	subject, isSubject := a.untrusted(copied, "subject").(string)
 	require.True(a.w.t, isSubject, "the copy carries its subject")
-	copiedDoc, isCopiedDoc := a.untrusted(copied, "doc").(map[string]any)
+	copiedDoc, isCopiedDoc := a.untrusted(copied, "doc").([]any)
 	require.True(a.w.t, isCopiedDoc, "the copy carries its document")
-	return Draft{Subject: subject, Doc: copiedDoc}
+	return Draft{Subject: subject, Style: copied["style"], Doc: copiedDoc}
 }
 
 // untrusted reads the value a tool result wraps under key as {"untrusted_data": value}.
@@ -171,7 +175,9 @@ func (a *Agent) untrusted(result map[string]any, key string) any {
 }
 
 // Edit replaces text in the draft's document: the first text node that contains old.
-func (d *Draft) Edit(old, replacement string) bool { return replaceText(d.Doc, old, replacement) }
+func (d *Draft) Edit(old, replacement string) bool {
+	return replaceText(map[string]any{"content": d.Doc}, old, replacement)
+}
 
 func replaceText(node map[string]any, old, replacement string) bool {
 	if s, hasText := node["text"].(string); hasText && strings.Contains(s, old) {
@@ -196,7 +202,7 @@ type Lint struct {
 // Lint runs email_lint over the draft.
 func (a *Agent) Lint(d Draft) Lint {
 	a.w.t.Helper()
-	out := a.mustCall("email_lint", map[string]any{"subject": d.Subject, "doc": d.Doc})
+	out := a.mustCall("email_lint", map[string]any{"subject": d.Subject, "style": d.Style, "doc": d.Doc})
 	return Lint{Errors: codesOf(a.w.t, out["errors"]), Warnings: codesOf(a.w.t, out["warnings"])}
 }
 
@@ -215,16 +221,16 @@ func codesOf(tb testing.TB, v any) []string {
 	return codes
 }
 
-// SaveBroadcast writes the draft as an email Broadcast from the Workspace's sender and returns its
-// id.
-// It is a draft: sending is a person's activation.
+// SaveBroadcast writes the draft as an email Broadcast, its subject, style and document of Email
+// blocks, from the Workspace's sender and returns its id. It is a draft: sending is a person's
+// activation.
 func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityId {
 	a.w.t.Helper()
 	out := a.mustCall("broadcasts_email_create", map[string]any{
 		// The audience is chosen later (ADR 0202): the person's activation sets it.
 		"name": "e2e agent draft " + uniq(),
 		"content": map[string]any{
-			"channel": "email", "subject": d.Subject, "doc": d.Doc,
+			"channel": "email", "subject": d.Subject, "style": d.Style, "doc": d.Doc,
 			"fromName": a.w.FromName, "fromEmail": a.w.FromEmail,
 		},
 	})

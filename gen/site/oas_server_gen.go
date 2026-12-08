@@ -751,6 +751,15 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/broadcasts/email/{id}
 	SiteEmailBroadcastsUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (*SiteEmailBroadcastResource, error)
+	// SiteEmailPreviewRender implements SiteEmailPreview_render operation.
+	//
+	// Render a message's content on email that is not saved, for its editor's Preview: the body a save of
+	// the same document, style and preview text would store, from the same render. It writes nothing. An
+	// invalid document or style is a 422 with every reason under its path, as a save's. Every Member who
+	// may edit a message may preview it.
+	//
+	// POST /workspaces/{workspaceId}/email-preview
+	SiteEmailPreviewRender(ctx context.Context, req *SitePreviewEmailInput, params SiteEmailPreviewRenderParams) (*SitePreviewEmailResult, error)
 	// SiteEngagementTrackingCreate implements SiteEngagementTracking_create operation.
 	//
 	// Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of the

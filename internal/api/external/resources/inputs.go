@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -105,15 +106,13 @@ import (
 // goverter:extend automationStepsIn
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
-// goverter:extend documentIn
-// goverter:extend requiredDocumentIn
-// goverter:extend documentPatch
 // goverter:extend objectIn
 // goverter:extend objectPatch
 // goverter:extend nilObjectIn
 // goverter:extend nilObjectPatch
 // goverter:extend customFieldTypePatch
 // goverter:extend consentIn
+// goverter:extend messageStyleIn
 // goverter:extend engagementTrackingIn
 // goverter:extend engagementTrackingObservationIn
 // goverter:extend timeIn
@@ -126,12 +125,29 @@ type Inputs interface {
 	// goverter:enum:transform value
 	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind
 
+	// A Template's content, from which the server renders its body (ADR 0218); a create without a
+	// style takes the Brand kit's (messageStyleIn).
+	// goverter:map Doc | blocksIn
+	// goverter:map PreviewText | previewTextIn
 	TemplateCreate(source *externalapi.CreateTemplateInput) emailtemplates.CreateInput
+	// goverter:map Doc | blocksPatch
+	// goverter:map Style | stylePatch
+	// goverter:map PreviewText | previewTextPatch
 	TemplateUpdate(source *externalapi.UpdateTemplateInput) emailtemplates.UpdateInput
+	// A lint takes the email's document (ADR 0218) and a style, nil when the request names none.
+	// goverter:map Doc | blocksIn
+	// goverter:map PreviewText | previewTextIn
 	EmailLint(source *externalapi.LintEmailInput) emailtemplates.LintInput
+	MessageStyleIn(source externalapi.MessageStyleInput) emailblocks.Style
 
-	// The content of each Channel's create and update.
+	// The content of each Channel's create and update. An email one is rendered from its document,
+	// style and preview text (ADR 0218); a create without a style takes the Brand kit's.
+	// goverter:map Doc | blocksIn
+	// goverter:map PreviewText | previewTextIn
 	EmailBroadcastContentIn(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
+	// goverter:map Doc | blocksPatch
+	// goverter:map Style | stylePatch
+	// goverter:map PreviewText | previewTextPatch
 	EmailBroadcastContentPatch(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentPatch
 	TelegramBroadcastContentIn(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
 	TelegramBroadcastContentPatch(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch
@@ -221,10 +237,12 @@ type Inputs interface {
 	// A version's root path; each Step is picked by automationStepIn.
 	AutomationPath(source externalapi.AutomationPathInput) (automationstep.Path, error)
 	// The arms of a Step, which automationStepIn picks; the Step's id is the arm's, which it
-	// takes. The body and the editor version are the save's own: the module renders the document
-	// to the body and stamps it (ADR 0216).
-	// goverter:ignore Body EditorVersion
-	// goverter:map Doc | nilDocumentIn
+	// takes. The body is the save's own: the module renders it from the step's content (ADR 0218).
+	// A step without a style takes the Brand kit's (messageStyleIn).
+	// goverter:ignore Body
+	// goverter:map Doc | nilBlocksIn
+	// goverter:map Style | messageStyleIn
+	// goverter:map PreviewText | previewTextIn
 	EmailStepIn(source externalapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source externalapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source externalapi.SmsStepInput) automationstep.SMS
@@ -824,25 +842,41 @@ func eventPropertiesIn(o externalapi.OptNilJsonObject) map[string]any {
 	return convert.NumberMap(o.Or(nil))
 }
 
-// nilDocumentIn is an email step's document: null, as absent, is a step with nothing written.
-func nilDocumentIn(o externalapi.OptNilEditorDocument) json.RawMessage {
-	return convert.DocJSON(o.Value, o.Set && !o.Null)
+// blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): absent (nil, as
+// the generated client reads an absent array) writes none, and an update keeps the stored one.
+func blocksIn(doc []externalapi.EmailBlock) json.RawMessage {
+	return convert.BlocksJSON(doc, doc != nil)
 }
 
-// documentIn is the editor document of a write as the JSON the modules render; nil when the
-// request names none.
-func documentIn(o externalapi.OptEditorDocument) json.RawMessage {
-	return convert.DocJSON(o.Value, o.Set)
+func blocksPatch(doc []externalapi.EmailBlock) patch.Field[json.RawMessage] {
+	if doc == nil {
+		return patch.Keep[json.RawMessage]()
+	}
+	return patch.Set(convert.BlocksJSON(doc, true))
 }
 
-// requiredDocumentIn is a document the request must name: the message a lint reads.
-func requiredDocumentIn(d externalapi.EditorDocument) json.RawMessage {
-	return convert.DocJSON(d, true)
+// stylePatch is the style of an update: absent, the stored one stays.
+func stylePatch(c Inputs, o externalapi.OptMessageStyleInput) patch.Field[emailblocks.Style] {
+	return patch.FromPtr(messageStyleIn(c, o))
 }
 
-// documentPatch is the editor document of an update: an absent key keeps the stored document.
-func documentPatch(o externalapi.OptEditorDocument) patch.Field[json.RawMessage] {
-	return convert.DocPatch(o)
+// previewTextIn and previewTextPatch are a message's preview text: absent, a create has none and an
+// update keeps the stored one.
+func previewTextIn(o externalapi.OptPreviewText) string { return string(o.Or("")) }
+
+func previewTextPatch(o externalapi.OptPreviewText) patch.Field[string] {
+	return convert.StringPatch(o)
+}
+
+// nilBlocksIn is an email step's document of Email blocks (ADR 0218): null, as absent, is a step
+// with nothing written.
+func nilBlocksIn(o externalapi.OptNilEmailBlockArray) json.RawMessage {
+	return convert.BlocksJSON(o.Value, o.Set && !o.Null)
+}
+
+// messageStyleIn is a message's style, nil when the request names none: the Brand kit's then.
+func messageStyleIn(c Inputs, o externalapi.OptMessageStyleInput) *emailblocks.Style {
+	return convert.PtrVia(o, c.MessageStyleIn)
 }
 
 // objectIn and nilObjectIn are an opaque object of a write as plain values; nil when absent or null.

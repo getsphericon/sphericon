@@ -106,8 +106,10 @@ func TestMCPPromptsStartByNamingTheWorkspace(t *testing.T) {
 	}
 }
 
-// The prompts that write mail tell an agent that the editor's document is the format and name
-// where the Brand kit, the schema and the lint are (ADR 0040).
+// The prompts that write mail tell an agent that the editor's document is the format, with the
+// message's style and preview text beside it, and name where the Brand kit, the schema and the lint
+// are (ADR 0040, ADR 0218). The lint compares nothing to the Brand kit, so they promise no such
+// warning.
 func TestMCPPromptsThatWriteMailNameTheEditorTools(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
@@ -118,7 +120,11 @@ func TestMCPPromptsThatWriteMailNameTheEditorTools(t *testing.T) {
 			assert.Containsf(t, body, "`"+tool+"()`", "%s names %s", name, tool)
 		}
 		assert.Containsf(t, body, "editor's document", "%s says the document is the format", name)
+		for _, field := range []string{"`doc`", "`style`", "`previewText`"} {
+			assert.Containsf(t, body, field, "%s names the field %s", name, field)
+		}
 		assert.NotContainsf(t, body, "HTML with merge tags", "%s no longer asks for an HTML body", name)
+		assert.NotContainsf(t, body, "outside the Brand kit", "%s promises no Brand kit warning", name)
 	}
 }
 

@@ -440,10 +440,12 @@ Rule's with Publish and Revert, `src/pages/rules/resource.tsx`):
   revision its review was read on, read just before the confirmation opens (ADR 0205); a refusal
   is a toast, and the QueryClient reads the page again. Revert takes no body.
 
-A message is written in the editor of `@react-email/editor` with the editor's own controls: its
-menu over the selected text formats it and inserts links, and `/` adds a block. The app adds beside
-it only what the editor lacks (merge tags, a template to start from), in one row over the sheet; it
-draws no toolbar of its own over the editor's.
+A message on email is written in BlockNote with its own controls (ADR 0218): `/` adds a block, the
+block handle moves a block and its `+` adds one beside it, the handle's menu acts on the block, the
+toolbar over the selected text formats it and inserts links, and `{{` inserts a merge tag. The app
+adds beside it only what the editor lacks (a template to start from, the message's style, the
+Preview), in one row over the sheet, and the preview text as a field of its own; it draws no toolbar
+of its own over the editor's.
 
 ## Settings
 

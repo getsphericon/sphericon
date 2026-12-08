@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -38,23 +39,34 @@ type ContentPatch interface {
 }
 
 // EmailContentInput is the email content of a new Broadcast. A nil field takes its default: an
-// empty subject and message, and the Integration's From.
+// empty subject and message, the Brand kit's style and the Integration's From.
 type EmailContentInput struct {
-	Subject   *string
+	Subject *string
+	// PreviewText is the line an inbox shows after the subject; "" for none.
+	PreviewText string
+	// Style is the message's style; nil takes the Workspace's Brand kit (its defaults while none is
+	// saved), copied into the Broadcast (ADR 0218).
+	Style     *emailblocks.Style
 	FromName  *string
 	FromEmail *string
-	// Doc is the editor's JSON document, empty while nothing is written. The body is built from it
-	// in the same save (ADR 0040, ADR 0216).
+	// Doc is the document of Email blocks, empty while nothing is written. The body is rendered from
+	// it in the same save (emailrender.Build).
 	Doc json.RawMessage
 }
 
 // Channel is email.
 func (EmailContentInput) Channel() channels.Channel { return channels.Email }
 
-// create renders the body from the document when one is written, stores both and refuses a From
-// that is not on a verified Sending domain.
+// create renders the body from the content (emailrender.Build), which refuses a document or style
+// that does not fit the Email blocks with every reason, stores both and refuses a From that is not
+// on a verified Sending domain.
 func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped, q *ent.BroadcastScopedCreate) error {
-	resolved, err := emailrender.ResolveContent(ctx, m.renderer, c.Subject, c.Doc)
+	style, err := m.kits.StyleOr(ctx, s, c.Style)
+	if err != nil {
+		return err
+	}
+	written := emailrender.Written{Subject: c.Subject, PreviewText: c.PreviewText, Style: style, Doc: c.Doc}
+	body, err := build(written)
 	if err != nil {
 		return err
 	}
@@ -64,36 +76,58 @@ func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped,
 		}
 	}
 	q.SetSubject(lo.FromPtr(c.Subject)).
-		SetBody(lo.FromPtr(resolved.Body)).
+		SetPreviewText(c.PreviewText).
+		SetStyle(&style).
+		SetBody(body).
 		SetNillableFromName(c.FromName).
 		SetNillableFromEmail(c.FromEmail)
-	if resolved.Authored != nil {
-		q.SetDoc(c.Doc).SetEditorVersion(resolved.Authored.EditorVersion)
+	if len(c.Doc) > 0 {
+		q.SetDoc(c.Doc)
 	}
 	return nil
 }
 
 // EmailContentPatch is an edit of an email draft's content: a field that keeps leaves the stored
-// value, a clear drops it. Subject and Doc cannot be cleared; a Doc is rendered to the body in the
-// same save. FromName and FromEmail clear to the Integration's default.
+// value, a clear drops it. Subject, PreviewText, Style and Doc cannot be cleared; a change of any of
+// them renders the body again in the same save. FromName and FromEmail clear to the Integration's
+// default.
 type EmailContentPatch struct {
-	Subject   patch.Field[string]
-	FromName  patch.Field[string]
-	FromEmail patch.Field[string]
-	Doc       patch.Field[json.RawMessage]
+	Subject     patch.Field[string]
+	PreviewText patch.Field[string]
+	Style       patch.Field[emailblocks.Style]
+	FromName    patch.Field[string]
+	FromEmail   patch.Field[string]
+	Doc         patch.Field[json.RawMessage]
 }
 
 // Channel is email.
 func (EmailContentPatch) Channel() channels.Channel { return channels.Email }
 
-// update renders a written document as create does; a From set to a new value must be on
-// a verified Sending domain, an unchanged one is not checked again. The From is read trimmed, and a
-// blank one goes back to the Integration's default (ADR 0206): the editor sends it as typed.
-func (c EmailContentPatch) update(ctx context.Context, m *Module, s *ent.Scoped, cur *ent.Broadcast, u *ent.BroadcastScopedUpdateOne) error {
-	doc, _ := c.Doc.Get()
-	resolved, err := emailrender.ResolveContent(ctx, m.renderer, c.Subject.Ptr(), doc)
-	if err != nil {
-		return err
+// update renders the body again from the stored content with the change (emailrender.Build) and
+// writes all of it, so a body always is the render of the content stored beside it; a From set to a
+// new value must be on a verified Sending domain, an unchanged one is not checked again. The From is
+// read trimmed, and a blank one goes back to the Integration's default (ADR 0206): the editor sends
+// it as typed.
+func (c EmailContentPatch) update(ctx context.Context, _ *Module, s *ent.Scoped, cur *ent.Broadcast, u *ent.BroadcastScopedUpdateOne) error {
+	content := emailrender.ContentPatch{Subject: c.Subject, PreviewText: c.PreviewText, Style: c.Style, Doc: c.Doc}
+	if content.Changes() {
+		written := content.Over(emailrender.Written{
+			Subject:     cur.Subject,
+			PreviewText: lo.FromPtr(cur.PreviewText),
+			Style:       lo.FromPtr(cur.Style),
+			Doc:         cur.Doc,
+		})
+		body, err := build(written)
+		if err != nil {
+			return err
+		}
+		u.SetSubject(*written.Subject).
+			SetPreviewText(written.PreviewText).
+			SetStyle(&written.Style).
+			SetBody(body)
+		if len(written.Doc) > 0 {
+			u.SetDoc(written.Doc)
+		}
 	}
 	fromName := blankToClear(c.FromName.Map(strings.TrimSpace))
 	fromEmail := blankToClear(c.FromEmail.Map(strings.TrimSpace))
@@ -102,14 +136,20 @@ func (c EmailContentPatch) update(ctx context.Context, m *Module, s *ent.Scoped,
 			return err
 		}
 	}
-	u.SetNillableBody(resolved.Body)
-	c.Subject.ApplySet(u.SetSubject)
 	fromName.Apply(u.SetFromName, u.ClearFromName)
 	fromEmail.Apply(u.SetFromEmail, u.ClearFromEmail)
-	if resolved.Authored != nil {
-		u.SetDoc(doc).SetEditorVersion(resolved.Authored.EditorVersion)
-	}
 	return nil
+}
+
+// build is the body of the content (emailrender.Build), a refusal of its document or style naming
+// each field under the request's `content`, where a Broadcast's write holds them.
+func build(w emailrender.Written) (string, error) {
+	body, err := emailrender.Build(w)
+	refused, ok := errors.AsType[*validation.FieldsError](err)
+	if !ok {
+		return body, err
+	}
+	return "", refused.Under(fieldname.Content)
 }
 
 // TelegramContentInput is the Telegram content of a new Broadcast, the same Message content as a

@@ -17,7 +17,7 @@ import (
 )
 
 // helloDoc is a document of one paragraph, "Hello".
-var helloDoc = json.RawMessage(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}]}`)
+var helloDoc = json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Hello","styles":{}}]}]`)
 
 // The views answer with what the row alone does not hold: the figures of every Broadcast of a
 // page, and of the one read.
@@ -46,7 +46,7 @@ func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
 	name, subject, from := "Warned", "Hi", "a@"+fixtures.SendingDomainVerifiedDomain
-	doc := json.RawMessage(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift"}]}]}]}`)
+	doc := json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]}]`)
 
 	got, err := v.CreateRead(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: doc, FromEmail: &from}})
@@ -56,8 +56,9 @@ func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 	assert.Contains(t, *got.Broadcast.Body, "Fr\u200bee gift", "the render of the document")
 }
 
-// A draft's read lints its stored body against the Workspace's Brand kit (ADR 0040).
-func TestViewsReadLintsTheStoredBodyAgainstTheBrandKit(t *testing.T) {
+// A draft's read lints its stored body (ADR 0040); a font outside the Brand kit is not warned of
+// (ADR 0218).
+func TestViewsReadLintsTheStoredBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
 	ctx := t.Context()
@@ -67,7 +68,7 @@ func TestViewsReadLintsTheStoredBodyAgainstTheBrandKit(t *testing.T) {
 	got, err := v.GetOn(ctx, env.DB.Scoped(fixtures.AcmeID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID})
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
-	assert.ElementsMatch(t, []emailrender.Code{emailrender.CodeOffBrandFont, emailrender.CodeMissingAlt}, codes)
+	assert.Equal(t, []emailrender.Code{emailrender.CodeMissingAlt}, codes)
 }
 
 // A save's lint reads the From the Broadcast goes out with (ADR 0188): its own, else its

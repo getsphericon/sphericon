@@ -175,6 +175,18 @@ func problemDetail(t *testing.T, err error) string {
 	return ext.Response.Detail.Value
 }
 
+// problemErrors is a refusal's reasons by the path of the field each is about, as both surfaces
+// answer them.
+func problemErrors(t *testing.T, err error) map[string][]string {
+	t.Helper()
+	if site, ok := errors.AsType[*siteapi.ProblemDetailsStatusCode](err); ok {
+		return site.Response.Errors.Value
+	}
+	ext, ok := errors.AsType[*externalapi.ProblemDetailsStatusCode](err)
+	require.Truef(t, ok, "not a refusal: %v", err)
+	return ext.Response.Errors.Value
+}
+
 // pairCase is one refusal asked of the site and the external handler of the same operation.
 type pairCase struct {
 	name string

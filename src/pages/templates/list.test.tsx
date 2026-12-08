@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { handleSiteTemplatesDelete, handleSiteTemplatesList } from '../../generated/site/msw.gen.ts'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { DEFAULT_STYLE, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -23,7 +23,8 @@ const WELCOME = {
   authors: [],
   revision: 1,
   doc: null,
-  editorVersion: null,
+  previewText: '',
+  style: DEFAULT_STYLE,
   ...TIMESTAMPS,
 }
 const RECEIPT = {
@@ -34,7 +35,8 @@ const RECEIPT = {
   authors: [],
   revision: 1,
   doc: null,
-  editorVersion: null,
+  previewText: '',
+  style: DEFAULT_STYLE,
   ...TIMESTAMPS,
 }
 

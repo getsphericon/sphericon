@@ -118,7 +118,7 @@ func TestFinalHTMLToTextRendersALinkAsItsTextAndURL(t *testing.T) {
 	assert.Contains(t, text, "https://example.com/x")
 }
 
-// The editor's export carries no whitespace between its blocks, and a hand-written body need not
+// A rendered body carries no whitespace between its blocks, and a hand-written body need not
 // either: a text part reads the same words whether the markup is indented or compact, and a link's
 // URL never runs into what follows it.
 func TestTextPartSeparatesBlocksWithoutWhitespaceInTheMarkup(t *testing.T) {

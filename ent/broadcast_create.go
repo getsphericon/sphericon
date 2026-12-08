@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
@@ -116,6 +117,26 @@ func (_c *BroadcastCreate) SetNillableSubject(v *string) *BroadcastCreate {
 	if v != nil {
 		_c.SetSubject(*v)
 	}
+	return _c
+}
+
+// SetPreviewText sets the "preview_text" field.
+func (_c *BroadcastCreate) SetPreviewText(v string) *BroadcastCreate {
+	_c.mutation.SetPreviewText(v)
+	return _c
+}
+
+// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillablePreviewText(v *string) *BroadcastCreate {
+	if v != nil {
+		_c.SetPreviewText(*v)
+	}
+	return _c
+}
+
+// SetStyle sets the "style" field.
+func (_c *BroadcastCreate) SetStyle(v *emailblocks.Style) *BroadcastCreate {
+	_c.mutation.SetStyle(v)
 	return _c
 }
 
@@ -240,20 +261,6 @@ func (_c *BroadcastCreate) SetNillableBody(v *string) *BroadcastCreate {
 // SetDoc sets the "doc" field.
 func (_c *BroadcastCreate) SetDoc(v json.RawMessage) *BroadcastCreate {
 	_c.mutation.SetDoc(v)
-	return _c
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (_c *BroadcastCreate) SetEditorVersion(v string) *BroadcastCreate {
-	_c.mutation.SetEditorVersion(v)
-	return _c
-}
-
-// SetNillableEditorVersion sets the "editor_version" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableEditorVersion(v *string) *BroadcastCreate {
-	if v != nil {
-		_c.SetEditorVersion(*v)
-	}
 	return _c
 }
 
@@ -618,6 +625,14 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 		_spec.SetField(broadcast.FieldSubject, field.TypeString, value)
 		_node.Subject = &value
 	}
+	if value, ok := _c.mutation.PreviewText(); ok {
+		_spec.SetField(broadcast.FieldPreviewText, field.TypeString, value)
+		_node.PreviewText = &value
+	}
+	if value, ok := _c.mutation.Style(); ok {
+		_spec.SetField(broadcast.FieldStyle, field.TypeJSON, value)
+		_node.Style = value
+	}
 	if value, ok := _c.mutation.FromName(); ok {
 		_spec.SetField(broadcast.FieldFromName, field.TypeString, value)
 		_node.FromName = &value
@@ -657,10 +672,6 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Doc(); ok {
 		_spec.SetField(broadcast.FieldDoc, field.TypeJSON, value)
 		_node.Doc = value
-	}
-	if value, ok := _c.mutation.EditorVersion(); ok {
-		_spec.SetField(broadcast.FieldEditorVersion, field.TypeString, value)
-		_node.EditorVersion = &value
 	}
 	if value, ok := _c.mutation.Condition(); ok {
 		_spec.SetField(broadcast.FieldCondition, field.TypeJSON, value)
@@ -907,6 +918,42 @@ func (u *BroadcastUpsert) ClearSubject() *BroadcastUpsert {
 	return u
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (u *BroadcastUpsert) SetPreviewText(v string) *BroadcastUpsert {
+	u.Set(broadcast.FieldPreviewText, v)
+	return u
+}
+
+// UpdatePreviewText sets the "preview_text" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdatePreviewText() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldPreviewText)
+	return u
+}
+
+// ClearPreviewText clears the value of the "preview_text" field.
+func (u *BroadcastUpsert) ClearPreviewText() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldPreviewText)
+	return u
+}
+
+// SetStyle sets the "style" field.
+func (u *BroadcastUpsert) SetStyle(v *emailblocks.Style) *BroadcastUpsert {
+	u.Set(broadcast.FieldStyle, v)
+	return u
+}
+
+// UpdateStyle sets the "style" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateStyle() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldStyle)
+	return u
+}
+
+// ClearStyle clears the value of the "style" field.
+func (u *BroadcastUpsert) ClearStyle() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldStyle)
+	return u
+}
+
 // SetFromName sets the "from_name" field.
 func (u *BroadcastUpsert) SetFromName(v string) *BroadcastUpsert {
 	u.Set(broadcast.FieldFromName, v)
@@ -1072,24 +1119,6 @@ func (u *BroadcastUpsert) UpdateDoc() *BroadcastUpsert {
 // ClearDoc clears the value of the "doc" field.
 func (u *BroadcastUpsert) ClearDoc() *BroadcastUpsert {
 	u.SetNull(broadcast.FieldDoc)
-	return u
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (u *BroadcastUpsert) SetEditorVersion(v string) *BroadcastUpsert {
-	u.Set(broadcast.FieldEditorVersion, v)
-	return u
-}
-
-// UpdateEditorVersion sets the "editor_version" field to the value that was provided on create.
-func (u *BroadcastUpsert) UpdateEditorVersion() *BroadcastUpsert {
-	u.SetExcluded(broadcast.FieldEditorVersion)
-	return u
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (u *BroadcastUpsert) ClearEditorVersion() *BroadcastUpsert {
-	u.SetNull(broadcast.FieldEditorVersion)
 	return u
 }
 
@@ -1444,6 +1473,48 @@ func (u *BroadcastUpsertOne) ClearSubject() *BroadcastUpsertOne {
 	})
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (u *BroadcastUpsertOne) SetPreviewText(v string) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetPreviewText(v)
+	})
+}
+
+// UpdatePreviewText sets the "preview_text" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdatePreviewText() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdatePreviewText()
+	})
+}
+
+// ClearPreviewText clears the value of the "preview_text" field.
+func (u *BroadcastUpsertOne) ClearPreviewText() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearPreviewText()
+	})
+}
+
+// SetStyle sets the "style" field.
+func (u *BroadcastUpsertOne) SetStyle(v *emailblocks.Style) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetStyle(v)
+	})
+}
+
+// UpdateStyle sets the "style" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateStyle() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateStyle()
+	})
+}
+
+// ClearStyle clears the value of the "style" field.
+func (u *BroadcastUpsertOne) ClearStyle() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearStyle()
+	})
+}
+
 // SetFromName sets the "from_name" field.
 func (u *BroadcastUpsertOne) SetFromName(v string) *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
@@ -1637,27 +1708,6 @@ func (u *BroadcastUpsertOne) UpdateDoc() *BroadcastUpsertOne {
 func (u *BroadcastUpsertOne) ClearDoc() *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearDoc()
-	})
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (u *BroadcastUpsertOne) SetEditorVersion(v string) *BroadcastUpsertOne {
-	return u.Update(func(s *BroadcastUpsert) {
-		s.SetEditorVersion(v)
-	})
-}
-
-// UpdateEditorVersion sets the "editor_version" field to the value that was provided on create.
-func (u *BroadcastUpsertOne) UpdateEditorVersion() *BroadcastUpsertOne {
-	return u.Update(func(s *BroadcastUpsert) {
-		s.UpdateEditorVersion()
-	})
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (u *BroadcastUpsertOne) ClearEditorVersion() *BroadcastUpsertOne {
-	return u.Update(func(s *BroadcastUpsert) {
-		s.ClearEditorVersion()
 	})
 }
 
@@ -2210,6 +2260,48 @@ func (u *BroadcastUpsertBulk) ClearSubject() *BroadcastUpsertBulk {
 	})
 }
 
+// SetPreviewText sets the "preview_text" field.
+func (u *BroadcastUpsertBulk) SetPreviewText(v string) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetPreviewText(v)
+	})
+}
+
+// UpdatePreviewText sets the "preview_text" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdatePreviewText() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdatePreviewText()
+	})
+}
+
+// ClearPreviewText clears the value of the "preview_text" field.
+func (u *BroadcastUpsertBulk) ClearPreviewText() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearPreviewText()
+	})
+}
+
+// SetStyle sets the "style" field.
+func (u *BroadcastUpsertBulk) SetStyle(v *emailblocks.Style) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetStyle(v)
+	})
+}
+
+// UpdateStyle sets the "style" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateStyle() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateStyle()
+	})
+}
+
+// ClearStyle clears the value of the "style" field.
+func (u *BroadcastUpsertBulk) ClearStyle() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearStyle()
+	})
+}
+
 // SetFromName sets the "from_name" field.
 func (u *BroadcastUpsertBulk) SetFromName(v string) *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
@@ -2403,27 +2495,6 @@ func (u *BroadcastUpsertBulk) UpdateDoc() *BroadcastUpsertBulk {
 func (u *BroadcastUpsertBulk) ClearDoc() *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearDoc()
-	})
-}
-
-// SetEditorVersion sets the "editor_version" field.
-func (u *BroadcastUpsertBulk) SetEditorVersion(v string) *BroadcastUpsertBulk {
-	return u.Update(func(s *BroadcastUpsert) {
-		s.SetEditorVersion(v)
-	})
-}
-
-// UpdateEditorVersion sets the "editor_version" field to the value that was provided on create.
-func (u *BroadcastUpsertBulk) UpdateEditorVersion() *BroadcastUpsertBulk {
-	return u.Update(func(s *BroadcastUpsert) {
-		s.UpdateEditorVersion()
-	})
-}
-
-// ClearEditorVersion clears the value of the "editor_version" field.
-func (u *BroadcastUpsertBulk) ClearEditorVersion() *BroadcastUpsertBulk {
-	return u.Update(func(s *BroadcastUpsert) {
-		s.ClearEditorVersion()
 	})
 }
 

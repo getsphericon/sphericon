@@ -14,6 +14,7 @@ import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  siteBrandKitGetOptions,
   siteTemplatesCreateMutation,
   siteTemplatesGetOptions,
   siteTemplatesUpdateMutation,
@@ -25,13 +26,30 @@ import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/te
 import { blankTemplate, TemplateFields, templateUpdate } from './TemplateFields.tsx'
 import type { TemplateValues } from './TemplateFields.tsx'
 
-// The new Template's page: a success opens its edit page, where it goes on being written.
+// The new Template's page: it starts in the Brand kit's style (ADR 0218), and a success opens its
+// edit page, where it goes on being written.
 export function TemplateCreatePage() {
+  const { t } = useTranslation()
+  return (
+    <Stack>
+      <PageHeader title={t(($) => $.templates.createTitle)} />
+      <QueryBoundary
+        fallback={<PageSkeleton />}
+        errorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
+      >
+        <TemplateCreate />
+      </QueryBoundary>
+    </Stack>
+  )
+}
+
+function TemplateCreate() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
+  const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
   const form = useAppForm({
-    defaultValues: blankTemplate,
+    defaultValues: blankTemplate(kit),
     validators: { onChange: templateUpdate },
     onSubmit: ({ value }) => save(value),
   })
@@ -51,8 +69,7 @@ export function TemplateCreatePage() {
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
-    <Stack>
-      <PageHeader title={t(($) => $.templates.createTitle)} />
+    <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <TemplateFields form={form} />
@@ -60,7 +77,7 @@ export function TemplateCreatePage() {
         </Stack>
       </SaveForm>
       <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
-    </Stack>
+    </>
   )
 }
 

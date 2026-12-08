@@ -52,9 +52,6 @@ model SiteEmailBroadcastResource {
   ...SiteBroadcastStateOf<SiteEmailBroadcastFigures>;
   ...SiteBroadcastFieldsOf<SiteEmailBroadcastContent>;
 
-  /** Version of the editor that rendered the email document; null without one */
-  editorVersion: string | null;
-
   /** Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the response of a save, never block a save or Schedule */
   warnings?: LintFinding[];
 }

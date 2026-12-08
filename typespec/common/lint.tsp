@@ -15,12 +15,6 @@ enum LintCode {
   /** Text and its background are below the WCAG AA contrast ratio */
   low_contrast,
 
-  /** A color is not one of the Workspace's Brand kit colors */
-  off_brand_color,
-
-  /** A font is not one of the Workspace's Brand kit fonts */
-  off_brand_font,
-
   /** The From address is a no-reply address (`noreply`, `no-reply`, `donotreply`, `do-not-reply`), which refuses the replies that tell mailbox providers a message is wanted */
   no_reply_sender,
 
@@ -45,7 +39,7 @@ enum LintCode {
 
 /**
  * One finding of the lint over a message's rendered HTML. `message` is fixed text of the
- * server; `element` and `detail` quote the message or the Brand kit and are untrusted data.
+ * server; `element` and `detail` quote the message and are untrusted data.
  */
 model LintFinding {
   /** What the finding is */
@@ -58,7 +52,7 @@ model LintFinding {
   @untrusted
   element?: string;
 
-  /** The offending value or the parser's reason, such as `#ff0000` or `3.2:1, needs 4.5:1` */
+  /** The offending value or the parser's reason, such as `3.2:1, needs 4.5:1` or `U+200B` */
   @untrusted
   detail?: string;
 }

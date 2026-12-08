@@ -16,6 +16,7 @@ const (
 	city               = "city"
 	contactOwner       = "Contact"
 	brandKitOwner      = "BrandKit"
+	styleOwner         = "internal/kernel/emailblocks"
 	limit              = "limit"
 	telemetryReport    = "TelemetryReport"
 	httpcallOwner      = "internal/infra/httpcall"
@@ -139,12 +140,12 @@ var Bounds = []Bound{
 	},
 	{Name: "ContactAvatar", Spec: site, Schema: "SiteUpdateContactInput", Property: "avatar"},
 	{
-		Name: "HexColor", Doc: "is a color written #rrggbb, a Brand kit's.",
-		Spec: site, Schema: "HexColor", Owners: []string{brandKitOwner},
+		Name: "HexColor", Doc: "is a color written #rrggbb, a message style's and a Brand kit's.",
+		Spec: site, Schema: "HexColor", Owners: []string{styleOwner},
 	},
 	{
-		Name: "FontFamily", Doc: "is a CSS font-family list of web-safe families, a Brand kit's.",
-		Spec: site, Schema: "FontFamily", Owners: []string{brandKitOwner},
+		Name: "FontFamily", Doc: "is a CSS font-family list of web-safe families, a message style's and a Brand kit's.",
+		Spec: site, Schema: "FontFamily", Owners: []string{styleOwner},
 	},
 	{
 		Name: "BrandKitLogoURL", Doc: "is the URL of a Brand kit's logo.",
@@ -156,7 +157,15 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "BrandKitButtonRadius", Doc: "is the corner radius of a Brand kit's buttons, in pixels.",
-		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "buttonRadius", Owners: []string{brandKitOwner},
+		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "buttonRadius", Owners: []string{styleOwner},
+	},
+	// A message's style takes the Brand kit's rules (ADR 0218), and the Email blocks' style schema
+	// checks both (emailblocks.CheckStyle); /api's MessageStyleInput, HexColor and FontFamily are the
+	// same places as /site's.
+	{Name: "BrandKitButtonRadius", Spec: site, Schema: "MessageStyleInput", Property: "buttonRadius"},
+	{
+		Name: "PreviewText", Doc: "is the line an inbox shows after a message's subject (ADR 0218).",
+		Spec: site, Schema: "PreviewText", Owners: []string{"internal/kernel/emailrender"},
 	},
 	{
 		Name: "BrandKitFooterText", Doc: "is the footer text of a Brand kit.",

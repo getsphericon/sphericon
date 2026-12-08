@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
@@ -19,7 +20,8 @@ import (
 // Broadcast is a workspace-scoped one-off send on one Channel, fixed when it is created (ADR
 // 0080). Its lifecycle is draft -> scheduled -> sending -> sent (or failed). Its content is the
 // Channel's (ADR 0078), exactly that Channel's columns set: on email
-// a subject and a body authored as HTML, whose plain-text part is derived from the final HTML of
+// a subject, a preview text, a style and a document of Email blocks with the body rendered from
+// them (ADR 0218), whose plain-text part is derived from the final HTML of
 // each send and never stored (ADR 0056). Its Segment is the one named by
 // segment_id, or all contacts in the workspace when it is unset; leaving draft takes a copy of the
 // Segment's Condition, which the plan resolves (ADR 0065).
@@ -59,6 +61,15 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
+		// The line an inbox shows after the subject, rendered into body as its preheader (ADR 0218).
+		field.String("preview_text").
+			Annotations(Authored{}).
+			Optional().
+			Nillable(),
+		// The message's style (ADR 0218), copied from the Brand kit when the Broadcast is made.
+		field.JSON("style", &emailblocks.Style{}).
+			Annotations(Authored{}).
+			Optional(),
 		field.String("from_name").
 			Annotations(Authored{}).
 			Optional().
@@ -98,21 +109,17 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Authored{}).
 			Annotations(Attribute(reasonSetting)).
 			Default(true),
-		// Email-ready HTML with Liquid merge tags (ADR 0040).
+		// Email-ready HTML with Liquid merge tags: the render of doc, style and preview_text, made in
+		// the save that writes them (ADR 0218); empty while doc is unset.
 		field.String("body").
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
-		// The editor's JSON document (ADR 0040), set only when the Broadcast was written as a
-		// document; the server rendered body from it in the same save. A body-only write clears it.
+		// The message's document of Email blocks, BlockNote's Block[] (ADR 0218); unset while nothing
+		// is written.
 		field.JSON("doc", json.RawMessage{}).
 			Annotations(Authored{}).
 			Optional(),
-		// The editor version that rendered doc; set and cleared with it.
-		field.String("editor_version").
-			Annotations(Authored{}).
-			Optional().
-			Nillable(),
 		// The Segment the Broadcast goes to; nil while its audience is not chosen (ADR 0202), which
 		// only a draft may be. All contacts is a Segment like any other, whose Condition is empty.
 		field.Int64("segment_id").

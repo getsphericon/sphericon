@@ -47,6 +47,7 @@ func TestAutomationStepWrittenInTheEditorSendsItsBuiltBody(t *testing.T) {
 	w.PublishAutomation(Automation{
 		TriggerEvent: "e2e.authored",
 		Subject:      "Written in the editor",
+		PreviewText:  "A note for {{ email }}",
 		Text:         "Built from a document for {{ email }}",
 	})
 
@@ -55,6 +56,8 @@ func TestAutomationStepWrittenInTheEditorSendsItsBuiltBody(t *testing.T) {
 	msg := w.Inbox.Wait(Match{To: to})
 	assert.Equal(t, "Written in the editor", msg.Subject)
 	assert.Contains(t, msg.HTML, "Built from a document for "+to)
+	assert.Contains(t, msg.HTML, "A note for "+to, "the preview text is the preheader")
+	assert.NotContains(t, msg.Text, "A note for", "the text part leaves the preheader out")
 }
 
 func TestAutomationHTTPStepCallsTheHookThenContinues(t *testing.T) {

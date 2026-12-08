@@ -43,17 +43,6 @@ func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, in brandkits.Input) (
 	if err != nil {
 		return brandkits.Kit{}, err
 	}
-	// The starters of a first save are rendered here, before the transaction that writes them.
-	current, err := u.kits.Get(ctx, s)
-	if err != nil {
-		return brandkits.Kit{}, err
-	}
-	var starters []emailtemplates.CreatePreparedInput
-	if !current.Saved {
-		if starters, err = u.renderStarters(ctx, prepared.Kit()); err != nil {
-			return brandkits.Kit{}, err
-		}
-	}
 	var saved brandkits.SaveResult
 	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		var err error
@@ -63,7 +52,7 @@ func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, in brandkits.Input) (
 		if !saved.First {
 			return nil
 		}
-		_, err = u.createStarters(ctx, ts, starters)
+		_, err = u.createStarters(ctx, ts, saved.Kit)
 		return err
 	})
 	if err != nil {
@@ -83,42 +72,23 @@ func (u *UseCase) RecreateStarterTemplates(ctx context.Context, s *ent.Scoped) (
 	if !kit.Saved {
 		return nil, ErrNotSaved
 	}
-	starters, err := u.renderStarters(ctx, kit)
-	if err != nil {
-		return nil, err
-	}
 	var made []*ent.EmailTemplate
 	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		var err error
-		made, err = u.createStarters(ctx, ts, starters)
+		made, err = u.createStarters(ctx, ts, kit)
 		return err
 	})
 	return made, err
 }
 
-// renderStarters renders the four starter documents of the Brand kit (brandkits.Starters). The
-// first render of a process starts the document runtime, which takes seconds, so it runs before a
-// transaction opens: a transaction never holds its database connection through a render.
-func (u *UseCase) renderStarters(ctx context.Context, kit brandkits.Kit) ([]emailtemplates.CreatePreparedInput, error) {
-	var out []emailtemplates.CreatePreparedInput
-	for _, starter := range brandkits.Starters(kit) {
-		authored, err := u.templates.Prepare(ctx, &starter.Subject, starter.Doc)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, emailtemplates.CreatePreparedInput{
-			Name: starter.Name, Subject: starter.Subject, Doc: starter.Doc, Authored: authored,
-		})
-	}
-	return out, nil
-}
-
-// createStarters writes rendered starters as Templates inside the caller's transaction. They record
-// no author (emailtemplates.Module.CreatePrepared): the app wrote them.
-func (u *UseCase) createStarters(ctx context.Context, ts *ent.Scoped, starters []emailtemplates.CreatePreparedInput) ([]*ent.EmailTemplate, error) {
+// createStarters writes the starter Templates of the kit (brandkits.Starters) inside the caller's
+// transaction, each rendered in it as any Template's save renders. They record no author
+// (emailtemplates.Module.CreateStarter): the app wrote them.
+func (u *UseCase) createStarters(ctx context.Context, ts *ent.Scoped, kit brandkits.Kit) ([]*ent.EmailTemplate, error) {
+	starters := brandkits.Starters(kit)
 	made := make([]*ent.EmailTemplate, 0, len(starters))
-	for _, in := range starters {
-		tpl, err := u.templates.CreatePrepared(ctx, ts, in)
+	for i := range starters {
+		tpl, err := u.templates.CreateStarter(ctx, ts, starters[i])
 		if err != nil {
 			return nil, err
 		}

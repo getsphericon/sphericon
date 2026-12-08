@@ -24,6 +24,7 @@ import {
   page,
   stepId,
   testId,
+  DEFAULT_STYLE,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
@@ -246,6 +247,8 @@ test('Publish from the row menu shows the Content checks beside the review', asy
             id: stepId(11),
             type: 'email',
             subject: 'Hi',
+            previewText: '',
+            style: DEFAULT_STYLE,
             body: '<img src="https://cdn.example.com/hero.png">',
             integrationId: null,
             doc: null,

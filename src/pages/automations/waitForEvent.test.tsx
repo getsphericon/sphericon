@@ -15,7 +15,7 @@ import {
   save,
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { stepId } from '../../test/payloads.ts'
+import { stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { worker } from '../../test/worker.ts'
@@ -146,6 +146,8 @@ const WELCOME: EmailStep = {
   id: stepId(30),
   type: 'email',
   subject: 'Welcome',
+  previewText: '',
+  style: DEFAULT_STYLE,
   body: '<p></p>',
   integrationId: null,
   doc: null,
@@ -161,6 +163,8 @@ const LATER: EmailStep = {
   id: stepId(32),
   type: 'email',
   subject: 'Later',
+  previewText: '',
+  style: DEFAULT_STYLE,
   body: '<p></p>',
   integrationId: null,
   doc: null,

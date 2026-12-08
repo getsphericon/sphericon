@@ -104,9 +104,11 @@ func TestTrackedTransactionalTextPartCarriesTrackedLinksAndNoFooter(t *testing.T
 	assert.Empty(t, msg.ListUnsubscribeURL)
 }
 
-func TestUntrackedTransactionalTextPartIsUnchanged(t *testing.T) {
+// An untracked Transactional send's text part is the rendered HTML's as it always was, a link read
+// as its URL, but for the preheader, which it leaves out as every send's text part does.
+func TestUntrackedTransactionalTextPartIsUnchangedButForThePreheader(t *testing.T) {
 	env := testhelper.Setup(t)
 	msg := sendUmbrella(t, env, transactionalRequest("tp:tx-untracked", false))
 
-	assert.Equal(t, "Hidden preview words\r\n\r\nHi Grace\r\n\r\nhttps://example.com/offer", msg.Text)
+	assert.Equal(t, "Hi Grace\r\n\r\nhttps://example.com/offer", msg.Text)
 }

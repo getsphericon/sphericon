@@ -5,7 +5,7 @@ import type {
   AutomationVersion,
   BranchCondition,
 } from '../../generated/site/types.gen.ts'
-import { stepId } from '../../test/payloads.ts'
+import { stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
 import { flowOf } from './definition.ts'
 import { layoutFlow, TRIGGER_NODE_ID } from './flowLayout.ts'
 import type { FlowNode } from './flowLayout.ts'
@@ -201,6 +201,8 @@ test("a Wait for event's unknown path hangs under it after timed out", () => {
     id: stepId(30),
     type: 'email',
     subject: 'Hi',
+    previewText: '',
+    style: DEFAULT_STYLE,
     body: '<p></p>',
     integrationId: null,
     doc: null,
