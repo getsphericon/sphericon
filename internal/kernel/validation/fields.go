@@ -62,6 +62,17 @@ func (e *FieldsError) Detail() string {
 	return i18n.T(i18n.ErrorsCheckFields, map[string]any{"Fields": joinWords(words)})
 }
 
+// Reasons is every refused field on a line of its own, in the order the module reported them, as
+// its json name and its failures ("doc[0].props.level: Must be one of 1, 2, 3, got 4."): what a
+// report shows a person who has no form the fields could be pointed at in (a lint).
+func (e *FieldsError) Reasons() string {
+	lines := make([]string, len(e.Fields))
+	for i, f := range e.Fields {
+		lines[i] = f.Name + ": " + strings.Join(f.Messages, "; ")
+	}
+	return strings.Join(lines, "\n")
+}
+
 // Labels words the fields of one form for a person, by their json names: the module that owns the
 // form declares them, and a refusal naming several of its fields names them by these (Detail). A
 // refusal of a Nested name is worded by its parent's label, so the parent is named once.

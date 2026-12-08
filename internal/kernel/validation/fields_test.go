@@ -133,6 +133,19 @@ func TestAddListsTheFailuresOfAFieldRefusedAgainUnderItsFirstPlace(t *testing.T)
 	}, form.Messages())
 }
 
+// Reasons lists every refused field on a line of its own, in the order reported, by its name with
+// its failures: what a report shows a person who has no form to point at.
+func TestReasonsListEveryFieldWithItsFailures(t *testing.T) {
+	var form validation.FieldsError
+	form.Add("doc[0].type", i18n.ID{}, "Unknown type.")
+	form.Add("style.textColor", i18n.ID{}, "Not a color.")
+	form.Add("doc[0].type", i18n.ID{}, "Still unknown.")
+
+	reasons := form.Reasons()
+
+	assert.Equal(t, "doc[0].type: Unknown type.; Still unknown.\nstyle.textColor: Not a color.", reasons)
+}
+
 // A form placed under a request field names each of its fields within it, keeps their labels and
 // order, and leaves the form it was made from as it was.
 func TestUnderNamesEveryFieldWithinTheParent(t *testing.T) {

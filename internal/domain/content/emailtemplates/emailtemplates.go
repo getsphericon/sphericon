@@ -8,7 +8,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"strings"
 
 	"github.com/samber/lo"
 
@@ -74,7 +73,7 @@ func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailre
 	style := lo.FromPtrOr(in.Style, kit.Style())
 	body, err := emailrender.Build(emailrender.Written{Subject: &in.Subject, PreviewText: in.PreviewText, Style: style, Doc: in.Doc})
 	if refused, ok := errors.AsType[*validation.FieldsError](err); ok {
-		return emailrender.Report{Error: invalidContent(refused)}, nil
+		return emailrender.Report{Error: emailrender.InvalidContent("", refused.Reasons())}, nil
 	}
 	if errors.Is(err, emailrender.ErrInvalidContent) {
 		return emailrender.Report{Error: err}, nil
@@ -83,16 +82,6 @@ func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailre
 		return emailrender.Report{}, err
 	}
 	return lintWith(kit, emailrender.Message{Subject: in.Subject, Body: body, From: in.FromEmail}), nil
-}
-
-// invalidContent is a save's refusal of the content as the lint reports it: InvalidContent
-// naming every refused field, a document's by its path, with its reasons.
-func invalidContent(refused *validation.FieldsError) error {
-	parts := make([]string, 0, len(refused.Fields))
-	for _, f := range refused.Fields {
-		parts = append(parts, f.Name+": "+strings.Join(f.Messages, "; "))
-	}
-	return emailrender.InvalidContent("", strings.Join(parts, "\n"))
 }
 
 // lint runs emailrender.Lint over a message with the Workspace's Brand kit.
