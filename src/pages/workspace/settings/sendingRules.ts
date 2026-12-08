@@ -1,5 +1,6 @@
 import type * as z from 'zod'
 
+import type { SendingWindowWeek, Weekday } from '../../../generated/site/types.gen.ts'
 import {
   zFrequencyCapChannel,
   zSendingWindowDay,
@@ -51,4 +52,34 @@ export function newWindow(): WindowValues {
       Object.fromEntries(WEEKDAYS.map((weekday) => [weekday, day])),
     ),
   }
+}
+
+// A run of consecutive open days of a window with the same hours, Monday first: `first` and `last`
+// are the same day when the run is one day long.
+export interface DayRun {
+  first: Weekday
+  last: Weekday
+  opens: string
+  closes: string
+}
+
+// The open days of a window's week as runs of consecutive days with the same hours, so a week that
+// opens alike Monday to Friday reads as one run, not five days.
+export function dayRuns(week: SendingWindowWeek): DayRun[] {
+  const runs: DayRun[] = []
+  let previous: Weekday | undefined
+  for (const day of WEEKDAYS) {
+    const { open, opens, closes } = week[day]
+    const run = runs.at(-1)
+    if (!open) {
+      previous = undefined
+    } else if (run && previous === run.last && run.opens === opens && run.closes === closes) {
+      run.last = day
+      previous = day
+    } else {
+      runs.push({ first: day, last: day, opens, closes })
+      previous = day
+    }
+  }
+  return runs
 }

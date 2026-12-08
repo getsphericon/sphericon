@@ -30,7 +30,7 @@ import { weekdayName } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
 import { takesCountry } from '../../../utils/sendingRules.ts'
 import { useChannelNames } from './sendingRuleNames.ts'
-import { CAP_CHANNELS, newCap, newWindow, periodIn, WEEKDAYS } from './sendingRules.ts'
+import { CAP_CHANNELS, dayRuns, newCap, newWindow, periodIn, WEEKDAYS } from './sendingRules.ts'
 import type { SendingRulesValues } from './sendingRules.ts'
 import { Setting, SettingActions } from './Setting.tsx'
 
@@ -78,18 +78,30 @@ function CapLine({ cap }: { cap: FrequencyCap }) {
 // A close at 00:00 is the day's end, which the line reads as 24:00.
 const END_OF_DAY = '00:00'
 
-// A window's open days with their hours.
+// A window's open days with their hours, consecutive days with the same hours as one run: "Every
+// day 08:00–21:00", "Monday–Friday 08:00–20:00, Saturday 10:00–18:00".
 function WindowLine({ window }: { window: SiteSendingWindow }) {
   const { t, i18n } = useTranslation()
   const scope = useRuleScope()
-  const hours = WEEKDAYS.filter((day) => window.days[day].open)
-    .map((day) =>
-      t(($) => $.settings.sendingRules.dayHours, {
-        day: weekdayName(day, i18n.language),
-        opens: window.days[day].opens,
-        closes: window.days[day].closes === END_OF_DAY ? '24:00' : window.days[day].closes,
-      }),
-    )
+  const runs = dayRuns(window.days)
+  const hours = runs
+    .map(({ first, last, opens, closes }) => {
+      const times = { opens, closes: closes === END_OF_DAY ? '24:00' : closes }
+      if (runs.length === 1 && first === 'monday' && last === 'sunday') {
+        return t(($) => $.settings.sendingRules.everyDayHours, times)
+      }
+      if (first === last) {
+        return t(($) => $.settings.sendingRules.dayHours, {
+          day: weekdayName(first, i18n.language),
+          ...times,
+        })
+      }
+      return t(($) => $.settings.sendingRules.daysHours, {
+        first: weekdayName(first, i18n.language),
+        last: weekdayName(last, i18n.language),
+        ...times,
+      })
+    })
     .join(', ')
   return (
     <Text size="sm">
@@ -101,10 +113,19 @@ function WindowLine({ window }: { window: SiteSendingWindow }) {
   )
 }
 
-// The form of the Workspace's Frequency caps and Sending windows (ADR 0134, ADR 0137) over the
-// rules as read. The server checks what they may hold, and a refusal of a field shows under it; a
-// Save it accepts closes the modal.
-function SendingRulesForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
+// The form of the Workspace's Frequency caps or its Sending windows (ADR 0134, ADR 0137), each a
+// setting of its own: the replacement sends the rules as read with the one `setting` changed (ADR
+// 0206), so the other goes back as it was. The server checks what they may hold, and a refusal of a
+// field shows under it; a Save it accepts closes the modal.
+function SendingRulesForm({
+  workspaceId,
+  setting,
+  onClose,
+}: {
+  workspaceId: string
+  setting: 'frequencyCaps' | 'sendingWindows'
+  onClose: () => void
+}) {
   const { t, i18n } = useTranslation()
   const channels = useChannelNames()
   const path = { workspaceId }
@@ -140,155 +161,159 @@ function SendingRulesForm({ workspaceId, onClose }: { workspaceId: string; onClo
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <Title order={5}>{t(($) => $.settings.sendingRules.capsTitle)}</Title>
-          <Text size="sm" c="dimmed">
-            {t(($) => $.settings.sendingRules.capsDescription)}
-          </Text>
-          <form.AppField name="frequencyCaps" mode="array">
-            {(caps) => (
-              <>
-                {caps.state.value.map((_, i) => (
-                  // oxlint-disable-next-line react/no-array-index-key -- a cap has no id: its fields are named by its place, as TanStack Form's arrays are
-                  <Group key={i} align="flex-start" wrap="wrap">
-                    <form.AppField name={`frequencyCaps[${i}].channel`}>
-                      {(field) => (
-                        <field.SelectField
-                          label={t(($) => $.settings.sendingRules.channelLabel)}
-                          data={channelOptions}
-                          allowDeselect={false}
-                          w={140}
+          {setting === 'frequencyCaps' ? (
+            <>
+              <Text size="sm" c="dimmed">
+                {t(($) => $.settings.sendingRules.capsDescription)}
+              </Text>
+              <form.AppField name="frequencyCaps" mode="array">
+                {(caps) => (
+                  <>
+                    {caps.state.value.map((_, i) => (
+                      // oxlint-disable-next-line react/no-array-index-key -- a cap has no id: its fields are named by its place, as TanStack Form's arrays are
+                      <Group key={i} align="flex-start" wrap="wrap">
+                        <form.AppField name={`frequencyCaps[${i}].channel`}>
+                          {(field) => (
+                            <field.SelectField
+                              label={t(($) => $.settings.sendingRules.channelLabel)}
+                              data={channelOptions}
+                              allowDeselect={false}
+                              w={140}
+                            />
+                          )}
+                        </form.AppField>
+                        <form.AppField name={`frequencyCaps[${i}].country`}>
+                          {(field) => (
+                            <field.SelectField
+                              label={t(($) => $.settings.sendingRules.countryLabel)}
+                              placeholder={t(($) => $.settings.sendingRules.everyCountry)}
+                              data={countryOptions}
+                              disabled={!takesCountry(capChannels[i] ?? '')}
+                              searchable
+                              clearable
+                              w={180}
+                            />
+                          )}
+                        </form.AppField>
+                        <form.AppField name={`frequencyCaps[${i}].maxMessages`}>
+                          {(field) => (
+                            <field.NumberField
+                              label={t(($) => $.settings.sendingRules.maxMessagesLabel)}
+                              placeholder={t(($) => $.settings.sendingRules.noCapPlaceholder)}
+                              allowDecimal={false}
+                              allowNegative={false}
+                              min={MAX_MESSAGES.min}
+                              max={MAX_MESSAGES.max}
+                              clampBehavior="none"
+                              w={140}
+                            />
+                          )}
+                        </form.AppField>
+                        <form.AppField name={`frequencyCaps[${i}].periodMinutes`}>
+                          {(field) => (
+                            <field.NumberField
+                              label={t(($) => $.settings.sendingRules.periodLabel)}
+                              description={t(($) => $.settings.sendingRules.periodDescription)}
+                              allowDecimal={false}
+                              allowNegative={false}
+                              min={PERIOD_MINUTES.min}
+                              max={PERIOD_MINUTES.max}
+                              clampBehavior="none"
+                              w={180}
+                            />
+                          )}
+                        </form.AppField>
+                        <CloseButton
+                          mt="xl"
+                          aria-label={t(($) => $.settings.sendingRules.removeCap)}
+                          onClick={() => caps.removeValue(i)}
                         />
-                      )}
-                    </form.AppField>
-                    <form.AppField name={`frequencyCaps[${i}].country`}>
-                      {(field) => (
-                        <field.SelectField
-                          label={t(($) => $.settings.sendingRules.countryLabel)}
-                          placeholder={t(($) => $.settings.sendingRules.everyCountry)}
-                          data={countryOptions}
-                          disabled={!takesCountry(capChannels[i] ?? '')}
-                          searchable
-                          clearable
-                          w={180}
-                        />
-                      )}
-                    </form.AppField>
-                    <form.AppField name={`frequencyCaps[${i}].maxMessages`}>
-                      {(field) => (
-                        <field.NumberField
-                          label={t(($) => $.settings.sendingRules.maxMessagesLabel)}
-                          placeholder={t(($) => $.settings.sendingRules.noCapPlaceholder)}
-                          allowDecimal={false}
-                          allowNegative={false}
-                          min={MAX_MESSAGES.min}
-                          max={MAX_MESSAGES.max}
-                          clampBehavior="none"
-                          w={140}
-                        />
-                      )}
-                    </form.AppField>
-                    <form.AppField name={`frequencyCaps[${i}].periodMinutes`}>
-                      {(field) => (
-                        <field.NumberField
-                          label={t(($) => $.settings.sendingRules.periodLabel)}
-                          description={t(($) => $.settings.sendingRules.periodDescription)}
-                          allowDecimal={false}
-                          allowNegative={false}
-                          min={PERIOD_MINUTES.min}
-                          max={PERIOD_MINUTES.max}
-                          clampBehavior="none"
-                          w={180}
-                        />
-                      )}
-                    </form.AppField>
-                    <CloseButton
-                      mt="xl"
-                      aria-label={t(($) => $.settings.sendingRules.removeCap)}
-                      onClick={() => caps.removeValue(i)}
-                    />
-                  </Group>
-                ))}
-                <Group>
-                  <Button variant="default" onClick={() => caps.pushValue(newCap())}>
-                    {t(($) => $.settings.sendingRules.addCap)}
-                  </Button>
-                </Group>
-                <caps.ErrorText />
-              </>
-            )}
-          </form.AppField>
-          <Divider />
-          <Title order={5}>{t(($) => $.settings.sendingRules.windowsTitle)}</Title>
-          <Text size="sm" c="dimmed">
-            {t(($) => $.settings.sendingRules.windowsDescription)}
-          </Text>
-          <form.AppField name="sendingWindows" mode="array">
-            {(windows) => (
-              <>
-                {windows.state.value.map((_, i) => (
-                  // oxlint-disable-next-line react/no-array-index-key -- a window has no id: its fields are named by its place, as TanStack Form's arrays are
-                  <Stack key={i} gap="xs">
-                    <Group align="flex-end">
-                      <form.AppField name={`sendingWindows[${i}].country`}>
-                        {(field) => (
-                          <field.SelectField
-                            label={t(($) => $.settings.sendingRules.countryLabel)}
-                            placeholder={t(($) => $.settings.sendingRules.everyCountry)}
-                            data={countryOptions}
-                            searchable
-                            clearable
-                            w={180}
-                          />
-                        )}
-                      </form.AppField>
-                      <CloseButton
-                        mb={4}
-                        aria-label={t(($) => $.settings.sendingRules.removeWindow)}
-                        onClick={() => windows.removeValue(i)}
-                      />
+                      </Group>
+                    ))}
+                    <Group>
+                      <Button variant="default" onClick={() => caps.pushValue(newCap())}>
+                        {t(($) => $.settings.sendingRules.addCap)}
+                      </Button>
                     </Group>
-                    {WEEKDAYS.map((day) => {
-                      const name = weekdayName(day, i18n.language)
-                      return (
-                        <Group key={day} align="flex-start">
-                          <form.AppField name={`sendingWindows[${i}].days.${day}.open`}>
-                            {(field) => <field.CheckboxField label={name} w={120} mt="xs" />}
-                          </form.AppField>
-                          <form.AppField name={`sendingWindows[${i}].days.${day}.opens`}>
+                    <caps.ErrorText />
+                  </>
+                )}
+              </form.AppField>
+            </>
+          ) : (
+            <>
+              <Text size="sm" c="dimmed">
+                {t(($) => $.settings.sendingRules.windowsDescription)}
+              </Text>
+              <form.AppField name="sendingWindows" mode="array">
+                {(windows) => (
+                  <>
+                    {windows.state.value.map((_, i) => (
+                      // oxlint-disable-next-line react/no-array-index-key -- a window has no id: its fields are named by its place, as TanStack Form's arrays are
+                      <Stack key={i} gap="xs">
+                        <Group align="flex-end">
+                          <form.AppField name={`sendingWindows[${i}].country`}>
                             {(field) => (
-                              <field.TimeField
-                                aria-label={t(($) => $.settings.sendingRules.opensLabel, {
-                                  day: name,
-                                })}
-                                w={120}
+                              <field.SelectField
+                                label={t(($) => $.settings.sendingRules.countryLabel)}
+                                placeholder={t(($) => $.settings.sendingRules.everyCountry)}
+                                data={countryOptions}
+                                searchable
+                                clearable
+                                w={180}
                               />
                             )}
                           </form.AppField>
-                          <form.AppField name={`sendingWindows[${i}].days.${day}.closes`}>
-                            {(field) => (
-                              <field.TimeField
-                                aria-label={t(($) => $.settings.sendingRules.closesLabel, {
-                                  day: name,
-                                })}
-                                w={120}
-                              />
-                            )}
-                          </form.AppField>
+                          <CloseButton
+                            mb={4}
+                            aria-label={t(($) => $.settings.sendingRules.removeWindow)}
+                            onClick={() => windows.removeValue(i)}
+                          />
                         </Group>
-                      )
-                    })}
-                    <Divider variant="dashed" />
-                  </Stack>
-                ))}
-                <Group>
-                  <Button variant="default" onClick={() => windows.pushValue(newWindow())}>
-                    {t(($) => $.settings.sendingRules.addWindow)}
-                  </Button>
-                </Group>
-                <windows.ErrorText />
-              </>
-            )}
-          </form.AppField>
+                        {WEEKDAYS.map((day) => {
+                          const name = weekdayName(day, i18n.language)
+                          return (
+                            <Group key={day} align="flex-start">
+                              <form.AppField name={`sendingWindows[${i}].days.${day}.open`}>
+                                {(field) => <field.CheckboxField label={name} w={120} mt="xs" />}
+                              </form.AppField>
+                              <form.AppField name={`sendingWindows[${i}].days.${day}.opens`}>
+                                {(field) => (
+                                  <field.TimeField
+                                    aria-label={t(($) => $.settings.sendingRules.opensLabel, {
+                                      day: name,
+                                    })}
+                                    w={120}
+                                  />
+                                )}
+                              </form.AppField>
+                              <form.AppField name={`sendingWindows[${i}].days.${day}.closes`}>
+                                {(field) => (
+                                  <field.TimeField
+                                    aria-label={t(($) => $.settings.sendingRules.closesLabel, {
+                                      day: name,
+                                    })}
+                                    w={120}
+                                  />
+                                )}
+                              </form.AppField>
+                            </Group>
+                          )
+                        })}
+                        <Divider variant="dashed" />
+                      </Stack>
+                    ))}
+                    <Group>
+                      <Button variant="default" onClick={() => windows.pushValue(newWindow())}>
+                        {t(($) => $.settings.sendingRules.addWindow)}
+                      </Button>
+                    </Group>
+                    <windows.ErrorText />
+                  </>
+                )}
+              </form.AppField>
+            </>
+          )}
           <SettingActions onCancel={onClose} pending={mutation.isPending} />
         </Stack>
       </SaveForm>
@@ -298,46 +323,56 @@ function SendingRulesForm({ workspaceId, onClose }: { workspaceId: string; onClo
   )
 }
 
-// The rules as lines of text, the caps under their label and the windows under theirs, with one
-// pencil for both: they are saved together.
+// The rules as lines of text: the caps and the windows, each a setting with a pencil of its own.
 function SendingRules({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(
     siteWorkspacesGetSendingRulesOptions({ path: { workspaceId: workspace.id } }),
   )
+  // Only an Owner or Admin changes them (ADR 0137); every member reads them.
+  const canUpdate = can(workspace, 'workspace:update')
+  const errorTitle = t(($) => $.settings.sendingRules.loadError)
   return (
     <DataList>
       <Setting
         label={t(($) => $.settings.sendingRules.capsTitle)}
         value={
-          <Stack gap={2}>
-            {data.frequencyCaps.length === 0 ? (
-              <Text size="sm">{t(($) => $.settings.sendingRules.noCaps)}</Text>
-            ) : (
-              data.frequencyCaps.map((cap) => (
+          data.frequencyCaps.length === 0 ? (
+            <Text size="sm">{t(($) => $.settings.sendingRules.noCaps)}</Text>
+          ) : (
+            <Stack gap={2}>
+              {data.frequencyCaps.map((cap) => (
                 <CapLine key={`${cap.channel}-${cap.country}`} cap={cap} />
-              ))
-            )}
-            <Text size="xs" c="dimmed" mt="xs">
-              {t(($) => $.settings.sendingRules.windowsTitle)}
-            </Text>
-            {data.sendingWindows.length === 0 ? (
-              <Text size="sm">{t(($) => $.settings.sendingRules.noWindows)}</Text>
-            ) : (
-              data.sendingWindows.map((window) => (
-                <WindowLine key={`${window.channel}-${window.country}`} window={window} />
-              ))
-            )}
-          </Stack>
+              ))}
+            </Stack>
+          )
         }
-        // Only an Owner or Admin changes them (ADR 0137); every member reads them.
-        editLabel={
-          can(workspace, 'workspace:update') ? t(($) => $.settings.sendingRules.edit) : undefined
-        }
-        title={t(($) => $.settings.sendingRules.title)}
+        editLabel={canUpdate ? t(($) => $.settings.sendingRules.editCaps) : undefined}
         size="xl"
-        errorTitle={t(($) => $.settings.sendingRules.loadError)}
-        renderForm={(close) => <SendingRulesForm workspaceId={workspace.id} onClose={close} />}
+        errorTitle={errorTitle}
+        renderForm={(close) => (
+          <SendingRulesForm workspaceId={workspace.id} setting="frequencyCaps" onClose={close} />
+        )}
+      />
+      <Setting
+        label={t(($) => $.settings.sendingRules.windowsTitle)}
+        value={
+          data.sendingWindows.length === 0 ? (
+            <Text size="sm">{t(($) => $.settings.sendingRules.noWindows)}</Text>
+          ) : (
+            <Stack gap={2}>
+              {data.sendingWindows.map((window) => (
+                <WindowLine key={`${window.channel}-${window.country}`} window={window} />
+              ))}
+            </Stack>
+          )
+        }
+        editLabel={canUpdate ? t(($) => $.settings.sendingRules.editWindows) : undefined}
+        size="lg"
+        errorTitle={errorTitle}
+        renderForm={(close) => (
+          <SendingRulesForm workspaceId={workspace.id} setting="sendingWindows" onClose={close} />
+        )}
       />
     </DataList>
   )
