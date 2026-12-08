@@ -17,6 +17,7 @@ import type {
   SiteAutomationsListData,
   SiteBroadcastsListData,
   SiteContactsListData,
+  SiteRuleFiringsListData,
   SiteTransactionalEmailsListData,
 } from '../generated/site/types.gen.ts'
 import { staffWorkspacesListOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
@@ -113,8 +114,19 @@ export const contactsListQuery = (workspaceId: string, search: Paged & ContactsS
 export const enrollmentsListQuery = (workspaceId: string, automationId: string, search: Paged) =>
   siteEnrollmentsListOptions({ path: { workspaceId, automationId }, query: paging(search) })
 
-export const ruleFiringsListQuery = (workspaceId: string, ruleId: string, search: Paged) =>
-  siteRuleFiringsListOptions({ path: { workspaceId, ruleId }, query: paging(search) })
+export const ruleFiringsListQuery = (
+  workspaceId: string,
+  ruleId: string,
+  search: Paged & Filters<Pick<Query<SiteRuleFiringsListData>, 'action' | 'search'>>,
+) =>
+  siteRuleFiringsListOptions({
+    path: { workspaceId, ruleId },
+    query: {
+      ...paging(search),
+      ...(search.action && { action: search.action }),
+      ...(search.search && { search: search.search }),
+    },
+  })
 
 export const rulesListQuery = (workspaceId: string, search: TextSearch) =>
   siteRulesListOptions({

@@ -2481,7 +2481,7 @@ export default interface Resources {
         "skipped": "Skipped",
         "succeeded": "Succeeded"
       },
-      "firingsTitle": "Firings",
+      "firingsTitle": "Run history",
       "http": {
         "bodyHint": "A JSON template. It sees the contact's fields and event.action and event.properties, and must be valid JSON when they are empty.",
         "bodyLabel": "Request body",
@@ -2499,6 +2499,7 @@ export default interface Resources {
         "consequence": "It goes live as soon as you confirm and acts on the Events recorded from then on",
         "title": "Publish this rule?"
       },
+      "searchActions": "Search actions",
       "statusActive": "Active",
       "statusDeleted": "Deleted",
       "statusInactive": "Inactive",

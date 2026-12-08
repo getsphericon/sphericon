@@ -375,12 +375,18 @@ func (m *Module) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*ent.
 }
 
 // Firings returns one page of a Rule's Firings, newest first, a deleted Rule's too.
-func (m *Module) Firings(ctx context.Context, s *ent.Scoped, ruleID int64, p pagination.Params) (pagination.Page[*ent.RuleFiring], error) {
+func (m *Module) Firings(ctx context.Context, s *ent.Scoped, ruleID int64, p pagination.Params, filter FiringFilter) (pagination.Page[*ent.RuleFiring], error) {
 	if _, err := m.Get(ctx, s, ruleID); err != nil {
 		return pagination.Page[*ent.RuleFiring]{}, err
 	}
-	return pagination.List(ctx, p,
-		s.RuleFiring().Query().Where(rulefiring.RuleID(ruleID)).Order(ent.Desc(rulefiring.FieldID)))
+	q := s.RuleFiring().Query().Where(rulefiring.RuleID(ruleID))
+	if filter.Event != "" {
+		q.Where(rulefiring.ActionEQ(filter.Event))
+	}
+	if search := strings.TrimSpace(filter.Search); search != "" {
+		q.Where(resultActionContains(search))
+	}
+	return pagination.List(ctx, p, q.Order(ent.Desc(rulefiring.FieldID)))
 }
 
 // Triggers returns a Rule version's Trigger event actions, in order, as Get and List load them.

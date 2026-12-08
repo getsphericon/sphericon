@@ -1,6 +1,7 @@
 import { Badge, Button, Group, Stack, Text, Title } from '@mantine/core'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconPlayerPause } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
@@ -15,12 +16,14 @@ import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
+  siteEventsActionsOptions,
   siteRulesDeactivateMutation,
   siteRulesGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { RuleActionStatus } from '../../generated/site/types.gen.ts'
 import type { SiteRuleVersion } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
@@ -91,6 +94,14 @@ function RuleDetail() {
     siteRulesGetOptions({ path: { workspaceId, id: ruleId } }),
   )
   const kind = useResourceKind('rule')
+  const labelOf = useEventActionLabel()
+  const events = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
+  const eventNames = new Set([
+    ...(rule.live?.triggerEvents ?? []),
+    ...(events.data?.actions ?? []),
+    ...(search.action ? [search.action] : []),
+  ])
+  const eventOptions = Array.from(eventNames, (name) => ({ value: name, label: labelOf(name) }))
 
   const confirm = useConfirmation()
   const deactivate = useResourceMutation({
@@ -155,6 +166,19 @@ function RuleDetail() {
         options={ruleFiringsListQuery(workspaceId, ruleId, search)}
         loadErrorTitle={t(($) => $.alerts.firingsLoadErrorTitle)}
         collection={t(($) => $.rules.firingsTitle)}
+        search={search}
+        pageHeader={{
+          order: 4,
+          search: <DataGrid.GlobalFilter placeholder={t(($) => $.rules.searchActions)} />,
+          toolbar: (
+            <DataGrid.SelectFilter
+              column="action"
+              multiple={false}
+              searchable
+              data={eventOptions}
+            />
+          ),
+        }}
         empty={{ title: t(($) => $.rules.noFirings) }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         columns={[
@@ -165,6 +189,7 @@ function RuleDetail() {
           },
           {
             accessorKey: 'action',
+            filterFn: selectFilterFn,
             header: t(($) => $.rules.firingAction),
             cell: ({ row: { original: record } }) => <EventActionCell action={record.action} />,
           },

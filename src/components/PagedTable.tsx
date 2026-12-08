@@ -1,4 +1,5 @@
 import { Button, EmptyState, Stack, Text, VisuallyHidden } from '@mantine/core'
+import type { TitleOrder } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import type { DataGridColumnDef, DataGridProps, UseDataGridOptions } from '@mantine/data-grid'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -80,6 +81,7 @@ interface Sort {
 }
 
 interface PageHeaderSlots {
+  order?: TitleOrder
   add?: ReactNode
   // The actions on the table besides Refresh (an export of its rows), each a TableToolbarAction
   // in its toolbar.
@@ -104,7 +106,11 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 }: PagedTableProps<TPage, TError, TKey>) {
   return (
     <Stack flex={1}>
-      {pageHeader ? <PageHeader title={collection}>{pageHeader.add}</PageHeader> : null}
+      {pageHeader ? (
+        <PageHeader title={collection} order={pageHeader.order ?? 1}>
+          {pageHeader.add}
+        </PageHeader>
+      ) : null}
       {/* The list reads with useQuery, which never suspends: the fallback is never shown. */}
       <QueryBoundary fallback={null} errorTitle={loadErrorTitle}>
         <PagedTableBody

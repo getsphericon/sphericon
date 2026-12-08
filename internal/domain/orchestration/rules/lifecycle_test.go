@@ -37,7 +37,7 @@ func TestDeleteOfARuleWithFiringsHidesItStopsItFiringAndKeepsTheFirings(t *testi
 	ctx := t.Context()
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	page := pagination.Params{Page: 1, PageSize: 100}
-	before, err := m.Firings(ctx, acme(env), fixtures.RuleTagClickedID, page)
+	before, err := m.Firings(ctx, acme(env), fixtures.RuleTagClickedID, page, rules.FiringFilter{})
 	require.NoError(t, err)
 	require.NotEmpty(t, before.Items)
 
@@ -52,7 +52,7 @@ func TestDeleteOfARuleWithFiringsHidesItStopsItFiringAndKeepsTheFirings(t *testi
 	require.NoError(t, err, "a deleted Rule is still read by id")
 	assert.NotNil(t, got.DiscardedAt)
 	assert.Equal(t, rule.StatusInactive, got.Status)
-	after, err := m.Firings(ctx, acme(env), fixtures.RuleTagClickedID, page)
+	after, err := m.Firings(ctx, acme(env), fixtures.RuleTagClickedID, page, rules.FiringFilter{})
 	require.NoError(t, err)
 	assert.Equal(t, before.TotalItems, after.TotalItems, "its Firings stay readable")
 }

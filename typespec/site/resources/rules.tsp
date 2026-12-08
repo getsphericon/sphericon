@@ -247,7 +247,15 @@ namespace SiteRuleFirings {
   /** List a Rule's Firings, newest first */
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId, @path ruleId: EntityId, ...PageQuery):
-    | Page<RuleFiringResource>
-    | Problem;
+  op list(
+    @path workspaceId: EntityId,
+    @path ruleId: EntityId,
+    ...PageQuery,
+
+    /** Only Firings triggered by this Event action. */
+    @query action?: string,
+
+    /** Only Firings with a recorded Action whose name or type contains this text, ignoring case. */
+    @query search?: string,
+  ): Page<RuleFiringResource> | Problem;
 }

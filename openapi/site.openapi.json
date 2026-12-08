@@ -10303,6 +10303,26 @@
           },
           {
             "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Only Firings triggered by this Event action.",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Only Firings with a recorded Action whose name or type contains this text, ignoring case.",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
           }
         ],
         "responses": {

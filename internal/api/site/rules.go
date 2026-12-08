@@ -4,6 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -140,7 +141,7 @@ func (h *Handlers) SiteRulesDryRun(ctx context.Context, req *siteapi.DryRunRuleI
 func (h *Handlers) SiteRuleFiringsList(ctx context.Context, params siteapi.SiteRuleFiringsListParams) (*siteapi.SiteRuleFiringsListOK, error) {
 	ws := workspaceScope(ctx)
 
-	page, err := h.rules.Firings(ctx, ws, int64(params.RuleId), pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.rules.Firings(ctx, ws, int64(params.RuleId), pagination.ParamsOf(params.Page, params.PageSize), rules.FiringFilter{Event: params.Action.Or(""), Search: params.Search.Or("")})
 	if err != nil {
 		return nil, err
 	}
