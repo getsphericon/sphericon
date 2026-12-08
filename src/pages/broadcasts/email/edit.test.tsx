@@ -702,7 +702,7 @@ const missingAlt = {
   element: '<img src="https://cdn.example.com/hero.png">',
 }
 
-test('a save shows the warnings it answers, each with its message and element', async () => {
+test('a save updates the warning count and hovering reveals its findings', async () => {
   serve('draft')
   const warned = () => ({ ...broadcast('draft'), revision: 2, warnings: [missingAlt] })
   let stored = broadcast('draft')
@@ -720,6 +720,10 @@ test('a save shows the warnings it answers, each with its message and element', 
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
+  const warnings = screen.getByRole('button', { name: '1 content warning' })
+  await expect.element(warnings).toHaveTextContent('1')
+  await expect.element(screen.getByText(missingAlt.message)).not.toBeInTheDocument()
+  await warnings.hover()
   await expect.element(screen.getByText('Image has no alt text')).toBeVisible()
   await expect.element(screen.getByText(missingAlt.element)).toBeVisible()
 })

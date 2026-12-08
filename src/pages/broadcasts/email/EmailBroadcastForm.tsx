@@ -6,13 +6,11 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { EmailContentFields, PreviewTextField } from '../../../components/EmailContentFields.tsx'
-import { LintWarnings } from '../../../components/LintWarnings.tsx'
 import { PostalAddressNotice } from '../../../components/PostalAddressNotice.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { blurOf, shownError } from '../../../forms/fieldState.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { siteSendingDomainsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { LintFinding } from '../../../generated/site/types.gen.ts'
 import {
   zSiteSendingDomainsListQuery,
   zSiteUpdateEmailBroadcastInput,
@@ -32,7 +30,6 @@ import {
   IntegrationSelect,
   useIntegrations,
 } from '../BroadcastForm.tsx'
-import type { ChecklistProps } from '../BroadcastForm.tsx'
 
 // The email edit form holds the Broadcast as email's endpoint reads it (ADR 0203, ADR 0210): its
 // name, its subject, From, preview text, style and document of Email blocks (ADR 0218), its Segment
@@ -59,13 +56,6 @@ const blankEmail: EmailBroadcastValues = {
   segmentId: null,
   integrationId: null,
 }
-
-// What the edit page hands the form besides the checklist's: the lint's warnings of the Broadcast as
-// stored.
-interface EmailFormProps extends ChecklistProps {
-  warnings: LintFinding[] | undefined
-}
-const formProps: EmailFormProps = { ...checklistProps, warnings: undefined }
 
 // The From's address, shown as its local part beside a domain picked from the verified Sending
 // domains (ADR 0010): a widget's own shape. The field is the address as the contract writes it,
@@ -128,13 +118,12 @@ const FromAddress = withForm({
   },
 })
 
-// The editor of an email Broadcast: the shared checklist, its From, subject and message, and the
-// lint's warnings of what is stored. It reaches every Contact of the Segment with an address, so the
-// Send cap counts the Segment's match.
+// The editor of an email Broadcast: the shared checklist, its From, subject and message. It
+// reaches every Contact of the Segment with an address, so the Send cap counts the Segment's match.
 export const EmailBroadcastForm = withForm({
   defaultValues: blankEmail,
   validators: { onChange: emailBroadcastUpdate },
-  props: formProps,
+  props: checklistProps,
   render: function Render({ form, ...props }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
@@ -234,7 +223,6 @@ export const EmailBroadcastForm = withForm({
           bound={NOTHING_BOUND}
           fromTemplate
         />
-        <LintWarnings warnings={props.warnings} />
       </BroadcastShell>
     )
   },
