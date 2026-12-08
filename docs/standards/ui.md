@@ -453,7 +453,7 @@ A message on email is written in BlockNote with its own controls (ADR 0218): `/`
 block handle moves a block and its `+` adds one beside it, the handle's menu acts on the block, the
 toolbar over the selected text formats it and inserts links, and `{{` inserts a merge tag. The app
 adds beside it only what the editor lacks (a template to start from, the message's style, Preview
-and Full screen), in one row over the sheet, and the preview text as a field of its own; it draws no toolbar
+and Expand editor), in one row over the sheet, and the preview text as a field of its own; it draws no toolbar
 of its own over the editor's.
 
 ## Settings

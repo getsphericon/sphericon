@@ -35,17 +35,19 @@ import {
 } from '@blocknote/react'
 import type { DefaultReactSuggestionItem } from '@blocknote/react'
 import {
+  Affix,
   Badge,
   Box,
   Button,
   Group,
+  Modal,
   Popover,
   SegmentedControl,
   Stack,
   TextInput,
   useComputedColorScheme,
 } from '@mantine/core'
-import { IconClick } from '@tabler/icons-react'
+import { IconClick, IconMinimize } from '@tabler/icons-react'
 import { createContext, use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -379,6 +381,8 @@ function EmailFormattingToolbar() {
 }
 
 export interface EmailBlocksEditorProps {
+  expanded: boolean
+  onCollapse: () => void
   // The message's document as stored, or null for a message with nothing written yet.
   initial: EmailBlock[] | null
   onChange: (doc: EmailBlock[]) => void
@@ -395,6 +399,8 @@ export function EmailBlocksEditor({
   initial,
   onChange,
   messageStyle: style,
+  expanded,
+  onCollapse,
   variables,
   upload,
 }: EmailBlocksEditorProps) {
@@ -470,7 +476,7 @@ export function EmailBlocksEditor({
       },
     }))
 
-  return (
+  const view = (
     <StyleContext value={style}>
       {/* BlockNote's Mantine view takes the system's color scheme otherwise, not the app's. */}
       <BlockNoteContext.Provider value={{ colorSchemePreference: scheme }}>
@@ -478,6 +484,7 @@ export function EmailBlocksEditor({
           __vars={{
             '--email-heading-font': style.headingFont,
             '--email-accent': style.accentColor,
+            '--email-editor-min-height': expanded ? '100dvh' : '50dvh',
           }}
         >
           <BlockNoteView
@@ -505,5 +512,29 @@ export function EmailBlocksEditor({
         </Box>
       </BlockNoteContext.Provider>
     </StyleContext>
+  )
+  // Keep the BlockNote instance, including its undo history, when its view moves into the dialog.
+  return expanded ? (
+    <Modal.Root
+      opened
+      onClose={onCollapse}
+      fullScreen
+      padding={0}
+      transitionProps={{ duration: 0 }}
+    >
+      <Modal.Overlay />
+      <Modal.Content aria-label={t(($) => $.messageEditor.label)}>
+        <Modal.Body>
+          {view}
+          <Affix withinPortal={false} position={{ bottom: 'md', right: 'md' }}>
+            <Button variant="default" leftSection={<IconMinimize size={14} />} onClick={onCollapse}>
+              {t(($) => $.emailEditor.collapse)}
+            </Button>
+          </Affix>
+        </Modal.Body>
+      </Modal.Content>
+    </Modal.Root>
+  ) : (
+    view
   )
 }

@@ -9,18 +9,9 @@
 }
 
 .editor :global(.bn-editor) {
-  min-height: 50dvh;
+  min-height: var(--email-editor-min-height);
   outline: 1px solid var(--mantine-color-default-border);
   padding-block: 24px;
-}
-
-:fullscreen .editor {
-  height: 100dvh;
-  overflow-y: auto;
-}
-
-:fullscreen .editor :global(.bn-editor) {
-  min-height: 100%;
 }
 
 /* The theme gives the sheet the message's body font; its headings take the heading font and its
