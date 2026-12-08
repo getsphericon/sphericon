@@ -2448,6 +2448,7 @@ export default interface Resources {
         "remove_tag": "Remove tag"
       },
       "actionTypeLabel": "Action",
+      "actions": "Rule actions",
       "actionsHint": "Run in order each time the rule fires",
       "actionsLabel": "Actions",
       "addAction": "Add action",

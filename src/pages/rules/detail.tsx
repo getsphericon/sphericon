@@ -1,6 +1,6 @@
-import { Badge, Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Badge, Button, Group, Menu, Stack, Text, Title } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
-import { IconPlayerPause } from '@tabler/icons-react'
+import { IconPlayerPause, IconTrash } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -12,17 +12,20 @@ import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteEventsActionsOptions,
   siteRulesDeactivateMutation,
+  siteRulesDeleteMutation,
   siteRulesGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { RuleActionStatus } from '../../generated/site/types.gen.ts'
 import type { SiteRuleVersion } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -109,6 +112,14 @@ function RuleDetail() {
     successMessage: t(($) => $.notifications.ruleDeactivated),
     errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
   })
+  // A deleted Rule stays on this page, shown as deleted with its Firings (ADR 0098).
+  const deleteRule = useDeleteResource({
+    mutation: siteRulesDeleteMutation(),
+    workspaceId,
+    successMessage: t(($) => $.notifications.ruleDeleted),
+    errorTitle: t(($) => $.alerts.ruleDeleteErrorTitle),
+    consequence: t(($) => $.confirmations.deleteRule),
+  })
 
   const path = { workspaceId, id: ruleId }
   // Publish asks first, with the review of the draft (ADR 0132).
@@ -145,6 +156,16 @@ function RuleDetail() {
               </Button>
             ) : null}
             <EditLink target={{ to: rulesEditRoute.to, params: { workspaceId, ruleId } }} />
+            {/* A destructive action never stands in view: it is in the menu, even alone. */}
+            <ResourceActionsMenu label={t(($) => $.rules.actions)}>
+              <Menu.Item
+                color="red"
+                leftSection={<IconTrash size={16} />}
+                onClick={() => deleteRule(ruleId)}
+              >
+                {t(($) => $.actions.delete)}
+              </Menu.Item>
+            </ResourceActionsMenu>
           </DraftControls>
         )}
       </PageHeader>

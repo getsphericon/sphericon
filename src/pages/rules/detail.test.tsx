@@ -5,6 +5,7 @@ import {
   handleSiteEventsActions,
   handleSiteRuleFiringsList,
   handleSiteRulesDeactivate,
+  handleSiteRulesDelete,
   handleSiteRulesPublish,
   handleSiteRulesGet,
   handleSiteRulesReview,
@@ -206,6 +207,35 @@ test('Deactivate asks first and stops the rule only once the confirmation is acc
 
   await expect.poll(() => deactivated).toEqual([testId(7)])
   await expect.element(screen.getByText('Rule deactivated')).toBeInTheDocument()
+})
+
+// The Rule's page offers the same Delete as its row, in the resource menu and never in view
+// (docs/standards/ui.md, "Page header"); a deleted Rule stays on its page, shown as deleted.
+test('Delete is in the rule actions menu, asks first and leaves the rule shown as deleted', async () => {
+  const deleted: string[] = []
+  let current = EDITED
+  worker.use(
+    handleSiteRulesGet(() => HttpResponse.json(current)),
+    handleSiteRuleFiringsList({ body: page([]) }),
+    handleSiteRulesDelete(({ params }) => {
+      deleted.push(params.id)
+      current = { ...EDITED, status: 'inactive', discardedAt: TIMESTAMPS.updatedAt }
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
+  await expect.element(screen.getByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Rule actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Delete' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  expect(deleted).toEqual([])
+  await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+
+  await expect.poll(() => deleted).toEqual([testId(7)])
+  await expect.element(screen.getByText('Rule deleted')).toBeInTheDocument()
+  await expect.element(screen.getByText('Deleted', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Rule actions' })).not.toBeInTheDocument()
 })
 
 // Publish names the revision its review was read on, not the one the page read (ADR 0205): the

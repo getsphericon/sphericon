@@ -2492,6 +2492,7 @@
   "rules": {
     "actionAutomationLabel": "Automation",
     "actionRemove": "Remove action",
+    "actions": "Rule actions",
     "actionsHint": "Run in order each time the rule fires",
     "actionsLabel": "Actions",
     "actionTagLabel": "Tag",
