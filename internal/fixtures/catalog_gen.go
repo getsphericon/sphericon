@@ -3381,6 +3381,12 @@ const (
 	LacunaOwnerLenaName = "Lena"
 	// LacunaOwnerLenaPassword is from fixtures/users.
 	LacunaOwnerLenaPassword = "password"
+	// LakesideCollectKey is from fixtures/workspaces.
+	LakesideCollectKey = "omck_test_lakeside_collect_key"
+	// LakesideID is from fixtures/workspaces.
+	LakesideID = 21
+	// LakesideName is from fixtures/workspaces.
+	LakesideName = "Lakeside"
 	// LedgerCollectKey is from fixtures/workspaces.
 	LedgerCollectKey = "omck_test_ledger_collect_key"
 	// LedgerID is from fixtures/workspaces.
@@ -3561,6 +3567,12 @@ const (
 	OperatorNewsID = 2
 	// OperatorNewsKey is from fixtures/signup_items.
 	OperatorNewsKey = "operator-news"
+	// OrbitCollectKey is from fixtures/workspaces.
+	OrbitCollectKey = "omck_test_orbit_collect_key"
+	// OrbitID is from fixtures/workspaces.
+	OrbitID = 22
+	// OrbitName is from fixtures/workspaces.
+	OrbitName = "Orbit"
 	// OrderAcmeID is from fixtures/orders.
 	OrderAcmeID = 1
 	// OrderGlobexID is from fixtures/orders.
@@ -4303,6 +4315,12 @@ const (
 	SamSecondFactorID = 1
 	// SamSecondFactorTotpSecret is from fixtures/second_factors.
 	SamSecondFactorTotpSecret = "JBSWY3DPEHPK3PXP"
+	// SandboxCollectKey is from fixtures/workspaces.
+	SandboxCollectKey = "omck_test_sandbox_collect_key"
+	// SandboxID is from fixtures/workspaces.
+	SandboxID = 23
+	// SandboxName is from fixtures/workspaces.
+	SandboxName = "Sandbox"
 	// SecondFactorReeseEmail is from fixtures/users.
 	SecondFactorReeseEmail = "reese@ollivanders.test"
 	// SecondFactorReeseID is from fixtures/users.

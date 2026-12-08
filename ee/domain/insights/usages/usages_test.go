@@ -227,7 +227,8 @@ func TestListPagesEveryWorkspaceByIdAndDefaultsNothingItselfToARowlessPeriod(t *
 	second, err := usage(env).List(t.Context(), month(6), pagination.Params{Page: 2, PageSize: 1})
 	require.NoError(t, err)
 
-	// The 49 fixture Workspaces but Bluth, discarded, and Brightpath, created after the period.
+	// The 52 fixture Workspaces but Bluth, discarded, and Maya's four (Brightpath, Lakeside, Orbit
+	// and Sandbox), created after the period.
 	require.Equal(t, 47, first.TotalItems, "every Workspace has a figure")
 	allIDs := lo.Map(all.Items, workspaceIDOf)
 	assert.IsIncreasing(t, allIDs, "the Workspaces are listed by id")
