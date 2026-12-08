@@ -3,7 +3,9 @@
 // liquid (ADR 0174): the subject as plain text, the body with every value HTML-escaped. The
 // plain-text part is derived from the HTML by the caller, which knows which HTML it sends
 // (HTMLToText, FinalHTMLToText). Each step is a maintained library (osteele/liquid,
-// k3a/html2text, x/net/html): we don't hand-roll templating or HTML stripping.
+// k3a/html2text, x/net/html): we don't hand-roll templating or HTML stripping. The body of a
+// document of Email blocks is written by emailblocks.Render, whose fixed markup is written with fmt
+// rather than html/template for the reason it gives.
 //
 // Tracking (open pixel, click rewriting, unsubscribe footer) is deliberately NOT
 // done here: the caller layers it on AFTER this pipeline so re-parsing can never
@@ -211,18 +213,4 @@ func dropHidden(n *html.Node) {
 		}
 		c = next
 	}
-}
-
-// CheckFields is what every save path calls (site API, external API and MCP all reach it through
-// the broadcasts and templates modules): it refuses content that cannot render (Check). The body is
-// stored as it was written (ADR 0118). A nil field is not provided, so it is not checked.
-func CheckFields(subject, body *string) error {
-	var s, b string
-	if subject != nil {
-		s = *subject
-	}
-	if body != nil {
-		b = *body
-	}
-	return Check(s, b)
 }

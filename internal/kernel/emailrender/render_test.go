@@ -53,18 +53,18 @@ func TestRenderEmailSendsTheBodyAsWritten(t *testing.T) {
 }
 
 // A body that renders passes as it was written, whatever a mail client may drop of it (ADR 0118).
-func TestCheckFieldsTakesABodyThatRenders(t *testing.T) {
+func TestCheckTakesABodyThatRenders(t *testing.T) {
 	subject, body := "Hi {{ first_name }}", `<p onclick="track()">Hello {{ first_name }}</p><form action="https://example.com/s"></form>`
 
-	err := emailrender.CheckFields(&subject, &body)
+	err := emailrender.Check(subject, body)
 
 	require.NoError(t, err)
 }
 
-func TestCheckFieldsRefusesWhatCannotRender(t *testing.T) {
+func TestCheckRefusesWhatCannotRender(t *testing.T) {
 	broken := `<p>hi</p><div class="a"`
 
-	err := emailrender.CheckFields(nil, &broken)
+	err := emailrender.Check("", broken)
 
 	require.ErrorIs(t, err, emailrender.ErrInvalidContent)
 }

@@ -28,9 +28,9 @@ type Written struct {
 
 // Build is the one save entry of a message's content on email, shared by every place that holds it:
 // it checks the document and the style and renders the body from them, the preview text as its
-// preheader (emailblocks.Render, in the request that saves), then checks the subject and the body
-// as every save does (CheckFields). A message with no document has no body: "" with its style and
-// subject checked.
+// preheader (emailblocks.Render, in the request that saves), then refuses a subject or a body that
+// cannot render (Check). A message with no document has no body: "" with its style and subject
+// checked.
 //
 // A document or style the schema refuses is a *validation.FieldsError naming every violation by
 // its path in the write (`doc[0].props.level`, `style.accentColor`) with its reason; it is never
@@ -39,18 +39,23 @@ func Build(w Written) (string, error) {
 	if err := validation.MaxLength(fieldname.PreviewText, w.PreviewText, bounds.PreviewTextMaxLength); err != nil {
 		return "", validation.Fields(err)
 	}
+	// A write that names no subject leaves it unchecked: "" always renders.
+	subject := ""
+	if w.Subject != nil {
+		subject = *w.Subject
+	}
 	if len(w.Doc) == 0 {
 		// Nothing to render, but the style is stored all the same: it is held to its rules.
 		if err := emailblocks.Check(emptyDocument, w.Style); err != nil {
 			return "", refused(err)
 		}
-		return "", CheckFields(w.Subject, nil)
+		return "", Check(subject, "")
 	}
 	body, err := emailblocks.Render(w.Doc, w.Style, w.PreviewText)
 	if err != nil {
 		return "", refused(err)
 	}
-	if err := CheckFields(w.Subject, &body); err != nil {
+	if err := Check(subject, body); err != nil {
 		return "", err
 	}
 	return body, nil
