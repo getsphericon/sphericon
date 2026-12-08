@@ -3,10 +3,12 @@ import { modals } from '@mantine/modals'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { requiredText } from '../../forms/requiredText.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -16,6 +18,7 @@ import {
   siteUserUpdateMeMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
+import { zSiteEmailChangeInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { resolveLocale } from '../../i18n.ts'
@@ -111,6 +114,9 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '' },
+    validators: {
+      onChange: z.object({ currentPassword: requiredText, newPassword: requiredText }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const updateMutation = useResourceMutation({
@@ -154,6 +160,7 @@ function EmailForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { newEmail: '', currentPassword: '' },
+    validators: { onChange: zSiteEmailChangeInput.extend({ currentPassword: requiredText }) },
     onSubmit: ({ value }) => save(value),
   })
   const changeMutation = useResourceMutation({

@@ -3,9 +3,11 @@ import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { requiredText } from '../forms/requiredText.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
@@ -17,6 +19,7 @@ import type {
   StaffLoginInput,
   StaffLoginResult,
 } from '../generated/staff/types.gen.ts'
+import { zEmailAddress } from '../generated/staff/zod.gen.ts'
 import { useApiErrorMessage } from '../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../hooks/useNotify.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
@@ -36,11 +39,13 @@ export function ConsoleLoginPage() {
 
   const form = useAppForm({
     defaultValues: { email: '', password: '' },
+    validators: { onChange: z.object({ email: zEmailAddress, password: requiredText }) },
     onSubmit: ({ value }) => logIn(value),
   })
   const [step, setStep] = useState<CodeStep | null>(null)
   const codeForm = useAppForm({
     defaultValues: { code: '' },
+    validators: { onChange: z.object({ code: requiredText }) },
     onSubmit: ({ value }) => verify(value.code),
   })
 

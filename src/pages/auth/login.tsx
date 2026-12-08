@@ -10,11 +10,13 @@ import { useMutation } from '@tanstack/react-query'
 import { useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
+import { requiredText } from '../../forms/requiredText.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -23,6 +25,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { sitePasskeyLoginBegin, sitePasskeyLoginFinish } from '../../generated/site/sdk.gen.ts'
 import type { SiteLoginInput, SiteLoginResult } from '../../generated/site/types.gen.ts'
+import { zEmailAddress } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -83,6 +86,7 @@ export function LoginPage() {
   const signinEmail = useLocation({ select: (location) => location.state.signinEmail })
   const form = useAppForm({
     defaultValues: { email: signinEmail ?? '', password: '' },
+    validators: { onChange: z.object({ email: zEmailAddress, password: requiredText }) },
     onSubmit: ({ value }) => signIn(value),
   })
   // Set when the login was refused because the address is not proven yet (ADR 0030):

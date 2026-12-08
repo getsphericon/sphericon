@@ -2,6 +2,7 @@ import { Button, Group, Stack, Text } from '@mantine/core'
 import { startRegistration } from '@simplewebauthn/browser'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -22,6 +23,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { FormActions } from './FormActions.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
+import { proofPassword } from './proofPassword.ts'
 import { SecuritySection } from './SecuritySection.tsx'
 
 interface AddPasskey {
@@ -46,6 +48,9 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: '', currentPassword: '' },
+    validators: {
+      onChange: z.object({ name: zName.min(1), currentPassword: proofPassword(passwordless) }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const add = useResourceMutation({
@@ -139,6 +144,7 @@ function RenamePasskeyForm({ passkey, onClose }: { passkey: SitePasskey; onClose
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: passkey.name },
+    validators: { onChange: z.object({ name: zName.min(1) }) },
     onSubmit: ({ value }) => save(value),
   })
   const rename = useResourceMutation({
@@ -188,6 +194,7 @@ function RemovePasskeyForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
+    validators: { onChange: z.object({ currentPassword: proofPassword(passwordless) }) },
     onSubmit: ({ value }) => save(value),
   })
   const remove = useResourceMutation({

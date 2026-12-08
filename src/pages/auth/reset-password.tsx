@@ -2,9 +2,11 @@ import { Button, Group, Stack } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { requiredText } from '../../forms/requiredText.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthResetPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -24,10 +26,13 @@ export function ResetPasswordPage() {
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
     validators: {
-      onChange: ({ value }) =>
-        value.confirm === value.password
-          ? undefined
-          : { fields: { confirm: t(($) => $.resetPassword.mismatch) } },
+      onChange: z
+        .object({ password: requiredText, confirm: requiredText })
+        .refine((values) => values.confirm === values.password, {
+          path: ['confirm'],
+          message: t(($) => $.resetPassword.mismatch),
+          when: () => true,
+        }),
     },
     onSubmit: ({ value }) => save(value.password),
   })

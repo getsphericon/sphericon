@@ -12,6 +12,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
+import { requiredText } from '../../forms/requiredText.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -32,8 +33,10 @@ const RESEND_COOLDOWN_SECONDS = 60
 // The Sign-up as the form holds it: the request, with the answers it always holds (none with no
 // items in effect), and the confirmation the form keeps to itself.
 const signUpForm = zSiteSignUpInput.extend({
+  name: zSiteSignUpInput.shape.name.min(1),
+  password: requiredText,
   signupItems: zSiteSignUpInput.shape.signupItems.unwrap(),
-  confirm: z.string(),
+  confirm: requiredText,
 })
 type SignUpValues = z.input<typeof signUpForm>
 
