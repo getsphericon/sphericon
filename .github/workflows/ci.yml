@@ -41,8 +41,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # golangci-lint type-checks the whole module and its dependencies: ~4 minutes cold, a fraction
-      # of that with the Go build cache and its own analysis cache restored.
+      # golangci-lint type-checks the whole module and its dependencies: about 20 minutes cold, a
+      # minute with the Go build cache and its own analysis cache restored.
       - name: Cache Go
         uses: $/.github/actions/go-cache
         with:
@@ -88,6 +88,9 @@ jobs:
 
       - name: Run checks
         run: mise run check:lint
+
+      - name: Save the Go build cache
+        uses: $/.github/actions/go-cache-save
 
   # Package boundaries (easement.yml). Its indexers, scip-go and scip-typescript, type-check both
   # code bases: on the lint runner they compete with golangci-lint and tsc for the same cores.
@@ -164,6 +167,10 @@ jobs:
       - name: Check package boundaries
         run: mise run check:arch
 
+      - name: Save the Go build cache
+        if: steps.indexes.outputs.cached != 'true'
+        uses: $/.github/actions/go-cache-save
+
   # The short checks, each a few seconds of work after a setup that used to be repeated per job.
   checks:
     runs-on: ubuntu-latest
@@ -229,6 +236,9 @@ jobs:
           printf '%s' "$SPHERICON_PR_BODY" > "$RUNNER_TEMP/pr-body.md"
           SPHERICON_PR_BODY_FILE="$RUNNER_TEMP/pr-body.md" mise run check:upgrade
 
+      - name: Save the Go build cache
+        uses: $/.github/actions/go-cache-save
+
   # The Go suite over three runners. internal/api/site runs its tests one after another (they ride
   # one database in transactions, so they do not call t.Parallel: .golangci.yml, paralleltest) and
   # finished last when it shared a runner; the other packages alternate between two shards by their
@@ -277,6 +287,9 @@ jobs:
         if: matrix.shard == 'rest-1'
         run: mise run check:schema
 
+      - name: Save the Go build cache
+        uses: $/.github/actions/go-cache-save
+
   test-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -300,6 +313,9 @@ jobs:
       # checks. The task starts the `db` daemon and rebuilds the e2e database.
       - name: Run end-to-end tests
         run: mise run test:e2e
+
+      - name: Save the Go build cache
+        uses: $/.github/actions/go-cache-save
 
   # The whole frontend suite, the logic tests (*.test.ts) with the UI ones (*.test.tsx), so a page a
   # change breaks fails its pull request rather than the next night. It is CPU-bound (a real

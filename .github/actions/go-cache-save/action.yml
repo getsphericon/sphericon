@@ -1,0 +1,25 @@
+name: Save the Go build cache
+description: >
+  The last step of a job that restored the Go cache (.github/actions/go-cache): drop the build
+  cache entries the job did not use, then save the rest on the default branch only. It runs on a
+  pull request too, which saves nothing, so its log shows the size main would save.
+
+runs:
+  using: composite
+  steps:
+    # An entry is <hash>-a or <hash>-d (cmd/go/internal/cache); the other files are Go's own.
+    - name: Drop the build cache entries the job did not use
+      shell: bash
+      run: |
+        before=$(du -sm "$GO_BUILD_CACHE_DIR" | cut -f1)
+        find "$GO_BUILD_CACHE_DIR" -type f \( -name '*-a' -o -name '*-d' \) \
+          ! -newer "$RUNNER_TEMP/go-cache-restored" -delete
+        after=$(du -sm "$GO_BUILD_CACHE_DIR" | cut -f1)
+        echo "Go build cache: ${before} MB at the end of the job, ${after} MB of it used by the job"
+
+    - name: Save Go build outputs
+      if: github.ref == 'refs/heads/main'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ env.GO_BUILD_CACHE_DIR }}
+        key: ${{ env.GO_BUILD_CACHE_KEY }}
