@@ -17,7 +17,7 @@ model CreateTemplateInput {
   style?: MessageStyleInput;
 
   /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. */
-  doc?: EmailDocument;
+  doc?: EmailBlock[];
 }
 
 /** Request body for updating a template */
@@ -38,5 +38,5 @@ model UpdateTemplateInput {
   style?: MessageStyleInput;
 
   /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. */
-  doc?: EmailDocument;
+  doc?: EmailBlock[];
 }

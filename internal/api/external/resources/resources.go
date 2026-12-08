@@ -1216,8 +1216,8 @@ func broadcastStyle(c Converter, style *emailblocks.Style) externalapi.MessageSt
 
 // emailDocument is a stored document of Email blocks (ADR 0218) as the contract's; a message with
 // nothing written has none.
-func emailDocument(doc json.RawMessage) externalapi.EmailDocument {
-	return convert.Blocks[externalapi.EmailDocument](doc)
+func emailDocument(doc json.RawMessage) []externalapi.EmailBlock {
+	return convert.Blocks[[]externalapi.EmailBlock](doc)
 }
 
 func timestamp(t time.Time) externalapi.Timestamp {

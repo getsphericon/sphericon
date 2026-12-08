@@ -15,7 +15,7 @@ import (
 
 // emailStepVia is an email step through the Integration id names; an unset one is the default.
 func emailStepVia(id externalapi.OptNilEntityId) externalapi.EmailStepInput {
-	return externalapi.EmailStepInput{Subject: "Hi", Doc: externalapi.NewOptNilEmailDocument(testhelper.ParagraphDocument[externalapi.EmailDocument]("Hi")), IntegrationId: id}
+	return externalapi.EmailStepInput{Subject: "Hi", Doc: externalapi.NewOptNilEmailBlockArray(testhelper.ParagraphDocument[[]externalapi.EmailBlock]("Hi")), IntegrationId: id}
 }
 
 // /api names the Integration of each send step like /site does: saved with the step, read back on

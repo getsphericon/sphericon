@@ -23,7 +23,7 @@ model SiteCreateTemplateInput {
   style?: MessageStyleInput;
 
   /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: a template made without one is empty. */
-  doc?: EmailDocument | null;
+  doc?: EmailBlock[] | null;
 }
 
 /**
@@ -46,7 +46,7 @@ model SiteUpdateTemplateInput {
   style?: MessageStyleInput;
 
   /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
-  doc?: EmailDocument | null;
+  doc?: EmailBlock[] | null;
 }
 
 /** Reusable email template used by the site UI */

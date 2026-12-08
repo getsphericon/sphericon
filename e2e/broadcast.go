@@ -88,9 +88,9 @@ func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 }
 
 // emailDocument is a document's JSON as the array of Email blocks the external API takes.
-func emailDocument(tb testing.TB, doc json.RawMessage) externalapi.EmailDocument {
+func emailDocument(tb testing.TB, doc json.RawMessage) []externalapi.EmailBlock {
 	tb.Helper()
-	var out externalapi.EmailDocument
-	require.NoError(tb, out.UnmarshalJSON(doc), "the document is a JSON array of blocks")
+	var out []externalapi.EmailBlock
+	require.NoError(tb, json.Unmarshal(doc, &out), "the document is a JSON array of blocks")
 	return out
 }

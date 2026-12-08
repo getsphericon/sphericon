@@ -11,7 +11,7 @@ import type {
   AutomationResults,
   BroadcastFigures,
   BrandKitResource,
-  EmailDocument,
+  EmailBlock,
   MessageStyle,
   SiteEmailTemplateResource,
   CustomFieldConditionTests,
@@ -234,7 +234,7 @@ export const DEFAULT_STYLE: MessageStyle = {
 }
 
 // A document of Email blocks (ADR 0218) of one paragraph of text, as the editor stores it.
-export function paragraphBlocks(text: string): EmailDocument {
+export function paragraphBlocks(text: string): EmailBlock[] {
   return [
     {
       id: 'p1',

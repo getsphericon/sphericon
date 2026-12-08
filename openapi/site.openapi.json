@@ -18671,7 +18671,10 @@
             "description": "The message's style; without one the template takes the Workspace's Brand kit"
           },
           "doc": {
-            "$ref": "#/components/schemas/EmailDocument",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored."
           }
         },
@@ -19321,7 +19324,7 @@
       "EmailBlock": {
         "type": "object",
         "additionalProperties": {},
-        "description": "One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,\n`{ id, type, props, content, children }`, which the server checks against the schema of the Email\nblocks: an invalid block is a 422 with every reason, never repaired."
+        "description": "One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,\n`{ id, type, props, content, children }`, which the server checks against the schema of the Email\nblocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks\nin order, BlockNote's `Block[]` stored as the editor gives it."
       },
       "EmailBroadcastContent": {
         "type": "object",
@@ -19437,19 +19440,15 @@
             "description": "Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it."
           },
           "doc": {
-            "$ref": "#/components/schemas/EmailDocument",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one."
           }
         },
         "description": "Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on\nupdate an omitted field keeps its value and null clears it.",
         "additionalProperties": false
-      },
-      "EmailDocument": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/EmailBlock"
-        },
-        "description": "A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218). A read gives null while nothing is written; an input that takes null takes it as omitted."
       },
       "EmailStep": {
         "type": "object",
@@ -19558,12 +19557,10 @@
             "description": "The message's style. A Step is written whole: one written without a style takes the Workspace's Brand kit's as it is at that save"
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
             "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step with nothing written yet."
           },
@@ -28315,12 +28312,10 @@
             "description": "The message's style; without one the template takes the Workspace's Brand kit"
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
             "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: a template made without one is empty."
           }
@@ -28671,12 +28666,10 @@
             "description": "Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable."
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
             "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays."
           },
@@ -30926,7 +30919,10 @@
             "description": "The message's style; without one the preview takes the Workspace's Brand kit, as a save does"
           },
           "doc": {
-            "$ref": "#/components/schemas/EmailDocument",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "description": "The message's document of Email blocks, checked and rendered as a save does"
           }
         },
@@ -35288,12 +35284,10 @@
             "description": "The message's style; left out, the stored style stays"
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
             "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays."
           },
@@ -37957,7 +37951,10 @@
             "description": "The message's style; left out, the stored style stays"
           },
           "doc": {
-            "$ref": "#/components/schemas/EmailDocument",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored."
           }
         },

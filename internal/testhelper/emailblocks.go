@@ -11,7 +11,7 @@ import (
 )
 
 // Blocks is a document of Email blocks (ADR 0218), written as the JSON array the editor stores, as
-// the document of a surface's generated client (siteapi.EmailDocument, externalapi.EmailDocument).
+// the document of a surface's generated client ([]siteapi.EmailBlock, []externalapi.EmailBlock).
 func Blocks[D ~[]B, B ~map[string]jx.Raw](tb testing.TB, doc string) D {
 	tb.Helper()
 	var raw []map[string]json.RawMessage
@@ -38,16 +38,16 @@ func ParagraphBlocks(text string) string {
 }
 
 // SiteBlocks is a document of Email blocks as a /site write of a Template gives it.
-func SiteBlocks(tb testing.TB, doc string) siteapi.OptNilEmailDocument {
+func SiteBlocks(tb testing.TB, doc string) siteapi.OptNilEmailBlockArray {
 	tb.Helper()
-	return siteapi.NewOptNilEmailDocument(Blocks[siteapi.EmailDocument](tb, doc))
+	return siteapi.NewOptNilEmailBlockArray(Blocks[[]siteapi.EmailBlock](tb, doc))
 }
 
 // ExternalBlocks is a document of Email blocks as an /api write of an Automation's email step gives
 // it.
-func ExternalBlocks(tb testing.TB, doc string) externalapi.OptNilEmailDocument {
+func ExternalBlocks(tb testing.TB, doc string) externalapi.OptNilEmailBlockArray {
 	tb.Helper()
-	return externalapi.NewOptNilEmailDocument(Blocks[externalapi.EmailDocument](tb, doc))
+	return externalapi.NewOptNilEmailBlockArray(Blocks[[]externalapi.EmailBlock](tb, doc))
 }
 
 // ParagraphDocument is a document of one paragraph of text (ParagraphBlocks) as a surface's

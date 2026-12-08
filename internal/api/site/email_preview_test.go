@@ -45,7 +45,7 @@ func TestSiteEmailPreviewIsTheBodyASaveStores(t *testing.T) {
 			preview, err := c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
 				PreviewText: siteapi.NewOptPreviewText("Our spring sale starts today"),
 				Style:       tc.style,
-				Doc:         testhelper.Blocks[siteapi.EmailDocument](t, doc),
+				Doc:         testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
 			}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: tc.workspaceID})
 			require.NoError(t, err)
 
@@ -75,7 +75,7 @@ func TestSiteEmailPreviewRefusesAnInvalidDocumentWithEveryReason(t *testing.T) {
 	teal.AccentColor = "teal"
 
 	_, err := c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
-		Doc: testhelper.Blocks[siteapi.EmailDocument](t,
+		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t,
 			`[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
@@ -84,7 +84,7 @@ func TestSiteEmailPreviewRefusesAnInvalidDocumentWithEveryReason(t *testing.T) {
 
 	_, err = c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
 		Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(teal)),
-		Doc:   testhelper.Blocks[siteapi.EmailDocument](t, testhelper.ParagraphBlocks("Hello")),
+		Doc:   testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Hello")),
 	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
 	styleRefused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, styleRefused.Errors.Value, "style.accentColor")
@@ -98,7 +98,7 @@ func TestSiteEmailPreviewIsForMembersOfTheWorkspace(t *testing.T) {
 	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
 
 	_, err := outsider.SiteEmailPreviewRender(t.Context(), &siteapi.SitePreviewEmailInput{
-		Doc: testhelper.Blocks[siteapi.EmailDocument](t, testhelper.ParagraphBlocks("Hello")),
+		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Hello")),
 	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)

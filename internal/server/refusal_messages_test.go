@@ -217,7 +217,7 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 			Name: "x", Doc: testhelper.SiteBlocks(t, bad),
 		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 		_, extErr := ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
-			Name: "x", Doc: testhelper.Blocks[externalapi.EmailDocument](t, bad),
+			Name: "x", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad),
 		})
 
 		want := problemDetail(t, siteErr)
@@ -237,12 +237,12 @@ func testInvalidBroadcastContentReadsTheSameOnBothSurfaces(t *testing.T) {
 
 	_, err1 := site.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "x",
-		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[siteapi.EmailDocument](t, bad)}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, bad)}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: ws})
 	_, err2 := ext.BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
 		Name:      "x",
-		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[externalapi.EmailDocument](t, bad)}),
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad)}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 

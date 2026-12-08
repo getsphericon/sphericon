@@ -327,7 +327,7 @@ func TestSiteBrandKitTakesItsTextsAsTyped(t *testing.T) {
 }
 
 // imageSources is the addresses of the pictures doc shows, in document order.
-func imageSources(t *testing.T, doc siteapi.EmailDocument) []string {
+func imageSources(t *testing.T, doc []siteapi.EmailBlock) []string {
 	t.Helper()
 	raw, err := json.Marshal(doc)
 	require.NoError(t, err)

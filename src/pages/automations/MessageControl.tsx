@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { EmailContentFields } from '../../components/EmailContentFields.tsx'
 import { withForm } from '../../forms/useAppForm.ts'
 import { siteTemplatesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { EmailDocument, MessageStyle } from '../../generated/site/types.gen.ts'
+import type { EmailBlock, MessageStyle } from '../../generated/site/types.gen.ts'
 import { zSiteTemplatesListQuery } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useTemplateCopy } from '../../hooks/useTemplateCopy.ts'
@@ -25,7 +25,7 @@ export interface EmailStepValues {
   subject: string
   previewText: string
   style: MessageStyle
-  doc: EmailDocument | null
+  doc: EmailBlock[] | null
 }
 
 const noValues: EmailStepValues = {

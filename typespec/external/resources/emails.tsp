@@ -61,7 +61,7 @@ model LintEmailInput {
    * Schema `email_schema` returns describes it. It is checked and rendered to HTML with the style
    * and the preview text as a save would, then linted. A document or a style that cannot be
    * rendered is an error finding with the reason. */
-  doc: EmailDocument;
+  doc: EmailBlock[];
 
   /** The sender email address the message goes out with (a Broadcast's `fromEmail`, else its
    * integration's), checked as a sender: a no-reply address is a warning. Leave it out for a
@@ -109,7 +109,7 @@ model EmailSchemaResult {
   rules: string[];
 
   /** A valid document to start from */
-  example: EmailDocument;
+  example: EmailBlock[];
 }
 
 @route("/emails/schema")

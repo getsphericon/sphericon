@@ -1215,11 +1215,11 @@ func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]tele
 
 // blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): null, as absent,
 // writes none, and an update keeps the stored one.
-func blocksIn(o siteapi.OptNilEmailDocument) json.RawMessage {
+func blocksIn(o siteapi.OptNilEmailBlockArray) json.RawMessage {
 	return convert.BlocksJSON(o.Value, o.Set && !o.Null)
 }
 
-func blocksPatch(o siteapi.OptNilEmailDocument) patch.Field[json.RawMessage] {
+func blocksPatch(o siteapi.OptNilEmailBlockArray) patch.Field[json.RawMessage] {
 	if !o.Set || o.Null {
 		return patch.Keep[json.RawMessage]()
 	}
@@ -1227,7 +1227,7 @@ func blocksPatch(o siteapi.OptNilEmailDocument) patch.Field[json.RawMessage] {
 }
 
 // blocksOf is a document of Email blocks a request requires.
-func blocksOf(doc siteapi.EmailDocument) json.RawMessage { return convert.BlocksJSON(doc, true) }
+func blocksOf(doc []siteapi.EmailBlock) json.RawMessage { return convert.BlocksJSON(doc, true) }
 
 // styleIn and stylePatch are a message's style: absent, a create takes the Brand kit's and an update
 // keeps the stored one.
@@ -1246,7 +1246,7 @@ func previewTextIn(o siteapi.OptPreviewText) string { return string(o.Or("")) }
 func previewTextPatch(o siteapi.OptPreviewText) patch.Field[string] { return convert.StringPatch(o) }
 
 // emailBlocksIn is the document of Email blocks of a Broadcast's create: absent writes none.
-func emailBlocksIn(doc siteapi.EmailDocument) json.RawMessage {
+func emailBlocksIn(doc []siteapi.EmailBlock) json.RawMessage {
 	return convert.BlocksJSON(doc, doc != nil)
 }
 

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteImagesUploadMutation } from '../generated/site/@tanstack/react-query.gen.ts'
-import type { EmailDocument, MessageStyle } from '../generated/site/types.gen.ts'
+import type { EmailBlock, MessageStyle } from '../generated/site/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
@@ -21,8 +21,8 @@ const EmailBlocksEditor = lazy(async () =>
 
 export interface EmailMessageEditorProps {
   // The message's document as stored, or null for a message with nothing written yet.
-  doc: EmailDocument | null
-  onChange: (doc: EmailDocument) => void
+  doc: EmailBlock[] | null
+  onChange: (doc: EmailBlock[]) => void
   // The message's style, which the editor draws the message in.
   messageStyle: MessageStyle
   // What the surface binds beyond the Channel's tags: an Automation's message also binds `event`

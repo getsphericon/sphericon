@@ -201,7 +201,7 @@ func TestSiteTemplatesCreateFromTheBlankForm(t *testing.T) {
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Blank", Subject: siteapi.NewOptString(""),
-		Doc: siteapi.OptNilEmailDocument{Set: true, Null: true},
+		Doc: siteapi.OptNilEmailBlockArray{Set: true, Null: true},
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 

@@ -15,7 +15,7 @@ import type {
   DateOccurrence,
   DateOccurrenceInput,
   DateRecurrence,
-  EmailDocument,
+  EmailBlock,
   EntryPolicy,
   EventMatcher,
   EventMatcherInput,
@@ -76,7 +76,7 @@ export interface StepDrafts {
     subject: string
     previewText: string
     style: MessageStyle | null
-    doc: EmailDocument | null
+    doc: EmailBlock[] | null
   }
   telegram: {
     integrationId: string | null

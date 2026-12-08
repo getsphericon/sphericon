@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import type { EmailDocument, SitePreviewEmailInput } from '../generated/site/types.gen.ts'
+import type { EmailBlock, SitePreviewEmailInput } from '../generated/site/types.gen.ts'
 import { zMessageStyleInput } from '../generated/site/zod.gen.ts'
 import { boundsOf } from '../utils/bounds.ts'
 import { NOTHING_BOUND } from '../utils/mergeTags.ts'
@@ -20,7 +20,7 @@ const RADIUS = boundsOf(zMessageStyleInput.shape.buttonRadius)
 // A message's content on email as a form holds it (ADR 0218): what its Preview renders, every field
 // held and the document of Email blocks null while nothing is written.
 type EmailContentValues = Omit<Required<SitePreviewEmailInput>, 'doc'> & {
-  doc: EmailDocument | null
+  doc: EmailBlock[] | null
 }
 
 const noContent: EmailContentValues = {

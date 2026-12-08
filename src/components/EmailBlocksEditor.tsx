@@ -49,7 +49,7 @@ import { IconClick } from '@tabler/icons-react'
 import { createContext, use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { EmailDocument, MessageStyle } from '../generated/site/types.gen.ts'
+import type { EmailBlock, MessageStyle } from '../generated/site/types.gen.ts'
 import { mergeTag } from '../utils/mergeTags.ts'
 import type { UploadImage } from '../utils/pictures.ts'
 
@@ -379,8 +379,8 @@ function formattingToolbarItems() {
 
 export interface EmailBlocksEditorProps {
   // The message's document as stored, or null for a message with nothing written yet.
-  initial: EmailDocument | null
-  onChange: (doc: EmailDocument) => void
+  initial: EmailBlock[] | null
+  onChange: (doc: EmailBlock[]) => void
   // The message's style: the sheet draws the message in it.
   messageStyle: MessageStyle
   // The merge tags the `{{` menu offers.

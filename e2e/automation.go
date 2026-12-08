@@ -161,11 +161,11 @@ func (w *Workspace) previewedStepInput(subject, previewText, text string) extern
 		"content": []any{map[string]any{"type": "text", "text": text, "styles": map[string]any{}}},
 	})
 	require.NoError(w.t, err)
-	var doc externalapi.EmailDocument
-	require.NoError(w.t, doc.UnmarshalJSON([]byte("["+string(block)+"]")), "the document is an array of blocks")
+	var doc []externalapi.EmailBlock
+	require.NoError(w.t, json.Unmarshal([]byte("["+string(block)+"]"), &doc), "the document is an array of blocks")
 	return externalapi.EmailStepInput{
 		Subject: subject, PreviewText: externalapi.NewOptPreviewText(externalapi.PreviewText(previewText)),
-		Doc: externalapi.NewOptNilEmailDocument(doc),
+		Doc: externalapi.NewOptNilEmailBlockArray(doc),
 	}
 }
 

@@ -3834,7 +3834,10 @@ export type CreateTemplateInput = {
    * The message's style; without one the template takes the Workspace's Brand kit
    */
   style?: MessageStyleInput;
-  doc?: EmailDocument;
+  /**
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+   */
+  doc?: Array<EmailBlock>;
 };
 
 /**
@@ -4357,7 +4360,8 @@ export type EmailAddress = string;
 /**
  * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
  * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
- * blocks: an invalid block is a 422 with every reason, never repaired.
+ * blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+ * in order, BlockNote's `Block[]` stored as the editor gives it.
  */
 export type EmailBlock = {
   [key: string]: unknown;
@@ -4430,7 +4434,10 @@ export type EmailBroadcastContentInput = {
    * Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
    */
   fromEmail?: EmailAddress | null;
-  doc?: EmailDocument;
+  /**
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+   */
+  doc?: Array<EmailBlock>;
 };
 
 /**
@@ -4488,11 +4495,6 @@ export type EmailBroadcastResource = {
 };
 
 /**
- * A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218). A read gives null while nothing is written; an input that takes null takes it as omitted.
- */
-export type EmailDocument = Array<EmailBlock>;
-
-/**
  * The email's document and style described to an agent (ADR 0218): what it writes as `doc` and
  * `style`
  */
@@ -4510,7 +4512,10 @@ export type EmailSchemaResult = {
    * Rules the server checks that a JSON Schema does not say, in words
    */
   rules: Array<string>;
-  example: EmailDocument;
+  /**
+   * A valid document to start from
+   */
+  example: Array<EmailBlock>;
 };
 
 /**
@@ -4572,7 +4577,7 @@ export type EmailStepInput = {
   /**
    * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step with nothing written yet.
    */
-  doc?: EmailDocument | null;
+  doc?: Array<EmailBlock> | null;
   /**
    * The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default
    */
@@ -6330,7 +6335,13 @@ export type LintEmailInput = {
    * The message's style. Left out, the Workspace's Brand kit's: what a save without one takes
    */
   style?: MessageStyleInput;
-  doc: EmailDocument;
+  /**
+   * The email's document: BlockNote's `Block[]` restricted to the Email blocks, as the JSON
+   * Schema `email_schema` returns describes it. It is checked and rendered to HTML with the style
+   * and the preview text as a save would, then linted. A document or a style that cannot be
+   * rendered is an error finding with the reason.
+   */
+  doc: Array<EmailBlock>;
   /**
    * The sender email address the message goes out with (a Broadcast's `fromEmail`, else its
    * integration's), checked as a sender: a no-reply address is a warning. Leave it out for a
@@ -10124,7 +10135,10 @@ export type UpdateTemplateInput = {
    * The message's style; left out, the stored style stays
    */
   style?: MessageStyleInput;
-  doc?: EmailDocument;
+  /**
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+   */
+  doc?: Array<EmailBlock>;
 };
 
 /**

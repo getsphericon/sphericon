@@ -29,13 +29,13 @@ const hiddenText = "Fr\u200bee gift"
 var hiddenWarning = []string{`<p> "Fr\u200bee gift" U+200B`}
 
 // hiddenEmailDocument is a Broadcast's document of one paragraph holding hiddenText.
-func hiddenEmailDocument(t *testing.T) siteapi.EmailDocument {
+func hiddenEmailDocument(t *testing.T) []siteapi.EmailBlock {
 	t.Helper()
-	return testhelper.Blocks[siteapi.EmailDocument](t, testhelper.ParagraphBlocks(hiddenText))
+	return testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks(hiddenText))
 }
 
 // hiddenBlocks is a Template's document of one paragraph holding hiddenText.
-func hiddenBlocks(t *testing.T) siteapi.OptNilEmailDocument {
+func hiddenBlocks(t *testing.T) siteapi.OptNilEmailBlockArray {
 	t.Helper()
 	return testhelper.SiteBlocks(t, testhelper.ParagraphBlocks(hiddenText))
 }

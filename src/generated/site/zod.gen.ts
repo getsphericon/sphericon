@@ -1095,14 +1095,10 @@ export const zEmailAddress = z.email().max(320);
 /**
  * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
  * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
- * blocks: an invalid block is a 422 with every reason, never repaired.
+ * blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+ * in order, BlockNote's `Block[]` stored as the editor gives it.
  */
 export const zEmailBlock = z.record(z.string(), z.unknown());
-
-/**
- * A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218). A read gives null while nothing is written; an input that takes null takes it as omitted.
- */
-export const zEmailDocument = z.array(zEmailBlock);
 
 /**
  * A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)
@@ -2089,7 +2085,7 @@ export const zCreateTemplateInput = z.object({
   subject: z.string().exactOptional(),
   previewText: zPreviewText.exactOptional(),
   style: zMessageStyleInput.exactOptional(),
-  doc: zEmailDocument.exactOptional()
+  doc: z.array(zEmailBlock).exactOptional()
 });
 
 /**
@@ -2103,7 +2099,7 @@ export const zEmailBroadcastContentInput = z.strictObject({
   style: zMessageStyleInput.exactOptional(),
   fromName: z.string().nullable().exactOptional(),
   fromEmail: zEmailAddress.nullable().exactOptional(),
-  doc: zEmailDocument.exactOptional()
+  doc: z.array(zEmailBlock).exactOptional()
 });
 
 /**
@@ -3217,7 +3213,7 @@ export const zSiteCreateTemplateInput = z.strictObject({
   subject: z.string().exactOptional(),
   previewText: zPreviewText.exactOptional(),
   style: zMessageStyleInput.exactOptional(),
-  doc: zEmailDocument.nullable().exactOptional()
+  doc: z.array(zEmailBlock).nullable().exactOptional()
 });
 
 /**
@@ -3287,7 +3283,7 @@ export const zSiteEmailBroadcastContentInput = z.strictObject({
   style: zMessageStyleInput,
   fromName: z.string(),
   fromEmail: z.string().max(320),
-  doc: zEmailDocument.nullable().exactOptional(),
+  doc: z.array(zEmailBlock).nullable().exactOptional(),
   body: z.unknown().exactOptional()
 });
 
@@ -3750,7 +3746,7 @@ export const zSitePostalAddress = z.object({
 export const zSitePreviewEmailInput = z.strictObject({
   previewText: zPreviewText.exactOptional(),
   style: zMessageStyleInput.exactOptional(),
-  doc: zEmailDocument
+  doc: z.array(zEmailBlock)
 });
 
 /**
@@ -4644,7 +4640,7 @@ export const zSiteUpdateTemplateInput = z.strictObject({
   subject: z.string().exactOptional(),
   previewText: zPreviewText.exactOptional(),
   style: zMessageStyleInput.exactOptional(),
-  doc: zEmailDocument.nullable().exactOptional(),
+  doc: z.array(zEmailBlock).nullable().exactOptional(),
   id: z.unknown().exactOptional(),
   body: z.unknown().exactOptional(),
   authors: z.unknown().exactOptional(),
@@ -5067,7 +5063,7 @@ export const zEmailStepInput = z.strictObject({
   subject: z.string(),
   previewText: zPreviewText.exactOptional(),
   style: zMessageStyleInput.exactOptional(),
-  doc: zEmailDocument.nullable().exactOptional(),
+  doc: z.array(zEmailBlock).nullable().exactOptional(),
   integrationId: zEntityId.nullable().exactOptional()
 });
 
@@ -7685,7 +7681,7 @@ export const zUpdateTemplateInput = z.object({
   subject: z.string().exactOptional(),
   previewText: zPreviewText.exactOptional(),
   style: zMessageStyleInput.exactOptional(),
-  doc: zEmailDocument.exactOptional()
+  doc: z.array(zEmailBlock).exactOptional()
 });
 
 /**

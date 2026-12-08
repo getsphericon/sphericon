@@ -13566,7 +13566,7 @@ type CreateTemplateInput struct {
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
 	// is a 422 with every reason and nothing is stored.
-	Doc EmailDocument `json:"doc"`
+	Doc []EmailBlock `json:"doc"`
 }
 
 // GetName returns the value of Name.
@@ -13590,7 +13590,7 @@ func (s *CreateTemplateInput) GetStyle() OptMessageStyleInput {
 }
 
 // GetDoc returns the value of Doc.
-func (s *CreateTemplateInput) GetDoc() EmailDocument {
+func (s *CreateTemplateInput) GetDoc() []EmailBlock {
 	return s.Doc
 }
 
@@ -13615,7 +13615,7 @@ func (s *CreateTemplateInput) SetStyle(val OptMessageStyleInput) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *CreateTemplateInput) SetDoc(val EmailDocument) {
+func (s *CreateTemplateInput) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 
@@ -15427,7 +15427,8 @@ type EmailAddress string
 
 // One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
 // `{ id, type, props, content, children }`, which the server checks against the schema of the Email
-// blocks: an invalid block is a 422 with every reason, never repaired.
+// blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+// in order, BlockNote's `Block[]` stored as the editor gives it.
 // Ref: #/components/schemas/EmailBlock
 type EmailBlock map[string]jx.Raw
 
@@ -15602,7 +15603,7 @@ type EmailBroadcastContentInput struct {
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
 	// is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
-	Doc EmailDocument `json:"doc"`
+	Doc []EmailBlock `json:"doc"`
 }
 
 // GetChannel returns the value of Channel.
@@ -15636,7 +15637,7 @@ func (s *EmailBroadcastContentInput) GetFromEmail() OptNilEmailAddress {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailBroadcastContentInput) GetDoc() EmailDocument {
+func (s *EmailBroadcastContentInput) GetDoc() []EmailBlock {
 	return s.Doc
 }
 
@@ -15671,7 +15672,7 @@ func (s *EmailBroadcastContentInput) SetFromEmail(val OptNilEmailAddress) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailBroadcastContentInput) SetDoc(val EmailDocument) {
+func (s *EmailBroadcastContentInput) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 
@@ -15864,8 +15865,6 @@ func (s *EmailBroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-type EmailDocument []EmailBlock
-
 // The email's document and style described to an agent (ADR 0218): what it writes as `doc` and `style`.
 // Ref: #/components/schemas/EmailSchemaResult
 type EmailSchemaResult struct {
@@ -15877,7 +15876,7 @@ type EmailSchemaResult struct {
 	// Rules the server checks that a JSON Schema does not say, in words.
 	Rules []string `json:"rules"`
 	// A valid document to start from.
-	Example EmailDocument `json:"example"`
+	Example []EmailBlock `json:"example"`
 }
 
 // GetDocument returns the value of Document.
@@ -15896,7 +15895,7 @@ func (s *EmailSchemaResult) GetRules() []string {
 }
 
 // GetExample returns the value of Example.
-func (s *EmailSchemaResult) GetExample() EmailDocument {
+func (s *EmailSchemaResult) GetExample() []EmailBlock {
 	return s.Example
 }
 
@@ -15916,7 +15915,7 @@ func (s *EmailSchemaResult) SetRules(val []string) {
 }
 
 // SetExample sets the value of Example.
-func (s *EmailSchemaResult) SetExample(val EmailDocument) {
+func (s *EmailSchemaResult) SetExample(val []EmailBlock) {
 	s.Example = val
 }
 
@@ -16042,7 +16041,7 @@ type EmailStepInput struct {
 	// the body from them, the subject and the preview text in the same save; an invalid document, style or
 	// preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step
 	// with nothing written yet.
-	Doc OptNilEmailDocument `json:"doc"`
+	Doc OptNilEmailBlockArray `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null or omitted is the Channel's
 	// default.
 	IntegrationId OptNilEntityId `json:"integrationId"`
@@ -16074,7 +16073,7 @@ func (s *EmailStepInput) GetStyle() OptMessageStyleInput {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailStepInput) GetDoc() OptNilEmailDocument {
+func (s *EmailStepInput) GetDoc() OptNilEmailBlockArray {
 	return s.Doc
 }
 
@@ -16109,7 +16108,7 @@ func (s *EmailStepInput) SetStyle(val OptMessageStyleInput) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailStepInput) SetDoc(val OptNilEmailDocument) {
+func (s *EmailStepInput) SetDoc(val OptNilEmailBlockArray) {
 	s.Doc = val
 }
 
@@ -21397,7 +21396,7 @@ type LintEmailInput struct {
 	// `email_schema` returns describes it. It is checked and rendered to HTML with the style and the
 	// preview text as a save would, then linted. A document or a style that cannot be rendered is an error
 	// finding with the reason.
-	Doc EmailDocument `json:"doc"`
+	Doc []EmailBlock `json:"doc"`
 	// The sender email address the message goes out with (a Broadcast's `fromEmail`, else its
 	// integration's), checked as a sender: a no-reply address is a warning. Leave it out for a Template,
 	// whose sender is chosen when it is sent.
@@ -21420,7 +21419,7 @@ func (s *LintEmailInput) GetStyle() OptMessageStyleInput {
 }
 
 // GetDoc returns the value of Doc.
-func (s *LintEmailInput) GetDoc() EmailDocument {
+func (s *LintEmailInput) GetDoc() []EmailBlock {
 	return s.Doc
 }
 
@@ -21445,7 +21444,7 @@ func (s *LintEmailInput) SetStyle(val OptMessageStyleInput) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *LintEmailInput) SetDoc(val EmailDocument) {
+func (s *LintEmailInput) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 
@@ -28042,57 +28041,57 @@ func (o OptNilEmailAddress) Ptr() *EmailAddress {
 	return &v
 }
 
-// NewOptNilEmailDocument returns new OptNilEmailDocument with value set to v.
-func NewOptNilEmailDocument(v EmailDocument) OptNilEmailDocument {
-	return OptNilEmailDocument{
+// NewOptNilEmailBlockArray returns new OptNilEmailBlockArray with value set to v.
+func NewOptNilEmailBlockArray(v []EmailBlock) OptNilEmailBlockArray {
+	return OptNilEmailBlockArray{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptNilEmailDocument is optional nullable EmailDocument.
-type OptNilEmailDocument struct {
-	Value EmailDocument
+// OptNilEmailBlockArray is optional nullable []EmailBlock.
+type OptNilEmailBlockArray struct {
+	Value []EmailBlock
 	Set   bool
 	Null  bool
 }
 
-// IsSet returns true if OptNilEmailDocument was set.
-func (o OptNilEmailDocument) IsSet() bool { return o.Set }
+// IsSet returns true if OptNilEmailBlockArray was set.
+func (o OptNilEmailBlockArray) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptNilEmailDocument) Reset() {
-	var v EmailDocument
+func (o *OptNilEmailBlockArray) Reset() {
+	var v []EmailBlock
 	o.Value = v
 	o.Set = false
 	o.Null = false
 }
 
 // SetTo sets value to v.
-func (o *OptNilEmailDocument) SetTo(v EmailDocument) {
+func (o *OptNilEmailBlockArray) SetTo(v []EmailBlock) {
 	o.Set = true
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o OptNilEmailDocument) IsNull() bool { return o.Null }
+func (o OptNilEmailBlockArray) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *OptNilEmailDocument) SetToNull() {
+func (o *OptNilEmailBlockArray) SetToNull() {
 	o.Set = true
 	o.Null = true
-	var v EmailDocument
+	var v []EmailBlock
 	o.Value = v
 }
 
 // IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilEmailDocument) IsEmpty() bool {
+func (o OptNilEmailBlockArray) IsEmpty() bool {
 	return !o.Set && !o.Null
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptNilEmailDocument) Get() (v EmailDocument, ok bool) {
+func (o OptNilEmailBlockArray) Get() (v []EmailBlock, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -28103,29 +28102,29 @@ func (o OptNilEmailDocument) Get() (v EmailDocument, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptNilEmailDocument) Or(d EmailDocument) EmailDocument {
+func (o OptNilEmailBlockArray) Or(d []EmailBlock) []EmailBlock {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptNilEmailDocumentFromPtr returns new OptNilEmailDocument with value set to *v.
+// NewOptNilEmailBlockArrayFromPtr returns new OptNilEmailBlockArray with value set to *v.
 //
 // A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilEmailDocument for a value omitted from the payload.
-func NewOptNilEmailDocumentFromPtr(v *EmailDocument) OptNilEmailDocument {
+// OptNilEmailBlockArray for a value omitted from the payload.
+func NewOptNilEmailBlockArrayFromPtr(v *[]EmailBlock) OptNilEmailBlockArray {
 	if v == nil {
-		return OptNilEmailDocument{
+		return OptNilEmailBlockArray{
 			Set:  true,
 			Null: true,
 		}
 	}
-	return NewOptNilEmailDocument(*v)
+	return NewOptNilEmailBlockArray(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilEmailDocument) Ptr() *EmailDocument {
+func (o OptNilEmailBlockArray) Ptr() *[]EmailBlock {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -43192,7 +43191,7 @@ type UpdateTemplateInput struct {
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
 	// is a 422 with every reason and nothing is stored.
-	Doc EmailDocument `json:"doc"`
+	Doc []EmailBlock `json:"doc"`
 }
 
 // GetRevision returns the value of Revision.
@@ -43221,7 +43220,7 @@ func (s *UpdateTemplateInput) GetStyle() OptMessageStyleInput {
 }
 
 // GetDoc returns the value of Doc.
-func (s *UpdateTemplateInput) GetDoc() EmailDocument {
+func (s *UpdateTemplateInput) GetDoc() []EmailBlock {
 	return s.Doc
 }
 
@@ -43251,7 +43250,7 @@ func (s *UpdateTemplateInput) SetStyle(val OptMessageStyleInput) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *UpdateTemplateInput) SetDoc(val EmailDocument) {
+func (s *UpdateTemplateInput) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 

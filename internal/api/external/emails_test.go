@@ -72,7 +72,7 @@ func TestExternalEmailsSendATemplateWrittenInEmailBlocks(t *testing.T) {
 	tmpl, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
 		Name: "Code", Subject: externalapi.NewOptString("Your code"),
 		PreviewText: externalapi.NewOptPreviewText("Valid for ten minutes"),
-		Doc: testhelper.Blocks[externalapi.EmailDocument](t, `[{"type":"paragraph","content":[`+
+		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[`+
 			`{"type":"text","text":"Your code is ","styles":{}},{"type":"variable","props":{"name":"code"}}]}]`),
 	})
 	require.NoError(t, err)

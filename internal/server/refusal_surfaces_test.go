@@ -280,7 +280,7 @@ func TestContentThatCannotRenderAnswers422AlikeOnBothSurfaces(t *testing.T) {
 	_, err := k.site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: "Broken", Doc: testhelper.SiteBlocks(t, broken)},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	_, err = k.ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: "Broken", Doc: testhelper.Blocks[externalapi.EmailDocument](t, broken)})
+	_, err = k.ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: "Broken", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, broken)})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 
 	assert.Equal(t, http.StatusUnprocessableEntity, k.siteAnswer.status)

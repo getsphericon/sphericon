@@ -112,7 +112,7 @@ model EmailStepInput {
   style?: MessageStyleInput;
 
   /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step with nothing written yet. */
-  doc?: EmailDocument | null;
+  doc?: EmailBlock[] | null;
 
   /** The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default */
   integrationId?: EntityId | null;

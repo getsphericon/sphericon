@@ -8131,6 +8131,17 @@ func (s *EmailSchemaResult) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if s.Example == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "example",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -8221,6 +8232,24 @@ func (s *EmailStepInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "style",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Doc.Get(); ok {
+			if err := func() error {
+				if value == nil {
+					return errors.New("nil is invalid value")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "doc",
 			Error: err,
 		})
 	}
@@ -10943,6 +10972,17 @@ func (s *LintEmailInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "style",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Doc == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "doc",
 			Error: err,
 		})
 	}

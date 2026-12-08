@@ -11,7 +11,7 @@ model SitePreviewEmailInput {
   style?: MessageStyleInput;
 
   /** The message's document of Email blocks, checked and rendered as a save does */
-  doc: EmailDocument;
+  doc: EmailBlock[];
 }
 
 /** A message's content on email rendered as a save would store it */

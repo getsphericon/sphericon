@@ -1459,8 +1459,8 @@ func broadcastStyle(c Converter, style *emailblocks.Style) siteapi.MessageStyle 
 
 // emailDocument is a stored document of Email blocks (ADR 0218) as the contract's; a message with
 // nothing written has none.
-func emailDocument(doc json.RawMessage) siteapi.EmailDocument {
-	return convert.Blocks[siteapi.EmailDocument](doc)
+func emailDocument(doc json.RawMessage) []siteapi.EmailBlock {
+	return convert.Blocks[[]siteapi.EmailBlock](doc)
 }
 
 // emailVerified derives the verified flag from the nullable timestamp.

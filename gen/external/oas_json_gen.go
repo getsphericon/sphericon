@@ -24637,7 +24637,11 @@ func (s *CreateTemplateInput) encodeFields(e *jx.Encoder) {
 	{
 		if s.Doc != nil {
 			e.FieldStart("doc")
-			s.Doc.Encode(e)
+			e.ArrStart()
+			for _, elem := range s.Doc {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
 		}
 	}
 }
@@ -24701,7 +24705,15 @@ func (s *CreateTemplateInput) Decode(d *jx.Decoder) error {
 			}
 		case "doc":
 			if err := func() error {
-				if err := s.Doc.Decode(d); err != nil {
+				s.Doc = make([]EmailBlock, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EmailBlock
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Doc = append(s.Doc, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
@@ -28949,7 +28961,11 @@ func (s *EmailBroadcastContentInput) encodeFields(e *jx.Encoder) {
 	{
 		if s.Doc != nil {
 			e.FieldStart("doc")
-			s.Doc.Encode(e)
+			e.ArrStart()
+			for _, elem := range s.Doc {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
 		}
 	}
 }
@@ -29035,7 +29051,15 @@ func (s *EmailBroadcastContentInput) Decode(d *jx.Decoder) error {
 			}
 		case "doc":
 			if err := func() error {
-				if err := s.Doc.Decode(d); err != nil {
+				s.Doc = make([]EmailBlock, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EmailBlock
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Doc = append(s.Doc, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
@@ -29398,61 +29422,6 @@ func (s *EmailBroadcastResource) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes EmailDocument as json.
-func (s EmailDocument) Encode(e *jx.Encoder) {
-	unwrapped := []EmailBlock(s)
-	if unwrapped == nil {
-		e.ArrEmpty()
-		return
-	}
-	if unwrapped != nil {
-		e.ArrStart()
-		for _, elem := range unwrapped {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-}
-
-// Decode decodes EmailDocument from json.
-func (s *EmailDocument) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode EmailDocument to nil")
-	}
-	var unwrapped []EmailBlock
-	if err := func() error {
-		unwrapped = make([]EmailBlock, 0)
-		if err := d.Arr(func(d *jx.Decoder) error {
-			var elem EmailBlock
-			if err := elem.Decode(d); err != nil {
-				return err
-			}
-			unwrapped = append(unwrapped, elem)
-			return nil
-		}); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = EmailDocument(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s EmailDocument) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EmailDocument) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *EmailSchemaResult) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -29479,10 +29448,12 @@ func (s *EmailSchemaResult) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
-		if s.Example != nil {
-			e.FieldStart("example")
-			s.Example.Encode(e)
+		e.FieldStart("example")
+		e.ArrStart()
+		for _, elem := range s.Example {
+			elem.Encode(e)
 		}
+		e.ArrEnd()
 	}
 }
 
@@ -29545,7 +29516,15 @@ func (s *EmailSchemaResult) Decode(d *jx.Decoder) error {
 		case "example":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				if err := s.Example.Decode(d); err != nil {
+				s.Example = make([]EmailBlock, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EmailBlock
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Example = append(s.Example, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
@@ -39483,10 +39462,12 @@ func (s *LintEmailInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Doc != nil {
-			e.FieldStart("doc")
-			s.Doc.Encode(e)
+		e.FieldStart("doc")
+		e.ArrStart()
+		for _, elem := range s.Doc {
+			elem.Encode(e)
 		}
+		e.ArrEnd()
 	}
 	{
 		if s.FromEmail.Set {
@@ -39546,7 +39527,15 @@ func (s *LintEmailInput) Decode(d *jx.Decoder) error {
 		case "doc":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				if err := s.Doc.Decode(d); err != nil {
+				s.Doc = make([]EmailBlock, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EmailBlock
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Doc = append(s.Doc, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
@@ -45561,8 +45550,8 @@ func (s *OptNilEmailAddress) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes EmailDocument as json.
-func (o OptNilEmailDocument) Encode(e *jx.Encoder) {
+// Encode encodes []EmailBlock as json.
+func (o OptNilEmailBlockArray) Encode(e *jx.Encoder) {
 	if !o.Set {
 		return
 	}
@@ -45570,20 +45559,24 @@ func (o OptNilEmailDocument) Encode(e *jx.Encoder) {
 		e.Null()
 		return
 	}
-	o.Value.Encode(e)
+	e.ArrStart()
+	for _, elem := range o.Value {
+		elem.Encode(e)
+	}
+	e.ArrEnd()
 }
 
-// Decode decodes EmailDocument from json.
-func (o *OptNilEmailDocument) Decode(d *jx.Decoder) error {
+// Decode decodes []EmailBlock from json.
+func (o *OptNilEmailBlockArray) Decode(d *jx.Decoder) error {
 	if o == nil {
-		return errors.New("invalid: unable to decode OptNilEmailDocument to nil")
+		return errors.New("invalid: unable to decode OptNilEmailBlockArray to nil")
 	}
 	if d.Next() == jx.Null {
 		if err := d.Null(); err != nil {
 			return err
 		}
 
-		var v EmailDocument
+		var v []EmailBlock
 		o.Value = v
 		o.Set = true
 		o.Null = true
@@ -45591,14 +45584,22 @@ func (o *OptNilEmailDocument) Decode(d *jx.Decoder) error {
 	}
 	o.Set = true
 	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
+	o.Value = make([]EmailBlock, 0)
+	if err := d.Arr(func(d *jx.Decoder) error {
+		var elem EmailBlock
+		if err := elem.Decode(d); err != nil {
+			return err
+		}
+		o.Value = append(o.Value, elem)
+		return nil
+	}); err != nil {
 		return err
 	}
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s OptNilEmailDocument) MarshalJSON() ([]byte, error) {
+func (s OptNilEmailBlockArray) MarshalJSON() ([]byte, error) {
 	if !s.Set {
 		return []byte("null"), nil
 	}
@@ -45608,7 +45609,7 @@ func (s OptNilEmailDocument) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilEmailDocument) UnmarshalJSON(data []byte) error {
+func (s *OptNilEmailBlockArray) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -72485,7 +72486,11 @@ func (s *UpdateTemplateInput) encodeFields(e *jx.Encoder) {
 	{
 		if s.Doc != nil {
 			e.FieldStart("doc")
-			s.Doc.Encode(e)
+			e.ArrStart()
+			for _, elem := range s.Doc {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
 		}
 	}
 }
@@ -72560,7 +72565,15 @@ func (s *UpdateTemplateInput) Decode(d *jx.Decoder) error {
 			}
 		case "doc":
 			if err := func() error {
-				if err := s.Doc.Decode(d); err != nil {
+				s.Doc = make([]EmailBlock, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EmailBlock
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Doc = append(s.Doc, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil

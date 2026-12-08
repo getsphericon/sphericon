@@ -844,11 +844,11 @@ func eventPropertiesIn(o externalapi.OptNilJsonObject) map[string]any {
 
 // blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): absent (nil, as
 // the generated client reads an absent array) writes none, and an update keeps the stored one.
-func blocksIn(doc externalapi.EmailDocument) json.RawMessage {
+func blocksIn(doc []externalapi.EmailBlock) json.RawMessage {
 	return convert.BlocksJSON(doc, doc != nil)
 }
 
-func blocksPatch(doc externalapi.EmailDocument) patch.Field[json.RawMessage] {
+func blocksPatch(doc []externalapi.EmailBlock) patch.Field[json.RawMessage] {
 	if doc == nil {
 		return patch.Keep[json.RawMessage]()
 	}
@@ -870,7 +870,7 @@ func previewTextPatch(o externalapi.OptPreviewText) patch.Field[string] {
 
 // nilBlocksIn is an email step's document of Email blocks (ADR 0218): null, as absent, is a step
 // with nothing written.
-func nilBlocksIn(o externalapi.OptNilEmailDocument) json.RawMessage {
+func nilBlocksIn(o externalapi.OptNilEmailBlockArray) json.RawMessage {
 	return convert.BlocksJSON(o.Value, o.Set && !o.Null)
 }
 

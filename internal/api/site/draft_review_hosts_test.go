@@ -153,7 +153,7 @@ func storeWelcomeEmailBody(t *testing.T, env *testhelper.TestEnv, i int, html st
 }
 
 // welcomeEmail is an email Step of the Welcome series, written in the editor.
-var welcomeEmail = siteapi.EmailStepInput{Subject: "Welcome", Doc: siteapi.NewOptNilEmailDocument(testhelper.ParagraphDocument[siteapi.EmailDocument]("Welcome"))}
+var welcomeEmail = siteapi.EmailStepInput{Subject: "Welcome", Doc: siteapi.NewOptNilEmailBlockArray(testhelper.ParagraphDocument[[]siteapi.EmailBlock]("Welcome"))}
 
 // An email Step's link to a new host is listed as new in the Automation's draft review, beside a
 // known host, its image and a link whose host is a merge tag. Fixture: Acme knows acme.com.

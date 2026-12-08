@@ -101,7 +101,7 @@ model SiteEmailBroadcastContentInput {
   fromEmail: string;
 
   /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
-  doc?: EmailDocument | null;
+  doc?: EmailBlock[] | null;
 }
 
 /** Telegram's content of a broadcast as its editor holds it (ADR 0203) */

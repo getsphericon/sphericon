@@ -30,7 +30,7 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 			Subject:     siteapi.NewOptString("Hi {{ first_name }}"),
 			PreviewText: siteapi.NewOptPreviewText("Our spring sale starts today"),
 			Style:       siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle)),
-			Doc:         testhelper.Blocks[siteapi.EmailDocument](t, doc),
+			Doc:         testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
 		}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
@@ -63,7 +63,7 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 	// takes with the read is not read (ADR 0206).
 	kept, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Body = []byte(`"<p>Stale</p>"`)
-		in.Content.Doc = siteapi.OptNilEmailDocument{Set: true, Null: true}
+		in.Content.Doc = siteapi.OptNilEmailBlockArray{Set: true, Null: true}
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)
 	assert.NotNil(t, kept.Content.Doc, "the response carries the document")
@@ -117,7 +117,7 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name: "Bad",
 		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{
-			Doc: testhelper.Blocks[siteapi.EmailDocument](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
+			Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 		}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
