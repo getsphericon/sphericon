@@ -1,6 +1,7 @@
 import { uniq } from 'es-toolkit'
 
 import { zStepName } from '../../generated/site/zod.gen.ts'
+import { mergeTag } from '../../utils/mergeTags.ts'
 import { allSteps, forkPaths, stepsBefore } from './definition.ts'
 import type { FlowPath, FlowStep } from './definition.ts'
 
@@ -99,7 +100,7 @@ function textsOf(value: unknown): string[] {
   }
   const variable = variableName(value)
   if (variable !== null) {
-    return [`{{ ${variable} }}`]
+    return [mergeTag(variable)]
   }
   return Object.values(value).flatMap((item) => textsOf(item))
 }

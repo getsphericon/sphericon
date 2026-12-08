@@ -11,6 +11,7 @@ import { zSiteSaveBrandKitInput } from '../generated/site/zod.gen.ts'
 import { boundsOf } from '../utils/bounds.ts'
 import { NOTHING_BOUND } from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'
+import { BLANK_STYLE } from '../utils/messageStyle.ts'
 import { EmailMessageEditor } from './EmailMessageEditor.tsx'
 import { EmailPreview } from './EmailPreview.tsx'
 
@@ -25,15 +26,7 @@ type EmailContentValues = Omit<Required<SitePreviewEmailInput>, 'doc'> & {
 
 const noContent: EmailContentValues = {
   previewText: '',
-  style: {
-    backgroundColor: '',
-    textColor: '',
-    accentColor: '',
-    buttonTextColor: '',
-    headingFont: '',
-    bodyFont: '',
-    buttonRadius: 0,
-  },
+  style: BLANK_STYLE,
   doc: null,
 }
 

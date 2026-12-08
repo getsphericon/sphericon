@@ -50,6 +50,7 @@ import { createContext, use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { EmailDocument, MessageStyle } from '../generated/site/types.gen.ts'
+import { mergeTag } from '../utils/mergeTags.ts'
 import type { UploadImage } from '../utils/pictures.ts'
 
 import { editor as editorClass } from './EmailBlocksEditor.module.css'
@@ -157,10 +158,10 @@ const Variable = createReactInlineContentSpec(
   {
     render: ({ inlineContent }) => (
       <Badge component="span" variant="light" radius="sm" tt="none">
-        {`{{ ${inlineContent.props.name} }}`}
+        {mergeTag(inlineContent.props.name)}
       </Badge>
     ),
-    toExternalHTML: ({ inlineContent }) => <span>{`{{ ${inlineContent.props.name} }}`}</span>,
+    toExternalHTML: ({ inlineContent }) => <span>{mergeTag(inlineContent.props.name)}</span>,
   },
 )
 

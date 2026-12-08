@@ -23,11 +23,7 @@ import { TelegramContentEditor } from '../../components/telegram/TelegramContent
 import { blurOf, shownError } from '../../forms/fieldState.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteBrandKitGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type {
-  BrandKitResource,
-  MessageStyle,
-  WaitUntilMomentInput,
-} from '../../generated/site/types.gen.ts'
+import type { MessageStyle, WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import {
   zHttpStepInput,
   zWaitStepInput,
@@ -37,6 +33,7 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { boundsOf, maxItemsOf } from '../../utils/bounds.ts'
 import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
+import { brandStyle } from '../../utils/messageStyle.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
 import { HttpDryRun } from './HttpStepControls.tsx'
 import { IntegrationControl } from './IntegrationControl.tsx'
@@ -89,20 +86,6 @@ function BrandedEmailPanel(props: StepFormProps<'email'>) {
   const { workspaceId } = workspaceRoute.useParams()
   const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
   return <EmailPanel {...props} messageStyle={brandStyle(kit)} />
-}
-
-// The style a message starts with: the Brand kit's (ADR 0218).
-function brandStyle(kit: BrandKitResource): MessageStyle {
-  const { backgroundColor, textColor, accentColor, buttonTextColor, headingFont, bodyFont } = kit
-  return {
-    backgroundColor,
-    textColor,
-    accentColor,
-    buttonTextColor,
-    headingFont,
-    bodyFont,
-    buttonRadius: kit.buttonRadius,
-  }
 }
 
 function EmailPanel({

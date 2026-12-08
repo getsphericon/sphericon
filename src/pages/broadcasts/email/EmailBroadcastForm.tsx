@@ -1,6 +1,6 @@
 import { Alert, Button, Group, Menu, Select, Stack, TextInput } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -13,7 +13,6 @@ import { blurOf, shownError } from '../../../forms/fieldState.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import {
   siteSendingDomainsListOptions,
-  siteTemplatesGetOptions,
   siteTemplatesListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { LintFinding } from '../../../generated/site/types.gen.ts'
@@ -23,12 +22,13 @@ import {
   zSiteUpdateEmailBroadcastInput,
 } from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useTemplateCopy } from '../../../hooks/useTemplateCopy.ts'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { maxPageSize } from '../../../utils/bounds.ts'
 import { joinEmail, splitEmail } from '../../../utils/emailAddress.ts'
 import { NOTHING_BOUND } from '../../../utils/mergeTags.ts'
+import { BLANK_STYLE } from '../../../utils/messageStyle.ts'
 import {
   BASICS,
   BroadcastShell,
@@ -57,15 +57,7 @@ const blankEmail: EmailBroadcastValues = {
     channel: 'email',
     subject: '',
     previewText: '',
-    style: {
-      backgroundColor: '',
-      textColor: '',
-      accentColor: '',
-      buttonTextColor: '',
-      headingFont: '',
-      bodyFont: '',
-      buttonRadius: 0,
-    },
+    style: BLANK_STYLE,
     fromName: '',
     fromEmail: '',
     doc: null,
@@ -153,7 +145,6 @@ export const EmailBroadcastForm = withForm({
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
     const confirm = useConfirmation()
-    const queryClient = useQueryClient()
     const content = useSelector(form.store, (state) => state.values.content)
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
     const integrations = useIntegrations('email')
@@ -178,29 +169,16 @@ export const EmailBroadcastForm = withForm({
         }),
       ).data?.items ?? []
 
-    // A copy, never a reference (ADR 0003): the Template as it is stored now is read, and its
-    // subject, preview text, style and document are written into the form; editing the Template
-    // afterwards changes nothing here. The editor reads its document once when it mounts: the
-    // copy's answer mounts it again (its key below).
-    const copy = useResourceMutation({
-      mutation: {
-        mutationFn: async (id: string) =>
-          queryClient.query({
-            ...siteTemplatesGetOptions({ path: { workspaceId, id } }),
-            staleTime: 0,
-          }),
-      },
-      invalidate: false,
-      errorTitle: t(($) => $.alerts.templateLoadErrorTitle),
-      onDone: (tpl) => {
-        form.setFieldValue('content', {
-          ...form.getFieldValue('content'),
-          ...(tpl.subject && { subject: tpl.subject }),
-          previewText: tpl.previewText,
-          style: tpl.style,
-          doc: tpl.doc,
-        })
-      },
+    // The Template's subject, preview text, style and document go into the form. The editor reads
+    // its document once when it mounts: the copy's answer mounts it again (its key below).
+    const copy = useTemplateCopy((tpl) => {
+      form.setFieldValue('content', {
+        ...form.getFieldValue('content'),
+        ...(tpl.subject && { subject: tpl.subject }),
+        previewText: tpl.previewText,
+        style: tpl.style,
+        doc: tpl.doc,
+      })
     })
 
     const { fromName, fromEmail, subject } = content

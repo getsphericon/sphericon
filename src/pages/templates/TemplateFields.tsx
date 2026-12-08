@@ -7,6 +7,7 @@ import { withForm } from '../../forms/useAppForm.ts'
 import type { BrandKitResource } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateTemplateInput } from '../../generated/site/zod.gen.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
+import { BLANK_STYLE, brandStyle } from '../../utils/messageStyle.ts'
 
 // The Template the form edits is the /site Template as it is (ADR 0203, ADR 0206): an edit starts
 // from the read Template and a create from its blanks, and Save sends the values as they are. The
@@ -27,37 +28,14 @@ export type TemplateValues = z.input<typeof templateUpdate>
 // into it as it is authored, and no document yet, which the editor makes once the message is
 // written in it.
 export function blankTemplate(kit: BrandKitResource): TemplateValues {
-  const { backgroundColor, textColor, accentColor, buttonTextColor, headingFont, bodyFont } = kit
-  return {
-    name: '',
-    subject: '',
-    previewText: '',
-    style: {
-      backgroundColor,
-      textColor,
-      accentColor,
-      buttonTextColor,
-      headingFont,
-      bodyFont,
-      buttonRadius: kit.buttonRadius,
-    },
-    doc: null,
-  }
+  return { name: '', subject: '', previewText: '', style: brandStyle(kit), doc: null }
 }
 
 const noValues: TemplateValues = {
   name: '',
   subject: '',
   previewText: '',
-  style: {
-    backgroundColor: '',
-    textColor: '',
-    accentColor: '',
-    buttonTextColor: '',
-    headingFont: '',
-    bodyFont: '',
-    buttonRadius: 0,
-  },
+  style: BLANK_STYLE,
   doc: null,
 }
 

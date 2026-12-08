@@ -1,24 +1,22 @@
 import { Button, Group, Menu, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EmailContentFields } from '../../components/EmailContentFields.tsx'
 import { withForm } from '../../forms/useAppForm.ts'
-import {
-  siteTemplatesGetOptions,
-  siteTemplatesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteTemplatesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { EmailDocument, MessageStyle } from '../../generated/site/types.gen.ts'
 import { zSiteTemplatesListQuery } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useTemplateCopy } from '../../hooks/useTemplateCopy.ts'
 import { useUploadGuard } from '../../hooks/useUploadGuard.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
+import { BLANK_STYLE } from '../../utils/messageStyle.ts'
 
 // An email step's panel as its form holds it: the draft, its style given (the Brand kit's for a new
 // step).
@@ -34,15 +32,7 @@ const noValues: EmailStepValues = {
   integrationId: null,
   subject: '',
   previewText: '',
-  style: {
-    backgroundColor: '',
-    textColor: '',
-    accentColor: '',
-    buttonTextColor: '',
-    headingFont: '',
-    bodyFont: '',
-    buttonRadius: 0,
-  },
+  style: BLANK_STYLE,
   doc: null,
 }
 
@@ -57,7 +47,6 @@ export const MessageControl = withForm({
     const [opened, { open, close }] = useDisclosure(false)
     const { workspaceId } = workspaceRoute.useParams()
     const confirm = useConfirmation()
-    const queryClient = useQueryClient()
     const written = useSelector(form.store, (state) => state.values.doc !== null)
     // Closing the dialog takes the editor away, and with it the address an upload puts into the
     // message: the dialog stays open until the upload answers. (A Save while one uploads is refused
@@ -80,28 +69,15 @@ export const MessageControl = withForm({
         enabled: opened,
       }).data?.items ?? []
 
-    // A copy, never a reference (ADR 0003): the Template as it is stored now is read, and its
-    // subject, preview text, style and document are written into the step; editing the Template
-    // afterwards changes nothing here.
-    const copy = useResourceMutation({
-      mutation: {
-        mutationFn: async (id: string) =>
-          queryClient.query({
-            ...siteTemplatesGetOptions({ path: { workspaceId, id } }),
-            staleTime: 0,
-          }),
-      },
-      invalidate: false,
-      errorTitle: t(($) => $.alerts.templateLoadErrorTitle),
-      onDone: (tpl) => {
-        if (tpl.subject !== '') {
-          form.setFieldValue('subject', tpl.subject)
-        }
-        form.setFieldValue('previewText', tpl.previewText)
-        form.setFieldValue('style', tpl.style)
-        form.setFieldValue('doc', tpl.doc)
-        setCopies((n) => n + 1)
-      },
+    // The Template's subject, preview text, style and document go into the step.
+    const copy = useTemplateCopy((tpl) => {
+      if (tpl.subject !== '') {
+        form.setFieldValue('subject', tpl.subject)
+      }
+      form.setFieldValue('previewText', tpl.previewText)
+      form.setFieldValue('style', tpl.style)
+      form.setFieldValue('doc', tpl.doc)
+      setCopies((n) => n + 1)
     })
 
     // It replaces what is written, so a message that has content asks first.

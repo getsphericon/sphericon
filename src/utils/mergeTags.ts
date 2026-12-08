@@ -128,8 +128,8 @@ export function channelTags(channel: IntegrationChannel, bound: BoundTags): read
   return [...CONTACT_TAGS, ...own.before, ...bound.tags, ...own.after]
 }
 
-// A merge tag as it is written in a message's text.
-function mergeTag(name: string): string {
+// A merge tag as it is written in a message's text, the Liquid output of the tag's name.
+export function mergeTag(name: string): string {
   return `{{ ${name} }}`
 }
 
