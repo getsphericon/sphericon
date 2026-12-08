@@ -729,6 +729,30 @@ func (f OrderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrderMutation", m)
 }
 
+// The OrderFactFunc type is an adapter to allow the use of ordinary
+// function as OrderFact mutator.
+type OrderFactFunc func(context.Context, *ent.OrderFactMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrderFactFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrderFactMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrderFactMutation", m)
+}
+
+// The OrderFactIdentityFunc type is an adapter to allow the use of ordinary
+// function as OrderFactIdentity mutator.
+type OrderFactIdentityFunc func(context.Context, *ent.OrderFactIdentityMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrderFactIdentityFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrderFactIdentityMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrderFactIdentityMutation", m)
+}
+
 // The OrderMovementFunc type is an adapter to allow the use of ordinary
 // function as OrderMovement mutator.
 type OrderMovementFunc func(context.Context, *ent.OrderMovementMutation) (ent.Value, error)

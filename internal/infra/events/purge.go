@@ -29,8 +29,8 @@ type QueuePurger interface {
 	// the Contact by id or by one of its destinations, an address (matched case-insensitively), a
 	// phone number or a Telegram user id, as the event's email, phone or Destination, in any state but running: queued, retrying and discarded ones alike. A running
 	// (or locked) job is left to finish: a consumer that loads the Contact finds it gone, and one
-	// that only writes into the Workspace (the suppression, the orders, the Audit log, the Erasures
-	// stream) runs to its end.
+	// that only writes into the Workspace (the suppression, the Audit log, the Erasures stream)
+	// runs to its end. Financial jobs contain no personal envelope and survive in every state.
 	PurgeEventJobs(ctx context.Context, workspaceID, contactID int64, destinations []string) error
 	// PurgeJobs deletes the river jobs of kind of the Workspace whose args integer field key is
 	// one of ids.

@@ -2199,6 +2199,7 @@ var (
 		{Name: "properties", Type: field.TypeJSON},
 		{Name: "event_id", Type: field.TypeString},
 		{Name: "occurred_at", Type: field.TypeTime},
+		{Name: "submicro_nanos", Type: field.TypeInt16, Default: 0},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// HeldOrderEventsTable holds the schema information for the "held_order_events" table.
@@ -2209,7 +2210,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "held_order_events_workspaces_held_order_events",
-				Columns:    []*schema.Column{HeldOrderEventsColumns[8]},
+				Columns:    []*schema.Column{HeldOrderEventsColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2218,12 +2219,12 @@ var (
 			{
 				Name:    "heldorderevent_workspace_id_event_id",
 				Unique:  true,
-				Columns: []*schema.Column{HeldOrderEventsColumns[8], HeldOrderEventsColumns[6]},
+				Columns: []*schema.Column{HeldOrderEventsColumns[9], HeldOrderEventsColumns[6]},
 			},
 			{
 				Name:    "heldorderevent_workspace_id_order_id",
 				Unique:  false,
-				Columns: []*schema.Column{HeldOrderEventsColumns[8], HeldOrderEventsColumns[3]},
+				Columns: []*schema.Column{HeldOrderEventsColumns[9], HeldOrderEventsColumns[3]},
 			},
 		},
 	}
@@ -2924,16 +2925,105 @@ var (
 			},
 		},
 	}
+	// OrderFactsColumns holds the columns for the "order_facts" table.
+	OrderFactsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "version", Type: field.TypeInt, Default: 1},
+		{Name: "order_key", Type: field.TypeString},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"completed", "updated", "refunded", "cancelled"}},
+		{Name: "amount", Type: field.TypeInt64, Nullable: true},
+		{Name: "currency", Type: field.TypeString},
+		{Name: "occurred_at", Type: field.TypeTime},
+		{Name: "submicro_nanos", Type: field.TypeInt16, Default: 0},
+		{Name: "event_key", Type: field.TypeString},
+		{Name: "refund_key", Type: field.TypeString, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// OrderFactsTable holds the schema information for the "order_facts" table.
+	OrderFactsTable = &schema.Table{
+		Name:       "order_facts",
+		Columns:    OrderFactsColumns,
+		PrimaryKey: []*schema.Column{OrderFactsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "order_facts_workspaces_order_facts",
+				Columns:    []*schema.Column{OrderFactsColumns[12]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "orderfact_workspace_id_event_key",
+				Unique:  true,
+				Columns: []*schema.Column{OrderFactsColumns[12], OrderFactsColumns[10]},
+			},
+			{
+				Name:    "orderfact_workspace_id_order_key_refund_key",
+				Unique:  true,
+				Columns: []*schema.Column{OrderFactsColumns[12], OrderFactsColumns[4], OrderFactsColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "refund_key IS NOT NULL",
+				},
+			},
+			{
+				Name:    "orderfact_workspace_id_order_key",
+				Unique:  true,
+				Columns: []*schema.Column{OrderFactsColumns[12], OrderFactsColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "kind = 'completed'",
+				},
+			},
+			{
+				Name:    "orderfact_workspace_id_order_key_occurred_at_event_key",
+				Unique:  false,
+				Columns: []*schema.Column{OrderFactsColumns[12], OrderFactsColumns[4], OrderFactsColumns[8], OrderFactsColumns[10]},
+			},
+		},
+	}
+	// OrderFactIdentitiesColumns holds the columns for the "order_fact_identities" table.
+	OrderFactIdentitiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "identity_key", Type: field.TypeString},
+		{Name: "fingerprint", Type: field.TypeString},
+		{Name: "currency", Type: field.TypeString, Nullable: true},
+		{Name: "occurrence_time", Type: field.TypeString},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// OrderFactIdentitiesTable holds the schema information for the "order_fact_identities" table.
+	OrderFactIdentitiesTable = &schema.Table{
+		Name:       "order_fact_identities",
+		Columns:    OrderFactIdentitiesColumns,
+		PrimaryKey: []*schema.Column{OrderFactIdentitiesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "order_fact_identities_workspaces_order_fact_identities",
+				Columns:    []*schema.Column{OrderFactIdentitiesColumns[7]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "orderfactidentity_workspace_id_identity_key",
+				Unique:  true,
+				Columns: []*schema.Column{OrderFactIdentitiesColumns[7], OrderFactIdentitiesColumns[3]},
+			},
+		},
+	}
 	// OrderMovementsColumns holds the columns for the "order_movements" table.
 	OrderMovementsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "kind", Type: field.TypeEnum, Enums: []string{"completed", "updated", "refunded", "cancelled"}},
+		{Name: "currency", Type: field.TypeString},
 		{Name: "amount", Type: field.TypeInt64},
 		{Name: "occurred_at", Type: field.TypeTime},
-		{Name: "refund_id", Type: field.TypeString, Nullable: true},
-		{Name: "event_id", Type: field.TypeString, Nullable: true},
 		{Name: "order_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -2945,13 +3035,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "order_movements_orders_movements",
-				Columns:    []*schema.Column{OrderMovementsColumns[8]},
+				Columns:    []*schema.Column{OrderMovementsColumns[7]},
 				RefColumns: []*schema.Column{OrdersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "order_movements_workspaces_order_movements",
-				Columns:    []*schema.Column{OrderMovementsColumns[9]},
+				Columns:    []*schema.Column{OrderMovementsColumns[8]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2960,28 +3050,12 @@ var (
 			{
 				Name:    "ordermovement_workspace_id_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[5]},
+				Columns: []*schema.Column{OrderMovementsColumns[8], OrderMovementsColumns[6]},
 			},
 			{
 				Name:    "ordermovement_workspace_id_order_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[8]},
-			},
-			{
-				Name:    "ordermovement_workspace_id_order_id_refund_id",
-				Unique:  true,
-				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[8], OrderMovementsColumns[6]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "refund_id IS NOT NULL",
-				},
-			},
-			{
-				Name:    "ordermovement_workspace_id_event_id",
-				Unique:  true,
-				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[7]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "event_id IS NOT NULL",
-				},
+				Columns: []*schema.Column{OrderMovementsColumns[8], OrderMovementsColumns[7]},
 			},
 		},
 	}
@@ -4893,6 +4967,8 @@ var (
 		OauthCodesTable,
 		OauthRefreshTokensTable,
 		OrdersTable,
+		OrderFactsTable,
+		OrderFactIdentitiesTable,
 		OrderMovementsTable,
 		OutboundMessagesTable,
 		PasskeysTable,
@@ -5231,6 +5307,14 @@ func init() {
 	OrdersTable.ForeignKeys[4].RefTable = WorkspacesTable
 	OrdersTable.Annotation = &entsql.Annotation{
 		Table: "orders",
+	}
+	OrderFactsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	OrderFactsTable.Annotation = &entsql.Annotation{
+		Table: "order_facts",
+	}
+	OrderFactIdentitiesTable.ForeignKeys[0].RefTable = WorkspacesTable
+	OrderFactIdentitiesTable.Annotation = &entsql.Annotation{
+		Table: "order_fact_identities",
 	}
 	OrderMovementsTable.ForeignKeys[0].RefTable = OrdersTable
 	OrderMovementsTable.ForeignKeys[1].RefTable = WorkspacesTable

@@ -31,6 +31,8 @@ const (
 	FieldEventID = "event_id"
 	// FieldOccurredAt holds the string denoting the occurred_at field in the database.
 	FieldOccurredAt = "occurred_at"
+	// FieldSubmicroNanos holds the string denoting the submicro_nanos field in the database.
+	FieldSubmicroNanos = "submicro_nanos"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// Table holds the table name of the heldorderevent in the database.
@@ -55,6 +57,7 @@ var Columns = []string{
 	FieldProperties,
 	FieldEventID,
 	FieldOccurredAt,
+	FieldSubmicroNanos,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -78,6 +81,8 @@ var (
 	OrderIDValidator func(string) error
 	// EventIDValidator is a validator for the "event_id" field. It is called by the builders before save.
 	EventIDValidator func(string) error
+	// DefaultSubmicroNanos holds the default value on creation for the "submicro_nanos" field.
+	DefaultSubmicroNanos int16
 )
 
 // Kind defines the type for the "kind" enum field.
@@ -145,6 +150,11 @@ func ByEventID(opts ...sql.OrderTermOption) OrderOption {
 // ByOccurredAt orders the results by the occurred_at field.
 func ByOccurredAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOccurredAt, opts...).ToFunc()
+}
+
+// BySubmicroNanos orders the results by the submicro_nanos field.
+func BySubmicroNanos(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSubmicroNanos, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

@@ -81,10 +81,12 @@ Sphericon's.
   A daily revenue report can then filter and sum movements directly. Changing the Workspace's
   Reporting currency changes which movements qualify for the sum.
 - **Time and order are the sender's, within the rules of Backfill.** A movement is dated at its
-  Event's `occurredAt`. Facts of one Order are interpreted by `(occurredAt, eventId)`, with the
-  stable Event identity breaking equal times deterministically; delivery order decides neither
-  the current total nor historical daily amounts. An identity assigned when the source supplies
-  none stays the same for that accepted fact. No source revision is required. The id tie-breaker
+  Event's `occurredAt`. Facts of one Order are interpreted by occurrence time, with their
+  opaque financial keys breaking equal times deterministically. The completion uses the
+  Order identity, a named refund uses its identity within the Order, and every other fact uses
+  its source Event identity. Retries with different client IDs share one ordering key, so
+  delivery order changes neither the current total nor historical daily amounts. An identity
+  assigned when the source supplies none stays the same for that accepted fact. No source revision is required. The id tie-breaker
   is an explicit convention, not a claim to recover a source sequence absent from the input.
   A late fact rebuilds the affected movements and their Report days, even after they were shown;
   it does not publish the source Event again or repeat its marketing reactions.

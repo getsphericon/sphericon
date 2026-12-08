@@ -70,6 +70,12 @@ func (_c *OrderMovementCreate) SetKind(v ordermovement.Kind) *OrderMovementCreat
 	return _c
 }
 
+// SetCurrency sets the "currency" field.
+func (_c *OrderMovementCreate) SetCurrency(v string) *OrderMovementCreate {
+	_c.mutation.SetCurrency(v)
+	return _c
+}
+
 // SetAmount sets the "amount" field.
 func (_c *OrderMovementCreate) SetAmount(v int64) *OrderMovementCreate {
 	_c.mutation.SetAmount(v)
@@ -79,34 +85,6 @@ func (_c *OrderMovementCreate) SetAmount(v int64) *OrderMovementCreate {
 // SetOccurredAt sets the "occurred_at" field.
 func (_c *OrderMovementCreate) SetOccurredAt(v time.Time) *OrderMovementCreate {
 	_c.mutation.SetOccurredAt(v)
-	return _c
-}
-
-// SetRefundID sets the "refund_id" field.
-func (_c *OrderMovementCreate) SetRefundID(v string) *OrderMovementCreate {
-	_c.mutation.SetRefundID(v)
-	return _c
-}
-
-// SetNillableRefundID sets the "refund_id" field if the given value is not nil.
-func (_c *OrderMovementCreate) SetNillableRefundID(v *string) *OrderMovementCreate {
-	if v != nil {
-		_c.SetRefundID(*v)
-	}
-	return _c
-}
-
-// SetEventID sets the "event_id" field.
-func (_c *OrderMovementCreate) SetEventID(v string) *OrderMovementCreate {
-	_c.mutation.SetEventID(v)
-	return _c
-}
-
-// SetNillableEventID sets the "event_id" field if the given value is not nil.
-func (_c *OrderMovementCreate) SetNillableEventID(v *string) *OrderMovementCreate {
-	if v != nil {
-		_c.SetEventID(*v)
-	}
 	return _c
 }
 
@@ -193,21 +171,19 @@ func (_c *OrderMovementCreate) check() error {
 			return &ValidationError{Name: "kind", err: fmt.Errorf(`ent: validator failed for field "OrderMovement.kind": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.Currency(); !ok {
+		return &ValidationError{Name: "currency", err: errors.New(`ent: missing required field "OrderMovement.currency"`)}
+	}
+	if v, ok := _c.mutation.Currency(); ok {
+		if err := ordermovement.CurrencyValidator(v); err != nil {
+			return &ValidationError{Name: "currency", err: fmt.Errorf(`ent: validator failed for field "OrderMovement.currency": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Amount(); !ok {
 		return &ValidationError{Name: "amount", err: errors.New(`ent: missing required field "OrderMovement.amount"`)}
 	}
 	if _, ok := _c.mutation.OccurredAt(); !ok {
 		return &ValidationError{Name: "occurred_at", err: errors.New(`ent: missing required field "OrderMovement.occurred_at"`)}
-	}
-	if v, ok := _c.mutation.RefundID(); ok {
-		if err := ordermovement.RefundIDValidator(v); err != nil {
-			return &ValidationError{Name: "refund_id", err: fmt.Errorf(`ent: validator failed for field "OrderMovement.refund_id": %w`, err)}
-		}
-	}
-	if v, ok := _c.mutation.EventID(); ok {
-		if err := ordermovement.EventIDValidator(v); err != nil {
-			return &ValidationError{Name: "event_id", err: fmt.Errorf(`ent: validator failed for field "OrderMovement.event_id": %w`, err)}
-		}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "OrderMovement.workspace"`)}
@@ -260,6 +236,10 @@ func (_c *OrderMovementCreate) createSpec() (*OrderMovement, *sqlgraph.CreateSpe
 		_spec.SetField(ordermovement.FieldKind, field.TypeEnum, value)
 		_node.Kind = value
 	}
+	if value, ok := _c.mutation.Currency(); ok {
+		_spec.SetField(ordermovement.FieldCurrency, field.TypeString, value)
+		_node.Currency = value
+	}
 	if value, ok := _c.mutation.Amount(); ok {
 		_spec.SetField(ordermovement.FieldAmount, field.TypeInt64, value)
 		_node.Amount = value
@@ -267,14 +247,6 @@ func (_c *OrderMovementCreate) createSpec() (*OrderMovement, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.OccurredAt(); ok {
 		_spec.SetField(ordermovement.FieldOccurredAt, field.TypeTime, value)
 		_node.OccurredAt = value
-	}
-	if value, ok := _c.mutation.RefundID(); ok {
-		_spec.SetField(ordermovement.FieldRefundID, field.TypeString, value)
-		_node.RefundID = &value
-	}
-	if value, ok := _c.mutation.EventID(); ok {
-		_spec.SetField(ordermovement.FieldEventID, field.TypeString, value)
-		_node.EventID = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -412,17 +384,14 @@ func (u *OrderMovementUpsertOne) UpdateNewValues() *OrderMovementUpsertOne {
 		if _, exists := u.create.mutation.Kind(); exists {
 			s.SetIgnore(ordermovement.FieldKind)
 		}
+		if _, exists := u.create.mutation.Currency(); exists {
+			s.SetIgnore(ordermovement.FieldCurrency)
+		}
 		if _, exists := u.create.mutation.Amount(); exists {
 			s.SetIgnore(ordermovement.FieldAmount)
 		}
 		if _, exists := u.create.mutation.OccurredAt(); exists {
 			s.SetIgnore(ordermovement.FieldOccurredAt)
-		}
-		if _, exists := u.create.mutation.RefundID(); exists {
-			s.SetIgnore(ordermovement.FieldRefundID)
-		}
-		if _, exists := u.create.mutation.EventID(); exists {
-			s.SetIgnore(ordermovement.FieldEventID)
 		}
 	}))
 	return u
@@ -674,17 +643,14 @@ func (u *OrderMovementUpsertBulk) UpdateNewValues() *OrderMovementUpsertBulk {
 			if _, exists := b.mutation.Kind(); exists {
 				s.SetIgnore(ordermovement.FieldKind)
 			}
+			if _, exists := b.mutation.Currency(); exists {
+				s.SetIgnore(ordermovement.FieldCurrency)
+			}
 			if _, exists := b.mutation.Amount(); exists {
 				s.SetIgnore(ordermovement.FieldAmount)
 			}
 			if _, exists := b.mutation.OccurredAt(); exists {
 				s.SetIgnore(ordermovement.FieldOccurredAt)
-			}
-			if _, exists := b.mutation.RefundID(); exists {
-				s.SetIgnore(ordermovement.FieldRefundID)
-			}
-			if _, exists := b.mutation.EventID(); exists {
-				s.SetIgnore(ordermovement.FieldEventID)
 			}
 		}
 	}))

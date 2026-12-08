@@ -25,14 +25,12 @@ const (
 	FieldOrderID = "order_id"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
+	// FieldCurrency holds the string denoting the currency field in the database.
+	FieldCurrency = "currency"
 	// FieldAmount holds the string denoting the amount field in the database.
 	FieldAmount = "amount"
 	// FieldOccurredAt holds the string denoting the occurred_at field in the database.
 	FieldOccurredAt = "occurred_at"
-	// FieldRefundID holds the string denoting the refund_id field in the database.
-	FieldRefundID = "refund_id"
-	// FieldEventID holds the string denoting the event_id field in the database.
-	FieldEventID = "event_id"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeOrder holds the string denoting the order edge name in mutations.
@@ -63,10 +61,9 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldOrderID,
 	FieldKind,
+	FieldCurrency,
 	FieldAmount,
 	FieldOccurredAt,
-	FieldRefundID,
-	FieldEventID,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -86,10 +83,8 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
-	// RefundIDValidator is a validator for the "refund_id" field. It is called by the builders before save.
-	RefundIDValidator func(string) error
-	// EventIDValidator is a validator for the "event_id" field. It is called by the builders before save.
-	EventIDValidator func(string) error
+	// CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
+	CurrencyValidator func(string) error
 )
 
 // Kind defines the type for the "kind" enum field.
@@ -150,6 +145,11 @@ func ByKind(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKind, opts...).ToFunc()
 }
 
+// ByCurrency orders the results by the currency field.
+func ByCurrency(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCurrency, opts...).ToFunc()
+}
+
 // ByAmount orders the results by the amount field.
 func ByAmount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAmount, opts...).ToFunc()
@@ -158,16 +158,6 @@ func ByAmount(opts ...sql.OrderTermOption) OrderOption {
 // ByOccurredAt orders the results by the occurred_at field.
 func ByOccurredAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOccurredAt, opts...).ToFunc()
-}
-
-// ByRefundID orders the results by the refund_id field.
-func ByRefundID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRefundID, opts...).ToFunc()
-}
-
-// ByEventID orders the results by the event_id field.
-func ByEventID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEventID, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

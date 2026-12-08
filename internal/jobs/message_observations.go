@@ -28,9 +28,9 @@ func observesMessage(p events.Published) bool {
 	_, ok := outboundmessages.ObservationOf(p.Envelope, p.Event)
 	return ok
 }
-func observeMessage(p events.Published) river.JobArgs {
+func observeMessage(p events.Published) (river.JobArgs, error) {
 	observation, _ := outboundmessages.ObservationOf(p.Envelope, p.Event)
-	return MessageObservationArgs{WorkspaceID: p.Envelope.WorkspaceID, Observation: observation}
+	return MessageObservationArgs{WorkspaceID: p.Envelope.WorkspaceID, Observation: observation}, nil
 }
 
 type MessageObservationWorker struct {

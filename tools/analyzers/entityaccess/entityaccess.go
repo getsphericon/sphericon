@@ -138,6 +138,8 @@ var owners = map[string]string{
 	"OAuthCode":                     "internal/domain/identity/oauthclients",
 	"OAuthRefreshToken":             "internal/domain/identity/apitokens",
 	"Order":                         "internal/domain/contacts/orders",
+	"OrderFact":                     "internal/domain/contacts/orders",
+	"OrderFactIdentity":             "internal/domain/contacts/orders",
 	"OrderMovement":                 "internal/domain/contacts/orders",
 	"OutboundMessage":               "internal/domain/sending/outboundmessages",
 	"Passkey":                       "internal/domain/identity/passkeys",

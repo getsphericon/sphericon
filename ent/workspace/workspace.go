@@ -111,6 +111,10 @@ const (
 	EdgeOrders = "orders"
 	// EdgeOrderMovements holds the string denoting the order_movements edge name in mutations.
 	EdgeOrderMovements = "order_movements"
+	// EdgeOrderFacts holds the string denoting the order_facts edge name in mutations.
+	EdgeOrderFacts = "order_facts"
+	// EdgeOrderFactIdentities holds the string denoting the order_fact_identities edge name in mutations.
+	EdgeOrderFactIdentities = "order_fact_identities"
 	// EdgeHeldOrderEvents holds the string denoting the held_order_events edge name in mutations.
 	EdgeHeldOrderEvents = "held_order_events"
 	// EdgeVisitors holds the string denoting the visitors edge name in mutations.
@@ -327,6 +331,20 @@ const (
 	OrderMovementsInverseTable = "order_movements"
 	// OrderMovementsColumn is the table column denoting the order_movements relation/edge.
 	OrderMovementsColumn = "workspace_id"
+	// OrderFactsTable is the table that holds the order_facts relation/edge.
+	OrderFactsTable = "order_facts"
+	// OrderFactsInverseTable is the table name for the OrderFact entity.
+	// It exists in this package in order to avoid circular dependency with the "orderfact" package.
+	OrderFactsInverseTable = "order_facts"
+	// OrderFactsColumn is the table column denoting the order_facts relation/edge.
+	OrderFactsColumn = "workspace_id"
+	// OrderFactIdentitiesTable is the table that holds the order_fact_identities relation/edge.
+	OrderFactIdentitiesTable = "order_fact_identities"
+	// OrderFactIdentitiesInverseTable is the table name for the OrderFactIdentity entity.
+	// It exists in this package in order to avoid circular dependency with the "orderfactidentity" package.
+	OrderFactIdentitiesInverseTable = "order_fact_identities"
+	// OrderFactIdentitiesColumn is the table column denoting the order_fact_identities relation/edge.
+	OrderFactIdentitiesColumn = "workspace_id"
 	// HeldOrderEventsTable is the table that holds the held_order_events relation/edge.
 	HeldOrderEventsTable = "held_order_events"
 	// HeldOrderEventsInverseTable is the table name for the HeldOrderEvent entity.
@@ -1294,6 +1312,34 @@ func ByOrderMovementsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByOrderMovements(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newOrderMovementsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByOrderFactsCount orders the results by order_facts count.
+func ByOrderFactsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOrderFactsStep(), opts...)
+	}
+}
+
+// ByOrderFacts orders the results by order_facts terms.
+func ByOrderFacts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrderFactsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByOrderFactIdentitiesCount orders the results by order_fact_identities count.
+func ByOrderFactIdentitiesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOrderFactIdentitiesStep(), opts...)
+	}
+}
+
+// ByOrderFactIdentities orders the results by order_fact_identities terms.
+func ByOrderFactIdentities(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrderFactIdentitiesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2283,6 +2329,20 @@ func newOrderMovementsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, OrderMovementsTable, OrderMovementsColumn),
 	)
 }
+func newOrderFactsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrderFactsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OrderFactsTable, OrderFactsColumn),
+	)
+}
+func newOrderFactIdentitiesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrderFactIdentitiesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OrderFactIdentitiesTable, OrderFactIdentitiesColumn),
+	)
+}
 func newHeldOrderEventsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2790,6 +2850,14 @@ const (
 	ReadsOf_HasOrderMovementsWith                 = "OrderMovement"
 	ReadsOf_ByOrderMovementsCount                 = "OrderMovement"
 	ReadsOf_ByOrderMovements                      = "OrderMovement"
+	ReadsOf_HasOrderFacts                         = "OrderFact"
+	ReadsOf_HasOrderFactsWith                     = "OrderFact"
+	ReadsOf_ByOrderFactsCount                     = "OrderFact"
+	ReadsOf_ByOrderFacts                          = "OrderFact"
+	ReadsOf_HasOrderFactIdentities                = "OrderFactIdentity"
+	ReadsOf_HasOrderFactIdentitiesWith            = "OrderFactIdentity"
+	ReadsOf_ByOrderFactIdentitiesCount            = "OrderFactIdentity"
+	ReadsOf_ByOrderFactIdentities                 = "OrderFactIdentity"
 	ReadsOf_HasHeldOrderEvents                    = "HeldOrderEvent"
 	ReadsOf_HasHeldOrderEventsWith                = "HeldOrderEvent"
 	ReadsOf_ByHeldOrderEventsCount                = "HeldOrderEvent"

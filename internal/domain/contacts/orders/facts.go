@@ -1,0 +1,130 @@
+package orders
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"slices"
+	"time"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/orderfact"
+	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
+)
+
+// financialKey keeps a customer-supplied identifier out of financial history. Quoting each
+// variable-length component distinguishes every scope even when the shop uses delimiters in IDs.
+func financialKey(workspaceID int64, namespace, id string) string {
+	sum := sha256.Sum256(fmt.Appendf(nil, "%d:%q:%q", workspaceID, namespace, id))
+	return hex.EncodeToString(sum[:])
+}
+
+func (p Parsed) refundKey(workspaceID int64) string {
+	if p.RefundID == "" {
+		return ""
+	}
+	return financialKey(workspaceID, "refund:"+p.OrderID, p.RefundID)
+}
+
+// A purchase correction replaces the purchase amount. Each refund remains in force and a
+// cancellation closes the Order, whatever later purchase corrections say.
+type balance struct {
+	purchase  int64
+	refunded  int64
+	cancelled bool
+}
+
+func (b *balance) apply(kind orderfact.Kind, amount *int64) {
+	switch kind {
+	case orderfact.KindCompleted, orderfact.KindUpdated:
+		b.purchase = *amount
+	case orderfact.KindRefunded:
+		// No purchase can exceed MaxMinor. Cap only the running sum to prevent overflow;
+		// every individual refund is retained in full.
+		b.refunded = min(money.MaxMinor, b.refunded+*amount)
+	case orderfact.KindCancelled:
+		b.cancelled = true
+	}
+}
+
+func (b *balance) net() int64 {
+	if b.cancelled {
+		return 0
+	}
+	return max(b.purchase-b.refunded, 0)
+}
+
+// sourceTime splits an instant without rounding across a Report day or losing the order of
+// two shop facts in the same PostgreSQL microsecond.
+func sourceTime(at time.Time) (micro time.Time, nanos int16) {
+	return at.Truncate(time.Microsecond), int16(at.Nanosecond() % int(time.Microsecond))
+}
+
+func recordFact(ctx context.Context, s *ent.Scoped, ord *ent.Order, kind orderfact.Kind, p Parsed, eventKey string, at time.Time) error {
+	orderKey := financialKey(s.WorkspaceID(), "order", ord.OrderID)
+	micro, nanos := sourceTime(at)
+	create := s.OrderFact().Create().SetOrderKey(orderKey).SetKind(kind).
+		SetCurrency(ord.Currency).SetEventKey(eventKey).SetOccurredAt(micro).SetSubmicroNanos(nanos)
+	if p.Decimal != "" {
+		create.SetAmount(p.Total)
+	}
+	if p.RefundID != "" {
+		create.SetRefundKey(p.RefundID)
+	}
+	// Any of the Event, completion and refund identities makes this a redelivery.
+	inserted, err := db.Inserted(create.OnConflictColumns().DoNothing().Exec(ctx))
+	if err != nil {
+		return fmt.Errorf("retain the %s fact of order %q: %w", kind, ord.OrderID, err)
+	}
+	if !inserted {
+		return nil
+	}
+	return restate(ctx, s, ord, orderKey, micro)
+}
+
+// restate runs inside the worker's Order transaction. Only movements at or after the new
+// fact can change. Earlier facts still supply the balance at the start of that interval.
+func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, orderKey string, since time.Time) error {
+	facts, err := s.OrderFact().Query().Where(orderfact.OrderKey(orderKey)).
+		Order(ent.Asc(orderfact.FieldOccurredAt, orderfact.FieldSubmicroNanos, orderfact.FieldEventKey)).All(ctx)
+	if err != nil {
+		return fmt.Errorf("read the financial history of order %q: %w", ord.OrderID, err)
+	}
+	var opening int64
+	for _, fact := range facts {
+		if fact.Kind == orderfact.KindCompleted {
+			opening = *fact.Amount
+			break
+		}
+	}
+	if _, err := s.OrderMovement().Delete().Where(ordermovement.OrderID(ord.ID), ordermovement.OccurredAtGTE(since)).Exec(ctx); err != nil {
+		return fmt.Errorf("clear movements to restate for order %q: %w", ord.OrderID, err)
+	}
+	// Completion makes the purchase available even to adjustments dated before it. Those
+	// adjustments move on their own days; the opening amount moves on the completion day.
+	b := balance{purchase: opening}
+	var movements []*ent.OrderMovementScopedCreate
+	for _, fact := range facts {
+		before := b.net()
+		b.apply(fact.Kind, fact.Amount)
+		if fact.OccurredAt.Before(since) {
+			continue
+		}
+		delta := b.net() - before
+		if fact.Kind == orderfact.KindCompleted {
+			delta += opening
+		}
+		movements = append(movements, newMovement(s, ord).SetKind(ordermovement.Kind(fact.Kind)).
+			SetAmount(delta).SetOccurredAt(fact.OccurredAt))
+	}
+	// Bound each insert's parameters when an old fact restates a long Order history.
+	for batch := range slices.Chunk(movements, 1000) {
+		if err := s.OrderMovement().CreateBulk(batch...).Exec(ctx); err != nil {
+			return fmt.Errorf("restate movements of order %q: %w", ord.OrderID, err)
+		}
+	}
+	return nil
+}

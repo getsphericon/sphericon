@@ -1,0 +1,234 @@
+# The shop's financial inputs for the fixture Orders, in their original minor units (ADR 0064).
+- id: 1
+  order_key: 0e3adfd9bf48ea30ffc976727aae98bcdd6b2e6c35f7873b8c8d8395395faa6b
+  kind: completed
+  amount: 4999
+  currency: USD
+  event_key: 0e3adfd9bf48ea30ffc976727aae98bcdd6b2e6c35f7873b8c8d8395395faa6b
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 900
+  order_key: 6fd3dfeda79258df688c5d2d1d558e377b5f0cc60f249d1ff4cdc6fdcf7bf096
+  kind: completed
+  amount: 2500
+  currency: EUR
+  event_key: 6fd3dfeda79258df688c5d2d1d558e377b5f0cc60f249d1ff4cdc6fdcf7bf096
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 2
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 6100
+  order_key: 893aa18df67d5e98be9e56bdb1528b11c5fa54529396e1062118617d4e107094
+  kind: completed
+  amount: 5000
+  currency: USD
+  event_key: 893aa18df67d5e98be9e56bdb1528b11c5fa54529396e1062118617d4e107094
+  occurred_at: '2026-03-12 15:00:00+00'
+  workspace_id: 61
+  created_at: '2026-03-12 15:00:00+00'
+  updated_at: '2026-03-12 15:00:00+00'
+- id: 6101
+  order_key: 893aa18df67d5e98be9e56bdb1528b11c5fa54529396e1062118617d4e107094
+  kind: refunded
+  amount: 1000
+  currency: USD
+  event_key: ff15577737fda342980c7d4ccea1c1f6b1d0c6353c4e626c39521981d04af4a1
+  refund_key: ff15577737fda342980c7d4ccea1c1f6b1d0c6353c4e626c39521981d04af4a1
+  occurred_at: '2026-03-13 15:00:00+00'
+  workspace_id: 61
+  created_at: '2026-03-13 15:00:00+00'
+  updated_at: '2026-03-13 15:00:00+00'
+- id: 6102
+  order_key: 2196aef97f5501004d6b21e071d26df5fc466162795e7d9e43499cc78670e842
+  kind: completed
+  amount: 2500
+  currency: USD
+  event_key: 2196aef97f5501004d6b21e071d26df5fc466162795e7d9e43499cc78670e842
+  occurred_at: '2026-03-05 15:00:00+00'
+  workspace_id: 61
+  created_at: '2026-03-05 15:00:00+00'
+  updated_at: '2026-03-05 15:00:00+00'
+- id: 6103
+  order_key: 2196aef97f5501004d6b21e071d26df5fc466162795e7d9e43499cc78670e842
+  kind: refunded
+  amount: 500
+  currency: USD
+  event_key: 15083ed91e6bf0f3fc49233d0f9edc4e0933dea49e23179b269c7ceac0ebe57c
+  refund_key: 15083ed91e6bf0f3fc49233d0f9edc4e0933dea49e23179b269c7ceac0ebe57c
+  occurred_at: '2026-03-15 15:00:00+00'
+  workspace_id: 61
+  created_at: '2026-03-15 15:00:00+00'
+  updated_at: '2026-03-15 15:00:00+00'
+- id: 6104
+  order_key: 36815389f28f460843d0cfbf854000dfcc6b3fa080b678d19b9cafe8d731a54e
+  kind: completed
+  amount: 9900
+  currency: EUR
+  event_key: 36815389f28f460843d0cfbf854000dfcc6b3fa080b678d19b9cafe8d731a54e
+  occurred_at: '2026-03-12 16:00:00+00'
+  workspace_id: 61
+  created_at: '2026-03-12 16:00:00+00'
+  updated_at: '2026-03-12 16:00:00+00'
+- id: 7200
+  order_key: 8c425b044dbdcd59e7c158fa3a617c2c00fbfe6a9e7e13f598c36979d6f86f7e
+  kind: completed
+  amount: 2000
+  currency: USD
+  event_key: 8c425b044dbdcd59e7c158fa3a617c2c00fbfe6a9e7e13f598c36979d6f86f7e
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 75
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 7201
+  order_key: 8c425b044dbdcd59e7c158fa3a617c2c00fbfe6a9e7e13f598c36979d6f86f7e
+  kind: refunded
+  amount: 500
+  currency: USD
+  event_key: f04927592d5e5f82d5c696f5be106b0b3861159dcdc9d88f2c56c713b7e1923d
+  refund_key: f04927592d5e5f82d5c696f5be106b0b3861159dcdc9d88f2c56c713b7e1923d
+  occurred_at: '{{daysAgo 1}}'
+  workspace_id: 75
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7202
+  order_key: 6497d79de7686d71f1d2a6716f87d8f81d60f989af5e133ced2578a58e78f6c3
+  kind: completed
+  amount: 3000
+  currency: EUR
+  event_key: 6497d79de7686d71f1d2a6716f87d8f81d60f989af5e133ced2578a58e78f6c3
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 75
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 7203
+  order_key: f1ac6574b5b24f2395cb02d79dc540084f6bf61b7e6452b68733935da9e4d914
+  kind: completed
+  amount: 4000
+  currency: USD
+  event_key: f1ac6574b5b24f2395cb02d79dc540084f6bf61b7e6452b68733935da9e4d914
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 76
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 7204
+  order_key: f1ac6574b5b24f2395cb02d79dc540084f6bf61b7e6452b68733935da9e4d914
+  kind: cancelled
+  currency: USD
+  event_key: 47e6cf47af22d5464161a6cf119c4a86908ffa8ab92159b7f84d8b1d94fa3292
+  occurred_at: '{{daysAgo 2}}'
+  workspace_id: 76
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 7205
+  order_key: b0c557299b55954af7ca655c8ec68be6159e78a98e9139bb0fb37af6797584f0
+  kind: completed
+  amount: 1000
+  currency: USD
+  event_key: b0c557299b55954af7ca655c8ec68be6159e78a98e9139bb0fb37af6797584f0
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 76
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 7206
+  order_key: 9c15a201d96c79410123dd26ad39807e450da3f562fa3c1c8462167687b34137
+  kind: completed
+  amount: 2000
+  currency: USD
+  event_key: 9c15a201d96c79410123dd26ad39807e450da3f562fa3c1c8462167687b34137
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 77
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 7207
+  order_key: c3f4f1f266f435ccc3a279577013ff591699ec940621f08bc6c72f9d6207d4fb
+  kind: completed
+  amount: 725
+  currency: USD
+  event_key: c3f4f1f266f435ccc3a279577013ff591699ec940621f08bc6c72f9d6207d4fb
+  occurred_at: '{{daysAgo 10}}'
+  workspace_id: 77
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 15540
+  order_key: 2d791c0d738e1da49f1eb2307df10c89115ae566ad7cf5e455b0f02f3abad571
+  kind: completed
+  amount: 1000
+  currency: USD
+  event_key: 2d791c0d738e1da49f1eb2307df10c89115ae566ad7cf5e455b0f02f3abad571
+  occurred_at: '2026-03-05 10:00:00+00'
+  workspace_id: 1554
+  created_at: '2026-03-05 10:00:00+00'
+  updated_at: '2026-03-05 10:00:00+00'
+- id: 15541
+  order_key: 2d791c0d738e1da49f1eb2307df10c89115ae566ad7cf5e455b0f02f3abad571
+  kind: refunded
+  amount: 200
+  currency: USD
+  event_key: 9193d031a8ce5c33765342e66583aa08e5391aa184966982cb459f0db2cacec0
+  refund_key: 9193d031a8ce5c33765342e66583aa08e5391aa184966982cb459f0db2cacec0
+  occurred_at: '2026-03-20 10:00:00+00'
+  workspace_id: 1554
+  created_at: '2026-03-20 10:00:00+00'
+  updated_at: '2026-03-20 10:00:00+00'
+- id: 15542
+  order_key: 0064eec1228a9db36715b24f7195c50d02b9aae07bff9395f48be38d3ee92590
+  kind: completed
+  amount: 500
+  currency: USD
+  event_key: 0064eec1228a9db36715b24f7195c50d02b9aae07bff9395f48be38d3ee92590
+  occurred_at: '2026-03-06 10:00:00+00'
+  workspace_id: 1554
+  created_at: '2026-03-06 10:00:00+00'
+  updated_at: '2026-03-06 10:00:00+00'
+- id: 15543
+  order_key: 4fab0ed3556d38e3fbc4a28d8bab6c86d2b04e8ea74889c7b2d167c3dcc4316b
+  kind: completed
+  amount: 3000
+  currency: USD
+  event_key: 4fab0ed3556d38e3fbc4a28d8bab6c86d2b04e8ea74889c7b2d167c3dcc4316b
+  occurred_at: '2026-03-07 10:00:00+00'
+  workspace_id: 1554
+  created_at: '2026-03-07 10:00:00+00'
+  updated_at: '2026-03-07 10:00:00+00'
+- id: 15544
+  order_key: 5fa2a537474090c8df2c8fe7b39e150fec6bca77c2c8b9ae241eb99eeef89deb
+  kind: completed
+  amount: 9999
+  currency: USD
+  event_key: 5fa2a537474090c8df2c8fe7b39e150fec6bca77c2c8b9ae241eb99eeef89deb
+  occurred_at: '2026-02-15 10:00:00+00'
+  workspace_id: 1554
+  created_at: '2026-02-15 10:00:00+00'
+  updated_at: '2026-02-15 10:00:00+00'
+- id: 15545
+  order_key: 4af03ae1f15b802f7b5760d8cc871107cbfef12be52ff682f854e038686f5d54
+  kind: completed
+  amount: 1000
+  currency: USD
+  event_key: 4af03ae1f15b802f7b5760d8cc871107cbfef12be52ff682f854e038686f5d54
+  occurred_at: '2026-03-08 10:00:00+00'
+  workspace_id: 1554
+  created_at: '2026-03-08 10:00:00+00'
+  updated_at: '2026-03-08 10:00:00+00'
+- id: 15546
+  order_key: 77a5bc0986dcb3f01fdfbca7ce468e3729c86326355836a37678e6af942d13de
+  kind: completed
+  amount: 1000
+  currency: USD
+  event_key: 77a5bc0986dcb3f01fdfbca7ce468e3729c86326355836a37678e6af942d13de
+  occurred_at: '2026-03-09 10:00:00+00'
+  workspace_id: 1554
+  created_at: '2026-03-09 10:00:00+00'
+  updated_at: '2026-03-09 10:00:00+00'
+- id: 15547
+  order_key: 793a57fdeb020e517e6a621abb76294e8fe9c54c1de68da0a49f9ad2909c6f16
+  kind: completed
+  amount: 7000
+  currency: EUR
+  event_key: 793a57fdeb020e517e6a621abb76294e8fe9c54c1de68da0a49f9ad2909c6f16
+  occurred_at: '2026-03-10 10:00:00+00'
+  workspace_id: 1554
+  created_at: '2026-03-10 10:00:00+00'
+  updated_at: '2026-03-10 10:00:00+00'

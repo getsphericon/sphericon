@@ -96,7 +96,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    consumer (`jobs.WebhookEventWorker`), which builds the scope it hands to `Dispatch` from the
    event envelope: an event job is the raw-client entry, an envelope carries only a Workspace
    id; and the orders consumer (`events.RecordOrder`, ADR 0064), which opens a transaction on the raw
-   client and scopes it to the envelope's Workspace to build the Orders, handing the scope to
+   client and scopes it to the financial job's Workspace to build the Orders, handing the scope to
    `orders.Module.Record`), and
    `secondfactors.Module.RemindDeadlines` (the deadline reminder job: it lists the Memberships of every
    Workspace with the raw client and scopes each claim, `memberships.Module.ClaimSecondFactorReminder`,

@@ -42,9 +42,9 @@ func withdrawsTracking(p events.Published) bool {
 }
 
 // withdrawTracking is the reach-back the refusal calls for.
-func withdrawTracking(p events.Published) river.JobArgs {
+func withdrawTracking(p events.Published) (river.JobArgs, error) {
 	e, _ := p.Event.(*events.EngagementTrackingDenied) // withdrawsTracking established the type.
-	return TrackingWithdrawalArgs{WorkspaceID: p.Envelope.WorkspaceID, Channel: e.Channel, Destination: e.Destination}
+	return TrackingWithdrawalArgs{WorkspaceID: p.Envelope.WorkspaceID, Channel: e.Channel, Destination: e.Destination}, nil
 }
 
 // trackingWithdrawalTimeout bounds one run of the reach-back: a Destination with a long history is

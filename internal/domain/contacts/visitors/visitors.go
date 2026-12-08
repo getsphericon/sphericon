@@ -14,7 +14,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -29,12 +28,15 @@ import (
 // Module resolves Visitors and collects their Events. The bus opens the transaction each collected
 // Event is published in; now is the Instance clock a Visitor is marked seen by.
 type Module struct {
-	bus *events.Bus
-	now func() time.Time
+	bus    *events.Bus
+	orders *orders.Module
+	now    func() time.Time
 }
 
 // New builds the module.
-func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bus, now: now} }
+func New(bus *events.Bus, shop *orders.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, orders: shop, now: now}
+}
 
 // CollectEventInput is one Event a tracker sent.
 type CollectEventInput struct {
@@ -43,7 +45,7 @@ type CollectEventInput struct {
 	Properties map[string]any
 	OccurredAt *time.Time
 	// ClientEventID is the client's own id for the event ("" = none). A repeat of an id
-	// in a Workspace is a no-op, so a client can retry a batch it never saw answered.
+	// in a Workspace is a no-op when any financial input agrees with the accepted fact.
 	ClientEventID string
 }
 
@@ -139,38 +141,31 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 			return events.CheckAction(evt.Action)
 		}
 	}
-	check := orders.NewCheck(s)
+	collected := make([]*events.CollectedEvent, 0, len(evts))
 	for _, evt := range evts {
-		if err := check.Check(ctx, evt.Action, evt.Properties); err != nil {
+		ev := &events.CollectedEvent{
+			WorkspaceID: s.WorkspaceID(), VisitorID: strings.TrimSpace(evt.VisitorID), Action: evt.Action,
+			Properties: evt.Properties, OccurredAt: lo.FromPtr(evt.OccurredAt),
+		}
+		if evt.ClientEventID != "" {
+			ev.DedupID = events.DedupKey(events.SourceCollect, s.WorkspaceID(), evt.ClientEventID)
+		}
+		if err := m.orders.Check(ctx, s, ev); err != nil {
 			return err
 		}
-	}
-	// Already stored: a retry of an event that arrived, skipped before it touches the visitor. One
-	// racing this call is a repeat Publish drops when it finds the Event's row, so it is reacted to
-	// once.
-	seen, err := storedDedupIDs(ctx, s, evts)
-	if err != nil {
-		return err
+		collected = append(collected, ev)
 	}
 	// A batch is mostly one device's: each Visitor is resolved once, by the batch's time, and its
 	// resolution stands for the batch's later Events of it.
 	resolved := map[string]*identityResolution{}
-	for i, evt := range evts {
+	for i, ev := range collected {
 		itemCtx := trackingintake.At(ctx, i)
-		visitorID := strings.TrimSpace(evt.VisitorID)
-		dedupID := ""
-		if evt.ClientEventID != "" {
-			dedupID = events.DedupKey(events.SourceCollect, s.WorkspaceID(), evt.ClientEventID)
-			if seen[dedupID] {
-				trackingintake.Duplicate(itemCtx)
-				trackingintake.Committed(itemCtx)
-				continue
+		visitorID := ev.VisitorID
+		if err := m.bus.WithinCollectionTx(ctx, s, orders.IsOrderAction(ev.Action), func(ts *ent.Scoped) error {
+			publish, err := m.orders.AcceptIn(itemCtx, ts, ev)
+			if err != nil || !publish {
+				return err
 			}
-		}
-		// Resolve identity and publish in one transaction: the visitor upsert and the
-		// event commit together. The collected event is the customer's own — its
-		// action and properties are stored as-is.
-		if err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 			res, ok := resolved[visitorID]
 			if !ok {
 				var err error
@@ -179,23 +174,12 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 				}
 				resolved[visitorID] = res
 			}
-			var occurred time.Time
-			if evt.OccurredAt != nil {
-				occurred = *evt.OccurredAt
-			}
+			ev.ContactID = res.contactID
+			ev.SubjectID = res.subjectID
+			ev.Email = res.email
+			ev.Phone = res.phone
 			trackingintake.Attribute(itemCtx, res.contactID)
-			return pub.Publish(itemCtx, &events.CollectedEvent{
-				WorkspaceID: ts.WorkspaceID(),
-				ContactID:   res.contactID,
-				VisitorID:   visitorID,
-				SubjectID:   res.subjectID,
-				Email:       res.email,
-				Phone:       res.phone,
-				Action:      evt.Action,
-				Properties:  evt.Properties,
-				OccurredAt:  occurred,
-				DedupID:     dedupID,
-			})
+			return m.bus.PublishIn(itemCtx, ts, ev)
 		}); err != nil {
 			return err
 		}
@@ -238,21 +222,6 @@ func resolveIdentity(ctx context.Context, s *ent.Scoped, visitorID string, now t
 		email:     lo.FromPtr(c.Email),
 		phone:     lo.FromPtr(c.Phone),
 	}, nil
-}
-
-// storedDedupIDs are the dedup ids of evts already stored as Events, in one read.
-func storedDedupIDs(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) (map[string]bool, error) {
-	ids := lo.FilterMap(evts, func(evt CollectEventInput, _ int) (string, bool) {
-		return events.DedupKey(events.SourceCollect, s.WorkspaceID(), evt.ClientEventID), evt.ClientEventID != ""
-	})
-	if len(ids) == 0 {
-		return nil, nil
-	}
-	stored, err := s.Event().Query().Where(event.SourceIDIn(ids...)).Select(event.FieldSourceID).Strings(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return lo.SliceToMap(stored, func(id string) (string, bool) { return id, true }), nil
 }
 
 // checkEvent refuses a collected event outside the contract's bounds: its visitor id (VisitorID), its action

@@ -2,6 +2,7 @@ package orders
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"time"
@@ -9,37 +10,36 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/order"
-	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 )
 
 // Module builds Orders and their Movements from stored order Events and credits each Order to
 // the message last clicked (ADR 0064). Its functions take the Workspace-scoped client; the one
 // place that scopes it is the event subscriber (docs/architecture/events-and-jobs.md).
 type Module struct {
+	bus        *events.Bus
 	workspaces *workspaces.Module
 	now        func() time.Time
 }
 
-// New is the Orders module; the Workspaces module adopts the currency of the first Order
-// Completed it reads as the Workspace's Reporting currency, and now dates a credit's withdrawal
-// (MarkCreditsWithdrawn).
-func New(ws *workspaces.Module, now func() time.Time) *Module {
-	return &Module{workspaces: ws, now: now}
+// New builds Orders with the bus that reserves Event receipts, the Workspace settings owner
+// and the clock that dates new financial inputs and credit withdrawals.
+func New(ws *workspaces.Module, bus *events.Bus, now func() time.Time) *Module {
+	return &Module{workspaces: ws, bus: bus, now: now}
 }
 
-// The unique constraints of the Order's tables (ADR 0106). An Order and a held Event are inserted
-// ON CONFLICT DO NOTHING; a Movement is written by apply, which looks for the Movement of its Event
-// and of its refund under the Order's row lock (ForUpdate), so two deliveries of one Event read
-// one after the other.
+// The unique keys deduplicate financial facts under the Workspace's orders lock (ADR 0106).
 var _ = db.Declare(
-	db.Fault("order_workspace_id_order_id", "Record inserts the Order ON CONFLICT (workspace_id, order_id) DO NOTHING"),
-	db.Fault("heldorderevent_workspace_id_event_id", "hold inserts the held Event ON CONFLICT (workspace_id, event_id) DO NOTHING"),
-	db.Fault("ordermovement_workspace_id_event_id", "apply writes the Movement of an Event once, read under the Order's row lock"),
-	db.Fault("ordermovement_workspace_id_order_id_refund_id", "apply writes the Movement of a refund once, read under the Order's row lock"),
+	db.Fault("order_workspace_id_order_id", "Record inserts the Order ON CONFLICT DO NOTHING"),
+	db.Fault("heldorderevent_workspace_id_event_id", "hold inserts the held Event ON CONFLICT DO NOTHING"),
+	db.Fault("orderfact_workspace_id_event_key", "recordFact inserts the Event ON CONFLICT DO NOTHING"),
+	db.Fault("orderfact_workspace_id_order_key", "recordFact inserts the completion ON CONFLICT DO NOTHING"),
+	db.Fault("orderfact_workspace_id_order_key_refund_key", "recordFact inserts the refund ON CONFLICT DO NOTHING"),
 )
 
 // Prepare runs before the transaction of Record, on its own: the first Order Completed a
@@ -70,8 +70,8 @@ func (m *Module) Prepare(ctx context.Context, s *ent.Scoped, in events.OrderEven
 // that serialises the order Events of the Workspace (the events package takes the lock). An
 // Order Completed creates the Order and its first Movement (a repeat of the same order_id changes
 // nothing), applies its credit and then applies the Events that were held for it. An
-// Updated, Refunded or Cancelled adds its Movement to an Order that exists and is held until its
-// Completed otherwise; one that names no currency is in the Order's own.
+// Updated, Refunded or Cancelled restates the Order's Movements from its own time onward. It is
+// held until the Order exists, and one that names no currency is in the Order's own.
 func (m *Module) Record(ctx context.Context, s *ent.Scoped, in events.OrderEvent, credit *Credit) error {
 	if in.Action != ActionCompleted {
 		return m.adjust(ctx, s, in)
@@ -105,39 +105,42 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in events.OrderEve
 	case !inserted:
 		return nil // the same order_id again: nothing changes
 	}
-	err = s.OrderMovement().Create().
-		SetOrderID(id).
-		SetKind(ordermovement.KindCompleted).
-		SetAmount(parsed.Total).
-		SetOccurredAt(in.OccurredAt).
-		Exec(ctx)
+	ord, err := s.Order().Get(ctx, id)
 	if err != nil {
-		return fmt.Errorf("record the total of order %q: %w", parsed.OrderID, err)
+		return fmt.Errorf("read the new order %q: %w", parsed.OrderID, err)
 	}
-	return m.applyHeld(ctx, s, id, parsed)
+	if err := recordFact(ctx, s, ord, orderfact.KindCompleted, parsed, in.EventID, in.OccurredAt); err != nil {
+		return err
+	}
+	return m.applyHeld(ctx, s, ord)
 }
 
 // applyHeld applies the Events that arrived before the Order Completed, in their own time order
-// (the one stored first on equal times), and drops them. One that names no currency is in the
+// (the stable Event key breaks ties), and drops them. One that names no currency is in the
 // Order's; one that can no longer be read is dropped with a log line.
-func (m *Module) applyHeld(ctx context.Context, s *ent.Scoped, orderRef int64, parsed Parsed) error {
-	held, err := s.HeldOrderEvent().Query().Where(heldorderevent.OrderID(parsed.OrderID)).
-		Order(ent.Asc(heldorderevent.FieldOccurredAt), ent.Asc(heldorderevent.FieldID)).All(ctx)
+func (m *Module) applyHeld(ctx context.Context, s *ent.Scoped, ord *ent.Order) error {
+	held, err := s.HeldOrderEvent().Query().Where(heldorderevent.OrderID(ord.OrderID)).
+		Order(ent.Asc(heldorderevent.FieldOccurredAt, heldorderevent.FieldSubmicroNanos, heldorderevent.FieldEventID)).All(ctx)
 	if err != nil {
-		return fmt.Errorf("read the Events held for order %q: %w", parsed.OrderID, err)
+		return fmt.Errorf("read the Events held for order %q: %w", ord.OrderID, err)
 	}
 	for _, h := range held {
 		action := actionOf(h.Kind)
-		p, err := Parse(action, h.Properties, &parsed.Currency)
+		occurredAt := h.OccurredAt.Add(time.Duration(h.SubmicroNanos))
+		// A held amount is decimal text so decoding its JSON properties never rounds it.
+		if text, ok := h.Properties[propTotal].(string); ok {
+			h.Properties[propTotal] = json.Number(text)
+		}
+		p, err := Parse(action, h.Properties, &ord.Currency)
 		if IsRefusal(err) {
 			slog.WarnContext(ctx, "held order event not read", "reason", err.Error(), "event_id", h.EventID)
 		} else if err != nil {
 			return err
-		} else if err := m.apply(ctx, s, orderRef, parsed.Currency, newChange(action, p, h.EventID, h.OccurredAt)); err != nil {
+		} else if err := applyAdjustment(ctx, s, ord, orderfact.Kind(h.Kind), p, h.EventID, occurredAt); err != nil {
 			return err
 		}
 		if err := s.HeldOrderEvent().DeleteOneID(h.ID).Exec(ctx); err != nil {
-			return fmt.Errorf("drop a held Event of order %q: %w", parsed.OrderID, err)
+			return fmt.Errorf("drop a held Event of order %q: %w", ord.OrderID, err)
 		}
 	}
 	return nil
@@ -163,43 +166,35 @@ func (m *Module) adjust(ctx context.Context, s *ent.Scoped, in events.OrderEvent
 	if err != nil {
 		return err
 	}
-	return m.apply(ctx, s, found.ID, found.Currency, newChange(in.Action, parsed, in.EventID, in.OccurredAt))
+	return applyAdjustment(ctx, s, found, kindOf(in.Action), parsed, in.EventID, in.OccurredAt)
 }
 
 // hold keeps an Updated, Refunded or Cancelled as sent, to be read when its Order Completed
 // arrives.
 func (m *Module) hold(ctx context.Context, s *ent.Scoped, in events.OrderEvent) error {
 	orderID, _ := in.Properties[propOrderID].(string)
+	micro, nanos := sourceTime(in.OccurredAt)
+	props := Read(in.Properties)
+	if amount := props[propTotal]; amount != nil {
+		text, err := money.TextOf(amount)
+		if err != nil {
+			return err
+		}
+		props[propTotal] = text
+	}
 	err := s.HeldOrderEvent().Create().
 		SetOrderID(orderID).
-		SetKind(heldorderevent.Kind(movementKindOf(in.Action))).
-		SetProperties(Read(in.Properties)).
+		SetKind(heldorderevent.Kind(kindOf(in.Action))).
+		SetProperties(props).
 		SetEventID(in.EventID).
-		SetOccurredAt(in.OccurredAt).
+		SetOccurredAt(micro).
+		SetSubmicroNanos(nanos).
 		OnConflictColumns(heldorderevent.FieldWorkspaceID, heldorderevent.FieldEventID).DoNothing().Exec(ctx)
 	_, err = db.Inserted(err)
 	if err != nil {
 		return fmt.Errorf("hold an Event of order %q: %w", orderID, err)
 	}
 	return nil
-}
-
-// change is one order Event after the Order Completed, in the Event's own terms.
-type change struct {
-	kind     ordermovement.Kind
-	total    *int64 // nil for an Order Cancelled that sent none
-	currency string
-	refundID string
-	eventID  string
-	at       time.Time
-}
-
-func newChange(action string, p Parsed, eventID string, at time.Time) change {
-	c := change{kind: movementKindOf(action), currency: p.Currency, refundID: p.RefundID, eventID: eventID, at: at}
-	if p.HasTotal {
-		c.total = &p.Total
-	}
-	return c
 }
 
 func actionOf(k heldorderevent.Kind) string {
@@ -213,76 +208,21 @@ func actionOf(k heldorderevent.Kind) string {
 	}
 }
 
-func movementKindOf(action string) ordermovement.Kind {
+func kindOf(action string) orderfact.Kind {
 	switch action {
 	case ActionUpdated:
-		return ordermovement.KindUpdated
+		return orderfact.KindUpdated
 	case ActionRefunded:
-		return ordermovement.KindRefunded
+		return orderfact.KindRefunded
 	default:
-		return ordermovement.KindCancelled
+		return orderfact.KindCancelled
 	}
 }
 
-// apply adds the Movement of one Event to the Order. The amount is worked out from the net
-// total at this moment: an update adds the difference to its new total, a refund subtracts what
-// it asks up to what is left and a cancellation subtracts what is left, so the net total of an
-// Order never drops below zero. An Event is read once (by its id), and a refund_id refunds once.
-func (m *Module) apply(ctx context.Context, s *ent.Scoped, orderRef int64, orderCurrency string, c change) error {
-	if c.currency != orderCurrency {
-		// One Order is one currency: an amount in another cannot be added to it.
-		slog.WarnContext(ctx, "order event in another currency than its order not read", "event_id", c.eventID)
+func applyAdjustment(ctx context.Context, s *ent.Scoped, ord *ent.Order, kind orderfact.Kind, p Parsed, eventKey string, at time.Time) error {
+	if p.Currency != ord.Currency {
+		slog.WarnContext(ctx, "order event in another currency than its order not read", "event_key", eventKey)
 		return nil
 	}
-	if c.eventID != "" {
-		seen, err := s.OrderMovement().Query().Where(ordermovement.EventID(c.eventID)).Exist(ctx)
-		if err != nil {
-			return fmt.Errorf("look for the Event %q: %w", c.eventID, err)
-		}
-		if seen {
-			return nil
-		}
-	}
-	if c.refundID != "" {
-		seen, err := s.OrderMovement().Query().
-			Where(ordermovement.OrderID(orderRef), ordermovement.RefundID(c.refundID)).Exist(ctx)
-		if err != nil {
-			return fmt.Errorf("look for the refund %q: %w", c.refundID, err)
-		}
-		if seen {
-			return nil
-		}
-	}
-	amounts, err := s.OrderMovement().Query().Where(ordermovement.OrderID(orderRef)).Select(ordermovement.FieldAmount).Ints(ctx)
-	if err != nil {
-		return fmt.Errorf("read the net total of an order: %w", err)
-	}
-	var net int64
-	for _, a := range amounts {
-		net += int64(a)
-	}
-	var total int64
-	if c.total != nil {
-		total = max(*c.total, 0)
-	}
-	var amount int64
-	switch c.kind {
-	case ordermovement.KindUpdated:
-		amount = total - net
-	case ordermovement.KindRefunded:
-		amount = -min(total, max(net, 0))
-	default:
-		amount = -max(net, 0)
-	}
-	create := s.OrderMovement().Create().SetOrderID(orderRef).SetKind(c.kind).SetAmount(amount).SetOccurredAt(c.at)
-	if c.eventID != "" {
-		create.SetEventID(c.eventID)
-	}
-	if c.refundID != "" {
-		create.SetRefundID(c.refundID)
-	}
-	if err := create.Exec(ctx); err != nil {
-		return fmt.Errorf("record a %s of an order: %w", c.kind, err)
-	}
-	return nil
+	return recordFact(ctx, s, ord, kind, p, eventKey, at)
 }

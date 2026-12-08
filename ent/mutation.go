@@ -72,6 +72,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/orderfact"
+	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -208,6 +210,8 @@ const (
 	TypeOAuthCode                     = "OAuthCode"
 	TypeOAuthRefreshToken             = "OAuthRefreshToken"
 	TypeOrder                         = "Order"
+	TypeOrderFact                     = "OrderFact"
+	TypeOrderFactIdentity             = "OrderFactIdentity"
 	TypeOrderMovement                 = "OrderMovement"
 	TypeOutboundMessage               = "OutboundMessage"
 	TypePasskey                       = "Passkey"
@@ -47634,22 +47638,24 @@ func (m *FrequencyCountMutation) ResetEdge(name string) error {
 // HeldOrderEventMutation represents an operation that mutates the HeldOrderEvent nodes in the graph.
 type HeldOrderEventMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *int64
-	created_at       *time.Time
-	updated_at       *time.Time
-	order_id         *string
-	kind             *heldorderevent.Kind
-	properties       *map[string]interface{}
-	event_id         *string
-	occurred_at      *time.Time
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	done             bool
-	oldValue         func(context.Context) (*HeldOrderEvent, error)
-	predicates       []predicate.HeldOrderEvent
+	op                Op
+	typ               string
+	id                *int64
+	created_at        *time.Time
+	updated_at        *time.Time
+	order_id          *string
+	kind              *heldorderevent.Kind
+	properties        *map[string]interface{}
+	event_id          *string
+	occurred_at       *time.Time
+	submicro_nanos    *int16
+	addsubmicro_nanos *int16
+	clearedFields     map[string]struct{}
+	workspace         *int64
+	clearedworkspace  bool
+	done              bool
+	oldValue          func(context.Context) (*HeldOrderEvent, error)
+	predicates        []predicate.HeldOrderEvent
 }
 
 var _ ent.Mutation = (*HeldOrderEventMutation)(nil)
@@ -48044,6 +48050,62 @@ func (m *HeldOrderEventMutation) ResetOccurredAt() {
 	m.occurred_at = nil
 }
 
+// SetSubmicroNanos sets the "submicro_nanos" field.
+func (m *HeldOrderEventMutation) SetSubmicroNanos(i int16) {
+	m.submicro_nanos = &i
+	m.addsubmicro_nanos = nil
+}
+
+// SubmicroNanos returns the value of the "submicro_nanos" field in the mutation.
+func (m *HeldOrderEventMutation) SubmicroNanos() (r int16, exists bool) {
+	v := m.submicro_nanos
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubmicroNanos returns the old "submicro_nanos" field's value of the HeldOrderEvent entity.
+// If the HeldOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HeldOrderEventMutation) OldSubmicroNanos(ctx context.Context) (v int16, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubmicroNanos is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubmicroNanos requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubmicroNanos: %w", err)
+	}
+	return oldValue.SubmicroNanos, nil
+}
+
+// AddSubmicroNanos adds i to the "submicro_nanos" field.
+func (m *HeldOrderEventMutation) AddSubmicroNanos(i int16) {
+	if m.addsubmicro_nanos != nil {
+		*m.addsubmicro_nanos += i
+	} else {
+		m.addsubmicro_nanos = &i
+	}
+}
+
+// AddedSubmicroNanos returns the value that was added to the "submicro_nanos" field in this mutation.
+func (m *HeldOrderEventMutation) AddedSubmicroNanos() (r int16, exists bool) {
+	v := m.addsubmicro_nanos
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSubmicroNanos resets all changes to the "submicro_nanos" field.
+func (m *HeldOrderEventMutation) ResetSubmicroNanos() {
+	m.submicro_nanos = nil
+	m.addsubmicro_nanos = nil
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *HeldOrderEventMutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -48105,7 +48167,7 @@ func (m *HeldOrderEventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *HeldOrderEventMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, heldorderevent.FieldCreatedAt)
 	}
@@ -48129,6 +48191,9 @@ func (m *HeldOrderEventMutation) Fields() []string {
 	}
 	if m.occurred_at != nil {
 		fields = append(fields, heldorderevent.FieldOccurredAt)
+	}
+	if m.submicro_nanos != nil {
+		fields = append(fields, heldorderevent.FieldSubmicroNanos)
 	}
 	return fields
 }
@@ -48154,6 +48219,8 @@ func (m *HeldOrderEventMutation) Field(name string) (ent.Value, bool) {
 		return m.EventID()
 	case heldorderevent.FieldOccurredAt:
 		return m.OccurredAt()
+	case heldorderevent.FieldSubmicroNanos:
+		return m.SubmicroNanos()
 	}
 	return nil, false
 }
@@ -48179,6 +48246,8 @@ func (m *HeldOrderEventMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldEventID(ctx)
 	case heldorderevent.FieldOccurredAt:
 		return m.OldOccurredAt(ctx)
+	case heldorderevent.FieldSubmicroNanos:
+		return m.OldSubmicroNanos(ctx)
 	}
 	return nil, fmt.Errorf("unknown HeldOrderEvent field %s", name)
 }
@@ -48244,6 +48313,13 @@ func (m *HeldOrderEventMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOccurredAt(v)
 		return nil
+	case heldorderevent.FieldSubmicroNanos:
+		v, ok := value.(int16)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubmicroNanos(v)
+		return nil
 	}
 	return fmt.Errorf("unknown HeldOrderEvent field %s", name)
 }
@@ -48252,6 +48328,9 @@ func (m *HeldOrderEventMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *HeldOrderEventMutation) AddedFields() []string {
 	var fields []string
+	if m.addsubmicro_nanos != nil {
+		fields = append(fields, heldorderevent.FieldSubmicroNanos)
+	}
 	return fields
 }
 
@@ -48260,6 +48339,8 @@ func (m *HeldOrderEventMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *HeldOrderEventMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case heldorderevent.FieldSubmicroNanos:
+		return m.AddedSubmicroNanos()
 	}
 	return nil, false
 }
@@ -48269,6 +48350,13 @@ func (m *HeldOrderEventMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *HeldOrderEventMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case heldorderevent.FieldSubmicroNanos:
+		v, ok := value.(int16)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSubmicroNanos(v)
+		return nil
 	}
 	return fmt.Errorf("unknown HeldOrderEvent numeric field %s", name)
 }
@@ -48319,6 +48407,9 @@ func (m *HeldOrderEventMutation) ResetField(name string) error {
 		return nil
 	case heldorderevent.FieldOccurredAt:
 		m.ResetOccurredAt()
+		return nil
+	case heldorderevent.FieldSubmicroNanos:
+		m.ResetSubmicroNanos()
 		return nil
 	}
 	return fmt.Errorf("unknown HeldOrderEvent field %s", name)
@@ -64489,6 +64580,1865 @@ func (m *OrderMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Order edge %s", name)
 }
 
+// OrderFactMutation represents an operation that mutates the OrderFact nodes in the graph.
+type OrderFactMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *int64
+	created_at        *time.Time
+	updated_at        *time.Time
+	version           *int
+	addversion        *int
+	order_key         *string
+	kind              *orderfact.Kind
+	amount            *int64
+	addamount         *int64
+	currency          *string
+	occurred_at       *time.Time
+	submicro_nanos    *int16
+	addsubmicro_nanos *int16
+	event_key         *string
+	refund_key        *string
+	clearedFields     map[string]struct{}
+	workspace         *int64
+	clearedworkspace  bool
+	done              bool
+	oldValue          func(context.Context) (*OrderFact, error)
+	predicates        []predicate.OrderFact
+}
+
+var _ ent.Mutation = (*OrderFactMutation)(nil)
+
+// orderfactOption allows management of the mutation configuration using functional options.
+type orderfactOption func(*OrderFactMutation)
+
+// newOrderFactMutation creates new mutation for the OrderFact entity.
+func newOrderFactMutation(c config, op Op, opts ...orderfactOption) *OrderFactMutation {
+	m := &OrderFactMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeOrderFact,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withOrderFactID sets the ID field of the mutation.
+func withOrderFactID(id int64) orderfactOption {
+	return func(m *OrderFactMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OrderFact
+		)
+		m.oldValue = func(ctx context.Context) (*OrderFact, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OrderFact.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOrderFact sets the old OrderFact of the mutation.
+func withOrderFact(node *OrderFact) orderfactOption {
+	return func(m *OrderFactMutation) {
+		m.oldValue = func(context.Context) (*OrderFact, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OrderFactMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OrderFactMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OrderFact entities.
+func (m *OrderFactMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OrderFactMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OrderFactMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().OrderFact.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *OrderFactMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *OrderFactMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *OrderFactMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *OrderFactMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *OrderFactMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *OrderFactMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *OrderFactMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *OrderFactMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *OrderFactMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetVersion sets the "version" field.
+func (m *OrderFactMutation) SetVersion(i int) {
+	m.version = &i
+	m.addversion = nil
+}
+
+// Version returns the value of the "version" field in the mutation.
+func (m *OrderFactMutation) Version() (r int, exists bool) {
+	v := m.version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVersion returns the old "version" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldVersion(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVersion: %w", err)
+	}
+	return oldValue.Version, nil
+}
+
+// AddVersion adds i to the "version" field.
+func (m *OrderFactMutation) AddVersion(i int) {
+	if m.addversion != nil {
+		*m.addversion += i
+	} else {
+		m.addversion = &i
+	}
+}
+
+// AddedVersion returns the value that was added to the "version" field in this mutation.
+func (m *OrderFactMutation) AddedVersion() (r int, exists bool) {
+	v := m.addversion
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetVersion resets all changes to the "version" field.
+func (m *OrderFactMutation) ResetVersion() {
+	m.version = nil
+	m.addversion = nil
+}
+
+// SetOrderKey sets the "order_key" field.
+func (m *OrderFactMutation) SetOrderKey(s string) {
+	m.order_key = &s
+}
+
+// OrderKey returns the value of the "order_key" field in the mutation.
+func (m *OrderFactMutation) OrderKey() (r string, exists bool) {
+	v := m.order_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderKey returns the old "order_key" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldOrderKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderKey: %w", err)
+	}
+	return oldValue.OrderKey, nil
+}
+
+// ResetOrderKey resets all changes to the "order_key" field.
+func (m *OrderFactMutation) ResetOrderKey() {
+	m.order_key = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *OrderFactMutation) SetKind(o orderfact.Kind) {
+	m.kind = &o
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *OrderFactMutation) Kind() (r orderfact.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldKind(ctx context.Context) (v orderfact.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *OrderFactMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetAmount sets the "amount" field.
+func (m *OrderFactMutation) SetAmount(i int64) {
+	m.amount = &i
+	m.addamount = nil
+}
+
+// Amount returns the value of the "amount" field in the mutation.
+func (m *OrderFactMutation) Amount() (r int64, exists bool) {
+	v := m.amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAmount returns the old "amount" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldAmount(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
+	}
+	return oldValue.Amount, nil
+}
+
+// AddAmount adds i to the "amount" field.
+func (m *OrderFactMutation) AddAmount(i int64) {
+	if m.addamount != nil {
+		*m.addamount += i
+	} else {
+		m.addamount = &i
+	}
+}
+
+// AddedAmount returns the value that was added to the "amount" field in this mutation.
+func (m *OrderFactMutation) AddedAmount() (r int64, exists bool) {
+	v := m.addamount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAmount clears the value of the "amount" field.
+func (m *OrderFactMutation) ClearAmount() {
+	m.amount = nil
+	m.addamount = nil
+	m.clearedFields[orderfact.FieldAmount] = struct{}{}
+}
+
+// AmountCleared returns if the "amount" field was cleared in this mutation.
+func (m *OrderFactMutation) AmountCleared() bool {
+	_, ok := m.clearedFields[orderfact.FieldAmount]
+	return ok
+}
+
+// ResetAmount resets all changes to the "amount" field.
+func (m *OrderFactMutation) ResetAmount() {
+	m.amount = nil
+	m.addamount = nil
+	delete(m.clearedFields, orderfact.FieldAmount)
+}
+
+// SetCurrency sets the "currency" field.
+func (m *OrderFactMutation) SetCurrency(s string) {
+	m.currency = &s
+}
+
+// Currency returns the value of the "currency" field in the mutation.
+func (m *OrderFactMutation) Currency() (r string, exists bool) {
+	v := m.currency
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrency returns the old "currency" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldCurrency(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrency is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrency requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrency: %w", err)
+	}
+	return oldValue.Currency, nil
+}
+
+// ResetCurrency resets all changes to the "currency" field.
+func (m *OrderFactMutation) ResetCurrency() {
+	m.currency = nil
+}
+
+// SetOccurredAt sets the "occurred_at" field.
+func (m *OrderFactMutation) SetOccurredAt(t time.Time) {
+	m.occurred_at = &t
+}
+
+// OccurredAt returns the value of the "occurred_at" field in the mutation.
+func (m *OrderFactMutation) OccurredAt() (r time.Time, exists bool) {
+	v := m.occurred_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOccurredAt returns the old "occurred_at" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldOccurredAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOccurredAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOccurredAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOccurredAt: %w", err)
+	}
+	return oldValue.OccurredAt, nil
+}
+
+// ResetOccurredAt resets all changes to the "occurred_at" field.
+func (m *OrderFactMutation) ResetOccurredAt() {
+	m.occurred_at = nil
+}
+
+// SetSubmicroNanos sets the "submicro_nanos" field.
+func (m *OrderFactMutation) SetSubmicroNanos(i int16) {
+	m.submicro_nanos = &i
+	m.addsubmicro_nanos = nil
+}
+
+// SubmicroNanos returns the value of the "submicro_nanos" field in the mutation.
+func (m *OrderFactMutation) SubmicroNanos() (r int16, exists bool) {
+	v := m.submicro_nanos
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubmicroNanos returns the old "submicro_nanos" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldSubmicroNanos(ctx context.Context) (v int16, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubmicroNanos is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubmicroNanos requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubmicroNanos: %w", err)
+	}
+	return oldValue.SubmicroNanos, nil
+}
+
+// AddSubmicroNanos adds i to the "submicro_nanos" field.
+func (m *OrderFactMutation) AddSubmicroNanos(i int16) {
+	if m.addsubmicro_nanos != nil {
+		*m.addsubmicro_nanos += i
+	} else {
+		m.addsubmicro_nanos = &i
+	}
+}
+
+// AddedSubmicroNanos returns the value that was added to the "submicro_nanos" field in this mutation.
+func (m *OrderFactMutation) AddedSubmicroNanos() (r int16, exists bool) {
+	v := m.addsubmicro_nanos
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSubmicroNanos resets all changes to the "submicro_nanos" field.
+func (m *OrderFactMutation) ResetSubmicroNanos() {
+	m.submicro_nanos = nil
+	m.addsubmicro_nanos = nil
+}
+
+// SetEventKey sets the "event_key" field.
+func (m *OrderFactMutation) SetEventKey(s string) {
+	m.event_key = &s
+}
+
+// EventKey returns the value of the "event_key" field in the mutation.
+func (m *OrderFactMutation) EventKey() (r string, exists bool) {
+	v := m.event_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventKey returns the old "event_key" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldEventKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventKey: %w", err)
+	}
+	return oldValue.EventKey, nil
+}
+
+// ResetEventKey resets all changes to the "event_key" field.
+func (m *OrderFactMutation) ResetEventKey() {
+	m.event_key = nil
+}
+
+// SetRefundKey sets the "refund_key" field.
+func (m *OrderFactMutation) SetRefundKey(s string) {
+	m.refund_key = &s
+}
+
+// RefundKey returns the value of the "refund_key" field in the mutation.
+func (m *OrderFactMutation) RefundKey() (r string, exists bool) {
+	v := m.refund_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRefundKey returns the old "refund_key" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldRefundKey(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRefundKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRefundKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefundKey: %w", err)
+	}
+	return oldValue.RefundKey, nil
+}
+
+// ClearRefundKey clears the value of the "refund_key" field.
+func (m *OrderFactMutation) ClearRefundKey() {
+	m.refund_key = nil
+	m.clearedFields[orderfact.FieldRefundKey] = struct{}{}
+}
+
+// RefundKeyCleared returns if the "refund_key" field was cleared in this mutation.
+func (m *OrderFactMutation) RefundKeyCleared() bool {
+	_, ok := m.clearedFields[orderfact.FieldRefundKey]
+	return ok
+}
+
+// ResetRefundKey resets all changes to the "refund_key" field.
+func (m *OrderFactMutation) ResetRefundKey() {
+	m.refund_key = nil
+	delete(m.clearedFields, orderfact.FieldRefundKey)
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *OrderFactMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[orderfact.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *OrderFactMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *OrderFactMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *OrderFactMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// Where appends a list predicates to the OrderFactMutation builder.
+func (m *OrderFactMutation) Where(ps ...predicate.OrderFact) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the OrderFactMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *OrderFactMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.OrderFact, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *OrderFactMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *OrderFactMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (OrderFact).
+func (m *OrderFactMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *OrderFactMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, orderfact.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, orderfact.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, orderfact.FieldWorkspaceID)
+	}
+	if m.version != nil {
+		fields = append(fields, orderfact.FieldVersion)
+	}
+	if m.order_key != nil {
+		fields = append(fields, orderfact.FieldOrderKey)
+	}
+	if m.kind != nil {
+		fields = append(fields, orderfact.FieldKind)
+	}
+	if m.amount != nil {
+		fields = append(fields, orderfact.FieldAmount)
+	}
+	if m.currency != nil {
+		fields = append(fields, orderfact.FieldCurrency)
+	}
+	if m.occurred_at != nil {
+		fields = append(fields, orderfact.FieldOccurredAt)
+	}
+	if m.submicro_nanos != nil {
+		fields = append(fields, orderfact.FieldSubmicroNanos)
+	}
+	if m.event_key != nil {
+		fields = append(fields, orderfact.FieldEventKey)
+	}
+	if m.refund_key != nil {
+		fields = append(fields, orderfact.FieldRefundKey)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *OrderFactMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case orderfact.FieldCreatedAt:
+		return m.CreatedAt()
+	case orderfact.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case orderfact.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case orderfact.FieldVersion:
+		return m.Version()
+	case orderfact.FieldOrderKey:
+		return m.OrderKey()
+	case orderfact.FieldKind:
+		return m.Kind()
+	case orderfact.FieldAmount:
+		return m.Amount()
+	case orderfact.FieldCurrency:
+		return m.Currency()
+	case orderfact.FieldOccurredAt:
+		return m.OccurredAt()
+	case orderfact.FieldSubmicroNanos:
+		return m.SubmicroNanos()
+	case orderfact.FieldEventKey:
+		return m.EventKey()
+	case orderfact.FieldRefundKey:
+		return m.RefundKey()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OrderFactMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case orderfact.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case orderfact.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case orderfact.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case orderfact.FieldVersion:
+		return m.OldVersion(ctx)
+	case orderfact.FieldOrderKey:
+		return m.OldOrderKey(ctx)
+	case orderfact.FieldKind:
+		return m.OldKind(ctx)
+	case orderfact.FieldAmount:
+		return m.OldAmount(ctx)
+	case orderfact.FieldCurrency:
+		return m.OldCurrency(ctx)
+	case orderfact.FieldOccurredAt:
+		return m.OldOccurredAt(ctx)
+	case orderfact.FieldSubmicroNanos:
+		return m.OldSubmicroNanos(ctx)
+	case orderfact.FieldEventKey:
+		return m.OldEventKey(ctx)
+	case orderfact.FieldRefundKey:
+		return m.OldRefundKey(ctx)
+	}
+	return nil, fmt.Errorf("unknown OrderFact field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OrderFactMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case orderfact.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case orderfact.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case orderfact.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case orderfact.FieldVersion:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVersion(v)
+		return nil
+	case orderfact.FieldOrderKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderKey(v)
+		return nil
+	case orderfact.FieldKind:
+		v, ok := value.(orderfact.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case orderfact.FieldAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAmount(v)
+		return nil
+	case orderfact.FieldCurrency:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrency(v)
+		return nil
+	case orderfact.FieldOccurredAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOccurredAt(v)
+		return nil
+	case orderfact.FieldSubmicroNanos:
+		v, ok := value.(int16)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubmicroNanos(v)
+		return nil
+	case orderfact.FieldEventKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventKey(v)
+		return nil
+	case orderfact.FieldRefundKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRefundKey(v)
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFact field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *OrderFactMutation) AddedFields() []string {
+	var fields []string
+	if m.addversion != nil {
+		fields = append(fields, orderfact.FieldVersion)
+	}
+	if m.addamount != nil {
+		fields = append(fields, orderfact.FieldAmount)
+	}
+	if m.addsubmicro_nanos != nil {
+		fields = append(fields, orderfact.FieldSubmicroNanos)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *OrderFactMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case orderfact.FieldVersion:
+		return m.AddedVersion()
+	case orderfact.FieldAmount:
+		return m.AddedAmount()
+	case orderfact.FieldSubmicroNanos:
+		return m.AddedSubmicroNanos()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OrderFactMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case orderfact.FieldVersion:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddVersion(v)
+		return nil
+	case orderfact.FieldAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAmount(v)
+		return nil
+	case orderfact.FieldSubmicroNanos:
+		v, ok := value.(int16)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSubmicroNanos(v)
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFact numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *OrderFactMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(orderfact.FieldAmount) {
+		fields = append(fields, orderfact.FieldAmount)
+	}
+	if m.FieldCleared(orderfact.FieldRefundKey) {
+		fields = append(fields, orderfact.FieldRefundKey)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *OrderFactMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *OrderFactMutation) ClearField(name string) error {
+	switch name {
+	case orderfact.FieldAmount:
+		m.ClearAmount()
+		return nil
+	case orderfact.FieldRefundKey:
+		m.ClearRefundKey()
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFact nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *OrderFactMutation) ResetField(name string) error {
+	switch name {
+	case orderfact.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case orderfact.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case orderfact.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case orderfact.FieldVersion:
+		m.ResetVersion()
+		return nil
+	case orderfact.FieldOrderKey:
+		m.ResetOrderKey()
+		return nil
+	case orderfact.FieldKind:
+		m.ResetKind()
+		return nil
+	case orderfact.FieldAmount:
+		m.ResetAmount()
+		return nil
+	case orderfact.FieldCurrency:
+		m.ResetCurrency()
+		return nil
+	case orderfact.FieldOccurredAt:
+		m.ResetOccurredAt()
+		return nil
+	case orderfact.FieldSubmicroNanos:
+		m.ResetSubmicroNanos()
+		return nil
+	case orderfact.FieldEventKey:
+		m.ResetEventKey()
+		return nil
+	case orderfact.FieldRefundKey:
+		m.ResetRefundKey()
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFact field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *OrderFactMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.workspace != nil {
+		edges = append(edges, orderfact.EdgeWorkspace)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *OrderFactMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case orderfact.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *OrderFactMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *OrderFactMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *OrderFactMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedworkspace {
+		edges = append(edges, orderfact.EdgeWorkspace)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *OrderFactMutation) EdgeCleared(name string) bool {
+	switch name {
+	case orderfact.EdgeWorkspace:
+		return m.clearedworkspace
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *OrderFactMutation) ClearEdge(name string) error {
+	switch name {
+	case orderfact.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFact unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *OrderFactMutation) ResetEdge(name string) error {
+	switch name {
+	case orderfact.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFact edge %s", name)
+}
+
+// OrderFactIdentityMutation represents an operation that mutates the OrderFactIdentity nodes in the graph.
+type OrderFactIdentityMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	identity_key     *string
+	fingerprint      *string
+	currency         *string
+	occurrence_time  *string
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	done             bool
+	oldValue         func(context.Context) (*OrderFactIdentity, error)
+	predicates       []predicate.OrderFactIdentity
+}
+
+var _ ent.Mutation = (*OrderFactIdentityMutation)(nil)
+
+// orderfactidentityOption allows management of the mutation configuration using functional options.
+type orderfactidentityOption func(*OrderFactIdentityMutation)
+
+// newOrderFactIdentityMutation creates new mutation for the OrderFactIdentity entity.
+func newOrderFactIdentityMutation(c config, op Op, opts ...orderfactidentityOption) *OrderFactIdentityMutation {
+	m := &OrderFactIdentityMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeOrderFactIdentity,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withOrderFactIdentityID sets the ID field of the mutation.
+func withOrderFactIdentityID(id int64) orderfactidentityOption {
+	return func(m *OrderFactIdentityMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OrderFactIdentity
+		)
+		m.oldValue = func(ctx context.Context) (*OrderFactIdentity, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OrderFactIdentity.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOrderFactIdentity sets the old OrderFactIdentity of the mutation.
+func withOrderFactIdentity(node *OrderFactIdentity) orderfactidentityOption {
+	return func(m *OrderFactIdentityMutation) {
+		m.oldValue = func(context.Context) (*OrderFactIdentity, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OrderFactIdentityMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OrderFactIdentityMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OrderFactIdentity entities.
+func (m *OrderFactIdentityMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OrderFactIdentityMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OrderFactIdentityMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().OrderFactIdentity.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *OrderFactIdentityMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *OrderFactIdentityMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OrderFactIdentity entity.
+// If the OrderFactIdentity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactIdentityMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *OrderFactIdentityMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *OrderFactIdentityMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *OrderFactIdentityMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OrderFactIdentity entity.
+// If the OrderFactIdentity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactIdentityMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *OrderFactIdentityMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *OrderFactIdentityMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *OrderFactIdentityMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the OrderFactIdentity entity.
+// If the OrderFactIdentity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactIdentityMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *OrderFactIdentityMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetIdentityKey sets the "identity_key" field.
+func (m *OrderFactIdentityMutation) SetIdentityKey(s string) {
+	m.identity_key = &s
+}
+
+// IdentityKey returns the value of the "identity_key" field in the mutation.
+func (m *OrderFactIdentityMutation) IdentityKey() (r string, exists bool) {
+	v := m.identity_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIdentityKey returns the old "identity_key" field's value of the OrderFactIdentity entity.
+// If the OrderFactIdentity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactIdentityMutation) OldIdentityKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIdentityKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIdentityKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIdentityKey: %w", err)
+	}
+	return oldValue.IdentityKey, nil
+}
+
+// ResetIdentityKey resets all changes to the "identity_key" field.
+func (m *OrderFactIdentityMutation) ResetIdentityKey() {
+	m.identity_key = nil
+}
+
+// SetFingerprint sets the "fingerprint" field.
+func (m *OrderFactIdentityMutation) SetFingerprint(s string) {
+	m.fingerprint = &s
+}
+
+// Fingerprint returns the value of the "fingerprint" field in the mutation.
+func (m *OrderFactIdentityMutation) Fingerprint() (r string, exists bool) {
+	v := m.fingerprint
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFingerprint returns the old "fingerprint" field's value of the OrderFactIdentity entity.
+// If the OrderFactIdentity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactIdentityMutation) OldFingerprint(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFingerprint is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFingerprint requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFingerprint: %w", err)
+	}
+	return oldValue.Fingerprint, nil
+}
+
+// ResetFingerprint resets all changes to the "fingerprint" field.
+func (m *OrderFactIdentityMutation) ResetFingerprint() {
+	m.fingerprint = nil
+}
+
+// SetCurrency sets the "currency" field.
+func (m *OrderFactIdentityMutation) SetCurrency(s string) {
+	m.currency = &s
+}
+
+// Currency returns the value of the "currency" field in the mutation.
+func (m *OrderFactIdentityMutation) Currency() (r string, exists bool) {
+	v := m.currency
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrency returns the old "currency" field's value of the OrderFactIdentity entity.
+// If the OrderFactIdentity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactIdentityMutation) OldCurrency(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrency is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrency requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrency: %w", err)
+	}
+	return oldValue.Currency, nil
+}
+
+// ClearCurrency clears the value of the "currency" field.
+func (m *OrderFactIdentityMutation) ClearCurrency() {
+	m.currency = nil
+	m.clearedFields[orderfactidentity.FieldCurrency] = struct{}{}
+}
+
+// CurrencyCleared returns if the "currency" field was cleared in this mutation.
+func (m *OrderFactIdentityMutation) CurrencyCleared() bool {
+	_, ok := m.clearedFields[orderfactidentity.FieldCurrency]
+	return ok
+}
+
+// ResetCurrency resets all changes to the "currency" field.
+func (m *OrderFactIdentityMutation) ResetCurrency() {
+	m.currency = nil
+	delete(m.clearedFields, orderfactidentity.FieldCurrency)
+}
+
+// SetOccurrenceTime sets the "occurrence_time" field.
+func (m *OrderFactIdentityMutation) SetOccurrenceTime(s string) {
+	m.occurrence_time = &s
+}
+
+// OccurrenceTime returns the value of the "occurrence_time" field in the mutation.
+func (m *OrderFactIdentityMutation) OccurrenceTime() (r string, exists bool) {
+	v := m.occurrence_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOccurrenceTime returns the old "occurrence_time" field's value of the OrderFactIdentity entity.
+// If the OrderFactIdentity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactIdentityMutation) OldOccurrenceTime(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOccurrenceTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOccurrenceTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOccurrenceTime: %w", err)
+	}
+	return oldValue.OccurrenceTime, nil
+}
+
+// ResetOccurrenceTime resets all changes to the "occurrence_time" field.
+func (m *OrderFactIdentityMutation) ResetOccurrenceTime() {
+	m.occurrence_time = nil
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *OrderFactIdentityMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[orderfactidentity.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *OrderFactIdentityMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *OrderFactIdentityMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *OrderFactIdentityMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// Where appends a list predicates to the OrderFactIdentityMutation builder.
+func (m *OrderFactIdentityMutation) Where(ps ...predicate.OrderFactIdentity) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the OrderFactIdentityMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *OrderFactIdentityMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.OrderFactIdentity, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *OrderFactIdentityMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *OrderFactIdentityMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (OrderFactIdentity).
+func (m *OrderFactIdentityMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *OrderFactIdentityMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, orderfactidentity.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, orderfactidentity.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, orderfactidentity.FieldWorkspaceID)
+	}
+	if m.identity_key != nil {
+		fields = append(fields, orderfactidentity.FieldIdentityKey)
+	}
+	if m.fingerprint != nil {
+		fields = append(fields, orderfactidentity.FieldFingerprint)
+	}
+	if m.currency != nil {
+		fields = append(fields, orderfactidentity.FieldCurrency)
+	}
+	if m.occurrence_time != nil {
+		fields = append(fields, orderfactidentity.FieldOccurrenceTime)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *OrderFactIdentityMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case orderfactidentity.FieldCreatedAt:
+		return m.CreatedAt()
+	case orderfactidentity.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case orderfactidentity.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case orderfactidentity.FieldIdentityKey:
+		return m.IdentityKey()
+	case orderfactidentity.FieldFingerprint:
+		return m.Fingerprint()
+	case orderfactidentity.FieldCurrency:
+		return m.Currency()
+	case orderfactidentity.FieldOccurrenceTime:
+		return m.OccurrenceTime()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OrderFactIdentityMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case orderfactidentity.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case orderfactidentity.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case orderfactidentity.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case orderfactidentity.FieldIdentityKey:
+		return m.OldIdentityKey(ctx)
+	case orderfactidentity.FieldFingerprint:
+		return m.OldFingerprint(ctx)
+	case orderfactidentity.FieldCurrency:
+		return m.OldCurrency(ctx)
+	case orderfactidentity.FieldOccurrenceTime:
+		return m.OldOccurrenceTime(ctx)
+	}
+	return nil, fmt.Errorf("unknown OrderFactIdentity field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OrderFactIdentityMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case orderfactidentity.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case orderfactidentity.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case orderfactidentity.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case orderfactidentity.FieldIdentityKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIdentityKey(v)
+		return nil
+	case orderfactidentity.FieldFingerprint:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFingerprint(v)
+		return nil
+	case orderfactidentity.FieldCurrency:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrency(v)
+		return nil
+	case orderfactidentity.FieldOccurrenceTime:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOccurrenceTime(v)
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFactIdentity field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *OrderFactIdentityMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *OrderFactIdentityMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OrderFactIdentityMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown OrderFactIdentity numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *OrderFactIdentityMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(orderfactidentity.FieldCurrency) {
+		fields = append(fields, orderfactidentity.FieldCurrency)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *OrderFactIdentityMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *OrderFactIdentityMutation) ClearField(name string) error {
+	switch name {
+	case orderfactidentity.FieldCurrency:
+		m.ClearCurrency()
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFactIdentity nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *OrderFactIdentityMutation) ResetField(name string) error {
+	switch name {
+	case orderfactidentity.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case orderfactidentity.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case orderfactidentity.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case orderfactidentity.FieldIdentityKey:
+		m.ResetIdentityKey()
+		return nil
+	case orderfactidentity.FieldFingerprint:
+		m.ResetFingerprint()
+		return nil
+	case orderfactidentity.FieldCurrency:
+		m.ResetCurrency()
+		return nil
+	case orderfactidentity.FieldOccurrenceTime:
+		m.ResetOccurrenceTime()
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFactIdentity field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *OrderFactIdentityMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.workspace != nil {
+		edges = append(edges, orderfactidentity.EdgeWorkspace)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *OrderFactIdentityMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case orderfactidentity.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *OrderFactIdentityMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *OrderFactIdentityMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *OrderFactIdentityMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedworkspace {
+		edges = append(edges, orderfactidentity.EdgeWorkspace)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *OrderFactIdentityMutation) EdgeCleared(name string) bool {
+	switch name {
+	case orderfactidentity.EdgeWorkspace:
+		return m.clearedworkspace
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *OrderFactIdentityMutation) ClearEdge(name string) error {
+	switch name {
+	case orderfactidentity.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFactIdentity unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *OrderFactIdentityMutation) ResetEdge(name string) error {
+	switch name {
+	case orderfactidentity.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown OrderFactIdentity edge %s", name)
+}
+
 // OrderMovementMutation represents an operation that mutates the OrderMovement nodes in the graph.
 type OrderMovementMutation struct {
 	config
@@ -64498,11 +66448,10 @@ type OrderMovementMutation struct {
 	created_at       *time.Time
 	updated_at       *time.Time
 	kind             *ordermovement.Kind
+	currency         *string
 	amount           *int64
 	addamount        *int64
 	occurred_at      *time.Time
-	refund_id        *string
-	event_id         *string
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
@@ -64797,6 +66746,42 @@ func (m *OrderMovementMutation) ResetKind() {
 	m.kind = nil
 }
 
+// SetCurrency sets the "currency" field.
+func (m *OrderMovementMutation) SetCurrency(s string) {
+	m.currency = &s
+}
+
+// Currency returns the value of the "currency" field in the mutation.
+func (m *OrderMovementMutation) Currency() (r string, exists bool) {
+	v := m.currency
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrency returns the old "currency" field's value of the OrderMovement entity.
+// If the OrderMovement object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMovementMutation) OldCurrency(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrency is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrency requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrency: %w", err)
+	}
+	return oldValue.Currency, nil
+}
+
+// ResetCurrency resets all changes to the "currency" field.
+func (m *OrderMovementMutation) ResetCurrency() {
+	m.currency = nil
+}
+
 // SetAmount sets the "amount" field.
 func (m *OrderMovementMutation) SetAmount(i int64) {
 	m.amount = &i
@@ -64889,104 +66874,6 @@ func (m *OrderMovementMutation) ResetOccurredAt() {
 	m.occurred_at = nil
 }
 
-// SetRefundID sets the "refund_id" field.
-func (m *OrderMovementMutation) SetRefundID(s string) {
-	m.refund_id = &s
-}
-
-// RefundID returns the value of the "refund_id" field in the mutation.
-func (m *OrderMovementMutation) RefundID() (r string, exists bool) {
-	v := m.refund_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRefundID returns the old "refund_id" field's value of the OrderMovement entity.
-// If the OrderMovement object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OrderMovementMutation) OldRefundID(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRefundID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRefundID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRefundID: %w", err)
-	}
-	return oldValue.RefundID, nil
-}
-
-// ClearRefundID clears the value of the "refund_id" field.
-func (m *OrderMovementMutation) ClearRefundID() {
-	m.refund_id = nil
-	m.clearedFields[ordermovement.FieldRefundID] = struct{}{}
-}
-
-// RefundIDCleared returns if the "refund_id" field was cleared in this mutation.
-func (m *OrderMovementMutation) RefundIDCleared() bool {
-	_, ok := m.clearedFields[ordermovement.FieldRefundID]
-	return ok
-}
-
-// ResetRefundID resets all changes to the "refund_id" field.
-func (m *OrderMovementMutation) ResetRefundID() {
-	m.refund_id = nil
-	delete(m.clearedFields, ordermovement.FieldRefundID)
-}
-
-// SetEventID sets the "event_id" field.
-func (m *OrderMovementMutation) SetEventID(s string) {
-	m.event_id = &s
-}
-
-// EventID returns the value of the "event_id" field in the mutation.
-func (m *OrderMovementMutation) EventID() (r string, exists bool) {
-	v := m.event_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEventID returns the old "event_id" field's value of the OrderMovement entity.
-// If the OrderMovement object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OrderMovementMutation) OldEventID(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEventID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEventID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEventID: %w", err)
-	}
-	return oldValue.EventID, nil
-}
-
-// ClearEventID clears the value of the "event_id" field.
-func (m *OrderMovementMutation) ClearEventID() {
-	m.event_id = nil
-	m.clearedFields[ordermovement.FieldEventID] = struct{}{}
-}
-
-// EventIDCleared returns if the "event_id" field was cleared in this mutation.
-func (m *OrderMovementMutation) EventIDCleared() bool {
-	_, ok := m.clearedFields[ordermovement.FieldEventID]
-	return ok
-}
-
-// ResetEventID resets all changes to the "event_id" field.
-func (m *OrderMovementMutation) ResetEventID() {
-	m.event_id = nil
-	delete(m.clearedFields, ordermovement.FieldEventID)
-}
-
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *OrderMovementMutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -65075,7 +66962,7 @@ func (m *OrderMovementMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrderMovementMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, ordermovement.FieldCreatedAt)
 	}
@@ -65091,17 +66978,14 @@ func (m *OrderMovementMutation) Fields() []string {
 	if m.kind != nil {
 		fields = append(fields, ordermovement.FieldKind)
 	}
+	if m.currency != nil {
+		fields = append(fields, ordermovement.FieldCurrency)
+	}
 	if m.amount != nil {
 		fields = append(fields, ordermovement.FieldAmount)
 	}
 	if m.occurred_at != nil {
 		fields = append(fields, ordermovement.FieldOccurredAt)
-	}
-	if m.refund_id != nil {
-		fields = append(fields, ordermovement.FieldRefundID)
-	}
-	if m.event_id != nil {
-		fields = append(fields, ordermovement.FieldEventID)
 	}
 	return fields
 }
@@ -65121,14 +67005,12 @@ func (m *OrderMovementMutation) Field(name string) (ent.Value, bool) {
 		return m.OrderID()
 	case ordermovement.FieldKind:
 		return m.Kind()
+	case ordermovement.FieldCurrency:
+		return m.Currency()
 	case ordermovement.FieldAmount:
 		return m.Amount()
 	case ordermovement.FieldOccurredAt:
 		return m.OccurredAt()
-	case ordermovement.FieldRefundID:
-		return m.RefundID()
-	case ordermovement.FieldEventID:
-		return m.EventID()
 	}
 	return nil, false
 }
@@ -65148,14 +67030,12 @@ func (m *OrderMovementMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldOrderID(ctx)
 	case ordermovement.FieldKind:
 		return m.OldKind(ctx)
+	case ordermovement.FieldCurrency:
+		return m.OldCurrency(ctx)
 	case ordermovement.FieldAmount:
 		return m.OldAmount(ctx)
 	case ordermovement.FieldOccurredAt:
 		return m.OldOccurredAt(ctx)
-	case ordermovement.FieldRefundID:
-		return m.OldRefundID(ctx)
-	case ordermovement.FieldEventID:
-		return m.OldEventID(ctx)
 	}
 	return nil, fmt.Errorf("unknown OrderMovement field %s", name)
 }
@@ -65200,6 +67080,13 @@ func (m *OrderMovementMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetKind(v)
 		return nil
+	case ordermovement.FieldCurrency:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrency(v)
+		return nil
 	case ordermovement.FieldAmount:
 		v, ok := value.(int64)
 		if !ok {
@@ -65213,20 +67100,6 @@ func (m *OrderMovementMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOccurredAt(v)
-		return nil
-	case ordermovement.FieldRefundID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRefundID(v)
-		return nil
-	case ordermovement.FieldEventID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEventID(v)
 		return nil
 	}
 	return fmt.Errorf("unknown OrderMovement field %s", name)
@@ -65272,14 +67145,7 @@ func (m *OrderMovementMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *OrderMovementMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(ordermovement.FieldRefundID) {
-		fields = append(fields, ordermovement.FieldRefundID)
-	}
-	if m.FieldCleared(ordermovement.FieldEventID) {
-		fields = append(fields, ordermovement.FieldEventID)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -65292,14 +67158,6 @@ func (m *OrderMovementMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *OrderMovementMutation) ClearField(name string) error {
-	switch name {
-	case ordermovement.FieldRefundID:
-		m.ClearRefundID()
-		return nil
-	case ordermovement.FieldEventID:
-		m.ClearEventID()
-		return nil
-	}
 	return fmt.Errorf("unknown OrderMovement nullable field %s", name)
 }
 
@@ -65322,17 +67180,14 @@ func (m *OrderMovementMutation) ResetField(name string) error {
 	case ordermovement.FieldKind:
 		m.ResetKind()
 		return nil
+	case ordermovement.FieldCurrency:
+		m.ResetCurrency()
+		return nil
 	case ordermovement.FieldAmount:
 		m.ResetAmount()
 		return nil
 	case ordermovement.FieldOccurredAt:
 		m.ResetOccurredAt()
-		return nil
-	case ordermovement.FieldRefundID:
-		m.ResetRefundID()
-		return nil
-	case ordermovement.FieldEventID:
-		m.ResetEventID()
 		return nil
 	}
 	return fmt.Errorf("unknown OrderMovement field %s", name)
@@ -107796,6 +109651,12 @@ type WorkspaceMutation struct {
 	order_movements                          map[int64]struct{}
 	removedorder_movements                   map[int64]struct{}
 	clearedorder_movements                   bool
+	order_facts                              map[int64]struct{}
+	removedorder_facts                       map[int64]struct{}
+	clearedorder_facts                       bool
+	order_fact_identities                    map[int64]struct{}
+	removedorder_fact_identities             map[int64]struct{}
+	clearedorder_fact_identities             bool
 	held_order_events                        map[int64]struct{}
 	removedheld_order_events                 map[int64]struct{}
 	clearedheld_order_events                 bool
@@ -110396,6 +112257,114 @@ func (m *WorkspaceMutation) ResetOrderMovements() {
 	m.order_movements = nil
 	m.clearedorder_movements = false
 	m.removedorder_movements = nil
+}
+
+// AddOrderFactIDs adds the "order_facts" edge to the OrderFact entity by ids.
+func (m *WorkspaceMutation) AddOrderFactIDs(ids ...int64) {
+	if m.order_facts == nil {
+		m.order_facts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.order_facts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOrderFacts clears the "order_facts" edge to the OrderFact entity.
+func (m *WorkspaceMutation) ClearOrderFacts() {
+	m.clearedorder_facts = true
+}
+
+// OrderFactsCleared reports if the "order_facts" edge to the OrderFact entity was cleared.
+func (m *WorkspaceMutation) OrderFactsCleared() bool {
+	return m.clearedorder_facts
+}
+
+// RemoveOrderFactIDs removes the "order_facts" edge to the OrderFact entity by IDs.
+func (m *WorkspaceMutation) RemoveOrderFactIDs(ids ...int64) {
+	if m.removedorder_facts == nil {
+		m.removedorder_facts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.order_facts, ids[i])
+		m.removedorder_facts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOrderFacts returns the removed IDs of the "order_facts" edge to the OrderFact entity.
+func (m *WorkspaceMutation) RemovedOrderFactsIDs() (ids []int64) {
+	for id := range m.removedorder_facts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OrderFactsIDs returns the "order_facts" edge IDs in the mutation.
+func (m *WorkspaceMutation) OrderFactsIDs() (ids []int64) {
+	for id := range m.order_facts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOrderFacts resets all changes to the "order_facts" edge.
+func (m *WorkspaceMutation) ResetOrderFacts() {
+	m.order_facts = nil
+	m.clearedorder_facts = false
+	m.removedorder_facts = nil
+}
+
+// AddOrderFactIdentityIDs adds the "order_fact_identities" edge to the OrderFactIdentity entity by ids.
+func (m *WorkspaceMutation) AddOrderFactIdentityIDs(ids ...int64) {
+	if m.order_fact_identities == nil {
+		m.order_fact_identities = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.order_fact_identities[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOrderFactIdentities clears the "order_fact_identities" edge to the OrderFactIdentity entity.
+func (m *WorkspaceMutation) ClearOrderFactIdentities() {
+	m.clearedorder_fact_identities = true
+}
+
+// OrderFactIdentitiesCleared reports if the "order_fact_identities" edge to the OrderFactIdentity entity was cleared.
+func (m *WorkspaceMutation) OrderFactIdentitiesCleared() bool {
+	return m.clearedorder_fact_identities
+}
+
+// RemoveOrderFactIdentityIDs removes the "order_fact_identities" edge to the OrderFactIdentity entity by IDs.
+func (m *WorkspaceMutation) RemoveOrderFactIdentityIDs(ids ...int64) {
+	if m.removedorder_fact_identities == nil {
+		m.removedorder_fact_identities = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.order_fact_identities, ids[i])
+		m.removedorder_fact_identities[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOrderFactIdentities returns the removed IDs of the "order_fact_identities" edge to the OrderFactIdentity entity.
+func (m *WorkspaceMutation) RemovedOrderFactIdentitiesIDs() (ids []int64) {
+	for id := range m.removedorder_fact_identities {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OrderFactIdentitiesIDs returns the "order_fact_identities" edge IDs in the mutation.
+func (m *WorkspaceMutation) OrderFactIdentitiesIDs() (ids []int64) {
+	for id := range m.order_fact_identities {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOrderFactIdentities resets all changes to the "order_fact_identities" edge.
+func (m *WorkspaceMutation) ResetOrderFactIdentities() {
+	m.order_fact_identities = nil
+	m.clearedorder_fact_identities = false
+	m.removedorder_fact_identities = nil
 }
 
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by ids.
@@ -114819,7 +116788,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 76)
+	edges := make([]string, 0, 78)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -114852,6 +116821,12 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.order_movements != nil {
 		edges = append(edges, workspace.EdgeOrderMovements)
+	}
+	if m.order_facts != nil {
+		edges = append(edges, workspace.EdgeOrderFacts)
+	}
+	if m.order_fact_identities != nil {
+		edges = append(edges, workspace.EdgeOrderFactIdentities)
 	}
 	if m.held_order_events != nil {
 		edges = append(edges, workspace.EdgeHeldOrderEvents)
@@ -115118,6 +117093,18 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 	case workspace.EdgeOrderMovements:
 		ids := make([]ent.Value, 0, len(m.order_movements))
 		for id := range m.order_movements {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeOrderFacts:
+		ids := make([]ent.Value, 0, len(m.order_facts))
+		for id := range m.order_facts {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeOrderFactIdentities:
+		ids := make([]ent.Value, 0, len(m.order_fact_identities))
+		for id := range m.order_fact_identities {
 			ids = append(ids, id)
 		}
 		return ids
@@ -115515,7 +117502,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 76)
+	edges := make([]string, 0, 78)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -115548,6 +117535,12 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedorder_movements != nil {
 		edges = append(edges, workspace.EdgeOrderMovements)
+	}
+	if m.removedorder_facts != nil {
+		edges = append(edges, workspace.EdgeOrderFacts)
+	}
+	if m.removedorder_fact_identities != nil {
+		edges = append(edges, workspace.EdgeOrderFactIdentities)
 	}
 	if m.removedheld_order_events != nil {
 		edges = append(edges, workspace.EdgeHeldOrderEvents)
@@ -115811,6 +117804,18 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 	case workspace.EdgeOrderMovements:
 		ids := make([]ent.Value, 0, len(m.removedorder_movements))
 		for id := range m.removedorder_movements {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeOrderFacts:
+		ids := make([]ent.Value, 0, len(m.removedorder_facts))
+		for id := range m.removedorder_facts {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeOrderFactIdentities:
+		ids := make([]ent.Value, 0, len(m.removedorder_fact_identities))
+		for id := range m.removedorder_fact_identities {
 			ids = append(ids, id)
 		}
 		return ids
@@ -116204,7 +118209,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 76)
+	edges := make([]string, 0, 78)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -116237,6 +118242,12 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedorder_movements {
 		edges = append(edges, workspace.EdgeOrderMovements)
+	}
+	if m.clearedorder_facts {
+		edges = append(edges, workspace.EdgeOrderFacts)
+	}
+	if m.clearedorder_fact_identities {
+		edges = append(edges, workspace.EdgeOrderFactIdentities)
 	}
 	if m.clearedheld_order_events {
 		edges = append(edges, workspace.EdgeHeldOrderEvents)
@@ -116462,6 +118473,10 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedorders
 	case workspace.EdgeOrderMovements:
 		return m.clearedorder_movements
+	case workspace.EdgeOrderFacts:
+		return m.clearedorder_facts
+	case workspace.EdgeOrderFactIdentities:
+		return m.clearedorder_fact_identities
 	case workspace.EdgeHeldOrderEvents:
 		return m.clearedheld_order_events
 	case workspace.EdgeVisitors:
@@ -116643,6 +118658,12 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeOrderMovements:
 		m.ResetOrderMovements()
+		return nil
+	case workspace.EdgeOrderFacts:
+		m.ResetOrderFacts()
+		return nil
+	case workspace.EdgeOrderFactIdentities:
+		m.ResetOrderFactIdentities()
 		return nil
 	case workspace.EdgeHeldOrderEvents:
 		m.ResetHeldOrderEvents()

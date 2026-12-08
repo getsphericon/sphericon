@@ -59,6 +59,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/orderfact"
+	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
@@ -747,6 +749,36 @@ func (_c *WorkspaceCreate) AddOrderMovements(v ...*OrderMovement) *WorkspaceCrea
 		ids[i] = v[i].ID
 	}
 	return _c.AddOrderMovementIDs(ids...)
+}
+
+// AddOrderFactIDs adds the "order_facts" edge to the OrderFact entity by IDs.
+func (_c *WorkspaceCreate) AddOrderFactIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddOrderFactIDs(ids...)
+	return _c
+}
+
+// AddOrderFacts adds the "order_facts" edges to the OrderFact entity.
+func (_c *WorkspaceCreate) AddOrderFacts(v ...*OrderFact) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOrderFactIDs(ids...)
+}
+
+// AddOrderFactIdentityIDs adds the "order_fact_identities" edge to the OrderFactIdentity entity by IDs.
+func (_c *WorkspaceCreate) AddOrderFactIdentityIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddOrderFactIdentityIDs(ids...)
+	return _c
+}
+
+// AddOrderFactIdentities adds the "order_fact_identities" edges to the OrderFactIdentity entity.
+func (_c *WorkspaceCreate) AddOrderFactIdentities(v ...*OrderFactIdentity) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOrderFactIdentityIDs(ids...)
 }
 
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by IDs.
@@ -2294,6 +2326,38 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(ordermovement.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OrderFactsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OrderFactsTable,
+			Columns: []string{workspace.OrderFactsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(orderfact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OrderFactIdentitiesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OrderFactIdentitiesTable,
+			Columns: []string{workspace.OrderFactIdentitiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(orderfactidentity.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

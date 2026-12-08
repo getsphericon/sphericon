@@ -50,6 +50,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/orderfact"
+	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
@@ -266,6 +268,8 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Erasure, erasure.IDIn),
 		stepOf((*ent.Scoped).Event, event.IDIn),
 		stepOf((*ent.Scoped).HeldOrderEvent, heldorderevent.IDIn),
+		stepOf((*ent.Scoped).OrderFact, orderfact.IDIn),
+		stepOf((*ent.Scoped).OrderFactIdentity, orderfactidentity.IDIn),
 		stepOf((*ent.Scoped).OrderMovement, ordermovement.IDIn),
 		stepOf((*ent.Scoped).Order, order.IDIn),
 		stepOf((*ent.Scoped).CapturedMessage, capturedmessage.IDIn),

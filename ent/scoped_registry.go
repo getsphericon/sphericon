@@ -53,6 +53,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/orderfact"
+	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
@@ -2360,6 +2362,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetProperties(src.Properties)
 				b.SetEventID(src.EventID)
 				b.SetOccurredAt(src.OccurredAt)
+				b.SetSubmicroNanos(src.SubmicroNanos)
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3020,6 +3023,99 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
+			Kind:         Kinds["OrderFact"],
+			Name:         "OrderFact",
+			Wrapper:      reflect.TypeFor[*OrderFactScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.OrderFact.Query().Where(orderfact.WorkspaceID(ws)).Order(Asc(orderfact.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.OrderFact().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OrderFact().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OrderFact().Update().Where(orderfact.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OrderFact().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OrderFact().Delete().Where(orderfact.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.OrderFact.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.OrderFact().Create()
+				b.SetVersion(src.Version)
+				b.SetOrderKey(src.OrderKey)
+				b.SetKind(src.Kind)
+				if src.Amount != nil {
+					b.SetAmount(*src.Amount)
+				}
+				b.SetCurrency(src.Currency)
+				b.SetOccurredAt(src.OccurredAt)
+				b.SetSubmicroNanos(src.SubmicroNanos)
+				b.SetEventKey(src.EventKey)
+				if src.RefundKey != nil {
+					b.SetRefundKey(*src.RefundKey)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:         Kinds["OrderFactIdentity"],
+			Name:         "OrderFactIdentity",
+			Wrapper:      reflect.TypeFor[*OrderFactIdentityScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.OrderFactIdentity.Query().Where(orderfactidentity.WorkspaceID(ws)).Order(Asc(orderfactidentity.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.OrderFactIdentity().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OrderFactIdentity().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OrderFactIdentity().Update().Where(orderfactidentity.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OrderFactIdentity().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OrderFactIdentity().Delete().Where(orderfactidentity.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.OrderFactIdentity.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.OrderFactIdentity().Create()
+				b.SetIdentityKey(src.IdentityKey)
+				b.SetFingerprint(src.Fingerprint)
+				if !reflect.ValueOf(src.Currency).IsZero() {
+					b.SetCurrency(src.Currency)
+				}
+				b.SetOccurrenceTime(src.OccurrenceTime)
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:         Kinds["OrderMovement"],
 			Name:         "OrderMovement",
 			Wrapper:      reflect.TypeFor[*OrderMovementScoped](),
@@ -3050,14 +3146,9 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.OrderMovement().Create()
 				b.SetOrderID(remap("Order", src.OrderID))
 				b.SetKind(src.Kind)
+				b.SetCurrency(src.Currency)
 				b.SetAmount(src.Amount)
 				b.SetOccurredAt(src.OccurredAt)
-				if src.RefundID != nil {
-					b.SetRefundID(*src.RefundID)
-				}
-				if src.EventID != nil {
-					b.SetEventID(*src.EventID)
-				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err

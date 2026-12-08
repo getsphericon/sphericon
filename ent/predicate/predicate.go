@@ -186,6 +186,12 @@ type OAuthRefreshToken func(*sql.Selector)
 // Order is the predicate function for order builders.
 type Order func(*sql.Selector)
 
+// OrderFact is the predicate function for orderfact builders.
+type OrderFact func(*sql.Selector)
+
+// OrderFactIdentity is the predicate function for orderfactidentity builders.
+type OrderFactIdentity func(*sql.Selector)
+
 // OrderMovement is the predicate function for ordermovement builders.
 type OrderMovement func(*sql.Selector)
 

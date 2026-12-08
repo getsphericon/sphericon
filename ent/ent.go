@@ -72,6 +72,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/orderfact"
+	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -237,6 +239,8 @@ func checkColumn(t, c string) error {
 			oauthcode.Table:                     oauthcode.ValidColumn,
 			oauthrefreshtoken.Table:             oauthrefreshtoken.ValidColumn,
 			order.Table:                         order.ValidColumn,
+			orderfact.Table:                     orderfact.ValidColumn,
+			orderfactidentity.Table:             orderfactidentity.ValidColumn,
 			ordermovement.Table:                 ordermovement.ValidColumn,
 			outboundmessage.Table:               outboundmessage.ValidColumn,
 			passkey.Table:                       passkey.ValidColumn,

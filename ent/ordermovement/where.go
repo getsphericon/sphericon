@@ -75,6 +75,11 @@ func OrderID(v int64) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldEQ(FieldOrderID, v))
 }
 
+// Currency applies equality check predicate on the "currency" field. It's identical to CurrencyEQ.
+func Currency(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldEQ(FieldCurrency, v))
+}
+
 // Amount applies equality check predicate on the "amount" field. It's identical to AmountEQ.
 func Amount(v int64) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldEQ(FieldAmount, v))
@@ -83,16 +88,6 @@ func Amount(v int64) predicate.OrderMovement {
 // OccurredAt applies equality check predicate on the "occurred_at" field. It's identical to OccurredAtEQ.
 func OccurredAt(v time.Time) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldEQ(FieldOccurredAt, v))
-}
-
-// RefundID applies equality check predicate on the "refund_id" field. It's identical to RefundIDEQ.
-func RefundID(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldEQ(FieldRefundID, v))
-}
-
-// EventID applies equality check predicate on the "event_id" field. It's identical to EventIDEQ.
-func EventID(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldEQ(FieldEventID, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -235,6 +230,71 @@ func KindNotIn(vs ...Kind) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldNotIn(FieldKind, vs...))
 }
 
+// CurrencyEQ applies the EQ predicate on the "currency" field.
+func CurrencyEQ(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldEQ(FieldCurrency, v))
+}
+
+// CurrencyNEQ applies the NEQ predicate on the "currency" field.
+func CurrencyNEQ(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldNEQ(FieldCurrency, v))
+}
+
+// CurrencyIn applies the In predicate on the "currency" field.
+func CurrencyIn(vs ...string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldIn(FieldCurrency, vs...))
+}
+
+// CurrencyNotIn applies the NotIn predicate on the "currency" field.
+func CurrencyNotIn(vs ...string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldNotIn(FieldCurrency, vs...))
+}
+
+// CurrencyGT applies the GT predicate on the "currency" field.
+func CurrencyGT(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldGT(FieldCurrency, v))
+}
+
+// CurrencyGTE applies the GTE predicate on the "currency" field.
+func CurrencyGTE(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldGTE(FieldCurrency, v))
+}
+
+// CurrencyLT applies the LT predicate on the "currency" field.
+func CurrencyLT(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldLT(FieldCurrency, v))
+}
+
+// CurrencyLTE applies the LTE predicate on the "currency" field.
+func CurrencyLTE(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldLTE(FieldCurrency, v))
+}
+
+// CurrencyContains applies the Contains predicate on the "currency" field.
+func CurrencyContains(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldContains(FieldCurrency, v))
+}
+
+// CurrencyHasPrefix applies the HasPrefix predicate on the "currency" field.
+func CurrencyHasPrefix(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldHasPrefix(FieldCurrency, v))
+}
+
+// CurrencyHasSuffix applies the HasSuffix predicate on the "currency" field.
+func CurrencyHasSuffix(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldHasSuffix(FieldCurrency, v))
+}
+
+// CurrencyEqualFold applies the EqualFold predicate on the "currency" field.
+func CurrencyEqualFold(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldEqualFold(FieldCurrency, v))
+}
+
+// CurrencyContainsFold applies the ContainsFold predicate on the "currency" field.
+func CurrencyContainsFold(v string) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldContainsFold(FieldCurrency, v))
+}
+
 // AmountEQ applies the EQ predicate on the "amount" field.
 func AmountEQ(v int64) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldEQ(FieldAmount, v))
@@ -313,156 +373,6 @@ func OccurredAtLT(v time.Time) predicate.OrderMovement {
 // OccurredAtLTE applies the LTE predicate on the "occurred_at" field.
 func OccurredAtLTE(v time.Time) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldLTE(FieldOccurredAt, v))
-}
-
-// RefundIDEQ applies the EQ predicate on the "refund_id" field.
-func RefundIDEQ(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldEQ(FieldRefundID, v))
-}
-
-// RefundIDNEQ applies the NEQ predicate on the "refund_id" field.
-func RefundIDNEQ(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNEQ(FieldRefundID, v))
-}
-
-// RefundIDIn applies the In predicate on the "refund_id" field.
-func RefundIDIn(vs ...string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldIn(FieldRefundID, vs...))
-}
-
-// RefundIDNotIn applies the NotIn predicate on the "refund_id" field.
-func RefundIDNotIn(vs ...string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNotIn(FieldRefundID, vs...))
-}
-
-// RefundIDGT applies the GT predicate on the "refund_id" field.
-func RefundIDGT(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldGT(FieldRefundID, v))
-}
-
-// RefundIDGTE applies the GTE predicate on the "refund_id" field.
-func RefundIDGTE(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldGTE(FieldRefundID, v))
-}
-
-// RefundIDLT applies the LT predicate on the "refund_id" field.
-func RefundIDLT(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldLT(FieldRefundID, v))
-}
-
-// RefundIDLTE applies the LTE predicate on the "refund_id" field.
-func RefundIDLTE(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldLTE(FieldRefundID, v))
-}
-
-// RefundIDContains applies the Contains predicate on the "refund_id" field.
-func RefundIDContains(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldContains(FieldRefundID, v))
-}
-
-// RefundIDHasPrefix applies the HasPrefix predicate on the "refund_id" field.
-func RefundIDHasPrefix(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldHasPrefix(FieldRefundID, v))
-}
-
-// RefundIDHasSuffix applies the HasSuffix predicate on the "refund_id" field.
-func RefundIDHasSuffix(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldHasSuffix(FieldRefundID, v))
-}
-
-// RefundIDIsNil applies the IsNil predicate on the "refund_id" field.
-func RefundIDIsNil() predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldIsNull(FieldRefundID))
-}
-
-// RefundIDNotNil applies the NotNil predicate on the "refund_id" field.
-func RefundIDNotNil() predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNotNull(FieldRefundID))
-}
-
-// RefundIDEqualFold applies the EqualFold predicate on the "refund_id" field.
-func RefundIDEqualFold(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldEqualFold(FieldRefundID, v))
-}
-
-// RefundIDContainsFold applies the ContainsFold predicate on the "refund_id" field.
-func RefundIDContainsFold(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldContainsFold(FieldRefundID, v))
-}
-
-// EventIDEQ applies the EQ predicate on the "event_id" field.
-func EventIDEQ(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldEQ(FieldEventID, v))
-}
-
-// EventIDNEQ applies the NEQ predicate on the "event_id" field.
-func EventIDNEQ(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNEQ(FieldEventID, v))
-}
-
-// EventIDIn applies the In predicate on the "event_id" field.
-func EventIDIn(vs ...string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldIn(FieldEventID, vs...))
-}
-
-// EventIDNotIn applies the NotIn predicate on the "event_id" field.
-func EventIDNotIn(vs ...string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNotIn(FieldEventID, vs...))
-}
-
-// EventIDGT applies the GT predicate on the "event_id" field.
-func EventIDGT(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldGT(FieldEventID, v))
-}
-
-// EventIDGTE applies the GTE predicate on the "event_id" field.
-func EventIDGTE(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldGTE(FieldEventID, v))
-}
-
-// EventIDLT applies the LT predicate on the "event_id" field.
-func EventIDLT(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldLT(FieldEventID, v))
-}
-
-// EventIDLTE applies the LTE predicate on the "event_id" field.
-func EventIDLTE(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldLTE(FieldEventID, v))
-}
-
-// EventIDContains applies the Contains predicate on the "event_id" field.
-func EventIDContains(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldContains(FieldEventID, v))
-}
-
-// EventIDHasPrefix applies the HasPrefix predicate on the "event_id" field.
-func EventIDHasPrefix(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldHasPrefix(FieldEventID, v))
-}
-
-// EventIDHasSuffix applies the HasSuffix predicate on the "event_id" field.
-func EventIDHasSuffix(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldHasSuffix(FieldEventID, v))
-}
-
-// EventIDIsNil applies the IsNil predicate on the "event_id" field.
-func EventIDIsNil() predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldIsNull(FieldEventID))
-}
-
-// EventIDNotNil applies the NotNil predicate on the "event_id" field.
-func EventIDNotNil() predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNotNull(FieldEventID))
-}
-
-// EventIDEqualFold applies the EqualFold predicate on the "event_id" field.
-func EventIDEqualFold(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldEqualFold(FieldEventID, v))
-}
-
-// EventIDContainsFold applies the ContainsFold predicate on the "event_id" field.
-func EventIDContainsFold(v string) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldContainsFold(FieldEventID, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

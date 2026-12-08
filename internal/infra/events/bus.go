@@ -242,6 +242,9 @@ type txPublisher struct {
 	// purging marks the transaction of an Erasure (WithinScopedPurgeTx), the one PurgeJobsIn
 	// purges in.
 	purging bool
+	// The intake may claim a collected Event's receipt before publishing it. Only this same
+	// Event uses the reservation. An alias can reserve a receipt without being published.
+	reserved *CollectedEvent
 }
 
 // Publish claims an external identity, writes the optional Event row, runs mandatory reactions
@@ -249,6 +252,10 @@ type txPublisher struct {
 // handler. Any publication error prevents the transaction from committing, even if the caller
 // ignores the returned error.
 func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) (err error) {
+	reserved := ev == p.reserved
+	if reserved {
+		p.reserved = nil
+	}
 	defer func() {
 		if err != nil {
 			p.failed = err
@@ -288,20 +295,26 @@ func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) (err error) {
 		Cause:       causeIn(ctx),
 	}
 	stamp(ctx, &env)
-	first, err := p.claimExternal(ctx, env)
-	if err != nil {
-		return err
-	}
-	if !first {
-		trackingintake.Duplicate(ctx)
-		return nil
-	}
-	if projected {
-		first, err := storeEvent(ctx, p.client, env, projection)
+	if !reserved {
+		first, err := p.claimExternal(ctx, env)
 		if err != nil {
 			return err
 		}
 		if !first {
+			trackingintake.Duplicate(ctx)
+			return nil
+		}
+	}
+	var rowID int64
+	if projected {
+		rowID, err = storeEvent(ctx, p.client, env, projection)
+		if err != nil {
+			return err
+		}
+		if rowID == 0 {
+			if reserved {
+				return Reject("order fact conflicts with an accepted Event identity")
+			}
 			trackingintake.Duplicate(ctx)
 			return nil // a repeat: published when it first arrived
 		}
@@ -312,7 +325,7 @@ func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) (err error) {
 	if err := p.react(ctx, env, ev); err != nil {
 		return err
 	}
-	published := Published{Envelope: env, Event: ev, Projection: projection, Projected: projected}
+	published := Published{Envelope: env, Event: ev, Projection: projection, Projected: projected, EventRowID: rowID}
 	if err := p.journalAndQueueConsumers(Handling(ctx, env), published); err != nil {
 		return fmt.Errorf("journal and queue the consumers of %q: %w", env.Name, err)
 	}

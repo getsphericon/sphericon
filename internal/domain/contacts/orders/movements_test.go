@@ -158,19 +158,23 @@ func TestARefundLargerThanWhatIsLeftIsAppliedOnlyUpToIt(t *testing.T) {
 	total, days := s.byDay()
 	assert.EqualValues(t, 0, total, "net revenue of an Order is never below zero")
 	assert.Equal(t, map[string]int64{s.day(3): 3000, s.day(2): -2500, s.day(1): -500}, days)
+
+	s.send(1, orders.ActionUpdated, usd("A-1", 100))
+	total, _ = s.byDay()
+	assert.EqualValues(t, 2500, total, "the corrected purchase still accounts for all three refunds of 25")
 }
 
-func TestAnUpdateAddsTheDifferenceToTheNetTotalUpAndDown(t *testing.T) {
+func TestAnUpdateChangesThePurchaseAmountAndKeepsEarlierRefunds(t *testing.T) {
 	s := newSoukShop(t)
 
 	s.send(4, orders.ActionCompleted, usd("A-1", 100))
 	s.send(3, orders.ActionRefunded, usd("A-1", 20))
-	s.send(2, orders.ActionUpdated, usd("A-1", 130)) // net was 80: +50
-	s.send(1, orders.ActionUpdated, usd("A-1", 90))  // net was 130: -40
+	s.send(2, orders.ActionUpdated, usd("A-1", 130)) // the purchase rises by 30
+	s.send(1, orders.ActionUpdated, usd("A-1", 90))  // the purchase falls by 40
 
 	total, days := s.byDay()
-	assert.EqualValues(t, 9000, total)
-	assert.Equal(t, map[string]int64{s.day(4): 10000, s.day(3): -2000, s.day(2): 5000, s.day(1): -4000}, days)
+	assert.EqualValues(t, 7000, total)
+	assert.Equal(t, map[string]int64{s.day(4): 10000, s.day(3): -2000, s.day(2): 3000, s.day(1): -4000}, days)
 }
 
 func TestACancellationTakesBackWhatIsLeftOnItsDayAndLaterEventsAddNothingBelowZero(t *testing.T) {
@@ -180,6 +184,7 @@ func TestACancellationTakesBackWhatIsLeftOnItsDayAndLaterEventsAddNothingBelowZe
 	s.send(2, orders.ActionRefunded, usd("A-1", 40))
 	s.send(1, orders.ActionCancelled, map[string]any{"order_id": "A-1", "cancel_reason": "changed mind"})
 	s.send(1, orders.ActionRefunded, usd("A-1", 10))
+	s.send(1, orders.ActionUpdated, usd("A-1", 150))
 
 	total, days := s.byDay()
 	assert.EqualValues(t, 0, total)
@@ -196,9 +201,9 @@ func TestAnOrderEventBeforeItsCompletionIsHeldAndAppliedInTimeOrderOnArrival(t *
 	s.send(3, orders.ActionCompleted, usd("A-1", 100))
 
 	total, days := s.byDay()
-	// By time: 100, refund 30 -> 70, update to 80 -> +10. Applied in arrival order it would be 50.
-	assert.EqualValues(t, 8000, total)
-	assert.Equal(t, map[string]int64{s.day(3): 10000, s.day(2): -3000, s.day(1): 1000}, days)
+	// The updated purchase of 80 still includes the earlier refund of 30.
+	assert.EqualValues(t, 5000, total)
+	assert.Equal(t, map[string]int64{s.day(3): 10000, s.day(2): -3000, s.day(1): -2000}, days)
 }
 
 func TestAnOrderEventForAnOrderThatNeverCompletesCountsNothing(t *testing.T) {

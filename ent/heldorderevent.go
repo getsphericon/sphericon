@@ -35,6 +35,8 @@ type HeldOrderEvent struct {
 	EventID string `json:"event_id,omitempty"`
 	// OccurredAt holds the value of the "occurred_at" field.
 	OccurredAt time.Time `json:"occurred_at,omitempty"`
+	// SubmicroNanos holds the value of the "submicro_nanos" field.
+	SubmicroNanos int16 `json:"submicro_nanos,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the HeldOrderEventQuery when eager-loading is set.
 	Edges        HeldOrderEventEdges `json:"edges"`
@@ -68,7 +70,7 @@ func (*HeldOrderEvent) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case heldorderevent.FieldProperties:
 			values[i] = new([]byte)
-		case heldorderevent.FieldID, heldorderevent.FieldWorkspaceID:
+		case heldorderevent.FieldID, heldorderevent.FieldWorkspaceID, heldorderevent.FieldSubmicroNanos:
 			values[i] = new(sql.NullInt64)
 		case heldorderevent.FieldOrderID, heldorderevent.FieldKind, heldorderevent.FieldEventID:
 			values[i] = new(sql.NullString)
@@ -145,6 +147,12 @@ func (_m *HeldOrderEvent) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.OccurredAt = value.Time
 			}
+		case heldorderevent.FieldSubmicroNanos:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field submicro_nanos", values[i])
+			} else if value.Valid {
+				_m.SubmicroNanos = int16(value.Int64)
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -209,6 +217,9 @@ func (_m *HeldOrderEvent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("occurred_at=")
 	builder.WriteString(_m.OccurredAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("submicro_nanos=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SubmicroNanos))
 	builder.WriteByte(')')
 	return builder.String()
 }

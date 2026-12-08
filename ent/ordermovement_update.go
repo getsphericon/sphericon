@@ -134,12 +134,6 @@ func (_u *OrderMovementUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ordermovement.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.RefundIDCleared() {
-		_spec.ClearField(ordermovement.FieldRefundID, field.TypeString)
-	}
-	if _u.mutation.EventIDCleared() {
-		_spec.ClearField(ordermovement.FieldEventID, field.TypeString)
-	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -324,12 +318,6 @@ func (_u *OrderMovementUpdateOne) sqlSave(ctx context.Context) (_node *OrderMove
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ordermovement.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.RefundIDCleared() {
-		_spec.ClearField(ordermovement.FieldRefundID, field.TypeString)
-	}
-	if _u.mutation.EventIDCleared() {
-		_spec.ClearField(ordermovement.FieldEventID, field.TypeString)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{

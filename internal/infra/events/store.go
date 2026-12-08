@@ -24,12 +24,12 @@ var _ = db.Declare(
 // the event's own projection p, so any event type projects faithfully without this function
 // knowing its fields.
 //
-// It reports whether the row is new. An event whose source id (Envelope.SourceID) is already a
+// It returns the ID of the new row, or zero for a repeat. An event whose source id (Envelope.SourceID) is already a
 // row is a repeat: a provider's redelivery, a client's retried event id, a job that published
 // again. The row stays as it was and the caller publishes nothing more. The insert skips the
 // conflict rather than failing on it, because a failed statement would abort the producer's
 // whole transaction.
-func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Projection) (bool, error) {
+func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Projection) (int64, error) {
 	create := client.Event.Create().
 		SetWorkspaceID(env.WorkspaceID).
 		SetSubjectID(p.Subject).
@@ -56,10 +56,13 @@ func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Project
 		create.SetAutomationVersionID(st.VersionID).SetAutomationStepID(st.StepID)
 	}
 	// A repeat is told from a first write by the insert its conflict skipped.
-	err := create.OnConflictColumns(event.FieldWorkspaceID, event.FieldSourceID).DoNothing().Exec(ctx)
+	id, err := create.OnConflictColumns(event.FieldWorkspaceID, event.FieldSourceID).DoNothing().ID(ctx)
 	stored, err := db.Inserted(err)
 	if err != nil {
-		return false, fmt.Errorf("store event %q: %w", env.Name, err)
+		return 0, fmt.Errorf("store event %q: %w", env.Name, err)
 	}
-	return stored, nil
+	if !stored {
+		return 0, nil
+	}
+	return id, nil
 }
