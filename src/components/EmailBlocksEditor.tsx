@@ -209,19 +209,72 @@ const TOP_LEVEL = 3
 // The named colors a block or a text may have: BlockNote's nine and its default.
 const COLORS = new Set(['default', ...Object.keys(COLORS_DEFAULT)])
 
-// Paste goes around the schema (BlockNote keeps `<h4>` as a heading of level 4 and a CSS color as
-// it is), and the server refuses what is outside it (ADR 0040): what a paste brought in is brought
-// into the schema here, a deeper heading to the deepest level and an unnamed color to none.
+// Paste goes around the schema (BlockNote keeps `<h4>` as a heading of level 4, a CSS color, a
+// link to `#top` and a picture held in the page as they are), and the server refuses what is
+// outside it (ADR 0040): what a paste brought in is brought into the schema here. A deeper heading
+// takes the deepest level, an unnamed color none, a link the email cannot open is its text, a
+// picture the email cannot show is left out, and a numbered list's start is held to its bounds.
 function fitDocument(editor: Editor) {
   fitBlocks(editor, editor.document)
+}
+
+// The bounds of a numbered list's start (internal/kernel/emailblocks, Schema).
+const START = { min: 1, max: 2 ** 30 }
+
+// The schemes the email's links and pictures may use (internal/kernel/emailblocks, Schema).
+const LINK_SCHEMES = ['https', 'http', 'mailto', 'tel']
+const IMAGE_SCHEMES = ['https', 'http']
+
+// Liquid in an address, and the tags it begins with (internal/kernel/emailblocks, check.go).
+const LIQUID_TAGS = /\{\{[^{}]*\}\}|\{%[^{}]*%\}/g
+const LIQUID_LEAD = /^(\{\{[^{}]+\}\})+/
+const SCHEME = /^([a-zA-Z][a-zA-Z0-9+.-]*):/
+// oxlint-disable-next-line no-control-regex -- the control characters an address may not hold
+const UNSAFE_IN_URL = /[\x00-\x20\x7f"<>]/
+// oxlint-disable-next-line no-control-regex -- the control characters Liquid in an address may not hold
+const UNSAFE_IN_LIQUID = /[\x00-\x1f\x7f"<>]/
+
+// Whether the server takes address as one of a link or a picture: an absolute URL of one of the
+// schemes, a web one with its host, or one that begins with Liquid, which is known only at send
+// (internal/kernel/emailblocks, check.go's url).
+function sendable(address: string, schemes: readonly string[]): boolean {
+  const plain = address.replaceAll(LIQUID_TAGS, 'x')
+  const inside = (address.match(LIQUID_TAGS) ?? []).join('')
+  if (address === '' || UNSAFE_IN_URL.test(plain) || UNSAFE_IN_LIQUID.test(inside)) {
+    return false
+  }
+  const rest = address.replace(LIQUID_LEAD, '')
+  const scheme = (rest === address ? plain : rest).match(SCHEME)?.[1]?.toLowerCase()
+  if (rest !== address) {
+    return scheme === undefined || schemes.includes(scheme)
+  }
+  if (scheme === undefined || !schemes.includes(scheme)) {
+    return false
+  }
+  return !(scheme === 'http' || scheme === 'https') || URL.parse(plain)?.host !== ''
 }
 
 function fitBlocks(editor: Editor, blocks: Editor['document']) {
   for (const block of blocks) {
     const props: Record<string, string | number> = {}
-    const level = (block.props as { level?: unknown }).level
+    const { level, start, url } = block.props as { level?: unknown; start?: unknown; url?: unknown }
+    if (
+      block.type === 'image' &&
+      typeof url === 'string' &&
+      url !== '' &&
+      !sendable(url, IMAGE_SCHEMES)
+    ) {
+      editor.removeBlocks([block])
+      continue
+    }
     if (typeof level === 'number' && level > TOP_LEVEL) {
       props.level = TOP_LEVEL
+    }
+    if (
+      typeof start === 'number' &&
+      (start < START.min || start > START.max || !Number.isInteger(start))
+    ) {
+      props.start = Math.min(Math.max(Math.trunc(start), START.min), START.max)
     }
     for (const name of ['textColor', 'backgroundColor']) {
       const color = (block.props as Record<string, unknown>)[name]
@@ -239,24 +292,29 @@ function fitBlocks(editor: Editor, blocks: Editor['document']) {
   }
 }
 
-// The inline content with every unnamed color dropped from its text, or null when it has none.
+// The inline content fitted to the schema (fitNode), or null when it is already.
 function fitContent(content: unknown[]): unknown[] | null {
-  const fitted = content.map((node) => fitNode(node))
-  return fitted.some((node, index) => node !== content[index]) ? fitted : null
+  const fitted = content.flatMap((node) => fitNode(node))
+  return fitted.length === content.length && fitted.every((node, index) => node === content[index])
+    ? null
+    : fitted
 }
 
-// The inline node with every unnamed color dropped from its text (and a link's), or the node itself
-// when it has none.
-function fitNode(node: unknown): unknown {
+// The inline node fitted to the schema: a link the email cannot open is its text, and every
+// unnamed color is dropped from a text (and a link's); the node itself when it fits.
+function fitNode(node: unknown): unknown[] {
   if (typeof node !== 'object' || node === null) {
-    return node
+    return [node]
   }
   if ('content' in node && Array.isArray(node.content)) {
-    const linked = fitContent(node.content)
-    return linked === null ? node : { ...node, content: linked }
+    const linked = fitContent(node.content) ?? node.content
+    if ('href' in node && typeof node.href === 'string' && !sendable(node.href, LINK_SCHEMES)) {
+      return linked
+    }
+    return [linked === node.content ? node : { ...node, content: linked }]
   }
   if (!('styles' in node) || typeof node.styles !== 'object' || node.styles === null) {
-    return node
+    return [node]
   }
   const styles = Object.entries(node.styles)
   const kept = styles.filter(
@@ -264,7 +322,7 @@ function fitNode(node: unknown): unknown {
       !(name === 'textColor' || name === 'backgroundColor') ||
       (typeof value === 'string' && COLORS.has(value)),
   )
-  return kept.length === styles.length ? node : { ...node, styles: Object.fromEntries(kept) }
+  return [kept.length === styles.length ? node : { ...node, styles: Object.fromEntries(kept) }]
 }
 
 // The editor's colors are the app's (Mantine's variables, in the app's scheme) but for the sheet,

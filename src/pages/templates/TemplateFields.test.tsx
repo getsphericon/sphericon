@@ -237,6 +237,55 @@ test('a pasted level-4 heading is saved as a level-3 one, and a color outside th
   expect(new Set(colors?.map((color) => color.split(':')[1]))).toEqual(new Set(['"default"']))
 })
 
+// Whatever else a paste brings in that the server refuses is brought into what it accepts, so the
+// Member's save is not refused for it (ADR 0218): a link to an address the email cannot open is
+// its text, a picture held in the page itself or at an address the email cannot show is left out,
+// and a numbered list's start is held to the numbers a list starts at.
+test.each([
+  {
+    what: 'a link to a relative address, an anchor or a script is its text',
+    text: 'About',
+    html: '<p><a href="/about">About</a> <a href="#top">Top</a> <a href="javascript:alert(1)">Run</a> <a href="https://shop.test/">Shop</a></p>',
+    saved: (blocks: string) => {
+      expect(blocks).toContain('About')
+      expect(blocks).toContain('Run')
+      expect(blocks).not.toContain('"/about"')
+      expect(blocks).not.toContain('"#top"')
+      expect(blocks).not.toContain('javascript:')
+      expect(blocks).toContain('"href":"https://shop.test/"')
+    },
+  },
+  {
+    what: 'a picture held in the page or at an address the email cannot show is left out',
+    text: 'Pictured',
+    html: '<p>Pictured</p><img src="data:image/png;base64,iVBORw0KGgo="><img src="ftp://files.test/a.png"><img src="https://cdn.test/kept.png">',
+    saved: (blocks: string) => {
+      expect(blocks).not.toContain('data:image')
+      expect(blocks).not.toContain('ftp:')
+      expect(blocks).toContain('https://cdn.test/kept.png')
+    },
+  },
+  {
+    what: "a numbered list's start below one is one",
+    text: 'Zeroth',
+    html: '<ol start="0"><li>Zeroth</li></ol>',
+    saved: (blocks: string) => {
+      expect(blocks).toContain('Zeroth')
+      expect(blocks).not.toMatch(/"start":(0|-)/)
+    },
+  },
+])('a paste is saved as the server accepts it: $what', async ({ html, text, saved }) => {
+  const { screen, bodies } = await openEditor()
+  const data = new DataTransfer()
+  data.setData('text/html', html)
+  await newLine(screen)
+  paste(screen, data)
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => JSON.stringify(savedBlocks(bodies))).toContain(text)
+  saved(JSON.stringify(savedBlocks(bodies)))
+})
+
 test('a refused save shows the reason the server gave', async () => {
   const { screen } = await openEditor()
   worker.use(
