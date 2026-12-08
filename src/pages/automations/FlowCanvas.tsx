@@ -359,7 +359,7 @@ function InsertNodeView({ data: { path, at, end, before, head } }: NodeProps<Ins
     <>
       <Handles />
       {editable && (
-        <Menu position="right-start" withinPortal>
+        <Menu position="right-start">
           <Menu.Target>
             <ActionIcon variant="default" radius="xl" aria-label={name}>
               <IconPlus size={16} />

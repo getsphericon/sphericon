@@ -11,7 +11,7 @@ export function RowActionsMenu({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
 
   return (
-    <Menu position="bottom-end" withinPortal>
+    <Menu position="bottom-end">
       <Menu.Target>
         <ActionIcon variant="subtle" color="gray" aria-label={t(($) => $.actions.more)}>
           <IconDotsVertical size={18} />

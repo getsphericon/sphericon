@@ -62,7 +62,7 @@ export function UserMenu({ workspaceId }: { workspaceId?: string }) {
   const logoutMutation = useLogout()
 
   return (
-    <Menu position="bottom-end" withinPortal>
+    <Menu position="bottom-end">
       <Menu.Target>
         <UnstyledButton aria-label={t(($) => $.userMenu.menuLabel)}>
           <Group gap="xs" wrap="nowrap">

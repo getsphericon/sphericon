@@ -79,7 +79,7 @@ function StaffMenu() {
   })
 
   return (
-    <Menu position="bottom-end" withinPortal>
+    <Menu position="bottom-end">
       <Menu.Target>
         <UnstyledButton>
           <Group gap="xs" wrap="nowrap">
