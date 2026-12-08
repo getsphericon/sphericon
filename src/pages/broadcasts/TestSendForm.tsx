@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 export function TestSend({ disabled, children }: { disabled: boolean; children: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <Popover position="top-start" width={360} shadow="md" trapFocus keepMounted>
+    <Popover position="top-start" width={360} trapFocus keepMounted>
       <Popover.Target>
         <Button variant="default" disabled={disabled}>
           {t(($) => $.broadcasts.testSendOpen)}

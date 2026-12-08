@@ -83,7 +83,7 @@ function StaffMenu() {
       <Menu.Target>
         <UnstyledButton>
           <Group gap="xs" wrap="nowrap">
-            <Avatar radius="xl" size={32} color="initials" name={staff.email} />
+            <Avatar size={32} color="initials" name={staff.email} />
             <Text size="sm" visibleFrom="sm">
               {staff.email}
             </Text>

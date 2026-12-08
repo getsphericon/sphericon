@@ -66,7 +66,7 @@ export function UserMenu({ workspaceId }: { workspaceId?: string }) {
       <Menu.Target>
         <UnstyledButton aria-label={t(($) => $.userMenu.menuLabel)}>
           <Group gap="xs" wrap="nowrap">
-            <Avatar radius="xl" size={32} color="blue">
+            <Avatar size={32} color="blue">
               <IconUser size={18} />
             </Avatar>
             <Box visibleFrom="sm" lh={0}>

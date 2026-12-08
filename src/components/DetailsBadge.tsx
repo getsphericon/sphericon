@@ -25,7 +25,7 @@ export function DetailsBadge({
   // Mantine closes on Escape only from inside the dropdown; the focus stays on the badge, which
   // closes it too.
   return (
-    <Popover opened={opened} onDismiss={close} width={320} position="bottom-start" shadow="md">
+    <Popover opened={opened} onDismiss={close} width={320} position="bottom-start">
       <Popover.Target>
         <Badge
           {...badge}
