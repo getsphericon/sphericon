@@ -2127,7 +2127,9 @@ export default interface Resources {
     "messageEditor": {
       "label": "Message",
       "placeholder": "Write your message, or type / to add a heading, list or button",
-      "uploadFailedTitle": "Picture not uploaded"
+      "uploadFailedTitle": "Picture not uploaded",
+      "uploadRunning": "A picture is still uploading. Save once it shows in the message.",
+      "uploadRunningTitle": "Not saved yet"
     },
     "messageRevenue": {
       "orders": "Orders",

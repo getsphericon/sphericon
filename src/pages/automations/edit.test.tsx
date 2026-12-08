@@ -11,6 +11,7 @@ import {
   handleSiteAutomationsUpdate,
   handleSiteEnrollmentsList,
   handleSiteEventsPropertyKeys,
+  handleSiteImagesUpload,
   handleSiteTagsList,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
@@ -500,6 +501,47 @@ test('an email step is written in the editor, with its preview text and style, a
       },
     ],
   ])
+})
+
+// Closing the dialog takes the editor away, and with it the address an upload puts into the
+// message: while a picture uploads, the dialog stays open and says why.
+test('the message dialog stays open while a picture uploads', async () => {
+  // The upload answers when the test says so.
+  const upload = Promise.withResolvers<Response>()
+  const { screen } = await renderEditor(
+    stored([AUTHORED]),
+    handleSiteImagesUpload(async () => upload.promise),
+  )
+  const dialog = await openMessage(screen)
+  const files = new DataTransfer()
+  files.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'hero.png', { type: 'image/png' }))
+  await screen.getByText('Hello').click()
+  screen
+    .getByText('Hello')
+    .element()
+    .dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: files, bubbles: true, cancelable: true }),
+    )
+  await dialog.getByRole('button', { name: 'Done' }).click()
+
+  await expect
+    .element(screen.getByText('A picture is still uploading.', { exact: false }))
+    .toBeVisible()
+  await expect.element(dialog).toBeVisible()
+  upload.resolve(
+    HttpResponse.json({
+      id: testId(30),
+      url: 'https://app.test/media/0123456789abcdef0123456789abcdef.png',
+      type: 'png',
+      size: 4,
+      createdAt: NOW,
+    }),
+  )
+  await expect
+    .poll(() => document.querySelector('.bn-editor img')?.getAttribute('src'))
+    .toMatch(/^https:/)
+  await dialog.getByRole('button', { name: 'Done' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
 })
 
 // Starting from a Template copies its content into the step (ADR 0003): its subject, preview text,

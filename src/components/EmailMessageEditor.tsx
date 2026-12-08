@@ -52,7 +52,7 @@ export function EmailMessageEditor({
   // goes in by its address.
   const workspace = useQuery(workspaceOptions(workspaceId))
   const upload = useResourceMutation({
-    mutation: siteImagesUploadMutation(),
+    mutation: { ...siteImagesUploadMutation(), meta: { messagePicture: true } },
     errorTitle: t(($) => $.messageEditor.uploadFailedTitle),
   })
   const uploadImage: UploadImage | null =

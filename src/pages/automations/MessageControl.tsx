@@ -15,6 +15,7 @@ import type { EmailDocument, MessageStyle } from '../../generated/site/types.gen
 import { zSiteTemplatesListQuery } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useUploadGuard } from '../../hooks/useUploadGuard.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
@@ -58,6 +59,15 @@ export const MessageControl = withForm({
     const confirm = useConfirmation()
     const queryClient = useQueryClient()
     const written = useSelector(form.store, (state) => state.values.doc !== null)
+    // Closing the dialog takes the editor away, and with it the address an upload puts into the
+    // message: the dialog stays open until the upload answers. (A Save while one uploads is refused
+    // for every write.)
+    const uploadRunning = useUploadGuard()
+    const done = () => {
+      if (!uploadRunning()) {
+        close()
+      }
+    }
     // The editor reads its document once, when it mounts: a copy mounts it again (its key below).
     const [copies, setCopies] = useState(0)
 
@@ -116,7 +126,7 @@ export const MessageControl = withForm({
         </Button>
         <Modal
           opened={opened}
-          onClose={close}
+          onClose={done}
           title={t(($) => $.automations.emailBodyLabel)}
           size="xl"
         >
@@ -147,7 +157,7 @@ export const MessageControl = withForm({
               fields={{ previewText: 'previewText', style: 'style', doc: 'doc' }}
               bound={bound}
             />
-            <Button onClick={close}>{t(($) => $.automations.messageDone)}</Button>
+            <Button onClick={done}>{t(($) => $.automations.messageDone)}</Button>
           </Stack>
         </Modal>
       </Stack>

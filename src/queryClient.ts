@@ -10,6 +10,9 @@ declare module '@tanstack/react-query' {
       // false for a mutation that changes nothing stored (a dry run, a preview, an export) or ends
       // the session: it invalidates nothing, whether it succeeds or is refused.
       invalidates?: false
+      // true for the upload of a picture put into a message being written: while one runs, the
+      // message holds no address for it, and every other write waits for it (useUploadGuard).
+      messagePicture?: true
     }
   }
 }
