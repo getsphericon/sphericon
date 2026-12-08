@@ -424,6 +424,11 @@ func WorkspacesWorkspaceIdSettingsPrivacy(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/privacy").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdSettingsSecurity is the link of the app's page /workspaces/$workspaceId/settings/security.
+func WorkspacesWorkspaceIdSettingsSecurity(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/security").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdSettingsTeam is the link of the app's page /workspaces/$workspaceId/settings/team.
 func WorkspacesWorkspaceIdSettingsTeam(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/team").Link(workspaceId)
