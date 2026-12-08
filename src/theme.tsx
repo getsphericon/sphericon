@@ -24,6 +24,8 @@ const closeButtonName = { 'aria-label': i18n.t(($) => $.actions.close) }
 // a color, a component default, a size. Both main.tsx and the test providers mount it, so a
 // component renders the same in the app and in a test.
 export const theme = createTheme({
+  // Mantine animates its transitions even when the person asked the system to reduce motion; with
+  // this it turns them off for them (WCAG 2.3.3, Animation from Interactions).
   respectReducedMotion: true,
   headings: {
     // Mantine's heading sizes are fixed, so on a narrow screen a page title stays as large as on a
