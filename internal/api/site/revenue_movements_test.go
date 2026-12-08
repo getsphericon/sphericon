@@ -1,7 +1,10 @@
 package site_test
 
 import (
+	"fmt"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -10,6 +13,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -29,9 +33,15 @@ func (s shop) at(at time.Time, action string, props map[string]string) {
 	s.t.Helper()
 	in := orderInput("alice", action, props)
 	in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(at))
+	s.backfill(in)
+}
+
+func (s shop) backfill(in externalapi.EventInput) {
+	s.t.Helper()
 	// A Backfill takes any age, so a test does not depend on the time of day it runs at.
-	_, err := s.api.EventsBatchSubmit(s.t.Context(), &externalapi.RecordEventsBatchInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}})
+	got, err := s.api.EventsBatchSubmit(s.t.Context(), &externalapi.RecordEventsBatchInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}})
 	require.NoError(s.t, err)
+	require.Equal(s.t, []externalapi.EventBatchItemResult{{Index: 0, Status: externalapi.EventBatchStatusAccepted}}, got.Results)
 }
 
 func orderProps(id, total string, extra ...string) map[string]string {
@@ -114,4 +124,186 @@ func TestRevenueIsBucketedByTheReportDayOfTheWorkspaceTimeZone(t *testing.T) {
 		lateUTC.In(tokyo).Format("2006-01-02"):                     10000,
 		lateUTC.Add(-8 * time.Hour).In(tokyo).Format("2006-01-02"): -1000,
 	}, days)
+}
+
+func TestPurchaseCorrectionPreservesRefundsAcrossReportDays(t *testing.T) {
+	env, s := setup(t)
+	s.at(noonDaysAgo(3), "Order Completed", orderProps("A-1", "100"))
+	s.at(noonDaysAgo(2), "Order Refunded", orderProps("A-1", "20"))
+	s.at(noonDaysAgo(1), "Order Updated", orderProps("A-1", "130"))
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	env.RetryJobs(t, jobs.OrderEventArgs{})
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	total, days := byDay(t, env)
+	assert.EqualValues(t, 11000, total)
+	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
+	assert.EqualValues(t, 1, got.Current.Orders)
+	assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(2): -2000, reportDay(1): 3000}, days)
+}
+
+func TestPurchaseCorrectionsKeepTheFullRefundWhenRevenueReachesZero(t *testing.T) {
+	env, s := setup(t)
+	s.at(noonDaysAgo(4), "Order Completed", orderProps("A-1", "100"))
+	s.at(noonDaysAgo(3), "Order Refunded", orderProps("A-1", "80"))
+	s.at(noonDaysAgo(2), "Order Updated", orderProps("A-1", "60"))
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	total, _ := byDay(t, env)
+	assert.Zero(t, total)
+
+	s.at(noonDaysAgo(1), "Order Updated", orderProps("A-1", "120"))
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	total, days := byDay(t, env)
+	assert.EqualValues(t, 4000, total)
+	assert.Equal(t, map[string]int64{reportDay(4): 10000, reportDay(3): -8000, reportDay(2): -2000, reportDay(1): 4000}, days)
+}
+
+func TestReportingCurrencySelectsTheOrdersDailyMovements(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := newShop(t, env)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	week := siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange7d)
+	chooseCurrency(t, owner, "JPY")
+	dollarDay := noonDaysAgo(4)
+	yenDay := dollarDay.AddDate(0, 0, 1)
+	refundDay := yenDay.AddDate(0, 0, 1)
+	updateDay := refundDay.AddDate(0, 0, 1)
+	s.at(dollarDay, "Order Completed", orderProps("dollars", "19.99"))
+	s.at(yenDay, "Order Completed", orderProps("yen", "1500", "currency", `"JPY"`))
+	s.at(updateDay, "Order Updated", map[string]string{"order_id": `"yen"`, "total": "1750"})
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	chooseCurrency(t, owner, "USD")
+	dollars := revenue(t, member, week)
+	assert.EqualValues(t, 1999, dollars.Current.Total)
+	assert.EqualValues(t, 1, dollars.Current.Orders)
+	assert.Contains(t, dollars.Series, siteapi.SiteRevenuePoint{Date: dollarDay.Format(time.DateOnly), Amount: 1999, Orders: 1})
+
+	// The late refund rebuilds the later purchase correction while the Workspace reports in USD.
+	s.at(refundDay, "Order Refunded", map[string]string{"order_id": `"yen"`, "total": "125"})
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	chooseCurrency(t, owner, "JPY")
+	yen := revenue(t, member, week)
+	assert.EqualValues(t, 1625, yen.Current.Total)
+	assert.EqualValues(t, 1, yen.Current.Orders)
+	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: yenDay.Format(time.DateOnly), Amount: 1500, Orders: 1})
+	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: refundDay.Format(time.DateOnly), Amount: -125})
+	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: updateDay.Format(time.DateOnly), Amount: 250})
+	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: dollarDay.Format(time.DateOnly)})
+
+	chooseCurrency(t, owner, "USD")
+	restored := revenue(t, member, week)
+	assert.Equal(t, dollars.Series, restored.Series)
+	assert.Equal(t, dollars.Current, restored.Current)
+}
+
+func TestALateRefundRestatesThePurchaseCorrectionOnItsOriginalDay(t *testing.T) {
+	env, s := setup(t)
+	s.at(noonDaysAgo(3), "Order Completed", orderProps("A-1", "100"))
+	s.at(noonDaysAgo(1), "Order Updated", orderProps("A-1", "60"))
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	total, days := byDay(t, env)
+	require.EqualValues(t, 6000, total)
+	require.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(1): -4000}, days)
+
+	refund := orderInput("alice", "Order Refunded", orderProps("A-1", "80"))
+	refund.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(noonDaysAgo(2)))
+	s.send(refund)
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	env.RetryJobs(t, jobs.OrderEventArgs{})
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	total, days = byDay(t, env)
+	assert.Zero(t, total)
+	assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(2): -8000, reportDay(1): -2000}, days)
+	for _, kind := range []string{jobs.EvaluateTriggerArgs{}.Kind(), jobs.EvaluateRulesArgs{}.Kind()} {
+		var actions []any
+		for _, args := range env.JobsOf(t, kind) {
+			actions = append(actions, args["action"])
+		}
+		assert.Equal(t, []any{"Order Refunded"}, actions, "only the live refund triggers marketing")
+	}
+}
+
+func TestIdentifiedCorrectionsAtTheSameTimeAgreeInEitherDeliveryOrder(t *testing.T) {
+	fact := func(id string, daysAgo int, action, total string) externalapi.EventInput {
+		in := orderInput("alice", action, orderProps("A-1", total))
+		in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(noonDaysAgo(daysAgo)))
+		in.ClientEventId = externalapi.NewOptNilString(id)
+		return in
+	}
+	completed := fact("purchase", 3, "Order Completed", "100")
+	low := fact("purchase-low", 1, "Order Updated", "60")
+	high := fact("purchase-high", 1, "Order Updated", "130")
+	for _, tc := range []struct {
+		name          string
+		before, after []externalapi.EventInput
+	}{
+		{name: "completion first", after: []externalapi.EventInput{low, high}},
+		{name: "completion last", before: []externalapi.EventInput{high, low}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env, s := setup(t)
+			for _, in := range tc.before {
+				s.backfill(in)
+				env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+			}
+			total, days := byDay(t, env)
+			require.Zero(t, total)
+			require.Empty(t, days)
+
+			s.backfill(completed)
+			env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+			for _, in := range tc.after {
+				s.backfill(in)
+				env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+			}
+			total, days = byDay(t, env)
+			assert.EqualValues(t, 13000, total)
+			assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(1): 3000}, days)
+		})
+	}
+}
+
+func TestFinancialSourceTimesWithinOneMicrosecondOrderHeldAndLiveCorrections(t *testing.T) {
+	env, s := setup(t)
+	bearer := env.ScopedBearer(t, apitokens.ScopeEventsWrite)
+	at := noonDaysAgo(1).Add(12*time.Hour - time.Microsecond) // the last microsecond of the Report day
+	// The generated Go client formats timestamps to whole seconds. Send the shop's original
+	// RFC 3339 timestamps to exercise all the fractional digits accepted by the endpoint.
+	update := func(id string, offset time.Duration, total int) {
+		body := fmt.Sprintf(`{"events":[{"clientEventId":%q,"subjectId":"alice","action":"Order Updated","occurredAt":%q,"properties":{"order_id":"A-1","total":%d}}]}`,
+			id, at.Add(offset).Format(time.RFC3339Nano), total)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/events", strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+bearer)
+		req.Header.Set("Content-Type", "application/json")
+		res := env.Serve(req)
+		require.Equal(t, http.StatusNoContent, res.Code, res.Body.String())
+		env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	}
+	update("purchase-low", 800*time.Nanosecond, 60)
+	s.at(noonDaysAgo(2), "Order Completed", orderProps("A-1", "100"))
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	update("purchase-high", 700*time.Nanosecond, 130)
+	total, days := byDay(t, env)
+	require.EqualValues(t, 6000, total)
+	require.Equal(t, map[string]int64{reportDay(2): 10000, reportDay(1): -4000}, days)
+
+	update("latest", 900*time.Nanosecond, 75)
+	total, days = byDay(t, env)
+	assert.EqualValues(t, 7500, total)
+	assert.Equal(t, map[string]int64{reportDay(2): 10000, reportDay(1): -2500}, days)
+}
+
+func TestAHeldRefundKeepsItsExactAmountUntilTheCurrencyIsKnown(t *testing.T) {
+	env, s := setup(t)
+	s.send(orderInput("alice", "Order Refunded", map[string]string{
+		"order_id": `"precision"`, "total": "5.0000000000000000001",
+	}))
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	s.completed("precision", "20", "USD")
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	total, _ := byDay(t, env)
+	assert.EqualValues(t, 2000, total, "the fractional cent is unrepresentable in USD")
 }

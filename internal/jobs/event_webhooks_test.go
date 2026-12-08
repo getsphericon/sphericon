@@ -23,8 +23,12 @@ import (
 // change told only to a Workspace's people (an Invitation carries its link's token), which no
 // endpoint may receive.
 func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.T) {
-	webhooks, ok := lo.Find(jobs.EventConsumers(), func(c events.Consumer) bool {
-		return c.Job(events.PublishedOf(events.Envelope{}, &events.CollectedEvent{})).Kind() == jobs.WebhookEventArgs{}.Kind()
+	live := events.PublishedOf(events.Envelope{}, &events.CollectedEvent{})
+	consumers := lo.Filter(jobs.EventConsumers(), func(c events.Consumer, _ int) bool { return c.Wants(live) })
+	webhooks, ok := lo.Find(consumers, func(c events.Consumer) bool {
+		args, err := c.Job(live)
+		require.NoError(t, err)
+		return args.Kind() == jobs.WebhookEventArgs{}.Kind()
 	})
 	require.True(t, ok, "the webhooks consumer is registered")
 

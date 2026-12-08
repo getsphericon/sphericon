@@ -29,14 +29,12 @@ type OrderMovement struct {
 	OrderID int64 `json:"order_id,omitempty"`
 	// Kind holds the value of the "kind" field.
 	Kind ordermovement.Kind `json:"kind,omitempty"`
+	// Currency holds the value of the "currency" field.
+	Currency string `json:"currency,omitempty"`
 	// Amount holds the value of the "amount" field.
 	Amount int64 `json:"amount,omitempty"`
 	// OccurredAt holds the value of the "occurred_at" field.
 	OccurredAt time.Time `json:"occurred_at,omitempty"`
-	// RefundID holds the value of the "refund_id" field.
-	RefundID *string `json:"refund_id,omitempty"`
-	// EventID holds the value of the "event_id" field.
-	EventID *string `json:"event_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OrderMovementQuery when eager-loading is set.
 	Edges        OrderMovementEdges `json:"edges"`
@@ -83,7 +81,7 @@ func (*OrderMovement) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case ordermovement.FieldID, ordermovement.FieldWorkspaceID, ordermovement.FieldOrderID, ordermovement.FieldAmount:
 			values[i] = new(sql.NullInt64)
-		case ordermovement.FieldKind, ordermovement.FieldRefundID, ordermovement.FieldEventID:
+		case ordermovement.FieldKind, ordermovement.FieldCurrency:
 			values[i] = new(sql.NullString)
 		case ordermovement.FieldCreatedAt, ordermovement.FieldUpdatedAt, ordermovement.FieldOccurredAt:
 			values[i] = new(sql.NullTime)
@@ -138,6 +136,12 @@ func (_m *OrderMovement) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Kind = ordermovement.Kind(value.String)
 			}
+		case ordermovement.FieldCurrency:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field currency", values[i])
+			} else if value.Valid {
+				_m.Currency = value.String
+			}
 		case ordermovement.FieldAmount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field amount", values[i])
@@ -149,20 +153,6 @@ func (_m *OrderMovement) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field occurred_at", values[i])
 			} else if value.Valid {
 				_m.OccurredAt = value.Time
-			}
-		case ordermovement.FieldRefundID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field refund_id", values[i])
-			} else if value.Valid {
-				_m.RefundID = new(string)
-				*_m.RefundID = value.String
-			}
-		case ordermovement.FieldEventID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field event_id", values[i])
-			} else if value.Valid {
-				_m.EventID = new(string)
-				*_m.EventID = value.String
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -225,21 +215,14 @@ func (_m *OrderMovement) String() string {
 	builder.WriteString("kind=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Kind))
 	builder.WriteString(", ")
+	builder.WriteString("currency=")
+	builder.WriteString(_m.Currency)
+	builder.WriteString(", ")
 	builder.WriteString("amount=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Amount))
 	builder.WriteString(", ")
 	builder.WriteString("occurred_at=")
 	builder.WriteString(_m.OccurredAt.Format(time.ANSIC))
-	builder.WriteString(", ")
-	if v := _m.RefundID; v != nil {
-		builder.WriteString("refund_id=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	if v := _m.EventID; v != nil {
-		builder.WriteString("event_id=")
-		builder.WriteString(*v)
-	}
 	builder.WriteByte(')')
 	return builder.String()
 }

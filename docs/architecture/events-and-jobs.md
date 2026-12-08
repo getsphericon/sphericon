@@ -63,8 +63,12 @@ consumer; a new consumer is an args type (embedding `events.EventJob` when the w
 is needed), a worker and a registry
 entry, its jobs in the `events` queue. Anonymous report jobs carry only Workspace, delivery reference,
 measurement kind and observation time and survive Contact Erasure (ADRs 0113 and 0115); full
-personal envelopes keep their purge rules. Every event job runs in the context of handling its
-envelope (`events.JobChain`), so what it publishes is caused by that event.
+personal envelopes keep their purge rules. An Order job keeps the validated financial fields
+and an opaque ordering key for the completion, named refund or individual source Event. For a completion originally linked to a Contact, the job uses
+the stored Event row to recover that Contact while it exists. Once erased, the pending Order
+still contributes revenue without a Contact or credit (ADR 0064). Its job correlates on the
+internal Event ID, since a request ID may hold client-supplied text. Other event jobs run in
+the chain of their envelope (`events.JobChain`), so what they publish is caused by that event.
 `internal/jobs` uses river (Postgres-backed queue, `database/sql` driver, polling). A job that must
 exist iff a state change commits is queued in that transaction with
 `events.Bus.WithinScopedEnqueueTx` (a Broadcast's claim and its send job); never claim first and

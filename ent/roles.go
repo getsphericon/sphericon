@@ -4048,6 +4048,130 @@ const (
 	RoleOf_OrderCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for OrderFact.
+const (
+	TypeOf_OrderFact             = TypeEntity
+	TypeOf_OrderFacts            = TypeOther
+	TypeOf_OrderFactEdges        = TypeOther
+	EntityOf_OrderFactEdges      = "OrderFact"
+	TypeOf_OrderFactMutation     = TypeOther
+	TypeOf_OrderFactClient       = TypeClient
+	TypeOf_OrderFactQuery        = TypeQuery
+	TypeOf_OrderFactSelect       = TypeQuery
+	TypeOf_OrderFactGroupBy      = TypeQuery
+	TypeOf_OrderFactCreate       = TypeCreate
+	TypeOf_OrderFactCreateBulk   = TypeCreate
+	TypeOf_OrderFactUpdate       = TypeUpdate
+	TypeOf_OrderFactUpdateOne    = TypeUpdate
+	TypeOf_OrderFactDelete       = TypeDelete
+	TypeOf_OrderFactDeleteOne    = TypeDelete
+	TypeOf_OrderFactUpsert       = TypeUpsert
+	TypeOf_OrderFactUpsertOne    = TypeUpsert
+	TypeOf_OrderFactUpsertBulk   = TypeUpsert
+	EntityOf_OrderFacts          = "OrderFact"
+	EntityOf_OrderFact           = "OrderFact"
+	EntityOf_OrderFactMutation   = "OrderFact"
+	EntityOf_OrderFactClient     = "OrderFact"
+	EntityOf_OrderFactQuery      = "OrderFact"
+	EntityOf_OrderFactSelect     = "OrderFact"
+	EntityOf_OrderFactGroupBy    = "OrderFact"
+	EntityOf_OrderFactCreate     = "OrderFact"
+	EntityOf_OrderFactCreateBulk = "OrderFact"
+	EntityOf_OrderFactUpdate     = "OrderFact"
+	EntityOf_OrderFactUpdateOne  = "OrderFact"
+	EntityOf_OrderFactDelete     = "OrderFact"
+	EntityOf_OrderFactDeleteOne  = "OrderFact"
+	EntityOf_OrderFactUpsert     = "OrderFact"
+	EntityOf_OrderFactUpsertOne  = "OrderFact"
+	EntityOf_OrderFactUpsertBulk = "OrderFact"
+)
+
+// The reads and the writes ent's methods for OrderFact start.
+const (
+	RoleOf_OrderFactClient_Create                = RoleStart
+	RoleOf_OrderFactClient_CreateBulk            = RoleStart
+	RoleOf_OrderFactClient_MapCreateBulk         = RoleStart
+	RoleOf_OrderFactClient_Update                = RoleStart
+	RoleOf_OrderFactClient_UpdateOne             = RoleStart
+	RoleOf_OrderFactClient_Delete                = RoleStart
+	RoleOf_OrderFactClient_Query                 = RoleRead
+	RoleOf_OrderFactClient_UpdateOneID           = RoleStart
+	RoleOf_OrderFactClient_DeleteOne             = RoleStart
+	RoleOf_OrderFactClient_DeleteOneID           = RoleStart
+	RoleOf_OrderFactClient_Get                   = RoleRead
+	RoleOf_OrderFactClient_GetX                  = RoleRead
+	RoleOf_OrderFactClient_QueryWorkspace        = RoleRead
+	RoleOf_OrderFact_QueryWorkspace              = RoleRead
+	RoleOf_OrderFactQuery_QueryWorkspace         = RoleRead
+	RoleOf_OrderFact_Update                      = RoleStart
+	RoleOf_OrderFactCreate_OnConflict            = RoleStart
+	RoleOf_OrderFactCreate_OnConflictColumns     = RoleStart
+	RoleOf_OrderFactCreateBulk_OnConflict        = RoleStart
+	RoleOf_OrderFactCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for OrderFactIdentity.
+const (
+	TypeOf_OrderFactIdentity             = TypeEntity
+	TypeOf_OrderFactIdentities           = TypeOther
+	TypeOf_OrderFactIdentityEdges        = TypeOther
+	EntityOf_OrderFactIdentityEdges      = "OrderFactIdentity"
+	TypeOf_OrderFactIdentityMutation     = TypeOther
+	TypeOf_OrderFactIdentityClient       = TypeClient
+	TypeOf_OrderFactIdentityQuery        = TypeQuery
+	TypeOf_OrderFactIdentitySelect       = TypeQuery
+	TypeOf_OrderFactIdentityGroupBy      = TypeQuery
+	TypeOf_OrderFactIdentityCreate       = TypeCreate
+	TypeOf_OrderFactIdentityCreateBulk   = TypeCreate
+	TypeOf_OrderFactIdentityUpdate       = TypeUpdate
+	TypeOf_OrderFactIdentityUpdateOne    = TypeUpdate
+	TypeOf_OrderFactIdentityDelete       = TypeDelete
+	TypeOf_OrderFactIdentityDeleteOne    = TypeDelete
+	TypeOf_OrderFactIdentityUpsert       = TypeUpsert
+	TypeOf_OrderFactIdentityUpsertOne    = TypeUpsert
+	TypeOf_OrderFactIdentityUpsertBulk   = TypeUpsert
+	EntityOf_OrderFactIdentities         = "OrderFactIdentity"
+	EntityOf_OrderFactIdentity           = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityMutation   = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityClient     = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityQuery      = "OrderFactIdentity"
+	EntityOf_OrderFactIdentitySelect     = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityGroupBy    = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityCreate     = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityCreateBulk = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityUpdate     = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityUpdateOne  = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityDelete     = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityDeleteOne  = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityUpsert     = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityUpsertOne  = "OrderFactIdentity"
+	EntityOf_OrderFactIdentityUpsertBulk = "OrderFactIdentity"
+)
+
+// The reads and the writes ent's methods for OrderFactIdentity start.
+const (
+	RoleOf_OrderFactIdentityClient_Create                = RoleStart
+	RoleOf_OrderFactIdentityClient_CreateBulk            = RoleStart
+	RoleOf_OrderFactIdentityClient_MapCreateBulk         = RoleStart
+	RoleOf_OrderFactIdentityClient_Update                = RoleStart
+	RoleOf_OrderFactIdentityClient_UpdateOne             = RoleStart
+	RoleOf_OrderFactIdentityClient_Delete                = RoleStart
+	RoleOf_OrderFactIdentityClient_Query                 = RoleRead
+	RoleOf_OrderFactIdentityClient_UpdateOneID           = RoleStart
+	RoleOf_OrderFactIdentityClient_DeleteOne             = RoleStart
+	RoleOf_OrderFactIdentityClient_DeleteOneID           = RoleStart
+	RoleOf_OrderFactIdentityClient_Get                   = RoleRead
+	RoleOf_OrderFactIdentityClient_GetX                  = RoleRead
+	RoleOf_OrderFactIdentityClient_QueryWorkspace        = RoleRead
+	RoleOf_OrderFactIdentity_QueryWorkspace              = RoleRead
+	RoleOf_OrderFactIdentityQuery_QueryWorkspace         = RoleRead
+	RoleOf_OrderFactIdentity_Update                      = RoleStart
+	RoleOf_OrderFactIdentityCreate_OnConflict            = RoleStart
+	RoleOf_OrderFactIdentityCreate_OnConflictColumns     = RoleStart
+	RoleOf_OrderFactIdentityCreateBulk_OnConflict        = RoleStart
+	RoleOf_OrderFactIdentityCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for OrderMovement.
 const (
 	TypeOf_OrderMovement             = TypeEntity
@@ -6942,6 +7066,12 @@ const (
 	RoleOf_WorkspaceClient_QueryOrderMovements                 = RoleRead
 	RoleOf_Workspace_QueryOrderMovements                       = RoleRead
 	RoleOf_WorkspaceQuery_QueryOrderMovements                  = RoleRead
+	RoleOf_WorkspaceClient_QueryOrderFacts                     = RoleRead
+	RoleOf_Workspace_QueryOrderFacts                           = RoleRead
+	RoleOf_WorkspaceQuery_QueryOrderFacts                      = RoleRead
+	RoleOf_WorkspaceClient_QueryOrderFactIdentities            = RoleRead
+	RoleOf_Workspace_QueryOrderFactIdentities                  = RoleRead
+	RoleOf_WorkspaceQuery_QueryOrderFactIdentities             = RoleRead
 	RoleOf_WorkspaceClient_QueryHeldOrderEvents                = RoleRead
 	RoleOf_Workspace_QueryHeldOrderEvents                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryHeldOrderEvents                 = RoleRead

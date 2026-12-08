@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -24,13 +25,13 @@ import (
 func EventConsumers() []events.Consumer {
 	return []events.Consumer{
 		{Wants: observesMessage, Job: observeMessage, Replay: events.RetainForReplay[MessageObservationArgs](1)},
-		{Wants: isOrder, Job: events.EnvelopeJob[OrderEventArgs]},
+		{Wants: isOrder, Job: projectOrder},
 		{Wants: triggers, Job: evaluateTrigger},
 		{Wants: firesRules, Job: evaluateRules},
 		{Wants: events.ReachesWebhooks, Job: events.EnvelopeJob[WebhookEventArgs]},
-		{Wants: countsOnBroadcast, Job: func(p events.Published) river.JobArgs {
+		{Wants: countsOnBroadcast, Job: func(p events.Published) (river.JobArgs, error) {
 			e, _ := p.Event.(*events.MessageUnsubscribed) // countsOnBroadcast established the type.
-			return BroadcastUnsubscribeEventArgs{WorkspaceID: p.Envelope.WorkspaceID, MessageID: e.OutboundMessageID, ObservedAt: e.ObservedAt}
+			return BroadcastUnsubscribeEventArgs{WorkspaceID: p.Envelope.WorkspaceID, MessageID: e.OutboundMessageID, ObservedAt: e.ObservedAt}, nil
 		}, Replay: events.RetainForReplay[BroadcastUnsubscribeEventArgs](1)},
 		{Wants: callsForNotices, Job: events.EnvelopeJob[NoticeEventArgs]},
 		{Wants: withdrawsTracking, Job: withdrawTracking},
@@ -95,7 +96,7 @@ func firesRules(p events.Published) bool {
 // evaluation finds it among the Contact's.
 // A marked Event (Envelope.SendLocked) is evaluated too: it enrolls no one, but it still ends an
 // Enrollment as an exit or goal event.
-func evaluateTrigger(p events.Published) river.JobArgs {
+func evaluateTrigger(p events.Published) (river.JobArgs, error) {
 	env := p.Envelope
 	return EvaluateTriggerArgs{
 		WorkspaceID: env.WorkspaceID,
@@ -104,14 +105,14 @@ func evaluateTrigger(p events.Published) river.JobArgs {
 		OccurredAt:  env.OccurredAt,
 		SourceID:    env.SourceID(),
 		SendLocked:  env.SendLocked,
-	}
+	}, nil
 }
 
 // evaluateRules is the rules consumer's job (ADR 0054): the evaluation of the Event against the
 // Workspace's Rules (EvaluateRulesArgs). The Event's row is stored by the publish that queues it, so
 // a Condition that counts the Contact's Events counts the one that fired the Rule. A Firing is
 // unique on the Event's source id, so a retried job fires a Rule once.
-func evaluateRules(p events.Published) river.JobArgs {
+func evaluateRules(p events.Published) (river.JobArgs, error) {
 	env := p.Envelope
 	return EvaluateRulesArgs{
 		WorkspaceID: env.WorkspaceID,
@@ -121,16 +122,31 @@ func evaluateRules(p events.Published) river.JobArgs {
 		// Rules act only on events recorded after they were activated (ADR 0054).
 		RecordedAt: env.RecordedAt,
 		Properties: events.BoundedProperties(p.Projection.Properties),
-	}
+	}, nil
 }
 
-// OrderEventArgs is the orders consumer's job (ADR 0064): a collected order Event that makes or
-// moves an Order.
+// OrderEventArgs keeps the financial input even when a pending personal envelope is erased.
 type OrderEventArgs struct {
-	events.EventJob
+	jobkind.Workspace
+	orders.FinancialInput
 }
 
 func (OrderEventArgs) Kind() string { return "event_order" }
+func (OrderEventArgs) InsertOpts() river.InsertOpts {
+	return river.InsertOpts{Queue: events.QueueEvents}
+}
+
+func (OrderEventArgs) Plugins() []rivertype.Plugin {
+	return []rivertype.Plugin{river.HookInsertBeginFunc(events.AnonymousJobMetadata)}
+}
+
+func projectOrder(p events.Published) (river.JobArgs, error) {
+	in, err := orders.FinancialInputOf(p)
+	if err != nil {
+		return nil, err
+	}
+	return OrderEventArgs{WorkspaceID: p.Envelope.WorkspaceID, FinancialInput: in}, nil
+}
 
 // isOrder wants a collected order Event, loaded history included: a Backfill triggers no
 // Automation and no Rule, but its Orders are revenue all the same.
@@ -156,7 +172,8 @@ func NewOrderEventWorker(client *ent.Client, recorder events.OrderRecorder) *Ord
 }
 
 func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventArgs]) error {
-	return events.RecordOrder(ctx, w.ent, w.recorder, job.Args.Envelope)
+	args := job.Args
+	return events.RecordOrder(ctx, w.ent, w.recorder, args.WorkspaceID, args.SourceRowID, args.OrderEvent())
 }
 
 // BroadcastUnsubscribeEventArgs carries anonymous attribution to a received message on any

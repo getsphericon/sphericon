@@ -2,6 +2,7 @@
 # revenue window.
 - id: 1 # fixture: OrderMovementAcme
   order_id: 1
+  currency: USD
   kind: completed
   amount: 4999
   occurred_at: '{{daysAgo 200}}'
@@ -12,6 +13,7 @@
 # --- Globex (workspace 2) foreign row — DO NOT change ---
 - id: 900 # fixture: OrderMovementGlobex
   order_id: 900
+  currency: EUR
   kind: completed
   amount: 2500
   occurred_at: '{{daysAgo 200}}'
@@ -24,6 +26,7 @@
 # completed on 5 March and partly refunded on 15 March, a Movement that counts in the current period.
 - id: 6100
   order_id: 6100
+  currency: USD
   kind: completed
   amount: 5000
   occurred_at: '2026-03-12 15:00:00+00'
@@ -32,15 +35,16 @@
   updated_at: '2026-03-12 15:00:00+00'
 - id: 6101
   order_id: 6100
+  currency: USD
   kind: refunded
   amount: -1000
-  refund_id: gotham-refund-1
   occurred_at: '2026-03-13 15:00:00+00'
   workspace_id: 61
   created_at: '2026-03-13 15:00:00+00'
   updated_at: '2026-03-13 15:00:00+00'
 - id: 6102
   order_id: 6101
+  currency: USD
   kind: completed
   amount: 2500
   occurred_at: '2026-03-05 15:00:00+00'
@@ -49,15 +53,16 @@
   updated_at: '2026-03-05 15:00:00+00'
 - id: 6103
   order_id: 6101
+  currency: USD
   kind: refunded
   amount: -500
-  refund_id: gotham-refund-2
   occurred_at: '2026-03-15 15:00:00+00'
   workspace_id: 61
   created_at: '2026-03-15 15:00:00+00'
   updated_at: '2026-03-15 15:00:00+00'
 - id: 6104
   order_id: 6102
+  currency: EUR
   kind: completed
   amount: 9900
   occurred_at: '2026-03-12 16:00:00+00'
@@ -69,6 +74,7 @@
 # Bazaar: B-1 completed for 20.00 and refunded 5.00 two days later; B-2 completed for 30.00 EUR.
 - id: 7200
   order_id: 7200
+  currency: USD
   kind: completed
   amount: 2000
   occurred_at: '{{daysAgo 3}}'
@@ -77,15 +83,16 @@
   updated_at: '{{daysAgo 3}}'
 - id: 7201
   order_id: 7200
+  currency: USD
   kind: refunded
   amount: -500
-  refund_id: bazaar-refund-1
   occurred_at: '{{daysAgo 1}}'
   workspace_id: 75
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 7202
   order_id: 7201
+  currency: EUR
   kind: completed
   amount: 3000
   occurred_at: '{{daysAgo 3}}'
@@ -95,6 +102,7 @@
 # Emporium: A-1 completed for 40.00 and cancelled the next day; A-2 completed for 10.00.
 - id: 7203
   order_id: 7202
+  currency: USD
   kind: completed
   amount: 4000
   occurred_at: '{{daysAgo 3}}'
@@ -103,6 +111,7 @@
   updated_at: '{{daysAgo 3}}'
 - id: 7204
   order_id: 7202
+  currency: USD
   kind: cancelled
   amount: -4000
   occurred_at: '{{daysAgo 2}}'
@@ -111,6 +120,7 @@
   updated_at: '{{daysAgo 2}}'
 - id: 7205
   order_id: 7203
+  currency: USD
   kind: completed
   amount: 1000
   occurred_at: '{{daysAgo 3}}'
@@ -120,6 +130,7 @@
 # Mercado: B-1 completed for 20.00; U-1, credited to no message, for 7.25 a week earlier.
 - id: 7206
   order_id: 7204
+  currency: USD
   kind: completed
   amount: 2000
   occurred_at: '{{daysAgo 3}}'
@@ -128,6 +139,7 @@
   updated_at: '{{daysAgo 3}}'
 - id: 7207
   order_id: 7205
+  currency: USD
   kind: completed
   amount: 725
   occurred_at: '{{daysAgo 10}}'
@@ -138,6 +150,7 @@
 # Holdout (workspace 1554): the Movements of its March Orders (orders.yml).
 - id: 15540
   order_id: 15540
+  currency: USD
   kind: completed
   amount: 1000
   occurred_at: '2026-03-05 10:00:00+00'
@@ -146,15 +159,16 @@
   updated_at: '2026-03-05 10:00:00+00'
 - id: 15541
   order_id: 15540
+  currency: USD
   kind: refunded
   amount: -200
-  refund_id: H-1-refund
   occurred_at: '2026-03-20 10:00:00+00'
   workspace_id: 1554
   created_at: '2026-03-20 10:00:00+00'
   updated_at: '2026-03-20 10:00:00+00'
 - id: 15542
   order_id: 15541
+  currency: USD
   kind: completed
   amount: 500
   occurred_at: '2026-03-06 10:00:00+00'
@@ -163,6 +177,7 @@
   updated_at: '2026-03-06 10:00:00+00'
 - id: 15543
   order_id: 15542
+  currency: USD
   kind: completed
   amount: 3000
   occurred_at: '2026-03-07 10:00:00+00'
@@ -171,6 +186,7 @@
   updated_at: '2026-03-07 10:00:00+00'
 - id: 15544
   order_id: 15543
+  currency: USD
   kind: completed
   amount: 9999
   occurred_at: '2026-02-15 10:00:00+00'
@@ -179,6 +195,7 @@
   updated_at: '2026-02-15 10:00:00+00'
 - id: 15545
   order_id: 15544
+  currency: USD
   kind: completed
   amount: 1000
   occurred_at: '2026-03-08 10:00:00+00'
@@ -187,6 +204,7 @@
   updated_at: '2026-03-08 10:00:00+00'
 - id: 15546
   order_id: 15545
+  currency: USD
   kind: completed
   amount: 1000
   occurred_at: '2026-03-09 10:00:00+00'
@@ -195,6 +213,7 @@
   updated_at: '2026-03-09 10:00:00+00'
 - id: 15547
   order_id: 15546
+  currency: EUR
   kind: completed
   amount: 7000
   occurred_at: '2026-03-10 10:00:00+00'

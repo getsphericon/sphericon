@@ -64,6 +64,9 @@ const automationsPath = "internal/domain/orchestration/automations"
 // broadcastsPath is the package of the broadcasts module, which owns several tables.
 const broadcastsPath = "internal/domain/orchestration/broadcasts"
 
+// ordersPath owns Orders, their financial inputs and their movements.
+const ordersPath = "internal/domain/contacts/orders"
+
 // rulesPath is the package of the rules module, which owns several tables.
 const rulesPath = "internal/domain/orchestration/rules"
 
@@ -120,7 +123,7 @@ var owners = map[string]string{
 	"EventReceipt":                  "internal/infra/events",
 	"FrequencyCap":                  workspacesPath,
 	"FrequencyCount":                "internal/domain/sending/frequencycap",
-	"HeldOrderEvent":                "internal/domain/contacts/orders",
+	"HeldOrderEvent":                ordersPath,
 	"Hold":                          "internal/domain/sending/holds",
 	"IdentitySecret":                "internal/domain/contacts/identitytokens",
 	"Image":                         "internal/domain/content/images",
@@ -137,8 +140,10 @@ var owners = map[string]string{
 	"OAuthClient":                   "internal/domain/identity/oauthclients",
 	"OAuthCode":                     "internal/domain/identity/oauthclients",
 	"OAuthRefreshToken":             "internal/domain/identity/apitokens",
-	"Order":                         "internal/domain/contacts/orders",
-	"OrderMovement":                 "internal/domain/contacts/orders",
+	"Order":                         ordersPath,
+	"OrderFact":                     ordersPath,
+	"OrderFactIdentity":             ordersPath,
+	"OrderMovement":                 ordersPath,
 	"OutboundMessage":               "internal/domain/sending/outboundmessages",
 	"Passkey":                       "internal/domain/identity/passkeys",
 	"PasskeyChallenge":              "internal/domain/identity/passkeys",

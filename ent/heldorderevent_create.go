@@ -87,6 +87,20 @@ func (_c *HeldOrderEventCreate) SetOccurredAt(v time.Time) *HeldOrderEventCreate
 	return _c
 }
 
+// SetSubmicroNanos sets the "submicro_nanos" field.
+func (_c *HeldOrderEventCreate) SetSubmicroNanos(v int16) *HeldOrderEventCreate {
+	_c.mutation.SetSubmicroNanos(v)
+	return _c
+}
+
+// SetNillableSubmicroNanos sets the "submicro_nanos" field if the given value is not nil.
+func (_c *HeldOrderEventCreate) SetNillableSubmicroNanos(v *int16) *HeldOrderEventCreate {
+	if v != nil {
+		_c.SetSubmicroNanos(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *HeldOrderEventCreate) SetID(v int64) *HeldOrderEventCreate {
 	_c.mutation.SetID(v)
@@ -141,6 +155,10 @@ func (_c *HeldOrderEventCreate) defaults() {
 		v := heldorderevent.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.SubmicroNanos(); !ok {
+		v := heldorderevent.DefaultSubmicroNanos
+		_c.mutation.SetSubmicroNanos(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -183,6 +201,9 @@ func (_c *HeldOrderEventCreate) check() error {
 	}
 	if _, ok := _c.mutation.OccurredAt(); !ok {
 		return &ValidationError{Name: "occurred_at", err: errors.New(`ent: missing required field "HeldOrderEvent.occurred_at"`)}
+	}
+	if _, ok := _c.mutation.SubmicroNanos(); !ok {
+		return &ValidationError{Name: "submicro_nanos", err: errors.New(`ent: missing required field "HeldOrderEvent.submicro_nanos"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "HeldOrderEvent.workspace"`)}
@@ -247,6 +268,10 @@ func (_c *HeldOrderEventCreate) createSpec() (*HeldOrderEvent, *sqlgraph.CreateS
 	if value, ok := _c.mutation.OccurredAt(); ok {
 		_spec.SetField(heldorderevent.FieldOccurredAt, field.TypeTime, value)
 		_node.OccurredAt = value
+	}
+	if value, ok := _c.mutation.SubmicroNanos(); ok {
+		_spec.SetField(heldorderevent.FieldSubmicroNanos, field.TypeInt16, value)
+		_node.SubmicroNanos = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -375,6 +400,9 @@ func (u *HeldOrderEventUpsertOne) UpdateNewValues() *HeldOrderEventUpsertOne {
 		}
 		if _, exists := u.create.mutation.OccurredAt(); exists {
 			s.SetIgnore(heldorderevent.FieldOccurredAt)
+		}
+		if _, exists := u.create.mutation.SubmicroNanos(); exists {
+			s.SetIgnore(heldorderevent.FieldSubmicroNanos)
 		}
 	}))
 	return u
@@ -634,6 +662,9 @@ func (u *HeldOrderEventUpsertBulk) UpdateNewValues() *HeldOrderEventUpsertBulk {
 			}
 			if _, exists := b.mutation.OccurredAt(); exists {
 				s.SetIgnore(heldorderevent.FieldOccurredAt)
+			}
+			if _, exists := b.mutation.SubmicroNanos(); exists {
+				s.SetIgnore(heldorderevent.FieldSubmicroNanos)
 			}
 		}
 	}))

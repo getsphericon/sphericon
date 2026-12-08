@@ -60,6 +60,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/orderfact"
+	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -45839,6 +45841,24 @@ func (x *HeldOrderEventScopedCreate) SetOccurredAt(v time.Time) *HeldOrderEventS
 
 const RoleOf_HeldOrderEventScopedCreate_SetOccurredAt = RoleStep
 
+// SetSubmicroNanos sets the "submicro_nanos" field.
+func (x *HeldOrderEventScopedCreate) SetSubmicroNanos(v int16) *HeldOrderEventScopedCreate {
+	x.set = append(x.set, func(b *HeldOrderEventCreate) { b.SetSubmicroNanos(v) })
+	return x
+}
+
+const RoleOf_HeldOrderEventScopedCreate_SetSubmicroNanos = RoleStep
+
+// SetNillableSubmicroNanos sets the "submicro_nanos" field if the given value is not nil.
+func (x *HeldOrderEventScopedCreate) SetNillableSubmicroNanos(v *int16) *HeldOrderEventScopedCreate {
+	if v != nil {
+		x.SetSubmicroNanos(*v)
+	}
+	return x
+}
+
+const RoleOf_HeldOrderEventScopedCreate_SetNillableSubmicroNanos = RoleStep
+
 const (
 	TypeOf_HeldOrderEventScopedCreate                        = TypeScopedCreate
 	EntityOf_HeldOrderEventScopedCreate                      = "HeldOrderEvent"
@@ -60042,6 +60062,1442 @@ const (
 	RoleOf_OrderScopedUpdate_Exec   = RoleStep
 )
 
+// OrderFactScoped reaches OrderFact entities of one Workspace.
+type OrderFactScoped struct{ s *Scoped }
+
+// OrderFact returns the OrderFact entities of the Workspace.
+func (s *Scoped) OrderFact() *OrderFactScoped { return &OrderFactScoped{s: s} }
+
+const (
+	TypeOf_OrderFactScoped             = TypeWrapper
+	EntityOf_OrderFactScoped           = "OrderFact"
+	RoleOf_Scoped_OrderFact            = RoleNone
+	RoleOf_OrderFactScoped_Query       = RoleRead
+	RoleOf_OrderFactScoped_Get         = RoleRead
+	RoleOf_OrderFactScoped_DeleteOneID = RoleStart
+	RoleOf_OrderFactScoped_UpdateOneID = RoleStart
+	RoleOf_OrderFactScoped_Delete      = RoleStart
+	RoleOf_OrderFactScoped_Create      = RoleStart
+	RoleOf_OrderFactScoped_CreateBulk  = RoleStart
+	RoleOf_OrderFactScoped_Update      = RoleStart
+)
+
+// inOrderFact confines predicates of OrderFact rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inOrderFact(ps ...predicate.OrderFact) []predicate.OrderFact {
+	return append([]predicate.OrderFact{orderfact.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a OrderFact query already confined to the Workspace.
+func (t *OrderFactScoped) Query() *OrderFactQuery {
+	return t.s.c.OrderFact.Query().Where(t.s.inOrderFact()...)
+}
+
+// Get returns the OrderFact with the id; a row of another Workspace is not found.
+func (t *OrderFactScoped) Get(ctx context.Context, id int64) (*OrderFact, error) {
+	return t.Query().Where(orderfact.ID(id)).Only(ctx)
+}
+
+// writeOrderFact runs a write of OrderFact rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeOrderFact(ctx context.Context, verb string, where []predicate.OrderFact, unchanged unchangedRows, run func(s *Scoped) (wrote[OrderFact], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkOrderFact verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkOrderFact(ctx context.Context, ms ...*OrderFactMutation) error {
+	return nil
+}
+
+// OrderFactScopedDeleteOne deletes one OrderFact: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type OrderFactScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OrderFact
+}
+
+// DeleteOneID deletes the OrderFact with the id; a row of another Workspace is not found.
+func (t *OrderFactScoped) DeleteOneID(id int64) *OrderFactScopedDeleteOne {
+	return &OrderFactScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OrderFactScopedDeleteOne) Where(ps ...predicate.OrderFact) *OrderFactScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OrderFactScopedDeleteOne       = TypeScopedDelete
+	EntityOf_OrderFactScopedDeleteOne     = "OrderFact"
+	RoleOf_OrderFactScopedDeleteOne_Where = RoleStep
+	RoleOf_OrderFactScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *OrderFactScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inOrderFact(x.where...)
+	return x.s.writeOrderFact(ctx, "delete", append([]predicate.OrderFact{orderfact.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[OrderFact], error) {
+		return wrote[OrderFact]{gone: true}, s.c.OrderFact.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// OrderFactScopedDelete deletes the OrderFact rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type OrderFactScopedDelete struct {
+	s     *Scoped
+	where []predicate.OrderFact
+}
+
+// Delete deletes the OrderFact entities of the Workspace that match the predicates.
+func (t *OrderFactScoped) Delete() *OrderFactScopedDelete {
+	return &OrderFactScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OrderFactScopedDelete) Where(ps ...predicate.OrderFact) *OrderFactScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OrderFactScopedDelete       = TypeScopedDelete
+	EntityOf_OrderFactScopedDelete     = "OrderFact"
+	RoleOf_OrderFactScopedDelete_Where = RoleStep
+	RoleOf_OrderFactScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *OrderFactScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inOrderFact(x.where...)
+	var n int
+	err := x.s.writeOrderFact(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[OrderFact], error) {
+		var err error
+		n, err = s.c.OrderFact.Delete().Where(where...).Exec(ctx)
+		return wrote[OrderFact]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// OrderFactScopedCreate creates a OrderFact of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type OrderFactScopedCreate struct {
+	s   *Scoped
+	set []func(*OrderFactCreate)
+}
+
+// Create starts a OrderFact in the Workspace.
+func (t *OrderFactScoped) Create() *OrderFactScopedCreate {
+	return &OrderFactScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *OrderFactScopedCreate) raw(s *Scoped) *OrderFactCreate {
+	b := s.c.OrderFact.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *OrderFactScopedCreate) build(ctx context.Context, s *Scoped) (*OrderFactCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkOrderFact(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *OrderFactScopedCreate) SetCreatedAt(v time.Time) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *OrderFactScopedCreate) SetNillableCreatedAt(v *time.Time) *OrderFactScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OrderFactScopedCreate) SetUpdatedAt(v time.Time) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *OrderFactScopedCreate) SetNillableUpdatedAt(v *time.Time) *OrderFactScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetVersion sets the "version" field.
+func (x *OrderFactScopedCreate) SetVersion(v int) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetVersion(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetVersion = RoleStep
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (x *OrderFactScopedCreate) SetNillableVersion(v *int) *OrderFactScopedCreate {
+	if v != nil {
+		x.SetVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetNillableVersion = RoleStep
+
+// SetOrderKey sets the "order_key" field.
+func (x *OrderFactScopedCreate) SetOrderKey(v string) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetOrderKey(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetOrderKey = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *OrderFactScopedCreate) SetKind(v orderfact.Kind) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetKind = RoleStep
+
+// SetAmount sets the "amount" field.
+func (x *OrderFactScopedCreate) SetAmount(v int64) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetAmount(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetAmount = RoleStep
+
+// SetNillableAmount sets the "amount" field if the given value is not nil.
+func (x *OrderFactScopedCreate) SetNillableAmount(v *int64) *OrderFactScopedCreate {
+	if v != nil {
+		x.SetAmount(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetNillableAmount = RoleStep
+
+// SetCurrency sets the "currency" field.
+func (x *OrderFactScopedCreate) SetCurrency(v string) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetCurrency(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetCurrency = RoleStep
+
+// SetOccurredAt sets the "occurred_at" field.
+func (x *OrderFactScopedCreate) SetOccurredAt(v time.Time) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetOccurredAt(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetOccurredAt = RoleStep
+
+// SetSubmicroNanos sets the "submicro_nanos" field.
+func (x *OrderFactScopedCreate) SetSubmicroNanos(v int16) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetSubmicroNanos(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetSubmicroNanos = RoleStep
+
+// SetNillableSubmicroNanos sets the "submicro_nanos" field if the given value is not nil.
+func (x *OrderFactScopedCreate) SetNillableSubmicroNanos(v *int16) *OrderFactScopedCreate {
+	if v != nil {
+		x.SetSubmicroNanos(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetNillableSubmicroNanos = RoleStep
+
+// SetEventKey sets the "event_key" field.
+func (x *OrderFactScopedCreate) SetEventKey(v string) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetEventKey(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetEventKey = RoleStep
+
+// SetRefundKey sets the "refund_key" field.
+func (x *OrderFactScopedCreate) SetRefundKey(v string) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetRefundKey(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetRefundKey = RoleStep
+
+// SetNillableRefundKey sets the "refund_key" field if the given value is not nil.
+func (x *OrderFactScopedCreate) SetNillableRefundKey(v *string) *OrderFactScopedCreate {
+	if v != nil {
+		x.SetRefundKey(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetNillableRefundKey = RoleStep
+
+const (
+	TypeOf_OrderFactScopedCreate                        = TypeScopedCreate
+	EntityOf_OrderFactScopedCreate                      = "OrderFact"
+	RoleOf_OrderFactScopedCreate_Save                   = RoleStep
+	RoleOf_OrderFactScopedCreate_Exec                   = RoleStep
+	RoleOf_OrderFactScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_OrderFactScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the OrderFact.
+func (x *OrderFactScopedCreate) Save(ctx context.Context) (*OrderFact, error) {
+	var created *OrderFact
+	err := x.s.writeOrderFact(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderFact], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFact]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[OrderFact]{}, err
+		}
+		return wrote[OrderFact]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OrderFactScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// OrderFactScopedCreateBulk creates several OrderFact entities of one Workspace at once.
+type OrderFactScopedCreateBulk struct {
+	s  *Scoped
+	xs []*OrderFactScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *OrderFactScoped) CreateBulk(xs ...*OrderFactScopedCreate) *OrderFactScopedCreateBulk {
+	return &OrderFactScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *OrderFactScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("OrderFact: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *OrderFactScopedCreateBulk) build(ctx context.Context, s *Scoped) (*OrderFactCreateBulk, error) {
+	builders := make([]*OrderFactCreate, len(b.xs))
+	ms := make([]*OrderFactMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkOrderFact(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.OrderFact.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the OrderFact entities.
+func (b *OrderFactScopedCreateBulk) Save(ctx context.Context) ([]*OrderFact, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*OrderFact
+	err := b.s.writeOrderFact(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderFact], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFact]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[OrderFact]{}, err
+		}
+		return wrote[OrderFact]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *OrderFactScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OrderFactScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_OrderFactScopedCreateBulk                 = "OrderFact"
+	RoleOf_OrderFactScopedCreateBulk_Save              = RoleStep
+	RoleOf_OrderFactScopedCreateBulk_Exec              = RoleStep
+	RoleOf_OrderFactScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// OrderFactScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type OrderFactScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_OrderFactScopedUpsert   = TypeScopedUpsert
+	EntityOf_OrderFactScopedUpsert = "OrderFact"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *OrderFactScopedUpsert) SetUpdatedAt(v time.Time) *OrderFactScopedUpsert {
+	u.u.Set(orderfact.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_OrderFactScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *OrderFactScopedUpsert) UpdateUpdatedAt() *OrderFactScopedUpsert {
+	u.u.SetExcluded(orderfact.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_OrderFactScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// OrderFactScopedUpsertOne is the "upsert" of one OrderFact: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type OrderFactScopedUpsertOne struct {
+	x        *OrderFactScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*OrderFactUpsertOne)
+}
+
+const (
+	TypeOf_OrderFactScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_OrderFactScopedUpsertOne               = "OrderFact"
+	RoleOf_OrderFactScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_OrderFactScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_OrderFactScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_OrderFactScopedUpsertOne_Update          = RoleStep
+	RoleOf_OrderFactScopedUpsertOne_Exec            = RoleStep
+	RoleOf_OrderFactScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *OrderFactScopedCreate) OnConflictColumns(columns ...string) *OrderFactScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *OrderFactScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OrderFactScopedUpsertOne {
+	return &OrderFactScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *OrderFactScopedUpsertOne) UpdateNewValues() *OrderFactScopedUpsertOne {
+	u.set = append(u.set, func(r *OrderFactUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *OrderFactScopedUpsertOne) Ignore() *OrderFactScopedUpsertOne {
+	u.set = append(u.set, func(r *OrderFactUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *OrderFactScopedUpsertOne) DoNothing() *OrderFactScopedUpsertOne {
+	u.set = append(u.set, func(r *OrderFactUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *OrderFactScopedUpsertOne) Update(set func(*OrderFactScopedUpsert)) *OrderFactScopedUpsertOne {
+	u.set = append(u.set, func(r *OrderFactUpsertOne) {
+		r.Update(func(s *OrderFactUpsert) { set(&OrderFactScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *OrderFactScopedUpsertOne) build(ctx context.Context, s *Scoped) (*OrderFactUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *OrderFactScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *OrderFactScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeOrderFact(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderFact], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFact]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[OrderFact]{}, err
+		}
+		return wrote[OrderFact]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// OrderFactScopedUpsertBulk is the "upsert" of several OrderFact entities.
+type OrderFactScopedUpsertBulk struct {
+	b        *OrderFactScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*OrderFactUpsertBulk)
+}
+
+const (
+	TypeOf_OrderFactScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_OrderFactScopedUpsertBulk               = "OrderFact"
+	RoleOf_OrderFactScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_OrderFactScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_OrderFactScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_OrderFactScopedUpsertBulk_Update          = RoleStep
+	RoleOf_OrderFactScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *OrderFactScopedCreateBulk) OnConflictColumns(columns ...string) *OrderFactScopedUpsertBulk {
+	return &OrderFactScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *OrderFactScopedUpsertBulk) UpdateNewValues() *OrderFactScopedUpsertBulk {
+	u.set = append(u.set, func(r *OrderFactUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *OrderFactScopedUpsertBulk) Ignore() *OrderFactScopedUpsertBulk {
+	u.set = append(u.set, func(r *OrderFactUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *OrderFactScopedUpsertBulk) DoNothing() *OrderFactScopedUpsertBulk {
+	u.set = append(u.set, func(r *OrderFactUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *OrderFactScopedUpsertBulk) Update(set func(*OrderFactScopedUpsert)) *OrderFactScopedUpsertBulk {
+	u.set = append(u.set, func(r *OrderFactUpsertBulk) {
+		r.Update(func(s *OrderFactUpsert) { set(&OrderFactScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *OrderFactScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeOrderFact(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderFact], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFact]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[OrderFact]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// OrderFactScopedUpdateOne updates one OrderFact. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type OrderFactScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OrderFact
+	set   []func(*OrderFactUpdateOne)
+}
+
+// UpdateOneID updates the OrderFact with the id; a row of another Workspace is not found.
+func (t *OrderFactScoped) UpdateOneID(id int64) *OrderFactScopedUpdateOne {
+	return &OrderFactScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OrderFactScopedUpdateOne) Where(ps ...predicate.OrderFact) *OrderFactScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OrderFactScopedUpdateOne) SetUpdatedAt(v time.Time) *OrderFactScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderFactUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the OrderFact.
+func (x *OrderFactScopedUpdateOne) Save(ctx context.Context) (*OrderFact, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *OrderFactScopedUpdateOne) build(ctx context.Context, s *Scoped) (*OrderFactUpdateOne, error) {
+	b := s.c.OrderFact.UpdateOneID(x.id).Where(s.inOrderFact(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkOrderFact(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *OrderFactScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*OrderFact, error) {
+	where := x.s.inOrderFact(x.where...)
+	var updated *OrderFact
+	err := x.s.writeOrderFact(ctx, verb, append([]predicate.OrderFact{orderfact.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[OrderFact], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFact]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[OrderFact]{rows: []*OrderFact{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OrderFactScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OrderFactScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_OrderFactScopedUpdateOne     = "OrderFact"
+	RoleOf_OrderFactScopedUpdateOne_Where = RoleStep
+	RoleOf_OrderFactScopedUpdateOne_Save  = RoleStep
+	RoleOf_OrderFactScopedUpdateOne_Exec  = RoleStep
+)
+
+// OrderFactScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type OrderFactScopedUpdate struct {
+	s     *Scoped
+	where []predicate.OrderFact
+	set   []func(*OrderFactUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the OrderFact entities of the Workspace that match the predicates.
+func (t *OrderFactScoped) Update() *OrderFactScopedUpdate {
+	return &OrderFactScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OrderFactScopedUpdate) Where(ps ...predicate.OrderFact) *OrderFactScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *OrderFactScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *OrderFactScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(orderfact.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *OrderFactUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OrderFactScopedUpdate) SetUpdatedAt(v time.Time) *OrderFactScopedUpdate {
+	x.set = append(x.set, func(b *OrderFactUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *OrderFactScopedUpdate) build(ctx context.Context, s *Scoped) (*OrderFactUpdate, error) {
+	b := s.c.OrderFact.Update().Where(s.inOrderFact(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkOrderFact(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *OrderFactScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inOrderFact(x.where...)
+	var n int
+	err := x.s.writeOrderFact(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[OrderFact], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFact]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[OrderFact]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *OrderFactScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OrderFactScopedUpdate        = TypeScopedUpdate
+	EntityOf_OrderFactScopedUpdate      = "OrderFact"
+	RoleOf_OrderFactScopedUpdate_Where  = RoleStep
+	RoleOf_OrderFactScopedUpdate_Modify = RoleStep
+	RoleOf_OrderFactScopedUpdate_Save   = RoleStep
+	RoleOf_OrderFactScopedUpdate_Exec   = RoleStep
+)
+
+// OrderFactIdentityScoped reaches OrderFactIdentity entities of one Workspace.
+type OrderFactIdentityScoped struct{ s *Scoped }
+
+// OrderFactIdentity returns the OrderFactIdentity entities of the Workspace.
+func (s *Scoped) OrderFactIdentity() *OrderFactIdentityScoped { return &OrderFactIdentityScoped{s: s} }
+
+const (
+	TypeOf_OrderFactIdentityScoped             = TypeWrapper
+	EntityOf_OrderFactIdentityScoped           = "OrderFactIdentity"
+	RoleOf_Scoped_OrderFactIdentity            = RoleNone
+	RoleOf_OrderFactIdentityScoped_Query       = RoleRead
+	RoleOf_OrderFactIdentityScoped_Get         = RoleRead
+	RoleOf_OrderFactIdentityScoped_DeleteOneID = RoleStart
+	RoleOf_OrderFactIdentityScoped_UpdateOneID = RoleStart
+	RoleOf_OrderFactIdentityScoped_Delete      = RoleStart
+	RoleOf_OrderFactIdentityScoped_Create      = RoleStart
+	RoleOf_OrderFactIdentityScoped_CreateBulk  = RoleStart
+	RoleOf_OrderFactIdentityScoped_Update      = RoleStart
+)
+
+// inOrderFactIdentity confines predicates of OrderFactIdentity rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inOrderFactIdentity(ps ...predicate.OrderFactIdentity) []predicate.OrderFactIdentity {
+	return append([]predicate.OrderFactIdentity{orderfactidentity.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a OrderFactIdentity query already confined to the Workspace.
+func (t *OrderFactIdentityScoped) Query() *OrderFactIdentityQuery {
+	return t.s.c.OrderFactIdentity.Query().Where(t.s.inOrderFactIdentity()...)
+}
+
+// Get returns the OrderFactIdentity with the id; a row of another Workspace is not found.
+func (t *OrderFactIdentityScoped) Get(ctx context.Context, id int64) (*OrderFactIdentity, error) {
+	return t.Query().Where(orderfactidentity.ID(id)).Only(ctx)
+}
+
+// writeOrderFactIdentity runs a write of OrderFactIdentity rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeOrderFactIdentity(ctx context.Context, verb string, where []predicate.OrderFactIdentity, unchanged unchangedRows, run func(s *Scoped) (wrote[OrderFactIdentity], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkOrderFactIdentity verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkOrderFactIdentity(ctx context.Context, ms ...*OrderFactIdentityMutation) error {
+	return nil
+}
+
+// OrderFactIdentityScopedDeleteOne deletes one OrderFactIdentity: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type OrderFactIdentityScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OrderFactIdentity
+}
+
+// DeleteOneID deletes the OrderFactIdentity with the id; a row of another Workspace is not found.
+func (t *OrderFactIdentityScoped) DeleteOneID(id int64) *OrderFactIdentityScopedDeleteOne {
+	return &OrderFactIdentityScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OrderFactIdentityScopedDeleteOne) Where(ps ...predicate.OrderFactIdentity) *OrderFactIdentityScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OrderFactIdentityScopedDeleteOne       = TypeScopedDelete
+	EntityOf_OrderFactIdentityScopedDeleteOne     = "OrderFactIdentity"
+	RoleOf_OrderFactIdentityScopedDeleteOne_Where = RoleStep
+	RoleOf_OrderFactIdentityScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *OrderFactIdentityScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inOrderFactIdentity(x.where...)
+	return x.s.writeOrderFactIdentity(ctx, "delete", append([]predicate.OrderFactIdentity{orderfactidentity.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[OrderFactIdentity], error) {
+		return wrote[OrderFactIdentity]{gone: true}, s.c.OrderFactIdentity.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// OrderFactIdentityScopedDelete deletes the OrderFactIdentity rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type OrderFactIdentityScopedDelete struct {
+	s     *Scoped
+	where []predicate.OrderFactIdentity
+}
+
+// Delete deletes the OrderFactIdentity entities of the Workspace that match the predicates.
+func (t *OrderFactIdentityScoped) Delete() *OrderFactIdentityScopedDelete {
+	return &OrderFactIdentityScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OrderFactIdentityScopedDelete) Where(ps ...predicate.OrderFactIdentity) *OrderFactIdentityScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OrderFactIdentityScopedDelete       = TypeScopedDelete
+	EntityOf_OrderFactIdentityScopedDelete     = "OrderFactIdentity"
+	RoleOf_OrderFactIdentityScopedDelete_Where = RoleStep
+	RoleOf_OrderFactIdentityScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *OrderFactIdentityScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inOrderFactIdentity(x.where...)
+	var n int
+	err := x.s.writeOrderFactIdentity(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[OrderFactIdentity], error) {
+		var err error
+		n, err = s.c.OrderFactIdentity.Delete().Where(where...).Exec(ctx)
+		return wrote[OrderFactIdentity]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// OrderFactIdentityScopedCreate creates a OrderFactIdentity of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type OrderFactIdentityScopedCreate struct {
+	s   *Scoped
+	set []func(*OrderFactIdentityCreate)
+}
+
+// Create starts a OrderFactIdentity in the Workspace.
+func (t *OrderFactIdentityScoped) Create() *OrderFactIdentityScopedCreate {
+	return &OrderFactIdentityScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *OrderFactIdentityScopedCreate) raw(s *Scoped) *OrderFactIdentityCreate {
+	b := s.c.OrderFactIdentity.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *OrderFactIdentityScopedCreate) build(ctx context.Context, s *Scoped) (*OrderFactIdentityCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkOrderFactIdentity(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *OrderFactIdentityScopedCreate) SetCreatedAt(v time.Time) *OrderFactIdentityScopedCreate {
+	x.set = append(x.set, func(b *OrderFactIdentityCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *OrderFactIdentityScopedCreate) SetNillableCreatedAt(v *time.Time) *OrderFactIdentityScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OrderFactIdentityScopedCreate) SetUpdatedAt(v time.Time) *OrderFactIdentityScopedCreate {
+	x.set = append(x.set, func(b *OrderFactIdentityCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *OrderFactIdentityScopedCreate) SetNillableUpdatedAt(v *time.Time) *OrderFactIdentityScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetIdentityKey sets the "identity_key" field.
+func (x *OrderFactIdentityScopedCreate) SetIdentityKey(v string) *OrderFactIdentityScopedCreate {
+	x.set = append(x.set, func(b *OrderFactIdentityCreate) { b.SetIdentityKey(v) })
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetIdentityKey = RoleStep
+
+// SetFingerprint sets the "fingerprint" field.
+func (x *OrderFactIdentityScopedCreate) SetFingerprint(v string) *OrderFactIdentityScopedCreate {
+	x.set = append(x.set, func(b *OrderFactIdentityCreate) { b.SetFingerprint(v) })
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetFingerprint = RoleStep
+
+// SetCurrency sets the "currency" field.
+func (x *OrderFactIdentityScopedCreate) SetCurrency(v string) *OrderFactIdentityScopedCreate {
+	x.set = append(x.set, func(b *OrderFactIdentityCreate) { b.SetCurrency(v) })
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetCurrency = RoleStep
+
+// SetNillableCurrency sets the "currency" field if the given value is not nil.
+func (x *OrderFactIdentityScopedCreate) SetNillableCurrency(v *string) *OrderFactIdentityScopedCreate {
+	if v != nil {
+		x.SetCurrency(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetNillableCurrency = RoleStep
+
+// SetOccurrenceTime sets the "occurrence_time" field.
+func (x *OrderFactIdentityScopedCreate) SetOccurrenceTime(v string) *OrderFactIdentityScopedCreate {
+	x.set = append(x.set, func(b *OrderFactIdentityCreate) { b.SetOccurrenceTime(v) })
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetOccurrenceTime = RoleStep
+
+const (
+	TypeOf_OrderFactIdentityScopedCreate                        = TypeScopedCreate
+	EntityOf_OrderFactIdentityScopedCreate                      = "OrderFactIdentity"
+	RoleOf_OrderFactIdentityScopedCreate_Save                   = RoleStep
+	RoleOf_OrderFactIdentityScopedCreate_Exec                   = RoleStep
+	RoleOf_OrderFactIdentityScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_OrderFactIdentityScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the OrderFactIdentity.
+func (x *OrderFactIdentityScopedCreate) Save(ctx context.Context) (*OrderFactIdentity, error) {
+	var created *OrderFactIdentity
+	err := x.s.writeOrderFactIdentity(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderFactIdentity], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFactIdentity]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[OrderFactIdentity]{}, err
+		}
+		return wrote[OrderFactIdentity]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OrderFactIdentityScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// OrderFactIdentityScopedCreateBulk creates several OrderFactIdentity entities of one Workspace at once.
+type OrderFactIdentityScopedCreateBulk struct {
+	s  *Scoped
+	xs []*OrderFactIdentityScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *OrderFactIdentityScoped) CreateBulk(xs ...*OrderFactIdentityScopedCreate) *OrderFactIdentityScopedCreateBulk {
+	return &OrderFactIdentityScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *OrderFactIdentityScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("OrderFactIdentity: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *OrderFactIdentityScopedCreateBulk) build(ctx context.Context, s *Scoped) (*OrderFactIdentityCreateBulk, error) {
+	builders := make([]*OrderFactIdentityCreate, len(b.xs))
+	ms := make([]*OrderFactIdentityMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkOrderFactIdentity(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.OrderFactIdentity.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the OrderFactIdentity entities.
+func (b *OrderFactIdentityScopedCreateBulk) Save(ctx context.Context) ([]*OrderFactIdentity, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*OrderFactIdentity
+	err := b.s.writeOrderFactIdentity(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderFactIdentity], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFactIdentity]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[OrderFactIdentity]{}, err
+		}
+		return wrote[OrderFactIdentity]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *OrderFactIdentityScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OrderFactIdentityScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_OrderFactIdentityScopedCreateBulk                 = "OrderFactIdentity"
+	RoleOf_OrderFactIdentityScopedCreateBulk_Save              = RoleStep
+	RoleOf_OrderFactIdentityScopedCreateBulk_Exec              = RoleStep
+	RoleOf_OrderFactIdentityScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// OrderFactIdentityScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type OrderFactIdentityScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_OrderFactIdentityScopedUpsert   = TypeScopedUpsert
+	EntityOf_OrderFactIdentityScopedUpsert = "OrderFactIdentity"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *OrderFactIdentityScopedUpsert) SetUpdatedAt(v time.Time) *OrderFactIdentityScopedUpsert {
+	u.u.Set(orderfactidentity.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_OrderFactIdentityScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *OrderFactIdentityScopedUpsert) UpdateUpdatedAt() *OrderFactIdentityScopedUpsert {
+	u.u.SetExcluded(orderfactidentity.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_OrderFactIdentityScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// OrderFactIdentityScopedUpsertOne is the "upsert" of one OrderFactIdentity: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type OrderFactIdentityScopedUpsertOne struct {
+	x        *OrderFactIdentityScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*OrderFactIdentityUpsertOne)
+}
+
+const (
+	TypeOf_OrderFactIdentityScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_OrderFactIdentityScopedUpsertOne               = "OrderFactIdentity"
+	RoleOf_OrderFactIdentityScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_OrderFactIdentityScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_OrderFactIdentityScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_OrderFactIdentityScopedUpsertOne_Update          = RoleStep
+	RoleOf_OrderFactIdentityScopedUpsertOne_Exec            = RoleStep
+	RoleOf_OrderFactIdentityScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *OrderFactIdentityScopedCreate) OnConflictColumns(columns ...string) *OrderFactIdentityScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *OrderFactIdentityScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OrderFactIdentityScopedUpsertOne {
+	return &OrderFactIdentityScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *OrderFactIdentityScopedUpsertOne) UpdateNewValues() *OrderFactIdentityScopedUpsertOne {
+	u.set = append(u.set, func(r *OrderFactIdentityUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *OrderFactIdentityScopedUpsertOne) Ignore() *OrderFactIdentityScopedUpsertOne {
+	u.set = append(u.set, func(r *OrderFactIdentityUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *OrderFactIdentityScopedUpsertOne) DoNothing() *OrderFactIdentityScopedUpsertOne {
+	u.set = append(u.set, func(r *OrderFactIdentityUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *OrderFactIdentityScopedUpsertOne) Update(set func(*OrderFactIdentityScopedUpsert)) *OrderFactIdentityScopedUpsertOne {
+	u.set = append(u.set, func(r *OrderFactIdentityUpsertOne) {
+		r.Update(func(s *OrderFactIdentityUpsert) { set(&OrderFactIdentityScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *OrderFactIdentityScopedUpsertOne) build(ctx context.Context, s *Scoped) (*OrderFactIdentityUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *OrderFactIdentityScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *OrderFactIdentityScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeOrderFactIdentity(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderFactIdentity], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFactIdentity]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[OrderFactIdentity]{}, err
+		}
+		return wrote[OrderFactIdentity]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// OrderFactIdentityScopedUpsertBulk is the "upsert" of several OrderFactIdentity entities.
+type OrderFactIdentityScopedUpsertBulk struct {
+	b        *OrderFactIdentityScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*OrderFactIdentityUpsertBulk)
+}
+
+const (
+	TypeOf_OrderFactIdentityScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_OrderFactIdentityScopedUpsertBulk               = "OrderFactIdentity"
+	RoleOf_OrderFactIdentityScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_OrderFactIdentityScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_OrderFactIdentityScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_OrderFactIdentityScopedUpsertBulk_Update          = RoleStep
+	RoleOf_OrderFactIdentityScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *OrderFactIdentityScopedCreateBulk) OnConflictColumns(columns ...string) *OrderFactIdentityScopedUpsertBulk {
+	return &OrderFactIdentityScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *OrderFactIdentityScopedUpsertBulk) UpdateNewValues() *OrderFactIdentityScopedUpsertBulk {
+	u.set = append(u.set, func(r *OrderFactIdentityUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *OrderFactIdentityScopedUpsertBulk) Ignore() *OrderFactIdentityScopedUpsertBulk {
+	u.set = append(u.set, func(r *OrderFactIdentityUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *OrderFactIdentityScopedUpsertBulk) DoNothing() *OrderFactIdentityScopedUpsertBulk {
+	u.set = append(u.set, func(r *OrderFactIdentityUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *OrderFactIdentityScopedUpsertBulk) Update(set func(*OrderFactIdentityScopedUpsert)) *OrderFactIdentityScopedUpsertBulk {
+	u.set = append(u.set, func(r *OrderFactIdentityUpsertBulk) {
+		r.Update(func(s *OrderFactIdentityUpsert) { set(&OrderFactIdentityScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *OrderFactIdentityScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeOrderFactIdentity(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OrderFactIdentity], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFactIdentity]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[OrderFactIdentity]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// OrderFactIdentityScopedUpdateOne updates one OrderFactIdentity. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type OrderFactIdentityScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OrderFactIdentity
+	set   []func(*OrderFactIdentityUpdateOne)
+}
+
+// UpdateOneID updates the OrderFactIdentity with the id; a row of another Workspace is not found.
+func (t *OrderFactIdentityScoped) UpdateOneID(id int64) *OrderFactIdentityScopedUpdateOne {
+	return &OrderFactIdentityScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OrderFactIdentityScopedUpdateOne) Where(ps ...predicate.OrderFactIdentity) *OrderFactIdentityScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OrderFactIdentityScopedUpdateOne) SetUpdatedAt(v time.Time) *OrderFactIdentityScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderFactIdentityUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the OrderFactIdentity.
+func (x *OrderFactIdentityScopedUpdateOne) Save(ctx context.Context) (*OrderFactIdentity, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *OrderFactIdentityScopedUpdateOne) build(ctx context.Context, s *Scoped) (*OrderFactIdentityUpdateOne, error) {
+	b := s.c.OrderFactIdentity.UpdateOneID(x.id).Where(s.inOrderFactIdentity(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkOrderFactIdentity(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *OrderFactIdentityScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*OrderFactIdentity, error) {
+	where := x.s.inOrderFactIdentity(x.where...)
+	var updated *OrderFactIdentity
+	err := x.s.writeOrderFactIdentity(ctx, verb, append([]predicate.OrderFactIdentity{orderfactidentity.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[OrderFactIdentity], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFactIdentity]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[OrderFactIdentity]{rows: []*OrderFactIdentity{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OrderFactIdentityScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OrderFactIdentityScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_OrderFactIdentityScopedUpdateOne     = "OrderFactIdentity"
+	RoleOf_OrderFactIdentityScopedUpdateOne_Where = RoleStep
+	RoleOf_OrderFactIdentityScopedUpdateOne_Save  = RoleStep
+	RoleOf_OrderFactIdentityScopedUpdateOne_Exec  = RoleStep
+)
+
+// OrderFactIdentityScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type OrderFactIdentityScopedUpdate struct {
+	s     *Scoped
+	where []predicate.OrderFactIdentity
+	set   []func(*OrderFactIdentityUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the OrderFactIdentity entities of the Workspace that match the predicates.
+func (t *OrderFactIdentityScoped) Update() *OrderFactIdentityScopedUpdate {
+	return &OrderFactIdentityScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OrderFactIdentityScopedUpdate) Where(ps ...predicate.OrderFactIdentity) *OrderFactIdentityScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *OrderFactIdentityScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *OrderFactIdentityScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(orderfactidentity.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *OrderFactIdentityUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OrderFactIdentityScopedUpdate) SetUpdatedAt(v time.Time) *OrderFactIdentityScopedUpdate {
+	x.set = append(x.set, func(b *OrderFactIdentityUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *OrderFactIdentityScopedUpdate) build(ctx context.Context, s *Scoped) (*OrderFactIdentityUpdate, error) {
+	b := s.c.OrderFactIdentity.Update().Where(s.inOrderFactIdentity(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkOrderFactIdentity(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *OrderFactIdentityScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inOrderFactIdentity(x.where...)
+	var n int
+	err := x.s.writeOrderFactIdentity(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[OrderFactIdentity], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[OrderFactIdentity]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[OrderFactIdentity]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *OrderFactIdentityScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OrderFactIdentityScopedUpdate        = TypeScopedUpdate
+	EntityOf_OrderFactIdentityScopedUpdate      = "OrderFactIdentity"
+	RoleOf_OrderFactIdentityScopedUpdate_Where  = RoleStep
+	RoleOf_OrderFactIdentityScopedUpdate_Modify = RoleStep
+	RoleOf_OrderFactIdentityScopedUpdate_Save   = RoleStep
+	RoleOf_OrderFactIdentityScopedUpdate_Exec   = RoleStep
+)
+
 // OrderMovementScoped reaches OrderMovement entities of one Workspace.
 type OrderMovementScoped struct{ s *Scoped }
 
@@ -60248,6 +61704,14 @@ func (x *OrderMovementScopedCreate) SetKind(v ordermovement.Kind) *OrderMovement
 
 const RoleOf_OrderMovementScopedCreate_SetKind = RoleStep
 
+// SetCurrency sets the "currency" field.
+func (x *OrderMovementScopedCreate) SetCurrency(v string) *OrderMovementScopedCreate {
+	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetCurrency(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedCreate_SetCurrency = RoleStep
+
 // SetAmount sets the "amount" field.
 func (x *OrderMovementScopedCreate) SetAmount(v int64) *OrderMovementScopedCreate {
 	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetAmount(v) })
@@ -60263,42 +61727,6 @@ func (x *OrderMovementScopedCreate) SetOccurredAt(v time.Time) *OrderMovementSco
 }
 
 const RoleOf_OrderMovementScopedCreate_SetOccurredAt = RoleStep
-
-// SetRefundID sets the "refund_id" field.
-func (x *OrderMovementScopedCreate) SetRefundID(v string) *OrderMovementScopedCreate {
-	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetRefundID(v) })
-	return x
-}
-
-const RoleOf_OrderMovementScopedCreate_SetRefundID = RoleStep
-
-// SetNillableRefundID sets the "refund_id" field if the given value is not nil.
-func (x *OrderMovementScopedCreate) SetNillableRefundID(v *string) *OrderMovementScopedCreate {
-	if v != nil {
-		x.SetRefundID(*v)
-	}
-	return x
-}
-
-const RoleOf_OrderMovementScopedCreate_SetNillableRefundID = RoleStep
-
-// SetEventID sets the "event_id" field.
-func (x *OrderMovementScopedCreate) SetEventID(v string) *OrderMovementScopedCreate {
-	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetEventID(v) })
-	return x
-}
-
-const RoleOf_OrderMovementScopedCreate_SetEventID = RoleStep
-
-// SetNillableEventID sets the "event_id" field if the given value is not nil.
-func (x *OrderMovementScopedCreate) SetNillableEventID(v *string) *OrderMovementScopedCreate {
-	if v != nil {
-		x.SetEventID(*v)
-	}
-	return x
-}
-
-const RoleOf_OrderMovementScopedCreate_SetNillableEventID = RoleStep
 
 // SetOrder sets the "order" edge to the Order entity.
 func (x *OrderMovementScopedCreate) SetOrder(v *Order) *OrderMovementScopedCreate {

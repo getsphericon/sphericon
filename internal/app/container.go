@@ -793,7 +793,7 @@ var contactsPackage = do.Package(
 		return bindings.NewOwners(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*orders.Module, error) {
-		return orders.New(do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
+		return orders.New(do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(do.Injector) (*orders.Revenues, error) { return orders.NewRevenues(), nil }),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
@@ -826,7 +826,7 @@ var contactsPackage = do.Package(
 		return imageupload.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*trackingdomains.Module](i), cfg.AppURL, cfg.MediaURL), nil
 	}),
 	do.Lazy(func(i do.Injector) (*visitors.Module, error) {
-		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The consent of the Destinations: the opt-outs, the Suppressions, the Confirmations, the
 	// Engagement tracking consent and the Channel stops, which write their rows (ADR 0102). The
@@ -858,7 +858,7 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*eventrecording.Module, error) {
 		policy := eventrecording.LivePolicy{Window: do.MustInvoke[*config.Config](i).EventLiveWindow, Now: do.MustInvoke[Clock](i)}
-		return eventrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), policy), nil
+		return eventrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*orders.Module](i), policy), nil
 	}),
 )
 

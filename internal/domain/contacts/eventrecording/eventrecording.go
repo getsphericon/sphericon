@@ -12,6 +12,7 @@ package eventrecording
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -30,6 +31,7 @@ import (
 type Module struct {
 	bus      *events.Bus
 	contacts *contacts.Module
+	orders   *orders.Module
 	live     LivePolicy
 }
 
@@ -43,8 +45,8 @@ type LivePolicy struct {
 
 // New builds the module over the domain-event bus (transactional publish) and the contacts module
 // an Event's Contact is resolved through, by the Workspace-scoped client each call receives.
-func New(bus *events.Bus, people *contacts.Module, live LivePolicy) *Module {
-	return &Module{bus: bus, contacts: people, live: live}
+func New(bus *events.Bus, people *contacts.Module, shop *orders.Module, live LivePolicy) *Module {
+	return &Module{bus: bus, contacts: people, orders: shop, live: live}
 }
 
 // Input is one customer Event to record. Action and Properties are the customer's
@@ -58,7 +60,7 @@ type Input struct {
 	OccurredAt time.Time // zero => publish time
 	Properties map[string]any
 	// ClientEventID is the client's own id for the Event ("" = none). A repeat of an id in
-	// a Workspace is a no-op, so a client can resend a load it never saw answered.
+	// a Workspace is a no-op when any financial input agrees with the accepted fact.
 	ClientEventID string
 	// Backfill records the Event as history: no Automation enrolls on it and no webhook
 	// endpoint receives it.
@@ -81,6 +83,14 @@ func (m *Module) validate(in Input) error {
 			return err
 		}
 	}
+	if orders.IsOrderAction(in.Action) {
+		// A retry reuses the accepted time, including after its live window closed.
+		return nil
+	}
+	return m.validateTime(in)
+}
+
+func (m *Module) validateTime(in Input) error {
 	now := m.live.Now()
 	switch {
 	case in.Backfill && in.OccurredAt.IsZero():
@@ -107,33 +117,22 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 			return err
 		}
 	}
-	check := orders.NewCheck(s)
-	for _, in := range inputs {
-		if err := check.Check(ctx, in.Action, in.Properties); err != nil {
-			return err
-		}
-	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	hasOrders := slices.ContainsFunc(inputs, func(in Input) bool { return orders.IsOrderAction(in.Action) })
+	return m.bus.WithinCollectionTx(ctx, s, hasOrders, func(ts *ent.Scoped) error {
 		for i, in := range inputs {
-			// A client event id is the Event's source id. A repeat of it, inside this batch or
-			// from an earlier request, is the same Event: Publish finds its row and publishes
-			// nothing, so it is recorded and reacted to once.
+			// External API and tracker receipts have separate namespaces in the Workspace.
 			dedupID := ""
 			if in.ClientEventID != "" {
 				dedupID = events.DedupKey(events.SourceAPI, ts.WorkspaceID(), in.ClientEventID)
 			}
-			contactID, err := m.contacts.ResolveID(ctx, ts, contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone})
-			if err != nil {
-				return err
-			}
 			collected := &events.CollectedEvent{
 				WorkspaceID: ts.WorkspaceID(),
-				ContactID:   contactID,
-				SubjectID:   in.SubjectID,
-				Action:      in.Action,
-				OccurredAt:  in.OccurredAt,
-				Properties:  in.Properties,
-				DedupID:     dedupID,
+
+				SubjectID:  in.SubjectID,
+				Action:     in.Action,
+				OccurredAt: in.OccurredAt,
+				Properties: in.Properties,
+				DedupID:    dedupID,
 			}
 			if in.Email != nil {
 				collected.Email = *in.Email
@@ -142,8 +141,25 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 				collected.Phone = *in.Phone
 			}
 			itemCtx := trackingintake.At(ctx, offset+i)
+			contactID, err := m.contacts.ResolveID(ctx, ts, contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone})
+			if err != nil {
+				return err
+			}
+			collected.ContactID = contactID
 			trackingintake.Attribute(itemCtx, contactID)
-			if err := pub.Publish(causedBy(itemCtx, in), collected); err != nil {
+			publish, err := m.orders.AcceptIn(itemCtx, ts, collected)
+			if err != nil {
+				return err
+			}
+			if !publish {
+				continue
+			}
+			if orders.IsOrderAction(in.Action) {
+				if err := m.validateTime(in); err != nil {
+					return err
+				}
+			}
+			if err := m.bus.PublishIn(causedBy(itemCtx, in), ts, collected); err != nil {
 				return err
 			}
 		}

@@ -151,8 +151,7 @@ func (Order) Indexes() []ent.Index {
 
 // OrderMovement is one signed change of an Order's revenue on one day (ADR 0064): its total when
 // completed, the difference of an update, minus a refund or what a cancellation takes back.
-// Revenue is always a sum of Movements, and a Movement counts on the Report day of its own time,
-// so a figure already shown for a past day does not move.
+// Revenue is the sum of Movements in the Reporting currency, each on the Report day of its Event.
 type OrderMovement struct {
 	ent.Schema
 }
@@ -175,6 +174,10 @@ func (OrderMovement) Fields() []ent.Field {
 		field.Enum("kind").
 			Values("completed", "updated", "refunded", "cancelled").
 			Immutable(),
+		// Copied from the Order whenever its Movements are written (ADR 0064).
+		field.String("currency").
+			NotEmpty().
+			Immutable(),
 		// Signed, in the minor unit of the Order's currency.
 		field.Int64("amount").
 			Immutable(),
@@ -182,20 +185,6 @@ func (OrderMovement) Fields() []ent.Field {
 		field.Time("occurred_at").
 			Annotations(Attribute(reasonHistory)).
 			Immutable(),
-		// The `refund_id` of an Order Refunded, when it sent one: a repeat of it is a no-op.
-		field.String("refund_id").
-			NotEmpty().
-			Immutable().
-			Optional().
-			Nillable(),
-		// The id of the Event that caused it (the one bus delivery is deduplicated by), so a
-		// redelivered Event is read once. Null for the Order Completed, which the Order's own
-		// unique key already deduplicates.
-		field.String("event_id").
-			NotEmpty().
-			Immutable().
-			Optional().
-			Nillable(),
 	}
 }
 
@@ -216,19 +205,11 @@ func (OrderMovement) Indexes() []ent.Index {
 		index.Fields("workspace_id", "occurred_at"),
 		// The order foreign key's index: an Order's Movements, and the cascade.
 		index.Fields("workspace_id", "order_id"),
-		// A refund_id refunds once per order: a resent refund finds its Movement.
-		index.Fields("workspace_id", "order_id", "refund_id").
-			Unique().
-			Annotations(entsql.IndexWhere("refund_id IS NOT NULL")),
-		// An Event is read once, however often the bus delivers it.
-		index.Fields("workspace_id", "event_id").
-			Unique().
-			Annotations(entsql.IndexWhere("event_id IS NOT NULL")),
 	}
 }
 
-// HeldOrderEvent is an order Event kept to be read later (ADR 0064), as sent: the four
-// properties Sphericon reads, never the rest. An Order Updated, Refunded or Cancelled that arrived
+// HeldOrderEvent keeps the financial properties of an adjustment until its Order exists (ADR 0064).
+// Its Event and refund identities are scoped opaque keys. An Order Updated, Refunded or Cancelled that arrived
 // before the Order Completed of its order_id waits here and is applied, in the time order of the
 // Events, when the Order is created, and is then deleted; one that never gets its Completed counts
 // nothing. It is kept as sent, not as an amount: one that names no currency is read in its
@@ -258,16 +239,17 @@ func (HeldOrderEvent) Fields() []ent.Field {
 		field.Enum("kind").
 			Values("updated", "refunded", "cancelled").
 			Immutable(),
-		// The `order_id`, `total`, `currency` and `refund_id` the Event sent, as sent.
+		// The shop order ID, amount and currency, plus the scoped refund key when given.
 		field.JSON("properties", map[string]any{}).
 			Immutable(),
-		// The id of the Event, as on a Movement.
+		// The scoped Event key that will identify the financial fact.
 		field.String("event_id").
 			NotEmpty().
 			Immutable(),
 		field.Time("occurred_at").
 			Annotations(Attribute(reasonHistory)).
 			Immutable(),
+		orderSubmicroNanos(),
 	}
 }
 

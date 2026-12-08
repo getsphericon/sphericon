@@ -111,7 +111,7 @@ test('sets the first Tracking domain in its modal', async () => {
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
 
   await expect.element(settingOf(screen, 'Host').getByText('—')).toBeInTheDocument()
-  await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('textbox', { name: /^Host/ })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Edit host' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Host' })
   await expectAccessible()

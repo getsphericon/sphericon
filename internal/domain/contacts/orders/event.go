@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 	"slices"
 	"strconv"
 
@@ -50,9 +51,10 @@ type Parsed struct {
 	// Deferred is an Updated, Refunded or Cancelled that names no currency while its Order is not
 	// known: its amount is a valid number in no currency yet, so Total is not set.
 	Deferred bool
-	// Total is the amount of the Event; HasTotal is false for an Order Cancelled that sent none.
-	Total    int64
-	HasTotal bool
+	// Decimal is the exact normalized amount, empty for a cancellation that sent none.
+	// Total is that amount in minor units once the currency is known.
+	Decimal string
+	Total   int64
 	// RefundID is the optional `refund_id` of an Order Refunded, "" when it sent none.
 	RefundID string
 }
@@ -89,19 +91,18 @@ func Parse(action string, props map[string]any, fallback *string) (Parsed, error
 	p.Currency, p.Deferred = code, code == ""
 
 	raw, has := props[propTotal]
-	switch {
-	case has && raw != nil && p.Deferred:
-		if err := money.Check(raw); err != nil {
-			return p, refuse("%s: total %s", action, err)
-		}
-		p.HasTotal = true
-	case has && raw != nil:
-		minor, err := money.Minor(raw, code)
+	if has && raw != nil {
+		p.Decimal, err = money.Canonical(raw)
 		if err != nil {
 			return p, refuse("%s: total %s", action, err)
 		}
-		p.Total, p.HasTotal = minor, true
-	case action != ActionCancelled:
+		if !p.Deferred {
+			p.Total, err = money.Minor(raw, code)
+			if err != nil {
+				return p, refuse("%s: total %s", action, err)
+			}
+		}
+	} else if action != ActionCancelled {
 		return p, refuse("%s: total is required", action)
 	}
 	if action == ActionRefunded {
@@ -140,7 +141,10 @@ func refundIDOf(props map[string]any) (string, error) {
 			return strconv.FormatInt(int64(id), 10), nil
 		}
 	case json.Number:
-		return id.String(), nil
+		whole, ok := new(big.Rat).SetString(id.String())
+		if ok && whole.IsInt() {
+			return whole.Num().String(), nil
+		}
 	}
 	return "", refuse("%s: refund_id must be text or a whole number", ActionRefunded)
 }

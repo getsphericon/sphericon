@@ -153,3 +153,26 @@ func (*JobChain) Work(ctx context.Context, job *rivertype.JobRow, doInner func(c
 	}
 	return doInner(withChain(ctx, c))
 }
+
+// AnonymousJobMetadata retains the internally generated event ID and the W3C trace link.
+// The request's correlation ID and vendor tracestate can hold arbitrary client-supplied text.
+func AnonymousJobMetadata(_ context.Context, p *rivertype.JobInsertParams) error {
+	if len(p.Metadata) == 0 {
+		return nil
+	}
+	var meta struct {
+		chain
+
+		TraceParent string `json:"traceparent,omitempty"`
+	}
+	if err := json.Unmarshal(p.Metadata, &meta); err != nil {
+		return err
+	}
+	meta.Correlation = meta.Cause
+	data, err := json.Marshal(meta)
+	if err != nil {
+		return err
+	}
+	p.Metadata = data
+	return nil
+}

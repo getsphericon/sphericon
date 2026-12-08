@@ -153,10 +153,23 @@ func TestAnOrderEventQueuesOneOrdersJob(t *testing.T) {
 	publishEvent(t, env, orderEvent("page_view", nil))
 	publishEvent(t, env, notice(systemevent.EmailBounced, systemevent.BounceKindHard, "order-less@example.com"))
 
-	orderJobs := env.EventJobs(t, jobs.OrderEventArgs{}.Kind())
-	actions := collectedActions(t, orderJobs)
+	orderJobs := queuedArgs[jobs.OrderEventArgs](t, env, jobs.OrderEventArgs{}.Kind())
+	actions := lo.Map(orderJobs, func(args jobs.OrderEventArgs, _ int) string { return args.Action })
 
 	assert.ElementsMatch(t, []string{orders.ActionCompleted, orders.ActionRefunded}, actions)
+}
+
+func TestPublicationRefusesAnInvalidFinancialJobInput(t *testing.T) {
+	env := testhelper.Setup(t)
+	for _, props := range []map[string]any{
+		{"order_id": "bad-refund", "total": "five"},
+		{"order_id": "bad-refund", "total": 5.0, "refund_id": 0.5},
+	} {
+		err := env.Bus.Publish(t.Context(), orderEvent(orders.ActionRefunded, props))
+		require.ErrorIs(t, err, orders.ErrInvalidEvent)
+	}
+	queued := env.JobsOf(t, jobs.OrderEventArgs{}.Kind())
+	assert.Empty(t, queued)
 }
 
 // collectedActions are the customer's actions of the collected events the envelopes carry.
@@ -191,7 +204,11 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 	}
 	listed, err := inserter.JobList(ctx, river.NewJobListParams().Kinds(jobs.OrderEventArgs{}.Kind()))
 	require.NoError(t, err)
-	listedActions := collectedActions(t, jobEnvelopes(t, listed.Jobs))
+	listedActions := lo.Map(listed.Jobs, func(row *rivertype.JobRow, _ int) string {
+		var args jobs.OrderEventArgs
+		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
+		return args.Action
+	})
 	require.ElementsMatch(t, []string{orders.ActionCompleted, orders.ActionRefunded}, listedActions)
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(),
 		river.Worker[jobs.OrderEventArgs](jobs.NewOrderEventWorker(client, testhelper.Module[*orderrecording.UseCase](env))))

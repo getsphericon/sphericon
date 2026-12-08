@@ -75,6 +75,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/orderfact"
+	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -249,6 +251,10 @@ type Client struct {
 	OAuthRefreshToken *OAuthRefreshTokenClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
+	// OrderFact is the client for interacting with the OrderFact builders.
+	OrderFact *OrderFactClient
+	// OrderFactIdentity is the client for interacting with the OrderFactIdentity builders.
+	OrderFactIdentity *OrderFactIdentityClient
 	// OrderMovement is the client for interacting with the OrderMovement builders.
 	OrderMovement *OrderMovementClient
 	// OutboundMessage is the client for interacting with the OutboundMessage builders.
@@ -410,6 +416,8 @@ func (c *Client) init() {
 	c.OAuthCode = NewOAuthCodeClient(c.config)
 	c.OAuthRefreshToken = NewOAuthRefreshTokenClient(c.config)
 	c.Order = NewOrderClient(c.config)
+	c.OrderFact = NewOrderFactClient(c.config)
+	c.OrderFactIdentity = NewOrderFactIdentityClient(c.config)
 	c.OrderMovement = NewOrderMovementClient(c.config)
 	c.OutboundMessage = NewOutboundMessageClient(c.config)
 	c.Passkey = NewPasskeyClient(c.config)
@@ -607,6 +615,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OAuthCode:                     NewOAuthCodeClient(cfg),
 		OAuthRefreshToken:             NewOAuthRefreshTokenClient(cfg),
 		Order:                         NewOrderClient(cfg),
+		OrderFact:                     NewOrderFactClient(cfg),
+		OrderFactIdentity:             NewOrderFactIdentityClient(cfg),
 		OrderMovement:                 NewOrderMovementClient(cfg),
 		OutboundMessage:               NewOutboundMessageClient(cfg),
 		Passkey:                       NewPasskeyClient(cfg),
@@ -731,6 +741,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OAuthCode:                     NewOAuthCodeClient(cfg),
 		OAuthRefreshToken:             NewOAuthRefreshTokenClient(cfg),
 		Order:                         NewOrderClient(cfg),
+		OrderFact:                     NewOrderFactClient(cfg),
+		OrderFactIdentity:             NewOrderFactIdentityClient(cfg),
 		OrderMovement:                 NewOrderMovementClient(cfg),
 		OutboundMessage:               NewOutboundMessageClient(cfg),
 		Passkey:                       NewPasskeyClient(cfg),
@@ -820,17 +832,17 @@ func (c *Client) Use(hooks ...Hook) {
 		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
 		c.JoinDomain, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
 		c.Membership, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order,
-		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
-		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecipientDomain,
-		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
-		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
-		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
-		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
-		c.WorkspaceStanding,
+		c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage,
+		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
+		c.ProviderLimiter, c.RecipientDomain, c.RecoveryCode, c.Rule, c.RuleAuthor,
+		c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
+		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
+		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
+		c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -855,17 +867,17 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
 		c.JoinDomain, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
 		c.Membership, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order,
-		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
-		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecipientDomain,
-		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
-		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
-		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
-		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
-		c.WorkspaceStanding,
+		c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage,
+		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
+		c.ProviderLimiter, c.RecipientDomain, c.RecoveryCode, c.Rule, c.RuleAuthor,
+		c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
+		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
+		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
+		c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -994,6 +1006,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OAuthRefreshToken.mutate(ctx, m)
 	case *OrderMutation:
 		return c.Order.mutate(ctx, m)
+	case *OrderFactMutation:
+		return c.OrderFact.mutate(ctx, m)
+	case *OrderFactIdentityMutation:
+		return c.OrderFactIdentity.mutate(ctx, m)
 	case *OrderMovementMutation:
 		return c.OrderMovement.mutate(ctx, m)
 	case *OutboundMessageMutation:
@@ -11427,6 +11443,304 @@ func (c *OrderClient) mutate(ctx context.Context, m *OrderMutation) (Value, erro
 	}
 }
 
+// OrderFactClient is a client for the OrderFact schema.
+type OrderFactClient struct {
+	config
+}
+
+// NewOrderFactClient returns a client for the OrderFact from the given config.
+func NewOrderFactClient(c config) *OrderFactClient {
+	return &OrderFactClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `orderfact.Hooks(f(g(h())))`.
+func (c *OrderFactClient) Use(hooks ...Hook) {
+	c.hooks.OrderFact = append(c.hooks.OrderFact, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `orderfact.Intercept(f(g(h())))`.
+func (c *OrderFactClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrderFact = append(c.inters.OrderFact, interceptors...)
+}
+
+// Create returns a builder for creating a OrderFact entity.
+func (c *OrderFactClient) Create() *OrderFactCreate {
+	mutation := newOrderFactMutation(c.config, OpCreate)
+	return &OrderFactCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrderFact entities.
+func (c *OrderFactClient) CreateBulk(builders ...*OrderFactCreate) *OrderFactCreateBulk {
+	return &OrderFactCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrderFactClient) MapCreateBulk(slice any, setFunc func(*OrderFactCreate, int)) *OrderFactCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrderFactCreateBulk{err: fmt.Errorf("calling to OrderFactClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrderFactCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrderFactCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrderFact.
+func (c *OrderFactClient) Update() *OrderFactUpdate {
+	mutation := newOrderFactMutation(c.config, OpUpdate)
+	return &OrderFactUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrderFactClient) UpdateOne(_m *OrderFact) *OrderFactUpdateOne {
+	mutation := newOrderFactMutation(c.config, OpUpdateOne, withOrderFact(_m))
+	return &OrderFactUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrderFactClient) UpdateOneID(id int64) *OrderFactUpdateOne {
+	mutation := newOrderFactMutation(c.config, OpUpdateOne, withOrderFactID(id))
+	return &OrderFactUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrderFact.
+func (c *OrderFactClient) Delete() *OrderFactDelete {
+	mutation := newOrderFactMutation(c.config, OpDelete)
+	return &OrderFactDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrderFactClient) DeleteOne(_m *OrderFact) *OrderFactDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrderFactClient) DeleteOneID(id int64) *OrderFactDeleteOne {
+	builder := c.Delete().Where(orderfact.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &OrderFactDeleteOne{builder}
+}
+
+// Query returns a query builder for OrderFact.
+func (c *OrderFactClient) Query() *OrderFactQuery {
+	return &OrderFactQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrderFact},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrderFact entity by its id.
+func (c *OrderFactClient) Get(ctx context.Context, id int64) (*OrderFact, error) {
+	return c.Query().Where(orderfact.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrderFactClient) GetX(ctx context.Context, id int64) *OrderFact {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a OrderFact.
+func (c *OrderFactClient) QueryWorkspace(_m *OrderFact) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(orderfact.Table, orderfact.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, orderfact.WorkspaceTable, orderfact.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrderFactClient) Hooks() []Hook {
+	return c.hooks.OrderFact
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrderFactClient) Interceptors() []Interceptor {
+	return c.inters.OrderFact
+}
+
+func (c *OrderFactClient) mutate(ctx context.Context, m *OrderFactMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrderFactCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrderFactUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrderFactUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrderFactDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrderFact mutation op: %q", m.Op())
+	}
+}
+
+// OrderFactIdentityClient is a client for the OrderFactIdentity schema.
+type OrderFactIdentityClient struct {
+	config
+}
+
+// NewOrderFactIdentityClient returns a client for the OrderFactIdentity from the given config.
+func NewOrderFactIdentityClient(c config) *OrderFactIdentityClient {
+	return &OrderFactIdentityClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `orderfactidentity.Hooks(f(g(h())))`.
+func (c *OrderFactIdentityClient) Use(hooks ...Hook) {
+	c.hooks.OrderFactIdentity = append(c.hooks.OrderFactIdentity, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `orderfactidentity.Intercept(f(g(h())))`.
+func (c *OrderFactIdentityClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrderFactIdentity = append(c.inters.OrderFactIdentity, interceptors...)
+}
+
+// Create returns a builder for creating a OrderFactIdentity entity.
+func (c *OrderFactIdentityClient) Create() *OrderFactIdentityCreate {
+	mutation := newOrderFactIdentityMutation(c.config, OpCreate)
+	return &OrderFactIdentityCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrderFactIdentity entities.
+func (c *OrderFactIdentityClient) CreateBulk(builders ...*OrderFactIdentityCreate) *OrderFactIdentityCreateBulk {
+	return &OrderFactIdentityCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrderFactIdentityClient) MapCreateBulk(slice any, setFunc func(*OrderFactIdentityCreate, int)) *OrderFactIdentityCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrderFactIdentityCreateBulk{err: fmt.Errorf("calling to OrderFactIdentityClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrderFactIdentityCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrderFactIdentityCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrderFactIdentity.
+func (c *OrderFactIdentityClient) Update() *OrderFactIdentityUpdate {
+	mutation := newOrderFactIdentityMutation(c.config, OpUpdate)
+	return &OrderFactIdentityUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrderFactIdentityClient) UpdateOne(_m *OrderFactIdentity) *OrderFactIdentityUpdateOne {
+	mutation := newOrderFactIdentityMutation(c.config, OpUpdateOne, withOrderFactIdentity(_m))
+	return &OrderFactIdentityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrderFactIdentityClient) UpdateOneID(id int64) *OrderFactIdentityUpdateOne {
+	mutation := newOrderFactIdentityMutation(c.config, OpUpdateOne, withOrderFactIdentityID(id))
+	return &OrderFactIdentityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrderFactIdentity.
+func (c *OrderFactIdentityClient) Delete() *OrderFactIdentityDelete {
+	mutation := newOrderFactIdentityMutation(c.config, OpDelete)
+	return &OrderFactIdentityDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrderFactIdentityClient) DeleteOne(_m *OrderFactIdentity) *OrderFactIdentityDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrderFactIdentityClient) DeleteOneID(id int64) *OrderFactIdentityDeleteOne {
+	builder := c.Delete().Where(orderfactidentity.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &OrderFactIdentityDeleteOne{builder}
+}
+
+// Query returns a query builder for OrderFactIdentity.
+func (c *OrderFactIdentityClient) Query() *OrderFactIdentityQuery {
+	return &OrderFactIdentityQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrderFactIdentity},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrderFactIdentity entity by its id.
+func (c *OrderFactIdentityClient) Get(ctx context.Context, id int64) (*OrderFactIdentity, error) {
+	return c.Query().Where(orderfactidentity.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrderFactIdentityClient) GetX(ctx context.Context, id int64) *OrderFactIdentity {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a OrderFactIdentity.
+func (c *OrderFactIdentityClient) QueryWorkspace(_m *OrderFactIdentity) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(orderfactidentity.Table, orderfactidentity.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, orderfactidentity.WorkspaceTable, orderfactidentity.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrderFactIdentityClient) Hooks() []Hook {
+	return c.hooks.OrderFactIdentity
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrderFactIdentityClient) Interceptors() []Interceptor {
+	return c.inters.OrderFactIdentity
+}
+
+func (c *OrderFactIdentityClient) mutate(ctx context.Context, m *OrderFactIdentityMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrderFactIdentityCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrderFactIdentityUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrderFactIdentityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrderFactIdentityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrderFactIdentity mutation op: %q", m.Op())
+	}
+}
+
 // OrderMovementClient is a client for the OrderMovement schema.
 type OrderMovementClient struct {
 	config
@@ -18966,6 +19280,38 @@ func (c *WorkspaceClient) QueryOrderMovements(_m *Workspace) *OrderMovementQuery
 	return query
 }
 
+// QueryOrderFacts queries the order_facts edge of a Workspace.
+func (c *WorkspaceClient) QueryOrderFacts(_m *Workspace) *OrderFactQuery {
+	query := (&OrderFactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(orderfact.Table, orderfact.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OrderFactsTable, workspace.OrderFactsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOrderFactIdentities queries the order_fact_identities edge of a Workspace.
+func (c *WorkspaceClient) QueryOrderFactIdentities(_m *Workspace) *OrderFactIdentityQuery {
+	query := (&OrderFactIdentityClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(orderfactidentity.Table, orderfactidentity.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OrderFactIdentitiesTable, workspace.OrderFactIdentitiesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryHeldOrderEvents queries the held_order_events edge of a Workspace.
 func (c *WorkspaceClient) QueryHeldOrderEvents(_m *Workspace) *HeldOrderEventQuery {
 	query := (&HeldOrderEventClient{config: c.config}).Query()
@@ -20195,16 +20541,16 @@ type (
 		HeldOrderEvent, Hold, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationProviderState, Invitation, JoinDomain, KnownHost,
 		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
-		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
-		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
-		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
-		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
-		Workspace, WorkspaceStanding []ent.Hook
+		OAuthRefreshToken, Order, OrderFact, OrderFactIdentity, OrderMovement,
+		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
+		ProviderLimiter, RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring,
+		RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor, Segment,
+		SegmentAuthor, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
+		StaffMember, StartToken, Suppression, Tag, TestSendReceipt, TrackedLink,
+		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -20219,16 +20565,16 @@ type (
 		HeldOrderEvent, Hold, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationProviderState, Invitation, JoinDomain, KnownHost,
 		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
-		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
-		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
-		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
-		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
-		Workspace, WorkspaceStanding []ent.Interceptor
+		OAuthRefreshToken, Order, OrderFact, OrderFactIdentity, OrderMovement,
+		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
+		ProviderLimiter, RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring,
+		RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor, Segment,
+		SegmentAuthor, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
+		StaffMember, StartToken, Suppression, Tag, TestSendReceipt, TrackedLink,
+		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

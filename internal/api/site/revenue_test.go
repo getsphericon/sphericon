@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -178,7 +179,8 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	env := testhelper.Setup(t)
 	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "USD")
 	s := newShop(t, env)
-	s.completed("A-1", "20.00", "USD")
+	s.at(noonDaysAgo(3), "Order Completed", orderProps("A-1", "20.00"))
+	s.at(noonDaysAgo(1), "Order Updated", orderProps("A-1", "8.00"))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	linked := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("A-1")).OnlyX(t.Context())
 	require.NotNil(t, linked.ContactID)
@@ -191,7 +193,19 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	gone := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(fixtures.ContactAliceEmail)).ExistX(t.Context())
 	assert.False(t, gone)
 	assert.Nil(t, kept.ContactID)
-	assert.EqualValues(t, 2000, got.Current.Total)
+	assert.EqualValues(t, 800, got.Current.Total)
+
+	// The late refund uses just the Order ID. Its date puts it before the purchase correction.
+	refund := orderInput("guest-checkout", "Order Refunded", map[string]string{"order_id": `"A-1"`, "total": `12.00`})
+	refund.Email = externalapi.OptNilEmailAddress{}
+	refund.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(noonDaysAgo(2)))
+	s.backfill(refund)
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	got = revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
+	assert.Zero(t, got.Current.Total)
+	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{Date: reportDay(2), Amount: -1200})
+	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{Date: reportDay(1), Amount: -800})
+	assert.EqualValues(t, 1, got.Current.Orders)
 }
 
 // backfillCompleted sends a backfilled Order Completed of 30.00 USD that happened at old.
@@ -228,12 +242,14 @@ func TestAResentBackfillLoadChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "USD")
 	api := newShop(t, env).api
+	occurred := externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Now().AddDate(0, 0, -40)))
 	load := func(clientEventID, orderID string) {
 		in := orderInput("alice", "Order Completed", map[string]string{"order_id": `"` + orderID + `"`, "total": `30.00`, "currency": `"USD"`})
-		in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Now().AddDate(0, 0, -40)))
+		in.OccurredAt = occurred
 		in.ClientEventId = externalapi.NewOptNilString(clientEventID)
-		_, err := api.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}})
+		batch, err := api.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}})
 		require.NoError(t, err)
+		require.Equal(t, externalapi.EventBatchStatusAccepted, batch.Results[0].Status, batch.Results[0].Error.Or(""))
 		env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	}
 
@@ -272,4 +288,43 @@ func TestOnlyAMemberOfTheWorkspaceReadsItsRevenue(t *testing.T) {
 		siteapi.SiteAnalyticsRevenueParams{WorkspaceId: fixtures.AcmeID})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+func TestErasureKeepsTheRevenueOfOrdersStillWaitingForTheirWorker(t *testing.T) {
+	env := testhelper.Setup(t)
+	// Souk's buyer has a qualifying Broadcast click before this completion.
+	const buyer = fixtures.ContactSoukBuyerEmail
+	s := shop{t: t, api: env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SoukID, apitokens.ScopeEventsWrite, apitokens.ScopeContactsErase))}
+	purchase := orderInput(buyer, "Order Completed", orderProps("pending-erasure", "20.00"))
+	purchase.Email = externalapi.NewOptNilEmailAddress(buyer)
+	s.send(purchase)
+	refund := orderInput(buyer, "Order Refunded", orderProps("pending-erasure", "5.00",
+		"refund_id", `"shopper-personal-refund"`, "note", `"personal note"`))
+	refund.Email = purchase.Email
+	refund.ClientEventId = externalapi.NewOptNilString("shopper-personal-event")
+	s.send(refund)
+
+	err := s.api.ContactsEraseBy(t.Context(), externalapi.ContactsEraseByParams{Email: externalapi.NewOptEmailAddress(buyer)})
+	require.NoError(t, err)
+	// A waiting financial job survives erasure. Its identifiers are opaque and its fields
+	// cannot expose the original subject, destination, arbitrary properties or client IDs.
+	queued, ok := lo.Find(env.JobsOf(t, jobs.OrderEventArgs{}.Kind()), func(args map[string]any) bool {
+		return args["action"] == "Order Refunded"
+	})
+	require.True(t, ok)
+	assert.ElementsMatch(t, []string{"workspaceId", "action", "orderId", "eventKey", "refundKey", "total", "currency", "occurredAt"}, lo.Keys(queued))
+	assert.Regexp(t, "^[a-f0-9]{64}$", queued["eventKey"])
+	assert.Regexp(t, "^[a-f0-9]{64}$", queued["refundKey"])
+	for _, row := range env.JobRowsOf(t, jobs.OrderEventArgs{}.Kind()) {
+		var metadata map[string]any
+		require.NoError(t, json.Unmarshal(row.Metadata, &metadata))
+		require.NotEmpty(t, metadata["causation_id"])
+		assert.Equal(t, metadata["causation_id"], metadata["correlation_id"], "the internal Event ID replaces the client request ID")
+	}
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	got := revenueOf(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), fixtures.SoukID, siteapi.OptSiteAnalyticsRevenueRange{})
+	assert.EqualValues(t, 1500, got.Current.Total)
+	assert.EqualValues(t, 1, got.Current.Orders)
+	assert.Zero(t, got.Current.Credited)
 }

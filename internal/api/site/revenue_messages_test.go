@@ -91,6 +91,31 @@ func TestBeforeTheFirstOrderThereIsNoFigureAndItsOrderCountsAtOnce(t *testing.T)
 	assert.EqualValues(t, 2000, set.Amount)
 }
 
+func TestCompletionAliasesGiveTheSameCreditedRevenueAtAnUpdatesTime(t *testing.T) {
+	for _, ids := range [][2]string{{"alias-e", "alias-b"}, {"alias-b", "alias-e"}} {
+		t.Run(ids[0]+" first", func(t *testing.T) {
+			env := testhelper.Setup(t)
+			s := shop{t: t, api: env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SoukID, apitokens.ScopeEventsWrite))}
+			at := env.FixturesNow().Add(-72 * time.Hour)
+			send := func(id, action, amount string) {
+				in := orderInput(fixtures.ContactSoukBuyerEmail, action, orderProps("checkout", amount))
+				in.Email = externalapi.NewOptNilEmailAddress(fixtures.ContactSoukBuyerEmail)
+				in.ClientEventId = externalapi.NewOptNilString(id)
+				in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(at))
+				s.backfill(in)
+			}
+			// The two completion aliases sort on opposite sides of this update as source Event keys.
+			send(ids[0], "Order Completed", "100")
+			send("alias-a", "Order Updated", "130")
+			send(ids[1], "Order Completed", "100")
+			env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+			got := broadcastRevenue(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), fixtures.SoukID, fixtures.BroadcastSoukID)
+			assert.EqualValues(t, 13000, got.Amount)
+		})
+	}
+}
+
 func TestAnUnattributedOrderIsCreditedToNoBroadcastAndNoAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "USD")
@@ -141,4 +166,48 @@ func TestTheRevenueSplitsWhatIsCreditedOfEachPeriodByTheChannelOfTheClick(t *tes
 		{Channel: siteapi.SiteAnalyticsChannelTelegram},
 		{Channel: siteapi.SiteAnalyticsChannelSMS},
 	}, got.Previous.CreditedByChannel)
+}
+
+// Souk's buyer clicked the Broadcast four days ago. Its Order keeps that source as new facts
+// arrive, until an explicit tracking refusal withdraws the credit from the message.
+func TestRestatementKeepsTheOrdersOriginalCreditAndHonorsItsWithdrawal(t *testing.T) {
+	env := testhelper.Setup(t)
+	rita := env.SiteActor(t, fixtures.RevenueOwnerRitaEmail)
+	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SoukID, apitokens.ScopeEventsWrite, apitokens.ScopeContactsWrite))
+	s := shop{t: t, api: api}
+	const buyer = fixtures.ContactSoukBuyerEmail
+	send := func(age time.Duration, action, total string) {
+		in := orderInput(buyer, action, orderProps("S-1", total))
+		in.Email = externalapi.NewOptNilEmailAddress(buyer)
+		in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(env.FixturesNow().Add(-age)))
+		s.backfill(in)
+		env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	}
+	send(48*time.Hour, "Order Completed", "100")
+	send(12*time.Hour, "Order Updated", "130")
+	original := broadcastRevenue(t, rita, fixtures.SoukID, fixtures.BroadcastSoukID)
+	require.EqualValues(t, 13000, original.Amount)
+
+	// That click would no longer qualify if the correction looked for credit again.
+	_, err := rita.SiteWorkspacesUpdateRevenueSettings(t.Context(),
+		&siteapi.SiteUpdateRevenueSettingsInput{AttributionWindowDays: siteapi.NewOptAttributionWindowDays(1)},
+		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.SoukID})
+	require.NoError(t, err)
+	send(36*time.Hour, "Order Refunded", "80")
+	credited := broadcastRevenue(t, rita, fixtures.SoukID, fixtures.BroadcastSoukID)
+	assert.EqualValues(t, 5000, credited.Amount)
+	assert.EqualValues(t, 1, credited.Orders)
+
+	_, err = api.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
+		Channel: externalapi.EngagementTrackingChannelEmail, Destination: buyer, State: externalapi.EngagementTrackingStateDenied,
+	})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
+	send(30*time.Hour, "Order Refunded", "10")
+	withdrawn := broadcastRevenue(t, rita, fixtures.SoukID, fixtures.BroadcastSoukID)
+	assert.Zero(t, withdrawn.Amount)
+	assert.Zero(t, withdrawn.Orders)
+	workspace := revenueOf(t, rita, fixtures.SoukID, siteapi.OptSiteAnalyticsRevenueRange{})
+	assert.EqualValues(t, 4000, workspace.Current.Total)
+	assert.Zero(t, workspace.Current.Credited)
 }

@@ -11,6 +11,9 @@ import (
 	"math"
 	"math/big"
 	"strconv"
+	"strings"
+
+	"github.com/shopspring/decimal"
 
 	"golang.org/x/text/currency"
 )
@@ -51,15 +54,31 @@ func Minor(amount any, code string) (int64, error) {
 	return scaled.Num().Int64(), nil
 }
 
-// Check refuses what is not an amount in any currency: not a number or negative. How many places
-// it may have depends on the currency, which Minor checks.
-func Check(amount any) error {
-	_, err := decimalOf(amount)
-	return err
+// Canonical is the nonnegative decimal as a coefficient and exponent. It compares equivalent
+// JSON number spellings before a currency is known, without expanding a large exponent.
+func Canonical(amount any) (string, error) {
+	text, err := TextOf(amount)
+	if err != nil {
+		return "", err
+	}
+	d, err := decimal.NewFromString(text)
+	if err != nil {
+		return "", errors.New("must be a number")
+	}
+	switch d.Sign() {
+	case -1:
+		return "", errors.New("must not be negative")
+	case 0:
+		return "0", nil
+	}
+	digits := d.Coefficient().String()
+	coefficient := strings.TrimRight(digits, "0")
+	exponent := int64(d.Exponent()) + int64(len(digits)-len(coefficient))
+	return coefficient + "e" + strconv.FormatInt(exponent, 10), nil
 }
 
 func decimalOf(amount any) (*big.Rat, error) {
-	text, err := textOf(amount)
+	text, err := TextOf(amount)
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +92,8 @@ func decimalOf(amount any) (*big.Rat, error) {
 	return value, nil
 }
 
-func textOf(amount any) (string, error) {
+// TextOf returns the JSON decimal spelling of a number without changing its precision.
+func TextOf(amount any) (string, error) {
 	switch v := amount.(type) {
 	case json.Number:
 		return v.String(), nil

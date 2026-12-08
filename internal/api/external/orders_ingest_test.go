@@ -3,6 +3,7 @@ package external_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -123,4 +124,63 @@ func TestAnOrderIsRefusedOnlyForWhatSphericonReads(t *testing.T) {
 	}})
 
 	require.NoError(t, err)
+}
+
+func TestConflictingCompletionIsRefusedBeforeProjection(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	complete := func(total string) error {
+		in := orderEvent("Order Completed", map[string]string{"order_id": `"checkout-1"`, "total": total, "currency": `"USD"`})
+		return c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
+	}
+	require.NoError(t, complete("35"))
+	require.NoError(t, complete("35.00"))
+	refused := testhelper.ExternalRefusal(t, complete("36"), http.StatusUnprocessableEntity)
+	assert.Contains(t, refused.Detail.Or(""), "conflict")
+}
+
+func TestRepeatedCompletionComparesTheExactInstantSentOnTheWire(t *testing.T) {
+	env := testhelper.Setup(t)
+	bearer := env.ScopedBearer(t, apitokens.ScopeEventsWrite)
+	at := time.Now().UTC().Add(-time.Minute).Truncate(time.Microsecond).Add(100 * time.Nanosecond)
+	submit := func(at time.Time) error {
+		c := env.ExternalVia(t, bearer, testhelper.EditBody(func(body map[string]any) {
+			body["events"].([]any)[0].(map[string]any)["occurredAt"] = at.Format(time.RFC3339Nano)
+		}))
+		return c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
+			orderEvent("Order Completed", map[string]string{"order_id": `"instant"`, "total": "12", "currency": `"USD"`}),
+		}})
+	}
+	require.NoError(t, submit(at))
+	require.NoError(t, submit(at.In(time.FixedZone("shop", -5*60*60))))
+	testhelper.ExternalRefusal(t, submit(at.Add(time.Nanosecond)), http.StatusUnprocessableEntity)
+}
+
+func TestTheShopCanRetryAnExistingFixturePurchaseButCannotReplaceIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	complete := func(total string) error {
+		return c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
+			orderEvent("Order Completed", map[string]string{"order_id": `"fixture-order-1"`, "total": total, "currency": `"USD"`}),
+		}})
+	}
+	require.NoError(t, complete("49.99"))
+	testhelper.ExternalRefusal(t, complete("50"), http.StatusUnprocessableEntity)
+}
+
+func TestAnAcceptedLivePurchaseCanBeRetriedAfterTheLiveWindow(t *testing.T) {
+	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	at := externalapi.NewOptNilTimestamp(externalapi.Timestamp(clock.Now()))
+	submit := func(orderID string) error {
+		in := orderEvent("Order Completed", map[string]string{"order_id": orderID, "total": "12", "currency": `"USD"`})
+		in.OccurredAt = at
+		return c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
+	}
+	require.NoError(t, submit(`"first"`))
+	clock.Advance(40 * 24 * time.Hour)
+	require.NoError(t, submit(`"first"`))
+	refused := testhelper.ExternalRefusal(t, submit(`"new-purchase"`), http.StatusUnprocessableEntity)
+	assert.Contains(t, refused.Detail.Or(""), "backfill")
 }

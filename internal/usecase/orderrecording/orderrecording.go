@@ -22,8 +22,6 @@ func New(o *orders.Module, m *outboundmessages.Module) *UseCase {
 	return &UseCase{orders: o, messages: m}
 }
 
-func (u *UseCase) IsOrderAction(action string) bool { return orders.IsOrderAction(action) }
-
 func (u *UseCase) Prepare(ctx context.Context, s *ent.Scoped, in events.OrderEvent) error {
 	return u.orders.Prepare(ctx, s, in)
 }
@@ -31,7 +29,7 @@ func (u *UseCase) Prepare(ctx context.Context, s *ent.Scoped, in events.OrderEve
 // Record joins the consumer's transaction so the clicked message stays locked until the Order commits.
 func (u *UseCase) Record(ctx context.Context, s *ent.Scoped, in events.OrderEvent) error {
 	var credit *orders.Credit
-	if in.Action == orders.ActionCompleted && in.ContactID != 0 {
+	if orders.CanAttribute(in.Action, in.ContactID) {
 		since, err := u.orders.WindowStart(ctx, s, in.OccurredAt)
 		if err != nil {
 			return err

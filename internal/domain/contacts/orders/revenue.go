@@ -75,8 +75,7 @@ func (r *Revenues) CreditedToAutomations(ctx context.Context, s *ent.Scoped, ids
 
 // CreditedToAutomationsOver reads the figures of the given Automations from the Movements that
 // fell in the window w, [w.Since, w.Until), only: the Orders completed then, and the net change of
-// their revenue then. Every Movement keeps its own day (ADR 0064), so the figures of a past period
-// do not change.
+// their revenue then. A late financial fact can revise the figures of a past period (ADR 0064).
 func (r *Revenues) CreditedToAutomationsOver(ctx context.Context, s *ent.Scoped, w reportday.Window, ids ...int64) (Figures, error) {
 	return credited(ctx, s, ids, order.FieldAutomationID, order.AutomationIDIn(ids...), between(w.Since, w.Until)...)
 }
@@ -223,7 +222,7 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 	}
 	err := s.OrderMovement().Query().
 		Where(inWindow...).
-		Where(ordermovement.HasOrderWith(order.Currency(*cur))).
+		Where(ordermovement.Currency(*cur)).
 		Modify(func(sel *sql.Selector) {
 			netAndCompleted(sel)
 			sel.AppendSelectExprAs(reportday.Label(sel.C(ordermovement.FieldOccurredAt), w.Loc), "day").GroupBy("day")
@@ -291,28 +290,15 @@ func firstOrderAt(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
 // otherCurrencyOrders counts the Orders completed in the window in a currency other than cur,
 // per currency, ordered by its code.
 func otherCurrencyOrders(ctx context.Context, s *ent.Scoped, cur string, inWindow []predicate.OrderMovement) ([]CurrencyOrders, error) {
-	var rows []struct {
-		Currency string `sql:"currency"`
-		Orders   int    `sql:"orders"`
-	}
+	rows := []CurrencyOrders{}
 	err := s.OrderMovement().Query().
 		Where(inWindow...).
-		Where(ordermovement.KindEQ(ordermovement.KindCompleted), ordermovement.HasOrderWith(order.CurrencyNEQ(cur))).
-		Modify(func(sel *sql.Selector) {
-			o := sql.Table(order.Table)
-			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
-			sel.Select(sql.As(o.C(order.FieldCurrency), "currency"), sql.As(sql.Count("*"), "orders")).
-				GroupBy(o.C(order.FieldCurrency)).
-				OrderBy(o.C(order.FieldCurrency))
-		}).Scan(ctx, &rows)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]CurrencyOrders, 0, len(rows))
-	for _, r := range rows {
-		out = append(out, CurrencyOrders(r))
-	}
-	return out, nil
+		Where(ordermovement.KindEQ(ordermovement.KindCompleted), ordermovement.CurrencyNEQ(cur)).
+		Order(ent.Asc(ordermovement.FieldCurrency)).
+		GroupBy(ordermovement.FieldCurrency).
+		Aggregate(ent.As(ent.Count(), "orders")).
+		Scan(ctx, &rows)
+	return rows, err
 }
 
 // byChannel is the part of every Channel, in the order channels.All lists them: the one parts holds,

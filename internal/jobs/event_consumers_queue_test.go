@@ -24,7 +24,8 @@ func TestEveryConsumersJobRunsInTheEventsQueue(t *testing.T) {
 		published := events.PublishedOf(env, ev)
 		wanting := lo.Filter(jobs.EventConsumers(), func(c events.Consumer, _ int) bool { return c.Wants(published) })
 		for _, c := range wanting {
-			args := c.Job(published)
+			args, err := c.Job(published)
+			require.NoError(t, err)
 			withOpts, ok := args.(river.JobArgsWithInsertOpts)
 			require.True(t, ok, "%s: %s declares no InsertOpts", name, args.Kind())
 			queue := withOpts.InsertOpts().Queue

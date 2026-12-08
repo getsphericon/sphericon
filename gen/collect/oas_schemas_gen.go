@@ -44,10 +44,12 @@ type CollectEventInput struct {
 	VisitorId string `json:"visitorId"`
 	// The customer's own action; one in the namespace of a System event (`SystemEventAction`) is refused.
 	Action string `json:"action"`
-	// A client-chosen id that makes a retry safe. It is unique within the Workspace: sending an event
-	// again with the same id changes nothing, so a client that did not see the answer (a network error, a
-	// `503`) resends the whole batch. Generate it once per event, when the event happens (a UUID), and
-	// reuse it on every retry. An event without one is not deduplicated.
+	// Generate one ID per Event and reuse it on retries to this intake in the same Workspace. A repeat of
+	// an Order Completed also matches by order_id, and an Order Refunded with a refund_id matches by
+	// order_id and refund_id, even without a clientEventId. A repeated financial identity must agree on
+	// the Order, action, amount, currency and any refund_id. An explicit occurredAt must match the
+	// accepted time. Omitting it on a retry reuses that time. Conflicting financial input is refused.
+	// Other Events without an ID are recorded individually.
 	ClientEventId OptNilString     `json:"clientEventId"`
 	Properties    OptNilJsonObject `json:"properties"`
 	OccurredAt    OptNilTimestamp  `json:"occurredAt"`

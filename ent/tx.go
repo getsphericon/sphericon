@@ -134,6 +134,10 @@ type Tx struct {
 	OAuthRefreshToken *OAuthRefreshTokenClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
+	// OrderFact is the client for interacting with the OrderFact builders.
+	OrderFact *OrderFactClient
+	// OrderFactIdentity is the client for interacting with the OrderFactIdentity builders.
+	OrderFactIdentity *OrderFactIdentityClient
 	// OrderMovement is the client for interacting with the OrderMovement builders.
 	OrderMovement *OrderMovementClient
 	// OutboundMessage is the client for interacting with the OutboundMessage builders.
@@ -415,6 +419,8 @@ func (tx *Tx) init() {
 	tx.OAuthCode = NewOAuthCodeClient(tx.config)
 	tx.OAuthRefreshToken = NewOAuthRefreshTokenClient(tx.config)
 	tx.Order = NewOrderClient(tx.config)
+	tx.OrderFact = NewOrderFactClient(tx.config)
+	tx.OrderFactIdentity = NewOrderFactIdentityClient(tx.config)
 	tx.OrderMovement = NewOrderMovementClient(tx.config)
 	tx.OutboundMessage = NewOutboundMessageClient(tx.config)
 	tx.Passkey = NewPasskeyClient(tx.config)

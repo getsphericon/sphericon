@@ -85,6 +85,11 @@ func OccurredAt(v time.Time) predicate.HeldOrderEvent {
 	return predicate.HeldOrderEvent(sql.FieldEQ(FieldOccurredAt, v))
 }
 
+// SubmicroNanos applies equality check predicate on the "submicro_nanos" field. It's identical to SubmicroNanosEQ.
+func SubmicroNanos(v int16) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldEQ(FieldSubmicroNanos, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.HeldOrderEvent {
 	return predicate.HeldOrderEvent(sql.FieldEQ(FieldCreatedAt, v))
@@ -373,6 +378,46 @@ func OccurredAtLT(v time.Time) predicate.HeldOrderEvent {
 // OccurredAtLTE applies the LTE predicate on the "occurred_at" field.
 func OccurredAtLTE(v time.Time) predicate.HeldOrderEvent {
 	return predicate.HeldOrderEvent(sql.FieldLTE(FieldOccurredAt, v))
+}
+
+// SubmicroNanosEQ applies the EQ predicate on the "submicro_nanos" field.
+func SubmicroNanosEQ(v int16) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldEQ(FieldSubmicroNanos, v))
+}
+
+// SubmicroNanosNEQ applies the NEQ predicate on the "submicro_nanos" field.
+func SubmicroNanosNEQ(v int16) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldNEQ(FieldSubmicroNanos, v))
+}
+
+// SubmicroNanosIn applies the In predicate on the "submicro_nanos" field.
+func SubmicroNanosIn(vs ...int16) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldIn(FieldSubmicroNanos, vs...))
+}
+
+// SubmicroNanosNotIn applies the NotIn predicate on the "submicro_nanos" field.
+func SubmicroNanosNotIn(vs ...int16) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldNotIn(FieldSubmicroNanos, vs...))
+}
+
+// SubmicroNanosGT applies the GT predicate on the "submicro_nanos" field.
+func SubmicroNanosGT(v int16) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldGT(FieldSubmicroNanos, v))
+}
+
+// SubmicroNanosGTE applies the GTE predicate on the "submicro_nanos" field.
+func SubmicroNanosGTE(v int16) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldGTE(FieldSubmicroNanos, v))
+}
+
+// SubmicroNanosLT applies the LT predicate on the "submicro_nanos" field.
+func SubmicroNanosLT(v int16) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldLT(FieldSubmicroNanos, v))
+}
+
+// SubmicroNanosLTE applies the LTE predicate on the "submicro_nanos" field.
+func SubmicroNanosLTE(v int16) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldLTE(FieldSubmicroNanos, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
