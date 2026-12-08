@@ -7,9 +7,11 @@ description: >
 
   The two caches are kept apart. The module cache depends on go.sum alone, so it is one entry for
   every job, saved once per set of dependencies by the job given `save-modules` (one that reads
-  every module). The build cache is per scope: a run on main saves a fresh entry under a key
-  ending in the commit and restores the newest one for the same dependencies, so it only ever
-  grows by the packages that changed.
+  every module). The build cache is per scope: every run restores the newest entry for the same
+  dependencies, and the job's last step, .github/actions/go-cache-save, drops what the job did not
+  use and, on main, saves the rest under a key ending in the commit. Without the drop each entry
+  carried every package any earlier commit built, and one run's entries outgrew the cap and
+  evicted each other.
 
 inputs:
   scope:
@@ -65,19 +67,8 @@ runs:
         key: gomod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
         restore-keys: gomod-${{ runner.os }}-
 
-    - name: Cache Go build outputs
-      if: github.ref == 'refs/heads/main'
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ${{ steps.paths.outputs.build }}
-        key: gobuild-${{ inputs.scope }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock') }}-${{ github.sha }}
-        restore-keys: |
-          gobuild-${{ inputs.scope }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock') }}-
-          gobuild-${{ inputs.scope }}-${{ runner.os }}-
-          gobuild-${{ inputs.fallback || inputs.scope }}-${{ runner.os }}-
-
     - name: Restore Go build outputs
-      if: github.ref != 'refs/heads/main'
+      id: build
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.paths.outputs.build }}
@@ -86,3 +77,19 @@ runs:
           gobuild-${{ inputs.scope }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock') }}-
           gobuild-${{ inputs.scope }}-${{ runner.os }}-
           gobuild-${{ inputs.fallback || inputs.scope }}-${{ runner.os }}-
+
+    # What go-cache-save needs. Go sets an entry's mtime when it uses it, at most once an hour
+    # (cmd/go/internal/cache: mtimeInterval; its own trim reads the mtime the same way), so every
+    # entry this job uses ends up newer than the restore time minus an hour. An entry from the hour
+    # before the restore may outlive a job that did not use it: once, by one run.
+    - name: Mark the restore time
+      shell: bash
+      env:
+        BUILD: ${{ steps.paths.outputs.build }}
+        KEY: ${{ steps.build.outputs.cache-primary-key }}
+      run: |
+        touch -d '1 hour ago' "$RUNNER_TEMP/go-cache-restored"
+        {
+          echo "GO_BUILD_CACHE_DIR=$BUILD"
+          echo "GO_BUILD_CACHE_KEY=$KEY"
+        } >> "$GITHUB_ENV"
