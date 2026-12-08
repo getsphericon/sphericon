@@ -222,17 +222,13 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	}
 	update := s.EmailTemplate().EditAt(id, in.Revision).Refusing(ErrNotFound, ErrRevisionChanged).
 		SetNillableName(name.Ptr())
-	if in.Subject.Changes() || in.PreviewText.Changes() || in.Style.Changes() || in.Doc.Changes() {
-		stored, err := m.Get(ctx, s, id)
+	content := emailrender.ContentPatch{Subject: in.Subject, PreviewText: in.PreviewText, Style: in.Style, Doc: in.Doc}
+	if content.Changes() {
+		stored, err := storedContent(ctx, s, id)
 		if err != nil {
 			return nil, err
 		}
-		written := emailrender.Written{
-			Subject:     new(in.Subject.Or(stored.Subject)),
-			PreviewText: in.PreviewText.Or(stored.PreviewText),
-			Style:       in.Style.Or(stored.Style),
-			Doc:         in.Doc.Or(stored.Doc),
-		}
+		written := content.Over(stored)
 		body, err := emailrender.Build(written)
 		if err != nil {
 			return nil, err
@@ -250,6 +246,18 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		return nil, err
 	}
 	return m.Get(ctx, s, tpl.ID)
+}
+
+// storedContent is the content the Template id holds, read without its authors or its body, which
+// an edit of the content renders again.
+func storedContent(ctx context.Context, s *ent.Scoped, id int64) (emailrender.Written, error) {
+	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).
+		Select(emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldStyle, emailtemplate.FieldDoc).
+		Only(ctx)
+	if err != nil {
+		return emailrender.Written{}, db.NotFoundAs(err, ErrNotFound)
+	}
+	return emailrender.Written{Subject: &tpl.Subject, PreviewText: tpl.PreviewText, Style: tpl.Style, Doc: tpl.Doc}, nil
 }
 
 // The unique constraint of the Template's authors (ADR 0106): no client can break it.

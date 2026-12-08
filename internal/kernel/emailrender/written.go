@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -24,6 +25,37 @@ type Written struct {
 	Style emailblocks.Style
 	// Doc is the document, BlockNote's Block[] as JSON; empty while nothing is written.
 	Doc json.RawMessage
+}
+
+// ContentPatch is an edit of a message's content on email: a field that keeps leaves the stored
+// value. None of them can be cleared. A change of any of them renders the body again, from the
+// stored content with the change over it (Over), so a body always is the render of the content
+// stored beside it.
+type ContentPatch struct {
+	Subject     patch.Field[string]
+	PreviewText patch.Field[string]
+	Style       patch.Field[emailblocks.Style]
+	Doc         patch.Field[json.RawMessage]
+}
+
+// Changes says whether the edit changes any of the content, which then renders again.
+func (p ContentPatch) Changes() bool {
+	return p.Subject.Changes() || p.PreviewText.Changes() || p.Style.Changes() || p.Doc.Changes()
+}
+
+// Over is the content the edit leaves over stored: each field the edit sets, and the stored one
+// where it keeps. The subject is always named: a stored content without one has "".
+func (p ContentPatch) Over(stored Written) Written {
+	subject := ""
+	if stored.Subject != nil {
+		subject = *stored.Subject
+	}
+	return Written{
+		Subject:     new(p.Subject.Or(subject)),
+		PreviewText: p.PreviewText.Or(stored.PreviewText),
+		Style:       p.Style.Or(stored.Style),
+		Doc:         p.Doc.Or(stored.Doc),
+	}
 }
 
 // Build is the one save entry of a message's content on email, shared by every place that holds it:

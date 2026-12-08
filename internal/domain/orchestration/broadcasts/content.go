@@ -109,13 +109,14 @@ func (EmailContentPatch) Channel() channels.Channel { return channels.Email }
 // read trimmed, and a blank one goes back to the Integration's default (ADR 0206): the editor sends
 // it as typed.
 func (c EmailContentPatch) update(ctx context.Context, _ *Module, s *ent.Scoped, cur *ent.Broadcast, u *ent.BroadcastScopedUpdateOne) error {
-	if c.Subject.Changes() || c.PreviewText.Changes() || c.Style.Changes() || c.Doc.Changes() {
-		written := emailrender.Written{
-			Subject:     new(c.Subject.Or(lo.FromPtr(cur.Subject))),
-			PreviewText: c.PreviewText.Or(lo.FromPtr(cur.PreviewText)),
-			Style:       c.Style.Or(lo.FromPtr(cur.Style)),
-			Doc:         c.Doc.Or(cur.Doc),
-		}
+	content := emailrender.ContentPatch{Subject: c.Subject, PreviewText: c.PreviewText, Style: c.Style, Doc: c.Doc}
+	if content.Changes() {
+		written := content.Over(emailrender.Written{
+			Subject:     cur.Subject,
+			PreviewText: lo.FromPtr(cur.PreviewText),
+			Style:       lo.FromPtr(cur.Style),
+			Doc:         cur.Doc,
+		})
 		body, err := build(written)
 		if err != nil {
 			return err
