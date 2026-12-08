@@ -2225,7 +2225,7 @@ func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) site.E
 	siteapiEmailStep.PreviewText = source.PreviewText
 	siteapiEmailStep.Style = c.MessageStyleToResource(source.Style)
 	siteapiEmailStep.Body = source.Body
-	siteapiEmailStep.Doc = emailDocument(source.Doc)
+	siteapiEmailStep.Doc = emailBlocks(source.Doc)
 	siteapiEmailStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return siteapiEmailStep
 }
@@ -2238,7 +2238,7 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) site.
 		siteapiSiteEmailTemplateResource.PreviewText = (*source).PreviewText
 		siteapiSiteEmailTemplateResource.Style = c.MessageStyleToResource((*source).Style)
 		siteapiSiteEmailTemplateResource.Body = (*source).Body
-		siteapiSiteEmailTemplateResource.Doc = emailDocument((*source).Doc)
+		siteapiSiteEmailTemplateResource.Doc = emailBlocks((*source).Doc)
 		siteapiSiteEmailTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		// siteapiSiteEmailTemplateResource.Warnings: ignore
 		siteapiSiteEmailTemplateResource.Revision = revision((*source).Revision)

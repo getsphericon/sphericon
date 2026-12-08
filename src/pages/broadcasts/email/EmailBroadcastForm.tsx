@@ -145,7 +145,10 @@ export const EmailBroadcastForm = withForm({
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
     const confirm = useConfirmation()
-    const content = useSelector(form.store, (state) => state.values.content)
+    // The From and the subject, not the content: its document changes with every keystroke.
+    const fromName = useSelector(form.store, (state) => state.values.content.fromName)
+    const fromEmail = useSelector(form.store, (state) => state.values.content.fromEmail)
+    const subject = useSelector(form.store, (state) => state.values.content.subject)
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
     const integrations = useIntegrations('email')
     const chosen = chosenIntegration(integrations, integrationId)
@@ -181,12 +184,11 @@ export const EmailBroadcastForm = withForm({
       })
     })
 
-    const { fromName, fromEmail, subject } = content
     const savedDomain = splitEmail(fromEmail).domain
 
     // It replaces what is written, so a message that has content asks first.
     const applyTemplate = (id: string, name: string) => {
-      if (content.doc === null) {
+      if (form.getFieldValue('content.doc') === null) {
         copy.mutate(id)
         return
       }

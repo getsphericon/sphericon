@@ -1392,7 +1392,7 @@ func (c *ConverterImpl) EmailSchemaToResource(source emailblocks.AgentDescriptio
 	for i := 0; i < len(source.Rules); i++ {
 		externalapiEmailSchemaResult.Rules[i] = source.Rules[i]
 	}
-	externalapiEmailSchemaResult.Example = emailDocument(source.Example)
+	externalapiEmailSchemaResult.Example = emailBlocks(source.Example)
 	return externalapiEmailSchemaResult
 }
 func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) external.EmailStep {
@@ -1403,7 +1403,7 @@ func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) extern
 	externalapiEmailStep.PreviewText = source.PreviewText
 	externalapiEmailStep.Style = c.MessageStyleToResource(source.Style)
 	externalapiEmailStep.Body = source.Body
-	externalapiEmailStep.Doc = emailDocument(source.Doc)
+	externalapiEmailStep.Doc = emailBlocks(source.Doc)
 	externalapiEmailStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return externalapiEmailStep
 }
@@ -1416,7 +1416,7 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) exter
 		externalapiTemplateResource.PreviewText = (*source).PreviewText
 		externalapiTemplateResource.Style = c.MessageStyleToResource((*source).Style)
 		externalapiTemplateResource.Body = (*source).Body
-		externalapiTemplateResource.Doc = emailDocument((*source).Doc)
+		externalapiTemplateResource.Doc = emailBlocks((*source).Doc)
 		externalapiTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
 		externalapiTemplateResource.Revision = revision((*source).Revision)
 		externalapiTemplateResource.CreatedAt = timestamp((*source).CreatedAt)

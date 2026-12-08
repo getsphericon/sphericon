@@ -367,13 +367,17 @@ const DICTIONARIES: Partial<Record<string, Dictionary>> = locales
 
 // BlockNote's toolbar aligns a block left, center or right; the Email blocks align it justified too
 // (ADR 0218), with BlockNote's own button, after the right one.
-function formattingToolbarItems() {
+function EmailFormattingToolbar() {
   const items = getFormattingToolbarItems()
   const right = items.findIndex((item) => item.key === 'textAlignRightButton')
-  return items.toSpliced(
-    right + 1,
-    0,
-    <TextAlignButton textAlignment="justify" key="textAlignJustifyButton" />,
+  return (
+    <FormattingToolbar>
+      {items.toSpliced(
+        right + 1,
+        0,
+        <TextAlignButton textAlignment="justify" key="textAlignJustifyButton" />,
+      )}
+    </FormattingToolbar>
   )
 }
 
@@ -435,6 +439,8 @@ export function EmailBlocksEditor({
       return handled
     },
   }) as unknown as Editor
+  // One theme while the style holds: BlockNote sets the theme's variables again for a new one.
+  const editorTheme = useMemo(() => theme(style), [style])
 
   const slashItems = (): DefaultReactSuggestionItem[] => {
     const items = getDefaultReactSlashMenuItems(editor)
@@ -483,7 +489,7 @@ export function EmailBlocksEditor({
         >
           <BlockNoteView
             editor={editor}
-            theme={theme(style)}
+            theme={editorTheme}
             className={editorClass}
             slashMenu={false}
             sideMenu={false}
@@ -491,11 +497,7 @@ export function EmailBlocksEditor({
             onChange={() => onChange(editor.document)}
           >
             <SideMenuController />
-            <FormattingToolbarController
-              formattingToolbar={() => (
-                <FormattingToolbar>{formattingToolbarItems()}</FormattingToolbar>
-              )}
-            />
+            <FormattingToolbarController formattingToolbar={EmailFormattingToolbar} />
             <SuggestionMenuController
               triggerCharacter="/"
               // oxlint-disable-next-line typescript/require-await -- BlockNote's menu takes its items as a promise; these are at hand

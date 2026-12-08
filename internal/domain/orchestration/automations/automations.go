@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -607,12 +608,17 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 			held[st.ID] = e.Style
 		}
 	}
+	// The Brand kit is read once for every step that takes its style.
+	kitStyle := sync.OnceValues(func() (emailblocks.Style, error) { return m.kits.StyleOr(ctx, s, nil) })
 	return automationstep.Map(steps, func(_ int, st *automationstep.Step) (automationstep.Step, error) {
 		e, ok := st.Payload.(automationstep.Email)
 		if !ok {
 			return *st, nil
 		}
-		style, err := m.kits.StyleOr(ctx, s, lo.CoalesceOrEmpty(e.Style, held[st.ID]))
+		style, err := kitStyle()
+		if own := lo.CoalesceOrEmpty(e.Style, held[st.ID]); own != nil {
+			style, err = *own, nil
+		}
 		if err != nil {
 			return automationstep.Step{}, err
 		}

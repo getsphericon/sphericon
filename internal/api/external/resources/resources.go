@@ -565,7 +565,6 @@ type Converter interface {
 	SegmentsToResources(source []*ent.Segment) ([]externalapi.SegmentResource, error)
 	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | templateAuthors
-	// goverter:map Doc | emailDocument
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
 	MessageStyleToResource(source emailblocks.Style) externalapi.MessageStyle
 	// goverter:useEmptyOnNil:slice
@@ -590,7 +589,6 @@ type Converter interface {
 	// objects and the example as an array of opaque blocks.
 	// goverter:map Document Document | schemaObject
 	// goverter:map Style Style | schemaObject
-	// goverter:map Example Example | emailDocument
 	// goverter:useEmptyOnNil:slice
 	EmailSchemaToResource(source emailblocks.AgentDescription) externalapi.EmailSchemaResult
 	// goverter:useEmptyOnNil:slice
@@ -631,7 +629,6 @@ type Converter interface {
 	AutomationPathToResource(source automations.PathView) (externalapi.AutomationPath, error)
 	// The arms of a Step, the module's masked view of each kind, which automationStepViews wraps.
 	// goverter:map IntegrationID IntegrationId
-	// goverter:map Doc | emailDocument
 	EmailStepToResource(source automations.EmailView) externalapi.EmailStep
 	// goverter:map IntegrationID IntegrationId
 	// An unsubscribe button or an image the Step has none of reads empty (ADR 0206).
@@ -1212,12 +1209,6 @@ func emailBlocks(doc json.RawMessage) []externalapi.EmailBlock {
 // broadcastStyle is an email Broadcast's style, which every email Broadcast has.
 func broadcastStyle(c Converter, style *emailblocks.Style) externalapi.MessageStyle {
 	return c.MessageStyleToResource(lo.FromPtr(style))
-}
-
-// emailDocument is a stored document of Email blocks (ADR 0218) as the contract's; a message with
-// nothing written has none.
-func emailDocument(doc json.RawMessage) []externalapi.EmailBlock {
-	return convert.Blocks[[]externalapi.EmailBlock](doc)
 }
 
 func timestamp(t time.Time) externalapi.Timestamp {

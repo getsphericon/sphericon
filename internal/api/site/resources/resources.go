@@ -585,7 +585,6 @@ type Converter interface {
 	// kit made has none.
 	// goverter:ignore Warnings
 	// goverter:map Edges.Authors Authors | templateAuthors
-	// goverter:map Doc | emailDocument
 	EmailTemplateToResource(source *ent.EmailTemplate) siteapi.SiteEmailTemplateResource
 	MessageStyleToResource(source emailblocks.Style) siteapi.MessageStyle
 	// goverter:useEmptyOnNil:slice
@@ -622,7 +621,6 @@ type Converter interface {
 	AutomationPathToResource(source automations.PathView) (siteapi.AutomationPath, error)
 	// The arms of a Step, the module's masked view of each kind, which automationStepViews wraps.
 	// goverter:map IntegrationID IntegrationId
-	// goverter:map Doc | emailDocument
 	EmailStepToResource(source automations.EmailView) siteapi.EmailStep
 	// goverter:map IntegrationID IntegrationId
 	// An unsubscribe button or an image the Step has none of reads empty (ADR 0206).
@@ -1455,12 +1453,6 @@ func emailBlocks(doc json.RawMessage) []siteapi.EmailBlock {
 // broadcastStyle is an email Broadcast's style, which every email Broadcast has.
 func broadcastStyle(c Converter, style *emailblocks.Style) siteapi.MessageStyle {
 	return c.MessageStyleToResource(lo.FromPtr(style))
-}
-
-// emailDocument is a stored document of Email blocks (ADR 0218) as the contract's; a message with
-// nothing written has none.
-func emailDocument(doc json.RawMessage) []siteapi.EmailBlock {
-	return convert.Blocks[[]siteapi.EmailBlock](doc)
 }
 
 // emailVerified derives the verified flag from the nullable timestamp.
