@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Menu, Select, Stack, TextInput } from '@mantine/core'
+import { Alert, Group, Select, Stack, TextInput } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -9,20 +9,15 @@ import { EmailContentFields, PreviewTextField } from '../../../components/EmailC
 import { LintWarnings } from '../../../components/LintWarnings.tsx'
 import { PostalAddressNotice } from '../../../components/PostalAddressNotice.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { TemplatePicker } from '../../../components/TemplatePicker.tsx'
 import { blurOf, shownError } from '../../../forms/fieldState.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
-import {
-  siteSendingDomainsListOptions,
-  siteTemplatesListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { LintFinding } from '../../../generated/site/types.gen.ts'
+import { siteSendingDomainsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { LintFinding, SiteEmailTemplateResource } from '../../../generated/site/types.gen.ts'
 import {
   zSiteSendingDomainsListQuery,
-  zSiteTemplatesListQuery,
   zSiteUpdateEmailBroadcastInput,
 } from '../../../generated/site/zod.gen.ts'
-import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useTemplateCopy } from '../../../hooks/useTemplateCopy.ts'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { maxPageSize } from '../../../utils/bounds.ts'
@@ -144,11 +139,12 @@ export const EmailBroadcastForm = withForm({
   render: function Render({ form, ...props }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
-    const confirm = useConfirmation()
-    // The From and the subject, not the content: its document changes with every keystroke.
+    // The From, the subject and whether a message is written, not the content: its document changes
+    // with every keystroke.
     const fromName = useSelector(form.store, (state) => state.values.content.fromName)
     const fromEmail = useSelector(form.store, (state) => state.values.content.fromEmail)
     const subject = useSelector(form.store, (state) => state.values.content.subject)
+    const written = useSelector(form.store, (state) => state.values.content.doc !== null)
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
     const integrations = useIntegrations('email')
     const chosen = chosenIntegration(integrations, integrationId)
@@ -164,17 +160,11 @@ export const EmailBroadcastForm = withForm({
       .map((d) => d.domain)
     const noDomain = domainsQuery.isSuccess && verifiedDomains.length === 0
 
-    const templates =
-      useQuery(
-        siteTemplatesListOptions({
-          path: { workspaceId },
-          query: { pageSize: maxPageSize(zSiteTemplatesListQuery) },
-        }),
-      ).data?.items ?? []
+    // The editor reads its document once, when it mounts: a copy mounts it again (its key below).
+    const [copies, setCopies] = useState(0)
 
-    // The Template's subject, preview text, style and document go into the form. The editor reads
-    // its document once when it mounts: the copy's answer mounts it again (its key below).
-    const copy = useTemplateCopy((tpl) => {
+    // The Template's subject, preview text, style and document go into the form.
+    const copyTemplate = (tpl: SiteEmailTemplateResource) => {
       form.setFieldValue('content', {
         ...form.getFieldValue('content'),
         ...(tpl.subject && { subject: tpl.subject }),
@@ -182,24 +172,10 @@ export const EmailBroadcastForm = withForm({
         style: tpl.style,
         doc: tpl.doc,
       })
-    })
+      setCopies((n) => n + 1)
+    }
 
     const savedDomain = splitEmail(fromEmail).domain
-
-    // It replaces what is written, so a message that has content asks first.
-    const applyTemplate = (id: string, name: string) => {
-      if (form.getFieldValue('content.doc') === null) {
-        copy.mutate(id)
-        return
-      }
-      confirm({
-        title: t(($) => $.broadcasts.templateReplace.title),
-        description: t(($) => $.broadcasts.templateReplace.description, { template: name }),
-        confirmLabel: t(($) => $.broadcasts.templateReplace.confirm),
-        destructive: true,
-        onConfirm: () => copy.mutate(id),
-      })
-    }
 
     // Who it is from, as an inbox shows it; without a From, whose default it takes.
     const fromSummary = () => {
@@ -211,24 +187,6 @@ export const EmailBroadcastForm = withForm({
       }
       return t(($) => $.broadcasts.checklist.fromDefault)
     }
-
-    const templateMenu =
-      templates.length > 0 ? (
-        <Menu position="bottom-start">
-          <Menu.Target>
-            <Button variant="default" loading={copy.isPending}>
-              {t(($) => $.broadcasts.useTemplate)}
-            </Button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            {templates.map((tpl) => (
-              <Menu.Item key={tpl.id} onClick={() => applyTemplate(tpl.id, tpl.name)}>
-                {tpl.name}
-              </Menu.Item>
-            ))}
-          </Menu.Dropdown>
-        </Menu>
-      ) : null
 
     return (
       <BroadcastShell
@@ -284,7 +242,7 @@ export const EmailBroadcastForm = withForm({
         {/* A message is its document of Email blocks in its style, from which the server renders
             the body with the preview text (ADR 0218). */}
         <EmailContentFields
-          key={copy.data === undefined ? 'read' : copy.submittedAt}
+          key={copies}
           form={form}
           fields={{
             previewText: 'content.previewText',
@@ -292,7 +250,7 @@ export const EmailBroadcastForm = withForm({
             doc: 'content.doc',
           }}
           bound={NOTHING_BOUND}
-          actions={templateMenu}
+          actions={<TemplatePicker written={written} onCopied={copyTemplate} />}
         />
         <LintWarnings warnings={props.warnings} />
       </BroadcastShell>

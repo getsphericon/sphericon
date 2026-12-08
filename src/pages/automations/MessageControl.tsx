@@ -1,20 +1,18 @@
-import { Button, Group, Menu, Modal, Stack } from '@mantine/core'
+import { Button, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EmailContentFields } from '../../components/EmailContentFields.tsx'
+import { TemplatePicker } from '../../components/TemplatePicker.tsx'
 import { withForm } from '../../forms/useAppForm.ts'
-import { siteTemplatesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { EmailBlock, MessageStyle } from '../../generated/site/types.gen.ts'
-import { zSiteTemplatesListQuery } from '../../generated/site/zod.gen.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useTemplateCopy } from '../../hooks/useTemplateCopy.ts'
+import type {
+  EmailBlock,
+  MessageStyle,
+  SiteEmailTemplateResource,
+} from '../../generated/site/types.gen.ts'
 import { useUploadGuard } from '../../hooks/useUploadGuard.ts'
-import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { maxPageSize } from '../../utils/bounds.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../../utils/messageStyle.ts'
 
@@ -45,8 +43,6 @@ export const MessageControl = withForm({
   render: function Render({ form, bound }) {
     const { t } = useTranslation()
     const [opened, { open, close }] = useDisclosure(false)
-    const { workspaceId } = workspaceRoute.useParams()
-    const confirm = useConfirmation()
     const written = useSelector(form.store, (state) => state.values.doc !== null)
     // Closing the dialog takes the editor away, and with it the address an upload puts into the
     // message: the dialog stays open until the upload answers. (A Save while one uploads is refused
@@ -60,17 +56,8 @@ export const MessageControl = withForm({
     // The editor reads its document once, when it mounts: a copy mounts it again (its key below).
     const [copies, setCopies] = useState(0)
 
-    const templates =
-      useQuery({
-        ...siteTemplatesListOptions({
-          path: { workspaceId },
-          query: { pageSize: maxPageSize(zSiteTemplatesListQuery) },
-        }),
-        enabled: opened,
-      }).data?.items ?? []
-
     // The Template's subject, preview text, style and document go into the step.
-    const copy = useTemplateCopy((tpl) => {
+    const copyTemplate = (tpl: SiteEmailTemplateResource) => {
       if (tpl.subject !== '') {
         form.setFieldValue('subject', tpl.subject)
       }
@@ -78,21 +65,6 @@ export const MessageControl = withForm({
       form.setFieldValue('style', tpl.style)
       form.setFieldValue('doc', tpl.doc)
       setCopies((n) => n + 1)
-    })
-
-    // It replaces what is written, so a message that has content asks first.
-    const applyTemplate = (id: string, name: string) => {
-      if (!written) {
-        copy.mutate(id)
-        return
-      }
-      confirm({
-        title: t(($) => $.automations.templateReplace.title),
-        description: t(($) => $.automations.templateReplace.description, { template: name }),
-        confirmLabel: t(($) => $.automations.templateReplace.confirm),
-        destructive: true,
-        onConfirm: () => copy.mutate(id),
-      })
     }
 
     return (
@@ -107,24 +79,6 @@ export const MessageControl = withForm({
           size="xl"
         >
           <Stack>
-            {templates.length > 0 && (
-              <Group>
-                <Menu position="bottom-start">
-                  <Menu.Target>
-                    <Button variant="default" loading={copy.isPending}>
-                      {t(($) => $.automations.useTemplate)}
-                    </Button>
-                  </Menu.Target>
-                  <Menu.Dropdown>
-                    {templates.map((tpl) => (
-                      <Menu.Item key={tpl.id} onClick={() => applyTemplate(tpl.id, tpl.name)}>
-                        {tpl.name}
-                      </Menu.Item>
-                    ))}
-                  </Menu.Dropdown>
-                </Menu>
-              </Group>
-            )}
             {/* An Automation's message also binds the Event its Enrollment began on (#752) and
                 those earlier Wait for events arrived on (ADR 0136). */}
             <EmailContentFields
@@ -132,6 +86,7 @@ export const MessageControl = withForm({
               form={form}
               fields={{ previewText: 'previewText', style: 'style', doc: 'doc' }}
               bound={bound}
+              actions={<TemplatePicker written={written} onCopied={copyTemplate} />}
             />
             <Button onClick={done}>{t(($) => $.automations.messageDone)}</Button>
           </Stack>

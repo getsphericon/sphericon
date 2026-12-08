@@ -720,11 +720,6 @@ export default interface Resources {
       "stepsLabel": "Steps",
       "tagNameLabel": "Tag",
       "telegramNodeDescription": "Send a Telegram message to the contact's bound chats",
-      "templateReplace": {
-        "confirm": "Replace",
-        "description": "The subject, the preview text, the style and the message are replaced with the template “{{template}}”. What you wrote here is lost.",
-        "title": "Replace the message?"
-      },
       "triggerColumn": "Trigger",
       "triggerFilterHint": "Enroll only on an event whose properties pass these tests. Empty enrolls on every event of the trigger.",
       "triggerFilterIncomplete": "Finish every test of the filters of the trigger, the exit events and the goal event: each needs a property key and a value",
@@ -741,7 +736,6 @@ export default interface Resources {
       "triggerOnDate": "On a date the contact holds",
       "unsubscribed": "Unsubscribed",
       "unsubscribedOn": "{{channel}}: {{n}}",
-      "useTemplate": "Start from template",
       "waitForEvent": {
         "conditionHint": "Optional. An awaited event counts only while the contact matches it; leave it empty to count every one.",
         "conditionIncomplete": "Finish every test of the condition: each needs a value",
@@ -1011,19 +1005,13 @@ export default interface Resources {
       },
       "statusLabel": "Status",
       "subjectLabel": "Subject",
-      "templateReplace": {
-        "confirm": "Replace",
-        "description": "The subject, the preview text, the style and the message are replaced with the template “{{template}}”. What you wrote here is lost.",
-        "title": "Replace the message?"
-      },
       "testSendButton": "Send test",
       "testSendCaptured": "Captured in your Test inbox, not sent to the address you named",
       "testSendEmailLabel": "Send a test to",
       "testSendFrom": "Sent from {{from}}. Until a sending domain is verified this is the platform's own address, not the one your contacts will see.",
       "testSendOpen": "Send test…",
       "testSendPhoneHint": "With its country code, like +1 415 555 0100. The test skips the confirmation check and counts in no figure.",
-      "testSendPhoneLabel": "Send a test text to",
-      "useTemplate": "Start from template"
+      "testSendPhoneLabel": "Send a test text to"
     },
     "capturedMessages": {
       "actions": "Message actions",
@@ -1891,7 +1879,13 @@ export default interface Resources {
       "previewTextLabel": "Preview text",
       "previewTitle": "Email preview",
       "styleButton": "Style",
-      "styleTitle": "Message style"
+      "styleTitle": "Message style",
+      "templateReplace": {
+        "confirm": "Replace",
+        "description": "The subject, the preview text, the style and the message are replaced with the template “{{template}}”. What you wrote here is lost.",
+        "title": "Replace the message?"
+      },
+      "useTemplate": "Start from template"
     },
     "eventActions": {
       "auditEntry": "Audit log entry",
