@@ -11750,7 +11750,9 @@ export const zSiteRuleFiringsListPath = z.object({
 
 export const zSiteRuleFiringsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
-  pageSize: z.int().gte(1).lte(100).optional().default(25)
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  action: z.string().exactOptional(),
+  search: z.string().exactOptional()
 });
 
 /**

@@ -1,7 +1,8 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import {
+  handleSiteEventsActions,
   handleSiteRuleFiringsList,
   handleSiteRulesDeactivate,
   handleSiteRulesPublish,
@@ -12,10 +13,12 @@ import {
 import { HostUse } from '../../generated/site/types.gen.ts'
 import type { RuleFiringResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   agentConnectionAuthor,
   EMPTY_CONDITION,
+  eventActions,
   inAppAuthor,
   NO_DRAFT_REVIEW,
   page,
@@ -28,7 +31,7 @@ import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleDetailPage } from './detail.tsx'
 
@@ -89,6 +92,44 @@ const RUNNING: RuleFiringResource = {
 
 const FIRING: RuleFiringResource = { ...RUNNING, completedAt: '2026-01-02T00:00:00Z' }
 
+beforeEach(() => {
+  worker.use(handleSiteEventsActions({ body: eventActions(['signed_up', 'viewed_pricing']) }))
+})
+
+test('combines an Event filter and Action search across pages and clears an empty result', async () => {
+  const runs = new Map<string, RuleFiringResource[]>([
+    ['2 / null / tag', []],
+    ['1 / signed_up / tag', [FIRING]],
+    ['1 / signed_up / nothing like this', []],
+    ['1 / null / null', []],
+  ])
+  worker.use(
+    handleSiteRulesGet({ body: RULE }),
+    handleSiteRuleFiringsList(({ request }) => {
+      const query = new URL(request.url).searchParams
+      const items = answerOf(
+        runs,
+        `${query.get('page')} / ${query.get('action')} / ${query.get('search')}`,
+      )
+      return HttpResponse.json(page(items))
+    }),
+  )
+  const { screen, router } = await renderWithRouter(
+    <RuleDetailPage />,
+    withSearch(DETAIL_ROUTE, { page: '2', search: 'tag' }),
+  )
+
+  await screen.getByRole('button', { name: 'Event', exact: true }).click()
+  await screen.getByRole('radio', { name: 'signed_up' }).click()
+  await expect.element(screen.getByRole('cell', { name: 'signed_up' })).toBeVisible()
+  const search = screen.getByPlaceholder('Search actions')
+  await search.fill('nothing like this')
+  await expect.element(screen.getByText('No matching records')).toBeVisible()
+  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
+  await expect.element(screen.getByText('This rule has not fired yet')).toBeVisible()
+  await expect.poll(() => router.state.location.searchStr).toBe('')
+})
+
 test('shows the rule and each Firing with its Event, Contact and every Action result', async () => {
   worker.use(
     handleSiteRulesGet({ body: RULE }),
@@ -98,6 +139,7 @@ test('shows the rule and each Firing with its Event, Contact and every Action re
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
 
   await expect.element(screen.getByRole('heading', { name: 'Tag signups' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Run history', level: 4 })).toBeVisible()
   await expectAccessible()
   await expect.element(screen.getByRole('cell', { name: 'signed_up' })).toBeInTheDocument()
   await expect

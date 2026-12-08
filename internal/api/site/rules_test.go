@@ -256,3 +256,27 @@ func TestSiteRuleFiringsShowWhatEachActionDid(t *testing.T) {
 	require.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag}, resultTypes)
 	assert.Equal(t, siteapi.RuleActionStatusSucceeded, done.Results[0].Status)
 }
+
+func TestSiteRuleFiringsFilterBeforePaging(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	for _, tc := range []struct {
+		name, event, search string
+		want                []siteapi.EntityId
+	}{
+		{"event and partial action label", fixtures.RuleFiringDoneAction, "PLY Ta", []siteapi.EntityId{fixtures.RuleFiringDoneID}},
+		{"stored action type", "", "apply_tag", []siteapi.EntityId{fixtures.RuleFiringDoneID}},
+		{"another event", "other_event", "tag", []siteapi.EntityId{}},
+		{"unknown action", "", "missing", []siteapi.EntityId{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			out, err := c.SiteRuleFiringsList(t.Context(), siteapi.SiteRuleFiringsListParams{
+				WorkspaceId: fixtures.AcmeID, RuleId: fixtures.RuleTagClickedID, PageSize: siteapi.NewOptInt32(1),
+				Action: siteapi.NewOptString(tc.event), Search: siteapi.NewOptString(tc.search),
+			})
+			require.NoError(t, err)
+			ids := lo.Map(out.Items, func(f siteapi.RuleFiringResource, _ int) siteapi.EntityId { return f.ID })
+			assert.Equal(t, tc.want, ids)
+		})
+	}
+}

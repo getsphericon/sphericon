@@ -851,6 +851,13 @@ func (c *InputsImpl) EntryPolicy(source site.EventTriggerInputEntryPolicy) autom
 	}
 	return automationversionEntryPolicy
 }
+func (c *InputsImpl) FiringsFilter(source site.SiteRuleFiringsListParams) rules.FiringsFilter {
+	var rulesFiringsFilter rules.FiringsFilter
+	rulesFiringsFilter.RuleID = int64(source.RuleId)
+	rulesFiringsFilter.Event = stringIn(source.Action)
+	rulesFiringsFilter.Search = stringIn(source.Search)
+	return rulesFiringsFilter
+}
 func (c *InputsImpl) FrequencyCapChannelIn(source site.FrequencyCapChannel) channels.Channel {
 	var channelsChannel channels.Channel
 	switch source {

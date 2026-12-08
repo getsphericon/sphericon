@@ -332,6 +332,9 @@ type Inputs interface {
 	AutomationsListFilter(source siteapi.SiteAutomationsListParams) automations.ListFilter
 	// goverter:map AutomationId AutomationID
 	EnrollmentsFilter(source siteapi.SiteEnrollmentsListParams) automations.EnrollmentsFilter
+	// goverter:map RuleId RuleID
+	// goverter:map Action Event
+	FiringsFilter(source siteapi.SiteRuleFiringsListParams) rules.FiringsFilter
 	// goverter:map AutomationId AutomationID
 	// goverter:map ContactId ContactID | entityIDIn
 	SkippedEntriesFilter(source siteapi.SiteSkippedEntriesListParams) automations.SkippedEntriesFilter

@@ -26556,6 +26556,14 @@ export type SiteRuleFiringsListData = {
      * Page size
      */
     pageSize?: number;
+    /**
+     * Only Firings triggered by this Event action.
+     */
+    action?: string;
+    /**
+     * Only Firings with a recorded Action whose name or type contains this text, ignoring case.
+     */
+    search?: string;
   };
   url: '/workspaces/{workspaceId}/rules/{ruleId}/firings';
 };

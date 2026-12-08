@@ -33131,6 +33131,14 @@ func (s *Server) handleSiteRuleFiringsListRequest(args [2]string, argsEscaped bo
 					Name: "pageSize",
 					In:   "query",
 				}: params.PageSize,
+				{
+					Name: "action",
+					In:   "query",
+				}: params.Action,
+				{
+					Name: "search",
+					In:   "query",
+				}: params.Search,
 			},
 			ParamsStruct: params,
 			Raw:          r,
