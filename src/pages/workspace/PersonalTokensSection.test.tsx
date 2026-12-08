@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { page } from 'vitest/browser'
 
 import {
   handleSitePersonalTokensCreate,
@@ -11,6 +12,7 @@ import type {
   SitePersonalTokenResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
+import { zPersonalScope } from '../../generated/site/zod.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -44,6 +46,24 @@ test('lists the personal tokens with whom each belongs to', async () => {
   await expect.element(screen.getByText('Import script')).toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText('Mary (mary@acme.test)')).toBeInTheDocument()
+})
+
+test('keeps Create personal token in view when all scopes load in a short window', async () => {
+  worker.use(
+    handleSitePersonalTokensList({ body: [] }),
+    handleSitePersonalTokensGrantableScopes({ body: zPersonalScope.options }),
+  )
+  await page.viewport(844, 390)
+  const { screen } = await renderWithRouter(<PersonalTokensSection workspace={workspace} />)
+
+  await screen.getByRole('button', { name: 'Add personal token' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByRole('checkbox', { name: 'contacts' })).toBeInTheDocument()
+  await expect
+    .element(dialog.getByRole('button', { name: 'Create personal token' }))
+    .toBeInViewport({
+      ratio: 1,
+    })
 })
 
 // The stubs below stand in for the server: the list answers what was minted or revoked since, so

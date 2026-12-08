@@ -174,9 +174,11 @@ function PersonalTokenCreate({
             />
           )}
         </form.AppField>
-        <Button type="submit" loading={mutation.isPending}>
-          {t(($) => $.settings.personalTokens.create)}
-        </Button>
+        <Modal.Footer px={0} py="xs">
+          <Button type="submit" loading={mutation.isPending} fullWidth>
+            {t(($) => $.settings.personalTokens.create)}
+          </Button>
+        </Modal.Footer>
       </Stack>
     </SaveForm>
   )
