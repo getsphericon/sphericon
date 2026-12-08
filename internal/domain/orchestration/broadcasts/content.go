@@ -61,15 +61,11 @@ func (EmailContentInput) Channel() channels.Channel { return channels.Email }
 // that does not fit the Email blocks with every reason, stores both and refuses a From that is not
 // on a verified Sending domain.
 func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped, q *ent.BroadcastScopedCreate) error {
-	style := c.Style
-	if style == nil {
-		kit, err := m.kits.Get(ctx, s)
-		if err != nil {
-			return err
-		}
-		style = new(kit.Style())
+	style, err := m.kits.StyleOr(ctx, s, c.Style)
+	if err != nil {
+		return err
 	}
-	written := emailrender.Written{Subject: c.Subject, PreviewText: c.PreviewText, Style: *style, Doc: c.Doc}
+	written := emailrender.Written{Subject: c.Subject, PreviewText: c.PreviewText, Style: style, Doc: c.Doc}
 	body, err := build(written)
 	if err != nil {
 		return err
@@ -81,7 +77,7 @@ func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped,
 	}
 	q.SetSubject(lo.FromPtr(c.Subject)).
 		SetPreviewText(c.PreviewText).
-		SetStyle(style).
+		SetStyle(&style).
 		SetBody(body).
 		SetNillableFromName(c.FromName).
 		SetNillableFromEmail(c.FromEmail)
@@ -115,10 +111,10 @@ func (EmailContentPatch) Channel() channels.Channel { return channels.Email }
 func (c EmailContentPatch) update(ctx context.Context, _ *Module, s *ent.Scoped, cur *ent.Broadcast, u *ent.BroadcastScopedUpdateOne) error {
 	if c.Subject.Changes() || c.PreviewText.Changes() || c.Style.Changes() || c.Doc.Changes() {
 		written := emailrender.Written{
-			Subject:     new(or(c.Subject, lo.FromPtr(cur.Subject))),
-			PreviewText: or(c.PreviewText, lo.FromPtr(cur.PreviewText)),
-			Style:       or(c.Style, lo.FromPtr(cur.Style)),
-			Doc:         or(c.Doc, cur.Doc),
+			Subject:     new(c.Subject.Or(lo.FromPtr(cur.Subject))),
+			PreviewText: c.PreviewText.Or(lo.FromPtr(cur.PreviewText)),
+			Style:       c.Style.Or(lo.FromPtr(cur.Style)),
+			Doc:         c.Doc.Or(cur.Doc),
 		}
 		body, err := build(written)
 		if err != nil {
@@ -158,14 +154,6 @@ func build(w emailrender.Written) (string, error) {
 		nested.Fields[i] = f
 	}
 	return "", nested
-}
-
-// or is the value a patch sets, else the stored one.
-func or[T any](f patch.Field[T], stored T) T {
-	if v, ok := f.Get(); ok {
-		return v
-	}
-	return stored
 }
 
 // TelegramContentInput is the Telegram content of a new Broadcast, the same Message content as a

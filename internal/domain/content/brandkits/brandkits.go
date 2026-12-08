@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -63,6 +64,20 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped) (Kit, error) {
 		return Kit{}, err
 	}
 	return kitOf(row), nil
+}
+
+// StyleOr is the style a message is written with (ADR 0218): style when the write gives one, else
+// the Workspace's Brand kit's as it is now (its defaults while none is saved), which the message
+// then keeps.
+func (m *Module) StyleOr(ctx context.Context, s *ent.Scoped, style *emailblocks.Style) (emailblocks.Style, error) {
+	if style != nil {
+		return *style, nil
+	}
+	kit, err := m.Get(ctx, s)
+	if err != nil {
+		return emailblocks.Style{}, err
+	}
+	return kit.Style(), nil
 }
 
 // PreparedSave holds the checked and normalized values for both rendering and persistence.

@@ -10,6 +10,8 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/schema"
@@ -68,10 +70,8 @@ func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailre
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	style := kit.Style()
-	if in.Style != nil {
-		style = *in.Style
-	}
+	// The kit is read for the lint already: a write without a style takes its style.
+	style := lo.FromPtrOr(in.Style, kit.Style())
 	body, err := emailrender.Build(emailrender.Written{Subject: &in.Subject, PreviewText: in.PreviewText, Style: style, Doc: in.Doc})
 	if refused, ok := errors.AsType[*validation.FieldsError](err); ok {
 		return emailrender.Report{Error: invalidContent(refused)}, nil
@@ -100,15 +100,11 @@ type PreviewInput struct {
 // nothing. A document or style the Email blocks refuse is the save's refusal, a
 // *validation.FieldsError naming every violation by its path.
 func (m *Module) Preview(ctx context.Context, s *ent.Scoped, in PreviewInput) (string, error) {
-	style := in.Style
-	if style == nil {
-		kit, err := m.kits.Get(ctx, s)
-		if err != nil {
-			return "", err
-		}
-		style = new(kit.Style())
+	style, err := m.kits.StyleOr(ctx, s, in.Style)
+	if err != nil {
+		return "", err
 	}
-	return emailrender.Build(emailrender.Written{PreviewText: in.PreviewText, Style: *style, Doc: in.Doc})
+	return emailrender.Build(emailrender.Written{PreviewText: in.PreviewText, Style: style, Doc: in.Doc})
 }
 
 // invalidContent is a save's refusal of the content as the lint reports it: InvalidContent
@@ -190,15 +186,11 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 	if err != nil {
 		return nil, err
 	}
-	style := in.Style
-	if style == nil {
-		kit, err := m.kits.Get(ctx, s)
-		if err != nil {
-			return nil, err
-		}
-		style = new(kit.Style())
+	style, err := m.kits.StyleOr(ctx, s, in.Style)
+	if err != nil {
+		return nil, err
 	}
-	written := emailrender.Written{Subject: in.Subject, PreviewText: in.PreviewText, Style: *style, Doc: in.Doc}
+	written := emailrender.Written{Subject: in.Subject, PreviewText: in.PreviewText, Style: style, Doc: in.Doc}
 	tpl, err := create(ctx, s, name, written)
 	if err != nil {
 		return nil, err
@@ -258,10 +250,10 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return nil, err
 		}
 		written := emailrender.Written{
-			Subject:     new(or(in.Subject, stored.Subject)),
-			PreviewText: or(in.PreviewText, stored.PreviewText),
-			Style:       or(in.Style, stored.Style),
-			Doc:         or(in.Doc, stored.Doc),
+			Subject:     new(in.Subject.Or(stored.Subject)),
+			PreviewText: in.PreviewText.Or(stored.PreviewText),
+			Style:       in.Style.Or(stored.Style),
+			Doc:         in.Doc.Or(stored.Doc),
 		}
 		body, err := emailrender.Build(written)
 		if err != nil {
@@ -280,14 +272,6 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		return nil, err
 	}
 	return m.Get(ctx, s, tpl.ID)
-}
-
-// or is the value a patch sets, else the stored one.
-func or[T any](f patch.Field[T], stored T) T {
-	if v, ok := f.Get(); ok {
-		return v
-	}
-	return stored
 }
 
 // The unique constraint of the Template's authors (ADR 0106): no client can break it.

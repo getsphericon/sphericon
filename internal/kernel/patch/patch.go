@@ -85,6 +85,15 @@ func (f Field[T]) Over(stored *T) *T {
 	}
 }
 
+// Or returns the value the Field sets, else stored: for a field that cannot be cleared, a keep and
+// a clear both leave the stored value.
+func (f Field[T]) Or(stored T) T {
+	if v, ok := f.Get(); ok {
+		return v
+	}
+	return stored
+}
+
 // Map turns a Field of T into a Field of U, converting a set value with fn.
 func (f Field[T]) Map[U any](fn func(T) U) Field[U] {
 	switch f.state {
