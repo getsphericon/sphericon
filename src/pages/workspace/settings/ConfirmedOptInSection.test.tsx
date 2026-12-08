@@ -20,6 +20,7 @@ import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
+import { settingOf } from '../../../test/settings.ts'
 import { worker } from '../../../test/worker.ts'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
 
@@ -51,8 +52,7 @@ const email = (
 })
 
 // The confirmation email on the page: its label over what it sends.
-const emailSetting = (screen: Screen) =>
-  screen.getByRole('group', { name: 'Confirmation email', exact: true })
+const emailSetting = (screen: Screen) => settingOf(screen, 'Confirmation email')
 
 test('confirmed opt-in cannot be turned on before the confirmation email is set up', async () => {
   worker.use(

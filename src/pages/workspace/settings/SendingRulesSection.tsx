@@ -1,4 +1,4 @@
-import { Button, CloseButton, Divider, Group, Stack, Text, Title } from '@mantine/core'
+import { Button, CloseButton, DataList, Divider, Group, Stack, Text, Title } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -306,38 +306,40 @@ function SendingRules({ workspace }: { workspace: SiteWorkspaceResource }) {
     siteWorkspacesGetSendingRulesOptions({ path: { workspaceId: workspace.id } }),
   )
   return (
-    <Setting
-      label={t(($) => $.settings.sendingRules.capsTitle)}
-      value={
-        <Stack gap={2}>
-          {data.frequencyCaps.length === 0 ? (
-            <Text size="sm">{t(($) => $.settings.sendingRules.noCaps)}</Text>
-          ) : (
-            data.frequencyCaps.map((cap) => (
-              <CapLine key={`${cap.channel}-${cap.country}`} cap={cap} />
-            ))
-          )}
-          <Text size="xs" c="dimmed" mt="xs">
-            {t(($) => $.settings.sendingRules.windowsTitle)}
-          </Text>
-          {data.sendingWindows.length === 0 ? (
-            <Text size="sm">{t(($) => $.settings.sendingRules.noWindows)}</Text>
-          ) : (
-            data.sendingWindows.map((window) => (
-              <WindowLine key={`${window.channel}-${window.country}`} window={window} />
-            ))
-          )}
-        </Stack>
-      }
-      // Only an Owner or Admin changes them (ADR 0137); every member reads them.
-      editLabel={
-        can(workspace, 'workspace:update') ? t(($) => $.settings.sendingRules.edit) : undefined
-      }
-      title={t(($) => $.settings.sendingRules.title)}
-      size="xl"
-      errorTitle={t(($) => $.settings.sendingRules.loadError)}
-      renderForm={(close) => <SendingRulesForm workspaceId={workspace.id} onClose={close} />}
-    />
+    <DataList>
+      <Setting
+        label={t(($) => $.settings.sendingRules.capsTitle)}
+        value={
+          <Stack gap={2}>
+            {data.frequencyCaps.length === 0 ? (
+              <Text size="sm">{t(($) => $.settings.sendingRules.noCaps)}</Text>
+            ) : (
+              data.frequencyCaps.map((cap) => (
+                <CapLine key={`${cap.channel}-${cap.country}`} cap={cap} />
+              ))
+            )}
+            <Text size="xs" c="dimmed" mt="xs">
+              {t(($) => $.settings.sendingRules.windowsTitle)}
+            </Text>
+            {data.sendingWindows.length === 0 ? (
+              <Text size="sm">{t(($) => $.settings.sendingRules.noWindows)}</Text>
+            ) : (
+              data.sendingWindows.map((window) => (
+                <WindowLine key={`${window.channel}-${window.country}`} window={window} />
+              ))
+            )}
+          </Stack>
+        }
+        // Only an Owner or Admin changes them (ADR 0137); every member reads them.
+        editLabel={
+          can(workspace, 'workspace:update') ? t(($) => $.settings.sendingRules.edit) : undefined
+        }
+        title={t(($) => $.settings.sendingRules.title)}
+        size="xl"
+        errorTitle={t(($) => $.settings.sendingRules.loadError)}
+        renderForm={(close) => <SendingRulesForm workspaceId={workspace.id} onClose={close} />}
+      />
+    </DataList>
   )
 }
 

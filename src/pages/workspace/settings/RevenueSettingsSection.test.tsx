@@ -15,9 +15,9 @@ import type {
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
-import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
+import { settingOf } from '../../../test/settings.ts'
 import { worker } from '../../../test/worker.ts'
 import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
 
@@ -34,10 +34,6 @@ const unset: SiteRevenueSettingsResource = {
   attributionWindowDays: 5,
   revision: 1,
 }
-
-// A setting of the section: its label over its value, found by the label.
-const settingOf = (screen: Screen, label: string) =>
-  screen.getByRole('group', { name: label, exact: true })
 
 test('revenue:configure chooses the reporting currency in its modal', async () => {
   const stored = revisioned<SiteRevenueSettingsResource>(unset)

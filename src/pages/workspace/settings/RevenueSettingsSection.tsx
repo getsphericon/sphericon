@@ -1,4 +1,4 @@
-import { Stack, Title } from '@mantine/core'
+import { DataList, Stack, Title } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -117,7 +117,7 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const canEdit = can(workspace, 'revenue:configure')
   const errorTitle = t(($) => $.settings.revenue.loadError)
   return (
-    <Stack>
+    <DataList>
       <Setting
         label={t(($) => $.settings.revenue.currencyLabel)}
         value={data.reportingCurrency}
@@ -136,7 +136,7 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
           <RevenueForm workspaceId={workspaceId} setting="attributionWindowDays" onClose={close} />
         )}
       />
-    </Stack>
+    </DataList>
   )
 }
 

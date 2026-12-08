@@ -1,4 +1,4 @@
-import { Stack, Text, Title } from '@mantine/core'
+import { DataList, Stack, Text, Title } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -95,19 +95,21 @@ export function LinkIdentitySection({ workspace }: { workspace: SiteWorkspaceRes
       <Text size="sm" c="dimmed">
         {t(($) => $.settings.linkIdentity.description)}
       </Text>
-      <Setting
-        label={t(($) => $.settings.linkIdentity.label)}
-        value={
-          workspace.linkIdentityEnabled
-            ? t(($) => $.settings.linkIdentity.on, { hosts })
-            : t(($) => $.settings.linkIdentity.off)
-        }
-        editLabel={
-          can(workspace, 'workspace:update') ? t(($) => $.settings.linkIdentity.edit) : undefined
-        }
-        errorTitle={t(($) => $.settings.linkIdentity.loadError)}
-        renderForm={(close) => <LinkIdentityForm workspaceId={workspace.id} onClose={close} />}
-      />
+      <DataList>
+        <Setting
+          label={t(($) => $.settings.linkIdentity.label)}
+          value={
+            workspace.linkIdentityEnabled
+              ? t(($) => $.settings.linkIdentity.on, { hosts })
+              : t(($) => $.settings.linkIdentity.off)
+          }
+          editLabel={
+            can(workspace, 'workspace:update') ? t(($) => $.settings.linkIdentity.edit) : undefined
+          }
+          errorTitle={t(($) => $.settings.linkIdentity.loadError)}
+          renderForm={(close) => <LinkIdentityForm workspaceId={workspace.id} onClose={close} />}
+        />
+      </DataList>
     </Stack>
   )
 }

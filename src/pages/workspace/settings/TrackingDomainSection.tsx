@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Card, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { Badge, Box, Button, Card, DataList, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -234,13 +234,15 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
       ) : null}
       {current ? null : (
         <Stack gap="xs">
-          <Setting
-            label={t(($) => $.settings.trackingDomain.hostLabel)}
-            value={null}
-            editLabel={canManage ? t(($) => $.settings.trackingDomain.editHost) : undefined}
-            errorTitle={t(($) => $.settings.trackingDomain.loadError)}
-            renderForm={(close) => <HostForm workspaceId={workspaceId} onClose={close} />}
-          />
+          <DataList>
+            <Setting
+              label={t(($) => $.settings.trackingDomain.hostLabel)}
+              value={null}
+              editLabel={canManage ? t(($) => $.settings.trackingDomain.editHost) : undefined}
+              errorTitle={t(($) => $.settings.trackingDomain.loadError)}
+              renderForm={(close) => <HostForm workspaceId={workspaceId} onClose={close} />}
+            />
+          </DataList>
           <Text size="sm" c="dimmed">
             {t(($) => $.settings.trackingDomain.empty)}
           </Text>
