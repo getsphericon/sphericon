@@ -1,4 +1,4 @@
-import { DataList, Editable, Stack, Text, useEditable } from '@mantine/core'
+import { DataList, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -23,7 +23,6 @@ import type {
   SiteWorkspaceUpdateResult,
 } from '../../../generated/site/types.gen.ts'
 import {
-  zName,
   zSiteUpdateWorkspaceInput,
   zSiteWorkspaceTimezoneInput,
 } from '../../../generated/site/zod.gen.ts'
@@ -38,22 +37,24 @@ import { PostalAddressFields, postalCodeAdvice } from './PostalAddressFields.tsx
 import type { GeneralValues } from './PostalAddressFields.tsx'
 import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
-import { Setting, SettingActions, SettingItem } from './Setting.tsx'
+import { Setting, SettingActions } from './Setting.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 type TimezoneValues = z.input<typeof zSiteWorkspaceTimezoneInput>
 
-// The Workspace's postal address: the update sends the Workspace as read with the address changed
-// (ADR 0206), so the name goes back as it was. Changing it needs workspace:update (ADR 0043).
-// `onSaved` hands the update's answer to the page, which shows its advice on the postal code once
-// the modal is gone.
-function PostalAddressForm({
+// The Workspace's name or its postal address, each a setting of its own: the update sends the
+// Workspace as read with the one `setting` changed (ADR 0206), so the other goes back as it was.
+// Changing either needs workspace:update (ADR 0043). `onSaved` hands the update's answer to the
+// page, which shows its advice on the postal code once the modal is gone.
+function WorkspaceForm({
   workspaceId,
+  setting,
   saved,
   onSaved,
   onClose,
 }: {
   workspaceId: string
+  setting: 'name' | 'postalAddress'
   saved: SiteWorkspaceUpdateResult | undefined
   onSaved: (saved: SiteWorkspaceUpdateResult) => void
   onClose: () => void
@@ -88,7 +89,19 @@ function PostalAddressForm({
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <PostalAddressFields form={form} saved={saved} />
+          {setting === 'name' ? (
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.nameLabel)}
+                  withAsterisk
+                  data-autofocus
+                />
+              )}
+            </form.AppField>
+          ) : (
+            <PostalAddressFields form={form} saved={saved} />
+          )}
           <SettingActions onCancel={onClose} pending={mutation.isPending} />
         </Stack>
       </SaveForm>
@@ -173,70 +186,6 @@ function AddressLines({ address }: { address: SitePostalAddress }) {
   )
 }
 
-// The Workspace's name, edited in place with Mantine's Editable (docs/standards/ui.md, "Settings"):
-// a click or the focus opens the field, Enter or leaving it saves, Escape drops the edit. The update
-// sends the Workspace as read with the name changed (ADR 0206). A name left as it was, empty or
-// longer than the contract allows sends nothing and the stored one comes back; a refusal brings the
-// stored one back too, and its toast says why. Changing it needs workspace:update (ADR 0043).
-function NameSetting({
-  workspace,
-  onSaved,
-}: {
-  workspace: SiteWorkspaceResource
-  onSaved: (saved: SiteWorkspaceUpdateResult) => void
-}) {
-  const { t } = useTranslation()
-  const path = { workspaceId: workspace.id }
-  const { data } = useSuspenseQuery(siteWorkspacesGetOptions({ path }))
-  const label = t(($) => $.settings.nameLabel)
-  // The typed name, from the first keystroke until the save is answered; the stored one otherwise.
-  const [draft, setDraft] = useState<string>()
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesUpdateMutation(),
-    successMessage: t(($) => $.settings.saved),
-    errorTitle: t(($) => $.settings.errorTitle),
-    handleError: () => {
-      setDraft(undefined)
-      return false
-    },
-    onDone: (answer) => {
-      setDraft(undefined)
-      onSaved(answer)
-    },
-  })
-  const editable = useEditable({
-    value: draft ?? data.name,
-    onChange: setDraft,
-    onValueRevert: () => setDraft(undefined),
-    onValueCommit: (name) => {
-      // A pending save carries the name: a second one would go with the read it replaces. The field
-      // stays enabled meanwhile, since a disabled preview drops the focus it was just given back.
-      if (mutation.isPending) {
-        return
-      }
-      if (name === data.name || name.trim() === '' || !zName.safeParse(name).success) {
-        setDraft(undefined)
-        return
-      }
-      mutation.mutate({ path, body: { ...data, name } })
-    },
-    readOnly: !can(workspace, 'workspace:update'),
-  })
-
-  return (
-    <SettingItem label={label}>
-      <Editable
-        controller={editable}
-        required
-        {...(zName.maxLength === null ? {} : { maxLength: zName.maxLength })}
-      >
-        <Editable.Preview />
-        <Editable.Input aria-label={label} />
-      </Editable>
-    </SettingItem>
-  )
-}
-
 // The Workspace's name, postal address and time zone, each shown as read and edited alone.
 function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
@@ -250,7 +199,21 @@ function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
 
   return (
     <DataList>
-      <NameSetting workspace={workspace} onSaved={setSaved} />
+      <Setting
+        label={t(($) => $.settings.nameLabel)}
+        value={data.name}
+        editLabel={canUpdate ? t(($) => $.settings.editName) : undefined}
+        errorTitle={errorTitle}
+        renderForm={(close) => (
+          <WorkspaceForm
+            workspaceId={workspaceId}
+            setting="name"
+            saved={saved}
+            onSaved={setSaved}
+            onClose={close}
+          />
+        )}
+      />
       <Setting
         label={t(($) => $.settings.postalAddressLabel)}
         value={
@@ -270,8 +233,9 @@ function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
         editLabel={canUpdate ? t(($) => $.settings.editPostalAddress) : undefined}
         errorTitle={errorTitle}
         renderForm={(close) => (
-          <PostalAddressForm
+          <WorkspaceForm
             workspaceId={workspaceId}
+            setting="postalAddress"
             saved={saved}
             onSaved={setSaved}
             onClose={close}

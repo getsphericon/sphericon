@@ -447,14 +447,10 @@ several Save buttons, and nothing on it is a disabled field.
 - A section lists its settings in a Mantine `DataList` as it comes: the label as the term, the value
   as the definition, a value not set a dash. A value that is a list (Sending rules' caps and windows)
   is lines of text.
-- A setting that is one line of text (the Workspace name) is edited in place with Mantine's
-  `Editable`: a click or the focus opens its field, Enter or leaving the field saves, Escape drops
-  the edit. A value left as it was or empty sends nothing; a refusal brings the stored value back
-  and its toast says why. Who may not change it reads it.
-- Any other setting (a choice from a list, a number with bounds, several fields) has a pencil beside
-  its value (a `subtle` gray `ActionIcon`) that opens its form in a modal. Its accessible name says
-  the setting ("Edit time zone"), and only who may change the setting sees it: anyone else reads the
-  value.
+- Beside the value, a pencil (a `subtle` gray `ActionIcon` of size `sm`, the height of the value's
+  first line) opens the setting's form in a modal, whatever the setting: a line of text (the name),
+  a choice from a list, several fields. Its accessible name says the setting ("Edit time zone"), and
+  only who may change the setting sees it: anyone else reads the value.
 - A setting is what a person changes at once: one field (the name, the time zone), or the fields
   that make one value (a postal address, its country and its lines). Its form holds only those; its
   write sends the read with them changed (ADR 0206), so the other settings go back as they were.

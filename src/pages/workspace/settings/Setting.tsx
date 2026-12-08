@@ -10,7 +10,7 @@ import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 
 // SettingItem is one row of a settings page's DataList (docs/standards/ui.md, "Settings"): the
 // setting's label as the term and its value as the definition.
-export function SettingItem({ label, children }: { label: string; children: ReactNode }) {
+function SettingItem({ label, children }: { label: string; children: ReactNode }) {
   return (
     <DataList.Item>
       <DataList.ItemLabel>{label}</DataList.ItemLabel>
@@ -49,8 +49,9 @@ export function Setting({
       <Group gap="xs" align="flex-start" wrap="nowrap">
         <Box miw={0}>{value === null || value === undefined || value === '' ? '—' : value}</Box>
         {editLabel === undefined ? null : (
-          <ActionIcon variant="subtle" color="gray" aria-label={editLabel} onClick={open}>
-            <IconPencil size={16} aria-hidden />
+          // size sm (22px) is the height of the value's first line, so the pencil sits on it.
+          <ActionIcon variant="subtle" color="gray" size="sm" aria-label={editLabel} onClick={open}>
+            <IconPencil size={14} aria-hidden />
           </ActionIcon>
         )}
       </Group>
