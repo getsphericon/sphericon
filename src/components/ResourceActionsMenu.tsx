@@ -1,17 +1,34 @@
-import { Button, Menu } from '@mantine/core'
+import { Button, Menu, Tooltip } from '@mantine/core'
 import { IconChevronDown } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
 import { headerControl } from './headerControl.ts'
 
-// A resource menu names the actions it opens, including when it stands alone in the header.
-export function ResourceActionsMenu({ label, children }: { label: string; children: ReactNode }) {
+// A standalone menu names its actions. Beside a primary header action, only the chevron is visible.
+export function ResourceActionsMenu({
+  label,
+  hasPrimaryAction = false,
+  children,
+}: {
+  label: string
+  hasPrimaryAction?: boolean
+  children: ReactNode
+}) {
+  const chevron = <IconChevronDown size={14} aria-hidden />
   return (
     <Menu position="bottom-end">
       <Menu.Target>
-        <Button {...headerControl} rightSection={<IconChevronDown size={14} aria-hidden />}>
-          {label}
-        </Button>
+        {hasPrimaryAction ? (
+          <Tooltip label={label}>
+            <Button {...headerControl} px={8} aria-label={label}>
+              {chevron}
+            </Button>
+          </Tooltip>
+        ) : (
+          <Button {...headerControl} rightSection={chevron}>
+            {label}
+          </Button>
+        )}
       </Menu.Target>
       <Menu.Dropdown miw={160}>{children}</Menu.Dropdown>
     </Menu>

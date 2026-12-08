@@ -395,7 +395,9 @@ test('contacts:export without contacts:erase offers Export data but not Erase', 
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
-  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  const actions = screen.getByRole('button', { name: 'Contact actions' })
+  await expect.element(actions).not.toHaveTextContent('Contact actions')
+  await actions.click()
   await expect.element(screen.getByRole('menuitem', { name: 'Export data' })).toBeInTheDocument()
   await expect.element(screen.getByRole('menuitem', { name: 'Erase' })).not.toBeInTheDocument()
 })

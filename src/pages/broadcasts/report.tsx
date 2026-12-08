@@ -153,7 +153,7 @@ export function BroadcastReportView({
           )}
           {/* Cancelling stops a send for good, so it is in the menu, never in view. */}
           {broadcast.status === 'sending' && (
-            <ResourceActionsMenu label={t(($) => $.broadcasts.actions)}>
+            <ResourceActionsMenu hasPrimaryAction label={t(($) => $.broadcasts.actions)}>
               <Menu.Item
                 color="red"
                 leftSection={<IconX size={16} />}

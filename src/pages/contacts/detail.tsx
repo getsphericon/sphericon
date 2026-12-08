@@ -67,7 +67,7 @@ function ContactActions({ workspaceId, contactId, name }: ContactParams & { name
     <Button.Group>
       <EditLink target={{ to: contactsEditRoute.to, params: { workspaceId, contactId } }} />
       {(actions.canExport || actions.canErase) && (
-        <ResourceActionsMenu label={t(($) => $.contacts.actions)}>
+        <ResourceActionsMenu hasPrimaryAction label={t(($) => $.contacts.actions)}>
           <ContactActionItems actions={actions} contactId={contactId} name={name} />
         </ResourceActionsMenu>
       )}
