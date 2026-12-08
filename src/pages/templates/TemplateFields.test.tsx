@@ -371,14 +371,14 @@ test('a new Template starts in the Brand kit style and is saved with it', async 
     ])
 })
 
-// The sheet is the email's: a block takes in the editor the 552 px it takes in the email (600 px
-// less 24 px on each side), so an image sized there is that size in the email.
-test('the message is written on a sheet whose content is 552 px wide, as in the email', async () => {
+test('the message editor uses the form width and at least half the viewport height', async () => {
   await browser.viewport(1280, 900)
-  await openEditor()
+  const { screen } = await openEditor()
 
-  const block = document.querySelector('.bn-block-content')
-  expect(block?.getBoundingClientRect().width).toBe(552)
+  const editor = screen.getByRole('textbox', { name: 'Message', exact: true }).element()
+  const subject = screen.getByLabelText('Subject', { exact: true }).element()
+  expect(editor.getBoundingClientRect().width).toBe(subject.getBoundingClientRect().width)
+  expect(editor.getBoundingClientRect().height).toBeGreaterThanOrEqual(window.innerHeight / 2)
 })
 
 // The Preview is the message being edited as the server renders it (ADR 0218): its unsaved

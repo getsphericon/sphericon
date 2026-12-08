@@ -82,7 +82,7 @@ function ButtonBlock({
   const style = use(StyleContext)
   return (
     <Group justify={ALIGN[alignment]} w="100%" contentEditable={false}>
-      <Popover position="bottom" trapFocus>
+      <Popover position="bottom" trapFocus withinPortal={false}>
         <Popover.Target>
           <Button
             leftSection={<IconClick size={14} />}

@@ -1,4 +1,4 @@
-import { Button, Drawer, Group, Stack } from '@mantine/core'
+import { Button, Drawer, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPalette } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
@@ -111,7 +111,7 @@ export const EmailContentFields = withFieldGroup({
                     messageStyle={style.state.value}
                     bound={bound}
                     actions={
-                      <Group justify="flex-end" mb="xs">
+                      <>
                         {fromTemplate && (
                           <TemplatePicker written={written} onCopied={copyTemplate} />
                         )}
@@ -129,7 +129,7 @@ export const EmailContentFields = withFieldGroup({
                             doc: doc.state.value ?? [],
                           })}
                         />
-                      </Group>
+                      </>
                     }
                   />
                   <doc.ErrorText />

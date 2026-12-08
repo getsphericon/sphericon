@@ -70,8 +70,8 @@ read in a browser at desktop and phone widths.
    accent colors and button radius. It is copied from the Brand kit when the message is authored,
    copied with the message like the rest of its content (ADR 0003), and changed for that message in
    a Style panel. An agent or the API writes it with the document; a write without it takes the
-   Brand kit's. The width is fixed at 600 px, and the editor's canvas is
-   600 px wide, so an image's width in the editor is its width in the email.
+   Brand kit's. The editor uses the available form width for writing. Preview shows the rendered
+   email at desktop and phone widths.
 6. **The preview text is a field of the message**, beside the subject, not a block.
 7. **The lint compares nothing to the Brand kit.** Its warnings of a color or a font outside the
    Brand kit (`off_brand_color`, `off_brand_font`) go: the editor offers its own colors, and a

@@ -1,4 +1,6 @@
-import { Input } from '@mantine/core'
+import { Affix, Box, Button, Group, Input } from '@mantine/core'
+import { useFullscreenElement } from '@mantine/hooks'
+import { IconMaximize, IconMinimize } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -6,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 
 import { siteImagesUploadMutation } from '../generated/site/@tanstack/react-query.gen.ts'
 import type { EmailBlock, MessageStyle } from '../generated/site/types.gen.ts'
+import { useNotify } from '../hooks/useNotify.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
@@ -42,6 +45,13 @@ export function EmailMessageEditor({
   actions,
 }: EmailMessageEditorProps) {
   const { t } = useTranslation()
+  const { ref, toggle, fullscreen } = useFullscreenElement<HTMLDivElement>()
+  const notify = useNotify()
+  const toggleFullScreen = () => {
+    void toggle().catch(() => {
+      notify({ outcome: 'error', message: t(($) => $.emailEditor.fullScreenFailed) })
+    })
+  }
   // The editor reads its document once, when it mounts.
   const [initial] = useState(doc)
   const { workspaceId } = workspaceRoute.useParams()
@@ -65,21 +75,45 @@ export function EmailMessageEditor({
 
   return (
     <Input.Wrapper label={t(($) => $.messageEditor.label)}>
-      {actions}
-      {/* The editor takes how it uploads when it is made: it waits for the Workspace. */}
-      {workspace.isPending ? (
-        <BlockSkeleton />
-      ) : (
-        <Suspense fallback={<BlockSkeleton />}>
-          <EmailBlocksEditor
-            initial={initial}
-            onChange={onChange}
-            messageStyle={messageStyle}
-            variables={channelTags('email', bound)}
-            upload={uploadImage}
-          />
-        </Suspense>
-      )}
+      <Group justify="flex-end" mb="xs">
+        {actions}
+        {document.fullscreenEnabled && (
+          <Button
+            variant="default"
+            leftSection={<IconMaximize size={14} />}
+            onClick={toggleFullScreen}
+          >
+            {t(($) => $.emailEditor.fullScreen)}
+          </Button>
+        )}
+      </Group>
+      <Box ref={ref}>
+        {/* The editor takes how it uploads when it is made: it waits for the Workspace. */}
+        {workspace.isPending ? (
+          <BlockSkeleton />
+        ) : (
+          <Suspense fallback={<BlockSkeleton />}>
+            <EmailBlocksEditor
+              initial={initial}
+              onChange={onChange}
+              messageStyle={messageStyle}
+              variables={channelTags('email', bound)}
+              upload={uploadImage}
+            />
+          </Suspense>
+        )}
+        {fullscreen && (
+          <Affix withinPortal={false} position={{ bottom: 'md', right: 'md' }}>
+            <Button
+              variant="default"
+              leftSection={<IconMinimize size={14} />}
+              onClick={toggleFullScreen}
+            >
+              {t(($) => $.emailEditor.exitFullScreen)}
+            </Button>
+          </Affix>
+        )}
+      </Box>
     </Input.Wrapper>
   )
 }

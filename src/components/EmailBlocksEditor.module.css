@@ -1,15 +1,6 @@
 /* BlockNote's view takes no Mantine props, so the sheet is laid out here (CODING_STANDARDS.md names
    this exception). */
 
-/* The sheet is the email's: 600 px wide with the email's 24 px on each side, so the text, and an
-   image's width, take in the editor the 552 px they take in the email (internal/kernel/emailblocks
-   caps an image there). BlockNote's own padding leaves room for its block handle; the handle stands
-   in the space left of the sheet instead. */
-.editor {
-  width: 600px;
-  max-width: 100%;
-}
-
 /* BlockNote's menus are popovers, and the block handle's opens to the left of the sheet, over the
    app's navigation: their base layer, BlockNote's own variable, is Mantine's popover layer. A root
    of BlockNote's sets it to 0, so the selector names that root too. */
@@ -18,8 +9,18 @@
 }
 
 .editor :global(.bn-editor) {
+  min-height: 50dvh;
   outline: 1px solid var(--mantine-color-default-border);
-  padding: 24px;
+  padding-block: 24px;
+}
+
+:fullscreen .editor {
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+:fullscreen .editor :global(.bn-editor) {
+  min-height: 100%;
 }
 
 /* The theme gives the sheet the message's body font; its headings take the heading font and its
