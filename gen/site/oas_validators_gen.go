@@ -20797,6 +20797,47 @@ func (s *SitePersonalTokenResource) Validate() error {
 	return nil
 }
 
+func (s *SitePreviewEmailInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.PreviewText.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "previewText",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Doc.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "doc",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SitePreviewSegmentInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer

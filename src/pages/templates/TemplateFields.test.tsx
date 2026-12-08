@@ -4,6 +4,7 @@ import { page as browser, userEvent } from 'vitest/browser'
 
 import {
   handleSiteBrandKitGet,
+  handleSiteEmailPreviewRender,
   handleSiteImagesUpload,
   handleSiteTemplatesCreate,
   handleSiteTemplatesGet,
@@ -255,4 +256,66 @@ test('the message is written on a sheet whose content is 552 px wide, as in the 
 
   const block = document.querySelector('.bn-block-content')
   expect(block?.getBoundingClientRect().width).toBe(552)
+})
+
+// The Preview is the message being edited as the server renders it (ADR 0218): its unsaved
+// document, style and preview text go to the render a save runs, and the body comes back in the
+// message frame, at a desktop width wider than the email's 600 px and at a phone's 375 px.
+test('the Preview shows the server render of the unsaved message at desktop and phone width', async () => {
+  await browser.viewport(1280, 900)
+  const RENDERED = '<!doctype html><html><body><p>Rendered by the server</p></body></html>'
+  const previews: unknown[] = []
+  worker.use(handleSiteEmailPreviewRender(recording(previews, { body: RENDERED })))
+  const { screen, bodies } = await openEditor()
+  await screen.getByLabelText('Preview text').fill('Our spring sale starts today')
+  await newLine(screen)
+  await userEvent.keyboard('Not saved yet')
+  await screen.getByRole('button', { name: 'Preview', exact: true }).click()
+
+  const desktop = screen.getByTitle('Preview at desktop width')
+  await expect.element(desktop).toBeVisible()
+  await expect
+    .element(desktop)
+    .toHaveAttribute('srcdoc', expect.stringContaining('Rendered by the server'))
+  expect(desktop.element().getBoundingClientRect().width).toBeGreaterThan(600)
+  await expectAccessible()
+  await screen.getByRole('tab', { name: 'Phone' }).click()
+  const phone = screen.getByTitle('Preview at phone width')
+  await expect.element(phone).toBeVisible()
+  await expect
+    .element(phone)
+    .toHaveAttribute('srcdoc', expect.stringContaining('Rendered by the server'))
+  expect(phone.element().getBoundingClientRect().width).toBe(375)
+
+  expect(previews).toMatchObject([
+    {
+      previewText: 'Our spring sale starts today',
+      style: WITH_DOC.style,
+      doc: expect.arrayContaining([
+        expect.objectContaining({
+          content: [expect.objectContaining({ text: 'Not saved yet' })],
+        }),
+      ]),
+    },
+  ])
+  expect(bodies).toEqual([])
+})
+
+// A document the server cannot render is refused as its save would be, and the Preview lists every
+// reason with the place it names.
+test('a refused Preview lists the reasons the server gave', async () => {
+  worker.use(
+    handleSiteEmailPreviewRender(() =>
+      problem(422, {
+        detail: 'The document is not valid',
+        errors: { 'doc[0].props.level': ['The heading level is not one of 1, 2 or 3'] },
+      }),
+    ),
+  )
+  const { screen } = await openEditor()
+  await screen.getByRole('button', { name: 'Preview', exact: true }).click()
+
+  await expect
+    .element(screen.getByText('doc[0].props.level: The heading level is not one of 1, 2 or 3'))
+    .toBeVisible()
 })

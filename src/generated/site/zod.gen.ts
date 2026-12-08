@@ -3744,6 +3744,22 @@ export const zSitePostalAddress = z.object({
 });
 
 /**
+ * Request body for a preview: a message's content on email as its editor holds it, unsaved (ADR 0218)
+ */
+export const zSitePreviewEmailInput = z.strictObject({
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: zEmailDocument
+});
+
+/**
+ * A message's content on email rendered as a save would store it
+ */
+export const zSitePreviewEmailResult = z.object({
+  body: z.string()
+});
+
+/**
  * Result of a segment preview: how many deliverable contacts match
  */
 export const zSitePreviewSegmentResult = z.object({
@@ -11275,6 +11291,17 @@ export const zSiteDomainJoinSetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteDomainJoinSetResponse = zSiteDomainJoinResource;
+
+export const zSiteEmailPreviewRenderBody = zSitePreviewEmailInput;
+
+export const zSiteEmailPreviewRenderPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEmailPreviewRenderResponse = zSitePreviewEmailResult;
 
 export const zSiteWorkspacesSetEngagementTrackingDefaultBody = zSiteSetEngagementTrackingDefaultInput;
 

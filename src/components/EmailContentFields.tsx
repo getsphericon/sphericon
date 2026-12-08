@@ -4,20 +4,19 @@ import { IconPalette } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import type { EmailDocument, MessageStyle } from '../generated/site/types.gen.ts'
+import type { EmailDocument, SitePreviewEmailInput } from '../generated/site/types.gen.ts'
 import { zSiteSaveBrandKitInput } from '../generated/site/zod.gen.ts'
 import { boundsOf } from '../utils/bounds.ts'
 import { NOTHING_BOUND } from '../utils/mergeTags.ts'
 import { EmailMessageEditor } from './EmailMessageEditor.tsx'
+import { EmailPreview } from './EmailPreview.tsx'
 
 // A message's style takes the Brand kit's rules (internal/kernel/emailblocks).
 const RADIUS = boundsOf(zSiteSaveBrandKitInput.shape.buttonRadius)
 
-// A message's content on email as a form holds it (ADR 0218): its preview text, its style and its
-// document of Email blocks, null while nothing is written.
-interface EmailContentValues {
-  previewText: string
-  style: MessageStyle
+// A message's content on email as a form holds it (ADR 0218): what its Preview renders, every field
+// held and the document of Email blocks null while nothing is written.
+type EmailContentValues = Omit<Required<SitePreviewEmailInput>, 'doc'> & {
   doc: EmailDocument | null
 }
 
@@ -130,6 +129,12 @@ export const EmailContentFields = withFieldGroup({
                         >
                           {t(($) => $.emailEditor.styleButton)}
                         </Button>
+                        <EmailPreview
+                          content={() => {
+                            const values = group.state.values
+                            return { ...values, doc: values.doc ?? [] }
+                          }}
+                        />
                       </Group>
                     }
                   />

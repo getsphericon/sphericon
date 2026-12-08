@@ -49899,6 +49899,64 @@ func (s *SitePostalAddress) SetPostalCode(val string) {
 	s.PostalCode = val
 }
 
+// Request body for a preview: a message's content on email as its editor holds it, unsaved (ADR 0218).
+// Ref: #/components/schemas/SitePreviewEmailInput
+type SitePreviewEmailInput struct {
+	// The line an inbox shows after the subject; empty for none.
+	PreviewText OptPreviewText `json:"previewText"`
+	// The message's style; without one the preview takes the Workspace's Brand kit, as a save does.
+	Style OptMessageStyleInput `json:"style"`
+	// The message's document of Email blocks, checked and rendered as a save does.
+	Doc EmailDocument `json:"doc"`
+}
+
+// GetPreviewText returns the value of PreviewText.
+func (s *SitePreviewEmailInput) GetPreviewText() OptPreviewText {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *SitePreviewEmailInput) GetStyle() OptMessageStyleInput {
+	return s.Style
+}
+
+// GetDoc returns the value of Doc.
+func (s *SitePreviewEmailInput) GetDoc() EmailDocument {
+	return s.Doc
+}
+
+// SetPreviewText sets the value of PreviewText.
+func (s *SitePreviewEmailInput) SetPreviewText(val OptPreviewText) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *SitePreviewEmailInput) SetStyle(val OptMessageStyleInput) {
+	s.Style = val
+}
+
+// SetDoc sets the value of Doc.
+func (s *SitePreviewEmailInput) SetDoc(val EmailDocument) {
+	s.Doc = val
+}
+
+// A message's content on email rendered as a save would store it.
+// Ref: #/components/schemas/SitePreviewEmailResult
+type SitePreviewEmailResult struct {
+	// HTML body with Liquid merge tags: the body a save of the same content would store.
+	Body string `json:"body"`
+}
+
+// GetBody returns the value of Body.
+func (s *SitePreviewEmailResult) GetBody() string {
+	return s.Body
+}
+
+// SetBody sets the value of Body.
+func (s *SitePreviewEmailResult) SetBody(val string) {
+	s.Body = val
+}
+
 // Request body for previewing a condition's segment.
 // Ref: #/components/schemas/SitePreviewSegmentInput
 type SitePreviewSegmentInput struct {

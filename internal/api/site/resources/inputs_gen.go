@@ -749,6 +749,15 @@ func (c *InputsImpl) EmailChange(source *site.SiteEmailChangeInput) users.EmailC
 	}
 	return usersEmailChangeInput
 }
+func (c *InputsImpl) EmailPreview(source *site.SitePreviewEmailInput) emailtemplates.PreviewInput {
+	var emailtemplatesPreviewInput emailtemplates.PreviewInput
+	if source != nil {
+		emailtemplatesPreviewInput.PreviewText = previewTextIn((*source).PreviewText)
+		emailtemplatesPreviewInput.Style = styleIn(c, (*source).Style)
+		emailtemplatesPreviewInput.Doc = blocksOf((*source).Doc)
+	}
+	return emailtemplatesPreviewInput
+}
 func (c *InputsImpl) EmailStepIn(source site.EmailStepInput) automationstep.Email {
 	var automationstepEmail automationstep.Email
 	automationstepEmail.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)

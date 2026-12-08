@@ -215,6 +215,11 @@ type Inputs interface {
 	// goverter:map PreviewText | previewTextPatch
 	TemplateUpdate(source *siteapi.SiteUpdateTemplateInput) emailtemplates.UpdateInput
 	MessageStyleIn(source siteapi.MessageStyleInput) emailblocks.Style
+	// What a message's editor holds, unsaved, for its Preview (ADR 0218).
+	// goverter:map Doc | blocksOf
+	// goverter:map Style | styleIn
+	// goverter:map PreviewText | previewTextIn
+	EmailPreview(source *siteapi.SitePreviewEmailInput) emailtemplates.PreviewInput
 
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt
@@ -1223,6 +1228,9 @@ func blocksPatch(o siteapi.OptNilEmailDocument) patch.Field[json.RawMessage] {
 	}
 	return patch.Set(convert.BlocksJSON(o.Value, true))
 }
+
+// blocksOf is a document of Email blocks a request requires.
+func blocksOf(doc siteapi.EmailDocument) json.RawMessage { return convert.BlocksJSON(doc, true) }
 
 // styleIn and stylePatch are a message's style: absent, a create takes the Brand kit's and an update
 // keeps the stored one.

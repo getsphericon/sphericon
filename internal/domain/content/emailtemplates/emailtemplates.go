@@ -85,6 +85,32 @@ func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailre
 	return lintWith(kit, emailrender.Message{Subject: in.Subject, Body: body, From: in.FromEmail}), nil
 }
 
+// PreviewInput is a message's content on email as its editor holds it, unsaved (ADR 0218).
+type PreviewInput struct {
+	// PreviewText is the line an inbox shows after the subject; "" for none.
+	PreviewText string
+	// Style is the message's style; nil takes the Workspace's Brand kit's, as a save without one.
+	Style *emailblocks.Style
+	// Doc is the document of Email blocks, BlockNote's Block[].
+	Doc json.RawMessage
+}
+
+// Preview is the body a save of the content would store, for its editor's Preview: the same render
+// (emailrender.Build), the style the Workspace's Brand kit's when the input names none. It writes
+// nothing. A document or style the Email blocks refuse is the save's refusal, a
+// *validation.FieldsError naming every violation by its path.
+func (m *Module) Preview(ctx context.Context, s *ent.Scoped, in PreviewInput) (string, error) {
+	style := in.Style
+	if style == nil {
+		kit, err := m.kits.Get(ctx, s)
+		if err != nil {
+			return "", err
+		}
+		style = new(kit.Style())
+	}
+	return emailrender.Build(emailrender.Written{PreviewText: in.PreviewText, Style: *style, Doc: in.Doc})
+}
+
 // invalidContent is a save's refusal of the content as the lint reports it: InvalidContent
 // naming every refused field, a document's by its path, with its reasons.
 func invalidContent(refused *validation.FieldsError) error {

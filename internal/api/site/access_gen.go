@@ -109,6 +109,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteEmailBroadcastsGetOperation:                     {workspace: true},
 	siteapi.SiteEmailBroadcastsTestSendOperation:                {workspace: true},
 	siteapi.SiteEmailBroadcastsUpdateOperation:                  {workspace: true},
+	siteapi.SiteEmailPreviewRenderOperation:                     {workspace: true},
 	siteapi.SiteEngagementTrackingCreateOperation:               {workspace: true},
 	siteapi.SiteEnrollmentsGetOperation:                         {workspace: true},
 	siteapi.SiteEnrollmentsListOperation:                        {workspace: true},
