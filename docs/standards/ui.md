@@ -237,7 +237,7 @@ the confirmation.
   search param. Columns run left to right by importance; a header does not change when a filter applies.
 - A list that is the whole page is its page header (`pageHeader`): the collection's name is the
   title, with the add control at its right ("Page header"). The row under it, the table's toolbar,
-  holds view controls, search and filters at the left and the table's actions at the right: it is
+  holds search and filters at the left and the table's actions at the right: it is
   the grid's own toolbar. The grid's footer shows the range and total, and its pagination.
 - Every row of a list opens something, by a click anywhere on it but on a control. The table
   declares what (`rowClick` of `DataTable` and `PagedTable`, which they require): `link` for a row
@@ -263,8 +263,11 @@ the confirmation.
   pencil, an export a download, Delete and Erase a trash can, Archive and Restore an archive box,
   Publish an upload, Deactivate a pause, Revoke a ban sign, Cancel a cross. A menu that inserts a
   value (merge tags, variables) is a list of values, not actions, and has none.
-- An archived view is a place of its own, not a filter: its empty state names it ("No archived
-  automations") and offers no create action.
+- The archived rows (and the lifted Suppressions) are a filter of the list, not a place of their
+  own: a `DataGrid.ToggleFilter` chip of a hidden column (`archived`, `lifted`) after the other
+  chips, which lists them instead of the kept ones. The route's param is `toggleFilterParam`, absent
+  or true. Clear filters clears it with the rest, and an empty result is zero results like any
+  filter's. A rare look does not take the first place of the toolbar.
 - Filters search the whole collection, not the loaded page. A text filter for a known value; a
   single-value filter per property for a few properties; a property filter (a query builder) when
   there are many.
@@ -274,7 +277,7 @@ the confirmation.
   values (the grid's default), the param of the column's id, a list. So a property a list filters by
   is a column, and the API returns it on the row. `PagedTable`'s `search` binds the grid to the
   route; a page declares its columns and its chips and maps nothing. Changes start on page one. The
-  view selector comes first at the left edge of the toolbar, then the search and the chips. A filter
+  search comes first at the left edge of the toolbar, then the chips. A filter
   that matches nothing is zero results, not an empty list ("Empty states"). A small catalogue the
   server returns whole (Custom fields) is searched by the grid itself, its text in the route.
 - A sortable column sorts the whole collection on the server. A column picked anew starts in its
@@ -304,7 +307,7 @@ the confirmation.
   decision depends on it. Rows stay visible during refresh.
 
 `contacts/list.tsx` is the reference list (its header, toolbar, filters and rows), and
-`automations/list.tsx` the reference for sorting and an archived view: a new list, or one brought in
+`automations/list.tsx` the reference for sorting and the Archived chip: a new list, or one brought in
 line, follows them.
 
 ## Status and its details

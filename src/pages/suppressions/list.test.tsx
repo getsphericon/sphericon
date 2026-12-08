@@ -205,11 +205,11 @@ test('lifts a suppression after confirmation', async () => {
   await expect.poll(() => deleted).toBe(true)
 })
 
-test('shows the lifted suppressions on request, without a lift action', async () => {
+test('the Lifted chip lists the lifted suppressions, without a lift action', async () => {
   const lifted: (string | null)[] = []
-  // The suppressions listed by the request's lifted flag.
+  // The suppressions listed by the request's lifted flag, absent for the active ones.
   const listed = new Map<string | null, SiteSuppressionResource[]>([
-    ['false', [suppression()]],
+    [null, [suppression()]],
     ['true', [suppression({ destination: 'old@example.com', liftedAt: '2026-02-01T00:00:00Z' })]],
   ])
   worker.use(
@@ -223,7 +223,7 @@ test('shows the lifted suppressions on request, without a lift action', async ()
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('bounced@example.com')).toBeInTheDocument()
-  await screen.getByLabelText('Show lifted').click()
+  await screen.getByRole('button', { name: 'Lifted', exact: true }).click()
 
   await expect.element(screen.getByText('old@example.com')).toBeInTheDocument()
   expect(lifted).toContain('true')

@@ -1,4 +1,4 @@
-import { Badge, Button, Menu, Modal, Stack, Switch, Text } from '@mantine/core'
+import { Badge, Button, Menu, Modal, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconLockOpen } from '@tabler/icons-react'
@@ -117,21 +117,8 @@ export function SuppressionsListPage() {
           add: canManage ? (
             <AddButton label={t(($) => $.suppressions.addSuppression)} onClick={openCreate} />
           ) : null,
-          view: (
-            <Switch
-              size="xs"
-              label={t(($) => $.suppressions.showLifted)}
-              checked={search.lifted}
-              onChange={(event) => {
-                const next = event.currentTarget.checked
-                void navigate({
-                  search: (prev) => ({ ...prev, lifted: next, page: 1 }),
-                  replace: true,
-                })
-              }}
-            />
-          ),
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchDestination)} />,
+          toolbar: <DataGrid.ToggleFilter column="lifted" />,
         }}
         empty={{
           title: t(($) => $.suppressions.empty),
@@ -141,6 +128,7 @@ export function SuppressionsListPage() {
             </Button>
           ) : undefined,
         }}
+        columnVisibility={{ lifted: false }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         columns={[
           {
@@ -170,6 +158,14 @@ export function SuppressionsListPage() {
                 {t(($) => $.suppressions.reasons[record.reason])}
               </Badge>
             ),
+          },
+          {
+            // Filters by, not shown: the grid's toggle chip lists the lifted suppressions instead
+            // of the active ones (toggleFilterParam).
+            id: 'lifted',
+            accessorFn: (record) => Boolean(record.liftedAt),
+            header: t(($) => $.suppressions.liftedBadge),
+            filterFn: 'equals',
           },
           {
             id: 'actions',

@@ -18,7 +18,7 @@ import { SegmentsListPage } from './list.tsx'
 
 const WORKSPACE_ID = { workspaceId: '101' }
 const LIST_ROUTE = routeMount(segmentsRoute, WORKSPACE_ID)
-const LIST_REQUEST = 'GET /site/workspaces/101/segments?page=1&pageSize=10&archived=false'
+const LIST_REQUEST = 'GET /site/workspaces/101/segments?page=1&pageSize=10'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const VIPS = {
@@ -106,11 +106,11 @@ test('an archive the server refuses names what uses the segment and keeps it', a
   await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
 })
 
-test('the archived control opens the archived view through the URL', async () => {
+test('the Archived chip filters the list through the URL', async () => {
   worker.use(handleSiteSegmentsList({ body: page([]) }))
 
   const { screen, router } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
-  await screen.getByText('Archived', { exact: true }).click()
+  await screen.getByRole('button', { name: 'Archived', exact: true }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({ archived: true })
   const canReturnToPreviousPage = router.history.canGoBack()
@@ -118,7 +118,7 @@ test('the archived control opens the archived view through the URL', async () =>
 })
 
 // An archived segment is read-only until it is restored: its menu offers no Edit.
-test('the archived view lists archived segments and restores one', async () => {
+test('the archived filter lists archived segments and restores one', async () => {
   const flags: (string | null)[] = []
   const restored: string[] = []
   worker.use(

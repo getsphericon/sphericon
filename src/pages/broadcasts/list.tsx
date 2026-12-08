@@ -5,7 +5,6 @@ import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@t
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
@@ -49,24 +48,15 @@ export function BroadcastsListPage() {
   const cancelBroadcast = useCancelBroadcast(workspaceId)
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const search = broadcastsRoute.useSearch()
-  const { archived } = search
   const routeNavigate = broadcastsRoute.useNavigate()
-  // A change of the view keeps the filters and starts again from the first page.
-  const changeFilter = (patch: Partial<ReturnType<typeof broadcastsRoute.useSearch>>) =>
-    void routeNavigate({
-      search: (prev) => ({ ...prev, ...patch, page: 1 }),
-      replace: true,
-    })
-  const empty = archived
-    ? { title: t(($) => $.broadcasts.noArchived) }
-    : {
-        title: t(($) => $.broadcasts.noRecords),
-        action: (
-          <Button variant="default" onClick={openCreate}>
-            {t(($) => $.broadcasts.addBroadcast)}
-          </Button>
-        ),
-      }
+  const empty = {
+    title: t(($) => $.broadcasts.noRecords),
+    action: (
+      <Button variant="default" onClick={openCreate}>
+        {t(($) => $.broadcasts.addBroadcast)}
+      </Button>
+    ),
+  }
 
   return (
     <Stack flex={1}>
@@ -79,12 +69,6 @@ export function BroadcastsListPage() {
         collection={t(($) => $.nav.broadcasts)}
         pageHeader={{
           add: <AddButton label={t(($) => $.broadcasts.addBroadcast)} onClick={openCreate} />,
-          view: (
-            <ArchiveViewControl
-              archived={archived}
-              onChange={(next) => changeFilter({ archived: next })}
-            />
-          ),
           toolbar: (
             <>
               <DataGrid.SelectFilter
@@ -101,11 +85,13 @@ export function BroadcastsListPage() {
                   label: t(($) => $.broadcasts.status[value]),
                 }))}
               />
+              <DataGrid.ToggleFilter column="archived" />
             </>
           ),
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.broadcasts.searchPlaceholder)} />,
         }}
         empty={empty}
+        columnVisibility={{ archived: false }}
         rowClick={{ link: broadcastReport }}
         columns={[
           {
@@ -142,6 +128,14 @@ export function BroadcastsListPage() {
             header: t(($) => $.broadcasts.recipientsLabel),
             meta: { align: 'end' },
             cell: ({ row: { original: record } }) => record.stats.recipientsTotal,
+          },
+          {
+            // Filters by, not shown: the grid's toggle chip lists the archived broadcasts instead of
+            // the kept ones (archivableSearch).
+            id: 'archived',
+            accessorFn: (record) => Boolean(record.archivedAt),
+            header: t(($) => $.archive.archived),
+            filterFn: 'equals',
           },
           {
             id: 'actions',

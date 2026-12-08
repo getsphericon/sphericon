@@ -40,7 +40,7 @@ interface TextSearch extends Paged {
 }
 
 interface Archivable extends Paged {
-  archived: boolean
+  archived?: true | undefined
 }
 
 const paging = (search: Paged, pageSize = 10) => ({ page: search.page, pageSize })
@@ -54,7 +54,7 @@ export const automationsListQuery = (
     path: { workspaceId },
     query: {
       ...paging(search),
-      archived: search.archived,
+      ...(search.archived && { archived: true }),
       ...(search.search && { search: search.search }),
       ...(search.state && { state: search.state }),
       ...(search.sort && { sort: search.sort }),
@@ -71,7 +71,7 @@ export const broadcastsListQuery = (
     path: { workspaceId },
     query: {
       ...paging(search),
-      archived: search.archived,
+      ...(search.archived && { archived: true }),
       ...(search.search && { search: search.search }),
       ...(search.channel && { channel: search.channel }),
       ...(search.status && { status: search.status }),
@@ -128,7 +128,7 @@ export const segmentsListQuery = (workspaceId: string, search: Archivable & Text
     query: {
       ...paging(search),
       ...(search.search && { search: search.search }),
-      archived: search.archived,
+      ...(search.archived && { archived: true }),
     },
   })
 
@@ -146,13 +146,13 @@ export const skippedEntriesListQuery = (
 // The list grows by itself (bounces, complaints), so it pages on the server.
 export const suppressionsListQuery = (
   workspaceId: string,
-  search: TextSearch & { lifted: boolean },
+  search: TextSearch & { lifted?: true | undefined },
 ) =>
   siteSuppressionsListOptions({
     path: { workspaceId },
     query: {
       ...paging(search, 20),
-      lifted: search.lifted,
+      ...(search.lifted && { lifted: true }),
       ...(search.search && { search: search.search }),
     },
   })

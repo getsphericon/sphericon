@@ -12,7 +12,6 @@ import {
 import { linkOptions, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
@@ -119,14 +118,14 @@ export function AutomationsListPage() {
   })
 
   const search = automationsRoute.useSearch()
-  const { archived, sort, direction } = search
+  const { sort, direction } = search
   const routeNavigate = automationsRoute.useNavigate()
   const automationReport = (record: { id: string }) =>
     linkOptions({ to: automationsReportRoute.to, params: { workspaceId, automationId: record.id } })
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
 
-  // A change of the view, a filter or the order changes only its own keys of the search and
-  // starts again from the first page.
+  // A change of the order changes only its own keys of the search and starts again from the first
+  // page.
   type ListSearch = ReturnType<typeof automationsRoute.useSearch>
   const changeSearch = (patch: Partial<ListSearch>) =>
     void routeNavigate({
@@ -150,18 +149,14 @@ export function AutomationsListPage() {
     })
   }
 
-  // The archived view is another place, not the list to create in, so its empty state invites
-  // nothing (docs/standards/ui.md, "Empty states").
-  const empty = archived
-    ? { title: t(($) => $.automations.noArchivedRecords) }
-    : {
-        title: t(($) => $.automations.noRecords),
-        action: (
-          <Button variant="default" onClick={openCreate}>
-            {t(($) => $.automations.addAutomation)}
-          </Button>
-        ),
-      }
+  const empty = {
+    title: t(($) => $.automations.noRecords),
+    action: (
+      <Button variant="default" onClick={openCreate}>
+        {t(($) => $.automations.addAutomation)}
+      </Button>
+    ),
+  }
 
   // A row's actions in the order of docs/standards/ui.md: view, edit, the others. Publish and
   // Deactivate follow the detail page's DraftControls (draftState), so an active automation with
@@ -258,20 +253,17 @@ export function AutomationsListPage() {
         collection={t(($) => $.nav.automations)}
         pageHeader={{
           add: <AddButton label={t(($) => $.automations.addAutomation)} onClick={openCreate} />,
-          view: (
-            <ArchiveViewControl
-              archived={archived}
-              onChange={(next) => changeSearch({ archived: next })}
-            />
-          ),
           toolbar: (
-            <DataGrid.SelectFilter
-              column="state"
-              data={zSiteAutomationState.options.map((value) => ({
-                value,
-                label: t(($) => $.automations.state[value]),
-              }))}
-            />
+            <>
+              <DataGrid.SelectFilter
+                column="state"
+                data={zSiteAutomationState.options.map((value) => ({
+                  value,
+                  label: t(($) => $.automations.state[value]),
+                }))}
+              />
+              <DataGrid.ToggleFilter column="archived" />
+            </>
           ),
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.automations.searchPlaceholder)} />,
         }}
@@ -281,6 +273,7 @@ export function AutomationsListPage() {
           onChange: changeSort,
         }}
         empty={empty}
+        columnVisibility={{ archived: false }}
         rowClick={{ link: automationReport }}
         columns={[
           {
@@ -323,6 +316,14 @@ export function AutomationsListPage() {
             header: t(($) => $.automations.createdLabel),
             enableSorting: true,
             cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
+          },
+          {
+            // Filters by, not shown: the grid's toggle chip lists the archived automations instead of
+            // the kept ones (archivableSearch).
+            id: 'archived',
+            accessorFn: (record) => Boolean(record.archivedAt),
+            header: t(($) => $.archive.archived),
+            filterFn: 'equals',
           },
           {
             id: 'actions',

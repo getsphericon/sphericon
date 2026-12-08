@@ -31,13 +31,14 @@ export const PAGED_DEFAULTS = { page: 1 }
 
 export const listTextSearch = z.object({ search: z.coerce.string().optional().catch(undefined) })
 
-// The search of a list with an archived view (ArchiveViewControl): the archived rows are shown
-// while `archived` is set.
-export const archivableSearch = pagedSearch.extend({
-  archived: z.boolean().default(false).catch(false),
-})
+// The filter of a grid's DataGrid.ToggleFilter chip, which sets its column's filter to true and
+// clears it: absent is the list without it, and anything but true is dropped, so the grid never
+// holds a filter its chip does not show.
+export const toggleFilterParam = z.literal(true).optional().catch(undefined)
 
-export const ARCHIVABLE_DEFAULTS = { ...PAGED_DEFAULTS, archived: false }
+// The search of a list of archivable resources: `archived` is the filter of its hidden column
+// `archived`, whose chip lists the archived rows instead of the kept ones.
+export const archivableSearch = pagedSearch.extend({ archived: toggleFilterParam })
 
 // The search of a move to another page of a paged list.
 export const withPage =

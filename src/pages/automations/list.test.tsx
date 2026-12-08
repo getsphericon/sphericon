@@ -35,7 +35,7 @@ import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: '101' })
-const LIST_REQUEST = 'GET /site/workspaces/101/automations?page=1&pageSize=10&archived=false'
+const LIST_REQUEST = 'GET /site/workspaces/101/automations?page=1&pageSize=10'
 
 const PUBLISH_DIALOG = 'Publish this automation?'
 
@@ -320,19 +320,23 @@ test('deactivating an active automation asks first, then calls the API', async (
   await expect.element(screen.getByText('Automation deactivated')).toBeInTheDocument()
 })
 
-test('the archived control opens the archived view through the URL', async () => {
+test('the Archived chip filters the list through the URL, and a second press clears it', async () => {
   worker.use(handleSiteAutomationsList({ body: page([]) }))
 
   const { screen, router } = await renderWithRouter(
     <AutomationsListPage />,
     withSearch(LIST_ROUTE, { name: 'flow', page: '2' }),
   )
-  await screen.getByText('Archived', { exact: true }).click()
+  const chip = screen.getByRole('button', { name: 'Archived', exact: true })
+  await chip.click()
 
   await expect.poll(() => router.state.location.search).toEqual({ archived: true, name: 'flow' })
+  await expect.element(chip).toHaveAttribute('aria-pressed', 'true')
+  await chip.click()
+  await expect.poll(() => router.state.location.search).toEqual({ name: 'flow' })
 })
 
-test('the archived view lists archived automations and restores one', async () => {
+test('the archived filter lists archived automations and restores one', async () => {
   const flags: (string | null)[] = []
   const restored: string[] = []
   worker.use(
@@ -488,32 +492,15 @@ test('a sortable header orders the list; the default order is the plain URL', as
   await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
 })
 
-test('the archive selector starts the toolbar, before the search, at both widths', async () => {
-  worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  const checkWidth = async (width: number) => {
-    await browserPage.viewport(width, 800)
-    const view = screen.getByText('Current', { exact: true }).element().getBoundingClientRect()
-    const search = screen
-      .getByRole('textbox', { name: 'Search by name' })
-      .element()
-      .getBoundingClientRect()
-    // On a narrow screen the toolbar wraps the search under the selector.
-    expect(view.top < search.top || view.left < search.left).toBe(true)
-  }
-  await checkWidth(1280)
-  await checkWidth(390)
-})
-
-// The whole app, as a person switches views: the route's loader reads the archived list, so the
-// current rows stay on screen until it is in, and the page asks for each list once.
-test('switching to the archived view keeps the current rows until the archived list is in', async () => {
+// The whole app, as a person presses the Archived chip: the route's loader reads the archived
+// list, so the kept rows stay on screen until it is in, and the page asks for each list once.
+test('the Archived chip keeps the kept rows until the archived list is in', async () => {
   const gate = requestGate()
   const requests: string[] = []
-  // The list of each view, answered once it is ready: the archived one is held until the test
+  // The list of each filter, answered once it is ready: the archived one is held until the test
   // lets it go.
   const views = new Map<string | null, { list: object; ready: () => unknown }>([
-    ['false', { list: page([WELCOME]), ready: () => undefined }],
+    [null, { list: page([WELCOME]), ready: () => undefined }],
     ['true', { list: page([{ ...NURTURE, archivedAt: NOW }]), ready: gate.hold }],
   ])
   worker.use(
@@ -529,7 +516,7 @@ test('switching to the archived view keeps the current rows until the archived l
   const current = browserPage.getByRole('row', { name: /Welcome flow/ })
   await expect.element(current).toBeVisible()
 
-  await browserPage.getByText('Archived', { exact: true }).click()
+  await browserPage.getByRole('button', { name: 'Archived', exact: true }).click()
   await gate.received
   try {
     await expect.element(current).toBeVisible()

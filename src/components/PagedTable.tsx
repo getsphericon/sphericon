@@ -56,7 +56,7 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   rowClick: NoInfer<RowClick<TPage['items'][number]>>
   // A list that is the whole page puts its page header here (Cloudscape's full-page table): the
   // collection's name is the page title with `add` (an AddButton, AddButtonLink or AddSplitButton) beside
-  // it, so the table does not repeat the title. The view and search share the table toolbar.
+  // it, so the table does not repeat the title. The search and filters share the table toolbar.
   pageHeader?: PageHeaderSlots | undefined
   // The order the server sorts the whole collection in, from the route's search, and the change of
   // it from a sortable column's header; a new order starts again from the first page.
@@ -83,7 +83,6 @@ interface PageHeaderSlots {
   // The actions on the table besides Refresh (an export of its rows), each a TableToolbarAction
   // in its toolbar.
   tableActions?: ReactNode
-  view?: ReactNode
   search?: ReactNode
   toolbar?: ReactNode
 }
@@ -94,7 +93,7 @@ interface PageHeaderSlots {
 // rows on the first load, and the rows it has under its loading bar while another page, order or
 // filter loads (TanStack Query's keepPreviousData). Only a failed first load is the boundary's. The page, the order and the filters live
 // in the route's search, so they are linkable and Back returns to them; the grid holds none of its
-// own. A link that changes the list (a filter, the archived view) sets the first page, which the
+// own. A link that changes the list (a filter, the Archived chip) sets the first page, which the
 // route leaves out of the URL.
 export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey>({
   collection,
@@ -292,7 +291,7 @@ function serverPage(
 
 // The toolbar above the rows, its items the grid toolbar's own, which wraps them on a narrow
 // screen. A full-page list puts its page header above the grid, the collection's name as the title
-// and the add control at its right, then this toolbar: view, search and filters at the left, the
+// and the add control at its right, then this toolbar: search and filters at the left, the
 // table's actions as icons at the right (`tableActions`, Refresh), past the toolbar's spacer.
 // Embedded lists name the collection where the filters go. The grid's own Clear filters follows the
 // filters, shown while one is set.
@@ -307,7 +306,6 @@ function PagedTableToolbar({
 }) {
   return (
     <>
-      {pageHeader?.view}
       {pageHeader?.search}
       {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
       <DataGrid.ClearFilters />

@@ -237,9 +237,7 @@ export default interface Resources {
       "title": "Something went wrong"
     },
     "archive": {
-      "active": "Current",
-      "archived": "Archived",
-      "view": "List view"
+      "archived": "Archived"
     },
     "attention": {
       "actions": {
@@ -565,7 +563,6 @@ export default interface Resources {
       "movePathDown": "Move path down",
       "movePathUp": "Move path up",
       "nameLabel": "Name",
-      "noArchivedRecords": "No archived automations",
       "noEndEvent": "None",
       "noEnrollments": "No contacts enrolled yet",
       "noRecords": "No automations",
@@ -941,7 +938,6 @@ export default interface Resources {
       },
       "nameDescription": "For you and your team: recipients never see it",
       "nameLabel": "Name",
-      "noArchived": "No archived broadcasts",
       "noRecords": "No broadcasts yet",
       "progress": {
         "almostDone": "almost done",
@@ -2612,7 +2608,6 @@ export default interface Resources {
       "loadMoreContacts": "Load more contacts",
       "matchingContacts": "Matching contacts",
       "nameLabel": "Name",
-      "noArchived": "No archived segments",
       "noMatchingContacts": "No contacts match this segment",
       "noRecords": "No segments yet",
       "previewButton": "Preview segment",
@@ -3513,7 +3508,6 @@ export default interface Resources {
         "soft_bounce_run": "Repeated soft bounces",
         "unsubscribed": "Unsubscribed"
       },
-      "showLifted": "Show lifted",
       "smsHint": "With its country code, such as +1",
       "smsLabel": "Phone number",
       "telegramHint": "The person's numeric user id, not the @username",

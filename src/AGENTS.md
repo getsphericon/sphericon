@@ -47,9 +47,9 @@
   A new page, view or filter is a navigation, and the router keeps the page on screen, rows or empty
   state, until the next list is in. A query that local state changes (a report's period) changes in
   `startTransition`. No `keepPreviousData` and no deferred copies: the old data under the new props
-  describes another list (the archived view's empty rows under the live list's add button).
+  describes another list (the archived filter's empty rows under the kept list's add button).
 - A paged list's page is its route's `page` search param: the route validates `pagedSearch`, or
-  `archivableSearch` for a list with an archived view (`src/searchSchemas.ts`). The page hands
+  `archivableSearch` for a list with an Archived chip (`src/searchSchemas.ts`). The page hands
   `PagedTable` its list query and a `withPage` navigation. A form a person can leave half-typed
   renders `LeaveDialog`.
 - **A search param at its default stays out of the URL**, so a page opened plainly keeps a bare URL

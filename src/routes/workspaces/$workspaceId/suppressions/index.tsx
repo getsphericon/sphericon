@@ -1,15 +1,19 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
-import { z } from 'zod'
 
-import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
+import {
+  listTextSearch,
+  pagedSearch,
+  PAGED_DEFAULTS,
+  toggleFilterParam,
+} from '../../../../searchSchemas.ts'
 import { suppressionsListQuery } from '../../../../utils/listQueries.ts'
 import { preload } from '../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/suppressions/')({
-  validateSearch: pagedSearch
-    .extend(listTextSearch.shape)
-    .extend({ lifted: z.boolean().default(false).catch(false) }),
-  search: { middlewares: [stripSearchParams({ ...PAGED_DEFAULTS, lifted: false })] },
+  // The grid state of the list, so it is linkable: `lifted` is the chip that lists the lifted
+  // suppressions instead of the active ones. Absent is the active list.
+  validateSearch: pagedSearch.extend(listTextSearch.shape).extend({ lifted: toggleFilterParam }),
+  search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => search,
   // The page's list, loaded before the page shows it: a new search keeps the page on screen until
   // its list is in.

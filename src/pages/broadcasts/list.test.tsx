@@ -17,7 +17,7 @@ import { worker } from '../../test/worker.ts'
 import { BroadcastsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: '101' })
-const LIST_REQUEST = 'GET /site/workspaces/101/broadcasts?page=1&pageSize=10&archived=false'
+const LIST_REQUEST = 'GET /site/workspaces/101/broadcasts?page=1&pageSize=10'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const STATS = {
@@ -225,7 +225,7 @@ const SENT = {
   stats: STATS,
 }
 
-test('the archived view lists archived broadcasts and restores one', async () => {
+test('the archived filter lists archived broadcasts and restores one', async () => {
   const flags: (string | null)[] = []
   const restored: string[] = []
   worker.use(
@@ -384,7 +384,7 @@ test('a cancelled broadcast shows how many it left unsent', async () => {
   await expect.element(table.getByText('12 not sent')).toBeInTheDocument()
 })
 
-test('one chip clears its column and Clear filters clears every chip, the view kept', async () => {
+test('one chip clears its column and Clear filters clears every chip, Archived too', async () => {
   worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT]))))
   const { screen, router } = await renderWithRouter(
     <BroadcastsListPage />,
@@ -403,9 +403,7 @@ test('one chip clears its column and Clear filters clears every chip, the view k
     .toEqual({ channel: ['email'], archived: true, extra: 'retained' })
   const clear = screen.getByRole('button', { name: 'Clear filters', exact: true })
   await clear.click()
-  await expect
-    .poll(() => router.state.location.search)
-    .toEqual({ archived: true, extra: 'retained' })
+  await expect.poll(() => router.state.location.search).toEqual({ extra: 'retained' })
   expect(router.state.location.pathname).toBe(pathname)
   await expect.element(clear).not.toBeInTheDocument()
 })

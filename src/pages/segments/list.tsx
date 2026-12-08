@@ -4,7 +4,6 @@ import { IconArchive, IconArchiveOff, IconEye, IconPencil } from '@tabler/icons-
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
@@ -40,19 +39,16 @@ export function SegmentsListPage() {
     errorTitle: t(($) => $.alerts.segmentRestoreErrorTitle),
   })
   const listSearch = segmentsRoute.useSearch()
-  const { archived } = listSearch
   const routeNavigate = segmentsRoute.useNavigate()
 
-  const empty = archived
-    ? { title: t(($) => $.segments.noArchived) }
-    : {
-        title: t(($) => $.segments.noRecords),
-        action: (
-          <ButtonLink variant="default" to={segmentsCreateRoute.to} params={{ workspaceId }}>
-            {t(($) => $.segments.addSegment)}
-          </ButtonLink>
-        ),
-      }
+  const empty = {
+    title: t(($) => $.segments.noRecords),
+    action: (
+      <ButtonLink variant="default" to={segmentsCreateRoute.to} params={{ workspaceId }}>
+        {t(($) => $.segments.addSegment)}
+      </ButtonLink>
+    ),
+  }
 
   return (
     <Stack flex={1}>
@@ -71,19 +67,10 @@ export function SegmentsListPage() {
               params={{ workspaceId }}
             />
           ),
-          view: (
-            <ArchiveViewControl
-              archived={archived}
-              onChange={(next) =>
-                void routeNavigate({
-                  search: (prev) => ({ ...prev, archived: next, page: 1 }),
-                  replace: true,
-                })
-              }
-            />
-          ),
+          toolbar: <DataGrid.ToggleFilter column="archived" />,
         }}
         empty={empty}
+        columnVisibility={{ archived: false }}
         rowClick={{ link: segmentDetail }}
         columns={[
           {
@@ -92,6 +79,14 @@ export function SegmentsListPage() {
             cell: ({ row: { original: record } }) => (
               <RowLink link={segmentDetail(record)}>{record.name}</RowLink>
             ),
+          },
+          {
+            // Filters by, not shown: the grid's toggle chip lists the archived segments instead of
+            // the kept ones (archivableSearch).
+            id: 'archived',
+            accessorFn: (record) => Boolean(record.archivedAt),
+            header: t(($) => $.archive.archived),
+            filterFn: 'equals',
           },
           {
             id: 'actions',
