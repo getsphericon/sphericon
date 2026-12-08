@@ -1,4 +1,4 @@
-import { Alert, Box, Button, List, Modal, Tabs } from '@mantine/core'
+import { Box, Button, Modal, Tabs } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconEye } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,7 @@ import type { SitePreviewEmailInput } from '../generated/site/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { getProblemFieldErrors } from '../utils/apiErrors.ts'
+import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { MessageFrame } from './MessageFrame.tsx'
 import { BlockSkeleton } from './Skeletons.tsx'
 
@@ -22,15 +23,15 @@ export function EmailPreview({ content }: { content: () => SitePreviewEmailInput
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const [opened, { open, close }] = useDisclosure(false)
-  // A refused render lists its reasons in the modal, as the refusal of a save of the same content
-  // would; any other failure is the toast.
+  // A refused render shows its reasons in the modal, each as the server words it for a person; the
+  // paths it lists them under are for a client, not for the person. Any other failure is the toast.
   const render = useResourceMutation({
     mutation: siteEmailPreviewRenderMutation(),
     invalidate: false,
     errorTitle: t(($) => $.emailEditor.previewFailedTitle),
     handleError: (error) => getProblemFieldErrors(error) !== undefined,
   })
-  const refused = Object.entries(getProblemFieldErrors(render.error) ?? {})
+  const reasons = Object.values(getProblemFieldErrors(render.error) ?? {}).flat()
 
   return (
     <>
@@ -48,14 +49,12 @@ export function EmailPreview({ content }: { content: () => SitePreviewEmailInput
       </Button>
       <Modal opened={opened} onClose={close} size="xl" title={t(($) => $.emailEditor.previewTitle)}>
         {render.isPending ? <BlockSkeleton /> : null}
-        {refused.length > 0 ? (
-          <Alert color="red" title={t(($) => $.emailEditor.previewRefusedTitle)}>
-            <List size="sm">
-              {refused.map(([path, messages]) => (
-                <List.Item key={path}>{`${path}: ${messages.join('; ')}`}</List.Item>
-              ))}
-            </List>
-          </Alert>
+        {reasons.length > 0 ? (
+          <ApiErrorAlert
+            error={render.error}
+            title={t(($) => $.emailEditor.previewRefusedTitle)}
+            message={reasons.join(' ')}
+          />
         ) : null}
         {render.data === undefined ? null : (
           <Tabs defaultValue="desktop">

@@ -301,21 +301,25 @@ test('the Preview shows the server render of the unsaved message at desktop and 
   expect(bodies).toEqual([])
 })
 
-// A document the server cannot render is refused as its save would be, and the Preview lists every
-// reason with the place it names.
-test('a refused Preview lists the reasons the server gave', async () => {
+// A document the server cannot render is refused as its save would be, and the Preview shows every
+// reason the server gave, worded for a person, not the paths it names them under.
+test('a refused Preview shows the reasons the server gave', async () => {
   worker.use(
     handleSiteEmailPreviewRender(() =>
       problem(422, {
         detail: 'The document is not valid',
-        errors: { 'doc[0].props.level': ['The heading level is not one of 1, 2 or 3'] },
+        errors: {
+          'doc[0].props.level': ['The heading level is not one of 1, 2 or 3.'],
+          'style.accentColor': ['The accent color is not a hex color.'],
+        },
       }),
     ),
   )
   const { screen } = await openEditor()
   await screen.getByRole('button', { name: 'Preview', exact: true }).click()
 
-  await expect
-    .element(screen.getByText('doc[0].props.level: The heading level is not one of 1, 2 or 3'))
-    .toBeVisible()
+  const alert = screen.getByRole('alert')
+  await expect.element(alert.getByText(/The heading level is not one of 1, 2 or 3/)).toBeVisible()
+  await expect.element(alert.getByText(/The accent color is not a hex color/)).toBeVisible()
+  await expect.element(alert).not.toHaveTextContent(/doc\[0\]/)
 })
