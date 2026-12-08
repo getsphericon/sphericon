@@ -45,5 +45,7 @@ test('shows when no Contacts acted on the selected day', async () => {
     <RecentActivityPage />,
     routeMount(Route, { workspaceId }),
   )
+  await expect.element(screen.getByText('Contact', { exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeVisible()
   await expect.element(screen.getByText('No contacts acted on this day')).toBeVisible()
 })
