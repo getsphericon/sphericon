@@ -157,7 +157,7 @@ function RuleDetail() {
             ) : null}
             <EditLink target={{ to: rulesEditRoute.to, params: { workspaceId, ruleId } }} />
             {/* A destructive action never stands in view: it is in the menu, even alone. */}
-            <ResourceActionsMenu label={t(($) => $.rules.actions)}>
+            <ResourceActionsMenu hasPrimaryAction label={t(($) => $.rules.actions)}>
               <Menu.Item
                 color="red"
                 leftSection={<IconTrash size={16} />}
