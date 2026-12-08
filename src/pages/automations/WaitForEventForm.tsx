@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
-import { shownError } from '../../forms/fieldState.ts'
+import { blurOf, shownError } from '../../forms/fieldState.ts'
 import { zMessageEngagement, zWaitForEventStepInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
@@ -134,7 +134,7 @@ export function WaitForEventForm({
                     : null
                 }
                 onChange={(id) => field.handleChange(id ?? '')}
-                onBlur={field.handleBlur}
+                onBlur={blurOf(field)}
                 error={shownError(field.state.meta)}
               />
             )}

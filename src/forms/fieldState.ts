@@ -24,6 +24,21 @@ export function shownError(meta: {
   return undefined
 }
 
+// blurOf is what a field hands its input as the blur: the field's handleBlur once its value has
+// changed, and nothing before. This is ours: handleBlur touches the field, and a touched field
+// shows its error (shownError). The error a blur shows comes up while the mouse button that took
+// the focus away is still down, so when that press is on the submit button, the error can push the
+// button from under it: the press ends beside it and no click fires (#2284). A field only left
+// shows its error on the submit, which touches every field, or when a page checks it
+// (validateField). A field that changed is touched already and shows its error while it is typed.
+export function blurOf(field: { state: { meta: { isDirty: boolean } }; handleBlur: () => void }) {
+  return () => {
+    if (field.state.meta.isDirty) {
+      field.handleBlur()
+    }
+  }
+}
+
 // numberOrNull is what a NumberInput's change hands the form. Mantine gives the number typed, or a
 // string while the input holds none ('' when blank, '-' half typed); the form holds null then, the
 // contract's "no number" (ADR 0206).
