@@ -1,9 +1,10 @@
-import { Stack } from '@mantine/core'
+import { NavLink, Stack } from '@mantine/core'
 import {
   IconArrowLeft,
   IconHistory,
   IconKey,
   IconLock,
+  IconMessages,
   IconRadar,
   IconRobot,
   IconSettings,
@@ -12,42 +13,40 @@ import {
   IconWorldWww,
 } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
+import { useMatches } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { zIntegrationChannel } from '../generated/site/zod.gen.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as aiAgentsRoute } from '../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as apiKeysRoute } from '../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as auditLogRoute } from '../routes/workspaces/$workspaceId/settings/audit-log.tsx'
 import { Route as domainsRoute } from '../routes/workspaces/$workspaceId/settings/domains.tsx'
-import { Route as emailRoute } from '../routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as generalRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
+import { Route as credentialsRoute } from '../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { Route as privacyRoute } from '../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { Route as securityRoute } from '../routes/workspaces/$workspaceId/settings/security.tsx'
-import { Route as smsRoute } from '../routes/workspaces/$workspaceId/settings/sms.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
-import { Route as telegramRoute } from '../routes/workspaces/$workspaceId/settings/telegram.tsx'
 import { Route as trackingRoute } from '../routes/workspaces/$workspaceId/settings/tracking.tsx'
 import { Route as webhooksRoute } from '../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { channelIcons } from '../utils/channelIcons.ts'
+import { channelRoutes } from '../utils/channelRoutes.ts'
 import { can } from '../utils/permissions.ts'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
 import type { WorkspaceNavPage } from './WorkspaceNavLink.tsx'
 
-// SettingsNavbar is the sidebar of the workspace settings area: a way back to the workspace plus
-// one link per settings page. It is flat, and its order is that of first setup (ADR 0220): what the
-// first sent email needs, in the Setup checklist's order (an Integration, then a Sending domain),
-// then what connects the Workspace to the site and to agents and tools, then control. Each Channel
-// with settings is an entry of its own. General is the area's index, so it is current only on
-// itself.
 export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
 
-  // The Audit log, Webhooks and Privacy requests are offered only to a member who holds their
-  // Permission; the API refuses everyone else.
-  const pages: (WorkspaceNavPage & { visible?: boolean })[] = [
+  const currentPage = useMatches({ select: (matches) => matches.at(-1)?.routeId })
+  const viewingChannel =
+    currentPage === credentialsRoute.id ||
+    zIntegrationChannel.options.some((channel) => channelRoutes[channel] === currentPage)
+
+  const pages: WorkspaceNavPage[] = [
     {
       route: overviewRoute,
       label: t(($) => $.settings.backToWorkspace),
@@ -61,25 +60,12 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
       exact: true,
     },
     { route: teamRoute, label: t(($) => $.settings.nav.team), icon: <IconUsers size={18} /> },
-    {
-      route: emailRoute,
-      label: t(($) => $.settings.integrations.channels.email),
-      icon: <channelIcons.email size={18} />,
-    },
+  ]
+  const settingsPages = [
     {
       route: domainsRoute,
       label: t(($) => $.settings.nav.domains),
       icon: <IconWorldWww size={18} />,
-    },
-    {
-      route: smsRoute,
-      label: t(($) => $.settings.integrations.channels.sms),
-      icon: <channelIcons.sms size={18} />,
-    },
-    {
-      route: telegramRoute,
-      label: t(($) => $.settings.integrations.channels.telegram),
-      icon: <channelIcons.telegram size={18} />,
     },
     {
       route: trackingRoute,
@@ -115,15 +101,37 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
       icon: <IconLock size={18} />,
       visible: can(workspace, 'contacts:erase'),
     },
-  ]
+  ].filter(({ visible = true }) => visible)
 
   return (
     <Stack gap={0}>
-      {pages
-        .filter(({ visible = true }) => visible)
-        .map((page) => (
-          <WorkspaceNavLink key={page.route.to} workspaceId={workspaceId} page={page} />
-        ))}
+      {pages.map((page) => (
+        <WorkspaceNavLink key={page.route.to} workspaceId={workspaceId} page={page} />
+      ))}
+      <NavLink
+        key={currentPage}
+        label={t(($) => $.settings.nav.channels)}
+        leftSection={<IconMessages size={18} />}
+        defaultOpened={viewingChannel}
+      >
+        {zIntegrationChannel.options.map((channel) => {
+          const Icon = channelIcons[channel]
+          return (
+            <WorkspaceNavLink
+              key={channel}
+              workspaceId={workspaceId}
+              page={{
+                route: { to: channelRoutes[channel] },
+                label: t(($) => $.settings.integrations.channels[channel]),
+                icon: <Icon size={18} />,
+              }}
+            />
+          )
+        })}
+      </NavLink>
+      {settingsPages.map((page) => (
+        <WorkspaceNavLink key={page.route.to} workspaceId={workspaceId} page={page} />
+      ))}
     </Stack>
   )
 }

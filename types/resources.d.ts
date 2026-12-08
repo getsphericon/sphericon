@@ -3017,6 +3017,7 @@ export default interface Resources {
         "aiAgents": "AI agents",
         "apiKeys": "API access",
         "auditLog": "Audit log",
+        "channels": "Channels",
         "domains": "Domains",
         "general": "General",
         "privacy": "Privacy requests",

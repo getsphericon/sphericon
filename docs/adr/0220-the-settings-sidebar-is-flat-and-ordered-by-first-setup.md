@@ -5,6 +5,8 @@ build: [2298]
 
 # The settings sidebar is flat and ordered by first setup
 
+[ADR 0221](0221-channel-settings-share-one-sidebar-group.md) revises the sidebar grouping.
+
 ## Context
 
 A Sending domain was three steps and a scroll away: Settings, the Channels index, Email, and below
