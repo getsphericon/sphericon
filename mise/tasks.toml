@@ -840,14 +840,23 @@ description = "go vet, the quick compile check, outside the heavy queue: of the 
 run = "node mise/scripts/check-vet.ts"
 
 ["check:be"]
-description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module, also the analyzers' own lint and tests and go.mod tidiness; pass packages after `--` to lint only them"
+description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its handwritten packages: not gen/, not ent/ but ent/schema), also the analyzers' own lint and tests and go.mod tidiness; pass packages after `--` to lint only them"
 depends = ["build:lint", "check:lint-pins"]
 usage = 'arg "[packages]" var=#true default="./..." help="packages to lint"'
 run = '''
 eval "set -- $usage_packages"
-heavy -- .bin/custom-gcl run --allow-serial-runners "$@"
 heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"
-[ "$*" = "./..." ] || exit 0
+if [ "$*" != "./..." ]; then
+  heavy -- .bin/custom-gcl run --allow-serial-runners "$@"
+  exit 0
+fi
+# The whole module is linted as its handwritten packages: everything but the generated trees, ogen's
+# gen/ and ent/ beside its input ent/schema. They are four fifths of the module's lines, and
+# golangci-lint drops every finding in a generated file yet still runs each linter over it
+# (whitespace alone is quadratic in a file's comments): a cold run on four cores takes 3 minutes
+# instead of 11. They are still loaded, as the dependencies of the rest.
+heavy -- .bin/custom-gcl run --allow-serial-runners \
+  $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/...
 (cd tools/analyzers && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./...)
 go mod tidy -diff
 (cd tools/analyzers && go mod tidy -diff)

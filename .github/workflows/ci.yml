@@ -41,8 +41,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # golangci-lint type-checks the whole module and its dependencies: about 20 minutes cold, a
-      # minute with the Go build cache and its own analysis cache restored.
+      # golangci-lint type-checks the whole module and its dependencies: minutes cold, a minute
+      # with the Go build cache and its own analysis cache restored.
       - name: Cache Go
         uses: $/.github/actions/go-cache
         with:
