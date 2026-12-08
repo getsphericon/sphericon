@@ -41,12 +41,7 @@ export function PropertyTagInsert({
   return (
     <Popover opened={opened} onChange={setOpened}>
       <Popover.Target>
-        <Button
-          variant="default"
-          size="xs"
-          disabled={disabled}
-          onClick={() => setOpened((open) => !open)}
-        >
+        <Button variant="default" disabled={disabled} onClick={() => setOpened((open) => !open)}>
           {t(($) => $.propertyTag.open)}
         </Button>
       </Popover.Target>
@@ -54,7 +49,6 @@ export function PropertyTagInsert({
         <Stack gap="xs">
           {sources.length > 1 ? (
             <Select
-              size="xs"
               label={t(($) => $.propertyTag.sourceLabel)}
               data={[...sources]}
               value={source}
@@ -64,7 +58,6 @@ export function PropertyTagInsert({
           ) : null}
           <Group gap="xs" align="flex-end">
             <TextInput
-              size="xs"
               label={t(($) => $.propertyTag.nameLabel)}
               description={t(($) => $.propertyTag.nameHint)}
               placeholder="amount"
@@ -73,7 +66,7 @@ export function PropertyTagInsert({
               // Made in the handler: onInsert may read a caret ref, which render must not.
               onKeyDown={(event) => getHotkeyHandler([['Enter', insert]])(event)}
             />
-            <Button size="xs" disabled={tag === null} onClick={insert}>
+            <Button disabled={tag === null} onClick={insert}>
               {t(($) => $.propertyTag.insert)}
             </Button>
           </Group>

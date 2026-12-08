@@ -29,7 +29,7 @@ export function MessageFrame({ html, title }: { html: string; title: string }) {
           <Text size="sm" c="dimmed">
             {t(($) => $.remoteImages.hidden)}
           </Text>
-          <Button variant="default" size="xs" onClick={() => setShown(true)}>
+          <Button variant="default" onClick={() => setShown(true)}>
             {t(($) => $.remoteImages.show)}
           </Button>
         </Group>

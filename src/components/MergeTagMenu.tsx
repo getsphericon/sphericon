@@ -23,7 +23,7 @@ export function MergeTagMenu({
     <Group gap="xs">
       <Menu>
         <Menu.Target>
-          <Button variant="default" size="xs" disabled={disabled}>
+          <Button variant="default" disabled={disabled}>
             {t(($) => $.mergeTagMenu.insert)}
           </Button>
         </Menu.Target>

@@ -57,7 +57,7 @@ export function InsertImage({
 
   return (
     <>
-      <Button variant="default" size="xs" disabled={disabled} onClick={open}>
+      <Button variant="default" disabled={disabled} onClick={open}>
         {t(($) => $.insertImage.open)}
       </Button>
       <Modal opened={opened} onClose={close} title={t(($) => $.insertImage.title)}>
