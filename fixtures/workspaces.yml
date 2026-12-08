@@ -1,7 +1,7 @@
 # Each Workspace has its standing in workspace_standing.yml (ADR 0168): a new one here takes a row
 # there.
 # Every Workspace has a postal address, so its marketing email can be armed (ADR 0156); a test of
-# the gate clears it first.
+# the gate clears it first. Sandbox alone has none: it is a Workspace as its creation leaves it.
 - id: 1 # fixture: Acme
   revision: 1
   name: Acme
@@ -195,6 +195,38 @@
   postal_postal_code: '62701'
   created_at: '{{daysAgo 120}}'
   updated_at: '{{daysAgo 120}}'
+# Maya's other Workspaces, so that signing in as her in the dev stack shows each role and the
+# starting state: Lakeside is Ana's and Maya is its admin, Orbit is Milo's and Maya is its
+# member, each with a few Contacts; Sandbox is Maya's own and holds only what its creation writes
+# (workspaces.Module.CreateIn).
+- id: 21 # fixture: Lakeside
+  revision: 1
+  name: 'Lakeside'
+  collect_key: 'omck_test_lakeside_collect_key'
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '{{daysAgo 90}}'
+  updated_at: '{{daysAgo 90}}'
+- id: 22 # fixture: Orbit
+  revision: 1
+  name: 'Orbit'
+  collect_key: 'omck_test_orbit_collect_key'
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 23 # fixture: Sandbox
+  revision: 1
+  name: 'Sandbox'
+  collect_key: 'omck_test_sandbox_collect_key'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
 # --- Eligibility and segment scenarios (#555). Each scenario owns a Workspace, so its rows never move another suite's counts. ---
 # Requires confirmed opt-in (ADR 0013): the eligibility matrix with the confirmation gate on.
 - id: 55 # fixture: Lumon

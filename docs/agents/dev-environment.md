@@ -151,7 +151,9 @@ reopens both when one was closed; `dev:down` and `worktrees:rm` close them. Anyw
 included, nothing changes. `SPHERICON_DEV_PANES=0` turns it off inside Rex.
 
 **Signing in.** Every seeded user's password is `password`; the demo Workspace (`/workspaces/20`) is
-`maya@brightpath.example`'s. `mise run db:seed` reloads `fixtures/` into the running stack.
+`maya@brightpath.example`'s. Maya is also the admin of Lakeside (`/workspaces/21`), a member of
+Orbit (`/workspaces/22`) and the owner of Sandbox (`/workspaces/23`), a Workspace as its creation
+leaves it. `mise run db:seed` reloads `fixtures/` into the running stack.
 
 **A public URL for the running stack.** `mise run dev:tunnel` opens a Cloudflare Quick Tunnel
 (`cloudflared`, no account) to this checkout's Caddy and prints a random

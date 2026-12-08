@@ -1116,6 +1116,52 @@
   workspace_id: 20
   created_at: '{{hoursAgo 240}}'
   updated_at: '{{hoursAgo 240}}'
+# Lakeside (workspace 21, Maya an admin) and Orbit (workspace 22, Maya a member): a few Contacts each,
+# so that neither shows the starting state, which Sandbox (workspace 23) shows.
+- id: 21101
+  revision: 1
+  email: 'hana.sato@lakeside.example'
+  first_name: 'Hana'
+  last_name: 'Sato'
+  source: 'manual'
+  workspace_id: 21
+  created_at: '{{daysAgo 80}}'
+  updated_at: '{{daysAgo 80}}'
+- id: 21102
+  revision: 1
+  email: 'oscar.lind@lakeside.example'
+  first_name: 'Oscar'
+  last_name: 'Lind'
+  source: 'api'
+  workspace_id: 21
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 21103
+  revision: 1
+  email: 'irene.duarte@lakeside.example'
+  first_name: 'Irene'
+  source: 'manual'
+  workspace_id: 21
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 22101
+  revision: 1
+  email: 'tomas.novak@orbit.example'
+  first_name: 'Tomas'
+  last_name: 'Novak'
+  source: 'manual'
+  workspace_id: 22
+  created_at: '{{daysAgo 50}}'
+  updated_at: '{{daysAgo 50}}'
+- id: 22102
+  revision: 1
+  email: 'priya.raman@orbit.example'
+  first_name: 'Priya'
+  last_name: 'Raman'
+  source: 'api'
+  workspace_id: 22
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
 # Eligibility matrix (#555): one Contact per opt-out state, in a Workspace with the confirmation gate on (Lumon) and one with it off (Tyrell).
 # The clean, unsubscribed-from-everything and confirmed ones also have a phone, for the same states on
 # sms (#1037): no Confirmation, a Confirmation with an opt-out of everything, a Confirmation.

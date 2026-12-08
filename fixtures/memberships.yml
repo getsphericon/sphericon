@@ -190,6 +190,43 @@
   role: 'member'
   created_at: '{{daysAgo 115}}'
   updated_at: '{{daysAgo 115}}'
+# Maya's other Workspaces (workspaces.yml): Ana owns Lakeside and Maya is its admin, Milo owns Orbit
+# and Maya is its member, and Maya owns Sandbox, which she created.
+- id: 20003
+  source: creator
+  user_id: 20001
+  workspace_id: 21
+  role: 'owner'
+  created_at: '{{daysAgo 90}}'
+  updated_at: '{{daysAgo 90}}'
+- id: 20004
+  source: invitation
+  user_id: 20000
+  workspace_id: 21
+  role: 'admin'
+  created_at: '{{daysAgo 85}}'
+  updated_at: '{{daysAgo 85}}'
+- id: 20005
+  source: creator
+  user_id: 20002
+  workspace_id: 22
+  role: 'owner'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 20006
+  source: invitation
+  user_id: 20000
+  workspace_id: 22
+  role: 'member'
+  created_at: '{{daysAgo 55}}'
+  updated_at: '{{daysAgo 55}}'
+- id: 20007
+  source: creator
+  user_id: 20000
+  workspace_id: 23
+  role: 'owner'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
 
 # Pat (a Passkey, no Second factor) is a member of Globex.
 - id: 23 # fixture: GlobexPatMembership
