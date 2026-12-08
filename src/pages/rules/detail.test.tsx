@@ -122,7 +122,7 @@ test('combines an Event filter and Action search across pages and clears an empt
 
   await screen.getByRole('button', { name: 'Event', exact: true }).click()
   await screen.getByRole('radio', { name: 'signed_up' }).click()
-  await expect.element(screen.getByRole('cell', { name: 'signed_up' })).toBeVisible()
+  await expect.element(screen.getByRole('cell', { name: 'signed_up Custom event' })).toBeVisible()
   const search = screen.getByPlaceholder('Search actions')
   await search.fill('nothing like this')
   await expect.element(screen.getByText('No matching records')).toBeVisible()
@@ -142,7 +142,9 @@ test('shows the rule and each Firing with its Event, Contact and every Action re
   await expect.element(screen.getByRole('heading', { name: 'Tag signups' })).toBeInTheDocument()
   await expect.element(screen.getByRole('heading', { name: 'Run history', level: 4 })).toBeVisible()
   await expectAccessible()
-  await expect.element(screen.getByRole('cell', { name: 'signed_up' })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('cell', { name: 'signed_up Custom event' }))
+    .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: testId(33) }))
     .toHaveAttribute('href', `/workspaces/101/contacts/${testId(33)}`)
@@ -323,7 +325,9 @@ test('a deleted rule is shown as deleted with its firings and offers no change',
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
 
   await expect.element(screen.getByText('Deleted', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByRole('cell', { name: 'signed_up' })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('cell', { name: 'signed_up Custom event' }))
+    .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()

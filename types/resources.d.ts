@@ -51,6 +51,7 @@ export default interface Resources {
       "broadcast": "Broadcast",
       "captured": "Captured, not delivered",
       "createdAt": "Recorded at",
+      "customEvent": "Custom event",
       "details": "Event details",
       "live": "Live",
       "loadErrorTitle": "Failed to load activity",

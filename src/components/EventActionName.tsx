@@ -2,6 +2,7 @@ import { Badge, Tooltip } from '@mantine/core'
 import type { MantineColor } from '@mantine/core'
 import { Fragment } from 'react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useEventActionLabel } from '../hooks/useEventActionLabel.ts'
 import { ActionCell, ActionName, ActionOption, ActionTitle } from './ActionName.tsx'
@@ -13,11 +14,16 @@ export function EventActionName({ action }: { action: string }) {
 }
 
 // EventActionCell shows an Event action in a table's cell (ActionCell): a System event by its words
-// with its code under them, a customer's own action by its code. `children` replaces the first line,
-// an EventActionTitle in a link.
+// with its code under them, a customer's own action by its code with "Custom event" under it.
+// `children` replaces the first line, an EventActionTitle in a link.
 export function EventActionCell({ action, children }: { action: string; children?: ReactNode }) {
+  const { t } = useTranslation()
   return (
-    <ActionCell action={action} label={useEventActionLabel()(action)}>
+    <ActionCell
+      action={action}
+      label={useEventActionLabel()(action)}
+      caption={t(($) => $.activity.customEvent)}
+    >
       {children}
     </ActionCell>
   )
@@ -25,7 +31,7 @@ export function EventActionCell({ action, children }: { action: string; children
 
 // EventActionTitle is the first line of an EventActionCell, for a cell that wraps it in a link.
 export function EventActionTitle({ action }: { action: string }) {
-  return <ActionTitle action={action} label={useEventActionLabel()(action)} />
+  return <ActionTitle label={useEventActionLabel()(action)} />
 }
 
 // EventActionNames shows several actions in a row, separated by commas.
