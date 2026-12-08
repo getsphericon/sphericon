@@ -176,3 +176,26 @@ test('a member sees whether confirmed opt-in is on and cannot change it', async 
     .element(screen.getByRole('switch', { name: 'Require confirmed opt-in' }))
     .not.toBeInTheDocument()
 })
+
+test('a From address the browser refuses shows its error and is not saved', async () => {
+  const sent: SiteUpdateConfirmationEmailInput[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace()] }),
+    handleSiteWorkspacesGetConfirmationEmail({ body: email() }),
+    handleSiteWorkspacesUpdateConfirmationEmail(async ({ request }) => {
+      sent.push(await request.json())
+      return HttpResponse.json(email())
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
+
+  await screen.getByRole('button', { name: 'Edit confirmation email' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Confirmation email' })
+  await dialog.getByLabelText(/^From address/).fill('user@foo-.example')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .element(dialog.getByLabelText(/^From address/))
+    .toHaveAccessibleDescription(/^Invalid email address/)
+  expect(sent).toEqual([])
+})

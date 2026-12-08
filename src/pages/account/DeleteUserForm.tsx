@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
-import { emailAddress } from '../../forms/emailAddress.ts'
+import { emailAddressOf } from '../../forms/emailAddress.ts'
 import { requiredText } from '../../forms/requiredText.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -14,6 +14,7 @@ import {
   siteUserDeleteUserMutation,
   siteWorkspacesListDeletedOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { zSiteDeleteUserInput, zSiteDeleteUserLinkInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
@@ -54,7 +55,7 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
     // Second factor.
     validators: {
       onChange: z.object({
-        email: emailAddress,
+        email: emailAddressOf(zSiteDeleteUserInput.shape.email),
         currentPassword: token === undefined ? requiredText : z.string(),
         code: statusQuery.data?.enabled ? requiredText : z.string(),
       }),
@@ -131,7 +132,9 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { email: '' },
-    validators: { onChange: z.object({ email: emailAddress }) },
+    validators: {
+      onChange: z.object({ email: emailAddressOf(zSiteDeleteUserLinkInput.shape.email) }),
+    },
     onSubmit: ({ value }) => save(value),
   })
 

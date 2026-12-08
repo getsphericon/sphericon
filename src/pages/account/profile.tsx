@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { emailAddress } from '../../forms/emailAddress.ts'
+import { emailAddressOf } from '../../forms/emailAddress.ts'
 import { requiredText } from '../../forms/requiredText.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -19,7 +19,11 @@ import {
   siteUserUpdateMeMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateMeInput, zUserName } from '../../generated/site/zod.gen.ts'
+import {
+  zSiteEmailChangeInput,
+  zSiteUpdateMeInput,
+  zUserName,
+} from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { resolveLocale } from '../../i18n.ts'
@@ -168,7 +172,12 @@ function EmailForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { newEmail: '', currentPassword: '' },
-    validators: { onChange: z.object({ newEmail: emailAddress, currentPassword: requiredText }) },
+    validators: {
+      onChange: z.object({
+        newEmail: emailAddressOf(zSiteEmailChangeInput.shape.newEmail),
+        currentPassword: requiredText,
+      }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const changeMutation = useResourceMutation({
