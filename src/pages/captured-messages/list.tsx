@@ -48,6 +48,7 @@ export function CapturedMessagesListPage() {
           tableActions: (
             <TableToolbarAction
               label={t(($) => $.capturedMessages.deleteAll)}
+              size="grid-toolbar"
               icon={<IconTrash size={16} />}
               loading={deleteAll.isPending}
               onClick={() => {

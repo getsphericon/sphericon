@@ -312,7 +312,7 @@ function PagedTableToolbar({
       {/* The grid toolbar's own spacer, which its default toolbar puts before its actions. */}
       <div data-toolbar-spacer />
       {pageHeader?.tableActions}
-      <TableRefresh queryKey={queryKey} />
+      <TableRefresh queryKey={queryKey} size="grid-toolbar" />
     </>
   )
 }

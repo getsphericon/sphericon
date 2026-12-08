@@ -143,6 +143,7 @@ function CustomFieldsTable({
           <div data-toolbar-spacer />
           <TableRefresh
             queryKey={siteCustomFieldsListOptions({ path: { workspaceId } }).queryKey}
+            size="grid-toolbar"
           />
         </DataGrid.Toolbar>
       </DataTable>

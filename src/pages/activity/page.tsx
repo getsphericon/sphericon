@@ -241,8 +241,8 @@ export function ActivityPage() {
               />
               <ActiveTableFilters filters={filters} />
               <Group ml="auto" gap="xs" wrap="nowrap">
-                <RouteFilterReset />
-                <TableRefresh queryKey={listOptions.queryKey} />
+                <RouteFilterReset size="grid-toolbar" />
+                <TableRefresh queryKey={listOptions.queryKey} size="grid-toolbar" />
               </Group>
             </Group>
           </DataGrid.Toolbar>

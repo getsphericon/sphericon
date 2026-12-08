@@ -171,6 +171,7 @@ export function ContactsListPage() {
           tableActions: can(workspace, 'contacts:export') && (
             <TableToolbarAction
               label={t(($) => $.contactCsvExport.action)}
+              size="grid-toolbar"
               icon={<IconDownload size={16} />}
               onClick={openExport}
             />

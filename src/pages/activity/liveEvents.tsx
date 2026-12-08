@@ -116,11 +116,13 @@ export function LiveEventsPage() {
               data={zSiteTrackingOutcome.options}
             />
             <FilterTextInput
+              size="grid-toolbar"
               placeholder={t(($) => $.activity.action)}
               value={filters.action ?? ''}
               onChange={(e) => update({ action: e.currentTarget.value || undefined })}
             />
             <FilterTextInput
+              size="grid-toolbar"
               w={200}
               placeholder={t(($) => $.liveEvents.identifier)}
               value={filters.identifier ?? ''}
