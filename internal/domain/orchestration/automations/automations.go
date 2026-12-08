@@ -133,13 +133,26 @@ type stepRefusalError struct {
 	detail  string
 	bound   *validation.RefusalError
 	boundAt string
+	// content is the refusal of an email step's content (refuseContent): every reason under its
+	// path in the Step, each named as the Step's.
+	content *validation.FieldsError
 }
 
 func (e *stepRefusalError) Error() string { return e.refusal().Error() }
-func (e *stepRefusalError) Unwrap() error { return e.refusal() }
+
+// Unwrap is the refusal, and ErrInvalidStep for the refusal of a step's content, which is the
+// fields the content refused.
+func (e *stepRefusalError) Unwrap() []error {
+	if e.content != nil {
+		return []error{e.refusal(), ErrInvalidStep}
+	}
+	return []error{e.refusal()}
+}
 
 func (e *stepRefusalError) refusal() error {
 	switch {
+	case e.content != nil:
+		return e.contentRefusal()
 	case e.bound != nil && e.field == "":
 		return e.bound
 	case e.bound != nil:
@@ -148,6 +161,27 @@ func (e *stepRefusalError) refusal() error {
 		return ErrInvalidStep.With(e.detail)
 	}
 	return ErrInvalidStep.On(e.field).With(e.detail)
+}
+
+// contentRefusal is the refusal of the step's content, each field at its path within the Step's
+// location in the request, each reason after the Step's name.
+func (e *stepRefusalError) contentRefusal() *validation.FieldsError {
+	refused := &validation.FieldsError{Fields: make([]validation.FieldRefusal, len(e.content.Fields))}
+	for i, f := range e.content.Fields {
+		if e.field != "" {
+			f.Name = e.field + "." + f.Name
+		}
+		f.Messages = lo.Map(f.Messages, func(reason string, _ int) string { return e.detail + ": " + reason })
+		refused.Fields[i] = f
+	}
+	return refused
+}
+
+// refuseContent is the refusal of an email step's content (emailrender.Build): every field it
+// refused, at its path in the Step (`doc[0].props.level`, `style.accentColor`), each reason naming
+// the Step by its id and kind.
+func refuseContent(st *automationstep.Step, refused *validation.FieldsError) error {
+	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s)", st.ID, st.Kind()), content: refused}
 }
 
 // stepsField is the json name of the request field that writes a version's steps.
@@ -585,7 +619,7 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 		e.Style = &style
 		body, err := emailrender.Build(emailrender.Written{Subject: &e.Subject, PreviewText: e.PreviewText, Style: style, Doc: e.Doc})
 		if refused, ok := errors.AsType[*validation.FieldsError](err); ok {
-			return automationstep.Step{}, refuse(st, refusedContent(refused))
+			return automationstep.Step{}, refuseContent(st, refused)
 		}
 		switch {
 		case errors.Is(err, emailrender.ErrInvalidContent):
@@ -596,16 +630,6 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 		e.Body = body
 		return automationstep.Step{ID: st.ID, Payload: e}, nil
 	})
-}
-
-// refusedContent is every reason a save refused an email step's content for, each under its path
-// in the step (`doc[0].props.level`, `style.accentColor`).
-func refusedContent(refused *validation.FieldsError) string {
-	parts := make([]string, 0, len(refused.Fields))
-	for _, f := range refused.Fields {
-		parts = append(parts, f.Name+": "+strings.Join(f.Messages, "; "))
-	}
-	return strings.Join(parts, "; ")
 }
 
 // validateSplit checks the shape of a Split (ADR 0124): the contract's count of paths

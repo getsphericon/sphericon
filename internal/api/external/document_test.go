@@ -214,7 +214,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 		externalapi.AutomationsUpdateParams{ID: res.ID})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), fmt.Sprintf("step %s (email)", uuid.UUID(second.ID)))
-	assert.Contains(t, refused.Detail.Or(""), "doc[0].props.level")
+	assert.Contains(t, refused.Errors.Value, "steps.steps[0].doc[0].props.level")
 	stored := testhelper.LatestSteps(ctx, t, env.DB, int64(res.ID))
 	assert.Contains(t, stored.Steps[0].Payload.(automationstep.Email).Body, "Second")
 }

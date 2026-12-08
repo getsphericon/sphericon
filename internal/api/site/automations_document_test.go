@@ -91,7 +91,7 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsStylePreviewTextAndBody(t *
 }
 
 // An invalid document or style refuses the whole save, naming the Step and every
-// reason under its path in the step; nothing is stored (ADR 0040).
+// reason under its path within the step's place in the request; nothing is stored (ADR 0040).
 func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -124,8 +124,7 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 			assert.Contains(t, refused.Detail.Value, "step 5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02 (email)")
-			assert.Contains(t, refused.Detail.Value, tc.reason)
-			assert.Contains(t, refused.Errors.Value, "steps.steps[1]", "the refusal sits at the step's place in the request")
+			assert.Contains(t, refused.Errors.Value, "steps.steps[1]."+tc.reason, "the refusal sits at its path in the step's place in the request")
 		})
 	}
 
