@@ -751,14 +751,14 @@ func (c *InputsImpl) EmailChange(source *site.SiteEmailChangeInput) users.EmailC
 	}
 	return usersEmailChangeInput
 }
-func (c *InputsImpl) EmailPreview(source *site.SitePreviewEmailInput) emailtemplates.PreviewInput {
-	var emailtemplatesPreviewInput emailtemplates.PreviewInput
+func (c *InputsImpl) EmailPreview(source *site.SitePreviewEmailInput) brandkits.PreviewInput {
+	var brandkitsPreviewInput brandkits.PreviewInput
 	if source != nil {
-		emailtemplatesPreviewInput.PreviewText = previewTextIn((*source).PreviewText)
-		emailtemplatesPreviewInput.Style = styleIn(c, (*source).Style)
-		emailtemplatesPreviewInput.Doc = blocksOf((*source).Doc)
+		brandkitsPreviewInput.PreviewText = previewTextIn((*source).PreviewText)
+		brandkitsPreviewInput.Style = styleIn(c, (*source).Style)
+		brandkitsPreviewInput.Doc = blocksOf((*source).Doc)
 	}
-	return emailtemplatesPreviewInput
+	return brandkitsPreviewInput
 }
 func (c *InputsImpl) EmailStepIn(source site.EmailStepInput) automationstep.Email {
 	var automationstepEmail automationstep.Email

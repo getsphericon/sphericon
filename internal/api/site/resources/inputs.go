@@ -218,7 +218,7 @@ type Inputs interface {
 	// goverter:map Doc | blocksOf
 	// goverter:map Style | styleIn
 	// goverter:map PreviewText | previewTextIn
-	EmailPreview(source *siteapi.SitePreviewEmailInput) emailtemplates.PreviewInput
+	EmailPreview(source *siteapi.SitePreviewEmailInput) brandkits.PreviewInput
 
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt

@@ -2,6 +2,7 @@ package brandkits
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 	"slices"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -78,6 +80,28 @@ func (m *Module) StyleOr(ctx context.Context, s *ent.Scoped, style *emailblocks.
 		return emailblocks.Style{}, err
 	}
 	return kit.Style(), nil
+}
+
+// PreviewInput is a message's content on email as its editor holds it, unsaved (ADR 0218).
+type PreviewInput struct {
+	// PreviewText is the line an inbox shows after the subject; "" for none.
+	PreviewText string
+	// Style is the message's style; nil takes the Workspace's Brand kit's, as a save without one.
+	Style *emailblocks.Style
+	// Doc is the document of Email blocks, BlockNote's Block[].
+	Doc json.RawMessage
+}
+
+// Preview is the body a save of the content would store, for the Preview of any message's editor
+// (a Template's, a Broadcast's, a Step's): the same render (emailrender.Build), in the style
+// StyleOr gives. It writes nothing. A document or style the Email blocks refuse is the save's
+// refusal, a *validation.FieldsError naming every violation by its path.
+func (m *Module) Preview(ctx context.Context, s *ent.Scoped, in PreviewInput) (string, error) {
+	style, err := m.StyleOr(ctx, s, in.Style)
+	if err != nil {
+		return "", err
+	}
+	return emailrender.Build(emailrender.Written{PreviewText: in.PreviewText, Style: style, Doc: in.Doc})
 }
 
 // PreparedSave holds the checked and normalized values for both rendering and persistence.
