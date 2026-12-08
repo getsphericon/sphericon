@@ -175,7 +175,7 @@ function SendingRulesForm({
         <Stack>
           {setting === 'frequencyCaps' ? (
             <>
-              <Text size="sm" c="dimmed">
+              <Text variant="description" size="sm" c="dimmed">
                 {t(($) => $.settings.sendingRules.capsDescription)}
               </Text>
               <form.AppField name="frequencyCaps" mode="array">
@@ -254,7 +254,7 @@ function SendingRulesForm({
             </>
           ) : (
             <>
-              <Text size="sm" c="dimmed">
+              <Text variant="description" size="sm" c="dimmed">
                 {t(($) => $.settings.sendingRules.windowsDescription)}
               </Text>
               <form.AppField name="sendingWindows" mode="array">
@@ -398,7 +398,7 @@ export function SendingRulesSection({ workspace }: { workspace: SiteWorkspaceRes
   return (
     <Stack gap="xs">
       <Title order={4}>{t(($) => $.settings.sendingRules.title)}</Title>
-      <Text size="sm" c="dimmed">
+      <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.sendingRules.compliance)}
       </Text>
       <QueryBoundary

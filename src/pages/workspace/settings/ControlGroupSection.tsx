@@ -79,7 +79,7 @@ function ShareForm({
   return (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
-        <Text size="sm" c="dimmed">
+        <Text variant="description" size="sm" c="dimmed">
           {description}
         </Text>
         <form.AppField name="share">
@@ -347,7 +347,7 @@ export function ControlGroupSection({ workspace }: { workspace: SiteWorkspaceRes
   return (
     <Stack gap="xs">
       <Title order={4}>{t(($) => $.settings.controlGroup.title)}</Title>
-      <Text size="sm" c="dimmed">
+      <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.controlGroup.description)}
       </Text>
       <QueryBoundary

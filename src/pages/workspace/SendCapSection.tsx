@@ -35,7 +35,7 @@ export function SendCapSection({ sendCap }: { sendCap: SendCap | null | undefine
           value={Math.min(100, (sendCap.sentLast24h / sendCap.perDay) * 100)}
           aria-label={t(($) => $.settings.sendCap.sentLast24h)}
         />
-        <Text size="sm" c="dimmed">
+        <Text variant="description" size="sm" c="dimmed">
           {t(($) => $.settings.sendCap.description)}
         </Text>
       </Stack>

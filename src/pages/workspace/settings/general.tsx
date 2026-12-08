@@ -224,7 +224,7 @@ function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
                 <AddressLines address={data.postalAddress} />
               </QueryBoundary>
               {advice ? (
-                <Text size="xs" c="dimmed">
+                <Text variant="description" size="xs" c="dimmed">
                   {advice}
                 </Text>
               ) : null}

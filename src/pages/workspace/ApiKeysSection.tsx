@@ -251,7 +251,7 @@ export function ApiKeysSection({
           <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
         ) : null}
       </PageHeader>
-      <Text c="dimmed" size="sm" mb="sm">
+      <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.tokens.whose)}
       </Text>
 

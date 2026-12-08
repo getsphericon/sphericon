@@ -43,6 +43,13 @@ calls `expectAccessible()` once it shows its data: axe-core checks it against th
 rules it automates in the light scheme, but color contrast, and its link rule again in the dark one (rule 17,
 `page-test-checks-accessibility` in `CODING_STANDARDS.md`).
 
+## Description width
+
+Explanatory paragraphs wrap at a maximum width of `72ch` and use the available width in a
+narrower column. Apply Mantine `Text variant="description"` to a standalone explanation.
+The theme applies the same limit to field descriptions. The surrounding section, its values,
+tables and controls use the width their layout provides.
+
 ## Page header
 
 [Header](https://cloudscape.design/components/header/),

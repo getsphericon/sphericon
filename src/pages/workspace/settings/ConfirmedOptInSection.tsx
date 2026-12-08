@@ -64,7 +64,7 @@ function ConfirmationEmailForm({
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <Text size="sm" c="dimmed">
+          <Text variant="description" size="sm" c="dimmed">
             {t(($) => $.settings.confirmedOptIn.emailDescription)}
           </Text>
           <form.AppField name="fromEmail">
@@ -168,7 +168,7 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
           }}
         />
         {!enabled && !setUp ? (
-          <Text size="sm" c="dimmed">
+          <Text variant="description" size="sm" c="dimmed">
             {t(($) => $.settings.confirmedOptIn.emailRequired)}
           </Text>
         ) : null}
@@ -195,7 +195,7 @@ export function ConfirmedOptInSection({ workspace }: { workspace: SiteWorkspaceR
   return (
     <Stack gap="xs">
       <Title order={4}>{t(($) => $.settings.confirmedOptIn.title)}</Title>
-      <Text size="sm" c="dimmed">
+      <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.confirmedOptIn.description)}
       </Text>
       {can(workspace, 'workspace:update') ? (

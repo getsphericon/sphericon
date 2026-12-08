@@ -66,7 +66,7 @@ function CredentialsForm({
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <Text c="dimmed" size="sm">
+          <Text variant="description" c="dimmed" size="sm">
             {t(($) => $.settings.integrations.credentials.description)}
           </Text>
           <ConfigFields

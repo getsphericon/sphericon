@@ -71,7 +71,7 @@ function DnsRecord({
           {status}
         </Group>
         {hint ? (
-          <Text c="dimmed" size="xs">
+          <Text variant="description" c="dimmed" size="xs">
             {hint}
           </Text>
         ) : null}
@@ -133,7 +133,7 @@ function EnvelopeDetail({ envelope }: { envelope: SendingDomainEnvelope }) {
   }
   if (envelope.state === 'unknown') {
     return (
-      <Text size="sm">
+      <Text variant="description" size="sm">
         {t(($) => $.settings.sendingDomains.envelopeUnknown, {
           permission: envelope.permissionNeeded ?? '',
         })}
@@ -146,7 +146,7 @@ function EnvelopeDetail({ envelope }: { envelope: SendingDomainEnvelope }) {
       <Stack gap={4}>
         <Text size="sm">{t(($) => $.settings.sendingDomains.envelopeProviderDefault)}</Text>
         {recommendation && (
-          <Text size="sm">
+          <Text variant="description" size="sm">
             {t(($) => $.settings.sendingDomains.envelopeRecommended, {
               domain: recommendation.host,
             })}
@@ -178,7 +178,7 @@ function EnvelopeDetail({ envelope }: { envelope: SendingDomainEnvelope }) {
           {status[mailFrom.status]}
         </Badge>
       </Group>
-      <Text c="dimmed" size="xs">
+      <Text variant="description" c="dimmed" size="xs">
         {onMxFailure[mailFrom.onMxFailure]}
       </Text>
     </Stack>
@@ -203,7 +203,7 @@ function Envelopes({ envelopes }: { envelopes: SendingDomainEnvelope[] }) {
         <Text fw={600} size="sm">
           {t(($) => $.settings.sendingDomains.envelopes)}
         </Text>
-        <Text c="dimmed" size="xs">
+        <Text variant="description" c="dimmed" size="xs">
           {t(($) => $.settings.sendingDomains.envelopesHint)}
         </Text>
       </div>
@@ -235,7 +235,9 @@ function SendingDomainRecords({ record }: { record: SendingDomainResource }) {
   const { t } = useTranslation()
   return (
     <Stack p="md" gap="md">
-      <Text size="sm">{t(($) => $.settings.sendingDomains.recordsHint)}</Text>
+      <Text variant="description" size="sm">
+        {t(($) => $.settings.sendingDomains.recordsHint)}
+      </Text>
       <DnsRecord
         label={t(($) => $.settings.sendingDomains.dkim)}
         hint={t(($) => $.settings.sendingDomains.dkimHint)}
@@ -321,7 +323,9 @@ export function SendingDomainRecordsModal({
             </Tabs.Panel>
             <Tabs.Panel value="agent">
               <Stack p="md" gap="xs">
-                <Text size="sm">{t(($) => $.settings.sendingDomains.agentHint)}</Text>
+                <Text variant="description" size="sm">
+                  {t(($) => $.settings.sendingDomains.agentHint)}
+                </Text>
                 <ReadOnlyValue
                   value={agentPrompt(record)}
                   ariaLabel={t(($) => $.settings.sendingDomains.copyAgentPrompt)}

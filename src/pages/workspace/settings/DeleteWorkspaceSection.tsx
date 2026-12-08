@@ -20,7 +20,7 @@ export function DeleteWorkspaceSection({ workspace }: { workspace: SiteWorkspace
 
   return (
     <Stack gap="xs">
-      <Text size="sm" c="dimmed">
+      <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.danger.description)}
       </Text>
       <DeleteWorkspaceControl

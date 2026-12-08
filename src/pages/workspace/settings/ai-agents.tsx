@@ -32,11 +32,11 @@ function McpSection({ workspace }: { workspace: SiteWorkspaceResource }) {
 
   return (
     <Box>
-      <Text c="dimmed" size="sm" mb="sm">
+      <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.aiAgents.description)}
       </Text>
       <CopyField maw={480} value={url} aria-label={t(($) => $.settings.aiAgents.addressLabel)} />
-      <Text size="sm" mt="md">
+      <Text variant="description" size="sm" mt="md">
         {t(($) => $.settings.aiAgents.approveNote)}
       </Text>
       <Anchor href={MCP_GUIDE_URL} target="_blank" rel="noreferrer" size="sm" mt="xs">
@@ -55,7 +55,7 @@ function AgentConnectionsSection({ workspace }: { workspace: SiteWorkspaceResour
   return (
     <Box>
       <PageHeader order={4} title={t(($) => $.settings.agentConnections.title)} />
-      <Text c="dimmed" size="sm" mb="sm">
+      <Text variant="description" c="dimmed" size="sm" mb="sm">
         {can(workspace, 'members:manage')
           ? t(($) => $.settings.agentConnections.descriptionManager)
           : t(($) => $.settings.agentConnections.description)}
