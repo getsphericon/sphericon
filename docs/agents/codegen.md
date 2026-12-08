@@ -20,7 +20,6 @@ ent + gen/{site,external,staff,staffee,service}  ──goverter (tools/goverter)
 ent + liveuse + gen/* (what a refusal names, the site's problem to every surface's)  ──goverter──▶ internal/api/problem/mapping/converter_gen.go  (rendered by internal/api/problem)
 gen/{site,external,staff} request bodies  ──goverter──▶ internal/api/{site,external,staff}/resources/inputs_gen.go  (`Inputs`: bodies to module inputs, updates as internal/kernel/patch fields)
 gen/service request bodies  ──goverter──▶ ee/api/staff/resources/service_inputs_gen.go  (`ServiceInputs`; no gen/staffee body is a module input)
-packages/emaildoc (pinned @react-email/editor) ──esbuild──▶ internal/kernel/emaildoc/assets/{emaildoc.js,schema.json}  (`mise run build:emaildoc`; not part of `generate`)
 openapi/service (`x-required-scopes` per operation, from `@requiresServiceScopes`) ──tools/scopegen──▶ ee/api/staff/service_scopes_gen.go (`ServiceOperationScopes`)
 openapi/external (`x-required-scopes` per operation, from `@requiresScopes`) ──tools/scopegen──▶ internal/api/auth/external_scopes_gen.go (`ExternalOperationScopes`)
 openapi/external (`x-required-permissions` from `@requiresPermissions`, optional per operation: what an Agent connection's User must hold) ──tools/scopegen──▶ internal/api/auth/external_permissions_gen.go (`ExternalOperationPermissions`)
@@ -233,10 +232,9 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 
 The generated files are the ones [`.gitattributes`](../../.gitattributes) marks
 `linguist-generated` (GitHub collapses them in diffs and leaves them out of the language stats).
-All but the OpenAPI documents and `internal/kernel/emaildoc/assets/` carry a header (`// Code generated …
-DO NOT EDIT.`, or `// @ts-nocheck` on the frontend).
+All but the OpenAPI documents carry a header (`// Code generated … DO NOT EDIT.`, or
+`// @ts-nocheck` on the frontend).
 `check:generated` (`mise/scripts/check-generated.ts`, part of `mise run check`) fails on a file with
 the header that no pattern marks and on a pattern that matches no file. Generated code lives in
 dedicated dirs (`gen/`, `ent/`, `openapi/`, the `generated/` dirs); `internal/` and `ee/` are
-hand-written but for the `*_gen.go` and `*_gen_test.go` files, `internal/kernel/emaildoc/assets/`,
-and the tracker bundle `internal/server/assets/t.js` (`mise run build:tracker`).
+hand-written but for the `*_gen.go` and `*_gen_test.go` files and the tracker bundle `internal/server/assets/t.js` (`mise run build:tracker`).

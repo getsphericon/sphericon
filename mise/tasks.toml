@@ -446,7 +446,7 @@ usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags
 run = 'eval "set -- $usage_go_test_args"; heavy -- go test ${CI:+-shuffle=on} "$@"'
 
 ["test:race"]
-description = "Go tests under the race detector, two packages at a time (the JavaScript runtime is several times slower with it, so this runs nightly, not per pull request)"
+description = "Go tests under the race detector, two packages at a time (slow, so this runs nightly, not per pull request)"
 extends = "test-db"
 env = { CGO_ENABLED = "1" }
 run = "heavy -- go test -race -shuffle=on -p 2 ./..."

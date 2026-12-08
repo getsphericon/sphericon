@@ -45,7 +45,7 @@ packages that import none of ours, such as the vocabulary every tier shares (`ch
 documents the ent schema types its `jsonb` columns with, ADR 0169: `conditiontree`, `automationstep`,
 `ruleaction`, `httpspec`) and the helpers that know no domain module
 (`i18n`, `validation`, `pagination`, `patch`, `secrets`, `credentials`, `timezone`, `closedset`,
-`ratio`, `editorlength`, the bounded Liquid engine `liquid` and the renderers `emaildoc`, `emailblocks`
+`ratio`, `editorlength`, the bounded Liquid engine `liquid` and the renderers `emailblocks`
 (the Email blocks' check and render, ADR 0218), `emailrender`, `smsrender` and `telegramrender`). Every component may import it, and easement fails its import of
 any package of ours outside `internal/kernel`, the generated `ent` and `gen` trees
 included; a package that needs one is not kernel. The infrastructure (`internal/infra`, component

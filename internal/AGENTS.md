@@ -64,12 +64,12 @@ disables foreign-key triggers), as on the shared test database. A module that se
 the server's cipher, `env.Cipher`; a test without `Setup` takes `testhelper.Cipher(t)`, the same key
 the fixtures are sealed with, and never loads the configuration for it.
 
-**A document is saved through a fake export.** A runtime of the editor's code takes seconds to
-start (more on a busy machine), so `testhelper.Renderer()`, the renderer of `Setup` and of a module a
-test builds itself (`emailtemplates.New(testhelper.Renderer())`), runs our own
-checks and fakes the editor's schema check and export: the body is the document's text as
-paragraphs. A test of what the export makes of a document takes `testhelper.RealRenderer()`, and
-asserts the brand or the markup only there. The nightly run sets `SPHERICON_TEST_EMAIL_RENDERER=goja`, which makes `Renderer` the real one.
+**A document is saved through the real render.** A save renders its document of Email blocks in Go
+in the request (`emailrender.Build`, ADR 0218), so every test, `Setup`'s and a module's a test
+builds itself, saves through it and stores the body it renders. A test writes a document as the
+editor stores it: `testhelper.Blocks` (or `SiteBlocks`, `ExternalBlocks`) from its JSON, or
+`ParagraphBlocks` and `ParagraphDocument` for one paragraph of text. What the render makes of a
+block is asserted in `internal/kernel/emailblocks`, whose golden document holds every block.
 
 **Build test scenarios on the committed fixtures (review rules 10 and 11).** Reference fixture rows through the catalog constants below
 (`fixtures.BroadcastDraftID`, `fixtures.ContactAliceID`, `fixtures.SegmentActiveID`, …),

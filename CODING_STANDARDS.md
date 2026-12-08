@@ -463,7 +463,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `style={{…}}`, hardcoded colors, or CSS-in-JS (styled-components/emotion). The library
   stylesheets are imported in `src/main.tsx`.
   The one exception is a third-party component that takes no Mantine props and whose documentation
-  styles it with a class (the message editor and its Inspector, ADR 0201): it gets a CSS module next
+  styles it with a class (BlockNote's view of the message editor, ADRs 0201 and 0218): it gets a CSS module next
   to the one component that renders it, `src/components/<Component>.module.css`, the way Mantine
   documents CSS modules, imported by name and typed by a sibling `<Component>.module.d.css.ts`. The module holds only what no Mantine prop and no variable of the library
   can set, with Mantine's CSS variables for colors and spacing, and the component is added to

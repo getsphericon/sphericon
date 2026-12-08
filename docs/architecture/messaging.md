@@ -68,11 +68,17 @@ Broadcast's recipients without a message are `cancelled`, and no row is written 
 
 ## Email rendering
 
-`internal/kernel/emaildoc` (ADR 0040) turns an editor document into email HTML inside the binary: the editor's own
-export code, bundled by `packages/emaildoc` (`mise run build:emaildoc`; rerun it after any change to the pinned
-`@react-email/editor`, then `go test ./internal/kernel/emaildoc -update` to accept the new golden HTML) and run in goja,
-no cgo. The server starts the runtime in the background at boot (`Warm`; a library caller's first call does it otherwise), limits are enforced before and during a render. Editor and
-bundle dependencies in `packages/emaildoc/package.json` are pinned exactly.
+A message on email is written in BlockNote (`@blocknote/*`, pinned exactly) as a document of Email
+blocks, BlockNote's `Block[]`, stored with the message's style and preview text (ADR 0218).
+`internal/kernel/emailblocks` checks a document and a style against the schema of the Email blocks
+(`Check`, every violation under its path, nothing repaired) and renders them to email HTML in Go,
+with no JavaScript runtime (`Render`): a 600 px table layout, every style inline, light only, the
+preview text as the hidden preheader, Liquid left for the send. `emailrender.Build` is the one
+save entry of Templates, Broadcasts, Automation steps and the Preview: it renders the body in the
+request that saves, and the send path never renders a document. The golden document
+(`internal/kernel/emailblocks/testdata/golden.json`) holds every Email block and style; a change of
+the render fails its golden HTML, which `mise run test -- ./internal/kernel/emailblocks -update`
+rewrites after the new render is read in a browser.
 
 ## Tracker bundle
 
