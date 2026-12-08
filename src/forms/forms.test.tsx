@@ -255,34 +255,35 @@ function topEdgeOf(element: Element) {
   return { x: left + width / 2, y: top + 2 }
 }
 
+// A form of three required fields with Save right below the last, which records the button each
+// submit came from.
+function Evidence({ submitters }: { submitters: unknown[] }) {
+  const form = useAppForm({
+    defaultValues: { wording: '', source: '', brand: '' },
+    validators: { onChange: zConsentEvidence },
+  })
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        submitters.push(event.nativeEvent.submitter?.textContent)
+        void submitForm(form)
+      }}
+    >
+      <form.AppField name="wording">{(field) => <field.TextField label="Wording" />}</form.AppField>
+      <form.AppField name="source">{(field) => <field.TextField label="Source" />}</form.AppField>
+      <form.AppField name="brand">{(field) => <field.TextField label="Brand" />}</form.AppField>
+      <Button type="submit">{SAVE}</Button>
+    </form>
+  )
+}
+
 // The press on Save takes the focus from Brand, which was never changed. An error shown on that
 // blur would push Save down under the held button, and the press would end beside it: no click,
 // no submit (#2284).
 test('a press on Save submits when it takes the focus from an empty field that was never changed', async () => {
   const submitters: unknown[] = []
-  function Evidence() {
-    const form = useAppForm({
-      defaultValues: { wording: '', source: '', brand: '' },
-      validators: { onChange: zConsentEvidence },
-    })
-    return (
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          submitters.push(event.nativeEvent.submitter?.textContent)
-          void submitForm(form)
-        }}
-      >
-        <form.AppField name="wording">
-          {(field) => <field.TextField label="Wording" />}
-        </form.AppField>
-        <form.AppField name="source">{(field) => <field.TextField label="Source" />}</form.AppField>
-        <form.AppField name="brand">{(field) => <field.TextField label="Brand" />}</form.AppField>
-        <Button type="submit">{SAVE}</Button>
-      </form>
-    )
-  }
-  const screen = await renderWithProviders(<Evidence />)
+  const screen = await renderWithProviders(<Evidence submitters={submitters} />)
   // A change runs the schema, which then holds a verdict on the fields not reached yet.
   await screen.getByLabelText('Wording').fill('I agree')
   await screen.getByLabelText('Brand').click()
@@ -294,6 +295,30 @@ test('a press on Save submits when it takes the focus from an empty field that w
   // The submit touches every field: Source, never focused, shows its error too.
   await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
   await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
+})
+
+// Tab leaves a field as a click does: the form cannot tell them apart without tracking presses, so
+// a field Tab passes through unchanged shows nothing until the submit (ADR 0205).
+test('Tab through an empty field never changed shows no error until the submit, and a changed one shows it', async () => {
+  const submitters: unknown[] = []
+  const screen = await renderWithProviders(<Evidence submitters={submitters} />)
+  await screen.getByLabelText('Wording').fill('I agree')
+  await userEvent.keyboard('{Tab}')
+  await expect.element(screen.getByLabelText('Source')).toHaveFocus()
+  await userEvent.keyboard('{Tab}')
+  await expect.element(screen.getByLabelText('Brand')).toHaveFocus()
+  await expect.element(screen.getByLabelText('Source')).not.toHaveAttribute('aria-invalid')
+
+  // Brand typed and emptied again changed: Tab out of it shows its error at once.
+  await userEvent.keyboard('x{Backspace}{Tab}')
+  await expect.element(screen.getByRole('button', { name: SAVE })).toHaveFocus()
+  await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(screen.getByLabelText('Source')).not.toHaveAttribute('aria-invalid')
+
+  await userEvent.keyboard('{Enter}')
+
+  await expect.poll(() => submitters).toEqual([SAVE])
+  await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
 })
 
 test('a NumberField hands the form a number as typed, and null while it is blank', async () => {

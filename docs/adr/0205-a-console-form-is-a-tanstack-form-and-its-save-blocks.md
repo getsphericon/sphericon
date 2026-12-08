@@ -22,6 +22,17 @@ layer of its own.
 - **Forms are `@tanstack/react-form`**, with the Mantine inputs bound once by `createFormHook`. Its
   validation timing is the library's: the schema runs on change and a field shows its error once
   touched. A failed submit focuses nothing; the error shows under its field.
+
+  One exception ([#2284](https://github.com/getsphericon/sphericon/issues/2284)): a field left
+  without a change is not touched by its blur, whether a click or Tab took the focus away; the bound
+  field hands the form its blur only once its value changed (`blurOf`, `src/forms/fieldState.ts`).
+  The error that blur would show comes up while the mouse button that took the focus is still
+  down, and when that press is on the submit button, the error can push the button from under it,
+  so that no click fires. Telling a click from Tab would mean tracking pointer presses, which the
+  form does not do, so both are treated alike. Such a field shows its error on the submit, which
+  touches every field, or when a page checks it (`validateField`)
+  ([Forms and validation](../standards/ui.md#forms-and-validation)).
+
 - **No engine.** A page writes its query, its form, its mutation and its buttons in the open. A
   shared piece is a component or a plain function, never a hook that loads, saves and navigates.
 - **A save blocks.** The form is disabled while its write is pending. After it succeeds the form
