@@ -13,9 +13,9 @@ import { headerControl } from './headerControl.ts'
 // the Menu.Items, an irreversible one last and red.
 export function ResourceActionsMenu({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <Menu position="bottom-end" withArrow>
+    <Menu position="bottom-end">
       <Menu.Target>
-        <Tooltip withArrow label={label} events={{ hover: true, focus: true, touch: false }}>
+        <Tooltip label={label}>
           <Button {...headerControl} px={8} aria-label={label}>
             <IconChevronDown size={14} aria-hidden />
           </Button>

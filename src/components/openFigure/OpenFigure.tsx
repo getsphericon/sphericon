@@ -36,6 +36,8 @@ export function OpenFigure({
     <>
       <span>{percent ? formatPercent(value) : formatNumber(value)}</span>
       {change === null ? null : ` (${change})`}{' '}
+      {/* It opens on a touch too, unlike Mantine's default: the explanation has no other place, and
+          a phone has no hover to reach it by. */}
       <Tooltip
         label={explanation}
         multiline

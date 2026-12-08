@@ -8,7 +8,7 @@ import { useFormat } from '../hooks/useFormat.ts'
 export function RelativeTime({ value }: { value: string }) {
   const { formatDateTime, formatRelative } = useFormat()
   return (
-    <Tooltip label={formatDateTime(value)} withArrow>
+    <Tooltip label={formatDateTime(value)}>
       <Text span inherit>
         <time dateTime={value}>{formatRelative(value)}</time>
       </Text>

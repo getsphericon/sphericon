@@ -25,11 +25,7 @@ export function TableToolbarAction({
 }) {
   const idle = idleHint !== undefined
   return (
-    <Tooltip
-      withArrow
-      label={idleHint ?? label}
-      events={{ hover: true, focus: true, touch: false }}
-    >
+    <Tooltip label={idleHint ?? label}>
       <ActionIcon
         variant="subtle"
         color="gray"

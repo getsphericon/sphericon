@@ -110,10 +110,7 @@ function CopyCommand({ command }: { command: string }) {
   return (
     <CopyButton value={command}>
       {({ copied, copy }) => (
-        <Tooltip
-          label={copied ? t(($) => $.appError.copied) : t(($) => $.appError.copyHint)}
-          withArrow
-        >
+        <Tooltip label={copied ? t(($) => $.appError.copied) : t(($) => $.appError.copyHint)}>
           <UnstyledButton aria-label={t(($) => $.appError.copyCommand, { command })} onClick={copy}>
             <Code>{command}</Code>
           </UnstyledButton>

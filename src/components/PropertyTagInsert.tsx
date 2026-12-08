@@ -39,7 +39,7 @@ export function PropertyTagInsert({
   }
 
   return (
-    <Popover opened={opened} onChange={setOpened} withArrow>
+    <Popover opened={opened} onChange={setOpened}>
       <Popover.Target>
         <Button
           variant="default"

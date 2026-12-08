@@ -17,7 +17,7 @@ export function ChannelIcon({ channel }: { channel: BroadcastChannel }) {
   const Icon = ICONS[channel]
   const name = t(($) => $.broadcasts.channels[channel])
   return (
-    <Tooltip label={name} withArrow>
+    <Tooltip label={name}>
       <ThemeIcon variant="transparent" c="dimmed" size="sm">
         <Icon size={16} stroke={1.5} aria-hidden />
         <VisuallyHidden>{name}</VisuallyHidden>

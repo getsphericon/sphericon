@@ -253,10 +253,7 @@ export function VisualEditor({
           onInsert={insertImage}
         />
         {actions}
-        <Tooltip
-          withArrow
-          label={t(($) => (expanded ? $.messageEditor.collapse : $.messageEditor.expand))}
-        >
+        <Tooltip label={t(($) => (expanded ? $.messageEditor.collapse : $.messageEditor.expand))}>
           <ActionIcon
             ml="auto"
             variant="subtle"
