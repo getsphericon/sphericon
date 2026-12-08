@@ -3112,6 +3112,10 @@ export default interface Resources {
         "windowLabel": "Attribution window (days)"
       },
       "saved": "Workspace updated",
+      "scopePicker": {
+        "filter": "Filter scopes",
+        "noMatch": "No scopes match"
+      },
       "scopesCount": "{{count, number}} scope" | "{{count, number}} scopes",
       "sendCap": {
         "description": "The platform sets the most messages this workspace may send in any 24 hours, across all its providers, transactional mail included. Messages beyond it wait until the 24-hour window frees up; transactional mail is never delayed. It is not a Provider limit, which you set for each provider.",
