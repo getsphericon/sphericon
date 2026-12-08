@@ -219,8 +219,8 @@ function fitDocument(editor: Editor) {
   fitBlocks(editor, editor.document)
 }
 
-// The bounds of a numbered list's start (internal/kernel/emailblocks, Schema).
-const START = { min: 1, max: 2 ** 30 }
+// The bounds of a numbered list's start, 1 to 2^30 (internal/kernel/emailblocks, Schema).
+const START = { min: 1, max: 1_073_741_824 }
 
 // The schemes the email's links and pictures may use (internal/kernel/emailblocks, Schema).
 const LINK_SCHEMES = ['https', 'http', 'mailto', 'tel']
