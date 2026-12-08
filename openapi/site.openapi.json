@@ -19381,10 +19381,12 @@
             "x-untrusted": true
           },
           "doc": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EmailBlock"
-            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailDocument"
+              }
+            ],
             "nullable": true,
             "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
@@ -19449,7 +19451,7 @@
         "items": {
           "$ref": "#/components/schemas/EmailBlock"
         },
-        "description": "A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218)"
+        "description": "A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218). A read gives null while nothing is written; an input that takes null takes it as omitted."
       },
       "EmailStep": {
         "type": "object",
@@ -19500,10 +19502,12 @@
             "x-untrusted": true
           },
           "doc": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EmailBlock"
-            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailDocument"
+              }
+            ],
             "nullable": true,
             "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
@@ -19565,7 +19569,7 @@
               }
             ],
             "nullable": true,
-            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null or omitted is a Step with nothing written yet."
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step with nothing written yet."
           },
           "integrationId": {
             "type": "string",
@@ -28322,7 +28326,7 @@
               }
             ],
             "nullable": true,
-            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null for an empty template."
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: a template made without one is empty."
           }
         },
         "description": "Request body for creating a template from the console: the fields its form holds, a blank text\n`''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the\nserver renders its body.",
@@ -28621,10 +28625,12 @@
             "x-untrusted": true
           },
           "doc": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EmailBlock"
-            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailDocument"
+              }
+            ],
             "nullable": true,
             "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
@@ -28678,7 +28684,7 @@
               }
             ],
             "nullable": true,
-            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null, as absent, keeps the stored one."
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays."
           },
           "body": {
             "description": "The resource's `body` as read: taken and ignored"
@@ -29121,10 +29127,12 @@
             "x-untrusted": true
           },
           "doc": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EmailBlock"
-            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailDocument"
+              }
+            ],
             "nullable": true,
             "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
@@ -35295,7 +35303,7 @@
               }
             ],
             "nullable": true,
-            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null keeps the stored one."
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays."
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"

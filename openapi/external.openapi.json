@@ -13081,10 +13081,12 @@
             "x-untrusted": true
           },
           "doc": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EmailBlock"
-            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailDocument"
+              }
+            ],
             "nullable": true,
             "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
@@ -13271,7 +13273,7 @@
         "items": {
           "$ref": "#/components/schemas/EmailBlock"
         },
-        "description": "A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218)"
+        "description": "A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218). A read gives null while nothing is written; an input that takes null takes it as omitted."
       },
       "EmailSchemaResult": {
         "type": "object",
@@ -13356,10 +13358,12 @@
             "x-untrusted": true
           },
           "doc": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EmailBlock"
-            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailDocument"
+              }
+            ],
             "nullable": true,
             "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
@@ -13421,7 +13425,7 @@
               }
             ],
             "nullable": true,
-            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null or omitted is a Step with nothing written yet."
+            "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step with nothing written yet."
           },
           "integrationId": {
             "type": "string",
@@ -20505,10 +20509,12 @@
             "x-untrusted": true
           },
           "doc": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EmailBlock"
-            },
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailDocument"
+              }
+            ],
             "nullable": true,
             "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true

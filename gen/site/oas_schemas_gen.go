@@ -15805,7 +15805,7 @@ type EmailStep struct {
 	Body string `json:"body"`
 	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
 	// written.
-	Doc []EmailBlock `json:"doc"`
+	Doc EmailDocument `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null is the Channel's default. Each
 	// send step names its own, so one automation may send through several (ADR 0081).
 	IntegrationId NilEntityId `json:"integrationId"`
@@ -15842,7 +15842,7 @@ func (s *EmailStep) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailStep) GetDoc() []EmailBlock {
+func (s *EmailStep) GetDoc() EmailDocument {
 	return s.Doc
 }
 
@@ -15882,7 +15882,7 @@ func (s *EmailStep) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailStep) SetDoc(val []EmailBlock) {
+func (s *EmailStep) SetDoc(val EmailDocument) {
 	s.Doc = val
 }
 
@@ -15906,7 +15906,7 @@ type EmailStepInput struct {
 	Style OptMessageStyleInput `json:"style"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document, style or
-	// preview text refuses the whole save, naming the Step and every reason. Null or omitted is a Step
+	// preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step
 	// with nothing written yet.
 	Doc OptNilEmailDocument `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null or omitted is the Channel's
@@ -44050,7 +44050,8 @@ type SiteCreateTemplateInput struct {
 	Style OptMessageStyleInput `json:"style"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 422 with every reason and nothing is stored. Null for an empty template.
+	// is a 422 with every reason and nothing is stored. Null is as omitted: a template made without one is
+	// empty.
 	Doc OptNilEmailDocument `json:"doc"`
 }
 
@@ -44563,7 +44564,7 @@ type SiteEmailBroadcastContent struct {
 	Body string `json:"body"`
 	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
 	// written.
-	Doc []EmailBlock `json:"doc"`
+	Doc EmailDocument `json:"doc"`
 }
 
 // GetChannel returns the value of Channel.
@@ -44602,7 +44603,7 @@ func (s *SiteEmailBroadcastContent) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *SiteEmailBroadcastContent) GetDoc() []EmailBlock {
+func (s *SiteEmailBroadcastContent) GetDoc() EmailDocument {
 	return s.Doc
 }
 
@@ -44642,7 +44643,7 @@ func (s *SiteEmailBroadcastContent) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *SiteEmailBroadcastContent) SetDoc(val []EmailBlock) {
+func (s *SiteEmailBroadcastContent) SetDoc(val EmailDocument) {
 	s.Doc = val
 }
 
@@ -44701,7 +44702,7 @@ type SiteEmailBroadcastContentInput struct {
 	FromEmail string `json:"fromEmail"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 422 with every reason and nothing is stored. Null, as absent, keeps the stored one.
+	// is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays.
 	Doc OptNilEmailDocument `json:"doc"`
 	// The resource's `body` as read: taken and ignored.
 	Body jx.Raw `json:"body"`
@@ -45416,7 +45417,7 @@ type SiteEmailTemplateResource struct {
 	Body string `json:"body"`
 	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
 	// written.
-	Doc []EmailBlock `json:"doc"`
+	Doc EmailDocument `json:"doc"`
 	// Every author of a change to the template's name or content since it was made, earliest first (ADR
 	// 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that
 	// copy it.
@@ -45464,7 +45465,7 @@ func (s *SiteEmailTemplateResource) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *SiteEmailTemplateResource) GetDoc() []EmailBlock {
+func (s *SiteEmailTemplateResource) GetDoc() EmailDocument {
 	return s.Doc
 }
 
@@ -45524,7 +45525,7 @@ func (s *SiteEmailTemplateResource) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *SiteEmailTemplateResource) SetDoc(val []EmailBlock) {
+func (s *SiteEmailTemplateResource) SetDoc(val EmailDocument) {
 	s.Doc = val
 }
 
@@ -59568,7 +59569,7 @@ type SiteUpdateTemplateInput struct {
 	Style OptMessageStyleInput `json:"style"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 422 with every reason and nothing is stored. Null keeps the stored one.
+	// is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays.
 	Doc OptNilEmailDocument `json:"doc"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`

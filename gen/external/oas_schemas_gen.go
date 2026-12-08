@@ -15460,7 +15460,7 @@ type EmailBroadcastContent struct {
 	Body string `json:"body"`
 	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
 	// written.
-	Doc []EmailBlock `json:"doc"`
+	Doc EmailDocument `json:"doc"`
 }
 
 // GetChannel returns the value of Channel.
@@ -15499,7 +15499,7 @@ func (s *EmailBroadcastContent) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailBroadcastContent) GetDoc() []EmailBlock {
+func (s *EmailBroadcastContent) GetDoc() EmailDocument {
 	return s.Doc
 }
 
@@ -15539,7 +15539,7 @@ func (s *EmailBroadcastContent) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailBroadcastContent) SetDoc(val []EmailBlock) {
+func (s *EmailBroadcastContent) SetDoc(val EmailDocument) {
 	s.Doc = val
 }
 
@@ -15939,7 +15939,7 @@ type EmailStep struct {
 	Body string `json:"body"`
 	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
 	// written.
-	Doc []EmailBlock `json:"doc"`
+	Doc EmailDocument `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null is the Channel's default. Each
 	// send step names its own, so one automation may send through several (ADR 0081).
 	IntegrationId NilEntityId `json:"integrationId"`
@@ -15976,7 +15976,7 @@ func (s *EmailStep) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailStep) GetDoc() []EmailBlock {
+func (s *EmailStep) GetDoc() EmailDocument {
 	return s.Doc
 }
 
@@ -16016,7 +16016,7 @@ func (s *EmailStep) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailStep) SetDoc(val []EmailBlock) {
+func (s *EmailStep) SetDoc(val EmailDocument) {
 	s.Doc = val
 }
 
@@ -16040,7 +16040,7 @@ type EmailStepInput struct {
 	Style OptMessageStyleInput `json:"style"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document, style or
-	// preview text refuses the whole save, naming the Step and every reason. Null or omitted is a Step
+	// preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step
 	// with nothing written yet.
 	Doc OptNilEmailDocument `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null or omitted is the Channel's
@@ -41227,7 +41227,7 @@ type TemplateResource struct {
 	Body string `json:"body"`
 	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
 	// written.
-	Doc []EmailBlock `json:"doc"`
+	Doc EmailDocument `json:"doc"`
 	// Every author of a change to the template's name or content since it was made, earliest first (ADR
 	// 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that
 	// copy it.
@@ -41271,7 +41271,7 @@ func (s *TemplateResource) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *TemplateResource) GetDoc() []EmailBlock {
+func (s *TemplateResource) GetDoc() EmailDocument {
 	return s.Doc
 }
 
@@ -41326,7 +41326,7 @@ func (s *TemplateResource) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *TemplateResource) SetDoc(val []EmailBlock) {
+func (s *TemplateResource) SetDoc(val EmailDocument) {
 	s.Doc = val
 }
 

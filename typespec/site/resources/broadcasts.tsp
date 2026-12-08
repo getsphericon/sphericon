@@ -72,7 +72,7 @@ model SiteEmailBroadcastContent {
 
   /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
   @untrusted
-  doc: EmailBlock[] | null;
+  doc: EmailDocument | null;
 }
 
 /**
@@ -100,7 +100,7 @@ model SiteEmailBroadcastContentInput {
   @maxLength(320)
   fromEmail: string;
 
-  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null, as absent, keeps the stored one. */
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
   doc?: EmailDocument | null;
 }
 

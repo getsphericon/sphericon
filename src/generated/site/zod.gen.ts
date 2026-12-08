@@ -1100,7 +1100,7 @@ export const zEmailAddress = z.email().max(320);
 export const zEmailBlock = z.record(z.string(), z.unknown());
 
 /**
- * A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218)
+ * A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218). A read gives null while nothing is written; an input that takes null takes it as omitted.
  */
 export const zEmailDocument = z.array(zEmailBlock);
 
@@ -1682,7 +1682,7 @@ export const zEmailBroadcastContent = z.object({
   fromName: z.string().nullable(),
   fromEmail: zEmailAddress.nullable(),
   body: z.string(),
-  doc: z.array(zEmailBlock).nullable()
+  doc: zEmailDocument.nullable()
 });
 
 /**
@@ -3273,7 +3273,7 @@ export const zSiteEmailBroadcastContent = z.object({
   fromName: z.string(),
   fromEmail: z.string().max(320),
   body: z.string(),
-  doc: z.array(zEmailBlock).nullable()
+  doc: zEmailDocument.nullable()
 });
 
 /**
@@ -5054,7 +5054,7 @@ export const zEmailStep = z.object({
   previewText: z.string(),
   style: zMessageStyle,
   body: z.string(),
-  doc: z.array(zEmailBlock).nullable(),
+  doc: zEmailDocument.nullable(),
   integrationId: zEntityId.nullable()
 });
 
@@ -6746,7 +6746,7 @@ export const zSiteEmailTemplateResource = z.object({
   previewText: z.string(),
   style: zMessageStyle,
   body: z.string(),
-  doc: z.array(zEmailBlock).nullable(),
+  doc: zEmailDocument.nullable(),
   authors: z.array(zAuthor),
   warnings: z.array(zLintFinding).exactOptional(),
   revision: zRevision,

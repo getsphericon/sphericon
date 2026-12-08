@@ -6058,11 +6058,7 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 				if s.Doc == nil {
 					e.Null()
 				} else {
-					e.ArrStart()
-					for _, elem := range s.Doc {
-						elem.Encode(e)
-					}
-					e.ArrEnd()
+					s.Doc.Encode(e)
 				}
 			}
 			{
@@ -28187,8 +28183,10 @@ func (s *EmailBroadcastContentInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Doc != nil {
-			e.FieldStart("doc")
+		e.FieldStart("doc")
+		if s.Doc == nil {
+			e.Null()
+		} else {
 			s.Doc.Encode(e)
 		}
 	}
@@ -28379,11 +28377,10 @@ func (s *EmailBroadcastContentInputChannel) UnmarshalJSON(data []byte) error {
 // Encode encodes EmailDocument as json.
 func (s EmailDocument) Encode(e *jx.Encoder) {
 	unwrapped := []EmailBlock(s)
+
 	if unwrapped == nil {
-		e.ArrEmpty()
-		return
-	}
-	if unwrapped != nil {
+		e.Null()
+	} else {
 		e.ArrStart()
 		for _, elem := range unwrapped {
 			elem.Encode(e)
@@ -28399,16 +28396,24 @@ func (s *EmailDocument) Decode(d *jx.Decoder) error {
 	}
 	var unwrapped []EmailBlock
 	if err := func() error {
-		unwrapped = make([]EmailBlock, 0)
-		if err := d.Arr(func(d *jx.Decoder) error {
-			var elem EmailBlock
-			if err := elem.Decode(d); err != nil {
+		switch tt := d.Next(); tt {
+		case jx.Null:
+			unwrapped = nil
+			if err := d.Skip(); err != nil {
 				return err
 			}
-			unwrapped = append(unwrapped, elem)
-			return nil
-		}); err != nil {
-			return err
+		default:
+			unwrapped = make([]EmailBlock, 0)
+			if err := d.Arr(func(d *jx.Decoder) error {
+				var elem EmailBlock
+				if err := elem.Decode(d); err != nil {
+					return err
+				}
+				unwrapped = append(unwrapped, elem)
+				return nil
+			}); err != nil {
+				return err
+			}
 		}
 		return nil
 	}(); err != nil {
@@ -28469,11 +28474,7 @@ func (s *EmailStep) encodeFields(e *jx.Encoder) {
 		if s.Doc == nil {
 			e.Null()
 		} else {
-			e.ArrStart()
-			for _, elem := range s.Doc {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
+			s.Doc.Encode(e)
 		}
 	}
 	{
@@ -28571,24 +28572,8 @@ func (s *EmailStep) Decode(d *jx.Decoder) error {
 		case "doc":
 			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				switch tt := d.Next(); tt {
-				case jx.Null:
-					s.Doc = nil
-					if err := d.Skip(); err != nil {
-						return err
-					}
-				default:
-					s.Doc = make([]EmailBlock, 0)
-					if err := d.Arr(func(d *jx.Decoder) error {
-						var elem EmailBlock
-						if err := elem.Decode(d); err != nil {
-							return err
-						}
-						s.Doc = append(s.Doc, elem)
-						return nil
-					}); err != nil {
-						return err
-					}
+				if err := s.Doc.Decode(d); err != nil {
+					return err
 				}
 				return nil
 			}(); err != nil {
@@ -44941,11 +44926,7 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 				if s.Doc == nil {
 					e.Null()
 				} else {
-					e.ArrStart()
-					for _, elem := range s.Doc {
-						elem.Encode(e)
-					}
-					e.ArrEnd()
+					s.Doc.Encode(e)
 				}
 			}
 			{
@@ -72312,11 +72293,7 @@ func (s *SiteEmailBroadcastContent) encodeFields(e *jx.Encoder) {
 		if s.Doc == nil {
 			e.Null()
 		} else {
-			e.ArrStart()
-			for _, elem := range s.Doc {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
+			s.Doc.Encode(e)
 		}
 	}
 }
@@ -72424,24 +72401,8 @@ func (s *SiteEmailBroadcastContent) Decode(d *jx.Decoder) error {
 		case "doc":
 			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
-				switch tt := d.Next(); tt {
-				case jx.Null:
-					s.Doc = nil
-					if err := d.Skip(); err != nil {
-						return err
-					}
-				default:
-					s.Doc = make([]EmailBlock, 0)
-					if err := d.Arr(func(d *jx.Decoder) error {
-						var elem EmailBlock
-						if err := elem.Decode(d); err != nil {
-							return err
-						}
-						s.Doc = append(s.Doc, elem)
-						return nil
-					}); err != nil {
-						return err
-					}
+				if err := s.Doc.Decode(d); err != nil {
+					return err
 				}
 				return nil
 			}(); err != nil {
@@ -73829,11 +73790,7 @@ func (s *SiteEmailTemplateResource) encodeFields(e *jx.Encoder) {
 		if s.Doc == nil {
 			e.Null()
 		} else {
-			e.ArrStart()
-			for _, elem := range s.Doc {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
+			s.Doc.Encode(e)
 		}
 	}
 	{
@@ -73963,24 +73920,8 @@ func (s *SiteEmailTemplateResource) Decode(d *jx.Decoder) error {
 		case "doc":
 			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				switch tt := d.Next(); tt {
-				case jx.Null:
-					s.Doc = nil
-					if err := d.Skip(); err != nil {
-						return err
-					}
-				default:
-					s.Doc = make([]EmailBlock, 0)
-					if err := d.Arr(func(d *jx.Decoder) error {
-						var elem EmailBlock
-						if err := elem.Decode(d); err != nil {
-							return err
-						}
-						s.Doc = append(s.Doc, elem)
-						return nil
-					}); err != nil {
-						return err
-					}
+				if err := s.Doc.Decode(d); err != nil {
+					return err
 				}
 				return nil
 			}(); err != nil {
@@ -83714,8 +83655,10 @@ func (s *SitePreviewEmailInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Doc != nil {
-			e.FieldStart("doc")
+		e.FieldStart("doc")
+		if s.Doc == nil {
+			e.Null()
+		} else {
 			s.Doc.Encode(e)
 		}
 	}
@@ -110545,11 +110488,7 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				if s.Doc == nil {
 					e.Null()
 				} else {
-					e.ArrStart()
-					for _, elem := range s.Doc {
-						elem.Encode(e)
-					}
-					e.ArrEnd()
+					s.Doc.Encode(e)
 				}
 			}
 			{

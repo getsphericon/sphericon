@@ -31,7 +31,7 @@ model TemplateResource {
 
   /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
   @untrusted
-  doc: EmailBlock[] | null;
+  doc: EmailDocument | null;
 
   /** Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it */
   authors: Author[];

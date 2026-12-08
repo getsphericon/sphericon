@@ -89,7 +89,7 @@ model EmailStep {
 
   /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
   @untrusted
-  doc: EmailBlock[] | null;
+  doc: EmailDocument | null;
 
   /** The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081). */
   integrationId: EntityId | null;
@@ -111,7 +111,7 @@ model EmailStepInput {
   /** The message's style. A Step is written whole: one written without a style takes the Workspace's Brand kit's as it is at that save */
   style?: MessageStyleInput;
 
-  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null or omitted is a Step with nothing written yet. */
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step with nothing written yet. */
   doc?: EmailDocument | null;
 
   /** The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default */

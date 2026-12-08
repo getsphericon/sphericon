@@ -4398,7 +4398,7 @@ export type EmailBroadcastContent = {
   /**
    * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: Array<EmailBlock> | null;
+  doc: EmailDocument | null;
 };
 
 /**
@@ -4488,7 +4488,7 @@ export type EmailBroadcastResource = {
 };
 
 /**
- * A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218)
+ * A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218). A read gives null while nothing is written; an input that takes null takes it as omitted.
  */
 export type EmailDocument = Array<EmailBlock>;
 
@@ -4541,7 +4541,7 @@ export type EmailStep = {
   /**
    * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: Array<EmailBlock> | null;
+  doc: EmailDocument | null;
   /**
    * The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081).
    */
@@ -4570,7 +4570,7 @@ export type EmailStepInput = {
    */
   style?: MessageStyleInput;
   /**
-   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null or omitted is a Step with nothing written yet.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null is as omitted: a Step with nothing written yet.
    */
   doc?: EmailDocument | null;
   /**
@@ -9471,7 +9471,7 @@ export type TemplateResource = {
   /**
    * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: Array<EmailBlock> | null;
+  doc: EmailDocument | null;
   /**
    * Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it
    */

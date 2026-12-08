@@ -11,7 +11,7 @@ namespace Sphericon;
 @openMap
 model EmailBlock is Record<unknown>;
 
-/** A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218) */
+/** A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218). A read gives null while nothing is written; an input that takes null takes it as omitted. */
 model EmailDocument is EmailBlock[];
 
 /** The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part */

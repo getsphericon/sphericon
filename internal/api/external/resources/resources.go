@@ -350,7 +350,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
 // goverter:extend ruleActions
-// goverter:extend emailBlocks
+// goverter:extend emailDocument
 // goverter:extend broadcastStyle
 // goverter:extend openCount
 // goverter:extend nilOpenCount
@@ -457,7 +457,7 @@ type Converter interface {
 	// inbox captured it.
 	EmailTestSendResultToResource(source outboundmessages.Result) externalapi.TestSendEmailBroadcastResult
 	// The email content of an email Broadcast, which its resource carries: its document of Email
-	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
+	// blocks and its style (ADR 0218, emailDocument and broadcastStyle).
 	EmailBroadcastContentToResource(source *ent.Broadcast) externalapi.EmailBroadcastContent
 	// The Telegram content of a Telegram Broadcast, which its resource carries.
 	TelegramBroadcastContentToResource(source *ent.Broadcast) externalapi.TelegramBroadcastContent
@@ -565,7 +565,6 @@ type Converter interface {
 	SegmentsToResources(source []*ent.Segment) ([]externalapi.SegmentResource, error)
 	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | templateAuthors
-	// goverter:map Doc | emailDocument
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
 	MessageStyleToResource(source emailblocks.Style) externalapi.MessageStyle
 	// goverter:useEmptyOnNil:slice
@@ -590,7 +589,6 @@ type Converter interface {
 	// objects and the example as an array of opaque blocks.
 	// goverter:map Document Document | schemaObject
 	// goverter:map Style Style | schemaObject
-	// goverter:map Example Example | emailDocument
 	// goverter:useEmptyOnNil:slice
 	EmailSchemaToResource(source emailblocks.AgentDescription) externalapi.EmailSchemaResult
 	// goverter:useEmptyOnNil:slice
@@ -631,7 +629,6 @@ type Converter interface {
 	AutomationPathToResource(source automations.PathView) (externalapi.AutomationPath, error)
 	// The arms of a Step, the module's masked view of each kind, which automationStepViews wraps.
 	// goverter:map IntegrationID IntegrationId
-	// goverter:map Doc | emailDocument
 	EmailStepToResource(source automations.EmailView) externalapi.EmailStep
 	// goverter:map IntegrationID IntegrationId
 	// An unsubscribe button or an image the Step has none of reads empty (ADR 0206).
@@ -1201,12 +1198,6 @@ func telegramContentChannel(channels.Channel) externalapi.TelegramBroadcastConte
 // emailContentChannel is the Channel email's content names.
 func emailContentChannel(channels.Channel) externalapi.EmailBroadcastContentChannel {
 	return externalapi.EmailBroadcastContentChannelEmail
-}
-
-// emailBlocks is a stored document of Email blocks as a resource's list of blocks; a message with
-// nothing written has none.
-func emailBlocks(doc json.RawMessage) []externalapi.EmailBlock {
-	return convert.Blocks[[]externalapi.EmailBlock](doc)
 }
 
 // broadcastStyle is an email Broadcast's style, which every email Broadcast has.

@@ -22,7 +22,7 @@ model SiteCreateTemplateInput {
   /** The message's style; without one the template takes the Workspace's Brand kit */
   style?: MessageStyleInput;
 
-  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null for an empty template. */
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: a template made without one is empty. */
   doc?: EmailDocument | null;
 }
 
@@ -45,7 +45,7 @@ model SiteUpdateTemplateInput {
   /** The message's style; left out, the stored style stays */
   style?: MessageStyleInput;
 
-  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null keeps the stored one. */
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
   doc?: EmailDocument | null;
 }
 
@@ -78,7 +78,7 @@ model SiteEmailTemplateResource {
 
   /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
   @untrusted
-  doc: EmailBlock[] | null;
+  doc: EmailDocument | null;
 
   /** Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it */
   authors: Author[];
