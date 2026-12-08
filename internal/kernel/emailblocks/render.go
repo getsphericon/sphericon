@@ -206,15 +206,21 @@ func (r renderer) block(b block, room int) string {
 
 // image renders an image at its width in the editor, capped at the room it has, aligned as set,
 // with its name as its alt text and its caption under it. An image not chosen yet renders nothing.
+//
+// An image never resized has no width: BlockNote shows it at its own size, never wider than the
+// sheet, and so does the email, its CSS width auto and capped at the room. The width attribute is
+// the room, the cap of Word's renderer (Outlook on Windows), which reads no CSS width and would
+// draw a picture wider than the room at its own size; it draws such an image at the room's width.
 func (r renderer) image(b block, room int) string {
 	src := str(b.Props, "url", "")
 	if src == "" {
 		return ""
 	}
-	w := room
+	w, width := room, "auto;max-width:100%"
 	if pw, ok := b.Props["previewWidth"].(json.Number); ok {
-		if f, err := pw.Float64(); err == nil && f < float64(w) {
-			w = int(f)
+		if f, err := pw.Float64(); err == nil {
+			w = min(w, int(f))
+			width = fmt.Sprintf("100%%;max-width:%dpx", w)
 		}
 	}
 	align := str(b.Props, "textAlignment", alignLeft)
@@ -227,8 +233,8 @@ func (r renderer) image(b block, room int) string {
 		background = ";background-color:" + c.Background
 	}
 	out := fmt.Sprintf(`<table role="presentation" width="100%%" border="0" cellpadding="0" cellspacing="0" style="margin:0 0 12px"><tr><td align="%s" style="text-align:%[1]s%s">`+
-		`<img src="%[3]s" alt="%[4]s" width="%[5]d" style="display:block;width:100%%;max-width:%[5]dpx;height:auto;margin:%[6]s;border:0;outline:none;text-decoration:none">`,
-		align, background, attrURL(src), html.EscapeString(str(b.Props, "name", "")), w, margin)
+		`<img src="%[3]s" alt="%[4]s" width="%[5]d" style="display:block;width:%[6]s;height:auto;margin:%[7]s;border:0;outline:none;text-decoration:none">`,
+		align, background, attrURL(src), html.EscapeString(str(b.Props, "name", "")), w, width, margin)
 	if caption := str(b.Props, "caption", ""); caption != "" {
 		out += fmt.Sprintf(`<p style="margin:6px 0 0;font-size:13px;color:%s">%s</p>`, captionColor, html.EscapeString(caption))
 	}

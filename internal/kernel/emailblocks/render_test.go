@@ -51,3 +51,21 @@ func TestTheGoldenDocumentRendersToItsFixture(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, string(want), body, "the render changed (rerun with -update to accept it, after reading it in a browser)")
 }
+
+// An image the editor never resized is shown there at its own size, never wider than the sheet
+// (BlockNote's default), and the email shows it the same: at its own width, capped at the room it
+// has. Word's renderer, which takes no CSS width, draws it at the room's width (ADR 0218).
+func TestAnImageNeverResizedKeepsItsOwnWidthCappedAtTheRoom(t *testing.T) {
+	body, err := emailblocks.Render([]byte(`[{"type":"image","props":{"url":"https://media.shop.test/logo.png","name":"Logo"}}]`), style, "")
+	require.NoError(t, err)
+
+	require.Contains(t, body, `<img src="https://media.shop.test/logo.png" alt="Logo" width="552" style="display:block;width:auto;max-width:100%;height:auto;`)
+}
+
+// An image resized in the editor is that width in the email, never wider than the room it has.
+func TestAResizedImageIsItsWidthInTheEmail(t *testing.T) {
+	body, err := emailblocks.Render([]byte(`[{"type":"image","props":{"url":"https://media.shop.test/hero.png","name":"Hero","previewWidth":300}}]`), style, "")
+	require.NoError(t, err)
+
+	require.Contains(t, body, `width="300" style="display:block;width:100%;max-width:300px;height:auto;`)
+}
