@@ -238,35 +238,18 @@ func kitOf(row *ent.BrandKit) Kit {
 // validate checks every value and returns the input with its colors in lower case and its fonts,
 // logo and website trimmed: the console sends them as typed (ADR 0206). The values go into style
 // attributes and attribute values of a document, so each is held to a tight charset rather than
-// escaped.
+// escaped. The message fields are a message's style, held to the style's one schema
+// (emailblocks.CheckStyle) under their own names; the logo, the website and the footer are the
+// kit's alone.
 func validate(in Input) (Input, error) {
 	for _, text := range []*string{&in.HeadingFont, &in.BodyFont, &in.LogoURL, &in.WebsiteURL} {
 		*text = strings.TrimSpace(*text)
 	}
-	for _, c := range []struct {
-		field string
-		value *string
-	}{
-		{fieldname.AccentColor, &in.AccentColor},
-		{fieldname.TextColor, &in.TextColor},
-		{fieldname.BackgroundColor, &in.BackgroundColor},
-		{fieldname.ButtonTextColor, &in.ButtonTextColor},
-	} {
-		if err := validation.Pattern(c.field, *c.value, bounds.HexColorPattern); err != nil {
-			return in, err
-		}
-		*c.value = strings.ToLower(*c.value)
+	if err := emailblocks.CheckStyle(kitOfInput(in).Style()); err != nil {
+		return in, err
 	}
-	for _, f := range []struct {
-		field string
-		value string
-	}{{fieldname.HeadingFont, in.HeadingFont}, {fieldname.BodyFont, in.BodyFont}} {
-		if err := validation.MaxLength(f.field, f.value, bounds.FontFamilyMaxLength); err != nil {
-			return in, err
-		}
-		if err := validation.Pattern(f.field, f.value, bounds.FontFamilyPattern); err != nil {
-			return in, err
-		}
+	for _, color := range []*string{&in.AccentColor, &in.TextColor, &in.BackgroundColor, &in.ButtonTextColor} {
+		*color = strings.ToLower(*color)
 	}
 	if err := validation.MaxLength(fieldname.LogoURL, in.LogoURL, bounds.BrandKitLogoURLMaxLength); err != nil {
 		return in, err
@@ -279,10 +262,6 @@ func validate(in Input) (Input, error) {
 	}
 	if !validURL(in.WebsiteURL, "https") {
 		return in, ErrInvalidWebsite
-	}
-	if err := validation.Range(fieldname.ButtonRadius, in.ButtonRadius,
-		bounds.BrandKitButtonRadiusMin, bounds.BrandKitButtonRadiusMax); err != nil {
-		return in, err
 	}
 	if err := validation.MaxLength(fieldname.FooterText, in.FooterText, bounds.BrandKitFooterTextMaxLength); err != nil {
 		return in, err
