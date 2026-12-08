@@ -92,9 +92,14 @@ export const theme = createTheme({
     TableScrollContainer: TableScrollContainer.extend({
       defaultProps: { scrollAreaProps: { viewportProps: { tabIndex: 0 } } },
     }),
-    // So does a data grid; its rows take focus, but an empty one has nothing else to focus.
+    // Size grid columns to their contents. Fixed layout gives spare width to the last column,
+    // even when an earlier column clips a contact address or a resource name.
     DataGrid: DataGrid.extend({
-      defaultProps: { scrollAreaProps: { viewportProps: { tabIndex: 0 } } },
+      defaultProps: {
+        tableLayout: 'auto',
+        textOverflow: 'wrap',
+        scrollAreaProps: { viewportProps: { tabIndex: 0 } },
+      },
     }),
     // An empty list or report shows an icon in a neutral circle above its title, so it reads as a
     // placeholder and not as a stray line of text. A caller passes its own `icon` when one fits.
