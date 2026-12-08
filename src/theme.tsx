@@ -25,6 +25,18 @@ const closeButtonName = { 'aria-label': i18n.t(($) => $.actions.close) }
 // component renders the same in the app and in a test.
 export const theme = createTheme({
   respectReducedMotion: true,
+  headings: {
+    // Mantine's heading sizes are fixed, so on a narrow screen a page title stays as large as on a
+    // desktop and takes several lines. Headings shrink with the viewport as Bootstrap's responsive
+    // font sizes (RFS) do: between 20rem and 70rem viewports, up to Mantine's own sizes, set
+    // through theme.headings, the documented place to size them.
+    sizes: {
+      h1: { fontSize: 'clamp(1.625rem, 1.425rem + 1vw, 2.125rem)' },
+      h2: { fontSize: 'clamp(1.375rem, 1.275rem + 0.5vw, 1.625rem)' },
+      h3: { fontSize: 'clamp(1.25rem, 1.2rem + 0.25vw, 1.375rem)' },
+      h4: { fontSize: 'clamp(1.0625rem, 1.0375rem + 0.125vw, 1.125rem)' },
+    },
+  },
   components: {
     // A link without a size of its own takes the size of the text it stands in (a table cell, an
     // Alert, a sentence); Mantine's Anchor otherwise sets the md size wherever it is.
