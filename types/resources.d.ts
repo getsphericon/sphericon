@@ -440,6 +440,7 @@ export default interface Resources {
       "websiteUrl": "https://getsphericon.com"
     },
     "automations": {
+      "actions": "Automation actions",
       "addAutomation": "Add automation",
       "addPath": "Add path",
       "applyTagNodeDescription": "Add a tag to the contact",
