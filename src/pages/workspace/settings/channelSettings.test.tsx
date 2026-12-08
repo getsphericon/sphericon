@@ -50,47 +50,6 @@ test('shows the providers and links to the sending domains on Domains', async ()
     .toHaveAttribute('href', '/workspaces/101/settings/domains')
 })
 
-test('shows the Send cap the platform set, apart from the Provider limit', async () => {
-  worker.use(
-    handleSiteWorkspacesList({
-      body: [{ ...workspace, sendCap: { perDay: 5000, sentLast24h: 1200 } }],
-    }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteSendingDomainsList({
-      body: page([]),
-    }),
-  )
-
-  const { screen } = await renderWithRouter(
-    <EmailSettingsPage />,
-    routeMount(emailRoute, { workspaceId: '101' }),
-  )
-
-  await expect.element(screen.getByRole('heading', { name: 'Send cap' })).toBeInTheDocument()
-  await expect.element(screen.getByText('5,000 per 24 hours')).toBeInTheDocument()
-  await expect.element(screen.getByText('Set by the platform')).toBeInTheDocument()
-  await expect.element(screen.getByText('Sent in the last 24 h: 1,200 / 5,000')).toBeInTheDocument()
-})
-
-test('shows no Send cap when none applies', async () => {
-  worker.use(
-    handleSiteWorkspacesList({ body: [{ ...workspace, sendCap: null }] }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteSendingDomainsList({
-      body: page([]),
-    }),
-  )
-
-  const { screen } = await renderWithRouter(
-    <EmailSettingsPage />,
-    routeMount(emailRoute, { workspaceId: '101' }),
-  )
-
-  await expect.element(screen.getByRole('heading', { name: 'Email', level: 1 })).toBeInTheDocument()
-  await expect.element(screen.getByRole('heading', { name: 'Send cap' })).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Set by the platform')).not.toBeInTheDocument()
-})
-
 const telegramBot: SiteIntegrationResource = {
   discardedAt: null,
   id: testId(8),

@@ -707,3 +707,40 @@ test('shows a successful save warning on the postal code until it changes', asyn
   await expect.element(address.getByText('94612')).toBeInTheDocument()
   await expect.element(screen.getByText(warning)).not.toBeInTheDocument()
 })
+
+test('shows the Send cap the platform set beside the Sending rules', async () => {
+  const capped = { ...workspace, sendCap: { perDay: 5000, sentLast24h: 1200 } }
+  worker.use(
+    revenueSettings,
+    sendingRules,
+    ...controlGroup,
+    handleSiteWorkspacesList({ body: [capped] }),
+    handleSiteWorkspacesGet({ body: capped }),
+  )
+
+  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
+
+  await expect.element(screen.getByRole('heading', { name: 'Send cap' })).toBeInTheDocument()
+  await expect.element(screen.getByText('5,000 per 24 hours')).toBeInTheDocument()
+  await expect.element(screen.getByText('Set by the platform')).toBeInTheDocument()
+  await expect.element(screen.getByText('Sent in the last 24 h: 1,200 / 5,000')).toBeInTheDocument()
+})
+
+test('shows no Send cap when none applies', async () => {
+  const uncapped = { ...workspace, sendCap: null }
+  worker.use(
+    revenueSettings,
+    sendingRules,
+    ...controlGroup,
+    handleSiteWorkspacesList({ body: [uncapped] }),
+    handleSiteWorkspacesGet({ body: uncapped }),
+  )
+
+  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
+
+  await expect
+    .element(settingOf(screen, 'Workspace name').getByText('Acme', { exact: true }))
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Send cap' })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Set by the platform')).not.toBeInTheDocument()
+})

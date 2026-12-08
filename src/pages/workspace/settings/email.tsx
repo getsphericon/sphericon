@@ -6,7 +6,6 @@ import { AddButton } from '../../../components/PageHeader.tsx'
 import { Route as route } from '../../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { IntegrationsSection } from '../IntegrationsSection.tsx'
-import { SendCapSection } from '../SendCapSection.tsx'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
 import { DomainsNote } from './DomainsNote.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -36,7 +35,6 @@ export function EmailSettingsPage() {
             create={{ opened, close }}
           />
           <DomainsNote workspaceId={workspaceId} note={t(($) => $.settings.domainsNote.sending)} />
-          <SendCapSection sendCap={workspace.sendCap} />
           <ConfirmedOptInSection workspace={workspace} />
         </Stack>
       )}

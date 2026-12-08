@@ -1,9 +1,10 @@
-import { Anchor, Box, Button, EmptyState, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Box, Button, EmptyState, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
@@ -53,9 +54,7 @@ function AgentConnectionsSection({ workspace }: { workspace: SiteWorkspaceResour
 
   return (
     <Box>
-      <Title order={4} mb="xs">
-        {t(($) => $.settings.agentConnections.title)}
-      </Title>
+      <PageHeader order={4} title={t(($) => $.settings.agentConnections.title)} />
       <Text c="dimmed" size="sm" mb="sm">
         {can(workspace, 'members:manage')
           ? t(($) => $.settings.agentConnections.descriptionManager)
