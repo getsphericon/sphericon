@@ -7,8 +7,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 )
 
-// EmailSchemaGet describes the email's document and style to an agent (ADR 0218): a JSON Schema of
-// each, written from the tables the server checks a write by, the rules beyond them and an example.
+// EmailSchemaGet describes the email's document and style to an agent (ADR 0218): the JSON Schema of
+// each that the server validates a write by, the rules they leave to words and an example.
 // It holds no Workspace data and needs only the right to read Templates.
 func (h *Handlers) EmailSchemaGet(_ context.Context) (*externalapi.EmailSchemaResult, error) {
 	return new(mapper.EmailSchemaToResource(emailblocks.AgentSchema())), nil

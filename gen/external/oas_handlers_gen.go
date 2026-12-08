@@ -12361,10 +12361,10 @@ func (s *Server) handleEmailLintLintRequest(args [0]string, argsEscaped bool, w 
 
 // handleEmailSchemaGetRequest handles EmailSchema_get operation.
 //
-// Read the JSON Schema of an email's document and of its style, with the rules the server checks
-// beyond them and a valid document. The schemas are written from the tables the server checks a
-// document by, so a document and a style that follow them are not refused. Write them as `doc` and
-// `style` on a Template, Broadcast or Automation email step.
+// Read the JSON Schema of an email's document and of its style, with the rules they leave to words and
+// a valid document. They are the schemas the server validates a document and a style by, so a document
+// and a style that follow them and the rules are not refused. Write them as `doc` and `style` on a
+// Template, Broadcast or Automation email step.
 //
 // GET /emails/schema
 func (s *Server) handleEmailSchemaGetRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

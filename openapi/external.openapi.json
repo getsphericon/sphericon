@@ -3181,7 +3181,7 @@
     "/emails/schema": {
       "get": {
         "operationId": "EmailSchema_get",
-        "description": "Read the JSON Schema of an email's document and of its style, with the rules the server\nchecks beyond them and a valid document. The schemas are written from the tables the server\nchecks a document by, so a document and a style that follow them are not refused. Write them\nas `doc` and `style` on a Template, Broadcast or Automation email step.",
+        "description": "Read the JSON Schema of an email's document and of its style, with the rules they leave to\nwords and a valid document. They are the schemas the server validates a document and a style\nby, so a document and a style that follow them and the rules are not refused. Write them as\n`doc` and `style` on a Template, Broadcast or Automation email step.",
         "parameters": [],
         "responses": {
           "200": {
@@ -13297,7 +13297,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Rules the server checks that a JSON Schema does not say, in words"
+            "description": "What the schemas leave to words: their custom formats (`link-url`, `image-url`,\n`variable-name`) and the limits of a document"
           },
           "example": {
             "type": "array",

@@ -2,9 +2,11 @@ package emailblocks_test
 
 import (
 	"encoding/json"
+	"maps"
 	"slices"
 	"testing"
 
+	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -53,6 +55,15 @@ func nested(blocks []goldenBlock) bool {
 	return slices.ContainsFunc(blocks, func(b goldenBlock) bool { return len(b.Children) > 0 })
 }
 
+// typesOf are the values the schema's definition name allows for "type": the block or inline
+// content types.
+func typesOf(t *testing.T, schema *jsonschema.Schema, name string) []any {
+	t.Helper()
+	def, ok := schema.Defs[name]
+	require.Truef(t, ok, "the schema defines %q", name)
+	return def.Properties["type"].Enum
+}
+
 // The golden document is where a new Email block is first rendered: one the schema has and the
 // golden document lacks would ship unrendered and unread.
 func TestTheGoldenDocumentHoldsEveryTypeOfTheSchema(t *testing.T) {
@@ -61,11 +72,15 @@ func TestTheGoldenDocumentHoldsEveryTypeOfTheSchema(t *testing.T) {
 	require.NoError(t, json.Unmarshal(doc, &blocks))
 	var u used
 	u.addBlocks(blocks)
-	spec := emailblocks.Schema()
+	var schema jsonschema.Schema
+	require.NoError(t, json.Unmarshal(emailblocks.AgentSchema().Document, &schema))
 
-	assert.ElementsMatch(t, lo.Map(spec.Blocks, func(b emailblocks.BlockSpec, _ int) string { return b.Type }), lo.Uniq(u.blocks))
-	assert.ElementsMatch(t, lo.Map(spec.Inline, func(in emailblocks.InlineSpec, _ int) string { return in.Type }), lo.Uniq(u.inline))
-	assert.ElementsMatch(t, lo.Map(spec.Styles, func(s emailblocks.StyleSpec, _ int) string { return s.Name }), lo.Uniq(u.styles))
+	blockTypes, inlineTypes := typesOf(t, &schema, "block"), typesOf(t, &schema, "inline")
+	styleNames := slices.Collect(maps.Keys(schema.Defs["styles"].Properties))
+
+	assert.ElementsMatch(t, blockTypes, lo.ToAnySlice(lo.Uniq(u.blocks)))
+	assert.ElementsMatch(t, inlineTypes, lo.ToAnySlice(lo.Uniq(u.inline)))
+	assert.ElementsMatch(t, styleNames, lo.Uniq(u.styles))
 	assert.True(t, nested(blocks), "the golden document has a block with a child")
 }
 

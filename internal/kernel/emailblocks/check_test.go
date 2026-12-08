@@ -11,14 +11,19 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// violations is what Check refused, or nil.
-func violations(t *testing.T, err error) []emailblocks.Violation {
+// refusedFields is what Check refused: every field it names, with its reasons.
+func refusedFields(t *testing.T, err error) []validation.FieldRefusal {
 	t.Helper()
-	invalid, ok := errors.AsType[*emailblocks.InvalidError](err)
-	require.Truef(t, ok, "want an *InvalidError, got %v", err)
-	return invalid.Violations
+	refused, ok := errors.AsType[*validation.FieldsError](err)
+	require.Truef(t, ok, "want a *validation.FieldsError, got %v", err)
+	return refused.Fields
+}
+
+func namesOf(fields []validation.FieldRefusal) []string {
+	return lo.Map(fields, func(f validation.FieldRefusal, _ int) string { return f.Name })
 }
 
 // inParagraph is a document of one paragraph, "p1", under a heading, "h1", holding content.
@@ -40,57 +45,72 @@ var refusals = []refusal{
 	{
 		"an unknown block",
 		`[{"id":"b1","type":"paragraph","content":[]},{"id":"b2","type":"callout","content":[]}]`,
-		"doc[1].type", `Unknown block type "callout". Use one of "paragraph", "heading"`,
+		"doc[1].type", `Must be one of "paragraph", "heading", "bulletListItem", "numberedListItem", "quote", "image", "divider", "button", got "callout".`,
+	},
+	{
+		"a block without a type",
+		`[{"id":"b1","content":[]}]`,
+		"doc[0].type", "Missing: this is required.",
+	},
+	{
+		"a block id that is not a string",
+		`[{"id":7,"type":"paragraph"}]`,
+		"doc[0].id", "Must be a string, got a number.",
 	},
 	{
 		"an unknown inline content",
 		string(inParagraph(`{"type":"mention","props":{}}`)),
-		"doc[0].children[0].content[0].type", `Unknown inline content type "mention" here. Use one of "text", "link", "variable"`,
+		"doc[0].children[0].content[0].type", `Must be one of "text", "link", "variable", got "mention".`,
 	},
 	{
 		"an unknown style",
 		string(inParagraph(`{"type":"text","text":"x","styles":{"code":true}}`)),
-		"doc[0].children[0].content[0].styles.code", `Unknown style "code". Use one of "bold"`,
+		"doc[0].children[0].content[0].styles.code", `Unknown key "code". The keys here are "backgroundColor", "bold", "italic", "strike", "textColor", "underline".`,
+	},
+	{
+		"a style set to false",
+		string(inParagraph(`{"type":"text","text":"x","styles":{"bold":false}}`)),
+		"doc[0].children[0].content[0].styles.bold", "Must be true, got false.",
 	},
 	{
 		"a heading of level 4",
 		`[{"id":"b1","type":"heading","props":{"level":4},"content":[]}]`,
-		"doc[0].props.level", `The prop "level" must be one of 1, 2, 3, got 4.`,
+		"doc[0].props.level", "Must be one of 1, 2, 3, got 4.",
 	},
 	{
 		"a heading level as text",
 		`[{"id":"b1","type":"heading","props":{"level":"2"},"content":[]}]`,
-		"doc[0].props.level", `The prop "level" must be a number, got "2".`,
+		"doc[0].props.level", "Must be a whole number, got a string.",
 	},
 	{
 		"an alignment outside the four",
 		`[{"id":"b1","type":"paragraph","props":{"textAlignment":"middle"},"content":[]}]`,
-		"doc[0].props.textAlignment", `must be one of "left", "center", "right", "justify", got "middle"`,
+		"doc[0].props.textAlignment", `Must be one of "left", "center", "right", "justify", got "middle".`,
 	},
 	{
 		"a button alignment outside the three",
 		`[{"id":"b1","type":"button","props":{"text":"Go","url":"https://shop.test/","alignment":"justify"}}]`,
-		"doc[0].props.alignment", `must be one of "left", "center", "right", got "justify"`,
+		"doc[0].props.alignment", `Must be one of "left", "center", "right", got "justify".`,
 	},
 	{
 		"a block color outside the nine",
 		`[{"id":"b1","type":"paragraph","props":{"textColor":"#ff0000"},"content":[]}]`,
-		"doc[0].props.textColor", `must be one of "default", "gray", "brown", "red", "orange", "yellow", "green", "blue", "purple", "pink", got "#ff0000"`,
+		"doc[0].props.textColor", `Must be one of "default", "gray", "brown", "red", "orange", "yellow", "green", "blue", "purple", "pink", got "#ff0000".`,
 	},
 	{
 		"a text color outside the nine",
 		string(inParagraph(`{"type":"text","text":"x","styles":{"backgroundColor":"rgb(1, 2, 3)"}}`)),
-		"doc[0].children[0].content[0].styles.backgroundColor", `The style "backgroundColor" must be one of "default", "gray"`,
+		"doc[0].children[0].content[0].styles.backgroundColor", `Must be one of "default", "gray"`,
 	},
 	{
 		"a prop the block does not have",
 		`[{"id":"b1","type":"quote","props":{"textAlignment":"center"},"content":[]}]`,
-		"doc[0].props.textAlignment", `A quote block has no prop "textAlignment". Its props are "backgroundColor", "textColor".`,
+		"doc[0].props.textAlignment", `Unknown key "textAlignment". The keys here are "backgroundColor", "textColor".`,
 	},
 	{
 		"a javascript link",
 		string(inParagraph(`{"type":"link","href":"JaVaScRiPt:alert(1)","content":[{"type":"text","text":"x","styles":{}}]}`)),
-		"doc[0].children[0].content[0].href", `must be an absolute URL starting with "https:", "http:", "mailto:", "tel:"`,
+		"doc[0].children[0].content[0].href", `The address "JaVaScRiPt:alert(1)" must be an absolute URL starting with "https:", "http:", "mailto:", "tel:", or begin with a {{ variable }}.`,
 	},
 	{
 		"a scheme hidden by a tab",
@@ -115,62 +135,72 @@ var refusals = []refusal{
 	{
 		"a mailto image",
 		`[{"id":"b1","type":"image","props":{"url":"mailto:a@shop.test"}}]`,
-		"doc[0].props.url", `An image's address "mailto:a@shop.test" must be an absolute URL starting with "https:", "http:"`,
+		"doc[0].props.url", `The image's address "mailto:a@shop.test" must be an absolute URL starting with "https:", "http:", or begin with a {{ variable }}.`,
 	},
 	{
 		"a button without its address",
 		`[{"id":"b1","type":"button","props":{"text":"Go"}}]`,
-		"doc[0].props.url", `A button block needs its "url", not empty.`,
+		"doc[0].props.url", "Missing: this is required.",
+	},
+	{
+		"a button with an empty address",
+		`[{"id":"b1","type":"button","props":{"text":"Go","url":""}}]`,
+		"doc[0].props.url", "The address is empty: write the absolute URL it opens.",
 	},
 	{
 		"a button without its text",
 		`[{"id":"b1","type":"button","props":{"text":" ","url":"https://shop.test/"}}]`,
-		"doc[0].props.text", `A button block needs its "text", not empty.`,
+		"doc[0].props.text", "Must not be blank.",
 	},
 	{
 		"a variable name that is not a Liquid name",
 		string(inParagraph(`{"type":"variable","props":{"name":"first name"}}`)),
-		"doc[0].children[0].content[0].props.name", "is not a Liquid name",
+		"doc[0].children[0].content[0].props.name", `The variable's name "first name" is not a Liquid name`,
 	},
 	{
-		"a variable without its name",
+		"a variable without its props",
 		string(inParagraph(`{"type":"variable"}`)),
-		"doc[0].children[0].content[0].props.name", `A variable needs its "name", not empty.`,
+		"doc[0].children[0].content[0].props", "Missing: this is required.",
 	},
 	{
 		"a list start out of bounds",
 		`[{"id":"b1","type":"numberedListItem","props":{"start":1e30},"content":[]}]`,
-		"doc[0].props.start", `The prop "start" must be a whole number from 1 to 1073741824, got 1e30.`,
+		"doc[0].props.start", "Must be at most 1073741824, got 1e30.",
+	},
+	{
+		"a list start that is a fraction",
+		`[{"id":"b1","type":"numberedListItem","props":{"start":1.5},"content":[]}]`,
+		"doc[0].props.start", "Must be a whole number, got a number.",
 	},
 	{
 		"an image width out of bounds",
 		`[{"id":"b1","type":"image","props":{"url":"https://media.shop.test/a.png","previewWidth":1e30}}]`,
-		"doc[0].props.previewWidth", `The prop "previewWidth" must be a number from 1 to 1073741824, got 1e30.`,
+		"doc[0].props.previewWidth", "Must be at most 1073741824, got 1e30.",
 	},
 	{
 		"an image width of nothing",
 		`[{"id":"b1","type":"image","props":{"url":"https://media.shop.test/a.png","previewWidth":0}}]`,
-		"doc[0].props.previewWidth", `must be a number from 1 to`,
+		"doc[0].props.previewWidth", "Must be at least 1, got 0.",
 	},
 	{
 		"content on a block without text",
 		`[{"id":"b1","type":"divider","content":[]}]`,
-		"doc[0].content", "A divider block has no content",
+		"doc[0].content", `Unknown key "content". The keys here are "children", "id", "props", "type".`,
 	},
 	{
 		"a key a block does not have",
 		`[{"id":"b1","type":"paragraph","attrs":{},"content":[]}]`,
-		"doc[0].attrs", `A block has no "attrs".`,
+		"doc[0].attrs", `Unknown key "attrs". The keys here are "children", "content", "id", "props", "type".`,
 	},
 	{
 		"a link inside a link",
 		string(inParagraph(`{"type":"link","href":"https://shop.test/","content":[{"type":"link","href":"https://shop.test/","content":[]}]}`)),
-		"doc[0].children[0].content[0].content[0].type", `Use one of "text".`,
+		"doc[0].children[0].content[0].content[0].type", `Must be "text", got "link".`,
 	},
 	{
 		"an object for a document",
 		`{"type":"doc","content":[]}`,
-		"doc", "The document must be an array of blocks",
+		"doc", "Must be an array, got an object.",
 	},
 	{
 		"not JSON",
@@ -179,32 +209,39 @@ var refusals = []refusal{
 	},
 }
 
-// Each refusal names where it is, as a path into the document, and says what is allowed.
+// Each refusal names where it is, as a path into the document, and says what is allowed in words
+// a person reads: the editor's Preview shows them.
 func TestCheckRefusesWithThePathAndTheReason(t *testing.T) {
 	for _, tc := range refusals {
 		t.Run(tc.name, func(t *testing.T) {
 			err := emailblocks.Check([]byte(tc.doc), style)
 
-			require.ErrorIs(t, err, emailblocks.ErrInvalid)
-			got := violations(t, err)
-			require.Equal(t, []string{tc.path}, lo.Map(got, func(v emailblocks.Violation, _ int) string { return v.Path }))
-			assert.Contains(t, got[0].Reason, tc.reason)
+			got := refusedFields(t, err)
+			require.Equal(t, []string{tc.path}, namesOf(got))
+			assert.Contains(t, got[0].Messages[0], tc.reason)
 		})
 	}
 }
 
+// Every violation is named, in the document's order and then the style's.
 func TestCheckReturnsEveryViolation(t *testing.T) {
 	doc := []byte(`[{"id":"b1","type":"heading","props":{"level":5},"content":[]},` +
-		`{"id":"b2","type":"paragraph","props":{},"content":[{"type":"variable","props":{"name":"a | safe"}}]}]`)
+		`{"id":"b2","type":"paragraph","props":{},"content":[{"type":"variable","props":{"name":"a | safe"}}]},` +
+		`{"id":"b3","type":"paragraph","props":{"textColor":"teal"}},` +
+		`{"id":"b4","type":"paragraph"},{"id":"b5","type":"paragraph"},{"id":"b6","type":"paragraph"},` +
+		`{"id":"b7","type":"paragraph"},{"id":"b8","type":"paragraph"},{"id":"b9","type":"paragraph"},` +
+		`{"id":"b10","type":"paragraph"},{"id":"b11","type":"heading","props":{"level":0}}]`)
 
 	err := emailblocks.Check(doc, emailblocks.Style{
 		BackgroundColor: "white", TextColor: "#111827", AccentColor: "#2563eb", ButtonTextColor: "#ffffff",
 		HeadingFont: "Arial", BodyFont: "Arial", ButtonRadius: 99,
 	})
 
-	got := violations(t, err)
-	assert.Equal(t, []string{"doc[0].props.level", "doc[1].content[0].props.name", "style.backgroundColor", "style.buttonRadius"},
-		lo.Map(got, func(v emailblocks.Violation, _ int) string { return v.Path }))
+	got := refusedFields(t, err)
+	assert.Equal(t, []string{
+		"doc[0].props.level", "doc[1].content[0].props.name", "doc[2].props.textColor", "doc[10].props.level",
+		"style.backgroundColor", "style.buttonRadius",
+	}, namesOf(got))
 }
 
 // A style is held to the rules of the Brand kit's values it is copied from.
@@ -216,26 +253,53 @@ func TestCheckRefusesAStyleOutsideTheBrandKitsRules(t *testing.T) {
 
 			err := emailblocks.Check([]byte(`[]`), s)
 
-			got := violations(t, err)
-			assert.Equal(t, []string{tc.path}, lo.Map(got, func(v emailblocks.Violation, _ int) string { return v.Path }))
+			got := refusedFields(t, err)
+			require.Equal(t, []string{"style." + tc.field}, namesOf(got))
+			assert.Equal(t, []string{tc.reason}, got[0].Messages)
 		})
 	}
 }
 
+// The Brand kit holds its message fields to the same rules, each under its own name.
+func TestCheckStyleNamesTheStylesFields(t *testing.T) {
+	for _, tc := range styleRefusals {
+		t.Run(tc.name, func(t *testing.T) {
+			s := style
+			tc.style(&s)
+
+			err := emailblocks.CheckStyle(s)
+
+			got := refusedFields(t, err)
+			require.Equal(t, []string{tc.field}, namesOf(got))
+			assert.Equal(t, []string{tc.reason}, got[0].Messages)
+		})
+	}
+}
+
+func TestCheckStyleTakesTheBrandKitsStyle(t *testing.T) {
+	err := emailblocks.CheckStyle(style)
+
+	require.NoError(t, err)
+}
+
+// fontReason is the refusal of a font that is not a CSS font-family list of web-safe families.
+const fontReason = `A font is a CSS font-family list of web-safe families, such as "Arial, Helvetica, sans-serif": letters, digits, spaces, commas and hyphens`
+
 // styleRefusals are styles Check refuses for one field.
 var styleRefusals = []struct {
-	name  string
-	style func(*emailblocks.Style)
-	path  string
+	name   string
+	style  func(*emailblocks.Style)
+	field  string
+	reason string
 }{
-	{"a color by name", func(s *emailblocks.Style) { s.AccentColor = "blue" }, "style.accentColor"},
-	{"a short hex color", func(s *emailblocks.Style) { s.TextColor = "#fff" }, "style.textColor"},
-	{"an empty color", func(s *emailblocks.Style) { s.ButtonTextColor = "" }, "style.buttonTextColor"},
-	{"a font with a quote", func(s *emailblocks.Style) { s.HeadingFont = `"Comic Sans", cursive` }, "style.headingFont"},
-	{"a font that ends the style", func(s *emailblocks.Style) { s.BodyFont = "Arial;background:url(x)" }, "style.bodyFont"},
-	{"a font too long", func(s *emailblocks.Style) { s.BodyFont = strings.Repeat("Arial, ", 40) + "serif" }, "style.bodyFont"},
-	{"a negative radius", func(s *emailblocks.Style) { s.ButtonRadius = -1 }, "style.buttonRadius"},
-	{"a radius over the bound", func(s *emailblocks.Style) { s.ButtonRadius = 33 }, "style.buttonRadius"},
+	{"a color by name", func(s *emailblocks.Style) { s.AccentColor = "blue" }, "accentColor", `A color is written #rrggbb, got "blue".`},
+	{"a short hex color", func(s *emailblocks.Style) { s.TextColor = "#fff" }, "textColor", `A color is written #rrggbb, got "#fff".`},
+	{"an empty color", func(s *emailblocks.Style) { s.ButtonTextColor = "" }, "buttonTextColor", `A color is written #rrggbb, got "".`},
+	{"a font with a quote", func(s *emailblocks.Style) { s.HeadingFont = `"Comic Sans", cursive` }, "headingFont", fontReason + `, got "\"Comic Sans\", cursive".`},
+	{"a font that ends the style", func(s *emailblocks.Style) { s.BodyFont = "Arial;background:url(x)" }, "bodyFont", fontReason + `, got "Arial;background:url(x)".`},
+	{"a font too long", func(s *emailblocks.Style) { s.BodyFont = strings.Repeat("Arial, ", 40) + "serif" }, "bodyFont", "Must be at most 200 characters, got 285."},
+	{"a negative radius", func(s *emailblocks.Style) { s.ButtonRadius = -1 }, "buttonRadius", "Must be at least 0, got -1."},
+	{"a radius over the bound", func(s *emailblocks.Style) { s.ButtonRadius = 33 }, "buttonRadius", "Must be at most 32, got 33."},
 }
 
 // A document is held to its limits: its size, its depth and its count of nodes.
@@ -259,9 +323,9 @@ func TestCheckHoldsTheDocumentToTheLimits(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			err := emailblocks.Check([]byte(tc.doc), style)
 
-			got := violations(t, err)
-			require.Equal(t, []string{tc.path}, lo.Map(got, func(v emailblocks.Violation, _ int) string { return v.Path }))
-			assert.Contains(t, got[0].Reason, tc.reason)
+			got := refusedFields(t, err)
+			require.Equal(t, []string{tc.path}, namesOf(got))
+			assert.Contains(t, got[0].Messages[0], tc.reason)
 		})
 	}
 }

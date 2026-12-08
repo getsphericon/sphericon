@@ -50,8 +50,8 @@ type inline struct {
 // document, light only, with the preview text as its first, hidden element, a 600 px centred
 // table with a fixed-width table for Outlook, and one row per top-level block, every style inline.
 // Text is HTML-escaped; the address of a link or a button is written as it is (its Liquid runs
-// at send), with the characters around its Liquid tags escaped. A document Check refuses is an
-// *InvalidError, and nothing is rendered.
+// at send), with the characters around its Liquid tags escaped. A document Check refuses is its
+// *validation.FieldsError, and nothing is rendered.
 //
 // The markup is written with fmt and html.EscapeString, not html/template: the address of a link,
 // a button or an image keeps its Liquid tags for the send (attrURL), and html/template's escaping of
@@ -301,10 +301,10 @@ func blockStyle(props map[string]any) string {
 // "default" color sets nothing.
 func colorStyle(text, background string) string {
 	out := ""
-	if c, ok := schema.colors[text]; ok {
+	if c, ok := colorNamed[text]; ok {
 		out += ";color:" + c.Text
 	}
-	if c, ok := schema.colors[background]; ok {
+	if c, ok := colorNamed[background]; ok {
 		out += ";background-color:" + c.Background
 	}
 	return out

@@ -2,13 +2,11 @@ package emailrender
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -96,20 +94,11 @@ func Build(w Written) (string, error) {
 // emptyDocument is a document of no blocks, which a style alone is checked with.
 var emptyDocument = []byte("[]")
 
-// refused is a failure of the check or the render: the refusal of every violation, or the error.
+// refused is a failure of the check or the render: the refusal of every violation as it is, or the
+// error.
 func refused(err error) error {
-	if invalid, ok := errors.AsType[*emailblocks.InvalidError](err); ok {
-		return refusedFields(invalid)
+	if validation.IsRefusal(err) {
+		return err
 	}
 	return fmt.Errorf("emailrender: render the document: %w", err)
-}
-
-// refusedFields is the refusal of every violation of a document or a style, each under its path,
-// the violations of one path listed under it once.
-func refusedFields(invalid *emailblocks.InvalidError) error {
-	refused := &validation.FieldsError{}
-	for _, v := range invalid.Violations {
-		refused.Add(v.Path, i18n.ID{}, v.Reason)
-	}
-	return refused
 }

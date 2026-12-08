@@ -105,7 +105,8 @@ model EmailSchemaResult {
   /** The JSON Schema (draft 2020-12) of the message's style */
   style: JsonObject;
 
-  /** Rules the server checks that a JSON Schema does not say, in words */
+  /** What the schemas leave to words: their custom formats (`link-url`, `image-url`,
+   * `variable-name`) and the limits of a document */
   rules: string[];
 
   /** A valid document to start from */
@@ -116,10 +117,10 @@ model EmailSchemaResult {
 @tag("Emails")
 namespace EmailSchema {
   /**
-   * Read the JSON Schema of an email's document and of its style, with the rules the server
-   * checks beyond them and a valid document. The schemas are written from the tables the server
-   * checks a document by, so a document and a style that follow them are not refused. Write them
-   * as `doc` and `style` on a Template, Broadcast or Automation email step.
+   * Read the JSON Schema of an email's document and of its style, with the rules they leave to
+   * words and a valid document. They are the schemas the server validates a document and a style
+   * by, so a document and a style that follow them and the rules are not refused. Write them as
+   * `doc` and `style` on a Template, Broadcast or Automation email step.
    */
   @get
   @requiresScopes(#[ApiTokenScope.templatesRead])

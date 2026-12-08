@@ -767,10 +767,10 @@ export const emailLintLint = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
- * Read the JSON Schema of an email's document and of its style, with the rules the server
- * checks beyond them and a valid document. The schemas are written from the tables the server
- * checks a document by, so a document and a style that follow them are not refused. Write them
- * as `doc` and `style` on a Template, Broadcast or Automation email step.
+ * Read the JSON Schema of an email's document and of its style, with the rules they leave to
+ * words and a valid document. They are the schemas the server validates a document and a style
+ * by, so a document and a style that follow them and the rules are not refused. Write them as
+ * `doc` and `style` on a Template, Broadcast or Automation email step.
  */
 export const emailSchemaGet = <ThrowOnError extends boolean = false>(options?: Options<EmailSchemaGetData, ThrowOnError>): RequestResult<EmailSchemaGetResponses, EmailSchemaGetErrors, ThrowOnError> => (options?.client ?? client).get<EmailSchemaGetResponses, EmailSchemaGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

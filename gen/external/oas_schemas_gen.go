@@ -15873,7 +15873,8 @@ type EmailSchemaResult struct {
 	Document JsonObject `json:"document"`
 	// The JSON Schema (draft 2020-12) of the message's style.
 	Style JsonObject `json:"style"`
-	// Rules the server checks that a JSON Schema does not say, in words.
+	// What the schemas leave to words: their custom formats (`link-url`, `image-url`, `variable-name`) and
+	// the limits of a document.
 	Rules []string `json:"rules"`
 	// A valid document to start from.
 	Example []EmailBlock `json:"example"`

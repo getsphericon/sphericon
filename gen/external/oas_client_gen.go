@@ -466,10 +466,10 @@ type Invoker interface {
 	EmailLintLint(ctx context.Context, request *LintEmailInput) (*LintEmailResult, error)
 	// EmailSchemaGet invokes EmailSchema_get operation.
 	//
-	// Read the JSON Schema of an email's document and of its style, with the rules the server checks
-	// beyond them and a valid document. The schemas are written from the tables the server checks a
-	// document by, so a document and a style that follow them are not refused. Write them as `doc` and
-	// `style` on a Template, Broadcast or Automation email step.
+	// Read the JSON Schema of an email's document and of its style, with the rules they leave to words and
+	// a valid document. They are the schemas the server validates a document and a style by, so a document
+	// and a style that follow them and the rules are not refused. Write them as `doc` and `style` on a
+	// Template, Broadcast or Automation email step.
 	//
 	// GET /emails/schema
 	EmailSchemaGet(ctx context.Context) (*EmailSchemaResult, error)
@@ -9085,10 +9085,10 @@ func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput)
 
 // EmailSchemaGet invokes EmailSchema_get operation.
 //
-// Read the JSON Schema of an email's document and of its style, with the rules the server checks
-// beyond them and a valid document. The schemas are written from the tables the server checks a
-// document by, so a document and a style that follow them are not refused. Write them as `doc` and
-// `style` on a Template, Broadcast or Automation email step.
+// Read the JSON Schema of an email's document and of its style, with the rules they leave to words and
+// a valid document. They are the schemas the server validates a document and a style by, so a document
+// and a style that follow them and the rules are not refused. Write them as `doc` and `style` on a
+// Template, Broadcast or Automation email step.
 //
 // GET /emails/schema
 func (c *Client) EmailSchemaGet(ctx context.Context) (*EmailSchemaResult, error) {

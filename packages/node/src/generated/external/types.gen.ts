@@ -4509,7 +4509,8 @@ export type EmailSchemaResult = {
    */
   style: JsonObject;
   /**
-   * Rules the server checks that a JSON Schema does not say, in words
+   * What the schemas leave to words: their custom formats (`link-url`, `image-url`,
+   * `variable-name`) and the limits of a document
    */
   rules: Array<string>;
   /**
