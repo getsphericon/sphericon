@@ -92,7 +92,7 @@ export function LinkIdentitySection({ workspace }: { workspace: SiteWorkspaceRes
   return (
     <Stack gap="xs">
       <Title order={4}>{t(($) => $.settings.linkIdentity.title)}</Title>
-      <Text size="sm" c="dimmed">
+      <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.linkIdentity.description)}
       </Text>
       <DataList>

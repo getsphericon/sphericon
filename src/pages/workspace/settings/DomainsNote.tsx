@@ -10,7 +10,7 @@ export function DomainsNote({ workspaceId, note }: { workspaceId: string; note: 
   const { t } = useTranslation()
   return (
     <Group gap="xs">
-      <Text size="sm" c="dimmed">
+      <Text variant="description" size="sm" c="dimmed">
         {note}
       </Text>
       <AnchorLink to={domainsRoute.to} params={{ workspaceId }} size="sm">

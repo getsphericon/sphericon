@@ -5,10 +5,12 @@ import {
   Drawer,
   EmptyState,
   InputClearButton,
+  InputDescription,
   Modal,
   NavLink,
   Notification,
   TableScrollContainer,
+  Text,
   Title,
 } from '@mantine/core'
 import type { CSSVariablesResolver } from '@mantine/core'
@@ -18,6 +20,7 @@ import { IconInbox } from '@tabler/icons-react'
 import { i18n } from './i18n.ts'
 import { queryBuilderVariables } from './queryBuilderCssVariables.ts'
 
+const descriptionWidth = '72ch'
 const closeButtonName = { 'aria-label': i18n.t(($) => $.actions.close) }
 
 // The app's Mantine theme. It starts as Mantine's defaults and grows one decision at a time:
@@ -75,6 +78,12 @@ export const theme = createTheme({
     // An input's clear button shows only an icon.
     InputClearButton: InputClearButton.extend({
       defaultProps: { 'aria-label': i18n.t(($) => $.actions.clear) },
+    }),
+    // Long descriptions wrap at a readable line length on wide screens.
+    InputDescription: InputDescription.extend({ defaultProps: { maw: descriptionWidth } }),
+    Text: Text.extend({
+      styles: (_theme, props) =>
+        props.variant === 'description' ? { root: { maxWidth: descriptionWidth } } : {},
     }),
     // A title breaks anywhere when it has to: a name without spaces (an email address, a URL) wraps
     // under itself instead of running out of its row and over the controls beside it.

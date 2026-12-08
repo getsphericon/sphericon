@@ -16,7 +16,9 @@ export function PrivacyPage() {
         can(workspace, 'contacts:erase') ? (
           <PrivacyRequestsSection workspaceId={workspace.id} />
         ) : (
-          <Text c="dimmed">{t(($) => $.settings.privacy.membersOnly)}</Text>
+          <Text variant="description" c="dimmed">
+            {t(($) => $.settings.privacy.membersOnly)}
+          </Text>
         )
       }
     </SettingsFrame>

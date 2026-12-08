@@ -42,7 +42,7 @@ export function EngagementTrackingDefaultSection({
   return (
     <Stack gap="xs">
       <Title order={4}>{t(($) => $.settings.engagementTrackingDefault.title)}</Title>
-      <Text size="sm" c="dimmed">
+      <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.engagementTrackingDefault.description)}
       </Text>
       <Text size="sm">

@@ -90,7 +90,9 @@ function JoinDomainRow({
       <Stack gap="md">
         {header}
         <Stack gap="xs">
-          <Text size="sm">{t(($) => $.joinDomains.recordHint)}</Text>
+          <Text variant="description" size="sm">
+            {t(($) => $.joinDomains.recordHint)}
+          </Text>
           <DnsRecordFields
             type={domain.record.type}
             host={domain.record.host}

@@ -34,7 +34,7 @@ export function LeaveWorkspaceSection({ workspace }: { workspace: SiteWorkspaceR
 
   return (
     <Stack gap="xs">
-      <Text size="sm" c="dimmed">
+      <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.danger.leaveDescription)}
       </Text>
       <Group>

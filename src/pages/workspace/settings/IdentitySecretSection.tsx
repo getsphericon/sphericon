@@ -48,7 +48,7 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
       <Title order={4} mb="xs">
         {t(($) => $.settings.identitySecret.title)}
       </Title>
-      <Text c="dimmed" size="sm" mb="sm">
+      <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.identitySecret.description)}
       </Text>
       {secret ? (

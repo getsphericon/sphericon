@@ -188,7 +188,9 @@ function IntegrationsList({
             mb="sm"
           >
             <Stack gap="xs">
-              <Text size="sm">{t(($) => $.settings.integrations.twilioCallbacks.body)}</Text>
+              <Text variant="description" size="sm">
+                {t(($) => $.settings.integrations.twilioCallbacks.body)}
+              </Text>
               <CodeBlock>{record.hookUrl}</CodeBlock>
               <Group>
                 <CopyTextButton value={record.hookUrl} size="compact-sm" />
@@ -325,12 +327,12 @@ function ProviderInstructions({ channel }: { channel: IntegrationChannel | undef
   return (
     <>
       {!channel && (
-        <Text c="dimmed" size="sm" mb="xs">
+        <Text variant="description" c="dimmed" size="sm" mb="xs">
           {t(($) => $.settings.integrations.description)}
         </Text>
       )}
       {(!channel || channel === 'sms') && (
-        <Text c="dimmed" size="sm" mb="md">
+        <Text variant="description" c="dimmed" size="sm" mb="md">
           {t(($) => $.settings.integrations.carrierRegistration)}
         </Text>
       )}
@@ -473,7 +475,9 @@ export function IntegrationsSection({
         >
           {tile === 'inbox' ? (
             <Stack>
-              <Text size="sm">{t(($) => $.settings.integrations.inboxExplanation)}</Text>
+              <Text variant="description" size="sm">
+                {t(($) => $.settings.integrations.inboxExplanation)}
+              </Text>
               <Group justify="space-between">
                 <Button variant="default" onClick={() => setTile(null)}>
                   {t(($) => $.settings.integrations.back)}
@@ -514,7 +518,7 @@ export function IntegrationsSection({
                         </ThemeIcon>
                         <Stack gap={2}>
                           <Text fw={600}>{providerLabels[kind].title}</Text>
-                          <Text size="sm" c="dimmed">
+                          <Text variant="description" size="sm" c="dimmed">
                             {providerLabels[kind].hint}
                           </Text>
                         </Stack>

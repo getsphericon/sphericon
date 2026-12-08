@@ -128,7 +128,7 @@ export const ConfigFields = withFieldGroup({
               />
             )}
           </group.AppField>
-          <Text c="dimmed" size="sm">
+          <Text variant="description" c="dimmed" size="sm">
             {t(($) => $.settings.integrations.carrierRegistration)}
           </Text>
         </>

@@ -184,7 +184,7 @@ function TestEventModal({
       title={t(($) => $.settings.webhooks.sendTestTitle)}
     >
       <Stack gap="sm">
-        <Text size="sm" c="dimmed">
+        <Text variant="description" size="sm" c="dimmed">
           {t(($) => $.settings.webhooks.sendTestHint)}
         </Text>
         <Select

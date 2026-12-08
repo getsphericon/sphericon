@@ -72,7 +72,7 @@ function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl:
       <Title order={4} mb="xs">
         {t(($) => $.settings.testEventTitle)}
       </Title>
-      <Text c="dimmed" size="sm" mb="sm">
+      <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.testEventDescription)}
       </Text>
       <CodeHighlight code={command} language="bash" />
@@ -111,7 +111,7 @@ function TrackingSection({
       <Title order={4} mb="xs">
         {t(($) => $.settings.trackingTitle)}
       </Title>
-      <Text c="dimmed" size="sm" mb="sm">
+      <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.trackingDescription)}
       </Text>
       <CodeHighlight code={snippet} language="html" />
@@ -134,7 +134,7 @@ function SendEvents() {
       <Title order={4} mb="xs">
         {t(($) => $.settings.sendEventsTitle)}
       </Title>
-      <Text c="dimmed" size="sm" mb="sm">
+      <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.sendEventsDescription)}
       </Text>
       <Stack gap="xs">

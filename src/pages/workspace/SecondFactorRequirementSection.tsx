@@ -34,7 +34,7 @@ export function SecondFactorRequirementSection({
         {t(($) => $.secondFactorRequirement.settingTitle)}
       </Title>
       <Stack gap="sm">
-        <Text c="dimmed" size="sm">
+        <Text variant="description" c="dimmed" size="sm">
           {t(($) => $.secondFactorRequirement.settingDescription)}
         </Text>
         <Switch
@@ -56,7 +56,7 @@ export function SecondFactorRequirementSection({
           }}
         />
         {requiredAt && graceEndsAt ? (
-          <Text size="sm">
+          <Text variant="description" size="sm">
             {t(($) => $.secondFactorRequirement.graceVisibility, {
               since: formatDate(requiredAt),
               until: formatDate(graceEndsAt),

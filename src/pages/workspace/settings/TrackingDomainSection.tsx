@@ -69,7 +69,9 @@ function DnsRecords({ domain }: { domain: TrackingDomainResource }) {
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <Text size="sm">{t(($) => $.settings.trackingDomain.recordHint)}</Text>
+      <Text variant="description" size="sm">
+        {t(($) => $.settings.trackingDomain.recordHint)}
+      </Text>
       <DnsRecordFields
         type={domain.record.type}
         host={domain.record.host}
@@ -238,7 +240,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
               renderForm={(close) => <HostForm workspaceId={workspaceId} onClose={close} />}
             />
           </DataList>
-          <Text size="sm" c="dimmed">
+          <Text variant="description" size="sm" c="dimmed">
             {t(($) => $.settings.trackingDomain.empty)}
           </Text>
         </Stack>
@@ -267,7 +269,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
               ) : null}
             </Group>
             {current ? (
-              <Text size="sm" c="dimmed">
+              <Text variant="description" size="sm" c="dimmed">
                 {t(($) => $.settings.trackingDomain.replacementNote, {
                   current: current.host,
                   host: replacement.host,
@@ -285,7 +287,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
           <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
             {t(($) => $.settings.trackingDomain.retiredTitle)}
           </Text>
-          <Text size="sm" c="dimmed">
+          <Text variant="description" size="sm" c="dimmed">
             {t(($) => $.settings.trackingDomain.retiredDescription)}
           </Text>
           {retired.map((domain) => (
@@ -307,7 +309,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
         title={t(($) => $.settings.trackingDomain.changeTitle)}
       >
         <Stack>
-          <Text size="sm">
+          <Text variant="description" size="sm">
             {t(($) => $.settings.trackingDomain.changeDescription, { host: current?.host ?? '' })}
           </Text>
           {changeOpened && <HostForm workspaceId={workspaceId} onClose={closeChange} />}
@@ -328,7 +330,7 @@ export function TrackingDomainSection({ workspace }: { workspace: SiteWorkspaceR
   return (
     <Box>
       <PageHeader order={4} title={t(($) => $.settings.trackingDomain.title)} />
-      <Text c="dimmed" size="sm" mb="sm">
+      <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.trackingDomain.description, { target: workspace.trackingTarget })}
       </Text>
       <QueryBoundary

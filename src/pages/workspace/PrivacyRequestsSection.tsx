@@ -130,7 +130,7 @@ function LookupResult({
   const byKind = {
     email_address: <EmailHoldings workspaceId={workspaceId} email={email} held={held} />,
     phone_number: (
-      <Text c="dimmed" size="sm">
+      <Text variant="description" c="dimmed" size="sm">
         {t(($) => $.settings.privacy.phoneHint)}
       </Text>
     ),
@@ -219,7 +219,7 @@ export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string })
 
   return (
     <Box>
-      <Text c="dimmed" size="sm" mb="sm">
+      <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.privacy.description)}
       </Text>
       <form

@@ -209,7 +209,7 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
       <PageHeader order={4} title={t(($) => $.settings.personalTokens.title)}>
         <AddButton label={t(($) => $.settings.personalTokens.add)} onClick={openCreate} />
       </PageHeader>
-      <Text c="dimmed" size="sm" mb="sm">
+      <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.personalTokens.whose)}
       </Text>
       <Stack>
