@@ -178,6 +178,9 @@ type Inputs interface {
 	BroadcastSetSegment(source *externalapi.SetBroadcastSegmentInput) broadcasts.SetSegmentInput
 	// goverter:map AutomationId AutomationID
 	EnrollmentsFilter(source externalapi.EnrollmentsListParams) automations.EnrollmentsFilter
+	// goverter:map RuleId RuleID
+	// goverter:ignore Event Search
+	FiringsFilter(source externalapi.RuleFiringsListParams) rules.FiringsFilter
 	// goverter:map AutomationId AutomationID
 	// goverter:map ContactId ContactID | entityIDIn
 	SkippedEntriesFilter(source externalapi.SkippedEntriesListParams) automations.SkippedEntriesFilter

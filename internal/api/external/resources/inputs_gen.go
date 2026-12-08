@@ -483,6 +483,13 @@ func (c *InputsImpl) Events(source []external.EventInput, context bool) ([]event
 	}
 	return eventrecordingInputList, nil
 }
+func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.FiringsFilter {
+	var rulesFiringsFilter rules.FiringsFilter
+	rulesFiringsFilter.RuleID = int64(source.RuleId)
+	// rulesFiringsFilter.Event: ignore
+	// rulesFiringsFilter.Search: ignore
+	return rulesFiringsFilter
+}
 func (c *InputsImpl) HttpStepIn(source external.HttpStepInput) automationstep.HTTP {
 	var automationstepHTTP automationstep.HTTP
 	automationstepHTTP.Call = c.externalapiHttpStepInputToHttpspecCall(source)
