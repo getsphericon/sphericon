@@ -61,7 +61,6 @@ export function BroadcastEditor({
   saving,
   testSend,
   confirmationNotes,
-  headerActions,
   children,
 }: {
   broadcast: SiteBroadcastState & SiteBroadcastFields
@@ -72,7 +71,6 @@ export function BroadcastEditor({
   // What the Channel's page shows under the review in the confirmation (email's lint warnings of
   // the saved message); null on a Channel with nothing to add.
   confirmationNotes: ReactNode
-  headerActions?: ReactNode
   children: (checklist: ChecklistProps) => ReactNode
 }) {
   const { t } = useTranslation()
@@ -215,10 +213,7 @@ export function BroadcastEditor({
       {/* The header names the Broadcast and what it is (docs/standards/ui.md, "Page header"); its
           status is in the line under it, as on its report. */}
       <PageHeader title={broadcast.name} kind={kind}>
-        <Group gap="xs">
-          {headerActions}
-          <ReportLink target={{ to: report, params: { workspaceId, broadcastId } }} />
-        </Group>
+        <ReportLink target={{ to: report, params: { workspaceId, broadcastId } }} />
       </PageHeader>
       <Group gap="lg">
         <BroadcastStatusBadge status={broadcast.status} />

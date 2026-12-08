@@ -1,4 +1,4 @@
-import { Button, Group, Input } from '@mantine/core'
+import { Box, Button, Group } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconMaximize } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -67,8 +67,14 @@ export function EmailMessageEditor({
       : null
 
   return (
-    <Input.Wrapper label={t(($) => $.messageEditor.label)}>
-      <Group justify="flex-end" gap="xs" mb="xs">
+    <Box pt="lg">
+      <Group
+        component="section"
+        aria-label={t(($) => $.messageEditor.label)}
+        justify="flex-end"
+        gap="xs"
+        mb="xs"
+      >
         {actions}
         <Button
           size="compact-sm"
@@ -95,6 +101,6 @@ export function EmailMessageEditor({
           />
         </Suspense>
       )}
-    </Input.Wrapper>
+    </Box>
   )
 }

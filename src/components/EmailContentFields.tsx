@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { withFieldGroup } from '../forms/useAppForm.ts'
 import type {
   EmailBlock,
+  LintFinding,
   SiteEmailTemplateResource,
   SitePreviewEmailInput,
 } from '../generated/site/types.gen.ts'
@@ -16,6 +17,7 @@ import type { BoundTags } from '../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../utils/messageStyle.ts'
 import { EmailMessageEditor } from './EmailMessageEditor.tsx'
 import { EmailPreview } from './EmailPreview.tsx'
+import { LintWarnings } from './LintWarnings.tsx'
 import { MessageStyleFields } from './MessageStyleFields.tsx'
 import { TemplatePicker } from './TemplatePicker.tsx'
 
@@ -37,6 +39,7 @@ const noContent: EmailContentValues = {
 // Template.
 interface EmailContentProps {
   bound: BoundTags
+  warnings?: LintFinding[]
   fromTemplate?: boolean
 }
 
@@ -71,7 +74,7 @@ export const PreviewTextField = withFieldGroup({
 export const EmailContentFields = withFieldGroup({
   defaultValues: noContent,
   props: noProps,
-  render: function Render({ group, bound, fromTemplate = false }) {
+  render: function Render({ group, bound, warnings, fromTemplate = false }) {
     const { t } = useTranslation()
     const [opened, { open, close }] = useDisclosure(false)
     const previewText = useSelector(group.store, (state) => state.values.previewText)
@@ -130,6 +133,7 @@ export const EmailContentFields = withFieldGroup({
                             doc: doc.state.value ?? [],
                           })}
                         />
+                        <LintWarnings warnings={warnings} compact />
                       </>
                     }
                   />

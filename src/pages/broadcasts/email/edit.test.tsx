@@ -720,7 +720,9 @@ test('a save updates the warning count and hovering reveals its findings', async
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
-  const warnings = screen.getByRole('button', { name: '1 content warning' })
+  const controls = screen.getByRole('region', { name: 'Message', exact: true })
+  await expect.element(controls.getByRole('button', { name: 'Preview', exact: true })).toBeVisible()
+  const warnings = controls.getByRole('button', { name: '1 content warning' })
   await expect.element(warnings).toHaveTextContent('1')
   await expect.element(screen.getByText(missingAlt.message)).not.toBeInTheDocument()
   await warnings.hover()

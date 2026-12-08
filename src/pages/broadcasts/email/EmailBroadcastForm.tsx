@@ -11,6 +11,7 @@ import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { blurOf, shownError } from '../../../forms/fieldState.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { siteSendingDomainsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { LintFinding } from '../../../generated/site/types.gen.ts'
 import {
   zSiteSendingDomainsListQuery,
   zSiteUpdateEmailBroadcastInput,
@@ -123,8 +124,8 @@ const FromAddress = withForm({
 export const EmailBroadcastForm = withForm({
   defaultValues: blankEmail,
   validators: { onChange: emailBroadcastUpdate },
-  props: checklistProps,
-  render: function Render({ form, ...props }) {
+  props: { ...checklistProps, warnings: [] as LintFinding[] },
+  render: function Render({ form, warnings, ...props }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
     // The From and the subject, not the content: its document changes with every keystroke.
@@ -221,6 +222,7 @@ export const EmailBroadcastForm = withForm({
             doc: 'content.doc',
           }}
           bound={NOTHING_BOUND}
+          warnings={warnings}
           fromTemplate
         />
       </BroadcastShell>

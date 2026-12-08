@@ -82,11 +82,12 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
       channel={broadcast.content.channel}
       form={form}
       saving={update.isPending}
-      headerActions={<LintWarnings warnings={broadcast.warnings} compact />}
       confirmationNotes={<LintWarnings warnings={broadcast.warnings} />}
       testSend={<EmailTestSendForm path={path} />}
     >
-      {(checklist) => <EmailBroadcastForm form={form} {...checklist} />}
+      {(checklist) => (
+        <EmailBroadcastForm form={form} warnings={broadcast.warnings ?? []} {...checklist} />
+      )}
     </BroadcastEditor>
   )
 }
