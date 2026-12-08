@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import type { Locator } from 'vitest/browser'
 
 import {
@@ -11,6 +12,8 @@ import {
   handleSiteEnrollmentsList,
   handleSiteEventsPropertyKeys,
   handleSiteTagsList,
+  handleSiteTemplatesGet,
+  handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
@@ -30,9 +33,13 @@ import {
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
+  DEFAULT_STYLE,
+  emailTemplate,
+  hex,
   inAppAuthor,
   NO_DRAFT_REVIEW,
   page,
+  paragraphBlocks,
   stepId,
   testId,
   workspace,
@@ -389,16 +396,6 @@ test('a version holding a step of a kind the editor does not know opens read-onl
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
 })
 
-const AUTHORED_DOC = {
-  type: 'doc',
-  content: [
-    {
-      type: 'container',
-      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }],
-    },
-  ],
-}
-
 test('shows no failed enrollments when none has a recorded reason', async () => {
   const { screen } = await renderEditor(
     STORED,
@@ -450,23 +447,98 @@ test('lists the enrollments an HTTP step failed, with the reason and the respons
   await expect.element(screen.getByText('upstream unavailable')).toBeInTheDocument()
 })
 
-test('an email step opens its document in the editor from the properties panel', async () => {
-  const { screen } = await renderEditor(
-    stored([
+// An email step written in Email blocks (ADR 0218), in the default style.
+const AUTHORED: AutomationStep = {
+  id: stepId(11),
+  type: 'email',
+  subject: 'Hi',
+  previewText: '',
+  style: DEFAULT_STYLE,
+  body: '<p>Hello</p>',
+  doc: paragraphBlocks('Hello'),
+  integrationId: null,
+}
+
+// The email step's message, opened in its dialog from the properties panel.
+async function openMessage(screen: Screen) {
+  await nodeButton(screen, 'Send email').click()
+  await screen.getByRole('button', { name: 'Edit message' }).click()
+  await expect.element(screen.getByText('Hello')).toBeVisible()
+  return screen.getByRole('dialog', { name: 'Email body' })
+}
+
+// The message is written in the Email blocks editor in its dialog, its "/" menu and its Style panel
+// at hand, beside the preview text; a Save sends the step's content (ADR 0218).
+test('an email step is written in the editor, with its preview text and style, and saved', async () => {
+  const { screen, saved } = await renderEditor(stored([AUTHORED]))
+  const dialog = await openMessage(screen)
+  await expectAccessible()
+  await expect.element(dialog.getByRole('button', { name: 'Preview' })).toBeVisible()
+
+  await screen.getByText('Hello').click()
+  await userEvent.keyboard('{End}{Enter}/')
+  await expect.element(screen.getByRole('option', { name: /^Button/ })).toBeVisible()
+  // Escape would close the dialog too: the "/" and the empty block go with Backspace.
+  await userEvent.keyboard('{Backspace}{Backspace}')
+  await expect.element(screen.getByRole('option', { name: /^Button/ })).not.toBeInTheDocument()
+  await dialog.getByRole('textbox', { name: 'Preview text' }).fill('A gift inside')
+  await dialog.getByRole('button', { name: 'Style' }).click()
+  await screen.getByLabelText('Heading font').fill('Georgia, serif')
+  // Escape closes the Style panel and the dialog with it, keeping what was written.
+  await userEvent.keyboard('{Escape}')
+  await expect.element(dialog).not.toBeInTheDocument()
+  await save(screen)
+
+  await expect.poll(saved).toMatchObject([
+    [
       {
         id: stepId(11),
         type: 'email',
-        subject: 'Hi',
-        body: '<p>Hello</p>',
-        doc: AUTHORED_DOC,
-        integrationId: null,
+        previewText: 'A gift inside',
+        style: { ...DEFAULT_STYLE, headingFont: 'Georgia, serif' },
+        doc: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }],
       },
-    ]),
-  )
-  await nodeButton(screen, 'Send email').click()
-  await screen.getByRole('button', { name: 'Edit message' }).click()
+    ],
+  ])
+})
 
-  await expect.element(screen.getByText('Hello')).toBeInTheDocument()
+// Starting from a Template copies its content into the step (ADR 0003): its subject, preview text,
+// style and document, read as the Template is now. A message already written asks first.
+test('an email step starts from a Template, which copies its content into the step', async () => {
+  const welcome = emailTemplate({
+    subject: 'Welcome aboard',
+    previewText: 'Your first course',
+    style: { ...DEFAULT_STYLE, accentColor: hex('ff5500') },
+    doc: paragraphBlocks('From the template'),
+  })
+  const { screen, saved } = await renderEditor(
+    stored([AUTHORED]),
+    handleSiteTemplatesList({ body: page([welcome]) }),
+    handleSiteTemplatesGet({ body: welcome }),
+  )
+  const dialog = await openMessage(screen)
+
+  await dialog.getByRole('button', { name: 'Start from template' }).click()
+  await screen.getByRole('menuitem', { name: 'Welcome' }).click()
+  await screen.getByRole('button', { name: 'Replace' }).click()
+  await expect.element(dialog.getByText('From the template')).toBeVisible()
+  await expect.element(dialog.getByText('Hello')).not.toBeInTheDocument()
+  await expect
+    .element(dialog.getByRole('textbox', { name: 'Preview text' }))
+    .toHaveValue('Your first course')
+  await dialog.getByRole('button', { name: 'Done' }).click()
+  await save(screen)
+
+  await expect.poll(saved).toMatchObject([
+    [
+      {
+        subject: 'Welcome aboard',
+        previewText: 'Your first course',
+        style: { accentColor: hex('ff5500') },
+        doc: welcome.doc,
+      },
+    ],
+  ])
 })
 
 test('the builder edits the draft and shows it pending above the live version', async () => {
@@ -557,6 +629,8 @@ test('an email step on the canvas shows the missing postal address with a link t
         id: stepId(11),
         type: 'email',
         subject: 'Hi',
+        previewText: '',
+        style: DEFAULT_STYLE,
         body: '<p>Hi</p>',
         integrationId: null,
         doc: null,
@@ -592,6 +666,8 @@ const EMAILS = stored([
     id: stepId(11),
     type: 'email',
     subject: 'Hi',
+    previewText: '',
+    style: DEFAULT_STYLE,
     body: '<img src="https://cdn.example.com/hero.png">',
     integrationId: null,
     doc: null,
@@ -600,6 +676,8 @@ const EMAILS = stored([
     id: stepId(12),
     type: 'email',
     subject: 'Again',
+    previewText: '',
+    style: DEFAULT_STYLE,
     body: '<p>Again</p>',
     integrationId: null,
     doc: null,

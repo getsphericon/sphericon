@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -121,17 +122,20 @@ func (s Step) Integration() *int64 {
 	return nil
 }
 
-// Email sends an email. A step is its Doc, the editor's JSON document (ADR 0216): the save renders
-// it to the Body, the HTML sent, and EditorVersion is the editor that rendered it (ADR 0040). A
-// step with no Doc has nothing written, and an empty Body.
+// Email sends an email. A step is its content on email (ADR 0218): its subject, preview text, style
+// and Doc, BlockNote's Block[] of Email blocks; the save renders them to the Body, the HTML sent,
+// with the preview text as its preheader. A step with no Doc has nothing written, and an empty Body.
 type Email struct {
 	// IntegrationID is the Integration it sends through, of the email Channel; nil is that
 	// Channel's default (ADR 0081).
-	IntegrationID *int64          `json:"integrationId,omitempty"`
-	Subject       string          `json:"subject"`
-	Body          string          `json:"body"`
-	Doc           json.RawMessage `json:"doc,omitempty"`
-	EditorVersion string          `json:"editorVersion,omitempty"`
+	IntegrationID *int64 `json:"integrationId,omitempty"`
+	Subject       string `json:"subject"`
+	PreviewText   string `json:"previewText,omitempty"`
+	// Style is the message's own style. A write without one (nil) takes the Brand kit's, which the
+	// save stores: a stored step always has one.
+	Style *emailblocks.Style `json:"style,omitempty"`
+	Body  string             `json:"body"`
+	Doc   json.RawMessage    `json:"doc,omitempty"`
 }
 
 // Telegram sends a Telegram message. Text is Telegram's HTML subset with Liquid merge tags; with
@@ -356,7 +360,7 @@ func (s SMS) Integration() *int64      { return s.IntegrationID }
 
 func (p Email) Stored() Payload {
 	if len(p.Doc) == 0 {
-		p.Doc, p.EditorVersion = nil, ""
+		p.Doc = nil
 	}
 	return p
 }

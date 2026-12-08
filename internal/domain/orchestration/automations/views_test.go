@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -54,7 +53,7 @@ func TestViewsWarnOnAnEmailStepWhoseIntegrationSendsFromANoReplyAddress(t *testi
 		fixtures.IntegrationAcmeDefaultID: "news@" + fixtures.SendingDomainVerifiedDomain,
 	}, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 		outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
-	m := automations.New(testhelper.Module[*secrets.Cipher](env), env.Bus, testhelper.Module[*emaildoc.Renderer](env), out,
+	m := automations.New(testhelper.Module[*secrets.Cipher](env), env.Bus, out,
 		testhelper.Module[*linkclick.Module](env), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), time.Now)
 	v := automations.NewViews(m)
 	mailgun, smtp := int64(fixtures.IntegrationAcmeMailgunID), int64(fixtures.IntegrationAcmeDefaultID)

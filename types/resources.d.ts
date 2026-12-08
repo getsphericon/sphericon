@@ -72,6 +72,7 @@ export default interface Resources {
       "automationRestoreErrorTitle": "Failed to restore automation",
       "automationSaveErrorTitle": "Failed to save automation",
       "automationStatusErrorTitle": "Failed to change automation status",
+      "brandKitLoadErrorTitle": "Failed to load the brand kit",
       "broadcastArchiveErrorTitle": "Failed to archive broadcast",
       "broadcastCancelErrorTitle": "Failed to cancel broadcast",
       "broadcastLoadErrorTitle": "Failed to load broadcasts",
@@ -719,6 +720,11 @@ export default interface Resources {
       "stepsLabel": "Steps",
       "tagNameLabel": "Tag",
       "telegramNodeDescription": "Send a Telegram message to the contact's bound chats",
+      "templateReplace": {
+        "confirm": "Replace",
+        "description": "The subject, the preview text, the style and the message are replaced with the template “{{template}}”. What you wrote here is lost.",
+        "title": "Replace the message?"
+      },
       "triggerColumn": "Trigger",
       "triggerFilterHint": "Enroll only on an event whose properties pass these tests. Empty enrolls on every event of the trigger.",
       "triggerFilterIncomplete": "Finish every test of the filters of the trigger, the exit events and the goal event: each needs a property key and a value",
@@ -735,6 +741,7 @@ export default interface Resources {
       "triggerOnDate": "On a date the contact holds",
       "unsubscribed": "Unsubscribed",
       "unsubscribedOn": "{{channel}}: {{n}}",
+      "useTemplate": "Start from template",
       "waitForEvent": {
         "conditionHint": "Optional. An awaited event counts only while the contact matches it; leave it empty to count every one.",
         "conditionIncomplete": "Finish every test of the condition: each needs a value",

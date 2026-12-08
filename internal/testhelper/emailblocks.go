@@ -6,6 +6,7 @@ import (
 
 	"github.com/go-faster/jx"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
@@ -40,4 +41,21 @@ func ParagraphBlocks(text string) string {
 func SiteBlocks(tb testing.TB, doc string) siteapi.OptNilEmailDocument {
 	tb.Helper()
 	return siteapi.NewOptNilEmailDocument(Blocks[siteapi.EmailDocument](tb, doc))
+}
+
+// ExternalBlocks is a document of Email blocks as an /api write of an Automation's email step gives
+// it.
+func ExternalBlocks(tb testing.TB, doc string) externalapi.OptNilEmailDocument {
+	tb.Helper()
+	return externalapi.NewOptNilEmailDocument(Blocks[externalapi.EmailDocument](tb, doc))
+}
+
+// ParagraphDocument is a document of one paragraph of text (ParagraphBlocks) as a surface's
+// generated client holds it, for a value made outside a test.
+func ParagraphDocument[D ~[]B, B ~map[string]jx.Raw](text string) D {
+	quoted, err := json.Marshal(text)
+	if err != nil {
+		panic(err)
+	}
+	return D{B{"type": jx.Raw(`"paragraph"`), "content": jx.Raw(`[{"type":"text","text":` + string(quoted) + `,"styles":{}}]`)}}
 }

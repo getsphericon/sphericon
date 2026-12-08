@@ -17,9 +17,11 @@ import (
 type Automation struct {
 	TriggerEvent string
 	Subject      string
-	// Text is the paragraph of the step's document; merge tags are allowed. The server renders the
-	// body from the document (ADR 0216).
+	// Text is the paragraph of the step's document of Email blocks; merge tags are allowed. The
+	// server renders the body from the document (ADR 0218).
 	Text string
+	// PreviewText is the line an inbox shows after the subject; "" for none.
+	PreviewText string
 }
 
 // PublishAutomation creates an Automation with a single email step (no wait steps, so
@@ -29,7 +31,9 @@ func (w *Workspace) PublishAutomation(a Automation) externalapi.EntityId {
 	w.t.Helper()
 	return w.publishAutomation("email", externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
-		Steps:   rootPath(w.emailStep(a.Subject, a.Text)),
+		Steps: rootPath(externalapi.AutomationStepInput{OneOf: externalapi.NewEmailStepInputAutomationStepInputSum(
+			w.previewedStepInput(a.Subject, a.PreviewText, a.Text),
+		)}),
 	})
 }
 
@@ -144,7 +148,25 @@ func (w *Workspace) emailStep(subject, text string) externalapi.AutomationStepIn
 
 // emailStepInput is an email step of the subject and a document of one paragraph of text.
 func (w *Workspace) emailStepInput(subject, text string) externalapi.EmailStepInput {
-	return externalapi.EmailStepInput{Subject: subject, Doc: externalapi.NewOptNilEditorDocument(editorDocument(w.t, Paragraph(text)))}
+	return w.previewedStepInput(subject, "", text)
+}
+
+// previewedStepInput is an email step of the subject, the preview text and a document of Email
+// blocks of one paragraph of text (ADR 0218), in the Brand kit's style, which a step written
+// without one takes.
+func (w *Workspace) previewedStepInput(subject, previewText, text string) externalapi.EmailStepInput {
+	w.t.Helper()
+	block, err := json.Marshal(map[string]any{
+		"type":    "paragraph",
+		"content": []any{map[string]any{"type": "text", "text": text, "styles": map[string]any{}}},
+	})
+	require.NoError(w.t, err)
+	var doc externalapi.EmailDocument
+	require.NoError(w.t, doc.UnmarshalJSON([]byte("["+string(block)+"]")), "the document is an array of blocks")
+	return externalapi.EmailStepInput{
+		Subject: subject, PreviewText: externalapi.NewOptPreviewText(externalapi.PreviewText(previewText)),
+		Doc: externalapi.NewOptNilEmailDocument(doc),
+	}
 }
 
 // RecordEvent records an event for the Contact with the given email through the

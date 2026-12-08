@@ -33,6 +33,7 @@ import {
   testId,
   TIMESTAMPS,
   workspace,
+  DEFAULT_STYLE,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
@@ -450,6 +451,8 @@ test('shows what the live version does, its exit and goal events included, not t
                 id: stepId(11),
                 type: 'email',
                 subject: 'Welcome aboard',
+                previewText: '',
+                style: DEFAULT_STYLE,
                 body: '',
                 integrationId: null,
                 doc: null,
@@ -458,6 +461,8 @@ test('shows what the live version does, its exit and goal events included, not t
                 id: stepId(12),
                 type: 'email',
                 subject: 'Second look',
+                previewText: '',
+                style: DEFAULT_STYLE,
                 body: '',
                 integrationId: testId(21),
                 doc: null,
@@ -544,6 +549,8 @@ test('a send step through a deleted Integration names it as deleted', async () =
                 id: stepId(11),
                 type: 'email',
                 subject: 'Second look',
+                previewText: '',
+                style: DEFAULT_STYLE,
                 body: '',
                 integrationId: testId(21),
                 doc: null,
@@ -843,6 +850,8 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           id: stepId(11),
           type: 'email' as const,
           subject: 'Welcome aboard',
+          previewText: '',
+          style: DEFAULT_STYLE,
           body: '',
           integrationId: null,
           doc: null,

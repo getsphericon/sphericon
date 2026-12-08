@@ -378,9 +378,10 @@ func (c *InputsImpl) EmailStepIn(source external.EmailStepInput) automationstep.
 	var automationstepEmail automationstep.Email
 	automationstepEmail.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	automationstepEmail.Subject = source.Subject
+	automationstepEmail.PreviewText = previewTextIn(source.PreviewText)
+	automationstepEmail.Style = messageStyleIn(c, source.Style)
 	// automationstepEmail.Body: ignore
-	automationstepEmail.Doc = nilDocumentIn(source.Doc)
-	// automationstepEmail.EditorVersion: ignore
+	automationstepEmail.Doc = nilBlocksIn(source.Doc)
 	return automationstepEmail
 }
 func (c *InputsImpl) EmailTestAddress(source *external.TestSendEmailBroadcastInput) outboundmessages.EmailTestAddress {

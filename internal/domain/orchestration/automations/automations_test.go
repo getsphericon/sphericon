@@ -2,7 +2,6 @@ package automations_test
 
 import (
 	"encoding/json"
-	"strconv"
 	"testing"
 	"time"
 
@@ -25,11 +24,11 @@ import (
 )
 
 // A step is stored with its id, its kind and its kind's fields, a tag name and a Telegram step's
-// image trimmed, an SMS step's link tracking only when it is off and an email step's editor
-// version only with its document.
+// image trimmed, an SMS step's link tracking only when it is off and an email step's document only
+// when one is written.
 func TestStoredStepsKeepTheIDAndTheFieldsOfEachStepKind(t *testing.T) {
 	def := automations.StoredSteps(automationstep.Path{ID: steptest.ID("p"), Steps: []automationstep.Step{
-		{ID: steptest.ID("a"), Payload: automationstep.Email{Subject: "Hi", Body: "b", EditorVersion: "stray"}},
+		{ID: steptest.ID("a"), Payload: automationstep.Email{Subject: "Hi", Body: "b", Doc: json.RawMessage{}}},
 		{ID: steptest.ID("b"), Payload: automationstep.Wait{Seconds: 30}},
 		{ID: steptest.ID("c"), Payload: automationstep.ApplyTag{Tag: "  vip "}},
 		{ID: steptest.ID("d"), Payload: automationstep.RemoveTag{Tag: "old"}},
@@ -297,8 +296,7 @@ func emailVia(id *int64) automationstep.Email {
 // paragraph is an email document of one paragraph holding text: what a step is written as
 // (ADR 0216), its body rendered by the save.
 func paragraph(text string) json.RawMessage {
-	return json.RawMessage(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":` +
-		strconv.Quote(text) + `}]}]}]}`)
+	return json.RawMessage(testhelper.ParagraphBlocks(text))
 }
 
 func TestEachEmailStepSavesTheIntegrationItSendsThrough(t *testing.T) {

@@ -7,7 +7,7 @@ import type {
   BranchCondition,
   EventFilterInput,
 } from '../../generated/site/types.gen.ts'
-import { stepId, testId } from '../../test/payloads.ts'
+import { DEFAULT_STYLE, paragraphBlocks, stepId, testId } from '../../test/payloads.ts'
 import { definitionOf, flowOf, holdsKept, pathInputOf, stepsBefore } from './definition.ts'
 import type { EventFilterDraft, Flow, FlowStep, TriggerDraft } from './definition.ts'
 import { automationSnapshot } from './submission.ts'
@@ -22,6 +22,8 @@ const STEPS: AutomationStep[] = [
     id: stepId(11),
     type: 'email',
     subject: 'Hello',
+    previewText: '',
+    style: DEFAULT_STYLE,
     body: '<p></p>',
     integrationId: null,
     doc: null,
@@ -31,10 +33,18 @@ const STEPS: AutomationStep[] = [
   { id: stepId(14), type: 'remove_tag', tag: 'lead' },
 ]
 
-// STEPS as a Save sends them: an email step sends its document, never the body the server
-// rendered from it (ADR 0216).
+// STEPS as a Save sends them: an email step sends its content, never the body the server rendered
+// from it (ADR 0218).
 const STEP_INPUTS = [
-  { id: stepId(11), type: 'email', subject: 'Hello', integrationId: null, doc: null },
+  {
+    id: stepId(11),
+    type: 'email',
+    subject: 'Hello',
+    previewText: '',
+    style: DEFAULT_STYLE,
+    integrationId: null,
+    doc: null,
+  },
   ...STEPS.slice(1),
 ]
 
@@ -394,17 +404,18 @@ test('a date Trigger round-trips, its offset as days before or after', () => {
   })
 })
 
-// The server renders an email step's body from its document (ADR 0216): a Save sends the document
-// as it was read, and never the body read beside it.
-test('an email step saves its document, not the body it was read with', () => {
-  const doc = { type: 'doc', content: [{ type: 'container', content: [{ type: 'paragraph' }] }] }
+// The server renders an email step's body from its content (ADR 0218): a Save sends the document,
+// the style and the preview text as they were read, and never the body read beside them.
+test('an email step saves its content, not the body it was read with', () => {
+  const doc = paragraphBlocks('Hello')
   const stored: AutomationStep = {
     id: stepId(11),
     type: 'email',
     subject: 'Hi',
+    previewText: 'A gift inside',
+    style: DEFAULT_STYLE,
     body: '<p>built by the server</p>',
     doc,
-    editorVersion: '1.7.14',
     integrationId: null,
   }
 
@@ -413,8 +424,40 @@ test('an email step saves its document, not the body it was read with', () => {
       id: stepId(11),
       type: 'email',
       subject: 'Hi',
+      previewText: 'A gift inside',
+      style: DEFAULT_STYLE,
       doc,
       integrationId: null,
+    },
+  ])
+})
+
+// A new email step holds no style until its panel gives it the Brand kit's: saved before, it sends
+// none, and the server takes the Brand kit's.
+test('a new email step saved without a style sends none', () => {
+  const flow = flowOf(version([]))
+  const added: Flow = {
+    ...flow,
+    path: {
+      ...flow.path,
+      steps: [
+        {
+          id: stepId(11),
+          kind: 'email',
+          draft: { integrationId: null, subject: 'Hi', previewText: '', style: null, doc: null },
+        },
+      ],
+    },
+  }
+
+  expect(pathInputOf(added)?.steps).toEqual([
+    {
+      id: stepId(11),
+      type: 'email',
+      subject: 'Hi',
+      previewText: '',
+      integrationId: null,
+      doc: null,
     },
   ])
 })
@@ -516,6 +559,8 @@ test('each email step keeps the Integration it names, and one that names none se
       type: 'email',
       integrationId: testId(21),
       subject: 'A',
+      previewText: '',
+      style: DEFAULT_STYLE,
       body: '<p>1</p>',
       doc: null,
     },
@@ -523,6 +568,8 @@ test('each email step keeps the Integration it names, and one that names none se
       id: stepId(12),
       type: 'email',
       subject: 'B',
+      previewText: '',
+      style: DEFAULT_STYLE,
       body: '<p>2</p>',
       integrationId: null,
       doc: null,
@@ -532,8 +579,24 @@ test('each email step keeps the Integration it names, and one that names none se
   expect(pathInputOf(flowOf(version(steps)))).toEqual({
     id: ROOT,
     steps: [
-      { id: stepId(11), type: 'email', integrationId: testId(21), subject: 'A', doc: null },
-      { id: stepId(12), type: 'email', subject: 'B', integrationId: null, doc: null },
+      {
+        id: stepId(11),
+        type: 'email',
+        integrationId: testId(21),
+        subject: 'A',
+        previewText: '',
+        style: DEFAULT_STYLE,
+        doc: null,
+      },
+      {
+        id: stepId(12),
+        type: 'email',
+        subject: 'B',
+        previewText: '',
+        style: DEFAULT_STYLE,
+        integrationId: null,
+        doc: null,
+      },
     ],
   })
 })
@@ -545,6 +608,8 @@ test("the saved snapshot changes with the name, the trigger, the steps or a step
       id: stepId(11),
       type: 'email',
       subject: 'Hello',
+      previewText: '',
+      style: DEFAULT_STYLE,
       body: '<p></p>',
       integrationId: testId(21),
       doc: null,

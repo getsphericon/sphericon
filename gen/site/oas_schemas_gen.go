@@ -15782,14 +15782,18 @@ type EmailStep struct {
 	Type EmailStepType `json:"type"`
 	// Email subject.
 	Subject string `json:"subject"`
-	// Email body as HTML, the server's render of `doc`, empty while it is null. Binds the Contact's fields
-	// plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired
-	// on, when a Rule enrolled), copied when it began; empty when no Event began it.
+	// The line an inbox shows after the subject; empty for none.
+	PreviewText string `json:"previewText"`
+	// The message's style, copied from the Brand kit when the Step was written without one.
+	Style MessageStyle `json:"style"`
+	// Email body as HTML, the server's render of `doc` in `style` with `previewText` as its preheader,
+	// empty while `doc` is null. Binds the Contact's fields plus `event.action` and `event.properties`:
+	// the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it
+	// began; empty when no Event began it.
 	Body string `json:"body"`
-	// The editor's JSON document the body is built from; null while nothing is written.
-	Doc NilEditorDocument `json:"doc"`
-	// Version of the editor that rendered the document; absent with it.
-	EditorVersion OptString `json:"editorVersion"`
+	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
+	// written.
+	Doc []EmailBlock `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null is the Channel's default. Each
 	// send step names its own, so one automation may send through several (ADR 0081).
 	IntegrationId NilEntityId `json:"integrationId"`
@@ -15810,19 +15814,24 @@ func (s *EmailStep) GetSubject() string {
 	return s.Subject
 }
 
+// GetPreviewText returns the value of PreviewText.
+func (s *EmailStep) GetPreviewText() string {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *EmailStep) GetStyle() MessageStyle {
+	return s.Style
+}
+
 // GetBody returns the value of Body.
 func (s *EmailStep) GetBody() string {
 	return s.Body
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailStep) GetDoc() NilEditorDocument {
+func (s *EmailStep) GetDoc() []EmailBlock {
 	return s.Doc
-}
-
-// GetEditorVersion returns the value of EditorVersion.
-func (s *EmailStep) GetEditorVersion() OptString {
-	return s.EditorVersion
 }
 
 // GetIntegrationId returns the value of IntegrationId.
@@ -15845,19 +15854,24 @@ func (s *EmailStep) SetSubject(val string) {
 	s.Subject = val
 }
 
+// SetPreviewText sets the value of PreviewText.
+func (s *EmailStep) SetPreviewText(val string) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *EmailStep) SetStyle(val MessageStyle) {
+	s.Style = val
+}
+
 // SetBody sets the value of Body.
 func (s *EmailStep) SetBody(val string) {
 	s.Body = val
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailStep) SetDoc(val NilEditorDocument) {
+func (s *EmailStep) SetDoc(val []EmailBlock) {
 	s.Doc = val
-}
-
-// SetEditorVersion sets the value of EditorVersion.
-func (s *EmailStep) SetEditorVersion(val OptString) {
-	s.EditorVersion = val
 }
 
 // SetIntegrationId sets the value of IntegrationId.
@@ -15873,11 +15887,16 @@ type EmailStepInput struct {
 	Type EmailStepInputType `json:"type"`
 	// Email subject.
 	Subject string `json:"subject"`
-	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns (ADR 0216). The server renders the body from it in the same save, and a document that cannot
-	// be rendered refuses the whole save, naming the Step. Null or omitted is a Step with nothing written
-	// yet.
-	Doc OptNilEditorDocument `json:"doc"`
+	// The line an inbox shows after the subject; empty for none.
+	PreviewText OptPreviewText `json:"previewText"`
+	// The message's style. A Step is written whole: one written without a style takes the Workspace's
+	// Brand kit's as it is at that save.
+	Style OptMessageStyleInput `json:"style"`
+	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
+	// the body from them, the subject and the preview text in the same save; an invalid document, style or
+	// preview text refuses the whole save, naming the Step and every reason. Null or omitted is a Step
+	// with nothing written yet.
+	Doc OptNilEmailDocument `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null or omitted is the Channel's
 	// default.
 	IntegrationId OptNilEntityId `json:"integrationId"`
@@ -15898,8 +15917,18 @@ func (s *EmailStepInput) GetSubject() string {
 	return s.Subject
 }
 
+// GetPreviewText returns the value of PreviewText.
+func (s *EmailStepInput) GetPreviewText() OptPreviewText {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *EmailStepInput) GetStyle() OptMessageStyleInput {
+	return s.Style
+}
+
 // GetDoc returns the value of Doc.
-func (s *EmailStepInput) GetDoc() OptNilEditorDocument {
+func (s *EmailStepInput) GetDoc() OptNilEmailDocument {
 	return s.Doc
 }
 
@@ -15923,8 +15952,18 @@ func (s *EmailStepInput) SetSubject(val string) {
 	s.Subject = val
 }
 
+// SetPreviewText sets the value of PreviewText.
+func (s *EmailStepInput) SetPreviewText(val OptPreviewText) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *EmailStepInput) SetStyle(val OptMessageStyleInput) {
+	s.Style = val
+}
+
 // SetDoc sets the value of Doc.
-func (s *EmailStepInput) SetDoc(val OptNilEditorDocument) {
+func (s *EmailStepInput) SetDoc(val OptNilEmailDocument) {
 	s.Doc = val
 }
 
@@ -26995,97 +27034,6 @@ func NewOptNilDateFromPtr(v *time.Time) OptNilDate {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilDate) Ptr() *time.Time {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptNilEditorDocument returns new OptNilEditorDocument with value set to v.
-func NewOptNilEditorDocument(v EditorDocument) OptNilEditorDocument {
-	return OptNilEditorDocument{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilEditorDocument is optional nullable EditorDocument.
-type OptNilEditorDocument struct {
-	Value EditorDocument
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilEditorDocument was set.
-func (o OptNilEditorDocument) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilEditorDocument) Reset() {
-	var v EditorDocument
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilEditorDocument) SetTo(v EditorDocument) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilEditorDocument) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilEditorDocument) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v EditorDocument
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilEditorDocument) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilEditorDocument) Get() (v EditorDocument, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilEditorDocument) Or(d EditorDocument) EditorDocument {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilEditorDocumentFromPtr returns new OptNilEditorDocument with value set to *v.
-//
-// A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilEditorDocument for a value omitted from the payload.
-func NewOptNilEditorDocumentFromPtr(v *EditorDocument) OptNilEditorDocument {
-	if v == nil {
-		return OptNilEditorDocument{
-			Set:  true,
-			Null: true,
-		}
-	}
-	return NewOptNilEditorDocument(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilEditorDocument) Ptr() *EditorDocument {
 	v, ok := o.Get()
 	if !ok {
 		return nil

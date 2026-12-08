@@ -52,7 +52,11 @@ function newEditedStep(kind: EditedKind): EditedStep {
   const id = newId()
   switch (kind) {
     case 'email':
-      return { id, kind, draft: { integrationId: null, subject: '', doc: null } }
+      return {
+        id,
+        kind,
+        draft: { integrationId: null, subject: '', previewText: '', style: null, doc: null },
+      }
     case 'telegram':
       return {
         id,

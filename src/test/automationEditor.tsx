@@ -14,6 +14,7 @@ import {
   handleSiteEventsActions,
   handleSiteEventsPropertyKeys,
   handleSiteIntegrationsList,
+  handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../generated/site/msw.gen.ts'
 import type {
@@ -86,6 +87,7 @@ function emptyReads() {
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteEnrollmentsList({ body: pageOf([]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteTemplatesList({ body: pageOf([]) }),
   ]
 }
 

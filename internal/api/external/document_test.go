@@ -142,55 +142,78 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	assert.Equal(t, stored, *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body, "nothing is stored")
 }
 
-// An external read-then-write keeps an email step's document: the step carries it on read, and
-// writing the document alone (as the site does) round-trips.
+// An external read-then-write keeps an email step's content (ADR 0218): the step carries its
+// document, style and preview text on read with the body rendered from them, a step written without
+// a style takes the Brand kit's, and writing back what was read with a new document round-trips.
 func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	ctx := t.Context()
+	kit := env.DB.BrandKit.GetX(ctx, fixtures.BrandKitAcmeID)
 
 	res, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Authored", Trigger: testhelper.ExternalTrigger("authored.signup"),
 		Steps: testhelper.ExternalPathEdit(externalapi.EmailStepInput{
-			Subject: "Hi",
-			Doc:     externalapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}")),
+			Subject:     "Hi",
+			PreviewText: externalapi.NewOptPreviewText("A gift inside"),
+			Doc:         testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hello {{ first_name }}")),
 		}),
 	})
 	require.NoError(t, err)
 	step := res.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, step.Body, "Hello {{ first_name }}")
-	assert.False(t, step.Doc.Null, "the step carries its document")
-	assert.Equal(t, emaildoc.EditorVersion(), step.EditorVersion.Value)
+	assert.Contains(t, step.Body, "A gift inside", "the preview text is the body's preheader")
+	assert.Equal(t, "A gift inside", step.PreviewText)
+	assert.Equal(t, kit.AccentColor, step.Style.AccentColor, "a step written without a style takes the Brand kit's")
+	assert.NotNil(t, step.Doc, "the step carries its document")
 
 	// Read, change the document, write it back: the body is read, never written.
 	written := resendEmailStep(step)
-	written.Doc = externalapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Second"))
+	written.Doc = testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Second"))
 	upd, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(written)},
 		externalapi.AutomationsUpdateParams{ID: res.ID})
 	require.NoError(t, err)
 	second := upd.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, second.Body, "Second")
-	assert.False(t, second.Doc.Null)
+	assert.Equal(t, step.Style, second.Style)
+	assert.Equal(t, "A gift inside", second.PreviewText)
 
-	// An invalid document refuses the save, naming the step; the stored step is unchanged.
+	// Written again as read, under the path's id, the step is no change: the Automation's revision
+	// stays.
+	revision := env.AutomationRevision(ctx, t, int64(res.ID))
+	again := testhelper.ExternalPath(resendEmailStep(second))
+	again.ID = externalapi.NewOptStepId(upd.Draft.Value.Steps.ID)
+	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
+		Revision: externalapi.Revision(revision),
+		Steps:    externalapi.NewOptAutomationPathInput(again),
+	}, externalapi.AutomationsUpdateParams{ID: res.ID})
+	require.NoError(t, err)
+	after := env.AutomationRevision(ctx, t, int64(res.ID))
+	assert.Equal(t, revision, after)
+
+	// An invalid document refuses the save, naming the step and the reason; the stored step is
+	// unchanged.
 	bad := resendEmailStep(second)
-	bad.Doc = externalapi.NewOptNilEditorDocument(badHeadingDoc())
-	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(bad)},
+	bad.Doc = testhelper.ExternalBlocks(t, `[{"type":"heading","props":{"level":4},"content":[]}]`)
+	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(revision), Steps: testhelper.ExternalPathEdit(bad)},
 		externalapi.AutomationsUpdateParams{ID: res.ID})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), fmt.Sprintf("step %s (email)", uuid.UUID(second.ID)))
+	assert.Contains(t, refused.Detail.Or(""), "doc[0].props.level")
 	stored := testhelper.LatestSteps(ctx, t, env.DB, int64(res.ID))
 	assert.Contains(t, stored.Steps[0].Payload.(automationstep.Email).Body, "Second")
 }
 
-// resendEmailStep is an email step read back as the step a write sends: its id, subject, document
-// and Integration. The body is the server's render and the editor version the save's own, so
-// neither is written (ADR 0216).
+// resendEmailStep is an email step read back as the step a write sends: its id, subject, preview
+// text, style, document and Integration. The body is the server's render, so it is not written
+// (ADR 0218).
 func resendEmailStep(step externalapi.EmailStep) externalapi.EmailStepInput {
 	return externalapi.EmailStepInput{
 		ID:            externalapi.NewOptStepId(step.ID),
 		Subject:       step.Subject,
-		Doc:           externalapi.OptNilEditorDocument{Value: step.Doc.Value, Set: true, Null: step.Doc.Null},
+		PreviewText:   externalapi.NewOptPreviewText(externalapi.PreviewText(step.PreviewText)),
+		Style:         externalapi.NewOptMessageStyleInput(externalapi.MessageStyleInput(step.Style)),
+		Doc:           externalapi.NewOptNilEmailDocument(step.Doc),
 		IntegrationId: externalapi.OptNilEntityId{Value: step.IntegrationId.Value, Set: true, Null: step.IntegrationId.Null},
 	}
 }

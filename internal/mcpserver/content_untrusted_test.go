@@ -116,15 +116,15 @@ func TestMCPWrapsAnSMSBroadcastsText(t *testing.T) {
 }
 
 // The send Steps' content reaches an agent wrapped, the Step that wrote it being another agent's
-// draft as likely as a person's: an email Step's subject, body and document, a Telegram Step's text,
+// draft as likely as a person's: an email Step's subject, preview text, body and document, a Telegram Step's text,
 // image, unsubscribe label and buttons, an SMS Step's text.
 func TestMCPWrapsTheContentOfSendSteps(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	var doc map[string]any
-	require.NoError(t, json.Unmarshal([]byte(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"`+injection+`"}]}]}]}`), &doc))
+	var doc []any
+	require.NoError(t, json.Unmarshal([]byte(`[{"type":"paragraph","content":[{"type":"text","text":"`+injection+`","styles":{}}]}]`), &doc))
 	steps := map[string]any{"steps": []any{
-		map[string]any{"type": "email", "subject": injection, "doc": doc},
+		map[string]any{"type": "email", "subject": injection, "previewText": injection, "doc": doc},
 		map[string]any{
 			"type": "telegram", "text": injection, "imageUrl": "https://cdn.example.com/a.png", "unsubscribeButton": "Stop",
 			"buttons": []any{map[string]any{"label": "Open", "url": "https://example.com/a"}},
@@ -140,6 +140,7 @@ func TestMCPWrapsTheContentOfSendSteps(t *testing.T) {
 	draft := object(t, object(t, decode(t, res.Text), "draft"), "steps")
 	email := item(t, draft, "steps", 0)
 	assert.Equal(t, wrapped(injection), email["subject"])
+	assert.Equal(t, wrapped(injection), email["previewText"])
 	wrappedBody := object(t, email, "body")
 	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedBody))
 	assert.Equal(t, wrapped(doc), email["doc"])

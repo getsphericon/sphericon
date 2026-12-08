@@ -233,10 +233,12 @@ type Inputs interface {
 	// A version's root path; each Step is picked by automationStepIn.
 	AutomationPath(source externalapi.AutomationPathInput) (automationstep.Path, error)
 	// The arms of a Step, which automationStepIn picks; the Step's id is the arm's, which it
-	// takes. The body and the editor version are the save's own: the module renders the document
-	// to the body and stamps it (ADR 0216).
-	// goverter:ignore Body EditorVersion
-	// goverter:map Doc | nilDocumentIn
+	// takes. The body is the save's own: the module renders it from the step's content (ADR 0218).
+	// A step without a style takes the Brand kit's (messageStyleIn).
+	// goverter:ignore Body
+	// goverter:map Doc | nilBlocksIn
+	// goverter:map Style | messageStyleIn
+	// goverter:map PreviewText | previewTextIn
 	EmailStepIn(source externalapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source externalapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source externalapi.SmsStepInput) automationstep.SMS
@@ -865,9 +867,10 @@ func previewTextPatch(o externalapi.OptPreviewText) patch.Field[string] {
 	return patch.Set(string(o.Value))
 }
 
-// nilDocumentIn is an email step's document: null, as absent, is a step with nothing written.
-func nilDocumentIn(o externalapi.OptNilEditorDocument) json.RawMessage {
-	return convert.DocJSON(o.Value, o.Set && !o.Null)
+// nilBlocksIn is an email step's document of Email blocks (ADR 0218): null, as absent, is a step
+// with nothing written.
+func nilBlocksIn(o externalapi.OptNilEmailDocument) json.RawMessage {
+	return convert.BlocksJSON(o.Value, o.Set && !o.Null)
 }
 
 // documentIn is the editor document of a write as the JSON the modules render; nil when the

@@ -167,12 +167,12 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 		Name:    "Warned",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps: testhelper.SitePathEdit(
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(hiddenDoc())},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: hiddenBlocks(t)},
 			siteapi.WaitStepInput{Seconds: 3600},
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi"))},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi"))},
 			testhelper.SiteSplit(t, `{"type":"split","paths":[`+
 				`{"weight":50,"steps":[{"type":"email","id":"`+nested+`","subject":"A","doc":`+
-				`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft"}]}]}]}}]},`+
+				`[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft","styles":{}}]}]}]},`+
 				`{"weight":50,"steps":[]}]}`),
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
@@ -214,7 +214,7 @@ func TestSiteAutomationSaveRefusesAnEmailStepThatCannotRender(t *testing.T) {
 	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name:    "Broken",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
-		Steps:   testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("{% if %}"))}),
+		Steps:   testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}"))}),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

@@ -5,7 +5,7 @@ import type {
   AutomationVersion,
   BranchCondition,
 } from '../../generated/site/types.gen.ts'
-import { stepId } from '../../test/payloads.ts'
+import { DEFAULT_STYLE, paragraphBlocks, stepId } from '../../test/payloads.ts'
 import { awaitedBefore, httpBefore, keptWarnings } from './awaitedNames.ts'
 import { flowOf } from './definition.ts'
 
@@ -44,21 +44,32 @@ function waitFor(
   }
 }
 
-// An email step whose message is one paragraph of the text: its document (ADR 0216), with the body
-// the server rendered from it left out of what the Step is read for.
+// An email step whose message is one paragraph of the text: its document of Email blocks (ADR 0218),
+// with the body the server rendered from it left out of what the Step is read for.
 function email(id: number, text: string): AutomationStep {
+  return { ...emailWith(id), doc: paragraphBlocks(text) }
+}
+
+// An email step of no document yet, in the default style.
+function emailWith(id: number): Extract<AutomationStep, { type: 'email' }> {
   return {
     id: stepId(id),
     type: 'email',
     subject: 'Thanks',
+    previewText: '',
+    style: DEFAULT_STYLE,
     body: '',
     integrationId: null,
-    doc: {
-      type: 'doc',
-      content: [
-        { type: 'container', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] },
-      ],
-    },
+    doc: null,
+  }
+}
+
+// An email step whose message is one paragraph holding the variable of the name, which the editor
+// inserts from its `{{` menu.
+function emailOfVariable(id: number, name: string): AutomationStep {
+  return {
+    ...emailWith(id),
+    doc: [{ type: 'paragraph', content: [{ type: 'variable', props: { name } }], children: [] }],
   }
 }
 
@@ -148,6 +159,16 @@ test('a name used before its Wait for event, or by none, is warned of; plain tex
   expect(keptWarnings(root)).toEqual(
     new Map([[stepId(10), ['awaited.purchase', 'awaited.nobody']]]),
   )
+})
+
+// A variable is a merge tag of its own (ADR 0218): its name is read as the Liquid it is written as.
+test('a variable inserted in the message is read as the merge tag it is', () => {
+  const root = rootOf([
+    emailOfVariable(10, 'awaited.purchase.properties.product'),
+    waitFor(20, 'purchase', { arrived: [emailOfVariable(30, 'awaited.purchase.action')] }),
+  ])
+
+  expect(keptWarnings(root)).toEqual(new Map([[stepId(10), ['awaited.purchase']]]))
 })
 
 test('a merge tag still being typed is not read, and the Liquid around it still is', () => {

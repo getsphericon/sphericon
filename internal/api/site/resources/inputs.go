@@ -433,10 +433,12 @@ type Inputs interface {
 	// A version's root path; each Step is picked by automationStepIn.
 	AutomationPath(source siteapi.AutomationPathInput) (automationstep.Path, error)
 	// The arms of a Step, which automationStepIn picks; the Step's id is the arm's, which it
-	// takes. The body and the editor version are the save's own: the module renders the document
-	// to the body and stamps it (ADR 0216).
-	// goverter:ignore Body EditorVersion
-	// goverter:map Doc | nilDocumentIn
+	// takes. The body is the save's own: the module renders it from the step's content (ADR 0218).
+	// A step without a style takes the Brand kit's (styleIn).
+	// goverter:ignore Body
+	// goverter:map Doc | blocksIn
+	// goverter:map Style | styleIn
+	// goverter:map PreviewText | previewTextIn
 	EmailStepIn(source siteapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source siteapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source siteapi.SmsStepInput) automationstep.SMS
@@ -1209,11 +1211,6 @@ func listSet(list []string) patch.Field[[]string] {
 // buttonsSet is a Telegram message's buttons, written whole.
 func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]telegramrender.Button] {
 	return patch.Set(lo.FromPtr(buttonsPtrIn(c, list)))
-}
-
-// nilDocumentIn is a message's document: null, as absent, writes none.
-func nilDocumentIn(o siteapi.OptNilEditorDocument) json.RawMessage {
-	return convert.DocJSON(o.Value, o.Set && !o.Null)
 }
 
 // blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): null, as absent,

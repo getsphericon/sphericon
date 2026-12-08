@@ -103,7 +103,9 @@ func emailSteps(versions []*ent.AutomationVersion) []authored {
 	for _, v := range versions {
 		for _, st := range automationstep.All(v.Steps) {
 			if email, ok := st.Payload.(automationstep.Email); ok {
-				out = append(out, authored{id: v.ID, doc: email.Doc, version: email.EditorVersion, body: email.Body})
+				out = append(out, authored{id: v.ID, doc: email.Doc, body: email.Body, written: &emailrender.Written{
+					PreviewText: email.PreviewText, Style: lo.FromPtr(email.Style), Doc: email.Doc,
+				}})
 			}
 		}
 	}
@@ -177,6 +179,10 @@ func rewriteStepBodies(t *testing.T, rewrites []rewrite) {
 		require.NotNil(t, found, "row %d has no steps line in automation_versions.yml", r.id)
 		single := func(s string) []byte { return []byte(spelled(strings.ReplaceAll(s, "'", "''"))) }
 		old, next := single(`"body":`+jsonString(t, r.old)), single(`"body":`+jsonString(t, r.new))
+		// Two Steps of a row with the same body are both rewritten by the first one's rewrite.
+		if !bytes.Contains(found, old) && bytes.Contains(found, next) {
+			continue
+		}
 		require.True(t, bytes.Contains(found, old), "row %d: a Step's body is not spelled as expected", r.id)
 		src = bytes.Replace(src, found, bytes.ReplaceAll(found, old, next), 1)
 	}

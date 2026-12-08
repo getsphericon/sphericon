@@ -14,7 +14,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { draftAutomation, nodeButton, renderEditor, save } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { eventActions, NO_AUTOMATION_REPORT, stepId } from '../../test/payloads.ts'
+import { eventActions, NO_AUTOMATION_REPORT, stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
@@ -346,6 +346,8 @@ test("a Branch path's Condition tests whether the message of a send Step before 
     id: stepId(10),
     type: 'email',
     subject: 'Welcome',
+    previewText: '',
+    style: DEFAULT_STYLE,
     body: '<p></p>',
     integrationId: null,
     doc: null,

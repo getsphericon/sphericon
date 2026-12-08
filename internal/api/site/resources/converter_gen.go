@@ -2219,9 +2219,10 @@ func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) site.E
 	siteapiEmailStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
 	siteapiEmailStep.Type = emailStepType(source.Type)
 	siteapiEmailStep.Subject = source.Subject
+	siteapiEmailStep.PreviewText = source.PreviewText
+	siteapiEmailStep.Style = c.MessageStyleToResource(source.Style)
 	siteapiEmailStep.Body = source.Body
-	siteapiEmailStep.Doc = editorDocument(source.Doc)
-	siteapiEmailStep.EditorVersion = site.NewOptStringFromPtr(source.EditorVersion)
+	siteapiEmailStep.Doc = emailDocument(source.Doc)
 	siteapiEmailStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return siteapiEmailStep
 }

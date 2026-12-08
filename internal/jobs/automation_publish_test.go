@@ -40,7 +40,7 @@ func editGreeting(t *testing.T, c *externalapi.Client) {
 		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ExternalTrigger("job_hijacked")),
 		Steps: testhelper.ExternalPathEdit(externalapi.EmailStepInput{
 			Subject:       "Hijacked",
-			Doc:           externalapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hijacked")),
+			Doc:           testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hijacked")),
 			IntegrationId: externalapi.NewOptNilEntityId(externalapi.EntityId(fixtures.IntegrationAcmeMailgunID)),
 		}),
 	}, externalapi.AutomationsUpdateParams{ID: externalapi.EntityId(fixtures.AutomationJobsGreetingID)})

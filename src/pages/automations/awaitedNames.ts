@@ -89,6 +89,7 @@ function refsInText(text: string): string[] {
 }
 
 // textsOf are the strings of a draft at any depth, its email document's texts and links included.
+// A variable of the document (ADR 0218) is the Liquid output it is written into the email as.
 function textsOf(value: unknown): string[] {
   if (typeof value === 'string') {
     return [value]
@@ -96,7 +97,23 @@ function textsOf(value: unknown): string[] {
   if (typeof value !== 'object' || value === null) {
     return []
   }
+  const variable = variableName(value)
+  if (variable !== null) {
+    return [`{{ ${variable} }}`]
+  }
   return Object.values(value).flatMap((item) => textsOf(item))
+}
+
+// variableName is the name of an email document's variable, `{ type: 'variable', props: { name } }`;
+// null for any other value.
+function variableName(value: object): string | null {
+  if (Reflect.get(value, 'type') !== 'variable') {
+    return null
+  }
+  const props: unknown = Reflect.get(value, 'props')
+  const name: unknown =
+    typeof props === 'object' && props !== null ? Reflect.get(props, 'name') : null
+  return typeof name === 'string' ? name : null
 }
 
 // refsInCondition are what a Condition (complete or still being typed) tests a property of, at any

@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -43,7 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -478,9 +479,10 @@ func sendSteps(v *ent.AutomationVersion) []SendStep {
 
 // Module is the automations module.
 type Module struct {
-	cipher   *secrets.Cipher
-	bus      *events.Bus
-	renderer *emaildoc.Renderer
+	cipher *secrets.Cipher
+	bus    *events.Bus
+	// kits gives the style an email step written without one takes (build).
+	kits     *brandkits.Module
 	out      *outboundmessages.Module
 	clicks   *linkclick.Module
 	rules    *rules.Module
@@ -504,14 +506,13 @@ type Module struct {
 // New builds the automations module. It holds no client: every call takes the
 // Workspace's scoped client (ADR 0017). The cipher seals an HTTP step's secrets; the bus
 // opens the transaction of each move of the definition (internal/domain/orchestration/versioneddefinition)
-// and records an Enrollment's exit in the transaction Exit is given; the renderer builds an email
-// step's body from its document; out is Outbound send, whose Send route Publish asks whether the
+// and records an Enrollment's exit in the transaction Exit is given; out is Outbound send, whose Send route Publish asks whether the
 // Automation's email steps can send; clicks counts the Link clicks of its report; enrollers reads
 // the Rules that enroll Contacts in an Automation, which hold it against its Archive; people is the
 // contacts module, whose Custom field catalogue an Event filter names; hosts is the Known hosts a
 // Publish confirms and a review reads (ADR 0132); now is the Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, hosts *knownhosts.Module, now func() time.Time) *Module {
-	m := &Module{cipher: cipher, bus: bus, renderer: renderer, out: out, clicks: clicks, rules: enrollers, people: people, now: now,
+func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, hosts *knownhosts.Module, now func() time.Time) *Module {
+	m := &Module{cipher: cipher, bus: bus, kits: brandkits.New(), out: out, clicks: clicks, rules: enrollers, people: people, now: now,
 		revenues: orders.NewRevenues(), tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: hosts}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
@@ -559,34 +560,61 @@ func (m *Module) checkDateFields(ctx context.Context, s *ent.Scoped, steps autom
 	return nil
 }
 
-// build renders every email step's document to its body, in the same save (ADR 0040, the Template
-// rules): a document that cannot be rendered refuses the whole save, naming the step by its id and
-// kind. A step is its document (ADR 0216): one with none has nothing written, and an empty body.
-// The steps are identified first (identify), so every refusal of the save can name its Step.
-func (m *Module) build(ctx context.Context, written automationstep.Path) (automationstep.Path, error) {
+// build renders every email step's content to its body, in the same save (emailrender.Build, ADR
+// 0218): a step written without a style takes the Workspace's Brand kit's, which it stores. An
+// invalid document, style or preview text refuses the whole save, naming the step by its id and
+// kind with every reason, at the step's place in the request. A step with no document has
+// nothing written, and an empty body. The steps are identified first (identify), so every refusal
+// of the save can name its Step.
+func (m *Module) build(ctx context.Context, s *ent.Scoped, written automationstep.Path) (automationstep.Path, error) {
 	steps, err := identify(written)
 	if err != nil {
 		return automationstep.Path{}, err
 	}
-	return automationstep.Map(steps, func(_ int, st *automationstep.Step) (automationstep.Step, error) {
-		s, ok := st.Payload.(automationstep.Email)
+	// The Brand kit is read once, by the first step that takes its style.
+	var kit *emailblocks.Style
+	built, err := automationstep.Map(steps, func(_ int, st *automationstep.Step) (automationstep.Step, error) {
+		e, ok := st.Payload.(automationstep.Email)
 		if !ok {
 			return *st, nil
 		}
-		if len(s.Doc) == 0 {
-			s.Body, s.EditorVersion = "", ""
-			return automationstep.Step{ID: st.ID, Payload: s}, nil
+		if e.Style == nil && kit == nil {
+			k, err := m.kits.Get(ctx, s)
+			if err != nil {
+				return automationstep.Step{}, err
+			}
+			kit = new(k.Style())
 		}
-		c, err := emailrender.ResolveContent(ctx, m.renderer, &s.Subject, s.Doc)
+		if e.Style == nil {
+			e.Style = kit
+		}
+		body, err := emailrender.Build(emailrender.Written{Subject: &e.Subject, PreviewText: e.PreviewText, Style: *e.Style, Doc: e.Doc})
+		if refused, ok := errors.AsType[*validation.FieldsError](err); ok {
+			return automationstep.Step{}, refuse(st, refusedContent(refused))
+		}
 		switch {
 		case errors.Is(err, emailrender.ErrInvalidContent):
 			return automationstep.Step{}, refuse(st, validation.Message(err))
 		case err != nil:
 			return automationstep.Step{}, err
 		}
-		s.Body, s.EditorVersion = c.Authored.Body, c.Authored.EditorVersion
-		return automationstep.Step{ID: st.ID, Payload: s}, nil
+		e.Body = body
+		return automationstep.Step{ID: st.ID, Payload: e}, nil
 	})
+	if err != nil {
+		return automationstep.Path{}, placeStep(err, steps)
+	}
+	return built, nil
+}
+
+// refusedContent is every reason a save refused an email step's content for, each under its path
+// in the step (`doc[0].props.level`, `style.accentColor`).
+func refusedContent(refused *validation.FieldsError) string {
+	parts := make([]string, 0, len(refused.Fields))
+	for _, f := range refused.Fields {
+		parts = append(parts, f.Name+": "+strings.Join(f.Messages, "; "))
+	}
+	return strings.Join(parts, "; ")
 }
 
 // validateSplit checks the shape of a Split (ADR 0124): the contract's count of paths
@@ -1007,7 +1035,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 	in.Name = name
 	var steps automationstep.Path
 	if in.Steps != nil {
-		if steps, err = m.build(ctx, *in.Steps); err != nil {
+		if steps, err = m.build(ctx, s, *in.Steps); err != nil {
 			return nil, err
 		}
 	}
@@ -1039,7 +1067,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	in.Name = name
 	e := edit{trigger: in.Trigger, entry: in.Entry, exits: in.ExitEvents, goal: in.GoalEvent}
 	if in.Steps != nil {
-		built, err := m.build(ctx, *in.Steps)
+		built, err := m.build(ctx, s, *in.Steps)
 		if err != nil {
 			return nil, err
 		}

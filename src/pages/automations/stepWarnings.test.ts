@@ -5,7 +5,7 @@ import type {
   AutomationStepWarnings,
   LintFinding,
 } from '../../generated/site/types.gen.ts'
-import { stepId } from '../../test/payloads.ts'
+import { stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
 import { allSteps, flowOf } from './definition.ts'
 import { namedStepWarnings } from './stepWarnings.ts'
 
@@ -40,6 +40,8 @@ const STEPS = stepsOf([
     id: stepId(11),
     type: 'email',
     subject: 'Hi',
+    previewText: '',
+    style: DEFAULT_STYLE,
     body: '<p>Hi</p>',
     integrationId: null,
     doc: null,
@@ -49,6 +51,8 @@ const STEPS = stepsOf([
     id: stepId(13),
     type: 'email',
     subject: '',
+    previewText: '',
+    style: DEFAULT_STYLE,
     body: '<p>Again</p>',
     integrationId: null,
     doc: null,

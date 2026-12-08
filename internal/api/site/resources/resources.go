@@ -620,6 +620,7 @@ type Converter interface {
 	AutomationPathToResource(source automations.PathView) (siteapi.AutomationPath, error)
 	// The arms of a Step, the module's masked view of each kind, which automationStepViews wraps.
 	// goverter:map IntegrationID IntegrationId
+	// goverter:map Doc | emailDocument
 	EmailStepToResource(source automations.EmailView) siteapi.EmailStep
 	// goverter:map IntegrationID IntegrationId
 	// An unsubscribe button or an image the Step has none of reads empty (ADR 0206).

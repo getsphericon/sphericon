@@ -5562,6 +5562,18 @@ func (s AutomationStepInputSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Subject)
 			}
 			{
+				if s.PreviewText.Set {
+					e.FieldStart("previewText")
+					s.PreviewText.Encode(e)
+				}
+			}
+			{
+				if s.Style.Set {
+					e.FieldStart("style")
+					s.Style.Encode(e)
+				}
+			}
+			{
 				if s.Doc.Set {
 					e.FieldStart("doc")
 					s.Doc.Encode(e)
@@ -6030,17 +6042,27 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Subject)
 			}
 			{
+				e.FieldStart("previewText")
+				e.Str(s.PreviewText)
+			}
+			{
+				e.FieldStart("style")
+				s.Style.Encode(e)
+			}
+			{
 				e.FieldStart("body")
 				e.Str(s.Body)
 			}
 			{
 				e.FieldStart("doc")
-				s.Doc.Encode(e)
-			}
-			{
-				if s.EditorVersion.Set {
-					e.FieldStart("editorVersion")
-					s.EditorVersion.Encode(e)
+				if s.Doc == nil {
+					e.Null()
+				} else {
+					e.ArrStart()
+					for _, elem := range s.Doc {
+						elem.Encode(e)
+					}
+					e.ArrEnd()
 				}
 			}
 			{
@@ -28451,17 +28473,27 @@ func (s *EmailStep) encodeFields(e *jx.Encoder) {
 		e.Str(s.Subject)
 	}
 	{
+		e.FieldStart("previewText")
+		e.Str(s.PreviewText)
+	}
+	{
+		e.FieldStart("style")
+		s.Style.Encode(e)
+	}
+	{
 		e.FieldStart("body")
 		e.Str(s.Body)
 	}
 	{
 		e.FieldStart("doc")
-		s.Doc.Encode(e)
-	}
-	{
-		if s.EditorVersion.Set {
-			e.FieldStart("editorVersion")
-			s.EditorVersion.Encode(e)
+		if s.Doc == nil {
+			e.Null()
+		} else {
+			e.ArrStart()
+			for _, elem := range s.Doc {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
 		}
 	}
 	{
@@ -28470,14 +28502,15 @@ func (s *EmailStep) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEmailStep = [7]string{
+var jsonFieldsNameOfEmailStep = [8]string{
 	0: "id",
 	1: "type",
 	2: "subject",
-	3: "body",
-	4: "doc",
-	5: "editorVersion",
-	6: "integrationId",
+	3: "previewText",
+	4: "style",
+	5: "body",
+	6: "doc",
+	7: "integrationId",
 }
 
 // Decode decodes EmailStep from json.
@@ -28521,8 +28554,30 @@ func (s *EmailStep) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
 			}
-		case "body":
+		case "previewText":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.PreviewText = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"previewText\"")
+			}
+		case "style":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.Style.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"style\"")
+			}
+		case "body":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.Body = string(v)
@@ -28534,27 +28589,33 @@ func (s *EmailStep) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				if err := s.Doc.Decode(d); err != nil {
-					return err
+				switch tt := d.Next(); tt {
+				case jx.Null:
+					s.Doc = nil
+					if err := d.Skip(); err != nil {
+						return err
+					}
+				default:
+					s.Doc = make([]EmailBlock, 0)
+					if err := d.Arr(func(d *jx.Decoder) error {
+						var elem EmailBlock
+						if err := elem.Decode(d); err != nil {
+							return err
+						}
+						s.Doc = append(s.Doc, elem)
+						return nil
+					}); err != nil {
+						return err
+					}
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"doc\"")
 			}
-		case "editorVersion":
-			if err := func() error {
-				s.EditorVersion.Reset()
-				if err := s.EditorVersion.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"editorVersion\"")
-			}
 		case "integrationId":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.IntegrationId.Decode(d); err != nil {
 					return err
@@ -28573,7 +28634,7 @@ func (s *EmailStep) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01011111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -28643,6 +28704,18 @@ func (s *EmailStepInput) encodeFields(e *jx.Encoder) {
 		e.Str(s.Subject)
 	}
 	{
+		if s.PreviewText.Set {
+			e.FieldStart("previewText")
+			s.PreviewText.Encode(e)
+		}
+	}
+	{
+		if s.Style.Set {
+			e.FieldStart("style")
+			s.Style.Encode(e)
+		}
+	}
+	{
 		if s.Doc.Set {
 			e.FieldStart("doc")
 			s.Doc.Encode(e)
@@ -28656,12 +28729,14 @@ func (s *EmailStepInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEmailStepInput = [5]string{
+var jsonFieldsNameOfEmailStepInput = [7]string{
 	0: "id",
 	1: "type",
 	2: "subject",
-	3: "doc",
-	4: "integrationId",
+	3: "previewText",
+	4: "style",
+	5: "doc",
+	6: "integrationId",
 }
 
 // Decode decodes EmailStepInput from json.
@@ -28704,6 +28779,26 @@ func (s *EmailStepInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subject\"")
+			}
+		case "previewText":
+			if err := func() error {
+				s.PreviewText.Reset()
+				if err := s.PreviewText.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"previewText\"")
+			}
+		case "style":
+			if err := func() error {
+				s.Style.Reset()
+				if err := s.Style.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"style\"")
 			}
 		case "doc":
 			if err := func() error {
@@ -42378,59 +42473,6 @@ func (s *OptNilDate) UnmarshalJSON(data []byte) error {
 	return s.Decode(d, json.DecodeDate)
 }
 
-// Encode encodes EditorDocument as json.
-func (o OptNilEditorDocument) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes EditorDocument from json.
-func (o *OptNilEditorDocument) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptNilEditorDocument to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v EditorDocument
-		o.Value = v
-		o.Set = true
-		o.Null = true
-		return nil
-	}
-	o.Set = true
-	o.Null = false
-	o.Value = make(EditorDocument)
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptNilEditorDocument) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilEditorDocument) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes EmailAddress as json.
 func (o OptNilEmailAddress) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -44533,6 +44575,18 @@ func (s PathStepInputSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Subject)
 			}
 			{
+				if s.PreviewText.Set {
+					e.FieldStart("previewText")
+					s.PreviewText.Encode(e)
+				}
+			}
+			{
+				if s.Style.Set {
+					e.FieldStart("style")
+					s.Style.Encode(e)
+				}
+			}
+			{
 				if s.Doc.Set {
 					e.FieldStart("doc")
 					s.Doc.Encode(e)
@@ -45001,17 +45055,27 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Subject)
 			}
 			{
+				e.FieldStart("previewText")
+				e.Str(s.PreviewText)
+			}
+			{
+				e.FieldStart("style")
+				s.Style.Encode(e)
+			}
+			{
 				e.FieldStart("body")
 				e.Str(s.Body)
 			}
 			{
 				e.FieldStart("doc")
-				s.Doc.Encode(e)
-			}
-			{
-				if s.EditorVersion.Set {
-					e.FieldStart("editorVersion")
-					s.EditorVersion.Encode(e)
+				if s.Doc == nil {
+					e.Null()
+				} else {
+					e.ArrStart()
+					for _, elem := range s.Doc {
+						elem.Encode(e)
+					}
+					e.ArrEnd()
 				}
 			}
 			{
@@ -110057,6 +110121,18 @@ func (s SplitPathStepInputSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Subject)
 			}
 			{
+				if s.PreviewText.Set {
+					e.FieldStart("previewText")
+					s.PreviewText.Encode(e)
+				}
+			}
+			{
+				if s.Style.Set {
+					e.FieldStart("style")
+					s.Style.Encode(e)
+				}
+			}
+			{
 				if s.Doc.Set {
 					e.FieldStart("doc")
 					s.Doc.Encode(e)
@@ -110525,17 +110601,27 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Subject)
 			}
 			{
+				e.FieldStart("previewText")
+				e.Str(s.PreviewText)
+			}
+			{
+				e.FieldStart("style")
+				s.Style.Encode(e)
+			}
+			{
 				e.FieldStart("body")
 				e.Str(s.Body)
 			}
 			{
 				e.FieldStart("doc")
-				s.Doc.Encode(e)
-			}
-			{
-				if s.EditorVersion.Set {
-					e.FieldStart("editorVersion")
-					s.EditorVersion.Encode(e)
+				if s.Doc == nil {
+					e.Null()
+				} else {
+					e.ArrStart()
+					for _, elem := range s.Doc {
+						elem.Encode(e)
+					}
+					e.ArrEnd()
 				}
 			}
 			{

@@ -14,7 +14,12 @@ import {
   save,
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { NO_AUTOMATION_REPORT, NO_REVENUE_PER_RECIPIENT, stepId } from '../../test/payloads.ts'
+import {
+  NO_AUTOMATION_REPORT,
+  NO_REVENUE_PER_RECIPIENT,
+  stepId,
+  DEFAULT_STYLE,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { worker } from '../../test/worker.ts'
 
@@ -169,6 +174,9 @@ test('an HTTP step and an email step inserted on the canvas are edited in their 
         id: expect.stringMatching(UUID),
         type: 'email',
         subject: 'Welcome',
+        previewText: '',
+        // A new step is written in the Brand kit's style (ADR 0218).
+        style: DEFAULT_STYLE,
         integrationId: null,
         doc: null,
       },
@@ -181,6 +189,8 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
     id: stepId(14),
     type: 'email',
     subject: 'Welcome',
+    previewText: '',
+    style: DEFAULT_STYLE,
     body: '',
     integrationId: null,
     doc: null,

@@ -1397,9 +1397,10 @@ func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) extern
 	externalapiEmailStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
 	externalapiEmailStep.Type = emailStepType(source.Type)
 	externalapiEmailStep.Subject = source.Subject
+	externalapiEmailStep.PreviewText = source.PreviewText
+	externalapiEmailStep.Style = c.MessageStyleToResource(source.Style)
 	externalapiEmailStep.Body = source.Body
-	externalapiEmailStep.Doc = editorDocument(source.Doc)
-	externalapiEmailStep.EditorVersion = external.NewOptStringFromPtr(source.EditorVersion)
+	externalapiEmailStep.Doc = emailDocument(source.Doc)
 	externalapiEmailStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return externalapiEmailStep
 }

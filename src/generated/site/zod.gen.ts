@@ -5051,9 +5051,10 @@ export const zEmailStep = z.object({
   id: zStepId,
   type: z.enum(['email']),
   subject: z.string(),
+  previewText: z.string(),
+  style: zMessageStyle,
   body: z.string(),
-  doc: zEditorDocument.nullable(),
-  editorVersion: z.string().exactOptional(),
+  doc: z.array(zEmailBlock).nullable(),
   integrationId: zEntityId.nullable()
 });
 
@@ -5064,7 +5065,9 @@ export const zEmailStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['email']),
   subject: z.string(),
-  doc: zEditorDocument.nullable().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: zEmailDocument.nullable().exactOptional(),
   integrationId: zEntityId.nullable().exactOptional()
 });
 

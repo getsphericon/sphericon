@@ -6,7 +6,7 @@ import type {
   AutomationVersion,
   BranchCondition,
 } from '../../generated/site/types.gen.ts'
-import { stepId } from '../../test/payloads.ts'
+import { stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
 import { flowOf, forkPaths, pathInputOf } from './definition.ts'
 import type { BranchStep, Flow } from './definition.ts'
 import {
@@ -306,6 +306,8 @@ const WELCOME: AutomationStep = {
   id: stepId(30),
   type: 'email',
   subject: 'Welcome',
+  previewText: '',
+  style: DEFAULT_STYLE,
   body: '<p></p>',
   integrationId: null,
   doc: null,

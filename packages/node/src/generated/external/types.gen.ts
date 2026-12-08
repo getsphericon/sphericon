@@ -4527,17 +4527,21 @@ export type EmailStep = {
    */
   subject: string;
   /**
-   * Email body as HTML, the server's render of `doc`, empty while it is null. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it
+   * The line an inbox shows after the subject; empty for none
+   */
+  previewText: string;
+  /**
+   * The message's style, copied from the Brand kit when the Step was written without one
+   */
+  style: MessageStyle;
+  /**
+   * Email body as HTML, the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null. Binds the Contact's fields plus `event.action` and `event.properties`: the Event the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty when no Event began it
    */
   body: string;
   /**
-   * The editor's JSON document the body is built from; null while nothing is written
+   * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: EditorDocument | null;
-  /**
-   * Version of the editor that rendered the document; absent with it
-   */
-  editorVersion?: string;
+  doc: Array<EmailBlock> | null;
   /**
    * The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081).
    */
@@ -4558,9 +4562,17 @@ export type EmailStepInput = {
    */
   subject: string;
   /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns (ADR 0216). The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step with nothing written yet.
+   * The line an inbox shows after the subject; empty for none
    */
-  doc?: EditorDocument | null;
+  previewText?: PreviewText;
+  /**
+   * The message's style. A Step is written whole: one written without a style takes the Workspace's Brand kit's as it is at that save
+   */
+  style?: MessageStyleInput;
+  /**
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document, style or preview text refuses the whole save, naming the Step and every reason. Null or omitted is a Step with nothing written yet.
+   */
+  doc?: EmailDocument | null;
   /**
    * The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default
    */
