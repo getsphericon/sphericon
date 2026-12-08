@@ -1362,7 +1362,7 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) e
 		if (*source).Body != nil {
 			externalapiEmailBroadcastContent.Body = *(*source).Body
 		}
-		externalapiEmailBroadcastContent.Doc = emailDocument((*source).Doc)
+		externalapiEmailBroadcastContent.Doc = emailBlocks((*source).Doc)
 	}
 	return externalapiEmailBroadcastContent
 }
@@ -3432,7 +3432,7 @@ func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source en
 	if source.Body != nil {
 		externalapiEmailBroadcastContent.Body = *source.Body
 	}
-	externalapiEmailBroadcastContent.Doc = emailDocument(source.Doc)
+	externalapiEmailBroadcastContent.Doc = emailBlocks(source.Doc)
 	return externalapiEmailBroadcastContent
 }
 func (c *ConverterImpl) entBroadcastToExternalapiSmsBroadcastContent(source ent.Broadcast) external.SmsBroadcastContent {

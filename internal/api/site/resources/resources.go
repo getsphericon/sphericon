@@ -150,7 +150,7 @@ import (
 // goverter:extend workspaceTimezone
 // goverter:extend nilTimestamp
 // goverter:extend jsonObject
-// goverter:extend emailDocument
+// goverter:extend emailBlocks
 // goverter:extend broadcastStyle
 // goverter:extend automationPath
 // goverter:extend automationStepViews
@@ -473,7 +473,7 @@ type Converter interface {
 	// goverter:ignore Unsent
 	BroadcastToSummary(source *ent.Broadcast) siteapi.SiteBroadcastSummary
 	// The email content of an email Broadcast, which its resource carries: its document of Email
-	// blocks and its style (ADR 0218, emailDocument and broadcastStyle).
+	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastContent
 	// The Telegram content of a Telegram Broadcast, which its resource carries.
 	TelegramBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteTelegramBroadcastContent
@@ -585,6 +585,7 @@ type Converter interface {
 	// kit made has none.
 	// goverter:ignore Warnings
 	// goverter:map Edges.Authors Authors | templateAuthors
+	// goverter:map Doc | emailDocument
 	EmailTemplateToResource(source *ent.EmailTemplate) siteapi.SiteEmailTemplateResource
 	MessageStyleToResource(source emailblocks.Style) siteapi.MessageStyle
 	// goverter:useEmptyOnNil:slice
@@ -621,6 +622,7 @@ type Converter interface {
 	AutomationPathToResource(source automations.PathView) (siteapi.AutomationPath, error)
 	// The arms of a Step, the module's masked view of each kind, which automationStepViews wraps.
 	// goverter:map IntegrationID IntegrationId
+	// goverter:map Doc | emailDocument
 	EmailStepToResource(source automations.EmailView) siteapi.EmailStep
 	// goverter:map IntegrationID IntegrationId
 	// An unsubscribe button or an image the Step has none of reads empty (ADR 0206).
@@ -1442,6 +1444,12 @@ func eventProperties(e *ent.Event) siteapi.NilJsonObject {
 
 func jsonObject(m map[string]any) siteapi.NilJsonObject {
 	return convert.NilObject[siteapi.NilJsonObject](convert.RawObject[siteapi.JsonObject](m))
+}
+
+// emailBlocks is a stored document of Email blocks as a resource's list of blocks; a message with
+// nothing written has none.
+func emailBlocks(doc json.RawMessage) []siteapi.EmailBlock {
+	return convert.Blocks[[]siteapi.EmailBlock](doc)
 }
 
 // broadcastStyle is an email Broadcast's style, which every email Broadcast has.

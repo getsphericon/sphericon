@@ -7748,9 +7748,15 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Body)
 			}
 			{
-				if s.Doc != nil {
-					e.FieldStart("doc")
-					s.Doc.Encode(e)
+				e.FieldStart("doc")
+				if s.Doc == nil {
+					e.Null()
+				} else {
+					e.ArrStart()
+					for _, elem := range s.Doc {
+						elem.Encode(e)
+					}
+					e.ArrEnd()
 				}
 			}
 			{
@@ -28668,9 +28674,15 @@ func (s *EmailBroadcastContent) encodeFields(e *jx.Encoder) {
 		e.Str(s.Body)
 	}
 	{
-		if s.Doc != nil {
-			e.FieldStart("doc")
-			s.Doc.Encode(e)
+		e.FieldStart("doc")
+		if s.Doc == nil {
+			e.Null()
+		} else {
+			e.ArrStart()
+			for _, elem := range s.Doc {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
 		}
 	}
 }
@@ -28774,8 +28786,24 @@ func (s *EmailBroadcastContent) Decode(d *jx.Decoder) error {
 		case "doc":
 			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
-				if err := s.Doc.Decode(d); err != nil {
-					return err
+				switch tt := d.Next(); tt {
+				case jx.Null:
+					s.Doc = nil
+					if err := d.Skip(); err != nil {
+						return err
+					}
+				default:
+					s.Doc = make([]EmailBlock, 0)
+					if err := d.Arr(func(d *jx.Decoder) error {
+						var elem EmailBlock
+						if err := elem.Decode(d); err != nil {
+							return err
+						}
+						s.Doc = append(s.Doc, elem)
+						return nil
+					}); err != nil {
+						return err
+					}
 				}
 				return nil
 			}(); err != nil {
@@ -29614,9 +29642,15 @@ func (s *EmailStep) encodeFields(e *jx.Encoder) {
 		e.Str(s.Body)
 	}
 	{
-		if s.Doc != nil {
-			e.FieldStart("doc")
-			s.Doc.Encode(e)
+		e.FieldStart("doc")
+		if s.Doc == nil {
+			e.Null()
+		} else {
+			e.ArrStart()
+			for _, elem := range s.Doc {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
 		}
 	}
 	{
@@ -29714,8 +29748,24 @@ func (s *EmailStep) Decode(d *jx.Decoder) error {
 		case "doc":
 			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				if err := s.Doc.Decode(d); err != nil {
-					return err
+				switch tt := d.Next(); tt {
+				case jx.Null:
+					s.Doc = nil
+					if err := d.Skip(); err != nil {
+						return err
+					}
+				default:
+					s.Doc = make([]EmailBlock, 0)
+					if err := d.Arr(func(d *jx.Decoder) error {
+						var elem EmailBlock
+						if err := elem.Decode(d); err != nil {
+							return err
+						}
+						s.Doc = append(s.Doc, elem)
+						return nil
+					}); err != nil {
+						return err
+					}
 				}
 				return nil
 			}(); err != nil {
@@ -47760,9 +47810,15 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Body)
 			}
 			{
-				if s.Doc != nil {
-					e.FieldStart("doc")
-					s.Doc.Encode(e)
+				e.FieldStart("doc")
+				if s.Doc == nil {
+					e.Null()
+				} else {
+					e.ArrStart()
+					for _, elem := range s.Doc {
+						elem.Encode(e)
+					}
+					e.ArrEnd()
 				}
 			}
 			{
@@ -63824,9 +63880,15 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Body)
 			}
 			{
-				if s.Doc != nil {
-					e.FieldStart("doc")
-					s.Doc.Encode(e)
+				e.FieldStart("doc")
+				if s.Doc == nil {
+					e.Null()
+				} else {
+					e.ArrStart()
+					for _, elem := range s.Doc {
+						elem.Encode(e)
+					}
+					e.ArrEnd()
 				}
 			}
 			{
@@ -68118,9 +68180,15 @@ func (s *TemplateResource) encodeFields(e *jx.Encoder) {
 		e.Str(s.Body)
 	}
 	{
-		if s.Doc != nil {
-			e.FieldStart("doc")
-			s.Doc.Encode(e)
+		e.FieldStart("doc")
+		if s.Doc == nil {
+			e.Null()
+		} else {
+			e.ArrStart()
+			for _, elem := range s.Doc {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
 		}
 	}
 	{
@@ -68239,8 +68307,24 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 		case "doc":
 			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				if err := s.Doc.Decode(d); err != nil {
-					return err
+				switch tt := d.Next(); tt {
+				case jx.Null:
+					s.Doc = nil
+					if err := d.Skip(); err != nil {
+						return err
+					}
+				default:
+					s.Doc = make([]EmailBlock, 0)
+					if err := d.Arr(func(d *jx.Decoder) error {
+						var elem EmailBlock
+						if err := elem.Decode(d); err != nil {
+							return err
+						}
+						s.Doc = append(s.Doc, elem)
+						return nil
+					}); err != nil {
+						return err
+					}
 				}
 				return nil
 			}(); err != nil {

@@ -2135,7 +2135,7 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 		if (*source).Body != nil {
 			siteapiSiteEmailBroadcastContent.Body = *(*source).Body
 		}
-		siteapiSiteEmailBroadcastContent.Doc = emailDocument((*source).Doc)
+		siteapiSiteEmailBroadcastContent.Doc = emailBlocks((*source).Doc)
 	}
 	return siteapiSiteEmailBroadcastContent
 }
@@ -5394,7 +5394,7 @@ func (c *ConverterImpl) entBroadcastToSiteapiSiteEmailBroadcastContent(source en
 	if source.Body != nil {
 		siteapiSiteEmailBroadcastContent.Body = *source.Body
 	}
-	siteapiSiteEmailBroadcastContent.Doc = emailDocument(source.Doc)
+	siteapiSiteEmailBroadcastContent.Doc = emailBlocks(source.Doc)
 	return siteapiSiteEmailBroadcastContent
 }
 func (c *ConverterImpl) entBroadcastToSiteapiSiteSmsBroadcastContent(source ent.Broadcast) site.SiteSmsBroadcastContent {

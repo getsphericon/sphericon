@@ -13081,12 +13081,10 @@
             "x-untrusted": true
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
             "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
@@ -13358,12 +13356,10 @@
             "x-untrusted": true
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
             "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true
@@ -20509,12 +20505,10 @@
             "x-untrusted": true
           },
           "doc": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailDocument"
-              }
-            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
             "nullable": true,
             "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
             "x-untrusted": true

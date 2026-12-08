@@ -4398,7 +4398,7 @@ export type EmailBroadcastContent = {
   /**
    * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: EmailDocument | null;
+  doc: Array<EmailBlock> | null;
 };
 
 /**
@@ -4541,7 +4541,7 @@ export type EmailStep = {
   /**
    * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: EmailDocument | null;
+  doc: Array<EmailBlock> | null;
   /**
    * The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081).
    */
@@ -9471,7 +9471,7 @@ export type TemplateResource = {
   /**
    * The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
    */
-  doc: EmailDocument | null;
+  doc: Array<EmailBlock> | null;
   /**
    * Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it
    */

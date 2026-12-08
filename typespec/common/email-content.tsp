@@ -11,6 +11,8 @@ namespace Sphericon;
 @openMap
 model EmailBlock is Record<unknown>;
 
+// A read gives its document as `EmailBlock[] | null`, not `EmailDocument | null`: ogen leaves a null
+// named array out of a response instead of writing null, which its own client then refuses.
 /** A message's document: its Email blocks in order, BlockNote's `Block[]` stored as the editor gives it (ADR 0218). A read gives null while nothing is written; an input that takes null takes it as omitted. */
 model EmailDocument is EmailBlock[];
 

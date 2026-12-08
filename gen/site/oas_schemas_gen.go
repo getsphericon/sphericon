@@ -15805,7 +15805,7 @@ type EmailStep struct {
 	Body string `json:"body"`
 	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
 	// written.
-	Doc EmailDocument `json:"doc"`
+	Doc []EmailBlock `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null is the Channel's default. Each
 	// send step names its own, so one automation may send through several (ADR 0081).
 	IntegrationId NilEntityId `json:"integrationId"`
@@ -15842,7 +15842,7 @@ func (s *EmailStep) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailStep) GetDoc() EmailDocument {
+func (s *EmailStep) GetDoc() []EmailBlock {
 	return s.Doc
 }
 
@@ -15882,7 +15882,7 @@ func (s *EmailStep) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailStep) SetDoc(val EmailDocument) {
+func (s *EmailStep) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 
@@ -44564,7 +44564,7 @@ type SiteEmailBroadcastContent struct {
 	Body string `json:"body"`
 	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
 	// written.
-	Doc EmailDocument `json:"doc"`
+	Doc []EmailBlock `json:"doc"`
 }
 
 // GetChannel returns the value of Channel.
@@ -44603,7 +44603,7 @@ func (s *SiteEmailBroadcastContent) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *SiteEmailBroadcastContent) GetDoc() EmailDocument {
+func (s *SiteEmailBroadcastContent) GetDoc() []EmailBlock {
 	return s.Doc
 }
 
@@ -44643,7 +44643,7 @@ func (s *SiteEmailBroadcastContent) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *SiteEmailBroadcastContent) SetDoc(val EmailDocument) {
+func (s *SiteEmailBroadcastContent) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 
@@ -45417,7 +45417,7 @@ type SiteEmailTemplateResource struct {
 	Body string `json:"body"`
 	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
 	// written.
-	Doc EmailDocument `json:"doc"`
+	Doc []EmailBlock `json:"doc"`
 	// Every author of a change to the template's name or content since it was made, earliest first (ADR
 	// 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that
 	// copy it.
@@ -45465,7 +45465,7 @@ func (s *SiteEmailTemplateResource) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *SiteEmailTemplateResource) GetDoc() EmailDocument {
+func (s *SiteEmailTemplateResource) GetDoc() []EmailBlock {
 	return s.Doc
 }
 
@@ -45525,7 +45525,7 @@ func (s *SiteEmailTemplateResource) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *SiteEmailTemplateResource) SetDoc(val EmailDocument) {
+func (s *SiteEmailTemplateResource) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 

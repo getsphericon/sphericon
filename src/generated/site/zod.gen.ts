@@ -1682,7 +1682,7 @@ export const zEmailBroadcastContent = z.object({
   fromName: z.string().nullable(),
   fromEmail: zEmailAddress.nullable(),
   body: z.string(),
-  doc: zEmailDocument.nullable()
+  doc: z.array(zEmailBlock).nullable()
 });
 
 /**
@@ -3273,7 +3273,7 @@ export const zSiteEmailBroadcastContent = z.object({
   fromName: z.string(),
   fromEmail: z.string().max(320),
   body: z.string(),
-  doc: zEmailDocument.nullable()
+  doc: z.array(zEmailBlock).nullable()
 });
 
 /**
@@ -5054,7 +5054,7 @@ export const zEmailStep = z.object({
   previewText: z.string(),
   style: zMessageStyle,
   body: z.string(),
-  doc: zEmailDocument.nullable(),
+  doc: z.array(zEmailBlock).nullable(),
   integrationId: zEntityId.nullable()
 });
 
@@ -6746,7 +6746,7 @@ export const zSiteEmailTemplateResource = z.object({
   previewText: z.string(),
   style: zMessageStyle,
   body: z.string(),
-  doc: zEmailDocument.nullable(),
+  doc: z.array(zEmailBlock).nullable(),
   authors: z.array(zAuthor),
   warnings: z.array(zLintFinding).exactOptional(),
   revision: zRevision,

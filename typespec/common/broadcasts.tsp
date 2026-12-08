@@ -120,7 +120,7 @@ model EmailBroadcastContent {
 
   /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
   @untrusted
-  doc: EmailDocument | null;
+  doc: EmailBlock[] | null;
 }
 
 /** Telegram's content of a Broadcast as stored */
