@@ -121,7 +121,7 @@ test('links to Domains for the Tracking domain only when the Instance offers one
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
   await expect.element(screen.getByText(/s\.async = true/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Domains' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Open domains' })).not.toBeInTheDocument()
 })
 
 test('the Tracking domain is set up on Domains, which the page links to', async () => {
@@ -130,7 +130,7 @@ test('the Tracking domain is set up on Domains, which the page links to', async 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
   await expect
-    .element(screen.getByRole('link', { name: 'Domains' }))
+    .element(screen.getByRole('link', { name: 'Open domains' }))
     .toHaveAttribute('href', '/workspaces/101/settings/domains')
   await expect
     .element(screen.getByRole('heading', { name: 'Tracking domain' }))

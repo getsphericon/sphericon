@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A Personal token (ADR 0061) is an Agent connection without the application: a member mints it on /site
+// A Personal token (ADR 0061) is like an Agent connection but of no agent: a member mints it on /site
 // for their own scripts, and it calls /api as them, bounded by their current Role.
 
 // mintPersonal mints, as the User email, a Personal token named name with scopes in the Workspace

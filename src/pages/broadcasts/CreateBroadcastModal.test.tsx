@@ -126,7 +126,7 @@ test('a Channel with no enabled Integration cannot be picked and links to its se
   const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)
 
   await expect.element(screen.getByRole('radio', { name: 'Telegram' })).toBeDisabled()
-  await expect.element(screen.getByText(/No provider yet for/)).toBeVisible()
+  await expect.element(screen.getByText(/^These channels have no provider yet:/)).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Telegram' }))
     .toHaveAttribute('href', '/workspaces/101/settings/telegram')

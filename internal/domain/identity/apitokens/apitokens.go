@@ -11,8 +11,7 @@
 // Agent connection is an API token tied to the approving User's Membership and naming the client
 // approved (ADR 0061). A Personal token
 // is a User's own token that names no client, minted by hand (MintPersonal). The
-// Workspace's API tokens below are the rows without a Membership; an Agent connection is listed
-// and revoked through Agent connections and RevokeAgentConnection, a Personal token through
+// Workspace's API tokens below are the rows without a Membership; an Agent connection is listed// and revoked through AgentConnections and RevokeAgentConnection, a Personal token through
 // PersonalTokens and RevokePersonal. Which row is which is decided once, in kinds.go.
 package apitokens
 

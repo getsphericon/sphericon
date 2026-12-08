@@ -30532,7 +30532,7 @@
             "description": "Creation timestamp"
           }
         },
-        "description": "A Personal token: a User's own bearer credential for the external API in this Workspace, for\nthe scripts and tools they run (ADR 0061: an Agent connection without the application). It belongs to\nthat User's Membership, can do no more than the User's current Role allows and ends with the\nMembership. Its secret is shown only once, at creation. Personal tokens are neither the\nWorkspace's API tokens nor Agent connections and are listed with neither."
+        "description": "A Personal token: a User's own bearer credential for the external API in this Workspace, for\nthe scripts and tools they run (ADR 0061: like an Agent connection, but of no agent). It belongs to\nthat User's Membership, can do no more than the User's current Role allows and ends with the\nMembership. Its secret is shown only once, at creation. Personal tokens are neither the\nWorkspace's API tokens nor Agent connections and are listed with neither."
       },
       "SitePostalAddress": {
         "type": "object",

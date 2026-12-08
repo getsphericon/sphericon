@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Card, DataList, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { Badge, Box, Button, Card, DataList, Group, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DnsRecordFields } from '../../../components/DnsRecordFields.tsx'
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -326,9 +327,7 @@ export function TrackingDomainSection({ workspace }: { workspace: SiteWorkspaceR
   }
   return (
     <Box>
-      <Title order={4} mb="xs">
-        {t(($) => $.settings.trackingDomain.title)}
-      </Title>
+      <PageHeader order={4} title={t(($) => $.settings.trackingDomain.title)} />
       <Text c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.trackingDomain.description, { target: workspace.trackingTarget })}
       </Text>

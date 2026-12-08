@@ -63,7 +63,7 @@ rules it automates in the light scheme, but color contrast, and its link rule ag
   under it, so a second title never sits right under the page's with the Add beside it instead of
   beside the page's name. The sections after it (Confirmed opt-in) keep their `order={4}` headers.
   A page of sections of equal weight (API access's API tokens and Personal tokens, Domains' Sending
-  domains and Tracking domain) gives each its own `order={4}` header and Add.
+  domains and Tracking domain) gives each its own `order={4}` header, with its Add when it has one.
 - Several header controls beside one name are one `Button.Group`, never loose buttons with a gap
   between them.
 - A header control is the theme's `quiet` button (`headerControl`,

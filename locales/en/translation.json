@@ -929,7 +929,7 @@
       "telegram": "Telegram"
     },
     "channelsLoadError": "Could not load the channels",
-    "channelsNeedProvider": "No provider yet for",
+    "channelsNeedProvider": "These channels have no provider yet:",
     "checklist": {
       "from": "From",
       "fromDefault": "The workspace's default From",
@@ -2685,7 +2685,7 @@
     },
     "aiAgents": {
       "addressLabel": "Connector address",
-      "approveNote": "Any member can approve an agent connection. It acts as you, can do no more than your role allows, and ends when you leave the workspace. You can revoke it below.",
+      "approveNote": "Any member can approve an agent connection. It acts as you, can do no more than your role allows, and ends when you leave the workspace. You can revoke it in Agent connections.",
       "description": "MCP lets an AI agent work in this workspace for you: read contacts, draft broadcasts, build segments and author automations. Add this address as a connector in any AI client that speaks MCP.",
       "guideLink": "Other ways to connect"
     },
@@ -2820,9 +2820,10 @@
       "title": "Danger zone",
       "warning": "The workspace is frozen at once: nothing is sent, and its API tokens, collect key and tracking hosts stop working. Only an owner can restore it, within 30 days."
     },
-    "domainsLink": {
-      "sending": "Sending domains are set up on",
-      "tracking": "The tracking domain is set up on"
+    "domainsNote": {
+      "open": "Open domains",
+      "sending": "Sending domains are set up on Domains.",
+      "tracking": "The tracking domain is set up on Domains."
     },
     "editName": "Edit workspace name",
     "editPostalAddress": "Edit postal address",

@@ -14,7 +14,7 @@ import (
 // who made it. With one it is a User's own credential (GLOSSARY, ADR 0061), which can do no more
 // than the User's current Role allows and ends with the Membership (removal, Leaving, User
 // deletion) through the cascade of membership_id: an Agent connection when it names the OAuth client the
-// User consented to, a Personal token (an Agent connection without the application) when it names none.
+// User consented to, a Personal token (like an Agent connection, but of no agent) when it names none.
 type ApiToken struct {
 	ent.Schema
 }

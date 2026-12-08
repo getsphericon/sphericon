@@ -46,7 +46,7 @@ test('shows the providers and links to the sending domains on Domains', async ()
     .element(screen.getByRole('heading', { name: 'Sending domains' }))
     .not.toBeInTheDocument()
   await expect
-    .element(screen.getByRole('link', { name: 'Domains', exact: true }))
+    .element(screen.getByRole('link', { name: 'Open domains' }))
     .toHaveAttribute('href', '/workspaces/101/settings/domains')
 })
 

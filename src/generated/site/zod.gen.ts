@@ -6878,7 +6878,7 @@ export const zSitePasskeyList = z.object({
 
 /**
  * A Personal token: a User's own bearer credential for the external API in this Workspace, for
- * the scripts and tools they run (ADR 0061: an Agent connection without the application). It belongs to
+ * the scripts and tools they run (ADR 0061: like an Agent connection, but of no agent). It belongs to
  * that User's Membership, can do no more than the User's current Role allows and ends with the
  * Membership. Its secret is shown only once, at creation. Personal tokens are neither the
  * Workspace's API tokens nor Agent connections and are listed with neither.

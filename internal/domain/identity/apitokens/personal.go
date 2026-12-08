@@ -40,8 +40,8 @@ func GrantableScopes(role membership.Role) []tokenscope.PersonalScope {
 	})
 }
 
-// MintPersonal mints a Personal token of caller, the User's Membership of the Workspace s: an
-// Agent connection without the application (ADR 0061). Its scopes are bounded by memberships.MayGrant, as an
+// MintPersonal mints a Personal token of caller, the User's Membership of the Workspace s: a
+// credential like an Agent connection but of no agent (ADR 0061). Its scopes are bounded by memberships.MayGrant, as an
 // Agent connection's are on the consent screen: the first one beyond caller's Role refuses the whole
 // token. It is returned with its Membership and that Membership's User, and its secret, shown once.
 func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Membership, in PersonalInput) (Minted, error) {
