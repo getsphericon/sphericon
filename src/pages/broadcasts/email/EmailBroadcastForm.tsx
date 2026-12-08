@@ -9,7 +9,7 @@ import { LintWarnings } from '../../../components/LintWarnings.tsx'
 import { MessageEditor } from '../../../components/MessageEditor.tsx'
 import { PostalAddressNotice } from '../../../components/PostalAddressNotice.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
-import { shownError } from '../../../forms/fieldState.ts'
+import { blurOf, shownError } from '../../../forms/fieldState.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import {
   siteSendingDomainsListOptions,
@@ -101,7 +101,7 @@ const FromAddress = withForm({
                 disabled={options.length === 0}
                 value={local}
                 onChange={(event) => setFrom(event.currentTarget.value, domain)}
-                onBlur={field.handleBlur}
+                onBlur={blurOf(field)}
                 error={shownError(field.state.meta)}
               />
               <Select

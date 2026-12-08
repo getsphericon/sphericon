@@ -4,7 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { shownError } from '../../../forms/fieldState.ts'
+import { blurOf, shownError } from '../../../forms/fieldState.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import {
   sitePostalAddressFormatsGetOptions,
@@ -84,7 +84,7 @@ const CountryFields = withForm({
                 value={field.state.value || null}
                 // The address holds a region not chosen as '', as a read gives it.
                 onChange={(region) => field.handleChange(region ?? '')}
-                onBlur={field.handleBlur}
+                onBlur={blurOf(field)}
                 error={shownError(field.state.meta)}
               />
             )}
@@ -147,7 +147,7 @@ export const PostalAddressFields = withForm({
               onChange={(value) => {
                 form.setFieldValue('postalAddress', value ? blankAddress(value) : null)
               }}
-              onBlur={field.handleBlur}
+              onBlur={blurOf(field)}
               error={shownError(field.state.meta)}
             />
           )}

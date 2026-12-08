@@ -1,8 +1,8 @@
 import { Button } from '@mantine/core'
 import { expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { cdp, userEvent } from 'vitest/browser'
 
-import { zSiteUpdateContactInput } from '../generated/site/zod.gen.ts'
+import { zConsentEvidence, zSiteUpdateContactInput } from '../generated/site/zod.gen.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { showFieldErrors } from './showFieldErrors.ts'
 import { submitForm } from './submitForm.ts'
@@ -225,6 +225,75 @@ test("a schema error shows once its field is touched, or on a Save, and the Save
 
   await expect.element(screen.getByLabelText('Locale')).toHaveAttribute('aria-invalid', 'true')
   expect(sent).toEqual([])
+})
+
+// press holds the main mouse button down at (x, y) of the page and lets it up there, as a person's
+// click does, through the browser's own input (CDP): what the press does to the layout before the
+// button comes up decides whether a click fires. locator.click lands in one piece and cannot show
+// that.
+async function press(x: number, y: number) {
+  const frame = window.frameElement?.getBoundingClientRect()
+  const scale = frame ? frame.width / window.innerWidth : 1
+  const at = {
+    x: (frame?.x ?? 0) + x * scale,
+    y: (frame?.y ?? 0) + y * scale,
+    button: 'left' as const,
+    clickCount: 1,
+  }
+  const session = cdp()
+  await session.send('Input.dispatchMouseEvent', { ...at, type: 'mouseMoved' })
+  try {
+    await session.send('Input.dispatchMouseEvent', { ...at, type: 'mousePressed' })
+  } finally {
+    // A failed press must not leave the mouse button down for the next test.
+    await session.send('Input.dispatchMouseEvent', { ...at, type: 'mouseReleased' })
+  }
+}
+
+function topEdgeOf(element: Element) {
+  const { left, top, width } = element.getBoundingClientRect()
+  return { x: left + width / 2, y: top + 2 }
+}
+
+// The press on Save takes the focus from Brand, which was never changed. An error shown on that
+// blur would push Save down under the held button, and the press would end beside it: no click,
+// no submit (#2284).
+test('a press on Save submits when it takes the focus from an empty field that was never changed', async () => {
+  const submitters: unknown[] = []
+  function Evidence() {
+    const form = useAppForm({
+      defaultValues: { wording: '', source: '', brand: '' },
+      validators: { onChange: zConsentEvidence },
+    })
+    return (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          submitters.push(event.nativeEvent.submitter?.textContent)
+          void submitForm(form)
+        }}
+      >
+        <form.AppField name="wording">
+          {(field) => <field.TextField label="Wording" />}
+        </form.AppField>
+        <form.AppField name="source">{(field) => <field.TextField label="Source" />}</form.AppField>
+        <form.AppField name="brand">{(field) => <field.TextField label="Brand" />}</form.AppField>
+        <Button type="submit">{SAVE}</Button>
+      </form>
+    )
+  }
+  const screen = await renderWithProviders(<Evidence />)
+  // A change runs the schema, which then holds a verdict on the fields not reached yet.
+  await screen.getByLabelText('Wording').fill('I agree')
+  await screen.getByLabelText('Brand').click()
+  const { x, y } = topEdgeOf(screen.getByRole('button', { name: SAVE }).element())
+
+  await press(x, y)
+
+  await expect.poll(() => submitters).toEqual([SAVE])
+  // The submit touches every field: Source, never focused, shows its error too.
+  await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
 })
 
 test('a NumberField hands the form a number as typed, and null while it is blank', async () => {

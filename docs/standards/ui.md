@@ -178,7 +178,10 @@ A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantin
 
 - A field is not validated when the page opens. The form's schema runs on every change, and a field
   shows its error once it is touched (the bound fields of `src/forms/fields.tsx` do it); a submit
-  touches every field on screen, and validates everything again.
+  touches every field on screen, and validates everything again. Leaving a field that never changed
+  does not touch it (`blurOf`, `src/forms/fieldState.ts`): the error its blur would show comes up
+  while the press that took the focus is still down, and can push the submit button from under it,
+  so that no click fires ([#2284](https://github.com/getsphericon/sphericon/issues/2284)).
 - An error about one field, from the schema or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.

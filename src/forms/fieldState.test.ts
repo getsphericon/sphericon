@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
-import { numberOrNull, shownError } from './fieldState.ts'
+import { blurOf, numberOrNull, shownError } from './fieldState.ts'
 
 const ISSUE = { message: 'Name is too long.', path: ['name'] }
 
@@ -18,6 +18,20 @@ test("a field shows the server's message as it came", () => {
 
 test('a touched field without errors shows nothing', () => {
   expect(shownError({ isTouched: true, errors: [] })).toBeUndefined()
+})
+
+// A blur of a field never changed would touch it, and its error would come up under the press
+// that took the focus away (#2284).
+test('the blur of a field never changed does not reach the form', () => {
+  const handleBlur = vi.fn<() => void>()
+  blurOf({ state: { meta: { isDirty: false } }, handleBlur })()
+  expect(handleBlur).not.toHaveBeenCalled()
+})
+
+test('the blur of a changed field reaches the form', () => {
+  const handleBlur = vi.fn<() => void>()
+  blurOf({ state: { meta: { isDirty: true } }, handleBlur })()
+  expect(handleBlur).toHaveBeenCalledWith()
 })
 
 test.each([

@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
-import { shownError } from '../../forms/fieldState.ts'
+import { blurOf, shownError } from '../../forms/fieldState.ts'
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import {
   zHttpStepInput,
@@ -237,7 +237,7 @@ export function HttpForm({
                 name={field.name}
                 value={field.state.value}
                 onChange={(event) => field.handleChange(event.currentTarget.value)}
-                onBlur={field.handleBlur}
+                onBlur={blurOf(field)}
                 error={shownError(field.state.meta)}
               />
               <MergeTagMenu

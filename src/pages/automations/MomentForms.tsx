@@ -3,7 +3,7 @@ import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { shownError } from '../../forms/fieldState.ts'
+import { blurOf, shownError } from '../../forms/fieldState.ts'
 import { siteWorkspacesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   DateFieldInput,
@@ -139,7 +139,7 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
             name={field.name}
             value={field.state.value === null ? null : pickerValue(field.state.value)}
             onChange={(picked) => field.handleChange(pickedField(picked))}
-            onBlur={field.handleBlur}
+            onBlur={blurOf(field)}
             error={shownError(field.state.meta)}
           />
         )}
@@ -196,7 +196,7 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
               name={field.name}
               value={String(field.state.value)}
               onChange={(picked) => field.handleChange(Number(picked) < 0 ? -1 : 1)}
-              onBlur={field.handleBlur}
+              onBlur={blurOf(field)}
               error={shownError(field.state.meta)}
             />
           )}
