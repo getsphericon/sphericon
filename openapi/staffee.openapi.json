@@ -707,7 +707,7 @@
                 "$ref": "#/components/schemas/AuditCredentialKind"
               }
             ],
-            "description": "What the actor acted with; a Personal token and a Connection act as their User"
+            "description": "What the actor acted with; a Personal token and an Agent connection act as their User"
           },
           "tokenId": {
             "type": "string",
@@ -722,13 +722,13 @@
           "clientName": {
             "type": "string",
             "nullable": true,
-            "description": "A Connection's client name, as the client declared it when the entry was written; null for any other credential",
+            "description": "An Agent connection's client name, as the client declared it when the entry was written; null for any other credential",
             "x-untrusted": true
           },
           "clientHost": {
             "type": "string",
             "nullable": true,
-            "description": "The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential",
+            "description": "The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential",
             "x-untrusted": true
           }
         },
@@ -736,7 +736,7 @@
       },
       "AuditCredentialKind": {
         "type": "string",
-        "enum": ["session", "personal_token", "connection", "api_token"],
+        "enum": ["session", "personal_token", "agent_connection", "api_token"],
         "description": "What the actor of an audited change acted with"
       },
       "AuditTarget": {

@@ -15,7 +15,7 @@ import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
-  connectionAuthor,
+  agentConnectionAuthor,
   EMPTY_CONDITION,
   NO_DRAFT_REVIEW,
   page,
@@ -141,7 +141,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
       reviewed.push(params.id)
       return HttpResponse.json({
         revision: 1,
-        authors: [connectionAuthor('agent.example')],
+        authors: [agentConnectionAuthor('agent.example')],
         hosts: [{ host: 'hooks.example.net', new: false, uses: [HostUse.HTTP] }],
       })
     }),
@@ -158,7 +158,9 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   await expect
     .element(
-      dialog.getByRole('list', { name: 'Authors' }).getByText('Connection acting for Lena Park'),
+      dialog
+        .getByRole('list', { name: 'Authors' })
+        .getByText('Agent connection acting for Lena Park'),
     )
     .toBeVisible()
   await expectAccessible()

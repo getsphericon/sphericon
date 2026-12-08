@@ -2,26 +2,26 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteConnectionsDelete,
-  handleSiteConnectionsList,
+  handleSiteAgentConnectionsDelete,
+  handleSiteAgentConnectionsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
-import { Route as mcpRoute } from '../../../routes/workspaces/$workspaceId/settings/mcp.tsx'
+import { Route as aiAgentsRoute } from '../../../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { McpPage } from './mcp.tsx'
+import { AiAgentsPage } from './ai-agents.tsx'
 
-const MCP_ROUTE = routeMount(mcpRoute, { workspaceId: '101' })
+const AI_AGENTS_ROUTE = routeMount(aiAgentsRoute, { workspaceId: '101' })
 
 const workspace = workspacePayload({
   postalAddress: null,
   mcpUrl: 'https://mcp.sphericon.test/',
 })
 
-const connection = {
+const agentConnection = {
   id: testId(7),
   name: 'Claude',
   scopes: ['contacts:read' as const],
@@ -34,10 +34,10 @@ const connection = {
 test('shows the MCP endpoint of the instance', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [] }),
+    handleSiteAgentConnectionsList({ body: [] }),
   )
 
-  const { screen } = await renderWithRouter(<McpPage />, MCP_ROUTE)
+  const { screen } = await renderWithRouter(<AiAgentsPage />, AI_AGENTS_ROUTE)
 
   await expect
     .element(screen.getByRole('textbox', { name: 'Connector address' }))
@@ -45,30 +45,30 @@ test('shows the MCP endpoint of the instance', async () => {
   await expectAccessible()
 })
 
-test('lists the connected applications with the member each belongs to', async () => {
+test('lists the Agent connections with the member each belongs to', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [connection] }),
+    handleSiteAgentConnectionsList({ body: [agentConnection] }),
   )
 
-  const { screen } = await renderWithRouter(<McpPage />, MCP_ROUTE)
+  const { screen } = await renderWithRouter(<AiAgentsPage />, AI_AGENTS_ROUTE)
 
   await expect.element(screen.getByText('Claude', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Mary (mary@acme.test)')).toBeInTheDocument()
 })
 
-test('revoking a connection asks first, then removes it', async () => {
+test('revoking an agent connection asks first, then removes it', async () => {
   const revoked: string[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [connection] }),
-    handleSiteConnectionsDelete(({ params }) => {
+    handleSiteAgentConnectionsList({ body: [agentConnection] }),
+    handleSiteAgentConnectionsDelete(({ params }) => {
       revoked.push(params.id)
       return new HttpResponse(null, { status: 204 })
     }),
   )
 
-  const { screen } = await renderWithRouter(<McpPage />, MCP_ROUTE)
+  const { screen } = await renderWithRouter(<AiAgentsPage />, AI_AGENTS_ROUTE)
   await screen.getByRole('button', { name: 'Revoke Claude' }).click()
   await screen.getByLabelText('Type Claude to confirm').fill('Claude')
   await screen.getByRole('button', { name: 'Revoke', exact: true }).click()

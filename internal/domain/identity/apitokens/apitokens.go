@@ -7,12 +7,12 @@
 //
 // OAuth issuing keeps its own rules: its scopes are fixed by the consent screen, and the token
 // endpoint's exchange of a code or a refresh token (ExchangeCode, Refresh) issues,
-// rotates and revokes a Connection and its refresh tokens, which this package owns (ADR 0110). A
-// Connection is an API token tied to the approving User's Membership and naming the client
+// rotates and revokes an Agent connection and its refresh tokens, which this package owns (ADR 0110). An
+// Agent connection is an API token tied to the approving User's Membership and naming the client
 // approved (ADR 0061). A Personal token
 // is a User's own token that names no client, minted by hand (MintPersonal). The
-// Workspace's API tokens below are the rows without a Membership; a Connection is listed
-// and revoked through Connections and RevokeConnection, a Personal token through
+// Workspace's API tokens below are the rows without a Membership; an Agent connection is listed
+// and revoked through Agent connections and RevokeAgentConnection, a Personal token through
 // PersonalTokens and RevokePersonal. Which row is which is decided once, in kinds.go.
 package apitokens
 
@@ -148,14 +148,14 @@ func (m *Module) MintWithin(ctx context.Context, s *ent.Scoped, minter []string,
 	return m.Mint(ctx, s, in)
 }
 
-// List returns the Workspace's API tokens in display order, oldest first; Connections are
+// List returns the Workspace's API tokens in display order, oldest first; Agent connections are
 // not among them. A revoked token stays listed, marked by its revoked_at. Both the /site
 // settings screen and the /api token read call it, so the shape of the query is written once.
 func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.ApiToken, error) {
 	return s.ApiToken().Query().Where(isWorkspaceToken()).Order(ent.Asc(apitoken.FieldID)).All(ctx)
 }
 
-// Get returns the Workspace's token with the id, revoked or not and Connection or not (the
+// Get returns the Workspace's token with the id, revoked or not and Agent connection or not (the
 // credential a request presents, read back by /api's "me"), or ErrNotFound when the Workspace
 // has none with that id.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.ApiToken, error) {
@@ -167,7 +167,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.ApiToke
 }
 
 // Revoke retires an active API token now (it stays listed with revoked_at). A token that is unknown,
-// belongs to another Workspace, is a User's (a Connection or a Personal token) or is already
+// belongs to another Workspace, is a User's (an Agent connection or a Personal token) or is already
 // revoked is ErrNotFound.
 func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, id int64) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
@@ -184,7 +184,7 @@ func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, id int64) error {
 }
 
 // Rename changes the name of an active API token and returns the updated row. A token that is
-// unknown, belongs to another Workspace, is a User's (a Connection or a Personal token) or is
+// unknown, belongs to another Workspace, is a User's (an Agent connection or a Personal token) or is
 // revoked is ErrNotFound; a name the name rule refuses is its refusal (validation.Name).
 func (m *Module) Rename(ctx context.Context, s *ent.Scoped, id int64, name string) (*ent.ApiToken, error) {
 	name, err := validation.Name(name)

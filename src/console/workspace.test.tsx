@@ -211,9 +211,9 @@ test('the audit log names a system actor and an API token by its name or its id'
   await expect.element(screen.getByText('tag vip')).toBeInTheDocument()
 })
 
-// What the actor acted with shows as on the workspace's own Audit log (ADR 0132): a Connection by
+// What the actor acted with shows as on the workspace's own Audit log (ADR 0132): an Agent connection by
 // its client's self-declared name and host, a Personal token by its name.
-test('the audit log names the Connection or Personal token a User acted with', async () => {
+test('the audit log names the Agent connection or Personal token a User acted with', async () => {
   worker.use(
     handleStaffWorkspacesGet({ body: HOOLI }),
     handleStaffWorkspaceAuditList({
@@ -229,7 +229,7 @@ test('the audit log names the Connection or Personal token a User acted with', a
             occurredAt: '2026-02-01T00:00:00Z',
             actor: { kind: 'user', id: testId(9), name: 'Lena Park' },
             credential: {
-              kind: 'connection',
+              kind: 'agent_connection',
               tokenId: testId(10),
               tokenName: 'Example Agent',
               clientName: 'Example Agent',

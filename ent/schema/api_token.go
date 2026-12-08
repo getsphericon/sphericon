@@ -13,8 +13,8 @@ import (
 // it is the Workspace's API token, minted by hand with tokens:manage, which outlives the people
 // who made it. With one it is a User's own credential (GLOSSARY, ADR 0061), which can do no more
 // than the User's current Role allows and ends with the Membership (removal, Leaving, User
-// deletion) through the cascade of membership_id: a Connection when it names the OAuth client the
-// User consented to, a Personal token (a Connection without the application) when it names none.
+// deletion) through the cascade of membership_id: an Agent connection when it names the OAuth client the
+// User consented to, a Personal token (an Agent connection without the application) when it names none.
 type ApiToken struct {
 	ent.Schema
 }
@@ -57,14 +57,14 @@ func (ApiToken) Fields() []ent.Field {
 			Annotations(Attribute(reasonLatest)).
 			Optional().
 			Nillable(),
-		// The Membership of the User whose Connection or Personal token it is; null for the
+		// The Membership of the User whose Agent connection or Personal token it is; null for the
 		// Workspace's API token.
 		field.Int64("membership_id").
 			Optional().
 			Nillable().
 			Immutable(),
-		// The OAuth client the User approved, for a Connection; null for a Personal token and for
-		// the Workspace's API token. It needs a Membership: a Connection is a User's.
+		// The OAuth client the User approved, for an Agent connection; null for a Personal token and for
+		// the Workspace's API token. It needs a Membership: an Agent connection is a User's.
 		field.Int64("oauth_client_id").
 			Optional().
 			Nillable().
@@ -75,13 +75,13 @@ func (ApiToken) Fields() []ent.Field {
 func (ApiToken) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("membership", Membership.Type).
-			Ref("connections").
+			Ref("agent_connections").
 			Field("membership_id").
 			Unique().
 			Immutable(),
-		// A Connection ends with the client it was approved for.
+		// An Agent connection ends with the client it was approved for.
 		edge.From("oauth_client", OAuthClient.Type).
-			Ref("connections").
+			Ref("agent_connections").
 			Field("oauth_client_id").
 			Unique().
 			Immutable(),

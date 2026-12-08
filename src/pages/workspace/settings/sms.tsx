@@ -2,7 +2,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
 import { AddButton } from '../../../components/PageHeader.tsx'
-import { Route as route } from '../../../routes/workspaces/$workspaceId/settings/channels/sms.tsx'
+import { Route as route } from '../../../routes/workspaces/$workspaceId/settings/sms.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { IntegrationsSection } from '../IntegrationsSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'

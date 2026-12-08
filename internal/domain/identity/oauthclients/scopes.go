@@ -28,7 +28,7 @@ func setupScopes() []string {
 
 // SupportedScopes lists every scope the authorization server can issue: the contract's
 // PersonalScope, what a User may give a credential of their own (ADR 0061), a Personal token's as
-// much as a Connection's.
+// much as an Agent connection's.
 func SupportedScopes() []string {
 	return lo.Map(tokenscope.PersonalScopes, func(s tokenscope.PersonalScope, _ int) string { return string(s) })
 }

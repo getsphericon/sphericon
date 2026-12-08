@@ -148,13 +148,13 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 
-# Connections (ADR 0061): an API token of a Membership that the fixture OAuth client (id 1) was
+# Agent connections (ADR 0061): an API token of a Membership that the fixture OAuth client (id 1) was
 # approved for, named after it and expiring like an issued access token. Its refresh tokens are in
 # oauth_refresh_tokens.yml. Val's, Ada's and Mel's in Vehement, Rita's in Umbrella.
-- id: 7610 # fixture: VehementOwnerConnection
+- id: 7610 # fixture: VehementOwnerAgentConnection
   name: Fixture Connector
   prefix: vehvalconn01
-  secret_hash: '{{secretHash "vehement-owner-connection-secret-0000000"}}'
+  secret_hash: '{{secretHash "vehement-owner-agent-connection-00000000"}}'
   scopes: '["contacts:read","segments:read"]'
   workspace_id: 91
   membership_id: 7600
@@ -162,10 +162,10 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 7611 # fixture: VehementAdminConnection
+- id: 7611 # fixture: VehementAdminAgentConnection
   name: Fixture Connector
   prefix: vehadaconn01
-  secret_hash: '{{secretHash "vehement-admin-connection-secret-0000000"}}'
+  secret_hash: '{{secretHash "vehement-admin-agent-connection-00000000"}}'
   scopes: '["webhooks:read","contacts:export","suppressions:write"]'
   workspace_id: 91
   membership_id: 7601
@@ -173,10 +173,10 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 7612 # fixture: VehementMemberConnection
+- id: 7612 # fixture: VehementMemberAgentConnection
   name: Fixture Connector
   prefix: vehmelconn01
-  secret_hash: '{{secretHash "vehement-member-connection-secret-000000"}}'
+  secret_hash: '{{secretHash "vehement-member-agent-connection-0000000"}}'
   scopes: '["contacts:read","contacts:write"]'
   workspace_id: 91
   membership_id: 7602
@@ -184,10 +184,10 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 7613 # fixture: UmbrellaRitaConnection
+- id: 7613 # fixture: UmbrellaRitaAgentConnection
   name: Fixture Connector
   prefix: umbritaconn1
-  secret_hash: '{{secretHash "umbrella-rita-connection-secret-00000000"}}'
+  secret_hash: '{{secretHash "umbrella-rita-agent-connection-000000000"}}'
   scopes: '["contacts:read"]'
   workspace_id: 4
   membership_id: 10
@@ -195,11 +195,11 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# A Connection of the metadata document client (id 2), Lena's in Lacuna: its client has a host.
-- id: 7614 # fixture: LacunaOwnerConnection
+# An Agent connection of the metadata document client (id 2), Lena's in Lacuna: its client has a host.
+- id: 7614 # fixture: LacunaOwnerAgentConnection
   name: Example Agent
   prefix: laclenconn01
-  secret_hash: '{{secretHash "lacuna-owner-connection-secret-000000000"}}'
+  secret_hash: '{{secretHash "lacuna-owner-agent-connection-0000000000"}}'
   scopes: '["contacts:read","contacts:write"]'
   workspace_id: 96
   membership_id: 7740

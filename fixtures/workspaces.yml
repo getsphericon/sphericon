@@ -532,8 +532,8 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Vehement: the Personal tokens and the Connections (ADR 0061) the token and OAuth tests use, of
-# its owner, admin and member, kept off Acme so its token lists and Connections stay as they are.
+# Vehement: the Personal tokens and the Agent connections (ADR 0061) the token and OAuth tests use, of
+# its owner, admin and member, kept off Acme so its token lists and Agent connections stay as they are.
 - id: 91 # fixture: Vehement
   revision: 1
   name: Vehement
@@ -599,7 +599,7 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Halcyon: what a write through a Connection without mcp:send starts (ADR 0132). An Automation and
+# Halcyon: what a write through an Agent connection without mcp:send starts (ADR 0132). An Automation and
 # a Rule on each Event such a write publishes, an Enrollment its exit and goal Events end, and an
 # endpoint that receives every Event, kept off Acme so no other test's writes start them.
 - id: 99 # fixture: Halcyon

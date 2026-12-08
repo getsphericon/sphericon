@@ -355,7 +355,7 @@ func (m *Module) insert(ctx context.Context, s *ent.Scoped, req Request, create 
 }
 
 // referenced latches the Template a Transactional message references (ADR 0132), through the scope
-// the message is written in, so in its transaction: an edit of the Template through a Connection
+// the message is written in, so in its transaction: an edit of the Template through an Agent connection
 // without mcp:send is refused from then on. Any other message references no Template.
 func (m *Module) referenced(ctx context.Context, s *ent.Scoped, req Request) error {
 	ref, ok := req.Ref.(TransactionalRef)

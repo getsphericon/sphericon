@@ -14,7 +14,7 @@ import type { RuleFiringResource, SiteRuleResource } from '../../generated/site/
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
-  connectionAuthor,
+  agentConnectionAuthor,
   EMPTY_CONDITION,
   inAppAuthor,
   NO_DRAFT_REVIEW,
@@ -201,7 +201,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
     handleSiteRulesReview({
       body: {
         revision: 1,
-        authors: [connectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
+        authors: [agentConnectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
         hosts: [{ host: 'hooks.example.net', new: true, uses: [HostUse.HTTP] }],
       },
     }),
@@ -217,7 +217,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
 
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   const authors = dialog.getByRole('list', { name: 'Authors' })
-  await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expect.element(authors.getByText('Agent connection acting for Lena Park')).toBeVisible()
   await expectAccessible()
   await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()

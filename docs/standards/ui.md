@@ -11,8 +11,9 @@ the ticket the marker names. A screen that departs from a rule says so in its pu
 
 ## Page URLs
 
-Give each distinct settings screen a static route and its own page component, such as
-`settings/channels/email`, `settings/channels/sms` and `settings/channels/telegram`.
+Give each distinct settings screen a static route and its own page component, named for its
+sidebar entry (ADR 0220): `settings/email`, `settings/domains`, `settings/sms`, `settings/telegram`
+and `settings/ai-agents`.
 Use a path parameter when the same page displays different records, as in `contacts/$contactId`.
 Use search parameters for filters and pagination within a page. A search parameter at its default
 stays out of the URL: a page opened from a link or by hand keeps a bare URL, a URL that names the
@@ -54,12 +55,15 @@ rules it automates in the light scheme, but color contrast, and its link rule ag
   `leftSection` or `rightSection`, the controls in its children; then a gap of `md` before the
   toolbar or content. A section of a page that holds a collection of its own (API tokens, Sending
   domains) or carries a mark beside its name takes the same header at `order={4}`, with a gap of
-  `sm`. No line under the name says what the page or section is for.
-- A page that opens with a collection (a Channel's providers, Webhooks, the API tokens of API
-  access) puts that collection's Add in the page's own header (`SettingsFrame`'s `renderAdd`); the
-  collection draws no section header under it, so a second title never sits right under the
-  page's with the Add beside it instead of beside the page's name. The sections after it (Sending
-  domains, Personal tokens) keep their `order={4}` headers.
+  `sm`. No line under the name says what the page or section is for, except on API access: its API
+  tokens and Personal tokens each say under their header whose a token is and when it ends
+  (ADR 0220), as the two are easy to mistake for each other.
+- A page that opens with a collection (a Channel's providers, Webhooks) puts that collection's Add
+  in the page's own header (`SettingsFrame`'s `renderAdd`); the collection draws no section header
+  under it, so a second title never sits right under the page's with the Add beside it instead of
+  beside the page's name. The sections after it (Confirmed opt-in) keep their `order={4}` headers.
+  A page of sections of equal weight (API access's API tokens and Personal tokens, Domains' Sending
+  domains and Tracking domain) gives each its own `order={4}` header and Add.
 - Several header controls beside one name are one `Button.Group`, never loose buttons with a gap
   between them.
 - A header control is the theme's `quiet` button (`headerControl`,

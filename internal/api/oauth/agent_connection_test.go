@@ -22,7 +22,7 @@ import (
 )
 
 // connectAs plays the consent of the User email to scope in the Workspace workspaceID and the
-// code exchange, and returns the Connection's first token response.
+// code exchange, and returns the Agent connection's first token response.
 func connectAs(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityId, scope string) tokenResponse {
 	t.Helper()
 	in := approval(scope, false)
@@ -33,37 +33,37 @@ func connectAs(t *testing.T, env *testhelper.TestEnv, email string, workspaceID 
 	return decodeToken(t, rec)
 }
 
-// A member may approve a client (ADR 0061): the Connection is hers, listed among her Connections
+// A member may approve a client (ADR 0061): the Agent connection is hers, listed among her Agent connections
 // and not among the Workspace's API tokens.
-func TestAMemberMakesAConnectionOfHerOwn(t *testing.T) {
+func TestAMemberMakesAnAgentConnectionOfHerOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	tok := connectAs(t, env, fixtures.MemberMaryEmail, fixtures.AcmeID, "contacts:read contacts:write")
 
 	assert.Equal(t, "contacts:read contacts:write", tok.Scope)
-	row := connectionOf(t, env, tok.AccessToken)
+	row := agentConnectionOf(t, env, tok.AccessToken)
 	assert.Equal(t, new(int64(fixtures.AcmeMemberMembershipID)), row.MembershipID)
 	_, err := env.MCPClient(t, tok.AccessToken).ListTools(t.Context(), nil)
 	require.NoError(t, err)
 
-	listed, err := mary.SiteConnectionsList(t.Context(), siteapi.SiteConnectionsListParams{WorkspaceId: fixtures.AcmeID})
+	listed, err := mary.SiteAgentConnectionsList(t.Context(), siteapi.SiteAgentConnectionsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	connections := listed
-	connectionIDs := lo.Map(connections, func(r siteapi.SiteConnectionResource, _ int) siteapi.EntityId { return r.ID })
-	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(row.ID)}, connectionIDs)
-	assert.Equal(t, "Fixture Connector", connections[0].Name)
-	assert.Equal(t, fixtures.MemberMaryName, connections[0].UserName)
-	assert.Equal(t, siteapi.EntityId(fixtures.MemberMaryID), connections[0].UserId)
+	agentConnections := listed
+	agentConnectionIDs := lo.Map(agentConnections, func(r siteapi.SiteAgentConnectionResource, _ int) siteapi.EntityId { return r.ID })
+	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(row.ID)}, agentConnectionIDs)
+	assert.Equal(t, "Fixture Connector", agentConnections[0].Name)
+	assert.Equal(t, fixtures.MemberMaryName, agentConnections[0].UserName)
+	assert.Equal(t, siteapi.EntityId(fixtures.MemberMaryID), agentConnections[0].UserId)
 
 	tokens, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	for _, token := range tokens {
-		assert.NotEqual(t, siteapi.EntityId(row.ID), token.ID, "a Connection is not shown with the API tokens")
+		assert.NotEqual(t, siteapi.EntityId(row.ID), token.ID, "an Agent connection is not shown with the API tokens")
 	}
 	personalTokens, err := mary.SitePersonalTokensList(t.Context(), siteapi.SitePersonalTokensListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	assert.Empty(t, personalTokens, "a Connection is not a Personal token")
+	assert.Empty(t, personalTokens, "an Agent connection is not a Personal token")
 }
 
 // The consent screen learns what the User may grant, and the server refuses a scope whose
@@ -105,11 +105,11 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 	}
 }
 
-// A Connection can do what its scopes and its User's current Role allow: an admin's Connection to
+// An Agent connection can do what its scopes and its User's current Role allow: an admin's Agent connection to
 // the webhook endpoints loses them on the request after the admin is made a member.
 func TestADemotionTakesEffectOnTheNextRequest(t *testing.T) {
 	env := testhelper.Setup(t)
-	api := env.ExternalWithToken(t, adasConnection)
+	api := env.ExternalWithToken(t, adasAgentConnection)
 
 	_, err := api.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
 	require.NoError(t, err)
@@ -122,7 +122,7 @@ func TestADemotionTakesEffectOnTheNextRequest(t *testing.T) {
 }
 
 // An owner and an admin may grant exporting a Contact and adding a Suppression, which their Roles
-// hold, and their Connection does both.
+// hold, and their Agent connection does both.
 func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 	for name, email := range map[string]string{"owner": fixtures.OwnerJohnEmail, "admin": fixtures.AdminAliceEmail} {
 		t.Run(name, func(t *testing.T) {
@@ -141,12 +141,12 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 	}
 }
 
-// The Role bounds the new scopes on every request (ADR 0061): an admin's Connection that exports
+// The Role bounds the new scopes on every request (ADR 0061): an admin's Agent connection that exports
 // and suppresses answers 403 permission_required on both once the admin is made a member, and the
 // refused write leaves no row.
 func TestADemotionTakesExportAndSuppressionsAway(t *testing.T) {
 	env := testhelper.Setup(t)
-	api := env.ExternalWithToken(t, adasConnection)
+	api := env.ExternalWithToken(t, adasAgentConnection)
 
 	env.DemoteVehementAdmin(t)
 
@@ -162,13 +162,13 @@ func TestADemotionTakesExportAndSuppressionsAway(t *testing.T) {
 	assert.False(t, added, "the refused call suppressed nothing")
 }
 
-// assertMelsConnectionEnded checks that Mel's Connection is over: its access token is refused on
+// assertMelsAgentConnectionEnded checks that Mel's Agent connection is over: its access token is refused on
 // /mcp and /api, its refresh token is no grant, and no row of her Membership is left.
-func assertMelsConnectionEnded(t *testing.T, env *testhelper.TestEnv) {
+func assertMelsAgentConnectionEnded(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	status := mcpStatus(t, env, melsConnection)
+	status := mcpStatus(t, env, melsAgentConnection)
 	assert.Equal(t, http.StatusUnauthorized, status)
-	_, err := env.ExternalWithToken(t, melsConnection).ContactsList(t.Context(), externalapi.ContactsListParams{})
+	_, err := env.ExternalWithToken(t, melsAgentConnection).ContactsList(t.Context(), externalapi.ContactsListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 	refreshed := exchange(t, env, refreshForm(fixtures.VehementMemberRefreshToken))
 	refresh := decodeToken(t, refreshed)
@@ -178,36 +178,36 @@ func assertMelsConnectionEnded(t *testing.T, env *testhelper.TestEnv) {
 	assert.False(t, remaining)
 }
 
-// A Connection ends with its Membership: Leaving the Workspace removes it and its token is
+// An Agent connection ends with its Membership: Leaving the Workspace removes it and its token is
 // refused from then on.
-func TestLeavingEndsTheUsersConnections(t *testing.T) {
+func TestLeavingEndsTheUsersAgentConnections(t *testing.T) {
 	env := testhelper.Setup(t)
-	status := mcpStatus(t, env, melsConnection)
+	status := mcpStatus(t, env, melsAgentConnection)
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
 	err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: fixtures.VehementID})
 	require.NoError(t, err)
 
-	assertMelsConnectionEnded(t, env)
+	assertMelsAgentConnectionEnded(t, env)
 }
 
-// A Connection ends when an Owner or Admin removes its User's Membership.
-func TestRemovalEndsTheUsersConnections(t *testing.T) {
+// An Agent connection ends when an Owner or Admin removes its User's Membership.
+func TestRemovalEndsTheUsersAgentConnections(t *testing.T) {
 	env := testhelper.Setup(t)
-	status := mcpStatus(t, env, melsConnection)
+	status := mcpStatus(t, env, melsAgentConnection)
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
 	err := env.SiteActor(t, fixtures.VehementAdminAdaEmail).SiteMembershipsDelete(t.Context(),
 		siteapi.SiteMembershipsDeleteParams{WorkspaceId: fixtures.VehementID, ID: siteapi.EntityId(fixtures.VehementMemberMembershipID)})
 	require.NoError(t, err)
 
-	assertMelsConnectionEnded(t, env)
+	assertMelsAgentConnectionEnded(t, env)
 }
 
-// A Connection ends when its User deletes themself.
-func TestUserDeletionEndsTheUsersConnections(t *testing.T) {
+// An Agent connection ends when its User deletes themself.
+func TestUserDeletionEndsTheUsersAgentConnections(t *testing.T) {
 	env := testhelper.Setup(t)
-	status := mcpStatus(t, env, melsConnection)
+	status := mcpStatus(t, env, melsAgentConnection)
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
 	_, err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteUserDeleteUser(t.Context(), &siteapi.SiteDeleteUserInput{
@@ -216,16 +216,16 @@ func TestUserDeletionEndsTheUsersConnections(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	assertMelsConnectionEnded(t, env)
+	assertMelsAgentConnectionEnded(t, env)
 }
 
-// What a Connection does is recorded in the Audit log as done by its User, with the Connection as
+// What an Agent connection does is recorded in the Audit log as done by its User, with the Agent connection as
 // the credential: the token and its client's self-declared name (ADR 0061, ADR 0132). The fixture
 // client registered itself dynamically, so it has no host.
-func TestAConnectionActsAsItsUser(t *testing.T) {
+func TestAnAgentConnectionActsAsItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.ExternalWithToken(t, melsConnection).ContactsUpdate(t.Context(),
+	_, err := env.ExternalWithToken(t, melsAgentConnection).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactVehementVicID)))), FirstName: externalapi.NewOptNilString("Renamed")},
 		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(fixtures.ContactVehementVicID)})
 	require.NoError(t, err)
@@ -236,19 +236,19 @@ func TestAConnectionActsAsItsUser(t *testing.T) {
 	assert.Equal(t, events.Actor{
 		Kind: events.ActorUser, ID: testhelper.ID(fixtures.VehementMemberMelID), Name: fixtures.VehementMemberMelName,
 		Credential: events.Credential{
-			Kind:       events.CredentialConnection,
-			TokenID:    testhelper.ID(fixtures.VehementMemberConnectionID),
-			TokenName:  fixtures.VehementMemberConnectionName,
+			Kind:       events.CredentialAgentConnection,
+			TokenID:    testhelper.ID(fixtures.VehementMemberAgentConnectionID),
+			TokenName:  fixtures.VehementMemberAgentConnectionName,
 			ClientName: "Fixture Connector",
 		},
 	}, got[0].Actor)
 }
 
-// A Connection of a client whose id is the URL of its Client ID Metadata Document carries the
+// An Agent connection of a client whose id is the URL of its Client ID Metadata Document carries the
 // host of that URL beside the client's name.
-func TestAConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) {
+func TestAnAgentConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) {
 	env := testhelper.Setup(t)
-	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerConnectionPrefix, fixtures.LacunaOwnerConnectionSecret)
+	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerAgentConnectionPrefix, fixtures.LacunaOwnerAgentConnectionSecret)
 
 	_, err := env.ExternalWithToken(t, lenas).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactLacunaAdaID)))), FirstName: externalapi.NewOptNilString("Renamed")},
@@ -259,54 +259,54 @@ func TestAConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) {
 	targets := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.TargetID })
 	require.Equal(t, []string{testhelper.ID(fixtures.ContactLacunaAdaID)}, targets)
 	assert.Equal(t, events.Credential{
-		Kind:       events.CredentialConnection,
-		TokenID:    testhelper.ID(fixtures.LacunaOwnerConnectionID),
-		TokenName:  fixtures.LacunaOwnerConnectionName,
+		Kind:       events.CredentialAgentConnection,
+		TokenID:    testhelper.ID(fixtures.LacunaOwnerAgentConnectionID),
+		TokenName:  fixtures.LacunaOwnerAgentConnectionName,
 		ClientName: "Example Agent",
 		ClientHost: "agent.example",
 	}, got[0].Actor.Credential)
-	assert.Equal(t, events.ActorUser, got[0].Actor.Kind, "a Connection acts as its User")
+	assert.Equal(t, events.ActorUser, got[0].Actor.Kind, "an Agent connection acts as its User")
 }
 
-// Each User sees and revokes their own Connections; members:manage sees and revokes anyone's.
-func TestConnectionsAreTheirUsersOrAManagersToRevoke(t *testing.T) {
+// Each User sees and revokes their own Agent connections; members:manage sees and revokes anyone's.
+func TestAgentConnectionsAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	env := testhelper.Setup(t)
-	owners := siteapi.EntityId(fixtures.VehementOwnerConnectionID)
+	owners := siteapi.EntityId(fixtures.VehementOwnerAgentConnectionID)
 	mel := env.SiteActor(t, fixtures.VehementMemberMelEmail)
-	params := siteapi.SiteConnectionsListParams{WorkspaceId: fixtures.VehementID}
-	connectionIDs := func(r siteapi.SiteConnectionResource, _ int) siteapi.EntityId { return r.ID }
+	params := siteapi.SiteAgentConnectionsListParams{WorkspaceId: fixtures.VehementID}
+	agentConnectionIDs := func(r siteapi.SiteAgentConnectionResource, _ int) siteapi.EntityId { return r.ID }
 
-	melList, err := mel.SiteConnectionsList(t.Context(), params)
+	melList, err := mel.SiteAgentConnectionsList(t.Context(), params)
 	require.NoError(t, err)
-	melSees := lo.Map(melList, connectionIDs)
-	assert.Equal(t, []siteapi.EntityId{fixtures.VehementMemberConnectionID}, melSees, "a member sees only her own Connection")
-	err = mel.SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{WorkspaceId: fixtures.VehementID, ID: owners})
+	melSees := lo.Map(melList, agentConnectionIDs)
+	assert.Equal(t, []siteapi.EntityId{fixtures.VehementMemberAgentConnectionID}, melSees, "a member sees only her own Agent connection")
+	err = mel.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: fixtures.VehementID, ID: owners})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	admin := env.SiteActor(t, fixtures.VehementAdminAdaEmail)
-	adminList, err := admin.SiteConnectionsList(t.Context(), params)
+	adminList, err := admin.SiteAgentConnectionsList(t.Context(), params)
 	require.NoError(t, err)
-	adminSees := lo.Map(adminList, connectionIDs)
-	assert.ElementsMatch(t, []siteapi.EntityId{owners, fixtures.VehementAdminConnectionID, fixtures.VehementMemberConnectionID}, adminSees, "members:manage sees anyone's")
-	err = admin.SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{WorkspaceId: fixtures.VehementID, ID: owners})
+	adminSees := lo.Map(adminList, agentConnectionIDs)
+	assert.ElementsMatch(t, []siteapi.EntityId{owners, fixtures.VehementAdminAgentConnectionID, fixtures.VehementMemberAgentConnectionID}, adminSees, "members:manage sees anyone's")
+	err = admin.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: fixtures.VehementID, ID: owners})
 	require.NoError(t, err)
-	revoked := connection(t, env, fixtures.VehementOwnerConnectionID)
+	revoked := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 	assert.NotNil(t, revoked.RevokedAt)
 }
 
-// The Workspace's Two-factor requirement applies to a Connection as to its User's session: once
-// the User's grace has ended without a Second factor, the Connection is refused (ADR 0020).
-func TestTheTwoFactorRequirementWithholdsAConnection(t *testing.T) {
+// The Workspace's Two-factor requirement applies to an Agent connection as to its User's session: once
+// the User's grace has ended without a Second factor, the Agent connection is refused (ADR 0020).
+func TestTheTwoFactorRequirementWithholdsAnAgentConnection(t *testing.T) {
 	// Umbrella requires a Second factor since 2026-03-01; Rita's grace ends a week later.
 	graceEnds := time.Date(2026, 3, 8, 0, 0, 0, 0, time.UTC)
 	clock := testhelper.NewClock(graceEnds.Add(-time.Hour))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	status := mcpStatus(t, env, ritasConnection)
+	status := mcpStatus(t, env, ritasAgentConnection)
 	require.NotEqual(t, http.StatusForbidden, status)
 
 	clock.Set(graceEnds.Add(time.Hour))
 
-	rec := env.Serve(mcpRequest(t, ritasConnection))
+	rec := env.Serve(mcpRequest(t, ritasAgentConnection))
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 	var problem struct {
 		Code string `json:"code"`

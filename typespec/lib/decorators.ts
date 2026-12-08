@@ -346,7 +346,7 @@ const grantableKey = Symbol('sphericon.grantable')
 const grantedWithKey = Symbol('sphericon.grantedWith')
 
 /**
- * `@grantable`: a scope enum a User grants to a Connection (ADR 0061). Its `x-grant-permissions`
+ * `@grantable`: a scope enum a User grants to an Agent connection (ADR 0061). Its `x-grant-permissions`
  * lists every member in order, with its Permission where it carries @grantedWith. The checker
  * finishes an enum's members, their decorators included, before the enum's own decorators, so
  * every @grantedWith has run here; writing it here rather than in `$onValidate` also covers the

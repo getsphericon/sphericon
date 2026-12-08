@@ -35,12 +35,12 @@ const (
 )
 
 // Credential kinds of an Audit entry: the values of its credential_kind enum, what the actor acted
-// with (ADR 0132). A User acts in their own session, or through a Personal token or a Connection of
+// with (ADR 0132). A User acts in their own session, or through a Personal token or an Agent connection of
 // theirs; the Workspace's API token acts as itself.
 const (
 	CredentialSession       = auditentry.CredentialKindSession
 	CredentialPersonalToken = auditentry.CredentialKindPersonalToken
-	CredentialConnection    = auditentry.CredentialKindConnection
+	CredentialAgentConnection    = auditentry.CredentialKindAgentConnection
 	CredentialAPIToken      = auditentry.CredentialKindAPIToken
 )
 
@@ -55,8 +55,8 @@ type Actor struct {
 }
 
 // ActorCredential is the credential an actor acted with (ADR 0132): a session, a Personal token,
-// a Connection or the Workspace's API token. A token carries its public id and a snapshot of its
-// name; a Connection also carries its client's self-declared name and the host of its client id,
+// an Agent connection or the Workspace's API token. A token carries its public id and a snapshot of its
+// name; an Agent connection also carries its client's self-declared name and the host of its client id,
 // known only when that id is the URL of a Client ID Metadata Document.
 type ActorCredential struct {
 	Kind       auditentry.CredentialKind `json:"kind"`

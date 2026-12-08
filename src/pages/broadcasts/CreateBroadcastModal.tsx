@@ -1,6 +1,7 @@
 import { Button, Group, Input, Modal, SegmentedControl, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -20,9 +21,9 @@ import type { BroadcastChannel } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zSiteCreateBroadcastFields } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
+import { channelRoutes } from '../../utils/channelRoutes.ts'
 
 // The create's form: the name every Channel's create takes, and the Channel whose create it calls.
 const createSchema = zSiteCreateBroadcastFields
@@ -161,13 +162,17 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
                 />
                 <ChannelDescription channel={field.state.value} />
                 {unavailable.length > 0 ? (
+                  // Each Channel without a provider links to its own settings page (ADR 0220).
                   <Text size="xs" c="dimmed">
-                    {t(($) => $.broadcasts.channelsNeedProvider, {
-                      channels: unavailable.map((c) => channelName(c)).join(', '),
-                    })}{' '}
-                    <AnchorLink size="xs" to={channelsRoute.to} params={{ workspaceId }}>
-                      {t(($) => $.broadcasts.channelNoneLink)}
-                    </AnchorLink>
+                    {t(($) => $.broadcasts.channelsNeedProvider)}{' '}
+                    {unavailable.map((c, index) => (
+                      <Fragment key={c}>
+                        {index > 0 ? ', ' : null}
+                        <AnchorLink size="xs" to={channelRoutes[c]} params={{ workspaceId }}>
+                          {channelName(c)}
+                        </AnchorLink>
+                      </Fragment>
+                    ))}
                   </Text>
                 ) : null}
               </Stack>

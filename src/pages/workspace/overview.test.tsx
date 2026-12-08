@@ -255,8 +255,11 @@ test('an unfinished checklist is shown with its steps', async () => {
   await expect.element(screen.getByText('Set up Sphericon')).toBeInTheDocument()
   await expect.element(screen.getByText('Waiting for DNS')).toBeInTheDocument()
   await expect
+    .element(screen.getByRole('link', { name: 'Open Sending domains' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/domains')
+  await expect
     .element(screen.getByRole('link', { name: 'Connect Twilio' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/channels/sms')
+    .toHaveAttribute('href', '/workspaces/101/settings/sms')
 })
 
 test('a finished checklist is not shown', async () => {

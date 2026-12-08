@@ -8,7 +8,7 @@ import (
 )
 
 // grantExtension is the extension on a grantable scope enum that gives each of its members the
-// Permission a User must hold to grant it to a Connection.
+// Permission a User must hold to grant it to an Agent connection.
 const grantExtension = "x-grant-permissions"
 
 // grantableEnums are the scope enums an OAuth client can be granted (typespec/common/scopes.tsp);
@@ -23,7 +23,7 @@ type scopeRule struct {
 }
 
 // GrantPermissions is the map from a grantable scope to the Permission a User must hold to grant
-// it (ADR 0061, "A Connection belongs to a User"), from the `x-grant-permissions` each grantable
+// it (ADR 0061, "An Agent connection belongs to a User"), from the `x-grant-permissions` each grantable
 // scope enum declares in TypeSpec. Every member of those enums must be listed once, with a
 // Permission of the contract's Permission enum or none; a missing, unknown or misplaced
 // declaration fails generation. The map holds the scopes that need a Permission.
@@ -32,7 +32,7 @@ var GrantPermissions = Table{
 	Out:     "internal/domain/identity/memberships/grant_permissions_gen.go",
 	Package: "memberships",
 	Doc: []string{
-		"GrantPermissions names the Permission a User must hold to grant a scope to a Connection, as",
+		"GrantPermissions names the Permission a User must hold to grant a scope to an Agent connection, as",
 		"the contract declares it on each grantable scope (ADR 0061). A grantable scope absent here is",
 		"any member's to grant.",
 	},

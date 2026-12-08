@@ -12,7 +12,7 @@ import (
 // KnownHost is a host the Workspace has sent to by a send a person confirmed in the app (ADR 0132):
 // their Schedule or Send of a Broadcast, or Publish of an Automation or a Rule, writes the hosts its
 // messages and HTTP calls reach, in the transaction of that move, so the next review does not mark
-// them new. Nothing a token or a Connection did, and no
+// them new. Nothing a token or an Agent connection did, and no
 // Test or Transactional send, writes one, so an agent cannot make its own host familiar. The row is
 // written once (its created_at is when the host was first confirmed) and a later confirmation of
 // the host leaves it as it is. The Workspace's Sending and Tracking domains count as known without a

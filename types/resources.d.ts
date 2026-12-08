@@ -243,9 +243,9 @@ export default interface Resources {
       "actions": {
         "automation": "Open the automation",
         "broadcast": "Open the broadcast",
-        "channels": "Open channel settings",
+        "channel": "Open channel settings",
         "credentials": "Save its credentials",
-        "emails": "Open email settings",
+        "domains": "Open domains",
         "postalAddress": "Set the postal address",
         "suppressions": "Review suppressions",
         "webhooks": "Open webhook endpoints"
@@ -888,14 +888,13 @@ export default interface Resources {
         "telegram": "A message from your bot, with an image and link buttons"
       },
       "channelLabel": "Channel",
-      "channelNoneLink": "Set up channels",
       "channels": {
         "email": "Email",
         "sms": "SMS",
         "telegram": "Telegram"
       },
       "channelsLoadError": "Could not load the channels",
-      "channelsNeedProvider": "No provider yet for {{channels}}",
+      "channelsNeedProvider": "No provider yet for",
       "checklist": {
         "from": "From",
         "fromDefault": "The workspace's default From",
@@ -1056,17 +1055,6 @@ export default interface Resources {
         "text": "Text"
       },
       "title": "Captured messages"
-    },
-    "channelDirectory": {
-      "channelColumn": "Channel",
-      "disabled": "Disabled",
-      "empty": "Not connected",
-      "enabled": "Connected",
-      "mobilePush": "Mobile Push",
-      "planned": "In development",
-      "statusColumn": "Status",
-      "webPush": "Web Push",
-      "whatsApp": "WhatsApp"
     },
     "channelStates": {
       "may_receive": "Can receive",
@@ -2150,7 +2138,6 @@ export default interface Resources {
       "brandKit": "Brand kit",
       "broadcasts": "Broadcasts",
       "capturedMessages": "Captured messages",
-      "channels": "Channels",
       "contacts": "Contacts",
       "customFields": "Custom fields",
       "docs": "Docs",
@@ -2223,9 +2210,9 @@ export default interface Resources {
       "errorMessage": "We couldn't complete the authorization. Please try again.",
       "errorTitle": "Authorization failed",
       "forbidden": "Your role in this workspace does not allow granting some of these permissions. Choose another workspace, or ask an owner or admin to connect the application.",
-      "intro": "{{client}} is asking to act on a workspace of yours through the Sphericon API. It acts as you, limited to the permissions below and to what your role allows. You can revoke it at any time in the workspace's MCP settings.",
+      "intro": "{{client}} is asking to act on a workspace of yours through the Sphericon API. It acts as you, limited to the permissions below and to what your role allows. You can revoke it at any time in the workspace's AI agents settings.",
       "invalid": "This authorization request is invalid. Return to the app that sent you here and start again.",
-      "localhostDescription": "After you allow access, the token is sent to a program listening on this computer (localhost). Continue only if you started this connection yourself.",
+      "localhostDescription": "After you allow access, the token is sent to a program listening on this computer (localhost). Continue only if you started connecting this agent yourself.",
       "localhostTitle": "This app connects through localhost",
       "nothingToGrant": "Your role in this workspace does not allow granting any of the permissions this application asked for",
       "scopesTitle": "Permissions granted",
@@ -2425,10 +2412,10 @@ export default interface Resources {
       "title": "Set a new password"
     },
     "review": {
+      "agentConnection": "Agent connection acting for {{user}}",
       "apiToken": "API token {{token}}",
       "authors": "Authors",
       "client": "Its client declares itself as",
-      "connection": "Connection acting for {{user}}",
       "hosts": "Hosts",
       "intro": "Who wrote it and every host it reaches: where its messages link to or load images from, and where its HTTP calls go. A new host is one the workspace never used.",
       "new": "New",
@@ -2622,6 +2609,28 @@ export default interface Resources {
       "propertyKeyLabel": "Event property name"
     },
     "settings": {
+      "agentConnections": {
+        "agent": "Agent",
+        "created": "Approved",
+        "description": "The agents you connected to act as you in this workspace. Each can do no more than your role allows.",
+        "descriptionManager": "The agents members connected to act as them in this workspace. Each can do no more than its member's role allows.",
+        "empty": "No agent connections",
+        "loadError": "Failed to load agent connections",
+        "revoke": "Revoke",
+        "revokeConfirmDescription": "The agent loses access at once and has to be approved again to reconnect",
+        "revokeConfirmTitle": "Revoke this agent connection?",
+        "revokeError": "Failed to revoke the agent connection",
+        "revokeLabel": "Revoke {{name}}",
+        "scopes": "Permissions",
+        "title": "Agent connections",
+        "user": "Member"
+      },
+      "aiAgents": {
+        "addressLabel": "Connector address",
+        "approveNote": "Any member can approve an agent connection. It acts as you, can do no more than your role allows, and ends when you leave the workspace. You can revoke it below.",
+        "description": "MCP lets an AI agent work in this workspace for you: read contacts, draft broadcasts, build segments and author automations. Add this address as a connector in any AI client that speaks MCP.",
+        "guideLink": "Other ways to connect"
+      },
       "auditLog": {
         "action": "Action",
         "actor": "Actor",
@@ -2665,8 +2674,8 @@ export default interface Resources {
         "targetType": "Target type",
         "time": "Time",
         "today": "Today",
-        "viaConnection": "via {{client}} ({{host}})",
-        "viaConnectionNoHost": "via {{client}} (no host)",
+        "viaAgentConnection": "via {{client}} ({{host}})",
+        "viaAgentConnectionNoHost": "via {{client}} (no host)",
         "viaPersonalToken": "via Personal token {{name}}",
         "viewHistory": "View history"
       },
@@ -2694,22 +2703,6 @@ export default interface Resources {
         "subjectLabel": "Subject",
         "switchLabel": "Require confirmed opt-in",
         "title": "Confirmed opt-in"
-      },
-      "connections": {
-        "application": "Application",
-        "created": "Approved",
-        "description": "The applications you approved to act as you in this workspace. Each can do no more than your role allows.",
-        "descriptionManager": "The applications members approved to act as them in this workspace. Each can do no more than its member's role allows.",
-        "empty": "No connected applications",
-        "loadError": "Failed to load connections",
-        "revoke": "Revoke",
-        "revokeConfirmDescription": "The application loses access at once and has to be approved again to reconnect",
-        "revokeConfirmTitle": "Revoke this connection?",
-        "revokeError": "Failed to revoke the connection",
-        "revokeLabel": "Revoke {{name}}",
-        "scopes": "Permissions",
-        "title": "Connected applications",
-        "user": "Member"
       },
       "controlGroup": {
         "changeShare": "Change share",
@@ -2767,6 +2760,10 @@ export default interface Resources {
         "modalTitle": "Delete this workspace?",
         "title": "Danger zone",
         "warning": "The workspace is frozen at once: nothing is sent, and its API tokens, collect key and tracking hosts stop working. Only an owner can restore it, within 30 days."
+      },
+      "domainsLink": {
+        "sending": "Sending domains are set up on",
+        "tracking": "The tracking domain is set up on"
       },
       "editName": "Edit workspace name",
       "editPostalAddress": "Edit postal address",
@@ -2970,12 +2967,6 @@ export default interface Resources {
         "title": "Link identity tokens"
       },
       "loadErrorTitle": "Failed to load workspace",
-      "mcp": {
-        "addressLabel": "Connector address",
-        "approveNote": "Any member can approve the connection. It acts as you, can do no more than your role allows, and ends when you leave the workspace. You can revoke it below.",
-        "description": "MCP lets an AI agent work in this workspace for you: read contacts, draft broadcasts, build segments and author automations. Add this address as a connector in any AI client that speaks MCP.",
-        "guideLink": "Other ways to connect"
-      },
       "members": {
         "add": "Invite member",
         "emailLabel": "Email",
@@ -3017,10 +3008,11 @@ export default interface Resources {
       },
       "nameLabel": "Workspace name",
       "nav": {
+        "aiAgents": "AI agents",
         "apiKeys": "API access",
         "auditLog": "Audit log",
+        "domains": "Domains",
         "general": "General",
-        "mcp": "AI agents (MCP)",
         "privacy": "Privacy requests",
         "security": "Security",
         "team": "Team",
@@ -3047,7 +3039,8 @@ export default interface Resources {
         "scopes": "Scopes",
         "secretNotice": "Copy this token now — it won't be shown again",
         "title": "Personal tokens",
-        "user": "Member"
+        "user": "Member",
+        "whose": "Each member's own tokens, for the scripts they run. A token acts as its member, can do no more than their role allows, and ends when it expires, when it is revoked or when its member leaves the workspace."
       },
       "postalAddressClear": "Clear postal address",
       "postalAddressCountry": "Country",
@@ -3166,7 +3159,7 @@ export default interface Resources {
         "saved": "Domain added",
         "showRecords": "DNS records",
         "statusColumn": "Status",
-        "title": "Domains",
+        "title": "Sending domains",
         "verified": "Verified",
         "verifiedNow": "Domain verified",
         "verify": "Verify",
@@ -3241,7 +3234,8 @@ export default interface Resources {
         "revoked": "Revoked",
         "scopesLabel": "Scopes",
         "secretNotice": "Copy this token now — it won't be shown again",
-        "title": "API tokens"
+        "title": "API tokens",
+        "whose": "The workspace's tokens, for its systems. Each outlives the member who made it and works until it expires or is revoked."
       },
       "trackingDescription": "Paste this snippet into the <head> of your site to start collecting events. It loads the tracker without blocking the page, and calls such as _omq.push(['track', 'signed_up']) made before it has loaded are queued and sent once it is ready.",
       "trackingDomain": {

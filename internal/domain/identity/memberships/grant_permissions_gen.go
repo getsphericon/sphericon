@@ -2,7 +2,7 @@
 
 package memberships
 
-// GrantPermissions names the Permission a User must hold to grant a scope to a Connection, as
+// GrantPermissions names the Permission a User must hold to grant a scope to an Agent connection, as
 // the contract declares it on each grantable scope (ADR 0061). A grantable scope absent here is
 // any member's to grant.
 var GrantPermissions = map[string]Permission{

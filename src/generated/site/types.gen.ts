@@ -368,7 +368,7 @@ export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
  */
 export type AuditCredential = {
   /**
-   * What the actor acted with; a Personal token and a Connection act as their User
+   * What the actor acted with; a Personal token and an Agent connection act as their User
    */
   kind: AuditCredentialKind;
   /**
@@ -380,11 +380,11 @@ export type AuditCredential = {
    */
   tokenName: string | null;
   /**
-   * A Connection's client name, as the client declared it when the entry was written; null for any other credential
+   * An Agent connection's client name, as the client declared it when the entry was written; null for any other credential
    */
   clientName: string | null;
   /**
-   * The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential
+   * The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential
    */
   clientHost: string | null;
 };
@@ -395,7 +395,7 @@ export type AuditCredential = {
 export const AuditCredentialKind = {
   SESSION: 'session',
   PERSONAL_TOKEN: 'personal_token',
-  CONNECTION: 'connection',
+  AGENT_CONNECTION: 'agent_connection',
   API_TOKEN: 'api_token'
 } as const;
 
@@ -488,7 +488,7 @@ export type Author = {
    */
   kind: AuthorKind;
   /**
-   * The User: a User in the app, the User of a Personal token or of a Connection; absent for the Workspace's API token
+   * The User: a User in the app, the User of a Personal token or of an Agent connection; absent for the Workspace's API token
    */
   user?: AuthorUser;
   /**
@@ -496,7 +496,7 @@ export type Author = {
    */
   token?: AuthorToken;
   /**
-   * The client of a Connection; absent for any other kind
+   * The client of an Agent connection; absent for any other kind
    */
   client?: AuthorClient;
   /**
@@ -510,7 +510,7 @@ export type Author = {
 };
 
 /**
- * A Connection's client as it declared itself at the author's last write: nothing in it is checked
+ * An Agent connection's client as it declared itself at the author's last write: nothing in it is checked
  */
 export type AuthorClient = {
   /**
@@ -529,7 +529,7 @@ export type AuthorClient = {
 export const AuthorKind = {
   USER: 'user',
   API_TOKEN: 'api_token',
-  CONNECTION: 'connection'
+  AGENT_CONNECTION: 'agent_connection'
 } as const;
 
 /**
@@ -538,7 +538,7 @@ export const AuthorKind = {
 export type AuthorKind = typeof AuthorKind[keyof typeof AuthorKind];
 
 /**
- * The token an author wrote with: an API token, a Personal token or a Connection
+ * The token an author wrote with: an API token, a Personal token or an Agent connection
  */
 export type AuthorToken = {
   /**
@@ -950,7 +950,7 @@ export type AutomationSkippedCounts = {
    */
   missed: number;
   /**
-   * Occurrences of a date Trigger whose date was set through a Connection without mcp:send, which
+   * Occurrences of a date Trigger whose date was set through an Agent connection without mcp:send, which
    * enroll no one while it stays so; a later write of another value without the mark may still enroll the same
    * occurrence within 24 hours, which then counts as entered too
    */
@@ -5990,7 +5990,7 @@ export const Permission = {
 export type Permission = typeof Permission[keyof typeof Permission];
 
 /**
- * The scopes a User may give a credential of their own: a Connection by consenting, a Personal
+ * The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal
  * token by minting it (ADR 0061). The authorization server advertises these and no other, and the
  * Personal token form offers them. Each still needs the Permission its enum declares in
  * `x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it,
@@ -6033,7 +6033,7 @@ export const PersonalScope = {
 } as const;
 
 /**
- * The scopes a User may give a credential of their own: a Connection by consenting, a Personal
+ * The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal
  * token by minting it (ADR 0061). The authorization server advertises these and no other, and the
  * Personal token form offers them. Each still needs the Permission its enum declares in
  * `x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it,
@@ -7715,6 +7715,43 @@ export type SiteAddJoinDomainInput = {
 };
 
 /**
+ * An Agent connection: the access a User gave an application (an MCP client) to the Workspace by
+ * consenting to it (ADR 0061). It belongs to that User's Membership, can do no more than the
+ * User's Role allows and ends with the Membership. Agent connections are not API tokens and are not
+ * listed with them.
+ */
+export type SiteAgentConnectionResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * The application's name, as it registered itself (untrusted: show as text)
+   */
+  name: string;
+  /**
+   * Granted scopes
+   */
+  scopes: Array<ApiTokenScope>;
+  /**
+   * The User the Agent connection belongs to
+   */
+  userId: EntityId;
+  /**
+   * That User's display name
+   */
+  userName: string;
+  /**
+   * That User's email
+   */
+  userEmail: EmailAddress;
+  /**
+   * When the User approved the application
+   */
+  createdAt: Timestamp;
+};
+
+/**
  * The clicks of one link in the messages of one Automation
  */
 export type SiteAnalyticsAutomationLinkOwner = {
@@ -8635,7 +8672,7 @@ export type SiteAttentionBroadcastSubject = {
 };
 
 /**
- * Any other object a Needs attention item is about, of the given `type`
+ * An Integration a Needs attention item is about, with the Channel whose settings page holds it
  */
 export type SiteAttentionIntegrationSubject = {
   type: 'integration';
@@ -8647,6 +8684,10 @@ export type SiteAttentionIntegrationSubject = {
    * Its name: the domain, the label, the name, or the endpoint's URL
    */
   name: string;
+  /**
+   * The Channel the Integration sends on
+   */
+  channel: IntegrationChannel;
 };
 
 /**
@@ -9518,43 +9559,6 @@ export type SiteConfirmationPage = {
    * The Workspace's Brand kit, read now
    */
   brand: SitePublicBrand;
-};
-
-/**
- * A Connection: the access a User gave an application (an MCP client) to the Workspace by
- * consenting to it (ADR 0061). It belongs to that User's Membership, can do no more than the
- * User's Role allows and ends with the Membership. Connections are not API tokens and are not
- * listed with them.
- */
-export type SiteConnectionResource = {
-  /**
-   * Unique identifier
-   */
-  id: EntityId;
-  /**
-   * The application's name, as it registered itself (untrusted: show as text)
-   */
-  name: string;
-  /**
-   * Granted scopes
-   */
-  scopes: Array<ApiTokenScope>;
-  /**
-   * The User the Connection belongs to
-   */
-  userId: EntityId;
-  /**
-   * That User's display name
-   */
-  userName: string;
-  /**
-   * That User's email
-   */
-  userEmail: EmailAddress;
-  /**
-   * When the User approved the application
-   */
-  createdAt: Timestamp;
 };
 
 /**
@@ -11514,7 +11518,7 @@ export type SiteOAuthDecisionInput = {
    */
   scope?: string;
   /**
-   * Id of the Workspace the Connection will belong to (the signed-in User must be a member)
+   * Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)
    */
   workspaceId: EntityId;
   /**
@@ -11885,10 +11889,10 @@ export type SitePendingSignup = {
 
 /**
  * A Personal token: a User's own bearer credential for the external API in this Workspace, for
- * the scripts and tools they run (ADR 0061: a Connection without the application). It belongs to
+ * the scripts and tools they run (ADR 0061: an Agent connection without the application). It belongs to
  * that User's Membership, can do no more than the User's current Role allows and ends with the
  * Membership. Its secret is shown only once, at creation. Personal tokens are neither the
- * Workspace's API tokens nor Connections and are listed with neither.
+ * Workspace's API tokens nor Agent connections and are listed with neither.
  */
 export type SitePersonalTokenResource = {
   /**
@@ -15970,7 +15974,7 @@ export type SiteWorkspaceUpdateResult = {
  * active enrollments, or 10 begun in a day). An occurrence of a date Trigger (ADR 0126) is skipped as
  * `active_enrollment` (an enrollment of the contact was active at its moment), `missed` (it was
  * reached 24 hours late or more while its date was already set at its moment) or `send_locked` (its
- * date was set through a Connection without mcp:send; a later write of another value without the mark may
+ * date was set through an Agent connection without mcp:send; a later write of another value without the mark may
  * still enroll it within 24 hours).
  */
 export const SkippedEntryReason = {
@@ -15996,7 +16000,7 @@ export const SkippedEntryReason = {
  * active enrollments, or 10 begun in a day). An occurrence of a date Trigger (ADR 0126) is skipped as
  * `active_enrollment` (an enrollment of the contact was active at its moment), `missed` (it was
  * reached 24 hours late or more while its date was already set at its moment) or `send_locked` (its
- * date was set through a Connection without mcp:send; a later write of another value without the mark may
+ * date was set through an Agent connection without mcp:send; a later write of another value without the mark may
  * still enroll it within 24 hours).
  */
 export type SkippedEntryReason = typeof SkippedEntryReason[keyof typeof SkippedEntryReason];
@@ -18010,6 +18014,23 @@ export type SendingDomainResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
+export type SiteAgentConnectionResourceKeyId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteAgentConnectionResourceKeyWorkspaceId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteAgentConnectionResourceParentKey = EntityId;
+
+/**
+ * Unique identifier
+ */
 export type SiteApiTokenResourceKeyId = EntityId;
 
 /**
@@ -18129,23 +18150,6 @@ export type SiteCapturedMessageResourceKeyWorkspaceId = EntityId;
  * workspace resources (ADR 0043)
  */
 export type SiteCapturedMessageResourceParentKey = EntityId;
-
-/**
- * Unique identifier
- */
-export type SiteConnectionResourceKeyId = EntityId;
-
-/**
- * The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export type SiteConnectionResourceKeyWorkspaceId = EntityId;
-
-/**
- * The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export type SiteConnectionResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -20391,6 +20395,82 @@ export type SiteWorkspacesAccountLinkResponses = {
 };
 
 export type SiteWorkspacesAccountLinkResponse = SiteWorkspacesAccountLinkResponses[keyof SiteWorkspacesAccountLinkResponses];
+
+export type SiteAgentConnectionsListData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/agent-connections';
+};
+
+export type SiteAgentConnectionsListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAgentConnectionsListError = SiteAgentConnectionsListErrors[keyof SiteAgentConnectionsListErrors];
+
+export type SiteAgentConnectionsListResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<SiteAgentConnectionResource>;
+};
+
+export type SiteAgentConnectionsListResponse = SiteAgentConnectionsListResponses[keyof SiteAgentConnectionsListResponses];
+
+export type SiteAgentConnectionsDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/agent-connections/{id}';
+};
+
+export type SiteAgentConnectionsDeleteErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAgentConnectionsDeleteError = SiteAgentConnectionsDeleteErrors[keyof SiteAgentConnectionsDeleteErrors];
+
+export type SiteAgentConnectionsDeleteResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteAgentConnectionsDeleteResponse = SiteAgentConnectionsDeleteResponses[keyof SiteAgentConnectionsDeleteResponses];
 
 export type SiteAnalyticsClicksByLinkData = {
   body?: never;
@@ -23003,82 +23083,6 @@ export type SiteWorkspacesSetConfirmedOptInResponses = {
 };
 
 export type SiteWorkspacesSetConfirmedOptInResponse = SiteWorkspacesSetConfirmedOptInResponses[keyof SiteWorkspacesSetConfirmedOptInResponses];
-
-export type SiteConnectionsListData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/connections';
-};
-
-export type SiteConnectionsListErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteConnectionsListError = SiteConnectionsListErrors[keyof SiteConnectionsListErrors];
-
-export type SiteConnectionsListResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: Array<SiteConnectionResource>;
-};
-
-export type SiteConnectionsListResponse = SiteConnectionsListResponses[keyof SiteConnectionsListResponses];
-
-export type SiteConnectionsDeleteData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}';
-};
-
-export type SiteConnectionsDeleteErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteConnectionsDeleteError = SiteConnectionsDeleteErrors[keyof SiteConnectionsDeleteErrors];
-
-export type SiteConnectionsDeleteResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteConnectionsDeleteResponse = SiteConnectionsDeleteResponses[keyof SiteConnectionsDeleteResponses];
 
 export type SiteContactCsvExportsCreateData = {
   body: SiteContactCsvExportInput;

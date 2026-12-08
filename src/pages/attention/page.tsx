@@ -19,14 +19,14 @@ import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
-import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
-import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
+import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import type { AttentionRow } from '../../utils/attention.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { channelRoutes } from '../../utils/channelRoutes.ts'
 import { holdExplanation } from '../../utils/hold.ts'
 
 const nameOf = (item: SiteAttentionItem) => item.subject?.name ?? ''
@@ -164,8 +164,16 @@ const workspacePage = (to: WorkspacePage) => ({
 // a page of the Workspace: in a group, each name links to its object and the row has no link of
 // its own.
 const ACTIONS = {
-  emails: workspacePage(emailRoute.to),
-  channels: workspacePage(channelsRoute.to),
+  domains: workspacePage(domainsRoute.to),
+  // channel opens the settings of the Channel the Integration an item is about sends on; an item of
+  // an Integration kind is always about an Integration, so any other subject has no link.
+  channel: {
+    object: false,
+    link: ({ workspaceId, subject }: Subject) =>
+      subject?.type === 'integration'
+        ? linkOptions({ to: channelRoutes[subject.channel], params: { workspaceId } })
+        : undefined,
+  },
   // credentials opens the form that saves an Integration's credentials again.
   credentials: {
     object: true,
@@ -219,22 +227,22 @@ function ActionLink({ action, label, ...subject }: Subject & { action: Action; l
 
 // ACTION is where each kind of item is fixed; the Send cap refills by itself and has none.
 const ACTION = {
-  sendingDomainEnvelopeBroken: 'emails',
-  sendingDomainVerificationLost: 'emails',
-  integrationProviderStopped: 'channels',
+  sendingDomainEnvelopeBroken: 'domains',
+  sendingDomainVerificationLost: 'domains',
+  integrationProviderStopped: 'channel',
   integrationProviderRefused: 'credentials',
   broadcastHeld: 'broadcast',
   automationCannotSend: 'automation',
   deliverabilityWarning: 'suppressions',
   sendCapSpent: null,
   scheduledBroadcastOverSendCap: 'broadcast',
-  providerLimitSpent: 'channels',
-  integrationProviderProbation: 'channels',
-  integrationProviderSandbox: 'channels',
+  providerLimitSpent: 'channel',
+  integrationProviderProbation: 'channel',
+  integrationProviderSandbox: 'channel',
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhooks',
-  sendingDomainNotBulkReady: 'emails',
+  sendingDomainNotBulkReady: 'domains',
   postalAddressMissing: 'postalAddress',
 } as const satisfies Record<AttentionKind, Action | null>
 

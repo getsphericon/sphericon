@@ -22,17 +22,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// writerScopes are what a Connection that tidies Contacts and records history is granted: its
+// writerScopes are what an Agent connection that tidies Contacts and records history is granted: its
 // writes need no send.
 var writerScopes = []apitokens.Scope{apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeEventsWrite}
 
 // withSend are writerScopes and the send lock's key.
 var withSend = append([]apitokens.Scope{apitokens.ScopeMcpSend}, writerScopes...)
 
-// halcyonWriter is an MCP session of a Connection of Halcyon's owner with exactly scopes.
+// halcyonWriter is an MCP session of an Agent connection of Halcyon's owner with exactly scopes.
 func halcyonWriter(t *testing.T, env *testhelper.TestEnv, scopes []apitokens.Scope) func(tool string, args map[string]any) {
 	t.Helper()
-	s := env.MCPClient(t, env.ConnectionBearerIn(t, fixtures.HalcyonID, fixtures.HalcyonOwnerHalEmail, scopes...))
+	s := env.MCPClient(t, env.AgentConnectionBearerIn(t, fixtures.HalcyonID, fixtures.HalcyonOwnerHalEmail, scopes...))
 	return func(tool string, args map[string]any) {
 		t.Helper()
 		res := call(t, s, tool, args)
@@ -65,22 +65,22 @@ func checkReactions(t *testing.T, env *testhelper.TestEnv, email string, automat
 	}
 }
 
-// sendLockCase is one write through a Connection, and what it starts.
+// sendLockCase is one write through an Agent connection, and what it starts.
 type sendLockCase struct {
 	scopes  []apitokens.Scope
 	allowed bool
 }
 
-// sendLockCases are a Connection without mcp:send, whose writes start nothing that sends (ADR
+// sendLockCases are an Agent connection without mcp:send, whose writes start nothing that sends (ADR
 // 0132), and one with it, whose writes start what any other write does.
 var sendLockCases = map[string]sendLockCase{
 	"without mcp:send": {scopes: writerScopes},
 	"with mcp:send":    {scopes: withSend, allowed: true},
 }
 
-// An Event recorded over MCP through a Connection without mcp:send enrolls no one and fires no
+// An Event recorded over MCP through an Agent connection without mcp:send enrolls no one and fires no
 // Rule; with mcp:send it does both. Fixtures: Halcyon's Automation and Rule on agent_signal.
-func TestAnEventRecordedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
+func TestAnEventRecordedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
 	signal := map[string]any{"subjectId": "ida", "email": fixtures.ContactHalcyonIdaEmail, "action": "agent_signal"}
 	for name, c := range sendLockCases {
 		t.Run(name+", events_record", func(t *testing.T) {
@@ -102,9 +102,9 @@ func TestAnEventRecordedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.
 	}
 }
 
-// A Tag applied through a Connection without mcp:send publishes a contact.tagged that enrolls no
+// A Tag applied through an Agent connection without mcp:send publishes a contact.tagged that enrolls no
 // one and fires no Rule. Fixtures: Halcyon's Automation and Rule on contact.tagged.
-func TestATagAppliedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
+func TestATagAppliedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
 	for name, c := range sendLockCases {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -117,10 +117,10 @@ func TestATagAppliedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
 	}
 }
 
-// A Custom field changed through a Connection without mcp:send publishes a contact.field_changed
+// A Custom field changed through an Agent connection without mcp:send publishes a contact.field_changed
 // that enrolls no one and fires no Rule. Fixtures: Halcyon's mood field, and its Automation and
 // Rule on contact.field_changed.
-func TestACustomFieldChangedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
+func TestACustomFieldChangedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
 	for name, c := range sendLockCases {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -135,10 +135,10 @@ func TestACustomFieldChangedThroughAConnectionStartsASendOnlyWithMCPSend(t *test
 	}
 }
 
-// A Contact created or upserted through a Connection without mcp:send publishes a contact.created
+// A Contact created or upserted through an Agent connection without mcp:send publishes a contact.created
 // that enrolls no one and fires no Rule. Fixtures: Halcyon's Automation and Rule on
 // contact.created.
-func TestAContactCreatedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
+func TestAContactCreatedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
 	const email = "new@halcyon.example"
 	for name, c := range sendLockCases {
 		t.Run(name+", contacts_create", func(t *testing.T) {
@@ -160,11 +160,11 @@ func TestAContactCreatedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.
 	}
 }
 
-// A Confirmation recorded through a Connection without mcp:send carries the mark as the Contact
+// A Confirmation recorded through an Agent connection without mcp:send carries the mark as the Contact
 // written with it does (ADR 0132, ADR 0138): its marketing.confirmed enrolls no one and fires no
 // Rule, from an upsert item's emailConsent and from confirmations_create alike. Fixtures:
 // Halcyon's Automation and Rule on marketing.confirmed.
-func TestAConfirmationRecordedThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
+func TestAConfirmationRecordedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
 	evidence := map[string]any{"wording": "Mail me the course", "source": "old platform", "brand": "Halcyon"}
 	for name, c := range sendLockCases {
 		t.Run(name+", contacts_upsert_batch", func(t *testing.T) {
@@ -190,10 +190,10 @@ func TestAConfirmationRecordedThroughAConnectionStartsASendOnlyWithMCPSend(t *te
 	}
 }
 
-// The mark only stops sends from starting: an Event recorded through a Connection without
+// The mark only stops sends from starting: an Event recorded through an Agent connection without
 // mcp:send still ends an active Enrollment as its goal or as an exit. Fixture: Ida's Enrollment
 // in Halcyon's course, whose exit is halcyon_left and whose goal is halcyon_paid.
-func TestAnEventRecordedThroughAConnectionWithoutMCPSendStillEndsAnEnrollment(t *testing.T) {
+func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendStillEndsAnEnrollment(t *testing.T) {
 	for action, want := range map[string]automationrun.Status{
 		"halcyon_paid": automationrun.StatusGoalReached,
 		"halcyon_left": automationrun.StatusExited,
@@ -214,10 +214,10 @@ func TestAnEventRecordedThroughAConnectionWithoutMCPSendStillEndsAnEnrollment(t 
 	}
 }
 
-// The mark only stops sends from starting: an Event recorded through a Connection without
+// The mark only stops sends from starting: an Event recorded through an Agent connection without
 // mcp:send is still delivered to a Webhook endpoint subscribed to it. Fixture: Halcyon's endpoint,
 // which receives every Event.
-func TestAnEventRecordedThroughAConnectionWithoutMCPSendStillReachesAWebhookEndpoint(t *testing.T) {
+func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendStillReachesAWebhookEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
 	write := halcyonWriter(t, env, writerScopes)
 
@@ -235,11 +235,11 @@ func TestAnEventRecordedThroughAConnectionWithoutMCPSendStillReachesAWebhookEndp
 	assert.Equal(t, "agent_signal", deliveries[0].EventName)
 }
 
-// An Event recorded over MCP through a Connection without mcp:send never satisfies a Wait for
+// An Event recorded over MCP through an Agent connection without mcp:send never satisfies a Wait for
 // event (ADR 0132): it leaves the Enrollment waiting, and the timeout's lookup skips it, so the
 // Enrollment takes `timed_out`. Recorded with mcp:send, it takes `arrived` at once. Ida is enrolled
 // on halcyon_trial into an Automation that waits an hour for halcyon_bought.
-func TestAnEventRecordedThroughAConnectionWithoutMCPSendSatisfiesNoWaitForEvent(t *testing.T) {
+func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendSatisfiesNoWaitForEvent(t *testing.T) {
 	for name, c := range map[string]struct {
 		scopes []apitokens.Scope
 		// onArrival is the Step the Event leaves the Enrollment on, and took the path its wait took.

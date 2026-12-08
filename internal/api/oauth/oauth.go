@@ -2,7 +2,7 @@
 // driver beside the API surfaces (ADR 0102): it serves the protocol's endpoints, the discovery
 // documents (RFC 9728, RFC 8414), dynamic client registration (RFC 7591) through the OAuth clients
 // module, the authorize step that hands the browser to the SPA consent screen, and the token
-// endpoint, whose exchange of a code or a refresh token for a Connection is
+// endpoint, whose exchange of a code or a refresh token for an Agent connection is
 // internal/domain/identity/apitokens's.
 package oauth
 
@@ -58,17 +58,17 @@ const (
 
 // Server serves the OAuth protocol endpoints.
 type Server struct {
-	connections *apitokens.Module
-	clients     *oauthclients.Module
-	issuer      origin.Origin
-	resource    string
+	agentConnections *apitokens.Module
+	clients          *oauthclients.Module
+	issuer           origin.Origin
+	resource         string
 }
 
-// New builds the server over the API tokens module, which exchanges a grant for a Connection, and
+// New builds the server over the API tokens module, which exchanges a grant for an Agent connection, and
 // the OAuth clients module; appURL is the public origin and the OAuth issuer, and mcpURL the origin
 // of the MCP resource (the same as appURL on a single host).
-func New(connections *apitokens.Module, clients *oauthclients.Module, appURL, mcpURL origin.Origin) *Server {
-	return &Server{connections: connections, clients: clients, issuer: appURL, resource: ResourceURL(mcpURL)}
+func New(agentConnections *apitokens.Module, clients *oauthclients.Module, appURL, mcpURL origin.Origin) *Server {
+	return &Server{agentConnections: agentConnections, clients: clients, issuer: appURL, resource: ResourceURL(mcpURL)}
 }
 
 // Mount registers discovery, registration, authorize and token endpoints.
@@ -189,7 +189,7 @@ func checkAuthorizeParams(q url.Values, resource string) (kind errorCode, msg st
 	return "", ""
 }
 
-// token serves the token endpoint: the authorization_code grant mints the Connection, the
+// token serves the token endpoint: the authorization_code grant mints the Agent connection, the
 // refresh_token grant rotates it.
 func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
@@ -207,12 +207,12 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 	)
 	switch r.PostForm.Get("grant_type") {
 	case grantAuthorizationCode:
-		out, err = s.connections.ExchangeCode(r.Context(), oauthclients.CodeClaim{
+		out, err = s.agentConnections.ExchangeCode(r.Context(), oauthclients.CodeClaim{
 			Code: r.PostForm.Get("code"), ClientID: r.PostForm.Get("client_id"),
 			RedirectURI: r.PostForm.Get("redirect_uri"), Verifier: r.PostForm.Get("code_verifier"),
 		})
 	case grantRefreshToken:
-		out, err = s.connections.Refresh(r.Context(), apitokens.RefreshInput{
+		out, err = s.agentConnections.Refresh(r.Context(), apitokens.RefreshInput{
 			RefreshToken: r.PostForm.Get("refresh_token"), ClientID: r.PostForm.Get("client_id"), Scope: r.PostForm.Get("scope"),
 		})
 	default:

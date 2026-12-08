@@ -102,7 +102,7 @@ var SetupScopes = []SetupScope{
 	SetupScopeWebhooksWrite,
 }
 
-// PersonalScope is a scope a User may give a credential of their own: a Connection by
+// PersonalScope is a scope a User may give a credential of their own: an Agent connection by
 // consenting, a Personal token by minting it (ADR 0061).
 type PersonalScope string
 

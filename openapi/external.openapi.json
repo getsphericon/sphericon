@@ -1382,7 +1382,7 @@
     "/broadcasts/email/{id}/test-send": {
       "post": {
         "operationId": "BroadcastsEmail_testSend",
-        "description": "Send a rendered preview of an email broadcast with sample merge data to the address given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The answer names the From address the preview went out from, and whether a Test inbox captured it. Through a Connection without mcp:send, only to the email address of the User the Connection acts for: another address is refused with 422 (ADR 0132).",
+        "description": "Send a rendered preview of an email broadcast with sample merge data to the address given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The answer names the From address the preview went out from, and whether a Test inbox captured it. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address is refused with 422 (ADR 0132).",
         "parameters": [
           {
             "name": "id",
@@ -1564,7 +1564,7 @@
     "/broadcasts/sms/{id}/test-send": {
       "post": {
         "operationId": "BroadcastsSms_testSend",
-        "description": "Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Through a Connection without mcp:send it is refused with 422: such a Connection sends a Test send only to the email address of the User it acts for, never to a phone (ADR 0132).",
+        "description": "Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Through an Agent connection without mcp:send it is refused with 422: such an Agent connection sends a Test send only to the email address of the User it acts for, never to a phone (ADR 0132).",
         "parameters": [
           {
             "name": "id",
@@ -7021,7 +7021,7 @@
                 "$ref": "#/components/schemas/AuditCredentialKind"
               }
             ],
-            "description": "What the actor acted with; a Personal token and a Connection act as their User"
+            "description": "What the actor acted with; a Personal token and an Agent connection act as their User"
           },
           "tokenId": {
             "type": "string",
@@ -7036,13 +7036,13 @@
           "clientName": {
             "type": "string",
             "nullable": true,
-            "description": "A Connection's client name, as the client declared it when the entry was written; null for any other credential",
+            "description": "An Agent connection's client name, as the client declared it when the entry was written; null for any other credential",
             "x-untrusted": true
           },
           "clientHost": {
             "type": "string",
             "nullable": true,
-            "description": "The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential",
+            "description": "The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential",
             "x-untrusted": true
           }
         },
@@ -7050,7 +7050,7 @@
       },
       "AuditCredentialKind": {
         "type": "string",
-        "enum": ["session", "personal_token", "connection", "api_token"],
+        "enum": ["session", "personal_token", "agent_connection", "api_token"],
         "description": "What the actor of an audited change acted with"
       },
       "AuditEntryList": {
@@ -7203,7 +7203,7 @@
                 "$ref": "#/components/schemas/AuthorUser"
               }
             ],
-            "description": "The User: a User in the app, the User of a Personal token or of a Connection; absent for the Workspace's API token"
+            "description": "The User: a User in the app, the User of a Personal token or of an Agent connection; absent for the Workspace's API token"
           },
           "token": {
             "allOf": [
@@ -7219,7 +7219,7 @@
                 "$ref": "#/components/schemas/AuthorClient"
               }
             ],
-            "description": "The client of a Connection; absent for any other kind"
+            "description": "The client of an Agent connection; absent for any other kind"
           },
           "firstWriteAt": {
             "allOf": [
@@ -7256,11 +7256,11 @@
             "x-untrusted": true
           }
         },
-        "description": "A Connection's client as it declared itself at the author's last write: nothing in it is checked"
+        "description": "An Agent connection's client as it declared itself at the author's last write: nothing in it is checked"
       },
       "AuthorKind": {
         "type": "string",
-        "enum": ["user", "api_token", "connection"],
+        "enum": ["user", "api_token", "agent_connection"],
         "description": "What wrote a change to an authored object (ADR 0132)"
       },
       "AuthorToken": {
@@ -7280,7 +7280,7 @@
             "description": "The token's name as it was at the author's last write"
           }
         },
-        "description": "The token an author wrote with: an API token, a Personal token or a Connection"
+        "description": "The token an author wrote with: an API token, a Personal token or an Agent connection"
       },
       "AuthorUser": {
         "type": "object",
@@ -7917,7 +7917,7 @@
           "sendLocked": {
             "type": "integer",
             "format": "int32",
-            "description": "Occurrences of a date Trigger whose date was set through a Connection without mcp:send, which\nenroll no one while it stays so; a later write of another value without the mark may still enroll the same\noccurrence within 24 hours, which then counts as entered too"
+            "description": "Occurrences of a date Trigger whose date was set through an Agent connection without mcp:send, which\nenroll no one while it stays so; a later write of another value without the mark may still enroll the same\noccurrence within 24 hours, which then counts as entered too"
           }
         },
         "description": "How many entries into an automation were skipped, by reason"
@@ -14431,7 +14431,7 @@
               }
             ],
             "nullable": true,
-            "description": "What the actor acted with: `session`, `personal_token`, `connection` or `api_token`; absent for the system, Staff and work the server does for a User"
+            "description": "What the actor acted with: `session`, `personal_token`, `agent_connection` or `api_token`; absent for the system, Staff and work the server does for a User"
           },
           "credential_token_id": {
             "type": "string",
@@ -14446,13 +14446,13 @@
           "credential_client_name": {
             "type": "string",
             "nullable": true,
-            "description": "A Connection's client name, as the client declared it when the entry was written",
+            "description": "An Agent connection's client name, as the client declared it when the entry was written",
             "x-untrusted": true
           },
           "credential_client_host": {
             "type": "string",
             "nullable": true,
-            "description": "The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document",
+            "description": "The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document",
             "x-untrusted": true
           },
           "action": {
@@ -18903,7 +18903,7 @@
           "missed",
           "send_locked"
         ],
-        "description": "Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127,\nADR 0165), in their order: `no_enrollment_key` (the automation has an Enrollment key and the\ntriggering Event lacks its property), `cycle` (the chain of events that caused it already passed\nthrough the automation), `active_enrollment` (the triggering Event occurred while an enrollment\nof the contact for the key value was active, or one is active still), `once` (the contact had an\nenrollment for the key value in the automation before, under the `once` entry policy),\n`cooldown` (under `again`, the cooldown from the beginning of the contact's previous enrollment\nfor the key value had not passed) or `enrollment_ceiling` (the keyed automation's contact had 10\nactive enrollments, or 10 begun in a day). An occurrence of a date Trigger (ADR 0126) is skipped as\n`active_enrollment` (an enrollment of the contact was active at its moment), `missed` (it was\nreached 24 hours late or more while its date was already set at its moment) or `send_locked` (its\ndate was set through a Connection without mcp:send; a later write of another value without the mark may\nstill enroll it within 24 hours)."
+        "description": "Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127,\nADR 0165), in their order: `no_enrollment_key` (the automation has an Enrollment key and the\ntriggering Event lacks its property), `cycle` (the chain of events that caused it already passed\nthrough the automation), `active_enrollment` (the triggering Event occurred while an enrollment\nof the contact for the key value was active, or one is active still), `once` (the contact had an\nenrollment for the key value in the automation before, under the `once` entry policy),\n`cooldown` (under `again`, the cooldown from the beginning of the contact's previous enrollment\nfor the key value had not passed) or `enrollment_ceiling` (the keyed automation's contact had 10\nactive enrollments, or 10 begun in a day). An occurrence of a date Trigger (ADR 0126) is skipped as\n`active_enrollment` (an enrollment of the contact was active at its moment), `missed` (it was\nreached 24 hours late or more while its date was already set at its moment) or `send_locked` (its\ndate was set through an Agent connection without mcp:send; a later write of another value without the mark may\nstill enroll it within 24 hours)."
       },
       "SkippedEntryResource": {
         "type": "object",

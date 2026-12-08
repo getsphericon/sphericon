@@ -40,9 +40,9 @@ func GrantableScopes(role membership.Role) []tokenscope.PersonalScope {
 	})
 }
 
-// MintPersonal mints a Personal token of caller, the User's Membership of the Workspace s: a
-// Connection without the application (ADR 0061). Its scopes are bounded by memberships.MayGrant, as a
-// Connection's are on the consent screen: the first one beyond caller's Role refuses the whole
+// MintPersonal mints a Personal token of caller, the User's Membership of the Workspace s: an
+// Agent connection without the application (ADR 0061). Its scopes are bounded by memberships.MayGrant, as an
+// Agent connection's are on the consent screen: the first one beyond caller's Role refuses the whole
 // token. It is returned with its Membership and that Membership's User, and its secret, shown once.
 func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Membership, in PersonalInput) (Minted, error) {
 	requested := lo.Map(in.Scopes, func(scope tokenscope.PersonalScope, _ int) string { return string(scope) })
@@ -73,7 +73,7 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 
 // PersonalTokens lists the active Personal tokens of the Workspace s that caller may see, oldest
 // first, each with its Membership and that Membership's User: the caller's own, or every member's
-// when the Role holds members:manage, the Policy of a Connection (ADR 0061).
+// when the Role holds members:manage, the Policy of an Agent connection (ADR 0061).
 func (m *Module) PersonalTokens(ctx context.Context, s *ent.Scoped, caller *ent.Membership) ([]*ent.ApiToken, error) {
 	return s.ApiToken().Query().
 		Where(isPersonalToken(), visibleTo(caller), apitoken.RevokedAtIsNil()).
@@ -82,7 +82,7 @@ func (m *Module) PersonalTokens(ctx context.Context, s *ent.Scoped, caller *ent.
 		All(ctx)
 }
 
-// RevokeOfUser retires now every active Personal token and Connection the User holds in the Workspace s:
+// RevokeOfUser retires now every active Personal token and Agent connection the User holds in the Workspace s:
 // the credentials set up before the User's address was first proven (ADR 0170).
 func (m *Module) RevokeOfUser(ctx context.Context, s *ent.Scoped, userID int64) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {

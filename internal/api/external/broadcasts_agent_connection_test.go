@@ -16,10 +16,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// outsiderAddress is no User's: a Test send to it reaches someone the Connection does not act for.
+// outsiderAddress is no User's: a Test send to it reaches someone the Agent connection does not act for.
 const outsiderAddress = "outsider@example.com"
 
-// A Test send through a Connection without mcp:send goes only to the User the Connection acts for
+// A Test send through an Agent connection without mcp:send goes only to the User the Agent connection acts for
 // (ADR 0132); with mcp:send, and through the Workspace's API token, it goes to any address.
 func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 	cases := []struct {
@@ -27,11 +27,11 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 		bearer func(env *testhelper.TestEnv) string
 		to     string
 	}{
-		{"a connection to its user", func(env *testhelper.TestEnv) string {
-			return env.ConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...)
+		{"an agent connection to its user", func(env *testhelper.TestEnv) string {
+			return env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...)
 		}, "INFO@getsphericon.com"},
-		{"a connection with mcp:send to another address", func(env *testhelper.TestEnv) string {
-			return env.ConnectionBearer(t, fixtures.OwnerJohnEmail, append(authorScopes, apitokens.ScopeMcpSend)...)
+		{"an agent connection with mcp:send to another address", func(env *testhelper.TestEnv) string {
+			return env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, append(authorScopes, apitokens.ScopeMcpSend)...)
 		}, outsiderAddress},
 		{"the workspace's api token to another address", func(env *testhelper.TestEnv) string {
 			return env.ScopedBearer(t, authorScopes...)
@@ -53,11 +53,11 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 	}
 }
 
-// A Connection without mcp:send cannot Test send to an address other than its User's: a 422 that
+// An Agent connection without mcp:send cannot Test send to an address other than its User's: a 422 that
 // says why, and nothing is sent (ADR 0132).
-func TestExternalConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *testing.T) {
+func TestExternalAgentConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
+	c := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
 	_, err := c.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: outsiderAddress},
 		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
@@ -67,9 +67,9 @@ func TestExternalConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *testing.
 	assert.Empty(t, env.CustomerMail.Messages(), "nothing is sent")
 }
 
-// An SMS Broadcast has no Test send through a Connection without mcp:send: its User has no number
-// the Connection may text (ADR 0132).
-func TestExternalConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T) {
+// An SMS Broadcast has no Test send through an Agent connection without mcp:send: its User has no number
+// the Agent connection may text (ADR 0132).
+func TestExternalAgentConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := env.AcmeTwilio(t)
@@ -80,7 +80,7 @@ func TestExternalConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T) {
 		SegmentId:     externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	require.NoError(t, err)
-	c := env.ExternalWithToken(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
+	c := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
 	err = c.BroadcastsSmsTestSend(ctx, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
 		externalapi.BroadcastsSmsTestSendParams{ID: made.ID})

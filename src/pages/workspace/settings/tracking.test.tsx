@@ -7,8 +7,6 @@ import {
   handleSiteIdentitySecretGet,
   handleSiteIdentitySecretRegenerate,
   handleSiteTrackingDomainsList,
-  handleSiteTrackingDomainsRemove,
-  handleSiteTrackingDomainsSet,
   handleSiteWorkspacesGet,
   handleSiteWorkspacesList,
   handleSiteWorkspacesSetLinkIdentity,
@@ -21,7 +19,6 @@ import type {
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { settingOf } from '../../../test/settings.ts'
@@ -118,12 +115,23 @@ test('the snippet and the test command use the tracker origin, not the app origi
     .toBeInTheDocument()
 })
 
-test('hides the Tracking domain section when the Instance offers none', async () => {
+test('links to Domains for the Tracking domain only when the Instance offers one', async () => {
   serveWorkspace()
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
   await expect.element(screen.getByText(/s\.async = true/)).toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Domains' })).not.toBeInTheDocument()
+})
+
+test('the Tracking domain is set up on Domains, which the page links to', async () => {
+  serveTrackingDomains([trackingDomain()])
+
+  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Domains' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/domains')
   await expect
     .element(screen.getByRole('heading', { name: 'Tracking domain' }))
     .not.toBeInTheDocument()
@@ -147,199 +155,9 @@ test('keeps the snippet on the tracker origin while the current Tracking domain 
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
-  await expect.element(screen.getByText('DNS verified')).toBeInTheDocument()
   await expect
     .element(screen.getByText(/s\.src = "https:\/\/t\.sphericon\.test\/t\.js"/))
     .toBeInTheDocument()
-})
-
-test('sets the first Tracking domain in its modal', async () => {
-  const bodies: unknown[] = []
-  let domains: TrackingDomainResource[] = []
-  serveTrackingDomains(domains)
-  worker.use(
-    handleSiteTrackingDomainsList(() => HttpResponse.json(domains)),
-    handleSiteTrackingDomainsSet(async ({ request }) => {
-      bodies.push(await request.json())
-      domains = [trackingDomain()]
-      return HttpResponse.json(domains[0])
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await expect.element(settingOf(screen, 'Host').getByText('—')).toBeInTheDocument()
-  await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Edit host' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Host' })
-  await expectAccessible()
-  await dialog.getByRole('textbox', { name: /^Host/ }).fill(' t.acme.test ')
-  await dialog.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(dialog).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Tracking domain set')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('region', { name: 'Current host' }).getByText('t.acme.test').first())
-    .toBeInTheDocument()
-  // The host goes as typed: the server trims it.
-  expect(bodies).toEqual([{ host: ' t.acme.test ' }])
-})
-
-test('shows a refused host on the field and keeps the modal open', async () => {
-  serveTrackingDomains([])
-  worker.use(
-    handleSiteTrackingDomainsSet(() =>
-      problem(422, { title: 'Unprocessable', errors: { host: ['Use a host below your domain'] } }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await screen.getByRole('button', { name: 'Edit host' }).click()
-  const dialog = screen.getByRole('dialog')
-  const host = dialog.getByRole('textbox', { name: /^Host/ })
-  await host.fill('example.com')
-  await dialog.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(dialog.getByText('Use a host below your domain')).toBeInTheDocument()
-  await expect.element(host).toHaveAttribute('aria-invalid', 'true')
-  await expect
-    .element(screen.getByText('Could not set the tracking domain'))
-    .not.toBeInTheDocument()
-})
-
-test('a blank host is refused on the field without asking the API', async () => {
-  serveTrackingDomains([])
-  let asked = false
-  worker.use(
-    handleSiteTrackingDomainsSet(() => {
-      asked = true
-      return problem(422, { title: 'Unprocessable', errors: { host: ['not a valid host'] } })
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await screen.getByRole('button', { name: 'Edit host' }).click()
-  const dialog = screen.getByRole('dialog')
-  const host = dialog.getByRole('textbox', { name: /^Host/ })
-  await dialog.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(dialog.getByText('This field is required')).toBeInTheDocument()
-  await expect.element(host).toHaveAttribute('aria-invalid', 'true')
-  expect(asked).toBe(false)
-})
-
-test('a member without tracking_domains:manage reads that no host is set', async () => {
-  serveTrackingDomains([], [])
-
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await expect.element(settingOf(screen, 'Host').getByText('—')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Edit host' })).not.toBeInTheDocument()
-})
-
-test('shows the CNAME, a pending replacement and the retired hosts', async () => {
-  serveTrackingDomains([
-    trackingDomain({ state: 'serving', servedAt: '2026-01-02T00:00:00Z' }),
-    trackingDomain({
-      id: testId(2),
-      host: 'links.acme.test',
-      role: 'replacement',
-      reason: 'host_taken',
-    }),
-    trackingDomain({ id: testId(3), host: 'old.acme.test', role: 'retired', state: 'serving' }),
-  ])
-
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await expect
-    .element(screen.getByRole('paragraph').filter({ hasText: /^t\.acme\.test$/ }))
-    .toBeInTheDocument()
-  // The current host's CNAME and its replacement's point at the same edge: the first Value of
-  // each section is its CNAME's target, the second its TXT record's.
-  const current = screen.getByRole('region', { name: 'Current host' })
-  const replacement = screen.getByRole('region', { name: 'Replacement' })
-  await expect
-    .element(current.getByLabelText('Value', { exact: true }).nth(0))
-    .toHaveValue('edge.sphericon.test')
-  await expect
-    .element(replacement.getByLabelText('Value', { exact: true }).nth(0))
-    .toHaveValue('edge.sphericon.test')
-  await expect
-    .element(current.getByLabelText('Host', { exact: true }).nth(1))
-    .toHaveValue('_sphericon-tracking.t.acme.test')
-  await expect
-    .element(
-      screen.getByText(
-        't.acme.test keeps serving until links.acme.test serves; then links.acme.test takes over and t.acme.test is retired',
-      ),
-    )
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/Another workspace has already verified/))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('old.acme.test', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Forget' })).toBeInTheDocument()
-})
-
-test('removing a host that served retires it after saying sent links keep working', async () => {
-  const removed: string[] = []
-  serveTrackingDomains([trackingDomain({ state: 'serving', servedAt: '2026-01-02T00:00:00Z' })])
-  worker.use(
-    handleSiteTrackingDomainsRemove(({ params }) => {
-      removed.push(params.id)
-      return new HttpResponse(null, { status: 204 })
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await screen.getByRole('button', { name: 'Remove' }).click()
-  await expect
-    .element(screen.getByRole('dialog').getByText(/t\.acme\.test is retired/))
-    .toBeInTheDocument()
-  await expectAccessible()
-  expect(removed).toEqual([])
-  await screen.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
-
-  await expect.poll(() => removed).toEqual([testId(1)])
-})
-
-test('forgetting a retired host warns that its links stop working', async () => {
-  const removed: string[] = []
-  serveTrackingDomains([
-    trackingDomain({ id: testId(3), host: 'old.acme.test', role: 'retired', state: 'serving' }),
-  ])
-  worker.use(
-    handleSiteTrackingDomainsRemove(({ params }) => {
-      removed.push(params.id)
-      return new HttpResponse(null, { status: 204 })
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await screen.getByRole('button', { name: 'Forget' }).click()
-  await expect
-    .element(screen.getByRole('dialog').getByText(/sent on old\.acme\.test .* will stop working/))
-    .toBeInTheDocument()
-  await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Forget' }).click()
-
-  await expect.poll(() => removed).toEqual([testId(3)])
-})
-
-test('a member without tracking_domains:manage sees the hosts but cannot change them', async () => {
-  serveTrackingDomains([trackingDomain({ state: 'pending' })], [])
-
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-
-  await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Verify' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Change' })).not.toBeInTheDocument()
 })
 
 test('shows the connected install status once events arrive', async () => {

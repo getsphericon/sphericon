@@ -42,8 +42,8 @@ type OAuthClientEdges struct {
 	Codes []*OAuthCode `json:"codes,omitempty"`
 	// RefreshTokens holds the value of the refresh_tokens edge.
 	RefreshTokens []*OAuthRefreshToken `json:"refresh_tokens,omitempty"`
-	// Connections holds the value of the connections edge.
-	Connections []*ApiToken `json:"connections,omitempty"`
+	// AgentConnections holds the value of the agent_connections edge.
+	AgentConnections []*ApiToken `json:"agent_connections,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [3]bool
@@ -67,13 +67,13 @@ func (e OAuthClientEdges) RefreshTokensOrErr() ([]*OAuthRefreshToken, error) {
 	return nil, &NotLoadedError{edge: "refresh_tokens"}
 }
 
-// ConnectionsOrErr returns the Connections value or an error if the edge
+// AgentConnectionsOrErr returns the AgentConnections value or an error if the edge
 // was not loaded in eager-loading.
-func (e OAuthClientEdges) ConnectionsOrErr() ([]*ApiToken, error) {
+func (e OAuthClientEdges) AgentConnectionsOrErr() ([]*ApiToken, error) {
 	if e.loadedTypes[2] {
-		return e.Connections, nil
+		return e.AgentConnections, nil
 	}
-	return nil, &NotLoadedError{edge: "connections"}
+	return nil, &NotLoadedError{edge: "agent_connections"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -172,9 +172,9 @@ func (_m *OAuthClient) QueryRefreshTokens() *OAuthRefreshTokenQuery {
 	return NewOAuthClientClient(_m.config).QueryRefreshTokens(_m)
 }
 
-// QueryConnections queries the "connections" edge of the OAuthClient entity.
-func (_m *OAuthClient) QueryConnections() *ApiTokenQuery {
-	return NewOAuthClientClient(_m.config).QueryConnections(_m)
+// QueryAgentConnections queries the "agent_connections" edge of the OAuthClient entity.
+func (_m *OAuthClient) QueryAgentConnections() *ApiTokenQuery {
+	return NewOAuthClientClient(_m.config).QueryAgentConnections(_m)
 }
 
 // Update returns a builder for updating this OAuthClient.

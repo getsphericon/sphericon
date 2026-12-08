@@ -136,16 +136,16 @@ func TestAScheduleInTheAppMakesItsHostsKnown(t *testing.T) {
 	assert.Empty(t, newHosts(again))
 }
 
-// The same Schedule through a Connection with mcp:send, a Personal token or the Workspace's API
+// The same Schedule through an Agent connection with mcp:send, a Personal token or the Workspace's API
 // token makes no host known (ADR 0132): an agent cannot make its own host familiar.
-func TestAScheduleByATokenOrAConnectionMakesNoHostKnown(t *testing.T) {
+func TestAScheduleByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 	scopes := []apitokens.Scope{apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsSend}
 	cases := []struct {
 		name   string
 		bearer func(env *testhelper.TestEnv) string
 	}{
-		{"a connection with mcp:send", func(env *testhelper.TestEnv) string {
-			return env.ConnectionBearer(t, fixtures.OwnerJohnEmail, append(scopes, apitokens.ScopeMcpSend)...)
+		{"an agent connection with mcp:send", func(env *testhelper.TestEnv) string {
+			return env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, append(scopes, apitokens.ScopeMcpSend)...)
 		}},
 		{"a personal token", func(env *testhelper.TestEnv) string {
 			return env.PersonalBearer(t, fixtures.OwnerJohnEmail, scopes...)

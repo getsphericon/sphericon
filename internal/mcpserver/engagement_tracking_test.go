@@ -32,7 +32,7 @@ func TestMCPRecordsARefusalOfTrackingAndRefusesAGrantOverIt(t *testing.T) {
 	assert.Contains(t, read.Text, `"state":"denied"`)
 }
 
-// A Connection without contacts:write cannot record a consent.
+// An Agent connection without contacts:write cannot record a consent.
 func TestMCPRecordingTrackingConsentNeedsContactsWrite(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))

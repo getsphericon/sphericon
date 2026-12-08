@@ -45,8 +45,8 @@ type MembershipEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// User holds the value of the user edge.
 	User *User `json:"user,omitempty"`
-	// Connections holds the value of the connections edge.
-	Connections []*ApiToken `json:"connections,omitempty"`
+	// AgentConnections holds the value of the agent_connections edge.
+	AgentConnections []*ApiToken `json:"agent_connections,omitempty"`
 	// OauthCodes holds the value of the oauth_codes edge.
 	OauthCodes []*OAuthCode `json:"oauth_codes,omitempty"`
 	// ContactImports holds the value of the contact_imports edge.
@@ -80,13 +80,13 @@ func (e MembershipEdges) UserOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "user"}
 }
 
-// ConnectionsOrErr returns the Connections value or an error if the edge
+// AgentConnectionsOrErr returns the AgentConnections value or an error if the edge
 // was not loaded in eager-loading.
-func (e MembershipEdges) ConnectionsOrErr() ([]*ApiToken, error) {
+func (e MembershipEdges) AgentConnectionsOrErr() ([]*ApiToken, error) {
 	if e.loadedTypes[2] {
-		return e.Connections, nil
+		return e.AgentConnections, nil
 	}
-	return nil, &NotLoadedError{edge: "connections"}
+	return nil, &NotLoadedError{edge: "agent_connections"}
 }
 
 // OauthCodesOrErr returns the OauthCodes value or an error if the edge
@@ -214,9 +214,9 @@ func (_m *Membership) QueryUser() *UserQuery {
 	return NewMembershipClient(_m.config).QueryUser(_m)
 }
 
-// QueryConnections queries the "connections" edge of the Membership entity.
-func (_m *Membership) QueryConnections() *ApiTokenQuery {
-	return NewMembershipClient(_m.config).QueryConnections(_m)
+// QueryAgentConnections queries the "agent_connections" edge of the Membership entity.
+func (_m *Membership) QueryAgentConnections() *ApiTokenQuery {
+	return NewMembershipClient(_m.config).QueryAgentConnections(_m)
 }
 
 // QueryOauthCodes queries the "oauth_codes" edge of the Membership entity.

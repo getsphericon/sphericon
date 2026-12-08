@@ -1,6 +1,6 @@
-import { Route as emailRoute } from '../routes/workspaces/$workspaceId/settings/channels/email.tsx'
-import { Route as smsRoute } from '../routes/workspaces/$workspaceId/settings/channels/sms.tsx'
-import { Route as telegramRoute } from '../routes/workspaces/$workspaceId/settings/channels/telegram.tsx'
+import { Route as emailRoute } from '../routes/workspaces/$workspaceId/settings/email.tsx'
+import { Route as smsRoute } from '../routes/workspaces/$workspaceId/settings/sms.tsx'
+import { Route as telegramRoute } from '../routes/workspaces/$workspaceId/settings/telegram.tsx'
 
 export const channelRoutes = {
   email: emailRoute.to,

@@ -1141,7 +1141,7 @@ func (s AuditCredentialKind) Validate() error {
 		return nil
 	case "personal_token":
 		return nil
-	case "connection":
+	case "agent_connection":
 		return nil
 	case "api_token":
 		return nil
@@ -1271,7 +1271,7 @@ func (s AuthorKind) Validate() error {
 		return nil
 	case "api_token":
 		return nil
-	case "connection":
+	case "agent_connection":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

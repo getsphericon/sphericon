@@ -48,7 +48,7 @@ func (h *Handlers) BroadcastsSmsUpdate(ctx context.Context, req *externalapi.Upd
 }
 
 // BroadcastsSmsTestSend renders an SMS Broadcast with sample merge data and texts it to one number:
-// no recipient rows, no tracking, never the audience. A Connection without mcp:send sends a Test
+// no recipient rows, no tracking, never the audience. An Agent connection without mcp:send sends a Test
 // send only to its User's email address, so it texts none (ADR 0132).
 func (h *Handlers) BroadcastsSmsTestSend(ctx context.Context, req *externalapi.TestSendSmsBroadcastInput, params externalapi.BroadcastsSmsTestSendParams) error {
 	to := inputs.SMSTestAddress(req)

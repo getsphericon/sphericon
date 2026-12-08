@@ -13,12 +13,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The review of an Automation's draft is an authoring read (ADR 0132): a Connection without
+// The review of an Automation's draft is an authoring read (ADR 0132): an Agent connection without
 // mcp:send that edited the draft reads it over MCP, its client wrapped as data, and it reads the
 // same through /site and /api. Fixture: Acme's Welcome series, with a live version and a draft.
-func TestAConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testing.T) {
+func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testing.T) {
 	env := testhelper.Setup(t)
-	bearer := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	bearer := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	s := env.MCPClient(t, bearer)
 	id := testhelper.ID(fixtures.AutomationWelcomeSeriesID)
 	read := call(t, s, "automations_get", map[string]any{"id": id})
@@ -33,7 +33,7 @@ func TestAConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	require.False(t, res.IsError, res.Text)
 	review := decode(t, res.Text)
 	author := item(t, review, "authors", 0)
-	assert.Equal(t, "connection", author["kind"])
+	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
 	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{ID: externalapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
@@ -49,9 +49,9 @@ func TestAConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testing.T) 
 
 // The review of a Rule's draft reads the same over MCP, /site and /api. Fixture: Acme's "Tag a
 // Contact who clicked", with a live version and a draft.
-func TestAConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) {
+func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) {
 	env := testhelper.Setup(t)
-	bearer := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	bearer := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	s := env.MCPClient(t, bearer)
 	id := testhelper.ID(fixtures.RuleTagClickedID)
 	read := call(t, s, "rules_get", map[string]any{"id": id})
@@ -66,7 +66,7 @@ func TestAConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 	review := decode(t, res.Text)
 	author := item(t, review, "authors", 0)
-	assert.Equal(t, "connection", author["kind"])
+	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
 	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{ID: externalapi.EntityId(fixtures.RuleTagClickedID)})
@@ -97,7 +97,7 @@ func TestTheHostOfAnAddedHTTPActionReachesAnAgentWithoutItsURL(t *testing.T) {
 	}}
 	_, err = owner.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
-	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
+	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
 
 	res := call(t, s, "rules_review", map[string]any{"id": testhelper.ID(id)})
 

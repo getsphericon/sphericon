@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A Personal token (ADR 0061) is a Connection without the application: a member mints it on /site
+// A Personal token (ADR 0061) is an Agent connection without the application: a member mints it on /site
 // for their own scripts, and it calls /api as them, bounded by their current Role.
 
 // mintPersonal mints, as the User email, a Personal token named name with scopes in the Workspace
@@ -56,7 +56,7 @@ var (
 
 // A member mints a Personal token of her own: its secret is shown once, it calls /api within its
 // scopes and it is hers, listed among her Personal tokens and neither with the Workspace's API
-// tokens nor with the Connections.
+// tokens nor with the Agent connections.
 func TestAMemberMintsAPersonalTokenOfHerOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -83,9 +83,9 @@ func TestAMemberMintsAPersonalTokenOfHerOwn(t *testing.T) {
 	require.NoError(t, err)
 	tokenIDs := lo.Map(workspaceTokens, func(r siteapi.SiteApiTokenResource, _ int) siteapi.EntityId { return r.ID })
 	assert.NotContains(t, tokenIDs, minted.Resource.ID, "a Personal token is not the Workspace's API token")
-	connected, err := john.SiteConnectionsList(t.Context(), siteapi.SiteConnectionsListParams{WorkspaceId: fixtures.AcmeID})
+	connected, err := john.SiteAgentConnectionsList(t.Context(), siteapi.SiteAgentConnectionsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	assert.Empty(t, connected, "a Personal token is not a Connection")
+	assert.Empty(t, connected, "a Personal token is not an Agent connection")
 }
 
 // The mint form offers a lifetime in days, which the contract takes as it is: the server sets the

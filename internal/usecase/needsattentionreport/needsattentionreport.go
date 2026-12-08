@@ -63,8 +63,8 @@ const (
 	ObjectWebhookEndpoint       ObjectType = "webhookEndpoint"
 )
 
-// Subject is the object an item is about. Channel is a Broadcast's, whose pages open it; empty
-// for any other type.
+// Subject is the object an item is about. Channel is a Broadcast's or an Integration's, whose
+// pages open it; empty for any other type.
 type Subject struct {
 	Type    ObjectType
 	ID      int64
@@ -280,7 +280,7 @@ func (m *UseCase) integrationStandings(ctx context.Context, s *ent.Scoped, _ at)
 	}
 	var items []Item
 	for _, st := range standings {
-		subject := &Subject{Type: ObjectIntegration, ID: st.Integration.ID, Name: st.Integration.Name}
+		subject := &Subject{Type: ObjectIntegration, ID: st.Integration.ID, Name: st.Integration.Name, Channel: st.Integration.Channel}
 		if st.RefusedAt != nil {
 			items = append(items, Item{Kind: KindIntegrationProviderRefused, Count: 1, Subject: subject, Since: st.RefusedAt})
 		}

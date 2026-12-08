@@ -18,13 +18,13 @@ const (
 	User Kind = "user"
 	// APIToken is the Workspace's API token, or a User's Personal token, named with its User.
 	APIToken Kind = "api_token"
-	// Connection is a Connection, named with the User it acts for and its client's self-declared
+	// AgentConnection is an Agent connection, named with the User it acts for and its client's self-declared
 	// name and host.
-	Connection Kind = "connection"
+	AgentConnection Kind = "agent_connection"
 )
 
 // order is every kind, in the order of the closed list.
-var order = closedset.Order[Kind]{User: 0, APIToken: 1, Connection: 2}
+var order = closedset.Order[Kind]{User: 0, APIToken: 1, AgentConnection: 2}
 
 // Values is every kind as a string, for the ent enum columns typed with it.
 func (Kind) Values() []string { return order.Values() }

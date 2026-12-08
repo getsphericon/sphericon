@@ -68,8 +68,8 @@ var (
 // address.
 type EmailTestAddress struct {
 	Email string
-	// OnlyTo, when set, is the one email address the Test send may go to: the address of the User a
-	// Connection without mcp:send acts for (ADR 0132). Another address is ErrTestOtherEmail.
+	// OnlyTo, when set, is the one email address the Test send may go to: the address of the User an
+	// Agent connection without mcp:send acts for (ADR 0132). Another address is ErrTestOtherEmail.
 	OnlyTo string
 }
 
@@ -97,7 +97,7 @@ func (m *Module) SendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b *e
 // with its country code.
 type SMSTestAddress struct {
 	Phone string
-	// EmailOnly is set when the Test send is asked through a Connection without mcp:send, which
+	// EmailOnly is set when the Test send is asked through an Agent connection without mcp:send, which
 	// sends one only to its User's email address (ADR 0132): no phone receives it, so it is
 	// ErrTestOtherPhone.
 	EmailOnly bool
@@ -299,7 +299,7 @@ func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route
 }
 
 // askingUser is the User a Test send is asked for by: the scope's actor when it is a User. Any other
-// actor (an API token, MCP's Connection) is no User a Test send from the System sender may go to.
+// actor (an API token, MCP's Agent connection) is no User a Test send from the System sender may go to.
 func askingUser(s *ent.Scoped) (int64, bool) {
 	actor := s.Actor()
 	if actor.Kind != events.ActorUser {

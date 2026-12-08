@@ -258,7 +258,7 @@
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 2}}'
 
-# Halcyon (workspace 99): fires on every Event a write through a Connection publishes.
+# Halcyon (workspace 99): fires on every Event a write through an Agent connection publishes.
 - id: 9900 # fixture: RuleHalcyonAgentWrites
   revision: 1
   name: React to what is written

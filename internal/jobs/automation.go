@@ -27,7 +27,7 @@ type EvaluateTriggerArgs struct {
 	// the job makes copies that row's properties (#752). The properties themselves stay on the row,
 	// which Erasure removes, and never ride in the job. Required.
 	SourceID string `json:"source_id"`
-	// SendLocked marks an Event a write through a Connection without mcp:send published
+	// SendLocked marks an Event a write through an Agent connection without mcp:send published
 	// (events.Envelope.SendLocked): it ends Enrollments, but enrolls no one (ADR 0132).
 	SendLocked bool `json:"send_locked,omitempty"`
 }

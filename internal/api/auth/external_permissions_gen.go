@@ -7,7 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 )
 
-// ExternalOperationPermissions names the Permissions a Connection's User must hold in their
+// ExternalOperationPermissions names the Permissions an Agent connection's User must hold in their
 // current Role to call an operation of the external API, as the contract declares them (ADR
 // 0061). An API token of the Workspace has no User and skips them; an operation with no entry
 // needs none beyond its scopes.

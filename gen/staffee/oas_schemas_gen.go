@@ -802,17 +802,17 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 // The credential an audited change was made with, which tells an agent from a person.
 // Ref: #/components/schemas/AuditCredential
 type AuditCredential struct {
-	// What the actor acted with; a Personal token and a Connection act as their User.
+	// What the actor acted with; a Personal token and an Agent connection act as their User.
 	Kind AuditCredentialKind `json:"kind"`
 	// The token's id; null for a session.
 	TokenId NilString `json:"tokenId"`
 	// Name snapshot of the token taken when the entry was written; null for a session.
 	TokenName NilString `json:"tokenName"`
-	// A Connection's client name, as the client declared it when the entry was written; null for any other
-	// credential.
+	// An Agent connection's client name, as the client declared it when the entry was written; null for
+	// any other credential.
 	ClientName NilString `json:"clientName"`
-	// The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata
-	// Document; null for a dynamically registered client and any other credential.
+	// The host of an Agent connection client's id, known only when that id is the URL of a Client ID
+	// Metadata Document; null for a dynamically registered client and any other credential.
 	ClientHost NilString `json:"clientHost"`
 }
 
@@ -871,10 +871,10 @@ func (s *AuditCredential) SetClientHost(val NilString) {
 type AuditCredentialKind string
 
 const (
-	AuditCredentialKindSession       AuditCredentialKind = "session"
-	AuditCredentialKindPersonalToken AuditCredentialKind = "personal_token"
-	AuditCredentialKindConnection    AuditCredentialKind = "connection"
-	AuditCredentialKindAPIToken      AuditCredentialKind = "api_token"
+	AuditCredentialKindSession         AuditCredentialKind = "session"
+	AuditCredentialKindPersonalToken   AuditCredentialKind = "personal_token"
+	AuditCredentialKindAgentConnection AuditCredentialKind = "agent_connection"
+	AuditCredentialKindAPIToken        AuditCredentialKind = "api_token"
 )
 
 // AllValues returns all AuditCredentialKind values.
@@ -882,7 +882,7 @@ func (AuditCredentialKind) AllValues() []AuditCredentialKind {
 	return []AuditCredentialKind{
 		AuditCredentialKindSession,
 		AuditCredentialKindPersonalToken,
-		AuditCredentialKindConnection,
+		AuditCredentialKindAgentConnection,
 		AuditCredentialKindAPIToken,
 	}
 }
@@ -894,7 +894,7 @@ func (s AuditCredentialKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditCredentialKindPersonalToken:
 		return []byte(s), nil
-	case AuditCredentialKindConnection:
+	case AuditCredentialKindAgentConnection:
 		return []byte(s), nil
 	case AuditCredentialKindAPIToken:
 		return []byte(s), nil
@@ -912,8 +912,8 @@ func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
 	case AuditCredentialKindPersonalToken:
 		*s = AuditCredentialKindPersonalToken
 		return nil
-	case AuditCredentialKindConnection:
-		*s = AuditCredentialKindConnection
+	case AuditCredentialKindAgentConnection:
+		*s = AuditCredentialKindAgentConnection
 		return nil
 	case AuditCredentialKindAPIToken:
 		*s = AuditCredentialKindAPIToken

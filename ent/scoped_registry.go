@@ -2841,9 +2841,9 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "connections", Target: "ApiToken",
+					Name: "agent_connections", Target: "ApiToken",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.Membership().UpdateOneID(id).AddConnectionIDs(target).Exec(ctx)
+						return s.Membership().UpdateOneID(id).AddAgentConnectionIDs(target).Exec(ctx)
 					},
 				},
 				{

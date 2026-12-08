@@ -3751,9 +3751,9 @@ const (
 	RoleOf_MembershipClient_QueryUser             = RoleRead
 	RoleOf_Membership_QueryUser                   = RoleRead
 	RoleOf_MembershipQuery_QueryUser              = RoleRead
-	RoleOf_MembershipClient_QueryConnections      = RoleRead
-	RoleOf_Membership_QueryConnections            = RoleRead
-	RoleOf_MembershipQuery_QueryConnections       = RoleRead
+	RoleOf_MembershipClient_QueryAgentConnections = RoleRead
+	RoleOf_Membership_QueryAgentConnections       = RoleRead
+	RoleOf_MembershipQuery_QueryAgentConnections  = RoleRead
 	RoleOf_MembershipClient_QueryOauthCodes       = RoleRead
 	RoleOf_Membership_QueryOauthCodes             = RoleRead
 	RoleOf_MembershipQuery_QueryOauthCodes        = RoleRead
@@ -3828,9 +3828,9 @@ const (
 	RoleOf_OAuthClientClient_QueryRefreshTokens    = RoleRead
 	RoleOf_OAuthClient_QueryRefreshTokens          = RoleRead
 	RoleOf_OAuthClientQuery_QueryRefreshTokens     = RoleRead
-	RoleOf_OAuthClientClient_QueryConnections      = RoleRead
-	RoleOf_OAuthClient_QueryConnections            = RoleRead
-	RoleOf_OAuthClientQuery_QueryConnections       = RoleRead
+	RoleOf_OAuthClientClient_QueryAgentConnections = RoleRead
+	RoleOf_OAuthClient_QueryAgentConnections       = RoleRead
+	RoleOf_OAuthClientQuery_QueryAgentConnections  = RoleRead
 	RoleOf_OAuthClient_Update                      = RoleStart
 	RoleOf_OAuthClientCreate_OnConflict            = RoleStart
 	RoleOf_OAuthClientCreate_OnConflictColumns     = RoleStart

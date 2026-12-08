@@ -149,7 +149,7 @@ func requireToken(auth Authenticator, metadataURL string, next http.Handler) htt
 				problem.WriteDetail(r.Context(), w, http.StatusUnauthorized, "invalid bearer token")
 				return
 			}
-			// A rate limit, or a valid credential refused for a reason of its own (a Connection
+			// A rate limit, or a valid credential refused for a reason of its own (an Agent connection
 			// whose User is not admitted), answers as on /api.
 			problem.ErrorHandler(r.Context(), w, r, err)
 			return

@@ -138,7 +138,7 @@ func TestConsentAnAdminMayApprove(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestTokenEndpointIssuesAConnectionOfTheApprovingUser(t *testing.T) {
+func TestTokenEndpointIssuesAnAgentConnectionOfTheApprovingUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	back := consent(t, env, approval("contacts:read segments:read", false))
 	require.Equal(t, "xyz", back.Query().Get("state"))
@@ -152,9 +152,9 @@ func TestTokenEndpointIssuesAConnectionOfTheApprovingUser(t *testing.T) {
 	assert.Equal(t, "Bearer", tok["token_type"])
 	assert.Equal(t, "contacts:read segments:read", tok["scope"])
 
-	// It is a Connection: a scoped token of the workspace tied to the owner's Membership, and /mcp
+	// It is an Agent connection: a scoped token of the workspace tied to the owner's Membership, and /mcp
 	// accepts it.
-	row := connectionOf(t, env, tok["access_token"].(string))
+	row := agentConnectionOf(t, env, tok["access_token"].(string))
 	assert.Equal(t, []string{"contacts:read", "segments:read"}, row.Scopes)
 	assert.Equal(t, int64(fixtures.AcmeID), row.WorkspaceID)
 	assert.Equal(t, new(int64(fixtures.AcmeOwnerMembershipID)), row.MembershipID)
@@ -337,7 +337,7 @@ func (r roundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 
 // A standard MCP client (the official go-sdk) discovers the server from the 401
 // challenge, registers itself, runs the PKCE flow through the consent screen and
-// ends up connected to /mcp with a Connection.
+// ends up connected to /mcp with an Agent connection.
 func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	httpClient := &http.Client{Transport: roundTripper{env}}

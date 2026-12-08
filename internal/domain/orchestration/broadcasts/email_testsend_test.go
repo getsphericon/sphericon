@@ -12,10 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Email's own Test send (ADR 0210) keeps the Connection's rule (ADR 0132): asked through a
-// Connection without mcp:send, which sends a Test send only to its User's address, another address
+// Email's own Test send (ADR 0210) keeps the Agent connection's rule (ADR 0132): asked through an
+// Agent connection without mcp:send, which sends a Test send only to its User's address, another address
 // receives nothing. It finds only an email Broadcast: Acme's SMS draft is not found through it.
-func TestEmailTestSendRefusesAnotherAddressThanTheConnectionsAndFindsOnlyAnEmailBroadcast(t *testing.T) {
+func TestEmailTestSendRefusesAnotherAddressThanTheAgentConnectionsAndFindsOnlyAnEmailBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*broadcasts.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -30,8 +30,8 @@ func TestEmailTestSendRefusesAnotherAddressThanTheConnectionsAndFindsOnlyAnEmail
 	assert.Empty(t, mails)
 }
 
-// The Connection's one address receives the preview, as the address an author types does.
-func TestEmailTestSendGoesToTheConnectionsOwnAddress(t *testing.T) {
+// The Agent connection's one address receives the preview, as the address an author types does.
+func TestEmailTestSendGoesToTheAgentConnectionsOwnAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*broadcasts.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)

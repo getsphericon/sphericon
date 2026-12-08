@@ -23,7 +23,7 @@ gen/service request bodies  ──goverter──▶ ee/api/staff/resources/servi
 packages/emaildoc (pinned @react-email/editor) ──esbuild──▶ internal/kernel/emaildoc/assets/{emaildoc.js,schema.json}  (`mise run build:emaildoc`; not part of `generate`)
 openapi/service (`x-required-scopes` per operation, from `@requiresServiceScopes`) ──tools/scopegen──▶ ee/api/staff/service_scopes_gen.go (`ServiceOperationScopes`)
 openapi/external (`x-required-scopes` per operation, from `@requiresScopes`) ──tools/scopegen──▶ internal/api/auth/external_scopes_gen.go (`ExternalOperationScopes`)
-openapi/external (`x-required-permissions` from `@requiresPermissions`, optional per operation: what a Connection's User must hold) ──tools/scopegen──▶ internal/api/auth/external_permissions_gen.go (`ExternalOperationPermissions`)
+openapi/external (`x-required-permissions` from `@requiresPermissions`, optional per operation: what an Agent connection's User must hold) ──tools/scopegen──▶ internal/api/auth/external_permissions_gen.go (`ExternalOperationPermissions`)
 openapi/site (`x-required-permissions`, `x-allowed-while-withheld` per operation, from `@requiresPermissions`, `@allowedWhileWithheld`) ──tools/scopegen──▶ internal/api/site/access_gen.go (`operationAccess`)
 openapi/site (`x-grant-permissions` on each grantable scope enum, from `@grantable` and `@grantedWith`) ──tools/scopegen──▶ internal/domain/identity/memberships/grant_permissions_gen.go (`GrantPermissions`)
 openapi/site (`Permission` enum) ──tools/scopegen──▶ internal/domain/identity/memberships/permissions_gen.go (`Permission` and its `Perm…` constants)

@@ -4982,8 +4982,8 @@ func (s *Server) handleBroadcastsEmailGetRequest(args [1]string, argsEscaped boo
 // Send a rendered preview of an email broadcast with sample merge data to the address given, through
 // the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The
 // answer names the From address the preview went out from, and whether a Test inbox captured it.
-// Through a Connection without mcp:send, only to the email address of the User the Connection acts
-// for: another address is refused with 422 (ADR 0132).
+// Through an Agent connection without mcp:send, only to the email address of the User the Agent
+// connection acts for: another address is refused with 422 (ADR 0132).
 //
 // POST /broadcasts/email/{id}/test-send
 func (s *Server) handleBroadcastsEmailTestSendRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7124,8 +7124,8 @@ func (s *Server) handleBroadcastsSmsGetRequest(args [1]string, argsEscaped bool,
 //
 // Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
 // the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
-// Through a Connection without mcp:send it is refused with 422: such a Connection sends a Test send
-// only to the email address of the User it acts for, never to a phone (ADR 0132).
+// Through an Agent connection without mcp:send it is refused with 422: such an Agent connection sends
+// a Test send only to the email address of the User it acts for, never to a phone (ADR 0132).
 //
 // POST /broadcasts/sms/{id}/test-send
 func (s *Server) handleBroadcastsSmsTestSendRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

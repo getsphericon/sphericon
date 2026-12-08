@@ -306,8 +306,8 @@ enum AuditCredentialKind {
   /** A Personal token of the User */
   personal_token,
 
-  /** A Connection: an application the User approved, acting for them */
-  connection,
+  /** An Agent connection: an application the User approved, acting for them */
+  agent_connection,
 
   /** The Workspace's API token */
   api_token,
@@ -315,7 +315,7 @@ enum AuditCredentialKind {
 
 /** The credential an audited change was made with, which tells an agent from a person */
 model AuditCredential {
-  /** What the actor acted with; a Personal token and a Connection act as their User */
+  /** What the actor acted with; a Personal token and an Agent connection act as their User */
   kind: AuditCredentialKind;
 
   /** The token's id; null for a session */
@@ -324,11 +324,11 @@ model AuditCredential {
   /** Name snapshot of the token taken when the entry was written; null for a session */
   tokenName: string | null;
 
-  /** A Connection's client name, as the client declared it when the entry was written; null for any other credential */
+  /** An Agent connection's client name, as the client declared it when the entry was written; null for any other credential */
   @untrusted
   clientName: string | null;
 
-  /** The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential */
+  /** The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential */
   @untrusted
   clientHost: string | null;
 }

@@ -226,14 +226,18 @@ test('a user who does not owe the Sign-up survey is never sent to it', async () 
   expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
 })
 
-test('each configured channel has a page and an unknown channel has none', () => {
+test('each configured channel has a settings page, and the Channels index is gone', () => {
   const router = newRouter()
-  const base = '/workspaces/1/settings/channels'
+  const base = '/workspaces/1/settings'
   for (const channel of zIntegrationChannel.options) {
     const matches = router.matchRoutes(`${base}/${channel}`)
-    expect(matches.at(-1)?.fullPath).toBe(`/workspaces/$workspaceId/settings/channels/${channel}`)
+    expect(matches.at(-1)?.fullPath).toBe(`/workspaces/$workspaceId/settings/${channel}`)
   }
-  expect(router.matchRoutes(`${base}/fax`).some(({ _notFound: missing }) => missing)).toBe(true)
+  for (const gone of ['channels', 'channels/email']) {
+    expect(router.matchRoutes(`${base}/${gone}`).some(({ _notFound: missing }) => missing)).toBe(
+      true,
+    )
+  }
 })
 
 test.each([

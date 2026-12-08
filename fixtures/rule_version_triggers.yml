@@ -155,7 +155,7 @@
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 
-# RuleHalcyonAgentWrites reacts to each Event a write through a Connection publishes.
+# RuleHalcyonAgentWrites reacts to each Event a write through an Agent connection publishes.
 - id: 9900
   version_id: 9900
   action: agent_signal

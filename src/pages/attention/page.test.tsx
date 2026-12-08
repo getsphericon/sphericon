@@ -21,9 +21,11 @@ const mount = routeMount(attentionRoute, { workspaceId: '101' })
 
 type SubjectType = SiteAttentionSubject['type']
 
-// subjectOf is an item's object of the type; a Broadcast is an email one.
+// subjectOf is an item's object of the type; a Broadcast and an Integration are email ones.
 const subjectOf = (type: SubjectType, id: string, name: string): SiteAttentionSubject =>
-  type === 'broadcast' ? { type, id, name, channel: 'email' } : { type, id, name }
+  type === 'broadcast' || type === 'integration'
+    ? { type, id, name, channel: 'email' }
+    : { type, id, name }
 
 // about is an item's object, for an item that stands for one failure.
 const about = (type: SubjectType, id: string, name: string) => ({
@@ -580,8 +582,8 @@ test('each item says what is wrong and links to where it is fixed', async () => 
     .element(screen.getByText(/The DKIM record of lost.acme.com is gone/))
     .toBeInTheDocument()
   await expect
-    .element(screen.getByRole('link', { name: 'Open email settings' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/channels/email')
+    .element(screen.getByRole('link', { name: 'Open domains' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/domains')
   await expect
     .element(screen.getByRole('button', { name: '2 runs of Welcome series failed this week' }))
     .toBeVisible()
@@ -750,9 +752,7 @@ test('items of one kind are one row that names every object, with one link', asy
   await expect.element(screen.getByText('news.acme.com', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('shop.acme.com', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('help.acme.com', { exact: true })).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open email settings' }))
-    .toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Open domains' })).toBeInTheDocument()
 })
 
 test('items of a kind that carries its own figures are never grouped', async () => {
@@ -932,4 +932,26 @@ test('an automation that cannot send says why and links to it', async () => {
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
     .toHaveAttribute('href', `/workspaces/101/automations/${testId(31)}/report`)
+})
+
+// An Integration's item opens the settings of the Channel it sends on, where its provider is.
+test("an Integration's item opens its Channel's settings", async () => {
+  worker.use(
+    handleSiteAttentionGet({
+      body: {
+        items: [
+          {
+            ...item({ kind: 'providerLimitSpent', severity: 'degraded' }, testId(1), 'Twilio'),
+            subject: { type: 'integration', id: testId(1), name: 'Twilio', channel: 'sms' },
+          },
+        ],
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Open channel settings' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/sms')
 })

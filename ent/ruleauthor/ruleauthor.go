@@ -119,7 +119,7 @@ var (
 // KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
 func KindValidator(k authorkind.Kind) error {
 	switch k {
-	case "user", "api_token", "connection":
+	case "user", "api_token", "agent_connection":
 		return nil
 	default:
 		return fmt.Errorf("ruleauthor: invalid enum value for kind field: %q", k)

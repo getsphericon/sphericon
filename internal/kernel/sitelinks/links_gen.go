@@ -7,6 +7,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
+// AgentConnectionsList is the link of GET /site/workspaces/{workspaceId}/agent-connections (SiteAgentConnections_list).
+func AgentConnectionsList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/agent-connections").Link(workspaceId)
+}
+
 // AnalyticsClicksByLink is the link of GET /site/workspaces/{workspaceId}/analytics/clicks-by-link (SiteAnalytics_clicksByLink).
 func AnalyticsClicksByLink(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/clicks-by-link").Link(workspaceId)
@@ -165,11 +170,6 @@ func CapturedMessagesGet(workspaceId, id string) applink.Link {
 // CapturedMessagesList is the link of GET /site/workspaces/{workspaceId}/captured-messages (SiteCapturedMessages_list).
 func CapturedMessagesList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/captured-messages").Link(workspaceId)
-}
-
-// ConnectionsList is the link of GET /site/workspaces/{workspaceId}/connections (SiteConnections_list).
-func ConnectionsList(workspaceId string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/connections").Link(workspaceId)
 }
 
 // ContactConsentsGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/consent (SiteContactConsents_get).

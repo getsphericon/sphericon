@@ -32,8 +32,13 @@ model SiteAttentionSendingDomainSubject
   is SiteAttentionObjectSubjectOf<"sendingDomain">;
 model SiteAttentionSendingDomainEnvelopeSubject
   is SiteAttentionObjectSubjectOf<"sendingDomainEnvelope">;
-model SiteAttentionIntegrationSubject
-  is SiteAttentionObjectSubjectOf<"integration">;
+/** An Integration a Needs attention item is about, with the Channel whose settings page holds it */
+model SiteAttentionIntegrationSubject {
+  ...SiteAttentionObjectSubjectOf<"integration">;
+
+  /** The Channel the Integration sends on */
+  channel: IntegrationChannel;
+}
 model SiteAttentionAutomationSubject
   is SiteAttentionObjectSubjectOf<"automation">;
 model SiteAttentionWebhookEndpointSubject

@@ -228,7 +228,7 @@ export const zAuditActor = z.object({
 export const zAuditCredentialKind = z.enum([
   'session',
   'personal_token',
-  'connection',
+  'agent_connection',
   'api_token'
 ]);
 
@@ -253,7 +253,7 @@ export const zAuditTarget = z.object({
 });
 
 /**
- * A Connection's client as it declared itself at the author's last write: nothing in it is checked
+ * An Agent connection's client as it declared itself at the author's last write: nothing in it is checked
  */
 export const zAuthorClient = z.object({
   name: z.string(),
@@ -266,7 +266,7 @@ export const zAuthorClient = z.object({
 export const zAuthorKind = z.enum([
   'user',
   'api_token',
-  'connection'
+  'agent_connection'
 ]);
 
 /**
@@ -1211,7 +1211,7 @@ export const zEnrollmentStatus = z.enum([
 export const zEntityId = z.string().regex(/^[0-9]+$/);
 
 /**
- * The token an author wrote with: an API token, a Personal token or a Connection
+ * The token an author wrote with: an API token, a Personal token or an Agent connection
  */
 export const zAuthorToken = z.object({
   id: zEntityId.exactOptional(),
@@ -1909,7 +1909,7 @@ export const zPermission = z.enum([
 ]);
 
 /**
- * The scopes a User may give a credential of their own: a Connection by consenting, a Personal
+ * The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal
  * token by minting it (ADR 0061). The authorization server advertises these and no other, and the
  * Personal token form offers them. Each still needs the Permission its enum declares in
  * `x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it,
@@ -2941,12 +2941,13 @@ export const zSiteAttentionBroadcastSubject = z.object({
 });
 
 /**
- * Any other object a Needs attention item is about, of the given `type`
+ * An Integration a Needs attention item is about, with the Channel whose settings page holds it
  */
 export const zSiteAttentionIntegrationSubject = z.object({
   type: z.enum(['integration']),
   id: zEntityId,
-  name: z.string()
+  name: z.string(),
+  channel: zIntegrationChannel
 });
 
 /**
@@ -4681,7 +4682,7 @@ export const zSiteVerifyEmailResult = z.object({
  * active enrollments, or 10 begun in a day). An occurrence of a date Trigger (ADR 0126) is skipped as
  * `active_enrollment` (an enrollment of the contact was active at its moment), `missed` (it was
  * reached 24 hours late or more while its date was already set at its moment) or `send_locked` (its
- * date was set through a Connection without mcp:send; a later write of another value without the mark may
+ * date was set through an Agent connection without mcp:send; a later write of another value without the mark may
  * still enroll it within 24 hours).
  */
 export const zSkippedEntryReason = z.enum([
@@ -6221,6 +6222,22 @@ export const zSiteAccountLinkResource = z.object({
 });
 
 /**
+ * An Agent connection: the access a User gave an application (an MCP client) to the Workspace by
+ * consenting to it (ADR 0061). It belongs to that User's Membership, can do no more than the
+ * User's Role allows and ends with the Membership. Agent connections are not API tokens and are not
+ * listed with them.
+ */
+export const zSiteAgentConnectionResource = z.object({
+  id: zEntityId,
+  name: z.string(),
+  scopes: z.array(zApiTokenScope),
+  userId: zEntityId,
+  userName: z.string(),
+  userEmail: zEmailAddress,
+  createdAt: zTimestamp
+});
+
+/**
  * One action of the Events report
  */
 export const zSiteAnalyticsEventAction = z.object({
@@ -6458,22 +6475,6 @@ export const zSiteCapturedMessageSummary = z.object({
   fromName: z.string().nullable(),
   subject: z.string(),
   fromUnverified: z.boolean(),
-  createdAt: zTimestamp
-});
-
-/**
- * A Connection: the access a User gave an application (an MCP client) to the Workspace by
- * consenting to it (ADR 0061). It belongs to that User's Membership, can do no more than the
- * User's Role allows and ends with the Membership. Connections are not API tokens and are not
- * listed with them.
- */
-export const zSiteConnectionResource = z.object({
-  id: zEntityId,
-  name: z.string(),
-  scopes: z.array(zApiTokenScope),
-  userId: zEntityId,
-  userName: z.string(),
-  userEmail: zEmailAddress,
   createdAt: zTimestamp
 });
 
@@ -6877,10 +6878,10 @@ export const zSitePasskeyList = z.object({
 
 /**
  * A Personal token: a User's own bearer credential for the external API in this Workspace, for
- * the scripts and tools they run (ADR 0061: a Connection without the application). It belongs to
+ * the scripts and tools they run (ADR 0061: an Agent connection without the application). It belongs to
  * that User's Membership, can do no more than the User's current Role allows and ends with the
  * Membership. Its secret is shown only once, at creation. Personal tokens are neither the
- * Workspace's API tokens nor Connections and are listed with neither.
+ * Workspace's API tokens nor Agent connections and are listed with neither.
  */
 export const zSitePersonalTokenResource = z.object({
   id: zEntityId,
@@ -9273,6 +9274,23 @@ export const zSendingDomainResourceParentKey = zEntityId;
 /**
  * Unique identifier
  */
+export const zSiteAgentConnectionResourceKeyId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteAgentConnectionResourceKeyWorkspaceId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteAgentConnectionResourceParentKey = zEntityId;
+
+/**
+ * Unique identifier
+ */
 export const zSiteApiTokenResourceKeyId = zEntityId;
 
 /**
@@ -9392,23 +9410,6 @@ export const zSiteCapturedMessageResourceKeyWorkspaceId = zEntityId;
  * workspace resources (ADR 0043)
  */
 export const zSiteCapturedMessageResourceParentKey = zEntityId;
-
-/**
- * Unique identifier
- */
-export const zSiteConnectionResourceKeyId = zEntityId;
-
-/**
- * The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export const zSiteConnectionResourceKeyWorkspaceId = zEntityId;
-
-/**
- * The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export const zSiteConnectionResourceParentKey = zEntityId;
 
 /**
  * Unique identifier
@@ -10091,6 +10092,25 @@ export const zSiteWorkspacesAccountLinkPath = z.object({
  */
 export const zSiteWorkspacesAccountLinkResponse = zSiteAccountLinkResource;
 
+export const zSiteAgentConnectionsListPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAgentConnectionsListResponse = z.array(zSiteAgentConnectionResource);
+
+export const zSiteAgentConnectionsDeletePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteAgentConnectionsDeleteResponse = z.void();
+
 export const zSiteAnalyticsClicksByLinkPath = z.object({
   workspaceId: zEntityId
 });
@@ -10760,25 +10780,6 @@ export const zSiteWorkspacesSetConfirmedOptInPath = z.object({
  * The request has succeeded.
  */
 export const zSiteWorkspacesSetConfirmedOptInResponse = zSiteWorkspaceResource;
-
-export const zSiteConnectionsListPath = z.object({
-  workspaceId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteConnectionsListResponse = z.array(zSiteConnectionResource);
-
-export const zSiteConnectionsDeletePath = z.object({
-  workspaceId: zEntityId,
-  id: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteConnectionsDeleteResponse = z.void();
 
 export const zSiteContactCsvExportsCreateBody = zSiteContactCsvExportInput;
 

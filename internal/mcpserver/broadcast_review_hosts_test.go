@@ -21,7 +21,7 @@ func TestTheReviewsHostsAndPerRecipientURLsReachAnAgentWrapped(t *testing.T) {
 	env.DB.Broadcast.UpdateOneID(id).
 		SetBody(`<p><a href="https://news.shopfront.io/">read</a><a href="https://{{ shop_host }}/offer">yours</a></p>`).
 		ExecX(t.Context())
-	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead))
+	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead))
 
 	res := call(t, s, "broadcasts_review", map[string]any{"id": testhelper.ID(id)})
 

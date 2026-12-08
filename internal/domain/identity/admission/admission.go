@@ -4,7 +4,7 @@
 // (memberships.Module.Scope), then applies the Workspace's Two-factor requirement
 // (secondfactors.Module.CheckRequirement); an operation of no Workspace is admitted as it is. So
 // the refusals come in one order on every surface: a Workspace that does not exist or of which the
-// User is no member, then the Second factor required. A token of the User's own (a Connection, a
+// User is no member, then the Second factor required. A token of the User's own (an Agent connection, a
 // Personal token) is admitted the same way to the Membership it names (AdmitMembership). What the
 // User's Role allows is the Permissions' to say (memberships.Require), not the admission's.
 //
@@ -75,7 +75,7 @@ func (m *Module) Admit(ctx context.Context, r Request) (Admitted, error) {
 	return admitted, nil
 }
 
-// AdmitMembership admits a request made at the time at on a token of a User's own (a Connection,
+// AdmitMembership admits a request made at the time at on a token of a User's own (an Agent connection,
 // or a Personal token) to the Workspace of ms, the Membership the token names, its Workspace
 // loaded: refused with secondfactors.ErrSecondFactorRequired, as the User's own session would be.
 // A token is never a strong session, and no operation lets it through.

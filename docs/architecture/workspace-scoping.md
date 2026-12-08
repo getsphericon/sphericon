@@ -79,7 +79,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    `SiteWorkspacesRestore` (a Workspace that was not live before);
 2. external (and MCP, which rides the same token auth): `ExternalSecurityHandler.HandleBearerAuth`
    in `internal/api/auth/auth.go`, read with `auth.TokenScoped(ctx)`. A User's own token (an API
-   token with a `membership_id`, ADR 0061: a Connection, which names its `oauth_client_id`, or a
+   token with a `membership_id`, ADR 0061: an Agent connection, which names its `oauth_client_id`, or a
    Personal token, which names none; `internal/domain/identity/apitokens/kinds.go` tells them apart) is looked up
    with its Membership: the scope acts as its User, the Two-factor requirement applies
    (`admission.Module.AdmitMembership`, as on /site: 403 `second_factor_required`), and the Role bounds its scopes on every request (`memberships.MayGrant`,
@@ -126,7 +126,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    to lock the Owner rows and remove the Membership; and the first proof of an address
    (`internal/domain/identity/signup`, its `afterProofIn`, ADR 0170) scopes the
    transaction of the provider link or the reset link in turn to each Workspace the User belongs to
-   (from `memberships.Module.OfUserIn`), to revoke the User's Personal tokens and Connections there
+   (from `memberships.Module.OfUserIn`), to revoke the User's Personal tokens and Agent connections there
    (`apitokens.Module.RevokeOfUser`);
 6. the Workspace comes from a secret rather than a login: the ingest hook
    `POST /hooks/{key}` (driver `internal/api/hooks`, ADR 0037), where the key belongs to one
@@ -147,7 +147,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    claims the code through `oauthclients.Module.ClaimCodeIn`, which reads the code by its secret with the
    raw client, checks the client, the redirect URI and the PKCE verifier first and marks it used
    through the scope of the Workspace the code names (`tx.Scoped(grant.WorkspaceID)`), or reads its
-   own refresh token, and scopes the Connection's writes to the Workspace that row names;
+   own refresh token, and scopes the Agent connection's writes to the Workspace that row names;
 7. the platform Staff member (ADR 0026): `ee/domain/insights/workspaceoversight` scopes over the one Workspace the console
    is looking at, in three reads, each after the Workspace row is loaded and each through
    the module that already serves `/site`: its Audit log (`Module.AuditEntries`, via
@@ -184,7 +184,7 @@ use case `workspaceview` or of the Sign-up, since no Workspace exists yet), `int
 `internal/domain/identity/oauthclients` (the OAuth clients with their authorization codes,
 ADR 0016: a client and its codes belong to no Workspace until a code is exchanged, and a code is
 looked up by its secret before any scope exists), `internal/domain/identity/apitokens` (only the
-token endpoint's exchange of a code or a refresh token, ADR 0110: a Connection's refresh tokens
+token endpoint's exchange of a code or a refresh token, ADR 0110: an Agent connection's refresh tokens
 are its own, and a code or a refresh token is looked up by its secret before any scope exists;
 and the bootstrap, whose token names no Workspace, so it scopes to the oldest live one itself;
 every other operation takes a `*ent.Scoped`), `internal/domain/identity/passkeys` and `internal/domain/identity/secondfactors`

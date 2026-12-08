@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// ErrSendLocked is an edit, through a Connection without mcp:send, of a Template a Transactional
+// ErrSendLocked is an edit, through an Agent connection without mcp:send, of a Template a Transactional
 // send has referenced (ADR 0132): the edit changes mail that goes out at once, with no Publish, so
 // it is send-class. Nothing is written.
 var ErrSendLocked = validation.Denied("templates: a transactional send uses the template; editing it needs mcp:send", i18n.ErrorsTemplateSendLocked)
@@ -45,7 +45,7 @@ func (u *TransactionalUses) Referenced(ctx context.Context, s *ent.Scoped, id in
 	return nil
 }
 
-// refuseSendLocked refuses an edit of the Template id made in the context of a Connection without
+// refuseSendLocked refuses an edit of the Template id made in the context of an Agent connection without
 // mcp:send (events.IsSendLocked) once a Transactional send has referenced it: ErrSendLocked.
 func refuseSendLocked(ctx context.Context, s *ent.Scoped, id int64) error {
 	if !events.IsSendLocked(ctx) {

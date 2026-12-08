@@ -34,7 +34,7 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 	return out, nil
 }
 
-// SiteOAuthDecide records the signed-in user's consent decision. Approving creates a Connection
+// SiteOAuthDecide records the signed-in user's consent decision. Approving creates an Agent connection
 // tied to the User's Membership of the chosen Workspace (ADR 0061), so any member may approve,
 // but only scopes their Role may grant: oauthclients.Module.Decide refuses the rest with the Permission's
 // refusal (403 permission_required). The Workspace is named in the body, not the path, so Access

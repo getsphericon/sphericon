@@ -45,8 +45,8 @@ func connect(t *testing.T, env *testhelper.TestEnv, scope string) tokenResponse 
 	return decodeToken(t, rec)
 }
 
-// connectionOf is the Connection the access token was issued for.
-func connectionOf(t *testing.T, env *testhelper.TestEnv, accessToken string) *ent.ApiToken {
+// agentConnectionOf is the Agent connection the access token was issued for.
+func agentConnectionOf(t *testing.T, env *testhelper.TestEnv, accessToken string) *ent.ApiToken {
 	t.Helper()
 	parsed := credentials.APIToken.Parse(accessToken)
 	require.NotNil(t, parsed, "an access token is an API token")
@@ -55,19 +55,19 @@ func connectionOf(t *testing.T, env *testhelper.TestEnv, accessToken string) *en
 	return row
 }
 
-// connection is the fixture Connection with the id, as it is stored now.
-func connection(t *testing.T, env *testhelper.TestEnv, id int64) *ent.ApiToken {
+// agentConnection is the fixture Agent connection with the id, as it is stored now.
+func agentConnection(t *testing.T, env *testhelper.TestEnv, id int64) *ent.ApiToken {
 	t.Helper()
 	return env.DB.ApiToken.GetX(t.Context(), id)
 }
 
-// The access tokens of the fixture Connections (fixtures/api_tokens.yml), as the client was issued
+// The access tokens of the fixture Agent connections (fixtures/api_tokens.yml), as the client was issued
 // them; their refresh tokens are fixtures.VehementOwnerRefreshToken and VehementMemberRefreshToken.
 var (
-	valsConnection  = credentials.APIToken.Value(fixtures.VehementOwnerConnectionPrefix, fixtures.VehementOwnerConnectionSecret)
-	adasConnection  = credentials.APIToken.Value(fixtures.VehementAdminConnectionPrefix, fixtures.VehementAdminConnectionSecret)
-	melsConnection  = credentials.APIToken.Value(fixtures.VehementMemberConnectionPrefix, fixtures.VehementMemberConnectionSecret)
-	ritasConnection = credentials.APIToken.Value(fixtures.UmbrellaRitaConnectionPrefix, fixtures.UmbrellaRitaConnectionSecret)
+	valsAgentConnection  = credentials.APIToken.Value(fixtures.VehementOwnerAgentConnectionPrefix, fixtures.VehementOwnerAgentConnectionSecret)
+	adasAgentConnection  = credentials.APIToken.Value(fixtures.VehementAdminAgentConnectionPrefix, fixtures.VehementAdminAgentConnectionSecret)
+	melsAgentConnection  = credentials.APIToken.Value(fixtures.VehementMemberAgentConnectionPrefix, fixtures.VehementMemberAgentConnectionSecret)
+	ritasAgentConnection = credentials.APIToken.Value(fixtures.UmbrellaRitaAgentConnectionPrefix, fixtures.UmbrellaRitaAgentConnectionSecret)
 )
 
 func refreshForm(refreshToken string) url.Values {
@@ -101,7 +101,7 @@ func TestCodeExchangeIssuesAnExpiringTokenAndARefreshToken(t *testing.T) {
 
 	assert.Equal(t, 3600, tok.ExpiresIn)
 	assert.NotEmpty(t, tok.RefreshToken)
-	row := connectionOf(t, env, tok.AccessToken)
+	row := agentConnectionOf(t, env, tok.AccessToken)
 	require.NotNil(t, row.ExpiresAt)
 	assert.WithinDuration(t, row.CreatedAt.Add(time.Hour), *row.ExpiresAt, time.Minute)
 	refresh, err := env.DB.OAuthRefreshToken.Query().Where(oauthrefreshtoken.APITokenID(row.ID)).Only(t.Context())
@@ -112,20 +112,20 @@ func TestCodeExchangeIssuesAnExpiringTokenAndARefreshToken(t *testing.T) {
 
 func TestAnExpiredAccessTokenIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	live := mcpStatus(t, env, valsConnection)
+	live := mcpStatus(t, env, valsAgentConnection)
 	require.NotEqual(t, http.StatusUnauthorized, live)
 
-	row := connection(t, env, fixtures.VehementOwnerConnectionID)
+	row := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 	_, err := env.DB.ApiToken.UpdateOneID(row.ID).SetExpiresAt(row.CreatedAt.Add(-time.Minute)).Save(t.Context())
 	require.NoError(t, err)
 
-	expired := mcpStatus(t, env, valsConnection)
+	expired := mcpStatus(t, env, valsAgentConnection)
 	assert.Equal(t, http.StatusUnauthorized, expired)
 }
 
 func TestRefreshRotatesTheTokenInPlace(t *testing.T) {
 	env := testhelper.Setup(t)
-	before := connection(t, env, fixtures.VehementOwnerConnectionID)
+	before := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 
 	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
 
@@ -133,15 +133,15 @@ func TestRefreshRotatesTheTokenInPlace(t *testing.T) {
 	second := decodeToken(t, rec)
 	assert.Equal(t, 3600, second.ExpiresIn)
 	assert.Equal(t, "contacts:read segments:read", second.Scope)
-	assert.NotEqual(t, valsConnection, second.AccessToken)
+	assert.NotEqual(t, valsAgentConnection, second.AccessToken)
 	assert.NotEqual(t, fixtures.VehementOwnerRefreshToken, second.RefreshToken)
 
-	// The Connection keeps its row; the old secret is dead and the new one works.
+	// The Agent connection keeps its row; the old secret is dead and the new one works.
 	assert.True(t, strings.HasPrefix(second.AccessToken, "omtk_"+before.Prefix+"_"), "the prefix stays")
-	after := connection(t, env, fixtures.VehementOwnerConnectionID)
+	after := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 	assert.Nil(t, after.RevokedAt)
 	assert.NotEqual(t, before.SecretHash, after.SecretHash)
-	oldStatus := mcpStatus(t, env, valsConnection)
+	oldStatus := mcpStatus(t, env, valsAgentConnection)
 	assert.Equal(t, http.StatusUnauthorized, oldStatus)
 	newStatus := mcpStatus(t, env, second.AccessToken)
 	assert.NotEqual(t, http.StatusUnauthorized, newStatus)
@@ -163,7 +163,7 @@ func TestRefreshNarrowsTheGrantForGood(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	narrowed := decodeToken(t, rec)
 	assert.Equal(t, "segments:read", narrowed.Scope)
-	row := connection(t, env, fixtures.VehementOwnerConnectionID)
+	row := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 	assert.Equal(t, []string{"segments:read"}, row.Scopes)
 
 	// It cannot be widened back to the original scopes.
@@ -183,7 +183,7 @@ func TestReusingARotatedRefreshTokenRevokesTheGrant(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, replay.Code)
 	refusal := decodeToken(t, replay)
 	assert.Equal(t, "invalid_grant", refusal.Error)
-	row := connection(t, env, fixtures.VehementOwnerConnectionID)
+	row := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 	assert.NotNil(t, row.RevokedAt)
 	status := mcpStatus(t, env, rotated.AccessToken)
 	assert.Equal(t, http.StatusUnauthorized, status)
@@ -191,16 +191,16 @@ func TestReusingARotatedRefreshTokenRevokesTheGrant(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, newest.Code, "the newest refresh token died with the grant")
 }
 
-func TestRevokingTheConnectionKillsItsRefreshToken(t *testing.T) {
+func TestRevokingTheAgentConnectionKillsItsRefreshToken(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{
+	err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{
 		WorkspaceId: fixtures.VehementID,
-		ID:          siteapi.EntityId(fixtures.VehementOwnerConnectionID),
+		ID:          siteapi.EntityId(fixtures.VehementOwnerAgentConnectionID),
 	})
 	require.NoError(t, err)
 
-	status := mcpStatus(t, env, valsConnection)
+	status := mcpStatus(t, env, valsAgentConnection)
 	assert.Equal(t, http.StatusUnauthorized, status)
 	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
@@ -247,7 +247,7 @@ func TestRefreshRefusals(t *testing.T) {
 
 func TestAnExpiredRefreshTokenIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	row := connection(t, env, fixtures.VehementOwnerConnectionID)
+	row := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 	_, err := env.DB.OAuthRefreshToken.UpdateOneID(fixtures.VehementOwnerRefreshID).
 		SetExpiresAt(row.CreatedAt.Add(-time.Minute)).
 		Save(t.Context())

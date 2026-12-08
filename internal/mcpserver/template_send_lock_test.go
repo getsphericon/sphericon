@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// templateScopes are what a Connection that drafts Templates is granted: no send.
+// templateScopes are what an Agent connection that drafts Templates is granted: no send.
 var templateScopes = []apitokens.Scope{apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite}
 
 // sendTransactional sends a Transactional email of the Acme Template id through a hand-made token,
@@ -33,13 +33,13 @@ func renameSubject(t *testing.T, s *mcp.ClientSession, id int64) toolReply {
 	return call(t, s, "templates_update", map[string]any{"id": testhelper.ID(id), "revision": revision, "subject": "Changed by an agent"})
 }
 
-// A Template a Transactional send referenced is send-class over MCP (ADR 0132): a Connection without
+// A Template a Transactional send referenced is send-class over MCP (ADR 0132): an Agent connection without
 // mcp:send is refused when it edits it, with a refusal that names mcp:send. Fixture: Acme's
 // TemplateWithLink, which no send referenced before the test sends it.
-func TestAConnectionWithoutMCPSendCannotEditATemplateATransactionalSendReferenced(t *testing.T) {
+func TestAnAgentConnectionWithoutMCPSendCannotEditATemplateATransactionalSendReferenced(t *testing.T) {
 	env := testhelper.Setup(t)
 	sendTransactional(t, env, fixtures.TemplateWithLinkID)
-	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, templateScopes...))
+	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, templateScopes...))
 
 	res := renameSubject(t, s, fixtures.TemplateWithLinkID)
 
@@ -47,11 +47,11 @@ func TestAConnectionWithoutMCPSendCannotEditATemplateATransactionalSendReference
 	assert.Contains(t, res.Text, string(apitokens.ScopeMcpSend))
 }
 
-// The same Connection edits a Template no Transactional send referenced, and the tool stays listed.
-func TestAConnectionWithoutMCPSendEditsATemplateNoTransactionalSendReferenced(t *testing.T) {
+// The same Agent connection edits a Template no Transactional send referenced, and the tool stays listed.
+func TestAnAgentConnectionWithoutMCPSendEditsATemplateNoTransactionalSendReferenced(t *testing.T) {
 	env := testhelper.Setup(t)
 	sendTransactional(t, env, fixtures.TemplateWithLinkID)
-	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, templateScopes...))
+	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, templateScopes...))
 
 	res := renameSubject(t, s, fixtures.TemplateAuthoredID)
 
@@ -60,9 +60,9 @@ func TestAConnectionWithoutMCPSendEditsATemplateNoTransactionalSendReferenced(t 
 	assert.Contains(t, available, "templates_update")
 }
 
-// A hand-made API token, a Personal token and a Connection with mcp:send edit both a Template a
-// Transactional send referenced and one none did: the lock is a Connection's without mcp:send alone.
-func TestTheTransactionalTemplateLockSparesTokensAndAConnectionWithMCPSend(t *testing.T) {
+// A hand-made API token, a Personal token and an Agent connection with mcp:send edit both a Template a
+// Transactional send referenced and one none did: the lock is an Agent connection's without mcp:send alone.
+func TestTheTransactionalTemplateLockSparesTokensAndAnAgentConnectionWithMCPSend(t *testing.T) {
 	for name, bearer := range map[string]func(*testing.T, *testhelper.TestEnv) string{
 		"the Workspace's API token": func(t *testing.T, env *testhelper.TestEnv) string {
 			t.Helper()
@@ -72,9 +72,9 @@ func TestTheTransactionalTemplateLockSparesTokensAndAConnectionWithMCPSend(t *te
 			t.Helper()
 			return env.PersonalBearer(t, fixtures.OwnerJohnEmail, templateScopes...)
 		},
-		"a Connection with mcp:send": func(t *testing.T, env *testhelper.TestEnv) string {
+		"an Agent connection with mcp:send": func(t *testing.T, env *testhelper.TestEnv) string {
 			t.Helper()
-			return env.ConnectionBearer(t, fixtures.OwnerJohnEmail, append([]apitokens.Scope{apitokens.ScopeMcpSend}, templateScopes...)...)
+			return env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, append([]apitokens.Scope{apitokens.ScopeMcpSend}, templateScopes...)...)
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

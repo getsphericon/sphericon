@@ -66,11 +66,11 @@ func shownAuthors(r *siteapi.BroadcastReview) []shown {
 	})
 }
 
-// A Connection drafts a Broadcast, then a User changes one word in the app: the review lists both,
-// the Connection with the User it acts for and its client's self-declared name and host (ADR 0132).
-func TestTheReviewListsTheConnectionThatDraftedAndTheUserWhoEdited(t *testing.T) {
+// An Agent connection drafts a Broadcast, then a User changes one word in the app: the review lists both,
+// the Agent connection with the User it acts for and its client's self-declared name and host (ADR 0132).
+func TestTheReviewListsTheAgentConnectionThatDraftedAndTheUserWhoEdited(t *testing.T) {
 	env := testhelper.Setup(t)
-	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
+	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	created, err := env.ExternalWithToken(t, agent).BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
 		Name:      "Agent's draft",
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
@@ -87,23 +87,23 @@ func TestTheReviewListsTheConnectionThatDraftedAndTheUserWhoEdited(t *testing.T)
 
 	got := shownAuthors(reviewOf(t, env, id))
 	assert.Equal(t, []shown{
-		{Kind: siteapi.AuthorKindConnection, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName,
+		{Kind: siteapi.AuthorKindAgentConnection, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName,
 			TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example")},
 		{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(fixtures.OwnerJohnID), UserName: fixtures.OwnerJohnName},
 	}, got)
 }
 
-// A Personal token and a Connection each show as their own kind with their User, and the
+// A Personal token and an Agent connection each show as their own kind with their User, and the
 // Workspace's API token with its name and no User. One author writing twice is one author.
 func TestEachCredentialShowsAsItsOwnAuthor(t *testing.T) {
 	env := testhelper.Setup(t)
 	scopes := []apitokens.Scope{apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite}
 	personal := env.PersonalBearer(t, fixtures.MemberMaryEmail, scopes...)
-	connection := env.ConnectionBearer(t, fixtures.MemberMaryEmail, scopes...)
+	agentConnection := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, scopes...)
 	workspaceToken := env.ScopedBearer(t, scopes...)
 
 	renameOverAPI(t, env, personal, fixtures.BroadcastDraftID, "by a script")
-	renameOverAPI(t, env, connection, fixtures.BroadcastDraftID, "by an agent")
+	renameOverAPI(t, env, agentConnection, fixtures.BroadcastDraftID, "by an agent")
 	renameOverAPI(t, env, workspaceToken, fixtures.BroadcastDraftID, "by an integration")
 	renameOverAPI(t, env, personal, fixtures.BroadcastDraftID, "by a script again")
 
@@ -111,7 +111,7 @@ func TestEachCredentialShowsAsItsOwnAuthor(t *testing.T) {
 	mary := siteapi.NewOptEntityId(fixtures.MemberMaryID)
 	assert.Equal(t, []shown{
 		{Kind: siteapi.AuthorKindAPIToken, UserID: mary, UserName: fixtures.MemberMaryName, TokenName: "personal script"},
-		{Kind: siteapi.AuthorKindConnection, UserID: mary, UserName: fixtures.MemberMaryName, TokenName: "Fixture Connector",
+		{Kind: siteapi.AuthorKindAgentConnection, UserID: mary, UserName: fixtures.MemberMaryName, TokenName: "Fixture Connector",
 			ClientName: "Fixture Connector", ClientHost: siteapi.NilString{Null: true}},
 		{Kind: siteapi.AuthorKindAPIToken, TokenName: "actor-token"},
 	}, got)

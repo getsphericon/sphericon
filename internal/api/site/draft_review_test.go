@@ -32,9 +32,9 @@ func userAuthor(id int64, name string) shown {
 	return shown{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(siteapi.EntityId(id)), UserName: name}
 }
 
-// agentAuthor is Mary's Connection of the client "Example Agent" at agent.example, as a review shows it.
+// agentAuthor is Mary's Agent connection of the client "Example Agent" at agent.example, as a review shows it.
 var agentAuthor = shown{
-	Kind: siteapi.AuthorKindConnection, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName,
+	Kind: siteapi.AuthorKindAgentConnection, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName,
 	TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example"),
 }
 
@@ -79,13 +79,13 @@ func editRuleTriggers(t *testing.T, env *testhelper.TestEnv, email string, trigg
 	require.NoError(t, err)
 }
 
-// A Connection edits an Automation's draft over /api and a User edits a Step in the app: the
+// An Agent connection edits an Automation's draft over /api and a User edits a Step in the app: the
 // draft's review lists both, earliest first.
-func TestTheAutomationDraftReviewListsTheConnectionAndTheUserWhoEditedAStep(t *testing.T) {
+func TestTheAutomationDraftReviewListsTheAgentConnectionAndTheUserWhoEditedAStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
-	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	_, err := env.ExternalWithToken(t, agent).AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		Revision: externalapi.Revision(env.AutomationRevision(ctx, t, id)), Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ExternalTrigger("signup_by_agent")),
 	}, externalapi.AutomationsUpdateParams{ID: externalapi.EntityId(id)})
@@ -153,13 +153,13 @@ func TestRevertClearsTheAutomationDraftsAuthors(t *testing.T) {
 	assert.Empty(t, got.Authors)
 }
 
-// A Connection edits a Rule's Actions over /api and a User then changes only its Trigger events in
+// An Agent connection edits a Rule's Actions over /api and a User then changes only its Trigger events in
 // the app, which are rows of their own: the draft's review lists both.
-func TestTheRuleDraftReviewListsTheConnectionAndTheUserWhoChangedTheTriggers(t *testing.T) {
+func TestTheRuleDraftReviewListsTheAgentConnectionAndTheUserWhoChangedTheTriggers(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.RuleTagClickedID)
-	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	_, err := env.ExternalWithToken(t, agent).RulesUpdate(ctx, &externalapi.UpdateRuleInput{
 		Revision: externalapi.Revision(env.RuleRevision(ctx, t, id)),
 		Actions:  []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("tagged-by-agent")}},

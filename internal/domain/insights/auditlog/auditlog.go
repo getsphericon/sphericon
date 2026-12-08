@@ -56,8 +56,8 @@ type View struct {
 	UserAgent  *string
 }
 
-// Credential is the credential an entry's actor acted with: a session, a Personal token, a
-// Connection (with its client's self-declared name and, when its client id is a URL, host) or the
+// Credential is the credential an entry's actor acted with: a session, a Personal token, an
+// Agent connection (with its client's self-declared name and, when its client id is a URL, host) or the
 // Workspace's API token.
 type Credential struct {
 	Kind       string

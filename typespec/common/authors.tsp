@@ -13,8 +13,8 @@ enum AuthorKind {
   /** An API token: the Workspace's own, or a User's Personal token, shown with its User */
   api_token,
 
-  /** A Connection: an agent's client acting for a User, shown with that User and the client */
-  connection,
+  /** An Agent connection: an agent's client acting for a User, shown with that User and the client */
+  agent_connection,
 }
 
 /** The User an author is or acts for */
@@ -26,7 +26,7 @@ model AuthorUser {
   name: string;
 }
 
-/** The token an author wrote with: an API token, a Personal token or a Connection */
+/** The token an author wrote with: an API token, a Personal token or an Agent connection */
 model AuthorToken {
   /** The token's id; absent once the token was deleted */
   id?: EntityId;
@@ -35,7 +35,7 @@ model AuthorToken {
   name: string;
 }
 
-/** A Connection's client as it declared itself at the author's last write: nothing in it is checked */
+/** An Agent connection's client as it declared itself at the author's last write: nothing in it is checked */
 model AuthorClient {
   /** The client's self-declared name */
   @untrusted
@@ -51,13 +51,13 @@ model Author {
   /** What wrote it */
   kind: AuthorKind;
 
-  /** The User: a User in the app, the User of a Personal token or of a Connection; absent for the Workspace's API token */
+  /** The User: a User in the app, the User of a Personal token or of an Agent connection; absent for the Workspace's API token */
   user?: AuthorUser;
 
   /** The token: absent for a User in the app */
   token?: AuthorToken;
 
-  /** The client of a Connection; absent for any other kind */
+  /** The client of an Agent connection; absent for any other kind */
   client?: AuthorClient;
 
   /** The author's first write since the object was last approved, or since it was made for an object never approved (a segment, a template) */

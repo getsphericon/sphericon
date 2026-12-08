@@ -235,8 +235,8 @@ type awaitWindow struct {
 // satisfying is the one predicate an Event stored for the Contact satisfies the window by (ADR
 // 0124), read by the wake on the Event just recorded and by the timeout on every Event recorded:
 // matched by one of the awaited matchers, occurred within the window, made by a person (a machine
-// open or click never counts, ADR 0053), live (loaded history never counts), not written through a
-// Connection without mcp:send (its mark, ADR 0132: it may not start a send), not the Event that
+// open or click never counts, ADR 0053), live (loaded history never counts), not written through an
+// Agent connection without mcp:send (its mark, ADR 0132: it may not start a send), not the Event that
 // began the Enrollment, not one the Condition was false for when it was handled and, for a keyed
 // Enrollment, carrying none of the key or the Enrollment's value (ADR 0165), as an exit or goal
 // Event must.

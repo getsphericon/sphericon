@@ -1,7 +1,7 @@
 // Package knownhosts owns the Workspace's Known hosts (ADR 0132): the hosts it sent to in a send a
 // person confirmed. A Broadcast's Schedule or Send, or an Automation's or a Rule's Publish, by a
 // User in their session confirms the hosts its messages and HTTP calls reach, in its own
-// transaction; anything a token or a Connection did confirms none, so an agent
+// transaction; anything a token or an Agent connection did confirms none, so an agent
 // cannot make its own host familiar. The review of a send marks every other host new, but the
 // Workspace's own hosts, which count as known without a row: its Sending and Tracking domains, the
 // media host its uploaded pictures are served from and the Instance host.
@@ -50,7 +50,7 @@ type Reviewed struct {
 
 // Confirm makes the hosts known to the scoped Workspace, in the transaction of the send that
 // confirms them, when the scope's actor is a User in their session: their User is recorded with
-// each host first confirmed. Any other actor (a Personal token, a Connection, the Workspace's API
+// each host first confirmed. Any other actor (a Personal token, an Agent connection, the Workspace's API
 // token, a job) confirms nothing. A host already known keeps its row, and a URL decided per
 // recipient has no host to confirm.
 func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, hosts []contenthosts.Host) error {

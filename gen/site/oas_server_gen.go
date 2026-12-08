@@ -8,6 +8,18 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// SiteAgentConnectionsDelete implements SiteAgentConnections_delete operation.
+	//
+	// Revoke an Agent connection: the caller's own, or anyone's with members:manage.
+	//
+	// DELETE /workspaces/{workspaceId}/agent-connections/{id}
+	SiteAgentConnectionsDelete(ctx context.Context, params SiteAgentConnectionsDeleteParams) error
+	// SiteAgentConnectionsList implements SiteAgentConnections_list operation.
+	//
+	// List the Agent connections the caller may see: their own, or every member's with members:manage.
+	//
+	// GET /workspaces/{workspaceId}/agent-connections
+	SiteAgentConnectionsList(ctx context.Context, params SiteAgentConnectionsListParams) ([]SiteAgentConnectionResource, error)
 	// SiteAnalyticsClicksByLink implements SiteAnalytics_clicksByLink operation.
 	//
 	// Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link.
@@ -519,18 +531,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests
 	SiteConfirmationRequestsCreate(ctx context.Context, params SiteConfirmationRequestsCreateParams) (SiteConfirmationRequestsCreateRes, error)
-	// SiteConnectionsDelete implements SiteConnections_delete operation.
-	//
-	// Revoke a Connection: the caller's own, or anyone's with members:manage.
-	//
-	// DELETE /workspaces/{workspaceId}/connections/{id}
-	SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error
-	// SiteConnectionsList implements SiteConnections_list operation.
-	//
-	// List the Connections the caller may see: their own, or every member's with members:manage.
-	//
-	// GET /workspaces/{workspaceId}/connections
-	SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams) ([]SiteConnectionResource, error)
 	// SiteContactConsentsGet implements SiteContactConsents_get operation.
 	//
 	// Read the contact's consent on every Channel it has a Destination on: the Channel state, the
@@ -1009,9 +1009,9 @@ type Handler interface {
 	SiteMembershipsUpdate(ctx context.Context, req *SiteUpdateMembershipInput, params SiteMembershipsUpdateParams) (*SiteMembershipResource, error)
 	// SiteOAuthDecide implements SiteOAuth_decide operation.
 	//
-	// Approve or deny an OAuth authorization request as the signed-in user. Approving creates a Connection
-	// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
-	// lacks is refused (403 permission_required).
+	// Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent
+	// connection tied to the User's Membership, so any member may approve; a scope whose Permission the
+	// User's Role lacks is refused (403 permission_required).
 	//
 	// POST /oauth/authorization
 	SiteOAuthDecide(ctx context.Context, req *SiteOAuthDecisionInput) (*SiteOAuthDecisionResult, error)

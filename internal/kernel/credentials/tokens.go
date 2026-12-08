@@ -27,7 +27,7 @@ type Kind struct {
 
 // The kinds of credential the application issues.
 var (
-	// APIToken is a Workspace's API token, a Personal token or a Connection (ADR 0061).
+	// APIToken is a Workspace's API token, a Personal token or an Agent connection (ADR 0061).
 	APIToken = newKind("omtk")
 	// ServiceCredential is a credential of a service that calls the Service API.
 	ServiceCredential = newKind("smsc")

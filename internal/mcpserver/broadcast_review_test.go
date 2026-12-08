@@ -13,13 +13,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The review of a Broadcast is an authoring read (ADR 0132): a Connection without mcp:send reads it
+// The review of a Broadcast is an authoring read (ADR 0132): an Agent connection without mcp:send reads it
 // over MCP, and it reads as it does through /site and /api, its client's self-declared name and
-// host wrapped as data. Fixture: Acme's draft Broadcast, which a Connection of the client with a
+// host wrapped as data. Fixture: Acme's draft Broadcast, which an Agent connection of the client with a
 // host renames.
-func TestAConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *testing.T) {
+func TestAnAgentConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *testing.T) {
 	env := testhelper.Setup(t)
-	bearer := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
+	bearer := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	s := env.MCPClient(t, bearer)
 	read := call(t, s, "broadcasts_email_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID)})
 	require.False(t, read.IsError, read.Text)
@@ -32,7 +32,7 @@ func TestAConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *testing.
 
 	require.False(t, res.IsError, res.Text)
 	author := item(t, decode(t, res.Text), "authors", 0)
-	assert.Equal(t, "connection", author["kind"])
+	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
 	userInfo := object(t, author, "user")

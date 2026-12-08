@@ -25,7 +25,7 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
-import { Route as emailRoute } from '../../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
+import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { maxPageSize } from '../../../utils/bounds.ts'
 import { joinEmail, splitEmail } from '../../../utils/emailAddress.ts'
 import {
@@ -248,7 +248,7 @@ export const EmailBroadcastForm = withForm({
               {noDomain ? (
                 <Alert color="blue" variant="light">
                   {t(($) => $.broadcasts.fromNoDomain)}{' '}
-                  <AnchorLink to={emailRoute.to} params={{ workspaceId }}>
+                  <AnchorLink to={domainsRoute.to} params={{ workspaceId }}>
                     {t(($) => $.broadcasts.fromNoDomainLink)}
                   </AnchorLink>
                 </Alert>

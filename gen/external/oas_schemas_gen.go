@@ -2527,17 +2527,17 @@ func (s *AuditActorKind) UnmarshalText(data []byte) error {
 // The credential an audited change was made with, which tells an agent from a person.
 // Ref: #/components/schemas/AuditCredential
 type AuditCredential struct {
-	// What the actor acted with; a Personal token and a Connection act as their User.
+	// What the actor acted with; a Personal token and an Agent connection act as their User.
 	Kind AuditCredentialKind `json:"kind"`
 	// The token's id; null for a session.
 	TokenId NilString `json:"tokenId"`
 	// Name snapshot of the token taken when the entry was written; null for a session.
 	TokenName NilString `json:"tokenName"`
-	// A Connection's client name, as the client declared it when the entry was written; null for any other
-	// credential.
+	// An Agent connection's client name, as the client declared it when the entry was written; null for
+	// any other credential.
 	ClientName NilString `json:"clientName"`
-	// The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata
-	// Document; null for a dynamically registered client and any other credential.
+	// The host of an Agent connection client's id, known only when that id is the URL of a Client ID
+	// Metadata Document; null for a dynamically registered client and any other credential.
 	ClientHost NilString `json:"clientHost"`
 }
 
@@ -2596,10 +2596,10 @@ func (s *AuditCredential) SetClientHost(val NilString) {
 type AuditCredentialKind string
 
 const (
-	AuditCredentialKindSession       AuditCredentialKind = "session"
-	AuditCredentialKindPersonalToken AuditCredentialKind = "personal_token"
-	AuditCredentialKindConnection    AuditCredentialKind = "connection"
-	AuditCredentialKindAPIToken      AuditCredentialKind = "api_token"
+	AuditCredentialKindSession         AuditCredentialKind = "session"
+	AuditCredentialKindPersonalToken   AuditCredentialKind = "personal_token"
+	AuditCredentialKindAgentConnection AuditCredentialKind = "agent_connection"
+	AuditCredentialKindAPIToken        AuditCredentialKind = "api_token"
 )
 
 // AllValues returns all AuditCredentialKind values.
@@ -2607,7 +2607,7 @@ func (AuditCredentialKind) AllValues() []AuditCredentialKind {
 	return []AuditCredentialKind{
 		AuditCredentialKindSession,
 		AuditCredentialKindPersonalToken,
-		AuditCredentialKindConnection,
+		AuditCredentialKindAgentConnection,
 		AuditCredentialKindAPIToken,
 	}
 }
@@ -2619,7 +2619,7 @@ func (s AuditCredentialKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditCredentialKindPersonalToken:
 		return []byte(s), nil
-	case AuditCredentialKindConnection:
+	case AuditCredentialKindAgentConnection:
 		return []byte(s), nil
 	case AuditCredentialKindAPIToken:
 		return []byte(s), nil
@@ -2637,8 +2637,8 @@ func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
 	case AuditCredentialKindPersonalToken:
 		*s = AuditCredentialKindPersonalToken
 		return nil
-	case AuditCredentialKindConnection:
-		*s = AuditCredentialKindConnection
+	case AuditCredentialKindAgentConnection:
+		*s = AuditCredentialKindAgentConnection
 		return nil
 	case AuditCredentialKindAPIToken:
 		*s = AuditCredentialKindAPIToken
@@ -2850,12 +2850,12 @@ type AuthTokensDeleteNoContent struct{}
 type Author struct {
 	// What wrote it.
 	Kind AuthorKind `json:"kind"`
-	// The User: a User in the app, the User of a Personal token or of a Connection; absent for the
+	// The User: a User in the app, the User of a Personal token or of an Agent connection; absent for the
 	// Workspace's API token.
 	User OptAuthorUser `json:"user"`
 	// The token: absent for a User in the app.
 	Token OptAuthorToken `json:"token"`
-	// The client of a Connection; absent for any other kind.
+	// The client of an Agent connection; absent for any other kind.
 	Client OptAuthorClient `json:"client"`
 	// The author's first write since the object was last approved, or since it was made for an object
 	// never approved (a segment, a template).
@@ -2924,7 +2924,8 @@ func (s *Author) SetLastWriteAt(val Timestamp) {
 	s.LastWriteAt = val
 }
 
-// A Connection's client as it declared itself at the author's last write: nothing in it is checked.
+// An Agent connection's client as it declared itself at the author's last write: nothing in it is
+// checked.
 // Ref: #/components/schemas/AuthorClient
 type AuthorClient struct {
 	// The client's self-declared name.
@@ -2959,9 +2960,9 @@ func (s *AuthorClient) SetHost(val NilString) {
 type AuthorKind string
 
 const (
-	AuthorKindUser       AuthorKind = "user"
-	AuthorKindAPIToken   AuthorKind = "api_token"
-	AuthorKindConnection AuthorKind = "connection"
+	AuthorKindUser            AuthorKind = "user"
+	AuthorKindAPIToken        AuthorKind = "api_token"
+	AuthorKindAgentConnection AuthorKind = "agent_connection"
 )
 
 // AllValues returns all AuthorKind values.
@@ -2969,7 +2970,7 @@ func (AuthorKind) AllValues() []AuthorKind {
 	return []AuthorKind{
 		AuthorKindUser,
 		AuthorKindAPIToken,
-		AuthorKindConnection,
+		AuthorKindAgentConnection,
 	}
 }
 
@@ -2980,7 +2981,7 @@ func (s AuthorKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuthorKindAPIToken:
 		return []byte(s), nil
-	case AuthorKindConnection:
+	case AuthorKindAgentConnection:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2996,15 +2997,15 @@ func (s *AuthorKind) UnmarshalText(data []byte) error {
 	case AuthorKindAPIToken:
 		*s = AuthorKindAPIToken
 		return nil
-	case AuthorKindConnection:
-		*s = AuthorKindConnection
+	case AuthorKindAgentConnection:
+		*s = AuthorKindAgentConnection
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// The token an author wrote with: an API token, a Personal token or a Connection.
+// The token an author wrote with: an API token, a Personal token or an Agent connection.
 // Ref: #/components/schemas/AuthorToken
 type AuthorToken struct {
 	// The token's id; absent once the token was deleted.
@@ -4007,9 +4008,9 @@ type AutomationSkippedCounts struct {
 	// date was already set at their moment, which enroll no one; a date set after its occurrence counts
 	// nothing.
 	Missed int32 `json:"missed"`
-	// Occurrences of a date Trigger whose date was set through a Connection without mcp:send, which enroll
-	// no one while it stays so; a later write of another value without the mark may still enroll the same
-	// occurrence within 24 hours, which then counts as entered too.
+	// Occurrences of a date Trigger whose date was set through an Agent connection without mcp:send, which
+	// enroll no one while it stays so; a later write of another value without the mark may still enroll
+	// the same occurrence within 24 hours, which then counts as entered too.
 	SendLocked int32 `json:"sendLocked"`
 }
 
@@ -37332,8 +37333,9 @@ func (s *SkippedEntriesListOK) SetTotalPages(val int32) {
 // or `enrollment_ceiling` (the keyed automation's contact had 10 active enrollments, or 10 begun in a
 // day). An occurrence of a date Trigger (ADR 0126) is skipped as `active_enrollment` (an enrollment of
 // the contact was active at its moment), `missed` (it was reached 24 hours late or more while its date
-// was already set at its moment) or `send_locked` (its date was set through a Connection without
-// mcp:send; a later write of another value without the mark may still enroll it within 24 hours).
+// was already set at its moment) or `send_locked` (its date was set through an Agent connection
+// without mcp:send; a later write of another value without the mark may still enroll it within 24
+// hours).
 // Ref: #/components/schemas/SkippedEntryReason
 type SkippedEntryReason string
 

@@ -252,16 +252,16 @@ func TestPublishConfirmsOnlyTheHostsTheReviewListed(t *testing.T) {
 	assert.Equal(t, []string{"hooks.slack.com"}, known)
 }
 
-// The same Publish through a Connection with mcp:send, a Personal token or the Workspace's API
+// The same Publish through an Agent connection with mcp:send, a Personal token or the Workspace's API
 // token makes no host known (ADR 0132): an agent cannot make its own host familiar.
-func TestPublishByATokenOrAConnectionMakesNoHostKnown(t *testing.T) {
+func TestPublishByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 	scopes := []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish}
 	cases := []struct {
 		name   string
 		bearer func(env *testhelper.TestEnv) string
 	}{
-		{"a connection with mcp:send", func(env *testhelper.TestEnv) string {
-			return env.ConnectionBearer(t, fixtures.OwnerJohnEmail, append(scopes, apitokens.ScopeMcpSend)...)
+		{"an agent connection with mcp:send", func(env *testhelper.TestEnv) string {
+			return env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, append(scopes, apitokens.ScopeMcpSend)...)
 		}},
 		{"a personal token", func(env *testhelper.TestEnv) string {
 			return env.PersonalBearer(t, fixtures.OwnerJohnEmail, scopes...)

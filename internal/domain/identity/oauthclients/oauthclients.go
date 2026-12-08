@@ -4,8 +4,8 @@
 // User's consent records. The consent screen is a SPA route; the signed-in user's decision arrives
 // through the site API and is handled by [Module.Decide], which admits the User to the Workspace
 // the decision names first, as every operation of a Workspace is (admission, ADR 0061). A code is claimed by [ClaimCodeIn] only
-// after its own check of the client, the redirect URI and the PKCE verifier; exchanging it for a
-// Connection (ADR 0061), the API token the grant issues, and the Connection's refresh tokens are
+// after its own check of the client, the redirect URI and the PKCE verifier; exchanging it for an
+// Agent connection (ADR 0061), the API token the grant issues, and the Agent connection's refresh tokens are
 // internal/domain/identity/apitokens's (ADR 0110); the protocol's endpoints are the driver
 // internal/api/oauth.
 //
@@ -120,7 +120,7 @@ type Request struct {
 }
 
 // Decision is the signed-in user's answer to an authorization request. Admission is the request
-// made on the User's session, naming the Workspace the Connection will belong to.
+// made on the User's session, naming the Workspace the Agent connection will belong to.
 type Decision struct {
 	ClientID      string
 	RedirectURI   string

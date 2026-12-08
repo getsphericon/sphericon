@@ -4,7 +4,7 @@ namespace Sphericon;
 
 /**
  * The Permissions the operation needs (ADR 0061), as `x-required-permissions`: on /site its
- * caller's Role must hold them in the Workspace, `#[]` for any member; on /api a Connection's User
+ * caller's Role must hold them in the Workspace, `#[]` for any member; on /api an Agent connection's User
  * must, beyond the token's scopes.
  */
 extern dec requiresPermissions(
@@ -17,7 +17,7 @@ extern dec requiresPermissions(
  * from Role to Permissions lives in the server, and the client reads a Membership's
  * Permissions from its Workspace instead of computing them. */
 enum Permission {
-  /** Invitations, Roles, removal, others' Connections */
+  /** Invitations, Roles, removal, others' Agent connections */
   membersManage: "members:manage",
 
   /** The Audit log list and export */

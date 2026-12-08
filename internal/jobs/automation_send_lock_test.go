@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// An Event a write through a Connection without mcp:send published ends an Enrollment, and the
+// An Event a write through an Agent connection without mcp:send published ends an Enrollment, and the
 // automation.exited that ending publishes carries the mark: it enrolls no one in an Automation
 // triggered by it, which an unmarked exit does (ADR 0132). Fixture: Payment recovery, which
 // account_closed exits.

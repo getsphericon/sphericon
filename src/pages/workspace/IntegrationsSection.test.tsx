@@ -24,7 +24,7 @@ import type {
   SiteTwilioConfig,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
-import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
+import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'

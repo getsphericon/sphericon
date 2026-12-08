@@ -55,8 +55,8 @@ func externalRows(doc Document) ([]string, error) {
 	})(doc)
 }
 
-// ExternalPermissions is the map from an external operation to the Permissions a Connection's User
-// must hold in their current Role to call it (ADR 0061: a Connection can do what its scopes and
+// ExternalPermissions is the map from an external operation to the Permissions an Agent connection's User
+// must hold in their current Role to call it (ADR 0061: an Agent connection can do what its scopes and
 // its User's Role allow). An operation that mirrors a /site action gated by a Permission its
 // scopes do not already need to be granted declares `x-required-permissions`; one that declares
 // none has no entry. Every Permission named must be in the contract's Permission enum.
@@ -69,7 +69,7 @@ var ExternalPermissions = Table{
 		`"github.com/getsphericon/sphericon/internal/domain/identity/memberships"`,
 	},
 	Doc: []string{
-		"ExternalOperationPermissions names the Permissions a Connection's User must hold in their",
+		"ExternalOperationPermissions names the Permissions an Agent connection's User must hold in their",
 		"current Role to call an operation of the external API, as the contract declares them (ADR",
 		"0061). An API token of the Workspace has no User and skips them; an operation with no entry",
 		"needs none beyond its scopes.",

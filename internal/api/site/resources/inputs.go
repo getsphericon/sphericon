@@ -228,7 +228,7 @@ type Inputs interface {
 	ChannelStateChannelIn(source siteapi.ChannelStateChannel) channels.Channel
 	// goverter:enum:transform value
 	EngagementTrackingState(source siteapi.EngagementTrackingState) engagementtrackingconsent.State
-	// Where an email Broadcast's Test send goes. OnlyTo is a Connection's (ADR 0132), which /site has
+	// Where an email Broadcast's Test send goes. OnlyTo is an Agent connection's (ADR 0132), which /site has
 	// none of.
 	// goverter:ignore OnlyTo
 	EmailTestAddress(source *siteapi.SiteTestSendEmailBroadcastInput) outboundmessages.EmailTestAddress
@@ -244,7 +244,7 @@ type Inputs interface {
 	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
 	EmailBroadcastUpdate(source *siteapi.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput
 
-	// Where an SMS Broadcast's Test send goes. EmailOnly is a Connection's (ADR 0132), which /site
+	// Where an SMS Broadcast's Test send goes. EmailOnly is an Agent connection's (ADR 0132), which /site
 	// has none of.
 	// goverter:ignore EmailOnly
 	SMSTestAddress(source *siteapi.SiteTestSendSmsBroadcastInput) outboundmessages.SMSTestAddress

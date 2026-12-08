@@ -128,8 +128,8 @@ namespace Suppressions {
    * Idempotent: an already-suppressed destination keeps its existing entry and
    * reason. Lifting a suppression is not available through the API.
    */
-  // The suppressions:write scope needs suppressions:manage to be granted, and a
-  // Connection's User holds it on every request, as on /site (ADR 0061).
+  // The suppressions:write scope needs suppressions:manage to be granted, and an
+  // Agent connection's User holds it on every request, as on /site (ADR 0061).
   @post
   @requiresScopes(#[ApiTokenScope.suppressionsWrite])
   @effect(Effect.create)
