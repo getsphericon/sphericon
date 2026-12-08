@@ -205,7 +205,8 @@ func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 	}
 }
 
-// An invalid document is refused with the reason the renderer gives, which both surfaces show.
+// An invalid document is refused with the reason the check gives at the field's path, which both
+// surfaces show.
 func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 	t.Run("a Template's document of Email blocks", func(t *testing.T) {
 		env := testhelper.Setup(t)
@@ -220,10 +221,11 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 			Name: "x", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad),
 		})
 
-		want := problemDetail(t, siteErr)
-		assert.Contains(t, want, "level")
-		extDetail := problemDetail(t, extErr)
-		assert.Equal(t, want, extDetail)
+		want, wantDetail := problemErrors(t, siteErr), problemDetail(t, siteErr)
+		assert.Contains(t, want, "doc[0].props.level")
+		extErrors, extDetail := problemErrors(t, extErr), problemDetail(t, extErr)
+		assert.Equal(t, wantDetail, extDetail)
+		assert.Equal(t, want, extErrors)
 	})
 	t.Run("a Broadcast's document of Email blocks", testInvalidBroadcastContentReadsTheSameOnBothSurfaces)
 }
@@ -246,8 +248,9 @@ func testInvalidBroadcastContentReadsTheSameOnBothSurfaces(t *testing.T) {
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 
-	want := problemDetail(t, err1)
-	assert.Contains(t, want, "level")
-	extBroadcastDetail := problemDetail(t, err2)
-	assert.Equal(t, want, extBroadcastDetail)
+	want, wantDetail := problemErrors(t, err1), problemDetail(t, err1)
+	assert.Contains(t, want, "content.doc[0].props.level")
+	extErrors, extDetail := problemErrors(t, err2), problemDetail(t, err2)
+	assert.Equal(t, wantDetail, extDetail)
+	assert.Equal(t, want, extErrors)
 }
