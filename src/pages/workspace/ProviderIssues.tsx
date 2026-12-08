@@ -1,6 +1,5 @@
-import { Badge, Modal, Stack, Text } from '@mantine/core'
+import { Badge, HoverCard, Modal, Stack, Text } from '@mantine/core'
 import { IconInfoCircle } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CodeBlock } from '../../components/CodeBlock.tsx'
@@ -12,7 +11,8 @@ import type {
 
 interface Issue {
   title: string
-  body: ReactNode
+  body: string
+  hookUrl?: string
   color: 'red' | 'yellow'
 }
 
@@ -45,13 +45,8 @@ function useProviderIssues(record: SiteIntegrationResource) {
   if (config.kind === 'twilio' && !config.callbacksSet) {
     issues.push({
       title: t(($) => $.settings.integrations.twilioCallbacks.title),
-      body: (
-        <Stack gap="xs" align="flex-start">
-          <Text size="sm">{t(($) => $.settings.integrations.twilioCallbacks.body)}</Text>
-          <CodeBlock maw="100%">{record.hookUrl}</CodeBlock>
-          <CopyTextButton value={record.hookUrl} size="compact-sm" />
-        </Stack>
-      ),
+      body: t(($) => $.settings.integrations.twilioCallbacks.body),
+      hookUrl: record.hookUrl,
       color: 'yellow',
     })
   }
@@ -90,17 +85,30 @@ export function ProviderIssueBadge({
     return null
   }
   return (
-    <Badge
-      component="button"
-      type="button"
-      color={first.color}
-      variant="light"
-      aria-haspopup="dialog"
-      onClick={onOpen}
-      rightSection={<IconInfoCircle size={12} aria-hidden />}
+    <HoverCard
+      role="tooltip"
+      position="bottom-start"
+      width="min(22rem, calc(100vw - 2rem))"
+      interactive
     >
-      {first.title}
-    </Badge>
+      <HoverCard.Target>
+        <Badge
+          component="button"
+          type="button"
+          color={first.color}
+          variant="light"
+          styles={{ root: { cursor: 'pointer' } }}
+          aria-haspopup="dialog"
+          onClick={onOpen}
+          rightSection={<IconInfoCircle size={12} aria-hidden />}
+        >
+          {first.title}
+        </Badge>
+      </HoverCard.Target>
+      <HoverCard.Dropdown>
+        <Text size="sm">{first.body}</Text>
+      </HoverCard.Dropdown>
+    </HoverCard>
   )
 }
 
@@ -120,10 +128,16 @@ export function ProviderIssuesModal({
       title={t(($) => $.settings.integrations.issuesTitle, { name: record.name })}
     >
       <Stack>
-        {issues.map(({ title, body }) => (
+        {issues.map(({ title, body, hookUrl }) => (
           <Stack key={title} gap={4}>
             <Text fw={600}>{title}</Text>
-            {typeof body === 'string' ? <Text size="sm">{body}</Text> : body}
+            <Text size="sm">{body}</Text>
+            {hookUrl && (
+              <Stack gap="xs" align="flex-start">
+                <CodeBlock maw="100%">{hookUrl}</CodeBlock>
+                <CopyTextButton value={hookUrl} size="compact-sm" />
+              </Stack>
+            )}
           </Stack>
         ))}
       </Stack>
