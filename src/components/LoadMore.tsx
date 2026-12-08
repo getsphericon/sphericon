@@ -1,11 +1,11 @@
 import { Button, Stack } from '@mantine/core'
-import type { UseSuspenseInfiniteQueryResult } from '@tanstack/react-query'
+import type { UseInfiniteQueryResult } from '@tanstack/react-query'
 
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 
 interface LoadMoreProps {
   query: Pick<
-    UseSuspenseInfiniteQueryResult,
+    UseInfiniteQueryResult<unknown, unknown>,
     'error' | 'fetchNextPage' | 'hasNextPage' | 'isFetchingNextPage' | 'isFetchNextPageError'
   >
   label: string

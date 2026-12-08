@@ -8,23 +8,17 @@ import {
   EmptyState,
   Group,
   Modal,
-  SimpleGrid,
   Stack,
   Text,
   VisuallyHidden,
 } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
 import { useDisclosure } from '@mantine/hooks'
 import { IconDownload, IconHistory } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
-import {
-  hashKey,
-  useQuery,
-  useQueryClient,
-  useSuspenseInfiniteQuery,
-  useSuspenseQuery,
-} from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -32,15 +26,15 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { ActionOption } from '../../components/ActionName.tsx'
+import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
 import { CredentialNote } from '../../components/CredentialNote.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
-import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { ActiveTableFilters, ResetFiltersButton } from '../../components/TableFilters.tsx'
 import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -57,6 +51,7 @@ import type {
   AuditActor,
   AuditActorKind,
   AuditEntryResource,
+  SiteAuditFacets,
   SiteAuditRetention,
 } from '../../generated/site/types.gen.ts'
 import {
@@ -86,7 +81,6 @@ import type { AuditChipField, AuditFilter } from '../../utils/auditFilter.ts'
 import { boundsOf } from '../../utils/bounds.ts'
 import { dayOf, daysBefore } from '../../utils/datetime.ts'
 import { displayValue } from '../../utils/displayValue.ts'
-import { suspenseInfinite } from '../../utils/suspenseInfinite.ts'
 
 const PAGE_SIZE = 25
 const RETENTION_DAYS = boundsOf(zRetentionDays)
@@ -259,11 +253,21 @@ function auditEntriesOptions(
     path: { workspaceId },
     query: { ...auditQuery(filter, timeZone), limit: PAGE_SIZE },
   }
-  return suspenseInfinite(siteAuditListInfiniteOptions(options))
+  return siteAuditListInfiniteOptions(options)
 }
 
-// AuditEntries is the log narrowed by the filter, read a page at a time: the first under the
-// section's boundary, each next one beneath the rows already shown.
+// The first error of the log's own loads, not a next page's, which LoadMore shows beneath the rows.
+function loadError(
+  entries: { error: unknown; isFetchNextPageError: boolean },
+  facetsError: unknown,
+) {
+  return (entries.isFetchNextPageError ? null : entries.error) ?? facetsError
+}
+
+// AuditEntries is the log narrowed by the filter, read a page at a time, each next one beneath the
+// rows already shown, in the data grid with the filters in its toolbar. As in any table, the first
+// load is a skeleton, a changed filter keeps the rows shown under the grid's loading bar, and a
+// failed load is an alert above the grid (docs/standards/ui.md, "Lists and tables").
 function AuditEntries({
   workspaceId,
   filter,
@@ -271,21 +275,38 @@ function AuditEntries({
 }: FilterProps & { workspaceId: string }) {
   const { t } = useTranslation()
   const timeZone = useTimeZone()
-  const query = useSuspenseInfiniteQuery({
+  const query = useInfiniteQuery({
     ...auditEntriesOptions(workspaceId, filter, timeZone),
     // The empty cursor is the log's start.
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor ?? undefined,
+    placeholderData: keepPreviousData,
   })
-  const items = query.data.pages.flatMap((page) => page.items)
+  const facets = useQuery(siteAuditFacetsOptions({ path: { workspaceId } }))
   const { formatDateTime } = useFormat()
   const actorLabel = useActorLabel()
+  const error = loadError(query, facets.error)
+  if (isHidden(error)) {
+    return null
+  }
+  if (query.isPending || facets.isPending) {
+    return <TableSkeleton />
+  }
+  const items = query.data?.pages.flatMap((page) => page.items) ?? []
 
   return (
     <>
+      {error ? (
+        <ApiErrorAlert error={error} title={t(($) => $.settings.auditLog.loadError)} />
+      ) : null}
       {/* An entry with details opens them under its row, by a click on the row or its chevron,
           so the list stays scannable. Its actor and target narrow the log to their entries. */}
       <DataTable
+        striped
+        // Each column as wide as its values, so a time or an action is not cut off.
+        tableLayout="auto"
+        loading={query.isFetching && !query.isFetchingNextPage}
+        loadingVariant="bar"
         data={items}
         // By id, so an open entry stays open when the next page comes.
         getRowId={(entry) => entry.id}
@@ -350,7 +371,20 @@ function AuditEntries({
             ),
           },
         ]}
-      />
+      >
+        {/* The grid places its toolbar by the element's type, so it is a child of its own. */}
+        <DataGrid.Toolbar>
+          {facets.data ? (
+            <FilterBar
+              key={JSON.stringify([filter.from, filter.to])}
+              workspaceId={workspaceId}
+              facets={facets.data}
+              filter={filter}
+              onFilterChange={onFilterChange}
+            />
+          ) : null}
+        </DataGrid.Toolbar>
+      </DataTable>
       <LoadMore
         query={query}
         label={t(($) => $.settings.auditLog.loadMore)}
@@ -391,6 +425,7 @@ function AuditExportAction({ workspaceId, filter }: { workspaceId: string; filte
         <TableToolbarAction
           label={t(($) => $.settings.auditLog.exportCsv)}
           icon={<IconDownload size={16} />}
+          size="grid-toolbar"
           loading={loading}
           onClick={download}
         />
@@ -515,13 +550,20 @@ function PeriodInput({
 
   return (
     <DatePickerInput
+      // Not the grid toolbar's size: the picker hands its size to its calendar too, which has none
+      // by that name. xs is the nearest Mantine size.
       size="xs"
+      w={200}
+      miw={0}
       type="range"
       clearable
       valueFormat="L"
       // A label, not an aria-label: the button shows the period chosen (or "Any time"), and a name
       // set with aria-label that leaves that text out would differ from what a voice user reads.
       label={<VisuallyHidden>{t(($) => $.settings.auditLog.period)}</VisuallyHidden>}
+      // The label is inline-block, so even with its text hidden it holds a line above the input; as a
+      // block with nothing in flow it takes none, and the input sits level with the toolbar's others.
+      labelProps={{ display: 'block' }}
       placeholder={t(($) => $.settings.auditLog.anyTime)}
       presets={[
         { value: [today, today], label: t(($) => $.settings.auditLog.today) },
@@ -563,10 +605,15 @@ function FilterChips({ filter, onFilterChange }: FilterProps) {
   )
 }
 
-// FilterBar narrows the log by period, actor, action and target type, choosing among the
-// values that occur in the log; every change applies at once through the route's search, the
-// single owner of the filter.
-function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { workspaceId: string }) {
+// FilterBar is the grid's toolbar: it narrows the log by period, actor, action and target type,
+// choosing among the values that occur in the log (`facets`); every change applies at once through
+// the route's search, the single owner of the filter.
+function FilterBar({
+  workspaceId,
+  facets,
+  filter,
+  onFilterChange,
+}: FilterProps & { workspaceId: string; facets: SiteAuditFacets }) {
   const { t } = useTranslation()
   const timeZone = useTimeZone()
   const hasQuery = useLocation({ select: (location) => Boolean(location.searchStr) })
@@ -576,7 +623,6 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
   ])
   const actorLabel = useActorLabel()
   const actionLabel = useAuditActionLabel()
-  const facets = useSuspenseQuery(siteAuditFacetsOptions({ path: { workspaceId } })).data
   const kindLabels: Record<AuditActorKind, string> = {
     user: t(($) => $.settings.auditLog.kindUser),
     api_token: t(($) => $.settings.auditLog.kindApiToken),
@@ -596,54 +642,56 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
   })
 
   return (
-    <Group gap="xs" align="flex-end">
-      <SimpleGrid flex="1 1 40rem" cols={{ base: 1, sm: 2, lg: 4 }}>
-        <PeriodInput
-          range={range}
-          onChange={(next) => {
-            setRange(next)
-            const period = withPeriod(filter, next)
-            if (period) {
-              onFilterChange(period)
-            }
-          }}
-        />
-        <FilterSelect
-          searchable
-          clearable
-          aria-label={t(($) => $.settings.auditLog.actor)}
-          placeholder={t(($) => $.settings.auditLog.anyActor)}
-          data={actorGroups}
-          value={current}
-          onChange={(value) => onFilterChange(withActor(filter, value))}
-        />
-        <FilterSelect
-          searchable
-          clearable
-          aria-label={t(($) => $.settings.auditLog.action)}
-          placeholder={t(($) => $.settings.auditLog.anyAction)}
-          data={withCurrent(facets.actions, filter.action).map((value) => ({
-            value,
-            label: actionLabel(value),
-          }))}
-          filter={labelledActionFilter}
-          renderOption={({ option }) => <ActionOption action={option.value} label={option.label} />}
-          value={filter.action ?? null}
-          onChange={(value) => onFilterChange(withAction(filter, value))}
-        />
-        <FilterSelect
-          searchable
-          clearable
-          aria-label={t(($) => $.settings.auditLog.targetType)}
-          placeholder={t(($) => $.settings.auditLog.anyTarget)}
-          data={withCurrent(facets.targetTypes, filter.targetType)}
-          value={filter.targetType ?? null}
-          onChange={(value) => onFilterChange(withValue(filter, 'targetType', value))}
-        />
-      </SimpleGrid>
-      <Group gap="xs" flex="1 1 auto" miw={0} wrap="nowrap" justify="flex-end">
-        <FilterChips filter={filter} onFilterChange={onFilterChange} />
+    <Group gap="xs" w="100%">
+      <PeriodInput
+        range={range}
+        onChange={(next) => {
+          setRange(next)
+          const period = withPeriod(filter, next)
+          if (period) {
+            onFilterChange(period)
+          }
+        }}
+      />
+      <FilterSelect
+        size="grid-toolbar"
+        searchable
+        clearable
+        aria-label={t(($) => $.settings.auditLog.actor)}
+        placeholder={t(($) => $.settings.auditLog.anyActor)}
+        data={actorGroups}
+        value={current}
+        onChange={(value) => onFilterChange(withActor(filter, value))}
+      />
+      <FilterSelect
+        size="grid-toolbar"
+        searchable
+        clearable
+        aria-label={t(($) => $.settings.auditLog.action)}
+        placeholder={t(($) => $.settings.auditLog.anyAction)}
+        data={withCurrent(facets.actions, filter.action).map((value) => ({
+          value,
+          label: actionLabel(value),
+        }))}
+        filter={labelledActionFilter}
+        renderOption={({ option }) => <ActionOption action={option.value} label={option.label} />}
+        value={filter.action ?? null}
+        onChange={(value) => onFilterChange(withAction(filter, value))}
+      />
+      <FilterSelect
+        size="grid-toolbar"
+        searchable
+        clearable
+        aria-label={t(($) => $.settings.auditLog.targetType)}
+        placeholder={t(($) => $.settings.auditLog.anyTarget)}
+        data={withCurrent(facets.targetTypes, filter.targetType)}
+        value={filter.targetType ?? null}
+        onChange={(value) => onFilterChange(withValue(filter, 'targetType', value))}
+      />
+      <FilterChips filter={filter} onFilterChange={onFilterChange} />
+      <Group ml="auto" gap="xs" wrap="nowrap">
         <ResetFiltersButton
+          size="grid-toolbar"
           active={hasQuery || Boolean(range[0]) || Object.keys(auditQuery(filter)).length > 0}
           onClear={() => {
             setRange([null, null])
@@ -651,7 +699,10 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
           }}
         />
         <AuditExportAction workspaceId={workspaceId} filter={filter} />
-        <TableRefresh queryKey={auditEntriesOptions(workspaceId, filter, timeZone).queryKey} />
+        <TableRefresh
+          queryKey={auditEntriesOptions(workspaceId, filter, timeZone).queryKey}
+          size="grid-toolbar"
+        />
       </Group>
     </Group>
   )
@@ -699,7 +750,6 @@ export function AuditLogSection({
   onFilterChange: (filter: AuditFilter) => void
   canConfigureRetention: boolean
 }) {
-  const { t } = useTranslation()
   const probe = useQuery(siteAuditListOptions({ path: { workspaceId }, query: { limit: 1 } }))
   if (isHidden(probe.error)) {
     return null
@@ -709,27 +759,7 @@ export function AuditLogSection({
     <Box>
       <Stack>
         {canConfigureRetention ? <RetentionControl workspaceId={workspaceId} /> : null}
-        <QueryBoundary
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.settings.auditLog.loadError)}
-          renderError={(error) => (isHidden(error) ? null : undefined)}
-        >
-          <FilterBar
-            key={JSON.stringify([filter.from, filter.to])}
-            workspaceId={workspaceId}
-            filter={filter}
-            onFilterChange={onFilterChange}
-          />
-        </QueryBoundary>
-        {/* It starts over when the filter changes, so a filter that failed does not stay on screen. */}
-        <QueryBoundary
-          key={hashKey([filter])}
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.settings.auditLog.loadError)}
-          renderError={(error) => (isHidden(error) ? null : undefined)}
-        >
-          <AuditEntries workspaceId={workspaceId} filter={filter} onFilterChange={onFilterChange} />
-        </QueryBoundary>
+        <AuditEntries workspaceId={workspaceId} filter={filter} onFilterChange={onFilterChange} />
       </Stack>
     </Box>
   )
