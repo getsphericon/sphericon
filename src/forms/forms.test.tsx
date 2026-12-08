@@ -1,9 +1,11 @@
 import { Button } from '@mantine/core'
 import { expect, test } from 'vitest'
 import { cdp, userEvent } from 'vitest/browser'
+import { z } from 'zod'
 
 import { zConsentEvidence, zSiteUpdateContactInput } from '../generated/site/zod.gen.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
+import { SaveForm } from './SaveForm.tsx'
 import { showFieldErrors } from './showFieldErrors.ts'
 import { submitForm } from './submitForm.ts'
 import { useAppForm } from './useAppForm.ts'
@@ -319,6 +321,33 @@ test('Tab through an empty field never changed shows no error until the submit, 
 
   await expect.poll(() => submitters).toEqual([SAVE])
   await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
+})
+
+test("a SaveForm's Save shows the schema's error under a required field, not the browser's", async () => {
+  const sent: unknown[] = []
+  function SignIn() {
+    const form = useAppForm({
+      defaultValues: { email: '' },
+      validators: { onChange: z.object({ email: z.email('Enter a valid email address.') }) },
+      onSubmit: ({ value }) => {
+        sent.push(value)
+      },
+    })
+    return (
+      <SaveForm form={form} pending={false}>
+        <form.AppField name="email">
+          {(field) => <field.TextField label="Email" type="email" required />}
+        </form.AppField>
+        <Button type="submit">{SAVE}</Button>
+      </SaveForm>
+    )
+  }
+  const screen = await renderWithProviders(<SignIn />)
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(screen.getByText('Enter a valid email address.')).toBeVisible()
+  await expect.element(screen.getByLabelText(/^Email/)).toBeRequired()
+  expect(sent).toEqual([])
 })
 
 test('a NumberField hands the form a number as typed, and null while it is blank', async () => {
