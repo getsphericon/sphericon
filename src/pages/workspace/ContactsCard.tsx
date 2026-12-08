@@ -66,7 +66,7 @@ export function ContactsCard({
 
   return (
     <Stack component="section" gap="sm">
-      <PageHeader order={4} title={t(($) => $.overview.contacts.title)}>
+      <PageHeader order={3} title={t(($) => $.overview.contacts.title)}>
         <AnchorLink to={newPeopleRoute.to} params={{ workspaceId }} search={{ range }} size="sm">
           {t(($) => $.overview.contacts.report)}
         </AnchorLink>

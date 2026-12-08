@@ -68,7 +68,7 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
 
   return (
     <Stack component="section" gap="sm">
-      <Title order={4}>{t(($) => $.overview.revenue.title)}</Title>
+      <Title order={3}>{t(($) => $.overview.revenue.title)}</Title>
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
         <StatCard
           label={t(($) => $.overview.revenue.total)}

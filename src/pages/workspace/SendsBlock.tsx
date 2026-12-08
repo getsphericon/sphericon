@@ -157,7 +157,7 @@ export function SendsBlock({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
     <Stack component="section" gap="md">
-      <PageHeader order={4} title={t(($) => $.overview.sends.title)}>
+      <PageHeader order={3} title={t(($) => $.overview.sends.title)}>
         <Button.Group>
           {/* An automation and a broadcast are each created in a modal of its list, which a page
                 of another feature cannot open (easement.yml, web-pages): each Add leads to the

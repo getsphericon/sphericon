@@ -14,6 +14,7 @@ import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/ind
 import { AttentionSummary } from './AttentionSummary.tsx'
 import { FiguresBlock } from './FiguresBlock.tsx'
 import { RevenueBlock } from './RevenueBlock.tsx'
+import { SECTION_GAP } from './sectionGap.ts'
 import { SendsBlock } from './SendsBlock.tsx'
 import { SetupChecklist } from './SetupChecklist.tsx'
 
@@ -39,7 +40,7 @@ export function OverviewPage() {
   const navigate = useNavigate({ from: overviewRoute.fullPath })
 
   return (
-    <Stack gap="xl">
+    <Stack gap={SECTION_GAP}>
       <PageHeader title={t(($) => $.nav.overview)} />
       <AttentionSummary workspaceId={workspaceId} />
 

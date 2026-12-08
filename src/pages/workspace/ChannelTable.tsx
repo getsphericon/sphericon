@@ -104,6 +104,8 @@ export function ChannelTable({
     <Stack gap="md">
       <DataTable
         striped
+        // Each column as wide as its figures, so the line of the period before is not cut off.
+        tableLayout="auto"
         data={overview.channels}
         rowClick={{ link: channelReport }}
         columns={[

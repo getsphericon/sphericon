@@ -10,6 +10,7 @@ import { siteAnalyticsOverviewOptions } from '../../generated/site/@tanstack/rea
 import type { SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
 import { ChannelTable } from './ChannelTable.tsx'
 import { ContactsCard } from './ContactsCard.tsx'
+import { SECTION_GAP } from './sectionGap.ts'
 
 interface FiguresProps {
   workspaceId: string
@@ -36,16 +37,19 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
   }
 
   return (
-    <>
+    // The period control stays close to the sections it governs.
+    <Stack gap="md">
       {periodControl}
-      {hasChannels && (
-        <Stack component="section" gap="sm">
-          <PageHeader order={4} title={t(($) => $.overview.channels.title)} />
-          <ChannelTable overview={overview} workspaceId={workspaceId} range={range} />
-        </Stack>
-      )}
-      <ContactsCard workspaceId={workspaceId} range={range} overview={overview} />
-    </>
+      <Stack gap={SECTION_GAP}>
+        {hasChannels && (
+          <Stack component="section" gap="sm">
+            <PageHeader order={3} title={t(($) => $.overview.channels.title)} />
+            <ChannelTable overview={overview} workspaceId={workspaceId} range={range} />
+          </Stack>
+        )}
+        <ContactsCard workspaceId={workspaceId} range={range} overview={overview} />
+      </Stack>
+    </Stack>
   )
 }
 
