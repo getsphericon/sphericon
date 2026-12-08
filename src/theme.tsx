@@ -1,3 +1,4 @@
+import { CodeHighlight } from '@mantine/code-highlight'
 import {
   Anchor,
   createTheme,
@@ -40,6 +41,17 @@ export const theme = createTheme({
     },
   },
   components: {
+    // A block of code to paste elsewhere carries its own copy button, which shows only an icon:
+    // its name and the tooltip after a click are the app's words. A long line scrolls the block
+    // sideways, and a keyboard reaches that scroll through its focus (WCAG 2.1.1); CodeHighlight
+    // takes no props for its ScrollArea, so they go through the Styles API's attributes.
+    CodeHighlight: CodeHighlight.extend({
+      defaultProps: {
+        copyLabel: i18n.t(($) => $.settings.copy),
+        copiedLabel: i18n.t(($) => $.settings.copied),
+        attributes: { scrollarea: { viewportProps: { tabIndex: 0 } } },
+      },
+    }),
     // A link without a size of its own takes the size of the text it stands in (a table cell, an
     // Alert, a sentence); Mantine's Anchor otherwise sets the md size wherever it is.
     // A link is underlined: its color alone does not set it apart from the text around it in the

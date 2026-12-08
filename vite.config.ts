@@ -123,6 +123,8 @@ export default defineConfig({
       // (src/utils/dayjsLocale.ts): optimized up front, or the first use reloads the page.
       ...Object.keys(DAYJS_LOCALE_LOADERS).map((name) => `dayjs/locale/${name}.js`),
       'react-error-boundary',
+      // The code highlighter, a dynamic import of src/codeHighlight.ts: the same.
+      'shiki',
     ],
   },
   // Under Vitest browser mode the page loads @vite/client, which would try to open
