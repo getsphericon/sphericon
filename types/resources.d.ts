@@ -2819,8 +2819,8 @@ export default interface Resources {
           "telegram": "Telegram"
         },
         "configurationSetMissing": {
-          "body": "SES refuses every message this provider sends until the set exists, and a refused message is not sent again. Create the set in SES, or correct its name in the provider’s credentials and save them again.",
-          "title": "SES has no configuration set “{{set}}” for {{name}}"
+          "body": "SES refuses messages until the configuration set “{{set}}” exists. Create the set in SES or correct its name in the provider credentials. Messages already refused are not retried.",
+          "title": "Missing configuration set"
         },
         "create": "Connect provider",
         "createError": "Failed to save provider",
@@ -2898,6 +2898,7 @@ export default interface Resources {
           "title": "Inbound callbacks: {{name}}"
         },
         "inboxExplanation": "The Test inbox keeps every message it is given and delivers none. Read them on the Captured messages page. A workspace has one.",
+        "issuesTitle": "Provider issues: {{name}}",
         "loadError": "Failed to load providers",
         "makeDefault": "Set as default",
         "nameHint": "Leave blank to name it after the provider",
@@ -2921,11 +2922,8 @@ export default interface Resources {
           "perDayShort": "Per 24 h",
           "perSecond": "Max per second",
           "perSecondShort": "Per second",
-          "probationTitle": "{{names, list}}: the provider has put this account under review" | "{{names, list}}: the provider has put these accounts under review",
-          "probationWarning": "The provider reports the account on probation (SES enforcement status PROBATION). Mail still goes out, but if its bounce or complaint rate stays high, the provider may stop the account." | "The provider reports these accounts on probation (SES enforcement status PROBATION). Mail still goes out, but if the bounce or complaint rate of one stays high, the provider may stop it.",
-          "quotaUnavailableTitle": "{{names, list}}: the provider's send quota could not be read" | "{{names, list}}: the providers' send quotas could not be read",
+          "probationWarning": "The provider reports the account on probation (SES enforcement status PROBATION). Mail still goes out, but if its bounce or complaint rate stays high, the provider may stop the account.",
           "quotaUnavailableWarning": "Without the provider quota, only the limit you set applies (or none). Grant the ses:GetAccount permission to the access key; it is retried hourly and when you save the provider. Sending is not affected.",
-          "sandboxTitle": "{{names, list}}: the account is in the provider's sandbox" | "{{names, list}}: the accounts are in the provider's sandbox",
           "sandboxWarning": "In the SES sandbox, mail is delivered only to verified addresses, at most 200 messages a day. Request production access from AWS to send to your contacts.",
           "save": "Save limits",
           "saveError": "Failed to save the Provider limit",
@@ -2933,12 +2931,10 @@ export default interface Resources {
           "sentLast24h": "Sent in the last 24 h",
           "sourceManual": "Manual",
           "sourceProvider": "Provider",
-          "stoppedTitle": "{{names, list}}: the provider has stopped this account" | "{{names, list}}: the provider has stopped these accounts",
-          "stoppedWarning": "The provider has paused sending from this account (SES enforcement status SHUTDOWN), so mail through it is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly." | "The provider has paused sending from these accounts (SES enforcement status SHUTDOWN), so mail through them is on hold and nothing is lost. Resolve the issue with the provider: sending through an account resumes on its own once it reinstates it, as each account is checked hourly.",
+          "stoppedWarning": "The provider has paused sending from this account (SES enforcement status SHUTDOWN), so mail through it is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
           "title": "Provider limit",
           "unlimited": "Unlimited",
-          "unlimitedTitle": "{{names, list}} has no Provider limit" | "{{names, list}} have no Provider limit",
-          "unlimitedWarning": "Without a limit, mail is not paced, so a large send may be throttled or blocked by the provider. Set a limit that matches your provider account."
+          "unlimitedWarning": "Set a limit that matches your provider account. Without a limit, a large send may be throttled or blocked by the provider."
         },
         "providers": {
           "inbox": "Test inbox",
@@ -2960,7 +2956,7 @@ export default interface Resources {
         "title": "Providers",
         "twilioCallbacks": {
           "body": "sphericon could not set where Twilio posts replies and delivery reports for this sender. In the Twilio Console, paste this address as the inbound message webhook and the status callback, method POST. An alphanumeric sender ID receives no replies.",
-          "title": "Give Twilio the address of {{name}}"
+          "title": "Callbacks not configured"
         }
       },
       "linkIdentity": {

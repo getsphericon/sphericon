@@ -1,7 +1,6 @@
 import {
   Box,
   EmptyState,
-  Alert,
   Button,
   Group,
   Menu,
@@ -32,8 +31,6 @@ import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CodeBlock } from '../../components/CodeBlock.tsx'
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -63,7 +60,7 @@ import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
 import { InboundModal } from './InboundModal.tsx'
-import { useProviderLimitWarnings } from './providerLimit.ts'
+import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
 
@@ -139,7 +136,8 @@ function IntegrationsList({
   const listOptions = integrationsOptions(workspaceId)
   const { data } = useSuspenseQuery(listOptions)
   const records = channelFilter ? data.filter((record) => record.channel === channelFilter) : data
-  const warnings = useProviderLimitWarnings()
+  const [issuesId, setIssuesId] = useState<string | null>(null)
+  const selected = records.find((record) => record.id === issuesId)
   // A row opens the form of its credentials, which a manager reaches and an inbox has none of.
   const credentials = (record: SiteIntegrationResource) =>
     canManage && record.config.kind !== 'inbox'
@@ -159,64 +157,8 @@ function IntegrationsList({
       rows: records.filter((r) => r.channel === channel),
     }),
   )
-  // One alert per kind of warning, naming every provider it applies to, so a Workspace with
-  // several providers gets at most one block per kind.
-  const alerts = warnings.flatMap((copy) => {
-    const names = records
-      .filter((record) => record.providerLimit.warnings.includes(copy.warning))
-      .map((record) => record.name)
-    return names.length === 0 ? [] : [{ ...copy, names }]
-  })
-
   return (
     <>
-      {alerts.map(({ warning, color, title, body, names }) => (
-        <Alert key={warning} color={color} variant="light" title={title(names)} mb="sm">
-          {body(names.length)}
-        </Alert>
-      ))}
-
-      {records.map((record) =>
-        record.config.kind === 'twilio' && !record.config.callbacksSet ? (
-          <Alert
-            key={`callbacks-${record.id}`}
-            color="yellow"
-            variant="light"
-            title={t(($) => $.settings.integrations.twilioCallbacks.title, {
-              name: record.name,
-            })}
-            mb="sm"
-          >
-            <Stack gap="xs">
-              <Text variant="description" size="sm">
-                {t(($) => $.settings.integrations.twilioCallbacks.body)}
-              </Text>
-              <CodeBlock>{record.hookUrl}</CodeBlock>
-              <Group>
-                <CopyTextButton value={record.hookUrl} size="compact-sm" />
-              </Group>
-            </Stack>
-          </Alert>
-        ) : null,
-      )}
-
-      {records.map((record) =>
-        record.config.kind === 'ses' && record.config.configurationSetMissing ? (
-          <Alert
-            key={`configuration-set-${record.id}`}
-            color="yellow"
-            variant="light"
-            title={t(($) => $.settings.integrations.configurationSetMissing.title, {
-              name: record.name,
-              set: record.config.configurationSet,
-            })}
-            mb="sm"
-          >
-            {t(($) => $.settings.integrations.configurationSetMissing.body)}
-          </Alert>
-        ) : null,
-      )}
-
       {groups.map(({ channel, rows }) => (
         <Stack key={channel} gap="xs" mb="md">
           {!channelFilter && (groups.length > 1 || channel !== 'email') ? (
@@ -225,13 +167,19 @@ function IntegrationsList({
           <DataTable
             refreshQueryKey={listOptions.queryKey}
             data={rows}
+            getRowId={(record) => record.id}
             rowClick={{ link: credentials }}
             columns={[
               {
                 accessorKey: 'name',
                 header: t(($) => $.settings.integrations.nameLabel),
                 cell: ({ row: { original: record } }) => (
-                  <RowLink link={credentials(record)}>{record.name}</RowLink>
+                  <Stack gap={4} align="flex-start">
+                    <RowLink link={credentials(record)}>
+                      <span>{record.name}</span>
+                    </RowLink>
+                    <ProviderIssueBadge record={record} onOpen={() => setIssuesId(record.id)} />
+                  </Stack>
                 ),
               },
               {
@@ -254,7 +202,7 @@ function IntegrationsList({
                 accessorKey: 'providerLimit',
                 header: t(($) => $.settings.integrations.providerLimit.title),
                 cell: ({ row: { original: record } }) => (
-                  <ProviderLimitStatus status={record.providerLimit} withWarnings />
+                  <ProviderLimitStatus status={record.providerLimit} />
                 ),
               },
               {
@@ -319,24 +267,9 @@ function IntegrationsList({
           />
         </Stack>
       ))}
-    </>
-  )
-}
-
-function ProviderInstructions({ channel }: { channel: IntegrationChannel | undefined }) {
-  const { t } = useTranslation()
-  return (
-    <>
-      {!channel && (
-        <Text variant="description" c="dimmed" size="sm" mb="xs">
-          {t(($) => $.settings.integrations.description)}
-        </Text>
-      )}
-      {(!channel || channel === 'sms') && (
-        <Text variant="description" c="dimmed" size="sm" mb="md">
-          {t(($) => $.settings.integrations.carrierRegistration)}
-        </Text>
-      )}
+      {selected ? (
+        <ProviderIssuesModal record={selected} onClose={() => setIssuesId(null)} />
+      ) : null}
     </>
   )
 }
@@ -443,7 +376,11 @@ export function IntegrationsSection({
           ) : null}
         </PageHeader>
       )}
-      <ProviderInstructions channel={channelFilter} />
+      {!channelFilter && (
+        <Text variant="description" c="dimmed" size="sm" mb="xs">
+          {t(($) => $.settings.integrations.description)}
+        </Text>
+      )}
 
       <QueryBoundary
         fallback={<TableSkeleton />}

@@ -366,71 +366,23 @@ const update = (bodies: unknown[]) => handleSiteIntegrationsUpdate(recording(bod
 const saveCredentials = (bodies: unknown[]) =>
   handleSiteIntegrationsSaveCredentials(recording(bodies, limited))
 
-test('warns when an Integration has no Provider limit', async () => {
-  worker.use(...list([smtp]))
-  const screen = await render()
+test('a provider warning opens details for its row, including for a read-only member', async () => {
+  worker.use(...list([smtp, { ...limited, id: testId(2), name: 'Backup SMTP' }]))
+  const screen = await render(workspaceWith([]))
 
-  await expect.element(screen.getByText('Primary SMTP has no Provider limit')).toBeInTheDocument()
-  await expect.element(screen.getByText('Per second: Unlimited')).toBeInTheDocument()
-})
-
-test('warns once about all the Integrations that share a warning', async () => {
-  const backup: SiteIntegrationResource = {
-    ...smtp,
-    id: testId(2),
-    name: 'Backup SMTP',
-    isDefault: false,
-  }
-  worker.use(...list([smtp, backup]))
-  const screen = await render()
-
+  const row = screen.getByRole('row', { name: /Primary SMTP/ })
+  await expect.element(row.getByText('Per second: Unlimited')).toBeVisible()
   await expect
-    .element(screen.getByText('Primary SMTP and Backup SMTP have no Provider limit'))
-    .toBeInTheDocument()
+    .element(
+      screen.getByRole('row', { name: /Backup SMTP/ }).getByRole('button', { name: 'No limit' }),
+    )
+    .not.toBeInTheDocument()
+  await row.getByRole('button', { name: 'No limit' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Provider issues: Primary SMTP' })
   await expect
-    .element(screen.getByText('Without a limit, mail is not paced', { exact: false }))
-    .toBeInTheDocument()
-  await Promise.all(
-    ['Primary SMTP', 'Backup SMTP'].map(async (name) => {
-      const integration = screen.getByRole('row', { name: new RegExp(name) })
-      await expect.element(integration.getByText('No limit', { exact: true })).toBeVisible()
-    }),
-  )
-})
-
-test('puts a stopped account above the other warnings', async () => {
-  const stopped: SiteIntegrationResource = {
-    ...limited,
-    id: testId(3),
-    name: 'Amazon SES',
-    providerLimit: { ...limited.providerLimit, warnings: ['providerStopped'] },
-  }
-  worker.use(...list([smtp, stopped]))
-  const screen = await render()
-
-  // The order is what this test checks: the stopped account's warning comes first.
-  const titles = screen.getByText(/the provider has stopped this account|has no Provider limit/)
-  await expect
-    .element(titles.first())
-    .toHaveTextContent('Amazon SES: the provider has stopped this account')
-  await expect.element(titles.nth(1)).toHaveTextContent('Primary SMTP has no Provider limit')
-})
-
-test('warns when the provider send quota could not be read', async () => {
-  const ses: SiteIntegrationResource = {
-    ...limited,
-    name: 'Amazon SES',
-    providerLimit: { ...limited.providerLimit, warnings: ['providerQuotaUnavailable'] },
-  }
-  worker.use(...list([ses]))
-  const screen = await render()
-
-  await expect
-    .element(screen.getByText("Amazon SES: the provider's send quota could not be read"))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByText('Without the provider quota', { exact: false }))
-    .toBeInTheDocument()
+    .element(dialog.getByText(/Set a limit that matches your provider account/))
+    .toBeVisible()
+  await expectAccessible()
 })
 
 test('connects a provider with a Provider limit', async () => {
@@ -476,6 +428,35 @@ const postboxConfig = {
   configurationSet: '',
   configurationSetMissing: false,
 } as const
+
+test('a stopped provider leads with the hold and explains its other issues in the same dialog', async () => {
+  const ses: SiteIntegrationResource = {
+    ...limited,
+    id: testId(3),
+    name: 'Amazon SES',
+    provider: 'ses',
+    config: {
+      ...postboxConfig,
+      endpoint: '',
+      configurationSet: 'marketing',
+      configurationSetMissing: true,
+    },
+    providerLimit: {
+      ...limited.providerLimit,
+      warnings: ['providerQuotaUnavailable', 'providerStopped'],
+    },
+  }
+  worker.use(...list([smtp, ses]))
+  const screen = await render()
+  await screen
+    .getByRole('row', { name: /Amazon SES/ })
+    .getByRole('button', { name: 'Stopped' })
+    .click()
+  const dialog = screen.getByRole('dialog', { name: 'Provider issues: Amazon SES' })
+  await expect.element(dialog.getByText(/the provider has paused sending/i)).toBeVisible()
+  await expect.element(dialog.getByText(/configuration set “marketing”/)).toBeVisible()
+  await expect.element(dialog.getByText(/without the provider quota/i)).toBeVisible()
+})
 
 test('an SES-compatible service keeps both values: the refusal of a blank shows on its field', async () => {
   const postbox: SiteIntegrationResource = { ...limited, provider: 'ses', config: postboxConfig }
@@ -1152,8 +1133,9 @@ test('connects a Twilio account with an API key, its Auth Token kept apart, and 
   )
   const screen = await render()
 
-  await expect.element(screen.getByText(/10DLC/)).toBeInTheDocument()
+  await expect.element(screen.getByText(/10DLC/)).not.toBeInTheDocument()
   await connect(screen, 'Twilio', async (dialog) => {
+    await expect.element(dialog.getByText(/10DLC/)).toBeVisible()
     await dialog.getByLabelText(/^Account SID/).fill(' AC-test-account ')
     await dialog.getByLabelText(/^API key SID/).fill('SK-test-key')
     await dialog.getByLabelText(/^API key secret/).fill('keysecret')
@@ -1308,11 +1290,12 @@ test('a Twilio sender whose callbacks sphericon could not set shows the address 
   worker.use(...list([twilioAccount, alphanumeric]))
   const screen = await render()
 
-  await expect
-    .element(screen.getByText('Give Twilio the address of Alphanumeric'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('https://app.test/hooks/omik_alpha')).toBeInTheDocument()
-  await expect.element(screen.getByText('https://app.test/hooks/omik_sms')).not.toBeInTheDocument()
+  const row = screen.getByRole('row', { name: /Alphanumeric/ })
+  await row.getByRole('button', { name: 'Callbacks not configured' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Provider issues: Alphanumeric' })
+  await expect.element(dialog.getByText(alphanumeric.hookUrl)).toBeVisible()
+  await expect.element(dialog.getByRole('button', { name: 'Copy' })).toBeVisible()
+  await expect.element(dialog.getByText(twilioAccount.hookUrl)).not.toBeInTheDocument()
 })
 
 test("a Twilio account's inbound settings rotate its Auth Token with no Preset to choose", async () => {

@@ -6,7 +6,6 @@ import type {
   ProviderLimitValue,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useProviderLimitWarnings } from './providerLimit.ts'
 
 function LimitLine({ label, value }: { label: string; value: ProviderLimitValue }) {
   const { t } = useTranslation()
@@ -31,32 +30,13 @@ function LimitLine({ label, value }: { label: string; value: ProviderLimitValue 
 }
 
 // The effective Provider limit of an Integration, where each ceiling comes from and
-// the last 24 hours of usage (a bar against the daily ceiling when there is one). withWarnings
-// labels the row with its warnings, which the alerts above the list explain.
-export function ProviderLimitStatus({
-  status,
-  withWarnings = false,
-}: {
-  status: ProviderLimitStatusValue
-  withWarnings?: boolean
-}) {
+// the last 24 hours of usage (a bar against the daily ceiling when there is one).
+export function ProviderLimitStatus({ status }: { status: ProviderLimitStatusValue }) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
-  const flagged = useProviderLimitWarnings().filter(
-    (copy) => withWarnings && status.warnings.includes(copy.warning),
-  )
   const daily = status.perDay.limit
   return (
     <Stack gap={4}>
-      {flagged.length === 0 ? null : (
-        <Group gap={4}>
-          {flagged.map(({ warning, color, badge }) => (
-            <Badge key={warning} size="xs" variant="light" color={color}>
-              {badge}
-            </Badge>
-          ))}
-        </Group>
-      )}
       <LimitLine
         label={t(($) => $.settings.integrations.providerLimit.perSecondShort)}
         value={status.perSecond}
