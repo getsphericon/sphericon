@@ -1,11 +1,17 @@
-import { Checkbox, Input, ScrollArea, Stack } from '@mantine/core'
+import { Checkbox, Input, ScrollArea, Stack, Text, TextInput } from '@mantine/core'
+import { IconSearch } from '@tabler/icons-react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useBoundField } from '../../forms/useBoundField.ts'
 
 // ScopePicker offers api token scopes ("resource:action") grouped by resource: a checkbox per
-// resource that selects or clears all its actions, with the actions nested under it. The list
-// scrolls on its own, so the form's button stays in view; an error shows under it.
+// resource that selects or clears all its actions, with the actions nested under it. A filter above
+// the list keeps the scopes whose "resource:action" holds the text typed, and a resource's checkbox
+// then selects or clears the actions shown; the scopes picked stay picked while hidden. The list
+// scrolls on its own, so the form's button stays in view, and keeps its height while the filter
+// narrows it, so the form under it does not move as one types; an error shows under it.
 export function ScopePicker<Scope extends string>({
   label,
   options,
@@ -19,7 +25,11 @@ export function ScopePicker<Scope extends string>({
   onChange: (scopes: Scope[]) => void
   error?: ReactNode
 }) {
-  const groups = Object.entries(Object.groupBy(options, (scope) => scope.split(':')[0] ?? scope))
+  const { t } = useTranslation()
+  const [query, setQuery] = useState('')
+  const needle = query.trim().toLowerCase()
+  const shown = options.filter((scope) => scope.includes(needle))
+  const groups = Object.entries(Object.groupBy(shown, (scope) => scope.split(':')[0] ?? scope))
   const selected = new Set(value)
 
   const toggle = (scopes: Scope[], on: boolean) => {
@@ -30,8 +40,23 @@ export function ScopePicker<Scope extends string>({
 
   return (
     <Input.Wrapper label={label} error={error}>
-      <ScrollArea.Autosize mah={320} mt="xs" type="auto" scrollFade="y">
+      <TextInput
+        mt="xs"
+        aria-label={t(($) => $.settings.scopePicker.filter)}
+        placeholder={t(($) => $.settings.scopePicker.filter)}
+        leftSection={<IconSearch size={16} />}
+        value={query}
+        onChange={(event) => setQuery(event.currentTarget.value)}
+        rightSection={query ? <Input.ClearButton onClick={() => setQuery('')} /> : undefined}
+        rightSectionPointerEvents="auto"
+      />
+      <ScrollArea h={320} mt="xs" type="auto" scrollFade="y">
         <Stack gap="xs">
+          {groups.length === 0 ? (
+            <Text size="sm" c="dimmed">
+              {t(($) => $.settings.scopePicker.noMatch)}
+            </Text>
+          ) : null}
           {groups.map(([resource, scopes = []]) => {
             const count = scopes.filter((scope) => selected.has(scope)).length
             return (
@@ -59,7 +84,7 @@ export function ScopePicker<Scope extends string>({
             )
           })}
         </Stack>
-      </ScrollArea.Autosize>
+      </ScrollArea>
     </Input.Wrapper>
   )
 }

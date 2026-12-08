@@ -3179,6 +3179,10 @@
       "windowLabel": "Attribution window (days)"
     },
     "saved": "Workspace updated",
+    "scopePicker": {
+      "filter": "Filter scopes",
+      "noMatch": "No scopes match"
+    },
     "scopesCount_one": "{{count, number}} scope",
     "scopesCount_other": "{{count, number}} scopes",
     "sendCap": {
