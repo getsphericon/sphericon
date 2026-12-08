@@ -104,8 +104,9 @@ tables and controls use the width their layout provides.
   compact chevron with the resource-specific label in its tooltip and accessible name. When the
   title and controls need more than one line, the controls wrap below the title with their labels
   visible. `DraftControls` draws Publish and Revert and takes the rest of the group as its children.
-  The menu holds what is rare (an export of the resource's data), a stop that asks first
-  (Deactivate of a Rule, not red: Publish resumes it) and every destructive action
+  The menu holds what is rare (an export of the resource's data, Archive and Restore), a stop
+  that asks first (Deactivate of a Rule or an Automation, not red: Publish resumes it) and every
+  destructive action
   (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:
   the menu then holds it alone.
@@ -236,6 +237,9 @@ prerequisite the person can meet on the same page stays enabled and shows what i
 review, whose error marks the checklist row of the audience, and Schedule with no time marks the
 Send row. An operation on the stored content (Publish, Revert, Send now, Schedule) is disabled
 while the form holds an edit, and the Save beside it is the next step ("Editors").
+An action with nothing to act on yet stays in view and says when it is available: Publish with no
+changes looks disabled and its tooltip reads "Available when there are changes to publish"
+(`DraftActions`, `data-disabled` rather than `disabled`, so the tooltip shows on hover and focus).
 [Disabled and read-only states](https://cloudscape.design/patterns/general/disabled-and-read-only-states/).
 
 ## Scheduling

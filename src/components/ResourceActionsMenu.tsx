@@ -15,21 +15,30 @@ export function ResourceActionsMenu({
   children: ReactNode
 }) {
   const chevron = <IconChevronDown size={14} aria-hidden />
-  return (
-    <Menu position="bottom-end">
-      <Menu.Target>
-        {hasPrimaryAction ? (
-          <Tooltip label={label}>
-            <Button {...headerControl} px={8} aria-label={label}>
-              {chevron}
-            </Button>
-          </Tooltip>
-        ) : (
+  if (!hasPrimaryAction) {
+    return (
+      <Menu position="bottom-end">
+        <Menu.Target>
           <Button {...headerControl} rightSection={chevron}>
             {label}
           </Button>
-        )}
-      </Menu.Target>
+        </Menu.Target>
+        <Menu.Dropdown miw={160}>{children}</Menu.Dropdown>
+      </Menu>
+    )
+  }
+  // The Tooltip wraps Menu.Target, not the Button: Menu.Target puts the menu button's attributes
+  // (aria-haspopup, aria-expanded, aria-controls, id) on its child, and a Tooltip there would pass
+  // them to its floating label instead of the Button.
+  return (
+    <Menu position="bottom-end">
+      <Tooltip label={label}>
+        <Menu.Target>
+          <Button {...headerControl} px={8} aria-label={label}>
+            {chevron}
+          </Button>
+        </Menu.Target>
+      </Tooltip>
       <Menu.Dropdown miw={160}>{children}</Menu.Dropdown>
     </Menu>
   )

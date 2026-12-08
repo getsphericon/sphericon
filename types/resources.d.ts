@@ -440,6 +440,7 @@ export default interface Resources {
       "websiteUrl": "https://getsphericon.com"
     },
     "automations": {
+      "actions": "Automation actions",
       "addAutomation": "Add automation",
       "addPath": "Add path",
       "applyTagNodeDescription": "Add a tag to the contact",
@@ -1849,6 +1850,7 @@ export default interface Resources {
       "value": "Value"
     },
     "draft": {
+      "nothingToPublish": "Available when there are changes to publish",
       "pending": "Unpublished changes",
       "publish": "Publish",
       "revert": "Revert",

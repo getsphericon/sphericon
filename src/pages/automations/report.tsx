@@ -22,6 +22,7 @@ import { Route as automationsReportRoute } from '../../routes/workspaces/$worksp
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { enrollmentsListQuery } from '../../utils/listQueries.ts'
+import { AutomationActionsMenu } from './AutomationActionsMenu.tsx'
 import { AutomationHeader } from './AutomationHeader.tsx'
 import { AutomationReport } from './AutomationReport.tsx'
 import { automationDraftActions } from './draftActions.ts'
@@ -240,8 +241,11 @@ function AutomationReportContent() {
         automation={automation}
         details={automation.live ? <LiveVersionLine version={automation.live} /> : null}
       >
-        {/* An archived automation is read-only until it is unarchived (ADR 0100). */}
-        {automation.archivedAt ? null : (
+        {/* An archived automation is read-only until it is unarchived (ADR 0100): its menu's
+            Restore is the one action left. */}
+        {automation.archivedAt ? (
+          <AutomationActionsMenu workspaceId={workspaceId} automation={automation} />
+        ) : (
           <DraftControls
             workspaceId={workspaceId}
             resource={automation}
@@ -258,6 +262,7 @@ function AutomationReportContent() {
             <EditLink
               target={{ to: automationsEditRoute.to, params: { workspaceId, automationId } }}
             />
+            <AutomationActionsMenu workspaceId={workspaceId} automation={automation} />
           </DraftControls>
         )}
       </AutomationHeader>

@@ -3,10 +3,13 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteAutomationReportsGet,
+  handleSiteAutomationsArchive,
+  handleSiteAutomationsDeactivate,
   handleSiteAutomationsGet,
   handleSiteAutomationsPublish,
   handleSiteAutomationsReview,
   handleSiteAutomationsRevert,
+  handleSiteAutomationsUnarchive,
   handleSiteEnrollmentsList,
   handleSiteIntegrationsGet,
   handleSiteWorkspacesList,
@@ -598,6 +601,70 @@ test('a draft above the live version is marked pending, and Publish makes it liv
   await expect.poll(() => published).toEqual([testId(1)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
   await expect.element(screen.getByText('Unpublished changes')).not.toBeInTheDocument()
+})
+
+// The page's menu holds what its row offers besides Publish and Edit (docs/standards/ui.md, "Page
+// header"): Deactivate, which asks first, and Archive, which acts at once.
+test('the automation actions menu deactivates after a confirmation and archives at once', async () => {
+  const deactivated: string[] = []
+  const archived: string[] = []
+  let current = PUBLISHED
+  worker.use(
+    handleSiteAutomationsGet(() => HttpResponse.json(current)),
+    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
+    handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteAutomationsDeactivate(({ params }) => {
+      deactivated.push(params.id)
+      current = { ...PUBLISHED, status: 'inactive' }
+      return HttpResponse.json(current)
+    }),
+    handleSiteAutomationsArchive(({ params }) => {
+      archived.push(params.id)
+      current = { ...current, archivedAt: TIMESTAMPS.updatedAt }
+      return HttpResponse.json(current)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+  await expect.element(screen.getByRole('button', { name: 'Deactivate' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Automation actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  expect(deactivated).toEqual([])
+  await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
+  await expect.poll(() => deactivated).toEqual([testId(1)])
+  await expect.element(screen.getByText('Automation deactivated')).toBeInTheDocument()
+
+  await screen.getByRole('button', { name: 'Automation actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Deactivate' })).not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Archive' }).click()
+  await expect.poll(() => archived).toEqual([testId(1)])
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+})
+
+// An archived Automation is read-only: Restore is the one action of its page, so the menu stands
+// alone with its label (docs/standards/ui.md, "Page header").
+test('an archived automation offers Restore alone, in a menu that shows its label', async () => {
+  const restored: string[] = []
+  let current: SiteAutomationResource = { ...PUBLISHED, archivedAt: TIMESTAMPS.updatedAt }
+  worker.use(
+    handleSiteAutomationsGet(() => HttpResponse.json(current)),
+    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
+    handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteAutomationsUnarchive(({ params }) => {
+      restored.push(params.id)
+      current = { ...current, archivedAt: null }
+      return HttpResponse.json(current)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Automation actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Restore' }).click()
+  await expect.poll(() => restored).toEqual([testId(1)])
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
 })
 
 test('Revert drops the draft', async () => {
