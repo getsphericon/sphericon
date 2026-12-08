@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { onTestFinished, expect, test } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 
 import {
@@ -11,6 +11,7 @@ import {
   handleSiteTemplatesUpdate,
 } from '../../generated/site/msw.gen.ts'
 import { zSiteEmailTemplateResource } from '../../generated/site/zod.gen.ts'
+import { i18n } from '../../i18n.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -86,11 +87,12 @@ const EMAIL_BLOCKS = [
   'Image',
   'Divider',
   'Button',
+  'Emoji',
 ]
-const LEFT_OUT = ['Heading 4', 'Table', 'Code Block', 'Check List', 'Video', 'Emoji']
+const LEFT_OUT = ['Heading 4', 'Table', 'Code Block', 'Check List', 'Video']
 
-// The "/" menu offers the Email blocks and nothing else (ADR 0218), the button among them; a button
-// comes with its text, since a save refuses a button without one.
+// The "/" menu offers the Email blocks and nothing else (ADR 0218), the button among them, and
+// BlockNote's emoji; a button comes with its text, since a save refuses a button without one.
 test('the "/" menu offers the Email blocks, and a button goes in with its text', async () => {
   const { screen, bodies } = await openEditor()
   await newLine(screen)
@@ -115,6 +117,46 @@ test('the "/" menu offers the Email blocks, and a button goes in with its text',
         props: expect.objectContaining({ text: 'Learn more' }),
       }),
     )
+})
+
+// An emoji is text: BlockNote's picker, opened by ":", puts it into the message (ADR 0218).
+test('an emoji picked after ":" is saved in the text', async () => {
+  const { screen, bodies } = await openEditor()
+  await newLine(screen)
+  await userEvent.keyboard(':rocket')
+  await screen.getByText('🚀', { exact: true }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => JSON.stringify(savedBlocks(bodies))).toContain('🚀')
+})
+
+// A block's text is aligned left, center, right or justified from the formatting toolbar (ADR 0218).
+test('the formatting toolbar justifies a block', async () => {
+  const { screen, bodies } = await openEditor()
+  await screen.getByText('Hello there').click({ clickCount: 3 })
+  await screen.getByRole('button', { name: 'Justify text' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => savedBlocks(bodies))
+    .toContainEqual(
+      expect.objectContaining({
+        props: expect.objectContaining({ textAlignment: 'justify' }),
+      }),
+    )
+})
+
+// BlockNote's own interface text is in the app's language (ADR 0218): its menus speak it.
+test("the editor's menus are in the app's language", async () => {
+  await i18n.changeLanguage('de')
+  onTestFinished(async () => {
+    await i18n.changeLanguage('en')
+  })
+  const { screen } = await openEditor()
+  await newLine(screen)
+  await userEvent.keyboard('/')
+
+  await expect.element(screen.getByRole('option', { name: /^Zitat/ })).toBeVisible()
 })
 
 // "{{" offers the merge tags of email, and the one picked goes in as a variable, which the server
@@ -321,5 +363,5 @@ test('a refused Preview shows the reasons the server gave', async () => {
   const alert = screen.getByRole('alert')
   await expect.element(alert.getByText(/The heading level is not one of 1, 2 or 3/)).toBeVisible()
   await expect.element(alert.getByText(/The accent color is not a hex color/)).toBeVisible()
-  await expect.element(alert).not.toHaveTextContent(/doc\[0\]/)
+  await expect.element(alert.getByText(/doc\[0\]/)).not.toBeInTheDocument()
 })

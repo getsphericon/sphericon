@@ -12,20 +12,25 @@ import {
 import type {
   BlockNoteEditor,
   BlockSchema,
+  Dictionary,
   InlineContentSchema,
   PartialBlock,
   StyleSchema,
 } from '@blocknote/core'
-import { en } from '@blocknote/core/locales'
+import * as locales from '@blocknote/core/locales'
 import { BlockNoteView } from '@blocknote/mantine'
 import type { Theme } from '@blocknote/mantine'
 import {
   BlockNoteContext,
   createReactBlockSpec,
   createReactInlineContentSpec,
+  FormattingToolbar,
+  FormattingToolbarController,
   getDefaultReactSlashMenuItems,
+  getFormattingToolbarItems,
   SideMenuController,
   SuggestionMenuController,
+  TextAlignButton,
   useCreateBlockNote,
 } from '@blocknote/react'
 import type { DefaultReactSuggestionItem } from '@blocknote/react'
@@ -297,6 +302,22 @@ function theme(style: MessageStyle): Theme {
   }
 }
 
+// BlockNote's dictionaries by language; the editor's interface text is the one of the app's
+// language, or English for a language BlockNote has none for.
+const DICTIONARIES: Partial<Record<string, Dictionary>> = locales
+
+// BlockNote's toolbar aligns a block left, center or right; the Email blocks align it justified too
+// (ADR 0218), with BlockNote's own button, after the right one.
+function formattingToolbarItems() {
+  const items = getFormattingToolbarItems()
+  const right = items.findIndex((item) => item.key === 'textAlignRightButton')
+  return items.toSpliced(
+    right + 1,
+    0,
+    <TextAlignButton textAlignment="justify" key="textAlignJustifyButton" />,
+  )
+}
+
 export interface EmailBlocksEditorProps {
   // The message's document as stored, or null for a message with nothing written yet.
   initial: EmailDocument | null
@@ -317,16 +338,15 @@ export function EmailBlocksEditor({
   variables,
   upload,
 }: EmailBlocksEditorProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const scheme = useComputedColorScheme('light')
-  // English is the app's one language (src/i18n.ts), and BlockNote's own strings are its English.
-  const dictionary = useMemo(
-    () => ({
-      ...en,
-      placeholders: { ...en.placeholders, default: t(($) => $.messageEditor.placeholder) },
-    }),
-    [t],
-  )
+  const dictionary = useMemo(() => {
+    const own = DICTIONARIES[i18n.language] ?? locales.en
+    return {
+      ...own,
+      placeholders: { ...own.placeholders, default: t(($) => $.messageEditor.placeholder) },
+    }
+  }, [t, i18n.language])
   // Under `exactOptionalPropertyTypes` the hook infers the default schema; the editor is this one.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.57.1 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
   const editor = useCreateBlockNote({
@@ -352,9 +372,7 @@ export function EmailBlocksEditor({
   }) as unknown as Editor
 
   const slashItems = (): DefaultReactSuggestionItem[] => {
-    const items = getDefaultReactSlashMenuItems(editor).filter(
-      (item) => !('key' in item && item.key === 'emoji'),
-    )
+    const items = getDefaultReactSlashMenuItems(editor)
     // The Button is one of BlockNote's basic blocks. The menu heads each run of one group's items,
     // so it goes right after the last of them, not at the end under a second heading.
     const basic = dictionary.slash_menu.paragraph.group
@@ -404,10 +422,15 @@ export function EmailBlocksEditor({
             className={editorClass}
             slashMenu={false}
             sideMenu={false}
-            emojiPicker={false}
+            formattingToolbar={false}
             onChange={() => onChange(editor.document)}
           >
             <SideMenuController />
+            <FormattingToolbarController
+              formattingToolbar={() => (
+                <FormattingToolbar>{formattingToolbarItems()}</FormattingToolbar>
+              )}
+            />
             <SuggestionMenuController
               triggerCharacter="/"
               // oxlint-disable-next-line typescript/require-await -- BlockNote's menu takes its items as a promise; these are at hand
