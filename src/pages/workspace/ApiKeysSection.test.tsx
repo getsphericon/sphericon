@@ -43,7 +43,9 @@ test('creates a token and reveals the one-time secret', async () => {
   await dialog.getByRole('button', { name: 'Create token' }).click()
 
   // The full secret is shown once.
-  await expect.element(screen.getByText('omtk_newprefix_supersecret')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('textbox', { name: /^Copy this token now/ }))
+    .toHaveValue('omtk_newprefix_supersecret')
   await expectAccessible()
 })
 
@@ -166,8 +168,12 @@ test('closing the modal drops the one-time secret', async () => {
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('CI')
   await dialog.getByRole('button', { name: 'Create token' }).click()
-  await expect.element(screen.getByText('omtk_secret_value')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('textbox', { name: /^Copy this token now/ }))
+    .toHaveValue('omtk_secret_value')
 
   await dialog.getByRole('button', { name: 'Close' }).click()
-  await expect.element(screen.getByText('omtk_secret_value')).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('textbox', { name: /^Copy this token now/ }))
+    .not.toBeInTheDocument()
 })
