@@ -1,6 +1,7 @@
 import { Button, Group, Modal, Stack, Table, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
@@ -254,7 +255,13 @@ function ComparisonCells({
 }
 
 // One period of the report: its dates and share, then each figure in a row.
-function PeriodReport({ period }: { period: ControlGroupPeriodReport }) {
+function PeriodReport({
+  period,
+  refresh,
+}: {
+  period: ControlGroupPeriodReport
+  refresh: ReactNode
+}) {
   const { t } = useTranslation()
   const f = useFormat()
   const money = (n: number) =>
@@ -273,7 +280,10 @@ function PeriodReport({ period }: { period: ControlGroupPeriodReport }) {
         })
   return (
     <Stack gap="xs">
-      <Text fw={600}>{title}</Text>
+      <Group justify="space-between">
+        <Text fw={600}>{title}</Text>
+        {refresh}
+      </Group>
       <Table.ScrollContainer minWidth={480}>
         <Table>
           <Table.Thead>
@@ -321,6 +331,9 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
       siteWorkspacesGetControlGroupReportOptions({ path }),
     ],
   })
+  const refresh = (
+    <TableRefresh queryKey={siteWorkspacesGetControlGroupReportOptions({ path }).queryKey} />
+  )
   return (
     <Stack gap="lg">
       {can(workspace, 'revenue:configure') ? (
@@ -328,13 +341,21 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
       ) : (
         <GroupStatus group={group} />
       )}
-      <TableRefresh queryKey={siteWorkspacesGetControlGroupReportOptions({ path }).queryKey} />
       {report.periods.length === 0 ? (
-        <Text size="sm" c="dimmed">
-          {t(($) => $.settings.controlGroup.noPeriods)}
-        </Text>
+        <Group>
+          <Text size="sm" c="dimmed">
+            {t(($) => $.settings.controlGroup.noPeriods)}
+          </Text>
+          {refresh}
+        </Group>
       ) : (
-        report.periods.map((period) => <PeriodReport key={period.startedAt} period={period} />)
+        report.periods.map((period, index) => (
+          <PeriodReport
+            key={period.startedAt}
+            period={period}
+            refresh={index === 0 ? refresh : null}
+          />
+        ))
       )}
     </Stack>
   )

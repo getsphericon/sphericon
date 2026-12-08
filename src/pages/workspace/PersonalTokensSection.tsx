@@ -9,7 +9,6 @@ import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -42,10 +41,12 @@ function PersonalTokensTable({
 }) {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const records = useSuspenseQuery(sitePersonalTokensListOptions({ path: { workspaceId } })).data
+  const listOptions = sitePersonalTokensListOptions({ path: { workspaceId } })
+  const records = useSuspenseQuery(listOptions).data
 
   return (
     <DataTable
+      refreshQueryKey={listOptions.queryKey}
       rowClick="none"
       data={records}
       columns={[
@@ -212,17 +213,12 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
       <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.personalTokens.whose)}
       </Text>
-      <Stack>
-        <TableRefresh
-          queryKey={sitePersonalTokensListOptions({ path: { workspaceId } }).queryKey}
-        />
-        <QueryBoundary
-          fallback={<TableSkeleton />}
-          errorTitle={t(($) => $.settings.personalTokens.loadError)}
-        >
-          <PersonalTokensTable workspaceId={workspaceId} onRevoke={onRevoke} />
-        </QueryBoundary>
-      </Stack>
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.personalTokens.loadError)}
+      >
+        <PersonalTokensTable workspaceId={workspaceId} onRevoke={onRevoke} />
+      </QueryBoundary>
       <Modal
         opened={createOpened}
         onClose={closeCreate}

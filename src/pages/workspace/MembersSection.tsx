@@ -1,4 +1,4 @@
-import { EmptyState, Menu, Select, Stack } from '@mantine/core'
+import { EmptyState, Menu, Select } from '@mantine/core'
 import { IconShieldOff, IconUserMinus } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +7,6 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteMembershipsDeleteMutation,
   siteMembershipsListOptions,
@@ -61,29 +60,23 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     })
 
   return (
-    <Stack>
-      <TableRefresh queryKey={siteMembershipsListOptions({ path: { workspaceId } }).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.members.loadError)}
-      >
-        <MembersTable
-          workspaceId={workspaceId}
-          canManage={canManage}
-          canResetSecondFactor={canResetSecondFactor}
-          roleChange={
-            roleMutation.isPending
-              ? { id: roleMutation.variables.path.id, role: roleMutation.variables.body.role }
-              : null
-          }
-          onChangeRole={(id, role) =>
-            roleMutation.mutate({ path: { workspaceId, id }, body: { role } })
-          }
-          onResetSecondFactor={onResetSecondFactor}
-          onRemove={onRemove}
-        />
-      </QueryBoundary>
-    </Stack>
+    <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.settings.members.loadError)}>
+      <MembersTable
+        workspaceId={workspaceId}
+        canManage={canManage}
+        canResetSecondFactor={canResetSecondFactor}
+        roleChange={
+          roleMutation.isPending
+            ? { id: roleMutation.variables.path.id, role: roleMutation.variables.body.role }
+            : null
+        }
+        onChangeRole={(id, role) =>
+          roleMutation.mutate({ path: { workspaceId, id }, body: { role } })
+        }
+        onResetSecondFactor={onResetSecondFactor}
+        onRemove={onRemove}
+      />
+    </QueryBoundary>
   )
 }
 function MembersTable({
@@ -105,12 +98,14 @@ function MembersTable({
   onRemove: (id: string) => void
 }) {
   const { t } = useTranslation()
+  const listOptions = siteMembershipsListOptions({ path: { workspaceId } })
   const [{ data: me }, { data: members }] = useSuspenseQueries({
-    queries: [siteUserGetMeOptions(), siteMembershipsListOptions({ path: { workspaceId } })],
+    queries: [siteUserGetMeOptions(), listOptions],
   })
 
   return (
     <DataTable
+      refreshQueryKey={listOptions.queryKey}
       rowClick="none"
       data={members}
       columns={[

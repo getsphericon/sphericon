@@ -11,7 +11,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -49,10 +48,12 @@ function ApiKeysTable({
 }) {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const records = useSuspenseQuery(siteTokensListOptions({ path: { workspaceId } })).data
+  const listOptions = siteTokensListOptions({ path: { workspaceId } })
+  const records = useSuspenseQuery(listOptions).data
 
   return (
     <DataTable
+      refreshQueryKey={listOptions.queryKey}
       rowClick="none"
       data={records}
       columns={[
@@ -255,20 +256,17 @@ export function ApiKeysSection({
         {t(($) => $.settings.tokens.whose)}
       </Text>
 
-      <Stack>
-        <TableRefresh queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
-        <QueryBoundary
-          fallback={<TableSkeleton />}
-          errorTitle={t(($) => $.settings.tokens.loadError)}
-        >
-          <ApiKeysTable
-            workspaceId={workspaceId}
-            canManage={canManage}
-            onRename={setRenaming}
-            onRevoke={onRevoke}
-          />
-        </QueryBoundary>
-      </Stack>
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.tokens.loadError)}
+      >
+        <ApiKeysTable
+          workspaceId={workspaceId}
+          canManage={canManage}
+          onRename={setRenaming}
+          onRevoke={onRevoke}
+        />
+      </QueryBoundary>
 
       <Modal
         opened={renaming !== null}

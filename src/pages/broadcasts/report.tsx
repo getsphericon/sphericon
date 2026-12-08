@@ -9,7 +9,6 @@ import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteBroadcastLinksListOptions,
   siteSegmentsGetOptions,
@@ -89,16 +88,12 @@ function BroadcastLinks({
   const options = siteBroadcastLinksListOptions({ path: { workspaceId, broadcastId } })
   const links = useQuery(options).data?.items ?? []
   return (
-    <>
-      <TableRefresh queryKey={options.queryKey} />
-      {links.length === 0 ? (
-        <Text size="sm" c="dimmed">
-          {t(($) => $.broadcastReport.noClicks)}
-        </Text>
-      ) : (
-        <LinkClickTable links={links} withTitle={false} />
-      )}
-    </>
+    <LinkClickTable
+      links={links}
+      withTitle={false}
+      refreshQueryKey={options.queryKey}
+      emptyTitle={t(($) => $.broadcastReport.noClicks)}
+    />
   )
 }
 

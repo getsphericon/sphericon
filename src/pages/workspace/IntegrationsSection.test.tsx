@@ -94,12 +94,20 @@ beforeEach(() => {
   worker.use(handleSiteAuditList(() => problem(402)))
 })
 
-test('lists connected providers', async () => {
+test('refreshes connected providers from the grid toolbar', async () => {
   worker.use(...list([smtp]))
   const screen = await render()
 
   await expect.element(screen.getByText('Primary SMTP')).toBeInTheDocument()
   await expectAccessible()
+
+  const refresh = screen.getByRole('button', { name: 'Refresh' })
+  const toolbar = refresh.element().closest('.mantine-DataGrid-toolbar')
+  expect(toolbar).toBeInTheDocument()
+
+  worker.use(...list([{ ...smtp, name: 'Updated SMTP' }]))
+  await refresh.click()
+  await expect.element(screen.getByText('Updated SMTP')).toBeInTheDocument()
 })
 
 // The server names a provider left unnamed after where it sends from, and makes the first of a

@@ -107,25 +107,6 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
         includeMachine={showMachine}
       />
       <Stack>
-        <Group justify="space-between">
-          <Title order={5}>{t(($) => $.contacts.eventsTitle)}</Title>
-          <Group gap="xs">
-            <Switch
-              label={t(($) => $.contacts.showMachineEvents)}
-              checked={showMachine}
-              onChange={(e) =>
-                // Another set of events: back to its first page.
-                void navigate({
-                  search: { machine: e.currentTarget.checked },
-                  replace: true,
-                })
-              }
-            />
-            <RouteFilterReset />
-            <TableRefresh queryKey={listOptions.queryKey} />
-          </Group>
-        </Group>
-
         {eventsQuery.isError ? (
           <ApiErrorAlert error={eventsQuery.error} title={t(($) => $.activity.loadErrorTitle)} />
         ) : null}
@@ -162,6 +143,24 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
           rowClick={{ expand: { content: (record) => <EventRowDetails record={record} /> } }}
           emptyState={<EmptyState title={t(($) => $.activity.noRecords)} />}
         >
+          <DataGrid.Toolbar>
+            <Title order={5}>{t(($) => $.contacts.eventsTitle)}</Title>
+            <div data-toolbar-spacer />
+            <Switch
+              label={t(($) => $.contacts.showMachineEvents)}
+              checked={showMachine}
+              onChange={(e) =>
+                // Another set of events: back to its first page.
+                void navigate({
+                  search: { machine: e.currentTarget.checked },
+                  replace: true,
+                })
+              }
+            />
+            <RouteFilterReset size="grid-toolbar" />
+            <TableRefresh size="grid-toolbar" queryKey={listOptions.queryKey} />
+          </DataGrid.Toolbar>
+
           <DataGrid.Footer withPageSize={false} />
         </DataTable>
       </Stack>

@@ -8,7 +8,6 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -122,15 +121,9 @@ export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceReso
   })
 
   return (
-    <Stack>
-      <TableRefresh queryKey={siteInvitationsListOptions({ path: { workspaceId } }).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.members.loadError)}
-      >
-        <InvitationsTable workspaceId={workspaceId} canManage={canManage} onRevoke={onRevoke} />
-      </QueryBoundary>
-    </Stack>
+    <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.settings.members.loadError)}>
+      <InvitationsTable workspaceId={workspaceId} canManage={canManage} onRevoke={onRevoke} />
+    </QueryBoundary>
   )
 }
 
@@ -145,9 +138,11 @@ function InvitationsTable({
 }) {
   const { t } = useTranslation()
   const { formatDate } = useFormat()
-  const { data: invites } = useSuspenseQuery(siteInvitationsListOptions({ path: { workspaceId } }))
+  const listOptions = siteInvitationsListOptions({ path: { workspaceId } })
+  const { data: invites } = useSuspenseQuery(listOptions)
   return (
     <DataTable
+      refreshQueryKey={listOptions.queryKey}
       rowClick="none"
       data={invites}
       columns={[

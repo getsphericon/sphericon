@@ -1,5 +1,4 @@
 import { EmptyState, Button, Menu, Modal, Stack } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
 import { IconListDetails, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -10,7 +9,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -58,6 +56,7 @@ function SendingDomainsTable({
   return (
     <>
       <DataTable
+        refreshQueryKey={list.queryKey}
         striped
         withColumnBorders
         tableLayout="auto"
@@ -114,11 +113,7 @@ function SendingDomainsTable({
             },
           },
         ]}
-      >
-        <DataGrid.Toolbar>
-          <TableRefresh queryKey={list.queryKey} size="grid-toolbar" />
-        </DataGrid.Toolbar>
-      </DataTable>
+      />
 
       <SendingDomainRecordsModal
         workspaceId={workspaceId}

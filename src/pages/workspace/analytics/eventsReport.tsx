@@ -1,16 +1,13 @@
+import { EmptyState } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionCell, EventActionTitle } from '../../../components/EventActionName.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
-import {
-  siteAnalyticsEventsOptions,
-  siteAnalyticsEventsQueryKey,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAnalyticsEventsOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as eventsRoute } from '../../../routes/workspaces/$workspaceId/analytics/events.tsx'
@@ -21,10 +18,7 @@ import { ReportBoundary } from './ReportBoundary.tsx'
 export function EventsReportPage() {
   const { t } = useTranslation()
   return (
-    <ReportBoundary
-      tableQueryKeyFor={siteAnalyticsEventsQueryKey}
-      errorTitle={t(($) => $.analytics.events.loadError)}
-    >
+    <ReportBoundary errorTitle={t(($) => $.analytics.events.loadError)}>
       <EventsReport />
     </ReportBoundary>
   )
@@ -35,9 +29,8 @@ function EventsReport() {
   const { workspaceId } = eventsRoute.useParams()
   const range = useAnalyticsRange()
 
-  const actions = useSuspenseQuery(
-    siteAnalyticsEventsOptions({ path: { workspaceId }, query: { range } }),
-  ).data.actions
+  const options = siteAnalyticsEventsOptions({ path: { workspaceId }, query: { range } })
+  const actions = useSuspenseQuery(options).data.actions
   const actionActivity = (record: (typeof actions)[number]) =>
     linkOptions({
       to: activityRoute.to,
@@ -45,10 +38,10 @@ function EventsReport() {
       search: { action: record.action },
     })
 
-  return actions.length === 0 ? (
-    <CenteredEmptyState title={t(($) => $.analytics.events.empty)} />
-  ) : (
+  return (
     <DataTable
+      refreshQueryKey={options.queryKey}
+      emptyState={<EmptyState title={t(($) => $.analytics.events.empty)} />}
       withTableBorder
       data={actions}
       rowClick={{ link: actionActivity }}

@@ -1,48 +1,51 @@
-import { Card, EmptyState, Stack, Table, Title } from '@mantine/core'
+import { Card, EmptyState, Stack, Title } from '@mantine/core'
+import type { QueryKey } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../components/DataTable.tsx'
 import type { StaffHold } from '../generated/staffee/types.gen.ts'
 import { formatDateTime } from './format.ts'
 
 // A Workspace's active Staff holds, read only: what the Staff member needs to answer a
 // support question. The list arrives with the Workspace and holds no lapsed hold.
-export function HoldsCard({ holds }: { holds: StaffHold[] }) {
+export function HoldsCard({
+  holds,
+  refreshQueryKey,
+}: {
+  holds: StaffHold[]
+  refreshQueryKey: QueryKey
+}) {
   const { t } = useTranslation()
 
   return (
     <Card withBorder>
       <Stack>
         <Title order={4}>{t(($) => $.console.workspace.holds.title)}</Title>
-        {holds.length === 0 ? (
-          <EmptyState title={t(($) => $.console.workspace.holds.empty)} />
-        ) : (
-          <Table.ScrollContainer minWidth={640}>
-            <Table withTableBorder>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t(($) => $.console.workspace.holds.key)}</Table.Th>
-                  <Table.Th>{t(($) => $.console.workspace.holds.reasonCode)}</Table.Th>
-                  <Table.Th>{t(($) => $.console.workspace.holds.message)}</Table.Th>
-                  <Table.Th>{t(($) => $.console.workspace.holds.since)}</Table.Th>
-                  <Table.Th>{t(($) => $.console.workspace.holds.expires)}</Table.Th>
-                  <Table.Th>{t(($) => $.console.workspace.holds.setBy)}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {holds.map((hold) => (
-                  <Table.Tr key={hold.key}>
-                    <Table.Td>{hold.key}</Table.Td>
-                    <Table.Td>{hold.reasonCode}</Table.Td>
-                    <Table.Td>{hold.message}</Table.Td>
-                    <Table.Td>{formatDateTime(hold.createdAt)}</Table.Td>
-                    <Table.Td>{formatDateTime(hold.expiresAt)}</Table.Td>
-                    <Table.Td>{hold.setBy}</Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
-        )}
+        <DataTable
+          refreshQueryKey={refreshQueryKey}
+          rowClick="none"
+          tableLayout="auto"
+          textOverflow="wrap"
+          data={holds}
+          getRowId={(hold) => hold.key}
+          emptyState={<EmptyState title={t(($) => $.console.workspace.holds.empty)} />}
+          columns={[
+            { accessorKey: 'key', header: t(($) => $.console.workspace.holds.key) },
+            { accessorKey: 'reasonCode', header: t(($) => $.console.workspace.holds.reasonCode) },
+            { accessorKey: 'message', header: t(($) => $.console.workspace.holds.message) },
+            {
+              id: 'createdAt',
+              header: t(($) => $.console.workspace.holds.since),
+              cell: ({ row: { original: hold } }) => formatDateTime(hold.createdAt),
+            },
+            {
+              id: 'expiresAt',
+              header: t(($) => $.console.workspace.holds.expires),
+              cell: ({ row: { original: hold } }) => formatDateTime(hold.expiresAt),
+            },
+            { accessorKey: 'setBy', header: t(($) => $.console.workspace.holds.setBy) },
+          ]}
+        />
       </Stack>
     </Card>
   )

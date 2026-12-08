@@ -12,7 +12,6 @@ import { AddButton, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RowLink } from '../components/RowLink.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
-import { TableRefresh } from '../components/TableRefresh.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
@@ -182,7 +181,8 @@ const signupItem = (record: StaffSignupItemResource) =>
 // is fetching.
 function SignupItemsTable() {
   const { t } = useTranslation()
-  const itemsQuery = useSuspenseQuery(staffSignupItemsListOptions())
+  const listOptions = staffSignupItemsListOptions()
+  const itemsQuery = useSuspenseQuery(listOptions)
   const reorder = useResourceMutation({
     mutation: staffSignupItemsReorderMutation(),
     errorTitle: t(($) => $.console.signupItems.reorderError),
@@ -191,6 +191,7 @@ function SignupItemsTable() {
 
   return (
     <DataTable
+      refreshQueryKey={listOptions.queryKey}
       withTableBorder
       loading={itemsQuery.isFetching}
       loadingVariant="bar"
@@ -263,7 +264,7 @@ export function ConsoleSignupItemsPage() {
       <PageHeader title={t(($) => $.console.signupItems.title)}>
         <AddButton label={t(($) => $.console.signupItems.add.submit)} onClick={open} />
       </PageHeader>
-      <TableRefresh queryKey={staffSignupItemsListOptions().queryKey} />
+
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.console.signupItems.loadError)}

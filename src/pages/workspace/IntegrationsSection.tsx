@@ -41,7 +41,6 @@ import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteIntegrationsCreateMutation,
   siteIntegrationsDeleteMutation,
@@ -137,7 +136,8 @@ function IntegrationsList({
   onDelete: (record: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
-  const { data } = useSuspenseQuery(integrationsOptions(workspaceId))
+  const listOptions = integrationsOptions(workspaceId)
+  const { data } = useSuspenseQuery(listOptions)
   const records = channelFilter ? data.filter((record) => record.channel === channelFilter) : data
   const warnings = useProviderLimitWarnings()
   // A row opens the form of its credentials, which a manager reaches and an inbox has none of.
@@ -223,6 +223,7 @@ function IntegrationsList({
             <Title order={5}>{channelLabels[channel]}</Title>
           ) : null}
           <DataTable
+            refreshQueryKey={listOptions.queryKey}
             data={rows}
             rowClick={{ link: credentials }}
             columns={[
@@ -444,28 +445,25 @@ export function IntegrationsSection({
       )}
       <ProviderInstructions channel={channelFilter} />
 
-      <Stack>
-        <TableRefresh queryKey={integrationsOptions(workspaceId).queryKey} />
-        <QueryBoundary
-          fallback={<TableSkeleton />}
-          errorTitle={t(($) => $.settings.integrations.loadError)}
-        >
-          <IntegrationsList
-            workspaceId={workspaceId}
-            channelFilter={channelFilter}
-            canManage={canManageIntegrations}
-            onMakeDefault={(record) =>
-              defaultMutation.mutate({
-                path: { workspaceId, id: record.id },
-                body: { isDefault: true },
-              })
-            }
-            onEditLimits={setEditing}
-            onInbound={setInbound}
-            onDelete={(record) => deleteIntegration(record.id, record.name)}
-          />
-        </QueryBoundary>
-      </Stack>
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.integrations.loadError)}
+      >
+        <IntegrationsList
+          workspaceId={workspaceId}
+          channelFilter={channelFilter}
+          canManage={canManageIntegrations}
+          onMakeDefault={(record) =>
+            defaultMutation.mutate({
+              path: { workspaceId, id: record.id },
+              body: { isDefault: true },
+            })
+          }
+          onEditLimits={setEditing}
+          onInbound={setInbound}
+          onDelete={(record) => deleteIntegration(record.id, record.name)}
+        />
+      </QueryBoundary>
       {canManageIntegrations ? (
         <Modal
           opened={createOpened}

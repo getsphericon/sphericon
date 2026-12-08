@@ -1,4 +1,5 @@
 import { EmptyState } from '@mantine/core'
+import type { QueryKey } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
@@ -25,7 +26,13 @@ interface Row {
 // opt-outs, each with what it is of and how the person stopped, its active Suppressions with their
 // cause, and its Engagement tracking refusals. They outlive an Erasure, so this is the one place
 // an opt-out no Contact holds is seen. No row names the address: a phone number is never shown.
-export function StandingRefusals({ held }: { held: SiteContactHoldings }) {
+export function StandingRefusals({
+  held,
+  refreshQueryKey,
+}: {
+  held: SiteContactHoldings
+  refreshQueryKey: QueryKey
+}) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
 
@@ -69,6 +76,7 @@ export function StandingRefusals({ held }: { held: SiteContactHoldings }) {
 
   return (
     <DataTable
+      refreshQueryKey={refreshQueryKey}
       rowClick="none"
       striped
       data={rows}

@@ -1,13 +1,13 @@
-import { Card, EmptyState, Stack, Table, Title } from '@mantine/core'
+import { Card, EmptyState, Stack, Title } from '@mantine/core'
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { AuditActionName } from '../components/AuditActionName.tsx'
 import { CredentialNote } from '../components/CredentialNote.tsx'
+import { DataTable } from '../components/DataTable.tsx'
 import { LoadMore } from '../components/LoadMore.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
-import { TableRefresh } from '../components/TableRefresh.tsx'
 import { staffWorkspaceAuditListInfiniteOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffAuditEntryResource } from '../generated/staffee/types.gen.ts'
 import { suspenseInfinite } from '../utils/suspenseInfinite.ts'
@@ -47,46 +47,44 @@ function AuditRows({ workspaceId }: { workspaceId: string }) {
   })
   const items = query.data.pages.flatMap((page) => page.items)
 
-  const actions = <TableRefresh queryKey={listOptions.queryKey} />
-  if (items.length === 0) {
-    return (
-      <>
-        {actions}
-        <EmptyState title={t(($) => $.console.workspace.auditLog.empty)} />
-      </>
-    )
-  }
-
   return (
     <>
-      {actions}
-      <Table.ScrollContainer minWidth={560}>
-        <Table withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t(($) => $.console.workspace.auditLog.time)}</Table.Th>
-              <Table.Th>{t(($) => $.console.workspace.auditLog.actor)}</Table.Th>
-              <Table.Th>{t(($) => $.console.workspace.auditLog.action)}</Table.Th>
-              <Table.Th>{t(($) => $.console.workspace.auditLog.target)}</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {items.map((entry) => (
-              <Table.Tr key={entry.id}>
-                <Table.Td>{formatDateTime(entry.occurredAt)}</Table.Td>
-                <Table.Td>
-                  <ActorLabel entry={entry} />
-                  {entry.credential ? <CredentialNote credential={entry.credential} /> : null}
-                </Table.Td>
-                <Table.Td>
-                  <AuditActionName action={entry.action} />
-                </Table.Td>
-                <Table.Td>{targetLabel(entry)}</Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
+      <DataTable
+        refreshQueryKey={listOptions.queryKey}
+        rowClick="none"
+        tableLayout="auto"
+        textOverflow="wrap"
+        data={items}
+        getRowId={(entry) => entry.id}
+        emptyState={<EmptyState title={t(($) => $.console.workspace.auditLog.empty)} />}
+        columns={[
+          {
+            id: 'occurredAt',
+            header: t(($) => $.console.workspace.auditLog.time),
+            cell: ({ row: { original: entry } }) => formatDateTime(entry.occurredAt),
+          },
+          {
+            id: 'actor',
+            header: t(($) => $.console.workspace.auditLog.actor),
+            cell: ({ row: { original: entry } }) => (
+              <>
+                <ActorLabel entry={entry} />
+                {entry.credential ? <CredentialNote credential={entry.credential} /> : null}
+              </>
+            ),
+          },
+          {
+            id: 'action',
+            header: t(($) => $.console.workspace.auditLog.action),
+            cell: ({ row: { original: entry } }) => <AuditActionName action={entry.action} />,
+          },
+          {
+            id: 'target',
+            header: t(($) => $.console.workspace.auditLog.target),
+            cell: ({ row: { original: entry } }) => targetLabel(entry),
+          },
+        ]}
+      />
       <LoadMore
         query={query}
         label={t(($) => $.console.workspace.auditLog.loadMore)}

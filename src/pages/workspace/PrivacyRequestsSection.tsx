@@ -14,7 +14,6 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteContactsEraseMutation,
   siteContactsLookupOptions,
@@ -144,16 +143,13 @@ function LookupResult({
       </Stack>
       {byKind[held.addressKind]}
       <Stack gap="xs">
-        <Group>
-          <Title order={5}>{t(($) => $.settings.privacy.standingTitle)}</Title>
-          <TableRefresh
-            queryKey={
-              siteContactsLookupOptions({ path: { workspaceId }, query: { address: email } })
-                .queryKey
-            }
-          />
-        </Group>
-        <StandingRefusals held={held} />
+        <Title order={5}>{t(($) => $.settings.privacy.standingTitle)}</Title>
+        <StandingRefusals
+          held={held}
+          refreshQueryKey={
+            siteContactsLookupOptions({ path: { workspaceId }, query: { address: email } }).queryKey
+          }
+        />
       </Stack>
     </Stack>
   )

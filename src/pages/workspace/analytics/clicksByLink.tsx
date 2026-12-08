@@ -1,14 +1,11 @@
-import { Group, Stack, Table, Text } from '@mantine/core'
+import { EmptyState, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { DataTable } from '../../../components/DataTable.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
-import {
-  siteAnalyticsClicksByLinkOptions,
-  siteAnalyticsClicksByLinkQueryKey,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAnalyticsClicksByLinkOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsLinkOwner } from '../../../generated/site/types.gen.ts'
 import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelNames.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
@@ -61,7 +58,7 @@ function Owner({ workspaceId, owner }: { workspaceId: string; owner: SiteAnalyti
 // section's window, split by the Broadcast or Automation that carried it.
 export function ClicksByLinkPage() {
   return (
-    <ReportBoundary tableQueryKeyFor={siteAnalyticsClicksByLinkQueryKey}>
+    <ReportBoundary>
       <ClicksByLinkReport />
     </ReportBoundary>
   )
@@ -73,55 +70,55 @@ function ClicksByLinkReport() {
   const { workspaceId } = clicksByLinkRoute.useParams()
   const range = useAnalyticsRange()
 
-  const report = useSuspenseQuery(
-    siteAnalyticsClicksByLinkOptions({ path: { workspaceId }, query: { range } }),
-  ).data
-
+  const options = siteAnalyticsClicksByLinkOptions({ path: { workspaceId }, query: { range } })
+  const report = useSuspenseQuery(options).data
   return (
     <Stack flex={1}>
-      {report.links.length === 0 ? (
-        <CenteredEmptyState title={t(($) => $.analytics.clicksByLink.empty)} />
-      ) : (
-        <Stack gap="xs">
-          <Text size="sm" c="dimmed">
-            {t(($) => $.analytics.clicksByLink.hint)}
-          </Text>
-          <Table.ScrollContainer minWidth={480}>
-            <Table>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t(($) => $.analytics.clicksByLink.url)}</Table.Th>
-                  <Table.Th>{t(($) => $.analytics.clicksByLink.clicks)}</Table.Th>
-                  <Table.Th>{t(($) => $.analytics.clicksByLink.carriedBy)}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {report.links.map((link) => (
-                  <Table.Tr key={link.url}>
-                    <Table.Td>
-                      <Text size="sm" lineClamp={1}>
-                        {link.url}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>{formatNumber(link.clicks)}</Table.Td>
-                    <Table.Td>
-                      <Stack gap={2}>
-                        {link.owners.map((owner) => (
-                          <Owner
-                            key={`${owner.kind}-${owner.id}`}
-                            workspaceId={workspaceId}
-                            owner={owner}
-                          />
-                        ))}
-                      </Stack>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
-        </Stack>
+      {report.links.length > 0 && (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.analytics.clicksByLink.hint)}
+        </Text>
       )}
+      <DataTable
+        refreshQueryKey={options.queryKey}
+        rowClick="none"
+        data={report.links}
+        tableLayout="auto"
+        emptyState={<EmptyState title={t(($) => $.analytics.clicksByLink.empty)} />}
+        getRowId={(link) => link.url}
+        columns={[
+          {
+            accessorKey: 'url',
+            header: t(($) => $.analytics.clicksByLink.url),
+            cell: ({ row: { original: link } }) => (
+              <Text size="sm" lineClamp={1}>
+                {link.url}
+              </Text>
+            ),
+          },
+          {
+            accessorKey: 'clicks',
+            header: t(($) => $.analytics.clicksByLink.clicks),
+            meta: { align: 'end' },
+            cell: ({ row: { original: link } }) => formatNumber(link.clicks),
+          },
+          {
+            id: 'owners',
+            header: t(($) => $.analytics.clicksByLink.carriedBy),
+            cell: ({ row: { original: link } }) => (
+              <Stack gap={2}>
+                {link.owners.map((owner) => (
+                  <Owner
+                    key={`${owner.kind}-${owner.id}`}
+                    workspaceId={workspaceId}
+                    owner={owner}
+                  />
+                ))}
+              </Stack>
+            ),
+          },
+        ]}
+      />
     </Stack>
   )
 }

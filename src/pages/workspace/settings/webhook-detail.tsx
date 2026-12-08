@@ -9,7 +9,6 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
-import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import { siteWebhooksGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWebhookAttempt } from '../../../generated/site/types.gen.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
@@ -76,8 +75,9 @@ function WebhookDetail() {
         </Text>
       </Group>
       <Title order={2}>{t(($) => $.settings.webhooks.recentDeliveries)}</Title>
-      <TableRefresh queryKey={listOptions.queryKey} />
+
       <DataTable
+        refreshQueryKey={listOptions.queryKey}
         data={deliveries}
         // By the latest attempt, so an open delivery stays open when the attempts come again.
         getRowId={(row) => row.latest.id}

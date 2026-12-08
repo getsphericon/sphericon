@@ -7,7 +7,7 @@ import {
   Menu,
   Stack,
   Switch,
-  Table,
+  EmptyState,
   Tabs,
   Text,
   Title,
@@ -19,6 +19,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { DataTable } from '../components/DataTable.tsx'
 import { LegalMarkdown } from '../components/LegalMarkdown.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
@@ -26,7 +27,6 @@ import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
 import { pageKind } from '../components/resourceKind.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
-import { TableRefresh } from '../components/TableRefresh.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
@@ -144,33 +144,31 @@ function VersionHistory({ itemId }: { itemId: string }) {
 
 function VersionTable({ itemId }: { itemId: string }) {
   const { t } = useTranslation()
-  const versions = useSuspenseQuery(staffSignupItemsListVersionsOptions({ path: { id: itemId } }))
-    .data.items
-  if (versions.length === 0) {
-    return <Text c="dimmed">{t(($) => $.console.signupItem.noVersions)}</Text>
-  }
-
+  const options = staffSignupItemsListVersionsOptions({ path: { id: itemId } })
+  const versions = useSuspenseQuery(options).data.items
   return (
-    <Table.ScrollContainer minWidth={400}>
-      <Table>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>{t(($) => $.console.signupItem.versionColumns.label)}</Table.Th>
-            <Table.Th>{t(($) => $.console.signupItem.versionColumns.publishedBy)}</Table.Th>
-            <Table.Th>{t(($) => $.console.signupItem.versionColumns.publishedAt)}</Table.Th>
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {versions.map((version) => (
-            <Table.Tr key={version.label}>
-              <Table.Td>{version.label}</Table.Td>
-              <Table.Td>{version.publishedBy.email}</Table.Td>
-              <Table.Td>{formatDateTime(version.publishedAt)}</Table.Td>
-            </Table.Tr>
-          ))}
-        </Table.Tbody>
-      </Table>
-    </Table.ScrollContainer>
+    <DataTable
+      refreshQueryKey={options.queryKey}
+      rowClick="none"
+      tableLayout="auto"
+      textOverflow="wrap"
+      data={versions}
+      getRowId={(version) => version.label}
+      emptyState={<EmptyState title={t(($) => $.console.signupItem.noVersions)} />}
+      columns={[
+        { accessorKey: 'label', header: t(($) => $.console.signupItem.versionColumns.label) },
+        {
+          id: 'publishedBy',
+          header: t(($) => $.console.signupItem.versionColumns.publishedBy),
+          cell: ({ row: { original: version } }) => version.publishedBy.email,
+        },
+        {
+          id: 'publishedAt',
+          header: t(($) => $.console.signupItem.versionColumns.publishedAt),
+          cell: ({ row: { original: version } }) => formatDateTime(version.publishedAt),
+        },
+      ]}
+    />
   )
 }
 
@@ -402,9 +400,6 @@ function ConsoleSignupItem() {
       <Card withBorder>
         <Stack>
           <Title order={4}>{t(($) => $.console.signupItem.versionsTitle)}</Title>
-          <TableRefresh
-            queryKey={staffSignupItemsListVersionsOptions({ path: { id: item.id } }).queryKey}
-          />
           <VersionHistory itemId={item.id} />
         </Stack>
       </Card>

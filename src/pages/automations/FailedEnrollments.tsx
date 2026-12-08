@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteEnrollmentsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
@@ -24,12 +23,11 @@ export function FailedEnrollments({
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
   const [opened, { open, close }] = useDisclosure(false)
-  const failedQuery = useQuery(
-    siteEnrollmentsListOptions({
-      path: { workspaceId, automationId },
-      query: { status: 'failed' },
-    }),
-  )
+  const listOptions = siteEnrollmentsListOptions({
+    path: { workspaceId, automationId },
+    query: { status: 'failed' },
+  })
+  const failedQuery = useQuery(listOptions)
 
   const failed = (failedQuery.data?.items ?? []).flatMap(({ id, contactId, failure }) =>
     failure ? [{ id, contactId, failure }] : [],
@@ -46,15 +44,8 @@ export function FailedEnrollments({
         {title} ({formatNumber(failed.length)})
       </Button>
       <Drawer opened={opened} onClose={close} title={title} position="right" size="xl">
-        <TableRefresh
-          queryKey={
-            siteEnrollmentsListOptions({
-              path: { workspaceId, automationId },
-              query: { status: 'failed' },
-            }).queryKey
-          }
-        />
         <DataTable
+          refreshQueryKey={listOptions.queryKey}
           mt="md"
           data={failed}
           rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}

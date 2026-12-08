@@ -13,7 +13,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -227,13 +226,15 @@ function WebhooksTable({
   onDelete: (record: { id: string; url: string }) => void
 }) {
   const { t } = useTranslation()
-  const records = useSuspenseQuery(siteWebhooksListOptions({ path: { workspaceId } })).data.items
+  const listOptions = siteWebhooksListOptions({ path: { workspaceId } })
+  const records = useSuspenseQuery(listOptions).data.items
   const webhookDetail = (record: { id: string }) =>
     linkOptions({ to: webhookRoute.to, params: { workspaceId, webhookId: record.id } })
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
 
   return (
     <DataTable
+      refreshQueryKey={listOptions.queryKey}
       rowClick={{ link: webhookDetail }}
       data={records}
       columns={[
@@ -367,7 +368,6 @@ export function WebhooksSection({
 
   return (
     <Stack>
-      <TableRefresh queryKey={siteWebhooksListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.webhooks.loadError)}

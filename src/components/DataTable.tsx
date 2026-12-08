@@ -1,11 +1,13 @@
 import { DataGrid, useDataGrid } from '@mantine/data-grid'
 import type { DataGridColumnDef, DataGridProps, UseDataGridOptions } from '@mantine/data-grid'
+import type { QueryKey } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import type { LinkOptions } from '@tanstack/react-router'
 import type { RowData } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
 
 import { isRowClick } from '../utils/rowClick.ts'
+import { TableRefresh } from './TableRefresh.tsx'
 
 // RowClick is what a click on a row does, which every table declares (docs/standards/ui.md,
 // "Lists and tables"):
@@ -36,6 +38,7 @@ type DataTableProps<T extends RowData> = Omit<
   // The record's id, so the grid keeps an open row open when the rows come again.
   getRowId?: (record: T) => string
   rowClick: NoInfer<RowClick<T>>
+  refreshQueryKey?: QueryKey | undefined
   options?: GridOptions<T>
 }
 
@@ -52,6 +55,8 @@ export function DataTable<T extends RowData>({
   columns,
   getRowId,
   rowClick,
+  refreshQueryKey,
+  children,
   options,
   ...props
 }: DataTableProps<T>) {
@@ -70,8 +75,18 @@ export function DataTable<T extends RowData>({
       }),
     }),
   })
+  const toolbar = refreshQueryKey && (
+    <DataGrid.Toolbar>
+      <TableRefresh queryKey={refreshQueryKey} size="grid-toolbar" />
+    </DataGrid.Toolbar>
+  )
   if (rowClick === 'none') {
-    return <DataGrid<T> store={store} {...props} />
+    return (
+      <DataGrid<T> store={store} {...props}>
+        {toolbar}
+        {children}
+      </DataGrid>
+    )
   }
   if (expand) {
     return (
@@ -86,7 +101,10 @@ export function DataTable<T extends RowData>({
             row.toggleExpanded()
           }
         }}
-      />
+      >
+        {toolbar}
+        {children}
+      </DataGrid>
     )
   }
   const open = (record: T) => {
@@ -110,6 +128,9 @@ export function DataTable<T extends RowData>({
           open(row.original)
         }
       }}
-    />
+    >
+      {toolbar}
+      {children}
+    </DataGrid>
   )
 }

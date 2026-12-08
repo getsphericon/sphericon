@@ -8,7 +8,6 @@ import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
-import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import {
   siteAgentConnectionsDeleteMutation,
   siteAgentConnectionsListOptions,
@@ -60,19 +59,12 @@ function AgentConnectionsSection({ workspace }: { workspace: SiteWorkspaceResour
           ? t(($) => $.settings.agentConnections.descriptionManager)
           : t(($) => $.settings.agentConnections.description)}
       </Text>
-      <Stack>
-        <TableRefresh
-          queryKey={
-            siteAgentConnectionsListOptions({ path: { workspaceId: workspace.id } }).queryKey
-          }
-        />
-        <QueryBoundary
-          fallback={<TableSkeleton />}
-          errorTitle={t(($) => $.settings.agentConnections.loadError)}
-        >
-          <AgentConnectionsTable workspaceId={workspace.id} />
-        </QueryBoundary>
-      </Stack>
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.agentConnections.loadError)}
+      >
+        <AgentConnectionsTable workspaceId={workspace.id} />
+      </QueryBoundary>
     </Box>
   )
 }
@@ -80,9 +72,8 @@ function AgentConnectionsSection({ workspace }: { workspace: SiteWorkspaceResour
 function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const { data: records } = useSuspenseQuery(
-    siteAgentConnectionsListOptions({ path: { workspaceId } }),
-  )
+  const listOptions = siteAgentConnectionsListOptions({ path: { workspaceId } })
+  const { data: records } = useSuspenseQuery(listOptions)
   const revoke = useDeleteResource({
     mutation: siteAgentConnectionsDeleteMutation(),
     workspaceId,
@@ -95,6 +86,7 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
 
   return (
     <DataTable
+      refreshQueryKey={listOptions.queryKey}
       rowClick="none"
       data={records}
       columns={[

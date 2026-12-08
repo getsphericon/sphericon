@@ -1,14 +1,10 @@
-import { Stack, Text } from '@mantine/core'
+import { EmptyState, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { CenteredEmptyState } from '../../../../components/CenteredEmptyState.tsx'
 import { DataTable } from '../../../../components/DataTable.tsx'
 import { MailboxProviderTable } from '../../../../components/MailboxProviderTable.tsx'
-import {
-  siteAnalyticsDeliverabilityOptions,
-  siteAnalyticsDeliverabilityQueryKey,
-} from '../../../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAnalyticsDeliverabilityOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../../hooks/useFormat.ts'
 import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
@@ -21,10 +17,7 @@ import { ReportBoundary } from '../ReportBoundary.tsx'
 export function DeliverabilityPage() {
   const { t } = useTranslation()
   return (
-    <ReportBoundary
-      tableQueryKeyFor={siteAnalyticsDeliverabilityQueryKey}
-      errorTitle={t(($) => $.analytics.deliverability.loadError)}
-    >
+    <ReportBoundary errorTitle={t(($) => $.analytics.deliverability.loadError)}>
       <Stack>
         <DeliverabilityReport />
         <DeliverabilityByProvider />
@@ -39,20 +32,19 @@ function DeliverabilityReport() {
   const { workspaceId } = deliverabilityRoute.useParams()
   const range = useAnalyticsRange()
 
-  const domains = useSuspenseQuery(
-    siteAnalyticsDeliverabilityOptions({ path: { workspaceId }, query: { range } }),
-  ).data.domains
-
-  if (domains.length === 0) {
-    return <CenteredEmptyState title={t(($) => $.analytics.deliverability.empty)} />
-  }
+  const options = siteAnalyticsDeliverabilityOptions({ path: { workspaceId }, query: { range } })
+  const domains = useSuspenseQuery(options).data.domains
 
   return (
     <Stack gap="xs">
-      <Text size="sm" c="dimmed">
-        {t(($) => $.analytics.deliverability.note)}
-      </Text>
+      {domains.length > 0 && (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.analytics.deliverability.note)}
+        </Text>
+      )}
       <DataTable
+        refreshQueryKey={options.queryKey}
+        emptyState={<EmptyState title={t(($) => $.analytics.deliverability.empty)} />}
         rowClick="none"
         withTableBorder
         data={domains}

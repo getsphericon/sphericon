@@ -1,4 +1,5 @@
-import { Stack, Text, Title } from '@mantine/core'
+import { EmptyState, Stack, Text, Title } from '@mantine/core'
+import type { QueryKey } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import type { LinkClicks } from '../generated/site/types.gen.ts'
@@ -13,24 +14,32 @@ import { DataTable } from './DataTable.tsx'
 export function LinkClickTable({
   links,
   withTitle = true,
+  refreshQueryKey,
+  emptyTitle,
 }: {
   links: LinkClicks[]
+  refreshQueryKey?: QueryKey
+  emptyTitle?: string
   withTitle?: boolean
 }) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
 
-  if (links.length === 0) {
+  if (links.length === 0 && !emptyTitle) {
     return null
   }
 
   return (
     <Stack gap="xs">
       {withTitle && <Title order={5}>{t(($) => $.linkClicks.title)}</Title>}
-      <Text size="sm" c="dimmed">
-        {t(($) => $.linkClicks.hint)}
-      </Text>
+      {links.length > 0 && (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.linkClicks.hint)}
+        </Text>
+      )}
       <DataTable
+        refreshQueryKey={refreshQueryKey}
+        emptyState={<EmptyState title={emptyTitle} />}
         rowClick="none"
         withTableBorder
         data={links}

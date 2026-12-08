@@ -1,12 +1,12 @@
-import { Button, Group, Menu, Stack, Table, Text } from '@mantine/core'
+import { Button, Group, Menu, Stack, EmptyState } from '@mantine/core'
 import { useClipboard } from '@mantine/hooks'
 import { IconChevronDown, IconCopy } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../components/DataTable.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteContactConsentsGetOptions,
   siteIntegrationsListOptions,
@@ -34,7 +34,8 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const clipboard = useClipboard()
-  const bindings = useQuery(siteTelegramListBindingsOptions({ path: { workspaceId, contactId } }))
+  const bindingsOptions = siteTelegramListBindingsOptions({ path: { workspaceId, contactId } })
+  const bindings = useQuery(bindingsOptions)
   const integrations = useQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
   const bots = (integrations.data ?? []).filter((i) => i.channel === 'telegram' && i.enabled)
   const chats = bindings.data ?? []
@@ -95,34 +96,28 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
           <RecordOptOut workspaceId={workspaceId} contactId={contactId} entry={telegram} />
         </Group>
       </PageHeader>
-      <TableRefresh
-        queryKey={siteTelegramListBindingsOptions({ path: { workspaceId, contactId } }).queryKey}
+      <DataTable
+        refreshQueryKey={bindingsOptions.queryKey}
+        rowClick="none"
+        tableLayout="auto"
+        textOverflow="wrap"
+        data={chats}
+        getRowId={(chat) => chat.id}
+        emptyState={<EmptyState title={t(($) => $.contacts.telegramNoChats)} />}
+        columns={[
+          {
+            id: 'bot',
+            header: t(($) => $.contacts.telegramBot),
+            cell: ({ row: { original: chat } }) =>
+              chat.botUsername ? `@${chat.botUsername}` : chat.integrationName,
+          },
+          {
+            id: 'boundAt',
+            header: t(($) => $.contacts.telegramBoundSince),
+            cell: ({ row: { original: chat } }) => formatDateTime(chat.boundAt),
+          },
+        ]}
       />
-
-      {chats.length === 0 ? (
-        <Text c="dimmed" size="sm">
-          {t(($) => $.contacts.telegramNoChats)}
-        </Text>
-      ) : (
-        <Table withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t(($) => $.contacts.telegramBot)}</Table.Th>
-              <Table.Th>{t(($) => $.contacts.telegramBoundSince)}</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {chats.map((chat) => (
-              <Table.Tr key={chat.id}>
-                <Table.Td>
-                  {chat.botUsername ? `@${chat.botUsername}` : chat.integrationName}
-                </Table.Td>
-                <Table.Td>{formatDateTime(chat.boundAt)}</Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      )}
       {consent.data && (
         <ConsentHistory workspaceId={workspaceId} names={consent.data} history={history} />
       )}

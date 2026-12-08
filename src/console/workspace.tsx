@@ -7,7 +7,6 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { useResourceKind } from '../components/resourceKind.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
-import { TableRefresh } from '../components/TableRefresh.tsx'
 import { staffWorkspacesGetOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
@@ -135,7 +134,8 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
 // The cards of the Workspace; the page's boundary shows the load and its failure.
 function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const workspace = useSuspenseQuery(staffWorkspacesGetOptions({ path: { workspaceId } })).data
+  const options = staffWorkspacesGetOptions({ path: { workspaceId } })
+  const workspace = useSuspenseQuery(options).data
   const kind = useResourceKind('workspace')
 
   return (
@@ -157,8 +157,7 @@ function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
         <WorkspaceSendCapCard workspaceId={workspace.id} sendCap={workspace.sendCap} />
       ) : null}
       <AbuseCard workspaceId={workspace.id} abuse={workspace.abuse} />
-      <TableRefresh queryKey={staffWorkspacesGetOptions({ path: { workspaceId } }).queryKey} />
-      <HoldsCard holds={workspace.holds} />
+      <HoldsCard holds={workspace.holds} refreshQueryKey={options.queryKey} />
       <DeliverabilityCard deliverability={workspace.deliverability} />
       <AuditLogCard workspaceId={workspace.id} />
     </>

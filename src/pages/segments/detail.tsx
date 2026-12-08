@@ -1,4 +1,5 @@
 import { EmptyState, Group, Stack, Text } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconDownload } from '@tabler/icons-react'
 import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
@@ -67,21 +68,12 @@ function SegmentDetail() {
         )}
       </PageHeader>
 
-      <Group justify="space-between">
-        <Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>
-        <Group gap="xs">
-          {can(workspace, 'contacts:export') && (
-            <TableToolbarAction
-              label={t(($) => $.contactCsvExport.action)}
-              icon={<IconDownload size={16} />}
-              onClick={openExport}
-            />
-          )}
-          <TableRefresh queryKey={contactsOptions(workspaceId, segmentId).queryKey} />
-        </Group>
-      </Group>
       <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
-        <SegmentContacts workspaceId={workspaceId} segmentId={segmentId} />
+        <SegmentContacts
+          workspaceId={workspaceId}
+          segmentId={segmentId}
+          onExport={can(workspace, 'contacts:export') ? openExport : undefined}
+        />
       </QueryBoundary>
     </Stack>
   )
@@ -94,7 +86,15 @@ function contactsOptions(workspaceId: string, segmentId: string) {
 
 // The Contacts the Segment matches, read a page at a time by cursor: the first under the page's
 // boundary, each next one beneath the rows already shown.
-function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segmentId: string }) {
+function SegmentContacts({
+  workspaceId,
+  segmentId,
+  onExport,
+}: {
+  workspaceId: string
+  segmentId: string
+  onExport: (() => void) | undefined
+}) {
   const { t } = useTranslation()
   const query = useSuspenseInfiniteQuery({
     ...contactsOptions(workspaceId, segmentId),
@@ -137,7 +137,24 @@ function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segm
             header: t(($) => $.table.lastName),
           },
         ]}
-      />
+      >
+        <DataGrid.Toolbar>
+          <Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>
+          <div data-toolbar-spacer />
+          {onExport && (
+            <TableToolbarAction
+              label={t(($) => $.contactCsvExport.action)}
+              icon={<IconDownload size={16} />}
+              onClick={onExport}
+              size="grid-toolbar"
+            />
+          )}
+          <TableRefresh
+            size="grid-toolbar"
+            queryKey={contactsOptions(workspaceId, segmentId).queryKey}
+          />
+        </DataGrid.Toolbar>
+      </DataTable>
       <LoadMore
         query={query}
         label={t(($) => $.segments.loadMoreContacts)}

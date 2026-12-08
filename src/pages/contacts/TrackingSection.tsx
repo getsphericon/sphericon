@@ -1,11 +1,11 @@
-import { Button, Group, Stack, Table, Text, Title } from '@mantine/core'
+import { Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../components/DataTable.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteContactConsentsGetOptions,
   siteEngagementTrackingCreateMutation,
@@ -48,6 +48,12 @@ function TrackingTable({ workspaceId, contactId }: Props) {
   const { channels } = useSuspenseQuery(consentOptions).data
   const destinations = channels.flatMap((channel) => channel.engagementTracking)
 
+  const channelLabels: Record<EngagementTrackingChannel, string> = {
+    email: t(($) => $.contacts.trackingChannelEmail),
+    sms: t(($) => $.contacts.trackingChannelSms),
+    telegram: t(($) => $.contacts.trackingChannelTelegram),
+  }
+
   if (destinations.length === 0) {
     return null
   }
@@ -58,27 +64,41 @@ function TrackingTable({ workspaceId, contactId }: Props) {
       <Text c="dimmed" size="sm">
         {t(($) => $.contacts.trackingHint)}
       </Text>
-      <TableRefresh queryKey={consentOptions.queryKey} />
-      <Table.ScrollContainer minWidth={480}>
-        <Table withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t(($) => $.contacts.trackingDestination)}</Table.Th>
-              <Table.Th>{t(($) => $.contacts.trackingState)}</Table.Th>
-              <Table.Th />
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {destinations.map((consent) => (
-              <TrackingRow
-                key={`${consent.channel}:${consent.destination}`}
-                path={path}
-                consent={consent}
-              />
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
+      <DataTable
+        refreshQueryKey={consentOptions.queryKey}
+        tableLayout="auto"
+        textOverflow="wrap"
+        data={destinations}
+        rowClick="none"
+        getRowId={(consent) => `${consent.channel}:${consent.destination}`}
+        columns={[
+          {
+            accessorKey: 'destination',
+            header: t(($) => $.contacts.trackingDestination),
+            cell: ({ row: { original: consent } }) => (
+              <>
+                <Text size="sm">{consent.destination}</Text>
+                <Text c="dimmed" size="xs">
+                  {channelLabels[consent.channel]}
+                </Text>
+              </>
+            ),
+          },
+          {
+            accessorKey: 'state',
+            header: t(($) => $.contacts.trackingState),
+            cell: ({ row: { original: consent } }) => <TrackingStatus consent={consent} />,
+          },
+          {
+            id: 'actions',
+            header: '',
+            meta: { align: 'end' },
+            cell: ({ row: { original: consent } }) => (
+              <TrackingActions consent={consent} path={path} />
+            ),
+          },
+        ]}
+      />
     </Stack>
   )
 }
@@ -90,7 +110,7 @@ const stateColors: Record<EngagementTrackingConsent['state'], string> = {
   default: 'gray',
 }
 
-function TrackingRow({
+function TrackingActions({
   path,
   consent,
 }: {
@@ -98,15 +118,7 @@ function TrackingRow({
   consent: EngagementTrackingConsent
 }) {
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
   const confirmRefusal = useConfirmation()
-
-  const channels: Record<EngagementTrackingChannel, string> = {
-    email: t(($) => $.contacts.trackingChannelEmail),
-    sms: t(($) => $.contacts.trackingChannelSms),
-    telegram: t(($) => $.contacts.trackingChannelTelegram),
-  }
-  const provenances = useTrackingProvenances()
 
   // A refused observation, the grant's or the refusal's (a grant over a refusal recorded meanwhile),
   // says why; the QueryClient reads the consent again, so the row shows what stands.
@@ -138,6 +150,45 @@ function TrackingRow({
       onConfirm: () => refuse.mutate({ path, body: body('denied') }),
     })
 
+  const denied = consent.state === 'denied'
+
+  return (
+    <Group gap="xs" justify="flex-end" wrap="nowrap">
+      {denied ? (
+        <Text c="dimmed" size="sm">
+          {t(($) => $.contacts.trackingOnlyThePerson)}
+        </Text>
+      ) : null}
+      {denied ? null : (
+        <Button
+          variant="default"
+          color="red"
+          size="xs"
+          loading={refuse.isPending}
+          onClick={onRefuse}
+        >
+          {t(($) => $.contacts.trackingRefuse)}
+        </Button>
+      )}
+      {consent.state === 'granted' ? null : (
+        <Button
+          variant="default"
+          size="xs"
+          disabled={denied}
+          loading={grant.isPending}
+          onClick={() => grant.mutate({ path, body: body('granted') })}
+        >
+          {t(($) => $.contacts.trackingGrant)}
+        </Button>
+      )}
+    </Group>
+  )
+}
+
+function TrackingStatus({ consent }: { consent: EngagementTrackingConsent }) {
+  const { t } = useTranslation()
+  const { formatDateTime } = useFormat()
+  const provenances = useTrackingProvenances()
   const status = {
     granted: t(($) => $.contacts.trackingGranted),
     denied: t(($) => $.contacts.trackingDenied),
@@ -154,52 +205,9 @@ function TrackingRow({
           : null,
       ]
     : [t(($) => $.contacts.trackingDefaultDetails)]
-  const denied = consent.state === 'denied'
-
   return (
-    <Table.Tr>
-      <Table.Td>
-        <Text size="sm">{consent.destination}</Text>
-        <Text c="dimmed" size="xs">
-          {channels[consent.channel]}
-        </Text>
-      </Table.Td>
-      <Table.Td>
-        <DetailsBadge variant="light" color={stateColors[consent.state]} details={details}>
-          {status}
-        </DetailsBadge>
-      </Table.Td>
-      <Table.Td>
-        <Group gap="xs" justify="flex-end" wrap="nowrap">
-          {denied ? (
-            <Text c="dimmed" size="sm">
-              {t(($) => $.contacts.trackingOnlyThePerson)}
-            </Text>
-          ) : null}
-          {denied ? null : (
-            <Button
-              variant="default"
-              color="red"
-              size="xs"
-              loading={refuse.isPending}
-              onClick={onRefuse}
-            >
-              {t(($) => $.contacts.trackingRefuse)}
-            </Button>
-          )}
-          {consent.state === 'granted' ? null : (
-            <Button
-              variant="default"
-              size="xs"
-              disabled={denied}
-              loading={grant.isPending}
-              onClick={() => grant.mutate({ path, body: body('granted') })}
-            >
-              {t(($) => $.contacts.trackingGrant)}
-            </Button>
-          )}
-        </Group>
-      </Table.Td>
-    </Table.Tr>
+    <DetailsBadge variant="light" color={stateColors[consent.state]} details={details}>
+      {status}
+    </DetailsBadge>
   )
 }
