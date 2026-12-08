@@ -24,6 +24,7 @@ import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../.
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { settingOf } from '../../../test/settings.ts'
 import { worker } from '../../../test/worker.ts'
 import { TrackingPage } from './tracking.tsx'
 
@@ -167,9 +168,7 @@ test('sets the first Tracking domain in its modal', async () => {
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
-  await expect
-    .element(screen.getByRole('group', { name: 'Host', exact: true }).getByText('—'))
-    .toBeInTheDocument()
+  await expect.element(settingOf(screen, 'Host').getByText('—')).toBeInTheDocument()
   await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Edit host' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Host' })
@@ -236,9 +235,7 @@ test('a member without tracking_domains:manage reads that no host is set', async
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
-  await expect
-    .element(screen.getByRole('group', { name: 'Host', exact: true }).getByText('—'))
-    .toBeInTheDocument()
+  await expect.element(settingOf(screen, 'Host').getByText('—')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Edit host' })).not.toBeInTheDocument()
 })
 
@@ -413,7 +410,7 @@ test('an owner turns link identity tokens on for their sites', async () => {
   )
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
-  const setting = screen.getByRole('group', { name: 'Tokens on tracked links', exact: true })
+  const setting = settingOf(screen, 'Tokens on tracked links')
   await expect
     .element(setting.getByText('Off: tracked links carry no link identity token'))
     .toBeInTheDocument()

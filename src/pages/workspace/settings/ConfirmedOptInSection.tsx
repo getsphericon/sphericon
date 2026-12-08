@@ -1,4 +1,4 @@
-import { Stack, Switch, Text, Title } from '@mantine/core'
+import { DataList, Stack, Switch, Text, Title } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -173,13 +173,17 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
           </Text>
         ) : null}
       </Stack>
-      <Setting
-        label={t(($) => $.settings.confirmedOptIn.emailTitle)}
-        value={setUp ? <ConfirmationEmailLines email={email} /> : null}
-        editLabel={t(($) => $.settings.confirmedOptIn.editEmail)}
-        errorTitle={t(($) => $.settings.confirmedOptIn.loadError)}
-        renderForm={(close) => <ConfirmationEmailForm workspaceId={workspace.id} onClose={close} />}
-      />
+      <DataList>
+        <Setting
+          label={t(($) => $.settings.confirmedOptIn.emailTitle)}
+          value={setUp ? <ConfirmationEmailLines email={email} /> : null}
+          editLabel={t(($) => $.settings.confirmedOptIn.editEmail)}
+          errorTitle={t(($) => $.settings.confirmedOptIn.loadError)}
+          renderForm={(close) => (
+            <ConfirmationEmailForm workspaceId={workspace.id} onClose={close} />
+          )}
+        />
+      </DataList>
     </Stack>
   )
 }

@@ -2762,7 +2762,6 @@ export default interface Resources {
         "title": "Danger zone",
         "warning": "The workspace is frozen at once: nothing is sent, and its API tokens, collect key and tracking hosts stop working. Only an owner can restore it, within 30 days."
       },
-      "editName": "Edit workspace name",
       "editPostalAddress": "Edit postal address",
       "editTimezone": "Edit time zone",
       "engagementTrackingDefault": {

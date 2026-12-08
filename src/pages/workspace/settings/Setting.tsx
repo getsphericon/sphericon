@@ -1,4 +1,4 @@
-import { ActionIcon, Box, Button, Fieldset, Group, Modal, Text } from '@mantine/core'
+import { ActionIcon, Box, Button, DataList, Group, Modal } from '@mantine/core'
 import type { ModalProps } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPencil } from '@tabler/icons-react'
@@ -8,24 +8,23 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 
-// A value as the page shows it: text in `sm` text, a value not set a dash, and a node (lines of
-// text) as the caller drew it.
-function shownValue(value: ReactNode): ReactNode {
-  if (value === null || value === undefined || value === '') {
-    return <Text size="sm">{'—'}</Text>
-  }
-  if (typeof value === 'string' || typeof value === 'number') {
-    return <Text size="sm">{value}</Text>
-  }
-  return value
+// SettingItem is one row of a settings page's DataList (docs/standards/ui.md, "Settings"): the
+// setting's label as the term and its value as the definition.
+export function SettingItem({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <DataList.Item>
+      <DataList.ItemLabel>{label}</DataList.ItemLabel>
+      <DataList.ItemValue>{children}</DataList.ItemValue>
+    </DataList.Item>
+  )
 }
 
-// Setting is one setting of a settings page (docs/standards/ui.md, "Settings"): its label over its
-// value, and, for who may change it (`editLabel` given, the pencil's name: "Edit time zone"), a
+// Setting is a setting edited in a modal (docs/standards/ui.md, "Settings"): its value, a dash when
+// not set, and, for who may change it (`editLabel` given, the pencil's name: "Edit time zone"), a
 // pencil beside the value that opens its form in a modal titled for it (`title` when the label does
 // not name it all). The form mounts with the modal, so every opening starts from the read, and gets
 // the modal's close for its Cancel and its saved write; Mantine gives the focus back to the pencil
-// when the modal closes. The label is the legend of a fieldset, which names the setting's group.
+// when the modal closes.
 export function Setting({
   label,
   value,
@@ -46,16 +45,9 @@ export function Setting({
   const [opened, { open, close }] = useDisclosure(false)
 
   return (
-    <Fieldset
-      variant="unstyled"
-      legend={
-        <Text component="span" size="xs" c="dimmed">
-          {label}
-        </Text>
-      }
-    >
+    <SettingItem label={label}>
       <Group gap="xs" align="flex-start" wrap="nowrap">
-        <Box miw={0}>{shownValue(value)}</Box>
+        <Box miw={0}>{value === null || value === undefined || value === '' ? '—' : value}</Box>
         {editLabel === undefined ? null : (
           <ActionIcon variant="subtle" color="gray" aria-label={editLabel} onClick={open}>
             <IconPencil size={16} aria-hidden />
@@ -71,7 +63,7 @@ export function Setting({
           )}
         </Modal>
       )}
-    </Fieldset>
+    </SettingItem>
   )
 }
 
