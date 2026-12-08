@@ -65,7 +65,7 @@ function JoinDomainRow({
       </Group>
       <Group gap="xs" wrap="nowrap">
         {domain.verified ? null : (
-          <Button loading={verifying} onClick={onVerify}>
+          <Button size="compact-sm" loading={verifying} onClick={onVerify}>
             {t(($) => $.joinDomains.verify)}
           </Button>
         )}
