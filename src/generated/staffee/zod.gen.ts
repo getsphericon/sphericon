@@ -643,9 +643,9 @@ export const zPageQueryPage = z.int().gte(1).max(2147483647, { error: 'Invalid v
 export const zPageQueryPageSize = z.int().gte(1).lte(100).default(25);
 
 /**
- * Only Workspaces in this review state
+ * Only Workspaces in one of these review states
  */
-export const zStaffWorkspaceSearchReview = zStaffWorkspaceReview;
+export const zStaffWorkspaceSearchReview = z.array(zStaffWorkspaceReview);
 
 /**
  * Only Workspaces whose id or name contains this text; the name matches case-insensitively,
@@ -668,7 +668,7 @@ export const zStaffSignupSurveyGetPath = z.object({
 export const zStaffSignupSurveyGetResponse = zStaffSignupSurveyResponseResource;
 
 export const zStaffWorkspacesListQuery = z.object({
-  review: zStaffWorkspaceReview.exactOptional(),
+  review: z.array(zStaffWorkspaceReview).exactOptional(),
   search: z.string().exactOptional(),
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25)

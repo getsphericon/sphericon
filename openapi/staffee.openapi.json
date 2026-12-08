@@ -550,11 +550,13 @@
         "name": "review",
         "in": "query",
         "required": false,
-        "description": "Only Workspaces in this review state",
+        "description": "Only Workspaces in one of these review states",
         "schema": {
-          "$ref": "#/components/schemas/StaffWorkspaceReview"
-        },
-        "explode": false
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StaffWorkspaceReview"
+          }
+        }
       },
       "StaffWorkspaceSearch.search": {
         "name": "search",

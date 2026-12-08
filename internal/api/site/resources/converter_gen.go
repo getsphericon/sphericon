@@ -1720,6 +1720,118 @@ func (c *ConverterImpl) ContactImportWarning(source contacts.Warning) site.Conta
 	}
 	return siteapiContactImportWarning
 }
+func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContactListItem {
+	var siteapiSiteContactListItem site.SiteContactListItem
+	var pInt64 *int64
+	if source.Contact != nil {
+		pInt64 = &source.Contact.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteContactListItem.ID = site.EntityId(*pInt64)
+	}
+	var pString *string
+	if source.Contact != nil {
+		pString = source.Contact.SubjectID
+	}
+	siteapiSiteContactListItem.SubjectId = site.NewNilStringFromPtr(pString)
+	var pString2 *string
+	if source.Contact != nil {
+		pString2 = source.Contact.Email
+	}
+	if pString2 != nil {
+		siteapiSiteContactListItem.Email = *pString2
+	}
+	var pString3 *string
+	if source.Contact != nil {
+		pString3 = source.Contact.Phone
+	}
+	if pString3 != nil {
+		siteapiSiteContactListItem.Phone = *pString3
+	}
+	var pString4 *string
+	if source.Contact != nil {
+		pString4 = source.Contact.FirstName
+	}
+	if pString4 != nil {
+		siteapiSiteContactListItem.FirstName = *pString4
+	}
+	var pString5 *string
+	if source.Contact != nil {
+		pString5 = source.Contact.LastName
+	}
+	if pString5 != nil {
+		siteapiSiteContactListItem.LastName = *pString5
+	}
+	var pString6 *string
+	if source.Contact != nil {
+		pString6 = source.Contact.TimeZone
+	}
+	siteapiSiteContactListItem.TimeZone = nilTimeZone(pString6)
+	var pString7 *string
+	if source.Contact != nil {
+		pString7 = source.Contact.Country
+	}
+	siteapiSiteContactListItem.Country = nilCountryCode(pString7)
+	var pString8 *string
+	if source.Contact != nil {
+		pString8 = source.Contact.Locale
+	}
+	if pString8 != nil {
+		siteapiSiteContactListItem.Locale = *pString8
+	}
+	var pTimeTime *time.Time
+	if source.Contact != nil {
+		pTimeTime = source.Contact.Birthday
+	}
+	siteapiSiteContactListItem.Birthday = site.NewNilDateFromPtr(pTimeTime)
+	var pString9 *string
+	if source.Contact != nil {
+		pString9 = source.Contact.City
+	}
+	if pString9 != nil {
+		siteapiSiteContactListItem.City = *pString9
+	}
+	var pString10 *string
+	if source.Contact != nil {
+		pString10 = source.Contact.Avatar
+	}
+	if pString10 != nil {
+		siteapiSiteContactListItem.Avatar = *pString10
+	}
+	var pPEntTagList *[]*ent.Tag
+	if source.Contact != nil {
+		pPEntTagList = &source.Contact.Edges.Tags
+	}
+	if pPEntTagList != nil {
+		siteapiSiteContactListItem.Tags = tagNames((*pPEntTagList))
+	}
+	var pMapStringUnknown *map[string]interface{}
+	if source.Contact != nil {
+		pMapStringUnknown = &source.Contact.CustomFields
+	}
+	siteapiSiteContactListItem.CustomFields = c.pMapStringUnknownToSiteapiNilJsonObject(pMapStringUnknown)
+	var pInt642 *int64
+	if source.Contact != nil {
+		pInt642 = &source.Contact.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteContactListItem.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Contact != nil {
+		pTimeTime2 = &source.Contact.CreatedAt
+	}
+	siteapiSiteContactListItem.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Contact != nil {
+		pTimeTime3 = &source.Contact.UpdatedAt
+	}
+	siteapiSiteContactListItem.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteContactListItem.EmailState = c.ChannelStateToResource(source.EmailState)
+	siteapiSiteContactListItem.SmsState = c.ChannelStateToResource(source.SMSState)
+	siteapiSiteContactListItem.TelegramState = c.ChannelStateToResource(source.TelegramState)
+	return siteapiSiteContactListItem
+}
 func (c *ConverterImpl) ContactTimelineToResource(source *analyticsreport.ContactTimeline) *site.SiteContactTimeline {
 	var pSiteapiSiteContactTimeline *site.SiteContactTimeline
 	if source != nil {
@@ -1795,9 +1907,12 @@ func (c *ConverterImpl) ContactToResource(source *ent.Contact) site.SiteContactR
 	}
 	return siteapiSiteContactResource
 }
-func (c *ConverterImpl) ContactsListPage(source pagination.Page[*ent.Contact]) *site.SiteContactsListOK {
+func (c *ConverterImpl) ContactsListPage(source pagination.Page[contacts.Listed]) *site.SiteContactsListOK {
 	var siteapiSiteContactsListOK site.SiteContactsListOK
-	siteapiSiteContactsListOK.Items = c.ContactsToResources(source.Items)
+	siteapiSiteContactsListOK.Items = make([]site.SiteContactListItem, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteContactsListOK.Items[i] = c.ContactListItem(source.Items[i])
+	}
 	siteapiSiteContactsListOK.Page = count(source.Page)
 	siteapiSiteContactsListOK.PageSize = count(source.PageSize)
 	siteapiSiteContactsListOK.TotalItems = count(source.TotalItems)
@@ -5345,6 +5460,13 @@ func (c *ConverterImpl) pIntToSiteapiOpenCount(source *int) site.OpenCount {
 		siteapiOpenCount = openCount(*source)
 	}
 	return siteapiOpenCount
+}
+func (c *ConverterImpl) pMapStringUnknownToSiteapiNilJsonObject(source *map[string]interface{}) site.NilJsonObject {
+	var siteapiNilJsonObject site.NilJsonObject
+	if source != nil {
+		siteapiNilJsonObject = jsonObject((*source))
+	}
+	return siteapiNilJsonObject
 }
 func (c *ConverterImpl) postaladdressCountryToSiteapiPostalAddressCountry(source postaladdress.Country) site.PostalAddressCountry {
 	var siteapiPostalAddressCountry site.PostalAddressCountry

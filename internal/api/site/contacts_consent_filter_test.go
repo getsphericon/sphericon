@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"net/http"
 	"path"
 	"slices"
 	"testing"
@@ -21,7 +20,7 @@ func vantageListed(t *testing.T, c *siteapi.Client, params siteapi.SiteContactsL
 	params.WorkspaceId = fixtures.VantageID
 	res, err := c.SiteContactsList(t.Context(), params)
 	require.NoError(t, err)
-	return slices.Sorted(slices.Values(lo.Map(res.Items, func(item siteapi.SiteContactResource, _ int) string { return item.Email })))
+	return slices.Sorted(slices.Values(lo.Map(res.Items, func(item siteapi.SiteContactListItem, _ int) string { return item.Email })))
 }
 
 // stateFilter is the list's filter of one Channel's states.
@@ -37,15 +36,6 @@ func stateFilter(ch siteapi.ChannelStateChannel, states ...siteapi.ChannelState)
 	return siteapi.SiteContactsListParams{}
 }
 
-// optedOutOf is the list's filter of the Sending source an email address opted out of.
-func optedOutOf(kind siteapi.SendingSourceKind, automationID int64) siteapi.SiteContactsListParams {
-	params := siteapi.SiteContactsListParams{EmailOptedOutOf: siteapi.NewOptSendingSourceKind(kind)}
-	if automationID != 0 {
-		params.EmailOptedOutOfAutomationId = siteapi.NewOptEntityId(siteapi.EntityId(automationID))
-	}
-	return params
-}
-
 var (
 	vantageReachable   = fixtures.VantageReachableEmail
 	vantageSuppressed  = fixtures.VantageSuppressedEmail
@@ -54,6 +44,22 @@ var (
 	vantageAutomation  = fixtures.VantageOptedOutAutomationEmail
 	vantageUnconfirmed = fixtures.VantageUnconfirmedEmail
 )
+
+// A listed Contact carries its state on each Channel, the one the list filters it by.
+func TestTheContactsListShowsEachContactsChannelStates(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+
+	res, err := c.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceId: fixtures.VantageID})
+	require.NoError(t, err)
+	got := map[string][3]siteapi.ChannelState{}
+	for _, item := range res.Items {
+		got[item.Email] = [3]siteapi.ChannelState{item.EmailState, item.SmsState, item.TelegramState}
+	}
+	assert.Equal(t, [3]siteapi.ChannelState{siteapi.ChannelStateSuppressed, siteapi.ChannelStateSuppressed, siteapi.ChannelStateSuppressed}, got[vantageSuppressed])
+	assert.Equal(t, [3]siteapi.ChannelState{siteapi.ChannelStateNeedsConfirmation, siteapi.ChannelStateNeedsConfirmation, siteapi.ChannelStateNone}, got[vantageUnconfirmed])
+	assert.Equal(t, [3]siteapi.ChannelState{siteapi.ChannelStateMayReceive, siteapi.ChannelStateNone, siteapi.ChannelStateMayReceive}, got[vantageAutomation])
+}
 
 // Vantage holds one Contact per Channel state (fixtures/contacts.yml): the list keeps, per Channel,
 // the Contacts in the states asked for, any of them when several.
@@ -99,70 +105,21 @@ func TestTheContactsListFiltersByEachChannelState(t *testing.T) {
 	assert.Equal(t, []string{vantageBroadcasts, vantageEverything, vantageSuppressed}, blocked, "any of several states")
 }
 
-// The "Opted out of" filter matches the Sending source exactly: an opt-out of everything is not one
-// of Broadcasts or of an Automation, and an archived Automation's opt-outs are still found.
-func TestTheContactsListFiltersByTheSendingSourceOptedOutOf(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
-	ctx := t.Context()
-
-	welcome := optedOutOf(siteapi.SendingSourceKindAutomation, fixtures.AutomationVantageWelcomeID)
-	everything := vantageListed(t, c, optedOutOf(siteapi.SendingSourceKindEverything, 0))
-	broadcasts := vantageListed(t, c, optedOutOf(siteapi.SendingSourceKindBroadcasts, 0))
-	live := vantageListed(t, c, welcome)
-	_, err := c.SiteAutomationsArchive(ctx, siteapi.SiteAutomationsArchiveParams{WorkspaceId: fixtures.VantageID, ID: fixtures.AutomationVantageWelcomeID})
-	require.NoError(t, err)
-	archived := vantageListed(t, c, welcome)
-
-	assert.Equal(t, []string{vantageEverything}, everything)
-	assert.Equal(t, []string{vantageBroadcasts}, broadcasts)
-	assert.Equal(t, []string{vantageAutomation}, live, "the opt-out of everything is not one of the Automation")
-	assert.Equal(t, []string{vantageAutomation}, archived, "an archived Automation's opt-outs")
-}
-
-// The consent filters narrow with each other and with the list's others.
+// The consent filters narrow with each other and with the list's search.
 func TestTheContactsListConsentFiltersCombine(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
 
-	reachableLeaver := optedOutOf(siteapi.SendingSourceKindAutomation, fixtures.AutomationVantageWelcomeID)
-	reachableLeaver.EmailState = []siteapi.ChannelState{siteapi.ChannelStateMayReceive}
-	blockedLeaver := optedOutOf(siteapi.SendingSourceKindAutomation, fixtures.AutomationVantageWelcomeID)
-	blockedLeaver.EmailState = []siteapi.ChannelState{siteapi.ChannelStateOptedOut}
 	textable := stateFilter(siteapi.ChannelStateChannelSMS, siteapi.ChannelStateMayReceive, siteapi.ChannelStateNeedsConfirmation)
 	textable.TelegramState = []siteapi.ChannelState{siteapi.ChannelStateNone}
 	searched := stateFilter(siteapi.ChannelStateChannelEmail, siteapi.ChannelStateMayReceive)
-	searched.Email = siteapi.NewOptString("reach")
+	searched.Search = siteapi.NewOptString("reach")
 
-	reachableLeavers := vantageListed(t, c, reachableLeaver)
-	blockedLeavers := vantageListed(t, c, blockedLeaver)
 	textables := vantageListed(t, c, textable)
 	searchedOnes := vantageListed(t, c, searched)
 
-	assert.Equal(t, []string{vantageAutomation}, reachableLeavers)
-	assert.Empty(t, blockedLeavers)
 	assert.Equal(t, []string{vantageUnconfirmed}, textables)
 	assert.Equal(t, []string{vantageReachable}, searchedOnes)
-}
-
-// An `automation` source names its Automation, and no other kind does.
-func TestTheContactsListRefusesAnIncompleteSendingSource(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
-
-	withoutID := optedOutOf(siteapi.SendingSourceKindAutomation, 0)
-	withoutID.WorkspaceId = fixtures.VantageID
-	_, err := c.SiteContactsList(t.Context(), withoutID)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-
-	idOnBroadcasts := optedOutOf(siteapi.SendingSourceKindBroadcasts, fixtures.AutomationVantageWelcomeID)
-	idOnBroadcasts.WorkspaceId = fixtures.VantageID
-	_, err = c.SiteContactsList(t.Context(), idOnBroadcasts)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-
-	idAlone := siteapi.SiteContactsListParams{WorkspaceId: fixtures.VantageID, EmailOptedOutOfAutomationId: siteapi.NewOptEntityId(fixtures.AutomationVantageWelcomeID)}
-	_, err = c.SiteContactsList(t.Context(), idAlone)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
 
 // exportRowsIn asks for a CSV export of the Workspace's Contacts the list's filter keeps, follows
@@ -180,9 +137,8 @@ func exportRowsIn(t *testing.T, c *siteapi.Client, ws int64, filter siteapi.Site
 // exportFilter is the export's query of the Workspace's Contacts list filter: the same parameters.
 func exportFilter(ws int64, list siteapi.SiteContactsListParams) siteapi.SiteContactCsvExportsCreateParams {
 	return siteapi.SiteContactCsvExportsCreateParams{
-		WorkspaceId: siteapi.EntityId(ws), Email: list.Email, Tag: list.Tag, Country: list.Country,
+		WorkspaceId: siteapi.EntityId(ws), Search: list.Search, Tags: list.Tags, Country: list.Country,
 		EmailState: list.EmailState, SmsState: list.SmsState, TelegramState: list.TelegramState,
-		EmailOptedOutOf: list.EmailOptedOutOf, EmailOptedOutOfAutomationId: list.EmailOptedOutOfAutomationId,
 	}
 }
 
@@ -270,26 +226,10 @@ func TestTheFilteredListExportsTheContactsItShows(t *testing.T) {
 	blocked := stateFilter(siteapi.ChannelStateChannelEmail, siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed)
 	blockedList := vantageListed(t, vera, blocked)
 	blockedFile := exportedEmails(exportRowsIn(t, vera, fixtures.VantageID, blocked, siteapi.SiteContactCsvExportInput{Columns: columns}))
-	leavers := optedOutOf(siteapi.SendingSourceKindAutomation, fixtures.AutomationVantageWelcomeID)
-	leaversList := vantageListed(t, vera, leavers)
-	leaversFile := exportedEmails(exportRowsIn(t, vera, fixtures.VantageID, leavers, siteapi.SiteContactCsvExportInput{Columns: columns}))
-	vips := siteapi.SiteContactsListParams{Email: siteapi.NewOptString("@filter.test"), Tag: siteapi.NewOptString("filter-vip"), Country: siteapi.NewOptCountryCode("GB")}
+	vips := siteapi.SiteContactsListParams{Search: siteapi.NewOptString("@filter.test"), Tags: []string{"filter-vip"}, Country: []siteapi.CountryCode{"GB"}}
 	vipsFile := exportedEmails(exportRowsIn(t, dan, fixtures.DuffID, vips, siteapi.SiteContactCsvExportInput{Columns: columns}))
 
 	assert.Equal(t, []string{vantageBroadcasts, vantageEverything, vantageSuppressed}, blockedList)
 	assert.Equal(t, blockedList, blockedFile)
-	assert.Equal(t, []string{vantageAutomation}, leaversList)
-	assert.Equal(t, leaversList, leaversFile)
-	assert.Equal(t, []string{fixtures.ContactDuffVipGbEmail}, vipsFile, "the list's search, Tag and country")
-}
-
-// An export's filter names a whole Sending source.
-func TestAnExportRefusesAnIncompleteSendingSource(t *testing.T) {
-	env := testhelper.Setup(t)
-	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
-
-	_, err := vera.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}},
-		exportFilter(fixtures.VantageID, optedOutOf(siteapi.SendingSourceKindAutomation, 0)))
-
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	assert.Equal(t, []string{fixtures.ContactDuffVipGbEmail}, vipsFile, "the list's search, Tags and countries")
 }

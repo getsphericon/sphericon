@@ -24,7 +24,7 @@ import { useConfirmationProvenances, useOptOutVias } from '../../hooks/useConsen
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
-import { channelConsent } from './channelConsent.ts'
+import { channelConsent, channelStateColors } from './channelConsent.ts'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import type { ConsentNames } from './consentNames.tsx'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
@@ -119,15 +119,6 @@ function ConfirmationRequestButton({ workspaceId, contactId }: Props) {
   )
 }
 
-// The color of each state's badge, beside its word: what keeps mail away red, what waits yellow.
-const stateColors: Record<ChannelState, string> = {
-  none: 'gray',
-  may_receive: 'teal',
-  needs_confirmation: 'yellow',
-  opted_out: 'red',
-  suppressed: 'red',
-}
-
 // EmailState is the address's one status, and in its popover why it holds.
 function EmailState({ email }: { email: ChannelConsent }) {
   const { t } = useTranslation()
@@ -158,7 +149,11 @@ function EmailState({ email }: { email: ChannelConsent }) {
   }
   return (
     <Group>
-      <DetailsBadge variant="light" color={stateColors[email.state]} details={details[email.state]}>
+      <DetailsBadge
+        variant="light"
+        color={channelStateColors[email.state]}
+        details={details[email.state]}
+      >
         {t(($) => $.channelStates[email.state])}
       </DetailsBadge>
     </Group>

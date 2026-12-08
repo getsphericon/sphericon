@@ -268,7 +268,15 @@ the confirmation.
 - Filters search the whole collection, not the loaded page. A text filter for a known value; a
   single-value filter per property for a few properties; a property filter (a query builder) when
   there are many.
-- Place the view selector first at the left edge of the toolbar, followed by search and active filters. Use `FilterTextInput` for a list's search: it uses the compact Mantine `xs` size and shows a placeholder inside the field, which supplies the accessible name unless a more specific name is provided. Date filters follow the same convention. View and reporting-period selectors also use `xs`. A single-property filter is a `DataGrid.SelectFilter` chip in the toolbar, its column's `filterFn` the grid's `selectFilterFn`, bound to the route's search by `PagedTable`'s `filters`. Each filter lives in the route's search and changes start on page one. A filter that matches nothing is zero results, not an empty list ("Empty states").
+- A list's state is its grid's, and the grid's state is the route's search and the API's query, under
+  the same names and in the same shape: the text search is the grid's `DataGrid.GlobalFilter`, the
+  `search` param; a filter is a `DataGrid.SelectFilter` chip of a column, picking any of several
+  values (the grid's default), the param of the column's id, a list. So a property a list filters by
+  is a column, and the API returns it on the row. `PagedTable`'s `search` binds the grid to the
+  route; a page declares its columns and its chips and maps nothing. Changes start on page one. The
+  view selector comes first at the left edge of the toolbar, then the search and the chips. A filter
+  that matches nothing is zero results, not an empty list ("Empty states"). A small catalogue the
+  server returns whole (Custom fields) is searched by the grid itself, its text in the route.
 - A sortable column sorts the whole collection on the server. A column picked anew starts in its
   own direction (a name A to Z, a date the newest first); a second click turns it round. The
   default order is the absent search param, so the plain URL is the list as it first shows.
@@ -277,13 +285,18 @@ the confirmation.
   applies to those rows. A bulk delete confirms with the number of resources (rule above).
 - Errors of an action are a toast (`useNotify`); an error loading the list is the `ApiErrorAlert`
   `PagedTable` shows above the table.
-- A column filter's chip shows its value and clears it. A filter no chip shows (one a link sets) is a removable pill of `ActiveTableFilters` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon at the right of the toolbar, first of the table's actions. It restores the current route without query parameters and clears pending input. On a clean list it stays visible, faded rather than filled as disabled, with an explanatory tooltip. On a narrow screen the grid's toolbar wraps its items onto more rows; none is cut off.
+- A chip shows its value and clears it; the grid's `DataGrid.ClearFilters`, after the chips and
+  shown while one is set, clears them all and leaves the text search, which its field clears. On a
+  narrow screen the grid's toolbar wraps its items onto more rows; none is cut off.
+- A feed (Activity, the Audit log, the live events, a Contact's and the workspace's recent activity)
+  is not a paged list's grid and keeps its own filters: `FilterTextInput` for its search, a
+  removable pill of `ActiveTableFilters` for a filter a link sets, and `RouteFilterReset`, the first
+  of the table's actions, which restores the route without query parameters.
 - An analytics report has no filter reset: its window is its one filter and shows its own value.
   Only a report that is a table (Events, Deliverability, Clicks by link) has Refresh; a chart is
   read, not managed (`ReportBoundary`).
 - A table's actions are icons with their name in a tooltip at the right of its toolbar
-  (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: the filter reset, then
-  what acts on the rows (Export CSV, Delete all, a destructive one not red, behind its
+  (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: what acts on the rows (Export CSV, Delete all, a destructive one not red, behind its
   confirmation), then `TableRefresh` last. Every server-backed grid has Refresh, including embedded
   settings lists and console grids; it reloads the displayed query with its current filters and
   page. Creation and import belong to the add control of the page header. A visually hidden polite
@@ -325,8 +338,9 @@ unpublished changes above a live version are a detail of that status, not a seco
 [Empty states](https://cloudscape.design/patterns/general/empty-states/).
 
 - **Empty** (no resource exists, or all were deleted) and **zero results** (a filter matches none)
-  are two states. Zero results never invites the person to create something: `contacts/list.tsx`
-  passes no empty-state text while a filter is on.
+  are two states. Zero results never invites the person to create something: a list passes
+  `PagedTable` its empty state, and `PagedTable` shows zero results itself while its search or a
+  filter is on ("No matching records", and "Clear filter" takes both out of the route).
 - A heading that names the state ("No contacts", "No matches"), bold, no end punctuation. A
   description only when it says why it is empty or what to do, below a heading, punctuated as
   "Writing" says, never repeating the heading or the button.

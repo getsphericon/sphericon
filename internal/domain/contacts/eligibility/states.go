@@ -132,6 +132,31 @@ func (m *Module) ChannelStates(ctx context.Context, s *ent.Scoped, contacts []*e
 	return out, nil
 }
 
+// States reads the State of each of contacts on email, sms and Telegram, keyed by Contact id, as
+// ChannelStates does but without the rows behind it, in one query: what a list of Contacts shows.
+func (m *Module) States(ctx context.Context, s *ent.Scoped, contacts []*ent.Contact) (map[int64]map[channels.Channel]State, error) {
+	out := make(map[int64]map[channels.Channel]State, len(contacts))
+	if len(contacts) == 0 {
+		return out, nil
+	}
+	rows, err := contactStates(ctx, s, lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.ID }))
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range contacts {
+		out[c.ID] = map[channels.Channel]State{}
+		for _, ch := range channels.All() {
+			out[c.ID][ch] = StateNone
+		}
+	}
+	for _, r := range rows {
+		for ch, sr := range r.byChannel() {
+			out[r.ContactID][ch] = State(sr.State)
+		}
+	}
+	return out, nil
+}
+
 // stateRow is one Destination of a Contact with the State the layers select for it.
 type stateRow struct {
 	ContactID   int64

@@ -46,7 +46,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -123,7 +122,7 @@ type Core struct {
 type CreateInput struct {
 	Attributes
 
-	Tags []string
+	Tags []string `json:"tags,omitempty"`
 }
 
 // UpdateInput is a patch of a Contact (JSON Merge Patch): a field that keeps leaves the stored
@@ -182,6 +181,8 @@ type Module struct {
 	bus   *events.Bus
 	tags  *tags.Module
 	locks *contactlock.Module
+	// states reads the Channel states a list of Contacts shows (ADR 0213).
+	states *eligibility.Module
 	// confirmations records the SMS consent an intake row carries.
 	confirmations *confirmations.Module
 	// tracking records the Engagement tracking consent an intake row carries.
@@ -199,7 +200,7 @@ type Module struct {
 // every domain is Unknown and the intake refuses no address for its domain; now is the Instance
 // clock the dates a Contact holds are written by.
 func New(bus *events.Bus, catalogue *tags.Module, confs *confirmations.Module, tracking *engagementtracking.Module, mail addresscheck.Resolver, now func() time.Time) *Module {
-	return &Module{bus: bus, tags: catalogue, locks: contactlock.New(), confirmations: confs, tracking: tracking, mail: mail, now: now}
+	return &Module{bus: bus, tags: catalogue, locks: contactlock.New(), states: eligibility.New(), confirmations: confs, tracking: tracking, mail: mail, now: now}
 }
 
 // Create makes a Contact from the given door (its Contact source, kept for good), gives it its
@@ -850,18 +851,15 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Contact
 
 // Filter narrows a list of Contacts; the zero value keeps them all.
 type Filter struct {
-	// EmailContains keeps the Contacts whose address contains it, ignoring case.
-	EmailContains string
-	// Tag keeps the Contacts that carry the Tag of this exact name.
-	Tag string
-	// Country keeps the Contacts in this ISO 3166-1 alpha-2 country.
-	Country string
+	// Search keeps the Contacts whose address, first name or last name contains it, ignoring case.
+	Search string `json:"search,omitempty"`
+	// Tags keeps the Contacts that carry any of the Tags of these exact names.
+	Tags []string `json:"tags,omitempty"`
+	// Countries keeps the Contacts in any of these ISO 3166-1 alpha-2 countries.
+	Countries []string `json:"countries,omitempty"`
 	// States keeps the Contacts whose Channel state on each Channel it keys is one of its states (ADR
 	// 0213); a Channel it does not key, or keys with no state, keeps every state.
-	States map[channels.Channel][]eligibility.State
-	// EmailOptedOutOf keeps the Contacts whose email address has a standing opt-out of exactly this
-	// Sending source; the zero Source keeps every one.
-	EmailOptedOutOf sendingsource.Source
+	States map[channels.Channel][]eligibility.State `json:"states,omitempty"`
 }
 
 // Where is the filter as the predicates a Contact query takes: the one compile of the Contacts
@@ -870,23 +868,25 @@ type Filter struct {
 // does (eligibility.StateIn).
 func (f Filter) Where() []predicate.Contact {
 	var out []predicate.Contact
-	if f.EmailContains != "" {
-		out = append(out, contact.EmailContainsFold(f.EmailContains))
+	if f.Search != "" {
+		out = append(out, contact.Or(
+			contact.EmailContainsFold(f.Search),
+			contact.FirstNameContainsFold(f.Search),
+			contact.LastNameContainsFold(f.Search),
+		))
 	}
-	if f.Tag != "" {
-		out = append(out, contact.HasTagsWith(tag.NameKey(tagname.Key(f.Tag))))
+	if len(f.Tags) > 0 {
+		keys := lo.Map(f.Tags, func(name string, _ int) string { return tagname.Key(name) })
+		out = append(out, contact.HasTagsWith(tag.NameKeyIn(keys...)))
 	}
-	if f.Country != "" {
-		out = append(out, contact.Country(f.Country))
+	if len(f.Countries) > 0 {
+		out = append(out, contact.CountryIn(f.Countries...))
 	}
 	for _, ch := range channels.All() {
 		// No states is no narrowing: StateIn of none keeps nobody.
 		if states := f.States[ch]; len(states) > 0 {
 			out = append(out, eligibility.StateIn(ch, states...))
 		}
-	}
-	if !f.EmailOptedOutOf.IsZero() {
-		out = append(out, eligibility.EmailOptedOutOf(f.EmailOptedOutOf))
 	}
 	return out
 }
@@ -895,4 +895,26 @@ func (f Filter) Where() []predicate.Contact {
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[*ent.Contact], error) {
 	q := s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).Where(f.Where()...)
 	return pagination.List(ctx, p, q.Order(ent.Asc(contact.FieldID)))
+}
+
+// Listed is a Contact as the console's list shows it: with its State on each Channel (ADR 0213).
+type Listed struct {
+	Contact                             *ent.Contact
+	EmailState, SMSState, TelegramState eligibility.State
+}
+
+// ListWithStates is List with each Contact's Channel states, read for the whole page at once.
+func (m *Module) ListWithStates(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[Listed], error) {
+	page, err := m.List(ctx, s, p, f)
+	if err != nil {
+		return pagination.Page[Listed]{}, err
+	}
+	states, err := m.states.States(ctx, s, page.Items)
+	if err != nil {
+		return pagination.Page[Listed]{}, err
+	}
+	return page.Map(func(c *ent.Contact) Listed {
+		st := states[c.ID]
+		return Listed{Contact: c, EmailState: st[channels.Email], SMSState: st[channels.SMS], TelegramState: st[channels.Telegram]}
+	}), nil
 }

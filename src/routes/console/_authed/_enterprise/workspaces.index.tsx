@@ -1,4 +1,5 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import { z } from 'zod'
 
 import { zStaffWorkspaceReview } from '../../../../generated/staffee/zod.gen.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
@@ -8,7 +9,7 @@ import { preload } from '../../../../utils/preload.ts'
 export const Route = createFileRoute('/console/_authed/_enterprise/workspaces/')({
   // The page, the text search and the review filter of the list, so each is linkable.
   validateSearch: pagedSearch.extend(listTextSearch.shape).extend({
-    review: zStaffWorkspaceReview.optional().catch(undefined),
+    review: z.array(zStaffWorkspaceReview).optional().catch(undefined),
   }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => search,

@@ -9831,6 +9831,93 @@ export type SiteContactImportPreview = {
 };
 
 /**
+ * A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by
+ */
+export type SiteContactListItem = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * The customer's own user id — an alias key. May be null. The tracker and /api write it
+   */
+  subjectId: string | null;
+  /**
+   * Email address, an alias key
+   */
+  email: string;
+  /**
+   * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+   * is read with the contact's `country`; one that does not parse is refused on `phone`
+   */
+  phone: string;
+  /**
+   * First name
+   */
+  firstName: string;
+  /**
+   * Last name
+   */
+  lastName: string;
+  /**
+   * IANA time zone identifier
+   */
+  timeZone: TimeZoneName | null;
+  /**
+   * ISO 3166-1 alpha-2 country code
+   */
+  country: CountryCode | null;
+  /**
+   * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+   */
+  locale: string;
+  /**
+   * Date of birth
+   */
+  birthday: string | null;
+  /**
+   * City
+   */
+  city: string;
+  /**
+   * https URL of the contact's photo
+   */
+  avatar: string;
+  /**
+   * The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use
+   */
+  tags: Array<string>;
+  /**
+   * Typed custom field values keyed by the field's machine key. The tracker and /api write them
+   */
+  customFields: JsonObject | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+  /**
+   * The contact's `ChannelState` on email
+   */
+  emailState: ChannelState;
+  /**
+   * The contact's `ChannelState` on sms
+   */
+  smsState: ChannelState;
+  /**
+   * The contact's `ChannelState` on Telegram
+   */
+  telegramState: ChannelState;
+};
+
+/**
  * Contact resource used by the site UI
  */
 export type SiteContactResource = {
@@ -17967,7 +18054,7 @@ export type SiteAutomationsListFilterDirection = SortDirection;
 /**
  * Keeps the automations whose name contains this text, ignoring case
  */
-export type SiteAutomationsListFilterName = string;
+export type SiteAutomationsListFilterSearch = string;
 
 /**
  * true keeps the automations whose live version has an email step, in any of its paths
@@ -17980,9 +18067,9 @@ export type SiteAutomationsListFilterSendsEmail = boolean;
 export type SiteAutomationsListFilterSort = SiteAutomationsSort;
 
 /**
- * Keeps the automations in this state
+ * Keeps the automations in one of these states; every state when absent
  */
-export type SiteAutomationsListFilterState = SiteAutomationState;
+export type SiteAutomationsListFilterState = Array<SiteAutomationState>;
 
 /**
  * Unique identifier
@@ -18007,19 +18094,19 @@ export type SiteBroadcastSummaryParentKey = EntityId;
 export type SiteBroadcastsListFilterArchived = boolean;
 
 /**
- * Only the broadcasts on this Channel; every Channel when absent
+ * Only the broadcasts on one of these Channels; every Channel when absent
  */
-export type SiteBroadcastsListFilterChannel = BroadcastChannel;
-
-/**
- * Keeps the broadcasts whose name contains this text, ignoring case
- */
-export type SiteBroadcastsListFilterName = string;
+export type SiteBroadcastsListFilterChannel = Array<BroadcastChannel>;
 
 /**
  * The order of the list: `newest` when absent
  */
 export type SiteBroadcastsListFilterOrder = SiteBroadcastsOrder;
+
+/**
+ * Keeps the broadcasts whose name contains this text, ignoring case
+ */
+export type SiteBroadcastsListFilterSearch = string;
 
 /**
  * Only the broadcasts in one of these statuses; every status when absent
@@ -18078,44 +18165,32 @@ export type SiteContactResourceKeyWorkspaceId = EntityId;
 export type SiteContactResourceParentKey = EntityId;
 
 /**
- * Keeps the contacts in this country
+ * Keeps the contacts in any of these countries
  */
-export type SiteContactsListFilterCountry = CountryCode;
+export type SiteContactsListFilterCountry = Array<CountryCode>;
 
 /**
- * Keeps the contacts whose email address contains this text, ignoring case
- */
-export type SiteContactsListFilterEmail = string;
-
-/**
- * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
- * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
- * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
- */
-export type SiteContactsListFilterEmailOptedOutOf = SendingSourceKind;
-
-/**
- * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
- */
-export type SiteContactsListFilterEmailOptedOutOfAutomationId = EntityId;
-
-/**
- * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+ * Keeps the contacts whose `emailState` is one of these; every state when absent
  */
 export type SiteContactsListFilterEmailState = Array<ChannelState>;
 
 /**
- * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+ * Keeps the contacts whose email address, first name or last name contains this text, ignoring case
+ */
+export type SiteContactsListFilterSearch = string;
+
+/**
+ * Keeps the contacts whose `smsState` is one of these; every state when absent
  */
 export type SiteContactsListFilterSmsState = Array<ChannelState>;
 
 /**
- * Keeps the contacts that carry the Tag of this exact name
+ * Keeps the contacts that carry any of these Tags, by exact name
  */
-export type SiteContactsListFilterTag = string;
+export type SiteContactsListFilterTags = Array<string>;
 
 /**
- * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+ * Keeps the contacts whose `telegramState` is one of these; every state when absent
  */
 export type SiteContactsListFilterTelegramState = Array<ChannelState>;
 
@@ -21057,11 +21132,11 @@ export type SiteAutomationsListData = {
     /**
      * Keeps the automations whose name contains this text, ignoring case
      */
-    name?: string;
+    search?: string;
     /**
-     * Keeps the automations in this state
+     * Keeps the automations in one of these states; every state when absent
      */
-    state?: SiteAutomationState;
+    state?: Array<SiteAutomationState>;
     /**
      * true keeps the automations whose live version has an email step, in any of its paths
      */
@@ -21877,15 +21952,15 @@ export type SiteBroadcastsListData = {
     /**
      * Keeps the broadcasts whose name contains this text, ignoring case
      */
-    name?: string;
+    search?: string;
     /**
      * Only the broadcasts in one of these statuses; every status when absent
      */
     status?: Array<BroadcastStatus>;
     /**
-     * Only the broadcasts on this Channel; every Channel when absent
+     * Only the broadcasts on one of these Channels; every Channel when absent
      */
-    channel?: BroadcastChannel;
+    channel?: Array<BroadcastChannel>;
     /**
      * The order of the list: `newest` when absent
      */
@@ -23012,39 +23087,29 @@ export type SiteContactCsvExportsCreateData = {
   };
   query?: {
     /**
-     * Keeps the contacts whose email address contains this text, ignoring case
+     * Keeps the contacts whose email address, first name or last name contains this text, ignoring case
      */
-    email?: string;
+    search?: string;
     /**
-     * Keeps the contacts that carry the Tag of this exact name
+     * Keeps the contacts that carry any of these Tags, by exact name
      */
-    tag?: string;
+    tags?: Array<string>;
     /**
-     * Keeps the contacts in this country
+     * Keeps the contacts in any of these countries
      */
-    country?: CountryCode;
+    country?: Array<CountryCode>;
     /**
-     * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+     * Keeps the contacts whose `emailState` is one of these; every state when absent
      */
     emailState?: Array<ChannelState>;
     /**
-     * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+     * Keeps the contacts whose `smsState` is one of these; every state when absent
      */
     smsState?: Array<ChannelState>;
     /**
-     * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+     * Keeps the contacts whose `telegramState` is one of these; every state when absent
      */
     telegramState?: Array<ChannelState>;
-    /**
-     * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
-     * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
-     * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
-     */
-    emailOptedOutOf?: SendingSourceKind;
-    /**
-     * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
-     */
-    emailOptedOutOfAutomationId?: EntityId;
   };
   url: '/workspaces/{workspaceId}/contact-exports';
 };
@@ -23391,39 +23456,29 @@ export type SiteContactsListData = {
      */
     pageSize?: number;
     /**
-     * Keeps the contacts whose email address contains this text, ignoring case
+     * Keeps the contacts whose email address, first name or last name contains this text, ignoring case
      */
-    email?: string;
+    search?: string;
     /**
-     * Keeps the contacts that carry the Tag of this exact name
+     * Keeps the contacts that carry any of these Tags, by exact name
      */
-    tag?: string;
+    tags?: Array<string>;
     /**
-     * Keeps the contacts in this country
+     * Keeps the contacts in any of these countries
      */
-    country?: CountryCode;
+    country?: Array<CountryCode>;
     /**
-     * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+     * Keeps the contacts whose `emailState` is one of these; every state when absent
      */
     emailState?: Array<ChannelState>;
     /**
-     * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+     * Keeps the contacts whose `smsState` is one of these; every state when absent
      */
     smsState?: Array<ChannelState>;
     /**
-     * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+     * Keeps the contacts whose `telegramState` is one of these; every state when absent
      */
     telegramState?: Array<ChannelState>;
-    /**
-     * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
-     * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
-     * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
-     */
-    emailOptedOutOf?: SendingSourceKind;
-    /**
-     * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
-     */
-    emailOptedOutOfAutomationId?: EntityId;
   };
   url: '/workspaces/{workspaceId}/contacts';
 };
@@ -23450,7 +23505,7 @@ export type SiteContactsListResponses = {
     /**
      * List of items
      */
-    items: Array<SiteContactResource>;
+    items: Array<SiteContactListItem>;
     /**
      * Page number (1-based)
      */
@@ -27887,11 +27942,11 @@ export type SiteTransactionalEmailsListData = {
     /**
      * Only sends whose normalized recipient address contains this text
      */
-    destination?: string;
+    search?: string;
     /**
-     * Only sends with this outcome
+     * Only sends with one of these outcomes; every outcome when absent
      */
-    status?: SiteTransactionalEmailStatus;
+    status?: Array<SiteTransactionalEmailStatus>;
   };
   url: '/workspaces/{workspaceId}/transactional-emails';
 };

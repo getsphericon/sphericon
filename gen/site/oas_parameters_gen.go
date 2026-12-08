@@ -4795,9 +4795,9 @@ type SiteAutomationsListParams struct {
 	// True lists the archived automations instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
 	// Keeps the automations whose name contains this text, ignoring case.
-	Name OptString `json:",omitempty,omitzero"`
-	// Keeps the automations in this state.
-	State OptSiteAutomationState `json:",omitempty,omitzero"`
+	Search OptString `json:",omitempty,omitzero"`
+	// Keeps the automations in one of these states; every state when absent.
+	State []SiteAutomationState `json:",omitempty"`
 	// True keeps the automations whose live version has an email step, in any of its paths.
 	SendsEmail OptBool `json:",omitempty,omitzero"`
 	// What the list is ordered by; the default is createdAt.
@@ -4843,11 +4843,11 @@ func unpackSiteAutomationsListParams(packed middleware.Parameters) (params SiteA
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "name",
+			Name: "search",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Name = v.(OptString)
+			params.Search = v.(OptString)
 		}
 	}
 	{
@@ -4856,7 +4856,7 @@ func unpackSiteAutomationsListParams(packed middleware.Parameters) (params SiteA
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.State = v.(OptSiteAutomationState)
+			params.State = v.([]SiteAutomationState)
 		}
 	}
 	{
@@ -5126,17 +5126,17 @@ func decodeSiteAutomationsListParams(args [1]string, argsEscaped bool, r *http.R
 			Err:  err,
 		}
 	}
-	// Decode query: name.
+	// Decode query: search.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "name",
+			Name:    "search",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotNameVal string
+				var paramsDotSearchVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5148,12 +5148,12 @@ func decodeSiteAutomationsListParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotNameVal = c
+					paramsDotSearchVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Name.SetTo(paramsDotNameVal)
+				params.Search.SetTo(paramsDotSearchVal)
 				return nil
 			}); err != nil {
 				return err
@@ -5162,7 +5162,7 @@ func decodeSiteAutomationsListParams(args [1]string, argsEscaped bool, r *http.R
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "name",
+			Name: "search",
 			In:   "query",
 			Err:  err,
 		}
@@ -5172,43 +5172,53 @@ func decodeSiteAutomationsListParams(args [1]string, argsEscaped bool, r *http.R
 		cfg := uri.QueryParameterDecodingConfig{
 			Name:    "state",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotStateVal SiteAutomationState
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotStateVal = SiteAutomationState(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.State.SetTo(paramsDotStateVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.State.Get(); ok {
+				params.State = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotStateVal SiteAutomationState
 					if err := func() error {
-						if err := value.Validate(); err != nil {
+						val, err := d.DecodeValue()
+						if err != nil {
 							return err
 						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotStateVal = SiteAutomationState(c)
 						return nil
 					}(); err != nil {
 						return err
 					}
+					params.State = append(params.State, paramsDotStateVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				var failures []validate.FieldError
+				for i, elem := range params.State {
+					if err := func() error {
+						if err := elem.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
 				}
 				return nil
 			}(); err != nil {
@@ -6893,11 +6903,11 @@ type SiteBroadcastsListParams struct {
 	// True lists the archived broadcasts instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
 	// Keeps the broadcasts whose name contains this text, ignoring case.
-	Name OptString `json:",omitempty,omitzero"`
+	Search OptString `json:",omitempty,omitzero"`
 	// Only the broadcasts in one of these statuses; every status when absent.
 	Status []BroadcastStatus `json:",omitempty"`
-	// Only the broadcasts on this Channel; every Channel when absent.
-	Channel OptBroadcastChannel `json:",omitempty,omitzero"`
+	// Only the broadcasts on one of these Channels; every Channel when absent.
+	Channel []BroadcastChannel `json:",omitempty"`
 	// The order of the list: `newest` when absent.
 	Order OptSiteBroadcastsOrder `json:",omitempty,omitzero"`
 }
@@ -6939,11 +6949,11 @@ func unpackSiteBroadcastsListParams(packed middleware.Parameters) (params SiteBr
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "name",
+			Name: "search",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Name = v.(OptString)
+			params.Search = v.(OptString)
 		}
 	}
 	{
@@ -6961,7 +6971,7 @@ func unpackSiteBroadcastsListParams(packed middleware.Parameters) (params SiteBr
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Channel = v.(OptBroadcastChannel)
+			params.Channel = v.([]BroadcastChannel)
 		}
 	}
 	{
@@ -7213,17 +7223,17 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 			Err:  err,
 		}
 	}
-	// Decode query: name.
+	// Decode query: search.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "name",
+			Name:    "search",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotNameVal string
+				var paramsDotSearchVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7235,12 +7245,12 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotNameVal = c
+					paramsDotSearchVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Name.SetTo(paramsDotNameVal)
+				params.Search.SetTo(paramsDotSearchVal)
 				return nil
 			}); err != nil {
 				return err
@@ -7249,7 +7259,7 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "name",
+			Name: "search",
 			In:   "query",
 			Err:  err,
 		}
@@ -7325,43 +7335,53 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 		cfg := uri.QueryParameterDecodingConfig{
 			Name:    "channel",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotChannelVal BroadcastChannel
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotChannelVal = BroadcastChannel(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Channel.SetTo(paramsDotChannelVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Channel.Get(); ok {
+				params.Channel = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotChannelVal BroadcastChannel
 					if err := func() error {
-						if err := value.Validate(); err != nil {
+						val, err := d.DecodeValue()
+						if err != nil {
 							return err
 						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotChannelVal = BroadcastChannel(c)
 						return nil
 					}(); err != nil {
 						return err
 					}
+					params.Channel = append(params.Channel, paramsDotChannelVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				var failures []validate.FieldError
+				for i, elem := range params.Channel {
+					if err := func() error {
+						if err := elem.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
 				}
 				return nil
 			}(); err != nil {
@@ -9160,24 +9180,18 @@ func decodeSiteContactConsentsGetParams(args [2]string, argsEscaped bool, r *htt
 // SiteContactCsvExportsCreateParams is parameters of SiteContactCsvExports_create operation.
 type SiteContactCsvExportsCreateParams struct {
 	WorkspaceId EntityId
-	// Keeps the contacts whose email address contains this text, ignoring case.
-	Email OptString `json:",omitempty,omitzero"`
-	// Keeps the contacts that carry the Tag of this exact name.
-	Tag OptString `json:",omitempty,omitzero"`
-	// Keeps the contacts in this country.
-	Country OptCountryCode `json:",omitempty,omitzero"`
-	// Keeps the contacts whose `ChannelState` on email is one of these; every state when absent.
+	// Keeps the contacts whose email address, first name or last name contains this text, ignoring case.
+	Search OptString `json:",omitempty,omitzero"`
+	// Keeps the contacts that carry any of these Tags, by exact name.
+	Tags []string `json:",omitempty"`
+	// Keeps the contacts in any of these countries.
+	Country []CountryCode `json:",omitempty"`
+	// Keeps the contacts whose `emailState` is one of these; every state when absent.
 	EmailState []ChannelState `json:",omitempty"`
-	// Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent.
+	// Keeps the contacts whose `smsState` is one of these; every state when absent.
 	SmsState []ChannelState `json:",omitempty"`
-	// Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent.
+	// Keeps the contacts whose `telegramState` is one of these; every state when absent.
 	TelegramState []ChannelState `json:",omitempty"`
-	// Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
-	// source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived ones
-	// included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
-	EmailOptedOutOf OptSendingSourceKind `json:",omitempty,omitzero"`
-	// The Automation of an `automation` `emailOptedOutOf`; absent with every other kind.
-	EmailOptedOutOfAutomationId OptEntityId `json:",omitempty,omitzero"`
 }
 
 func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (params SiteContactCsvExportsCreateParams) {
@@ -9190,20 +9204,20 @@ func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (para
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "email",
+			Name: "search",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Email = v.(OptString)
+			params.Search = v.(OptString)
 		}
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "tag",
+			Name: "tags",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Tag = v.(OptString)
+			params.Tags = v.([]string)
 		}
 	}
 	{
@@ -9212,7 +9226,7 @@ func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (para
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Country = v.(OptCountryCode)
+			params.Country = v.([]CountryCode)
 		}
 	}
 	{
@@ -9240,24 +9254,6 @@ func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (para
 		}
 		if v, ok := packed[key]; ok {
 			params.TelegramState = v.([]ChannelState)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "emailOptedOutOf",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.EmailOptedOutOf = v.(OptSendingSourceKind)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "emailOptedOutOfAutomationId",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.EmailOptedOutOfAutomationId = v.(OptEntityId)
 		}
 	}
 	return params
@@ -9317,17 +9313,17 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 			Err:  err,
 		}
 	}
-	// Decode query: email.
+	// Decode query: search.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "email",
+			Name:    "search",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotEmailVal string
+				var paramsDotSearchVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9339,12 +9335,12 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotEmailVal = c
+					paramsDotSearchVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Email.SetTo(paramsDotEmailVal)
+				params.Search.SetTo(paramsDotSearchVal)
 				return nil
 			}); err != nil {
 				return err
@@ -9353,65 +9349,24 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "email",
+			Name: "search",
 			In:   "query",
 			Err:  err,
 		}
 	}
-	// Decode query: tag.
+	// Decode query: tags.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "tag",
+			Name:    "tags",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotTagVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotTagVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Tag.SetTo(paramsDotTagVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "tag",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: country.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "country",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCountryVal CountryCode
-				if err := func() error {
-					var paramsDotCountryValVal string
+				params.Tags = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotTagsVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -9423,31 +9378,85 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 							return err
 						}
 
-						paramsDotCountryValVal = c
+						paramsDotTagsVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotCountryVal = CountryCode(paramsDotCountryValVal)
+					params.Tags = append(params.Tags, paramsDotTagsVal)
 					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Country.SetTo(paramsDotCountryVal)
-				return nil
+				})
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "tags",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: country.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "country",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.Country = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotCountryVal CountryCode
+					if err := func() error {
+						var paramsDotCountryValVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							paramsDotCountryValVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						paramsDotCountryVal = CountryCode(paramsDotCountryValVal)
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.Country = append(params.Country, paramsDotCountryVal)
+					return nil
+				})
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Country.Get(); ok {
+				var failures []validate.FieldError
+				for i, elem := range params.Country {
 					if err := func() error {
-						if err := value.Validate(); err != nil {
+						if err := elem.Validate(); err != nil {
 							return err
 						}
 						return nil
 					}(); err != nil {
-						return err
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
 					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
 				}
 				return nil
 			}(); err != nil {
@@ -9656,110 +9665,6 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "telegramState",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: emailOptedOutOf.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "emailOptedOutOf",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotEmailOptedOutOfVal SendingSourceKind
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotEmailOptedOutOfVal = SendingSourceKind(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.EmailOptedOutOf.SetTo(paramsDotEmailOptedOutOfVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.EmailOptedOutOf.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "emailOptedOutOf",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: emailOptedOutOfAutomationId.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "emailOptedOutOfAutomationId",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotEmailOptedOutOfAutomationIdVal EntityId
-				if err := func() error {
-					var paramsDotEmailOptedOutOfAutomationIdValVal int64
-					if err := func() error {
-						val, err := d.DecodeValue()
-						if err != nil {
-							return err
-						}
-
-						c, err := conv.ToStringInt64(val)
-						if err != nil {
-							return err
-						}
-
-						paramsDotEmailOptedOutOfAutomationIdValVal = c
-						return nil
-					}(); err != nil {
-						return err
-					}
-					paramsDotEmailOptedOutOfAutomationIdVal = EntityId(paramsDotEmailOptedOutOfAutomationIdValVal)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.EmailOptedOutOfAutomationId.SetTo(paramsDotEmailOptedOutOfAutomationIdVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "emailOptedOutOfAutomationId",
 			In:   "query",
 			Err:  err,
 		}
@@ -11809,24 +11714,18 @@ type SiteContactsListParams struct {
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
-	// Keeps the contacts whose email address contains this text, ignoring case.
-	Email OptString `json:",omitempty,omitzero"`
-	// Keeps the contacts that carry the Tag of this exact name.
-	Tag OptString `json:",omitempty,omitzero"`
-	// Keeps the contacts in this country.
-	Country OptCountryCode `json:",omitempty,omitzero"`
-	// Keeps the contacts whose `ChannelState` on email is one of these; every state when absent.
+	// Keeps the contacts whose email address, first name or last name contains this text, ignoring case.
+	Search OptString `json:",omitempty,omitzero"`
+	// Keeps the contacts that carry any of these Tags, by exact name.
+	Tags []string `json:",omitempty"`
+	// Keeps the contacts in any of these countries.
+	Country []CountryCode `json:",omitempty"`
+	// Keeps the contacts whose `emailState` is one of these; every state when absent.
 	EmailState []ChannelState `json:",omitempty"`
-	// Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent.
+	// Keeps the contacts whose `smsState` is one of these; every state when absent.
 	SmsState []ChannelState `json:",omitempty"`
-	// Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent.
+	// Keeps the contacts whose `telegramState` is one of these; every state when absent.
 	TelegramState []ChannelState `json:",omitempty"`
-	// Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
-	// source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived ones
-	// included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
-	EmailOptedOutOf OptSendingSourceKind `json:",omitempty,omitzero"`
-	// The Automation of an `automation` `emailOptedOutOf`; absent with every other kind.
-	EmailOptedOutOfAutomationId OptEntityId `json:",omitempty,omitzero"`
 }
 
 func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteContactsListParams) {
@@ -11857,20 +11756,20 @@ func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteCont
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "email",
+			Name: "search",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Email = v.(OptString)
+			params.Search = v.(OptString)
 		}
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "tag",
+			Name: "tags",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Tag = v.(OptString)
+			params.Tags = v.([]string)
 		}
 	}
 	{
@@ -11879,7 +11778,7 @@ func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteCont
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Country = v.(OptCountryCode)
+			params.Country = v.([]CountryCode)
 		}
 	}
 	{
@@ -11907,24 +11806,6 @@ func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteCont
 		}
 		if v, ok := packed[key]; ok {
 			params.TelegramState = v.([]ChannelState)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "emailOptedOutOf",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.EmailOptedOutOf = v.(OptSendingSourceKind)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "emailOptedOutOfAutomationId",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.EmailOptedOutOfAutomationId = v.(OptEntityId)
 		}
 	}
 	return params
@@ -12126,17 +12007,17 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 			Err:  err,
 		}
 	}
-	// Decode query: email.
+	// Decode query: search.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "email",
+			Name:    "search",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotEmailVal string
+				var paramsDotSearchVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12148,12 +12029,12 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotEmailVal = c
+					paramsDotSearchVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Email.SetTo(paramsDotEmailVal)
+				params.Search.SetTo(paramsDotSearchVal)
 				return nil
 			}); err != nil {
 				return err
@@ -12162,65 +12043,24 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "email",
+			Name: "search",
 			In:   "query",
 			Err:  err,
 		}
 	}
-	// Decode query: tag.
+	// Decode query: tags.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "tag",
+			Name:    "tags",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotTagVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotTagVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Tag.SetTo(paramsDotTagVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "tag",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: country.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "country",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCountryVal CountryCode
-				if err := func() error {
-					var paramsDotCountryValVal string
+				params.Tags = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotTagsVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -12232,31 +12072,85 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 							return err
 						}
 
-						paramsDotCountryValVal = c
+						paramsDotTagsVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotCountryVal = CountryCode(paramsDotCountryValVal)
+					params.Tags = append(params.Tags, paramsDotTagsVal)
 					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Country.SetTo(paramsDotCountryVal)
-				return nil
+				})
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "tags",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: country.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "country",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.Country = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotCountryVal CountryCode
+					if err := func() error {
+						var paramsDotCountryValVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							paramsDotCountryValVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						paramsDotCountryVal = CountryCode(paramsDotCountryValVal)
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.Country = append(params.Country, paramsDotCountryVal)
+					return nil
+				})
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Country.Get(); ok {
+				var failures []validate.FieldError
+				for i, elem := range params.Country {
 					if err := func() error {
-						if err := value.Validate(); err != nil {
+						if err := elem.Validate(); err != nil {
 							return err
 						}
 						return nil
 					}(); err != nil {
-						return err
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
 					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
 				}
 				return nil
 			}(); err != nil {
@@ -12465,110 +12359,6 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "telegramState",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: emailOptedOutOf.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "emailOptedOutOf",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotEmailOptedOutOfVal SendingSourceKind
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotEmailOptedOutOfVal = SendingSourceKind(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.EmailOptedOutOf.SetTo(paramsDotEmailOptedOutOfVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.EmailOptedOutOf.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "emailOptedOutOf",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: emailOptedOutOfAutomationId.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "emailOptedOutOfAutomationId",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotEmailOptedOutOfAutomationIdVal EntityId
-				if err := func() error {
-					var paramsDotEmailOptedOutOfAutomationIdValVal int64
-					if err := func() error {
-						val, err := d.DecodeValue()
-						if err != nil {
-							return err
-						}
-
-						c, err := conv.ToStringInt64(val)
-						if err != nil {
-							return err
-						}
-
-						paramsDotEmailOptedOutOfAutomationIdValVal = c
-						return nil
-					}(); err != nil {
-						return err
-					}
-					paramsDotEmailOptedOutOfAutomationIdVal = EntityId(paramsDotEmailOptedOutOfAutomationIdValVal)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.EmailOptedOutOfAutomationId.SetTo(paramsDotEmailOptedOutOfAutomationIdVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "emailOptedOutOfAutomationId",
 			In:   "query",
 			Err:  err,
 		}
@@ -28478,9 +28268,9 @@ type SiteTransactionalEmailsListParams struct {
 	// Page size.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Only sends whose normalized recipient address contains this text.
-	Destination OptString `json:",omitempty,omitzero"`
-	// Only sends with this outcome.
-	Status OptSiteTransactionalEmailStatus `json:",omitempty,omitzero"`
+	Search OptString `json:",omitempty,omitzero"`
+	// Only sends with one of these outcomes; every outcome when absent.
+	Status []SiteTransactionalEmailStatus `json:",omitempty"`
 }
 
 func unpackSiteTransactionalEmailsListParams(packed middleware.Parameters) (params SiteTransactionalEmailsListParams) {
@@ -28511,11 +28301,11 @@ func unpackSiteTransactionalEmailsListParams(packed middleware.Parameters) (para
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "destination",
+			Name: "search",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Destination = v.(OptString)
+			params.Search = v.(OptString)
 		}
 	}
 	{
@@ -28524,7 +28314,7 @@ func unpackSiteTransactionalEmailsListParams(packed middleware.Parameters) (para
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Status = v.(OptSiteTransactionalEmailStatus)
+			params.Status = v.([]SiteTransactionalEmailStatus)
 		}
 	}
 	return params
@@ -28726,17 +28516,17 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 			Err:  err,
 		}
 	}
-	// Decode query: destination.
+	// Decode query: search.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "destination",
+			Name:    "search",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotDestinationVal string
+				var paramsDotSearchVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -28748,12 +28538,12 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotDestinationVal = c
+					paramsDotSearchVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Destination.SetTo(paramsDotDestinationVal)
+				params.Search.SetTo(paramsDotSearchVal)
 				return nil
 			}); err != nil {
 				return err
@@ -28762,7 +28552,7 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "destination",
+			Name: "search",
 			In:   "query",
 			Err:  err,
 		}
@@ -28772,43 +28562,53 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 		cfg := uri.QueryParameterDecodingConfig{
 			Name:    "status",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotStatusVal SiteTransactionalEmailStatus
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotStatusVal = SiteTransactionalEmailStatus(c)
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Status.SetTo(paramsDotStatusVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Status.Get(); ok {
+				params.Status = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotStatusVal SiteTransactionalEmailStatus
 					if err := func() error {
-						if err := value.Validate(); err != nil {
+						val, err := d.DecodeValue()
+						if err != nil {
 							return err
 						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotStatusVal = SiteTransactionalEmailStatus(c)
 						return nil
 					}(); err != nil {
 						return err
 					}
+					params.Status = append(params.Status, paramsDotStatusVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				var failures []validate.FieldError
+				for i, elem := range params.Status {
+					if err := func() error {
+						if err := elem.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
 				}
 				return nil
 			}(); err != nil {

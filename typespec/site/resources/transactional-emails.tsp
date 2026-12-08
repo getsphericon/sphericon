@@ -72,9 +72,9 @@ namespace SiteTransactionalEmails {
     ...PageQuery,
 
     /** Only sends whose normalized recipient address contains this text */
-    @query destination?: string,
+    @query search?: string,
 
-    /** Only sends with this outcome */
-    @query status?: SiteTransactionalEmailStatus,
+    /** Only sends with one of these outcomes; every outcome when absent */
+    @query(#{ explode: true }) status?: SiteTransactionalEmailStatus[],
   ): Page<SiteTransactionalEmailResource> | Problem;
 }

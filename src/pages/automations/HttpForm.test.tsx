@@ -6,7 +6,13 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { AUTOMATION_EDIT } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { stepId, testId, TIMESTAMPS, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
+import {
+  stepId,
+  testId,
+  TIMESTAMPS,
+  NO_CHANNEL_STATES,
+  NO_CONTACT_FIELDS,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -43,6 +49,7 @@ const contacts = handleSiteContactsList({
     items: [
       {
         ...NO_CONTACT_FIELDS,
+        ...NO_CHANNEL_STATES,
         id: testId(11),
         email: 'alice@example.com',
         tags: [],
@@ -135,7 +142,16 @@ test('a contact without an email is offered by its id, and a dry run says why it
   worker.use(
     handleSiteContactsList({
       body: {
-        items: [{ ...NO_CONTACT_FIELDS, id: testId(12), tags: [], revision: 1, ...TIMESTAMPS }],
+        items: [
+          {
+            ...NO_CONTACT_FIELDS,
+            ...NO_CHANNEL_STATES,
+            id: testId(12),
+            tags: [],
+            revision: 1,
+            ...TIMESTAMPS,
+          },
+        ],
         page: 1,
         pageSize: 50,
         totalItems: 1,

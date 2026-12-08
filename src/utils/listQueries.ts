@@ -8,6 +8,7 @@ import {
   siteRulesListOptions,
   siteSegmentsListOptions,
   siteSkippedEntriesListOptions,
+  siteSuppressionsListOptions,
   siteTagsListOptions,
   siteTemplatesListOptions,
   siteTransactionalEmailsListOptions,
@@ -47,14 +48,14 @@ const paging = (search: Paged, pageSize = 10) => ({ page: search.page, pageSize 
 export const automationsListQuery = (
   workspaceId: string,
   search: Archivable &
-    Filters<Pick<Query<SiteAutomationsListData>, 'name' | 'state' | 'sort' | 'direction'>>,
+    Filters<Pick<Query<SiteAutomationsListData>, 'search' | 'state' | 'sort' | 'direction'>>,
 ) =>
   siteAutomationsListOptions({
     path: { workspaceId },
     query: {
       ...paging(search),
       archived: search.archived,
-      ...(search.name && { name: search.name }),
+      ...(search.search && { search: search.search }),
       ...(search.state && { state: search.state }),
       ...(search.sort && { sort: search.sort }),
       ...(search.direction && { direction: search.direction }),
@@ -64,18 +65,16 @@ export const automationsListQuery = (
 export const broadcastsListQuery = (
   workspaceId: string,
   search: Archivable &
-    Filters<Pick<Query<SiteBroadcastsListData>, 'name' | 'channel'>> & {
-      status?: NonNullable<Query<SiteBroadcastsListData>['status']>[number] | undefined
-    },
+    Filters<Pick<Query<SiteBroadcastsListData>, 'search' | 'channel' | 'status'>>,
 ) =>
   siteBroadcastsListOptions({
     path: { workspaceId },
     query: {
       ...paging(search),
       archived: search.archived,
-      ...(search.name && { name: search.name }),
+      ...(search.search && { search: search.search }),
       ...(search.channel && { channel: search.channel }),
-      ...(search.status && { status: [search.status] }),
+      ...(search.status && { status: search.status }),
     },
   })
 
@@ -85,35 +84,24 @@ export const capturedMessagesListQuery = (workspaceId: string, search: TextSearc
     query: { ...paging(search, 20), ...(search.search && { search: search.search }) },
   })
 
-// The Contacts list's search: its text, Tag and country filters, the Channel states per Channel
-// (any of them) and the Sending source an email address opted out of with its Automation.
+// The Contacts list's search: its text search and its columns' filters, named as the list's query
+// names them.
 export type ContactsSearch = Filters<
   Pick<
     Query<SiteContactsListData>,
-    | 'email'
-    | 'tag'
-    | 'country'
-    | 'emailState'
-    | 'smsState'
-    | 'telegramState'
-    | 'emailOptedOutOf'
-    | 'emailOptedOutOfAutomationId'
+    'search' | 'tags' | 'country' | 'emailState' | 'smsState' | 'telegramState'
   >
 >
 
 // The query of the search's filters: the list and the CSV export of the filtered list take the
-// same parameters, so the file holds the Contacts the list shows. A filter not picked is left out.
+// same parameters, so the file holds the Contacts the list shows.
 export const contactsFilterQuery = (search: ContactsSearch) => ({
-  ...(search.email && { email: search.email }),
-  ...(search.tag && { tag: search.tag }),
+  ...(search.search && { search: search.search }),
+  ...(search.tags && { tags: search.tags }),
   ...(search.country && { country: search.country }),
   ...(search.emailState && { emailState: search.emailState }),
   ...(search.smsState && { smsState: search.smsState }),
   ...(search.telegramState && { telegramState: search.telegramState }),
-  ...(search.emailOptedOutOf && { emailOptedOutOf: search.emailOptedOutOf }),
-  ...(search.emailOptedOutOfAutomationId && {
-    emailOptedOutOfAutomationId: search.emailOptedOutOfAutomationId,
-  }),
 })
 
 export const contactsListQuery = (workspaceId: string, search: Paged & ContactsSearch) =>
@@ -147,11 +135,26 @@ export const segmentsListQuery = (workspaceId: string, search: Archivable & Text
 export const skippedEntriesListQuery = (
   workspaceId: string,
   automationId: string,
-  search: Paged & { contactId?: string | undefined },
+  search: Paged & { search?: string | undefined },
 ) =>
   siteSkippedEntriesListOptions({
     path: { workspaceId, automationId },
-    query: { ...paging(search), ...(search.contactId && { contactId: search.contactId }) },
+    // The grid's text search is the id of the one contact the list keeps.
+    query: { ...paging(search), ...(search.search && { contactId: search.search }) },
+  })
+
+// The list grows by itself (bounces, complaints), so it pages on the server.
+export const suppressionsListQuery = (
+  workspaceId: string,
+  search: TextSearch & { lifted: boolean },
+) =>
+  siteSuppressionsListOptions({
+    path: { workspaceId },
+    query: {
+      ...paging(search, 20),
+      lifted: search.lifted,
+      ...(search.search && { search: search.search }),
+    },
   })
 
 export const tagsListQuery = (workspaceId: string, search: TextSearch) =>
@@ -168,13 +171,13 @@ export const templatesListQuery = (workspaceId: string, search: TextSearch) =>
 
 export const transactionalEmailsListQuery = (
   workspaceId: string,
-  search: Paged & Filters<Pick<Query<SiteTransactionalEmailsListData>, 'destination' | 'status'>>,
+  search: Paged & Filters<Pick<Query<SiteTransactionalEmailsListData>, 'search' | 'status'>>,
 ) =>
   siteTransactionalEmailsListOptions({
     path: { workspaceId },
     query: {
       ...paging(search, 20),
-      ...(search.destination && { destination: search.destination }),
+      ...(search.search && { search: search.search }),
       ...(search.status && { status: search.status }),
     },
   })

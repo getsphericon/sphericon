@@ -6505,6 +6505,32 @@ export const zSiteContactImport = z.object({
 });
 
 /**
+ * A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by
+ */
+export const zSiteContactListItem = z.object({
+  id: zEntityId,
+  subjectId: z.string().nullable(),
+  email: z.string().max(320),
+  phone: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  timeZone: zTimeZoneName.nullable(),
+  country: zCountryCode.nullable(),
+  locale: z.string().max(35),
+  birthday: z.iso.date().nullable(),
+  city: z.string().max(255),
+  avatar: z.string().max(2048),
+  tags: z.array(z.string()),
+  customFields: zJsonObject.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp,
+  emailState: zChannelState,
+  smsState: zChannelState,
+  telegramState: zChannelState
+});
+
+/**
  * Contact resource used by the site UI
  */
 export const zSiteContactResource = z.object({
@@ -9291,7 +9317,7 @@ export const zSiteAutomationsListFilterDirection = zSortDirection;
 /**
  * Keeps the automations whose name contains this text, ignoring case
  */
-export const zSiteAutomationsListFilterName = z.string();
+export const zSiteAutomationsListFilterSearch = z.string();
 
 /**
  * true keeps the automations whose live version has an email step, in any of its paths
@@ -9304,9 +9330,9 @@ export const zSiteAutomationsListFilterSendsEmail = z.boolean();
 export const zSiteAutomationsListFilterSort = zSiteAutomationsSort;
 
 /**
- * Keeps the automations in this state
+ * Keeps the automations in one of these states; every state when absent
  */
-export const zSiteAutomationsListFilterState = zSiteAutomationState;
+export const zSiteAutomationsListFilterState = z.array(zSiteAutomationState);
 
 /**
  * Unique identifier
@@ -9331,19 +9357,19 @@ export const zSiteBroadcastSummaryParentKey = zEntityId;
 export const zSiteBroadcastsListFilterArchived = z.boolean();
 
 /**
- * Only the broadcasts on this Channel; every Channel when absent
+ * Only the broadcasts on one of these Channels; every Channel when absent
  */
-export const zSiteBroadcastsListFilterChannel = zBroadcastChannel;
-
-/**
- * Keeps the broadcasts whose name contains this text, ignoring case
- */
-export const zSiteBroadcastsListFilterName = z.string();
+export const zSiteBroadcastsListFilterChannel = z.array(zBroadcastChannel);
 
 /**
  * The order of the list: `newest` when absent
  */
 export const zSiteBroadcastsListFilterOrder = zSiteBroadcastsOrder;
+
+/**
+ * Keeps the broadcasts whose name contains this text, ignoring case
+ */
+export const zSiteBroadcastsListFilterSearch = z.string();
 
 /**
  * Only the broadcasts in one of these statuses; every status when absent
@@ -9402,44 +9428,32 @@ export const zSiteContactResourceKeyWorkspaceId = zEntityId;
 export const zSiteContactResourceParentKey = zEntityId;
 
 /**
- * Keeps the contacts in this country
+ * Keeps the contacts in any of these countries
  */
-export const zSiteContactsListFilterCountry = zCountryCode;
+export const zSiteContactsListFilterCountry = z.array(zCountryCode);
 
 /**
- * Keeps the contacts whose email address contains this text, ignoring case
- */
-export const zSiteContactsListFilterEmail = z.string();
-
-/**
- * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
- * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
- * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
- */
-export const zSiteContactsListFilterEmailOptedOutOf = zSendingSourceKind;
-
-/**
- * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
- */
-export const zSiteContactsListFilterEmailOptedOutOfAutomationId = zEntityId;
-
-/**
- * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+ * Keeps the contacts whose `emailState` is one of these; every state when absent
  */
 export const zSiteContactsListFilterEmailState = z.array(zChannelState);
 
 /**
- * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+ * Keeps the contacts whose email address, first name or last name contains this text, ignoring case
+ */
+export const zSiteContactsListFilterSearch = z.string();
+
+/**
+ * Keeps the contacts whose `smsState` is one of these; every state when absent
  */
 export const zSiteContactsListFilterSmsState = z.array(zChannelState);
 
 /**
- * Keeps the contacts that carry the Tag of this exact name
+ * Keeps the contacts that carry any of these Tags, by exact name
  */
-export const zSiteContactsListFilterTag = z.string();
+export const zSiteContactsListFilterTags = z.array(z.string());
 
 /**
- * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+ * Keeps the contacts whose `telegramState` is one of these; every state when absent
  */
 export const zSiteContactsListFilterTelegramState = z.array(zChannelState);
 
@@ -10442,9 +10456,9 @@ export const zSiteBroadcastsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
   archived: z.boolean().exactOptional(),
-  name: z.string().exactOptional(),
+  search: z.string().exactOptional(),
   status: z.array(zBroadcastStatus).exactOptional(),
-  channel: zBroadcastChannel.exactOptional(),
+  channel: z.array(zBroadcastChannel).exactOptional(),
   order: zSiteBroadcastsOrder.exactOptional()
 });
 
@@ -10773,14 +10787,12 @@ export const zSiteContactCsvExportsCreatePath = z.object({
 });
 
 export const zSiteContactCsvExportsCreateQuery = z.object({
-  email: z.string().exactOptional(),
-  tag: z.string().exactOptional(),
-  country: zCountryCode.exactOptional(),
+  search: z.string().exactOptional(),
+  tags: z.array(z.string()).exactOptional(),
+  country: z.array(zCountryCode).exactOptional(),
   emailState: z.array(zChannelState).exactOptional(),
   smsState: z.array(zChannelState).exactOptional(),
-  telegramState: z.array(zChannelState).exactOptional(),
-  emailOptedOutOf: zSendingSourceKind.exactOptional(),
-  emailOptedOutOfAutomationId: zEntityId.exactOptional()
+  telegramState: z.array(zChannelState).exactOptional()
 });
 
 /**
@@ -10889,21 +10901,19 @@ export const zSiteContactsListPath = z.object({
 export const zSiteContactsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
-  email: z.string().exactOptional(),
-  tag: z.string().exactOptional(),
-  country: zCountryCode.exactOptional(),
+  search: z.string().exactOptional(),
+  tags: z.array(z.string()).exactOptional(),
+  country: z.array(zCountryCode).exactOptional(),
   emailState: z.array(zChannelState).exactOptional(),
   smsState: z.array(zChannelState).exactOptional(),
-  telegramState: z.array(zChannelState).exactOptional(),
-  emailOptedOutOf: zSendingSourceKind.exactOptional(),
-  emailOptedOutOfAutomationId: zEntityId.exactOptional()
+  telegramState: z.array(zChannelState).exactOptional()
 });
 
 /**
  * Paginated response
  */
 export const zSiteContactsListResponse = z.object({
-  items: z.array(zSiteContactResource),
+  items: z.array(zSiteContactListItem),
   page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   pageSize: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -12038,8 +12048,8 @@ export const zSiteTransactionalEmailsListPath = z.object({
 export const zSiteTransactionalEmailsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
-  destination: z.string().exactOptional(),
-  status: zSiteTransactionalEmailStatus.exactOptional()
+  search: z.string().exactOptional(),
+  status: z.array(zSiteTransactionalEmailStatus).exactOptional()
 });
 
 /**
@@ -12146,8 +12156,8 @@ export const zSiteAutomationsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
   archived: z.boolean().exactOptional(),
-  name: z.string().exactOptional(),
-  state: zSiteAutomationState.exactOptional(),
+  search: z.string().exactOptional(),
+  state: z.array(zSiteAutomationState).exactOptional(),
   sendsEmail: z.boolean().exactOptional(),
   sort: zSiteAutomationsSort.exactOptional(),
   direction: zSortDirection.exactOptional()

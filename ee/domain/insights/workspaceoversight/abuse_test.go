@@ -99,8 +99,8 @@ func TestTheListSurfacesWarnedAndSystemFrozenWorkspaces(t *testing.T) {
 	c, _ := h.staffSession(t)
 	h.env.DB.WorkspaceStanding.Update().Where(workspacestanding.WorkspaceID(fixtures.GlobexID)).SetAbuseWarningNotifiedAt(time.Now()).ExecX(t.Context())
 
-	frozen := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: staffeeapi.NewOptStaffWorkspaceReview(staffeeapi.StaffWorkspaceReviewSystemFrozen)})
-	warned := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: staffeeapi.NewOptStaffWorkspaceReview(staffeeapi.StaffWorkspaceReviewWarned)})
+	frozen := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: []staffeeapi.StaffWorkspaceReview{staffeeapi.StaffWorkspaceReviewSystemFrozen}})
+	warned := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: []staffeeapi.StaffWorkspaceReview{staffeeapi.StaffWorkspaceReviewWarned}})
 
 	assert.Equal(t, []string{fixtures.NakatomiName}, names(frozen.Items), "Hooli and Monarch were suspended by a StaffMember and Sirius from the command line, not by the system")
 	assert.Equal(t, []string{"Globex"}, names(warned.Items))

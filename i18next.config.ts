@@ -36,6 +36,7 @@ export default defineConfig({
       'console.workspaces.review.systemFrozen',
       'console.workspaces.review.warned',
       'contactCsvExport.columns.*',
+      'contacts.channelStateFilters.*',
       'customFields.types.*',
       'eventActions.*',
       'kinds.*',

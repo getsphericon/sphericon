@@ -578,14 +578,13 @@ func (m *Module) SendSMSTest(ctx context.Context, s *ent.Scoped, id int64, to ou
 }
 
 // ListFilter narrows the Broadcast list and orders it: the archived ones instead of the kept ones,
-// only some statuses (every one when empty), only one Channel (every one when nil), in Order (the
-// newest first when empty).
+// only some statuses and Channels (every one when empty), in Order (the newest first when empty).
 type ListFilter struct {
 	Archived bool
-	// Name keeps the Broadcasts whose name contains it, ignoring case.
-	Name     string
+	// Search keeps the Broadcasts whose name contains it, ignoring case.
+	Search   string
 	Statuses []broadcast.Status
-	Channel  *channels.Channel
+	Channels []channels.Channel
 	Order    Order
 }
 
@@ -595,14 +594,14 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 	if f.Archived {
 		q = s.Broadcast().QueryArchived()
 	}
-	if f.Name != "" {
-		q = q.Where(broadcast.NameContainsFold(f.Name))
+	if f.Search != "" {
+		q = q.Where(broadcast.NameContainsFold(f.Search))
 	}
 	if len(f.Statuses) > 0 {
 		q = q.Where(broadcast.StatusIn(f.Statuses...))
 	}
-	if f.Channel != nil {
-		q = q.Where(broadcast.ChannelEQ(*f.Channel))
+	if len(f.Channels) > 0 {
+		q = q.Where(broadcast.ChannelIn(f.Channels...))
 	}
 	return pagination.List(ctx, p, q.Order(f.Order.terms()...))
 }

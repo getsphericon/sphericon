@@ -1056,9 +1056,9 @@ export type PageQueryPage = number;
 export type PageQueryPageSize = number;
 
 /**
- * Only Workspaces in this review state
+ * Only Workspaces in one of these review states
  */
-export type StaffWorkspaceSearchReview = StaffWorkspaceReview;
+export type StaffWorkspaceSearchReview = Array<StaffWorkspaceReview>;
 
 /**
  * Only Workspaces whose id or name contains this text; the name matches case-insensitively,
@@ -1133,9 +1133,9 @@ export type StaffWorkspacesListData = {
   path?: never;
   query?: {
     /**
-     * Only Workspaces in this review state
+     * Only Workspaces in one of these review states
      */
-    review?: StaffWorkspaceReview;
+    review?: Array<StaffWorkspaceReview>;
     /**
      * Only Workspaces whose id or name contains this text; the name matches case-insensitively,
      * the id exactly

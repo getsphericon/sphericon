@@ -36,8 +36,8 @@ func TestSiteTransactionalEmailsFilterByRecipientAndOutcome(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteTransactionalEmailsListParams{
 		WorkspaceId: fixtures.AcmeID,
-		Destination: siteapi.NewOptString("ETHAN.DATA"),
-		Status:      siteapi.NewOptSiteTransactionalEmailStatus(siteapi.SiteTransactionalEmailStatusSuppressed),
+		Search:      siteapi.NewOptString("ETHAN.DATA"),
+		Status:      []siteapi.SiteTransactionalEmailStatus{siteapi.SiteTransactionalEmailStatusSuppressed},
 	}
 	res, err := c.SiteTransactionalEmailsList(t.Context(), params)
 	require.NoError(t, err)
@@ -45,7 +45,7 @@ func TestSiteTransactionalEmailsFilterByRecipientAndOutcome(t *testing.T) {
 	require.Equal(t, []siteapi.EntityId{fixtures.OutboundMessageSkippedID}, emailIDs)
 	assert.Equal(t, siteapi.SiteTransactionalEmailStatusSuppressed, res.Items[0].Status)
 	assert.Equal(t, fixtures.OutboundMessageSkippedDestination, res.Items[0].Destination)
-	params.Status = siteapi.NewOptSiteTransactionalEmailStatus(siteapi.SiteTransactionalEmailStatusSent)
+	params.Status = []siteapi.SiteTransactionalEmailStatus{siteapi.SiteTransactionalEmailStatusSent}
 	res, err = c.SiteTransactionalEmailsList(t.Context(), params)
 	require.NoError(t, err)
 	assert.Empty(t, res.Items)

@@ -1,68 +1,37 @@
-import { Button } from '@mantine/core'
 import { useDebouncedCallback } from '@mantine/hooks'
-import { IconSearch } from '@tabler/icons-react'
 import { useState } from 'react'
-import type { ChangeEvent } from 'react'
-import { useTranslation } from 'react-i18next'
 
 import { draftAfterNavigation } from '../utils/tableSearch.ts'
 import type { SentSearch } from '../utils/tableSearch.ts'
-import { FilterTextInput } from './FilterInputs.tsx'
 
-// useTableSearch is a list's text search: the input's text goes to the route's search 300 ms after
-// the last keystroke (`apply`, which also starts again from the first page). `value` is the
-// route's term, which the input follows when it changes from outside (Back, a link, a Clear
-// filter). The text typed but not yet applied (`header.draft`) goes to the filter reset with
-// `header.onClearDraft`, so the reset clears it too (docs/standards/ui.md, "Lists and tables").
-// `search` is the input; a list that lays its field out itself spreads `field` over its own.
+// useTableSearch is a grid's text search (DataGrid.GlobalFilter) over the route's search: the grid
+// is typed faster than a navigation lands, so `value` is the text the field shows and `apply` gets
+// it 300 ms after the last keystroke. `term` is the route's, which the field follows when it
+// changes from outside (Back, a link, a Clear filter).
 export function useTableSearch(
-  value: string | undefined,
-  label: string,
-  apply: (value: string | undefined) => void,
+  term: string | undefined,
+  apply: (term: string | undefined) => void,
 ) {
-  const { t } = useTranslation()
-  const [draft, setDraft] = useState(value ?? '')
-  const [seen, setSeen] = useState(value)
+  const [draft, setDraft] = useState(term ?? '')
+  const [seen, setSeen] = useState(term)
   const [sent, setSent] = useState<SentSearch>(null)
-  if (seen !== value) {
-    setSeen(value)
+  if (seen !== term) {
+    setSeen(term)
     setSent(null)
-    setDraft(draftAfterNavigation(draft, value, sent))
+    setDraft(draftAfterNavigation(draft, term, sent))
   }
-  // It applies what the input shows when it fires, so text the input dropped meanwhile (a reset,
-  // Back) is never applied.
+  // It applies what the field shows when it fires, so text the field dropped meanwhile (a Clear
+  // filter, Back) is never applied.
   const applyDraft = useDebouncedCallback(() => {
-    const term = draft.trim() || undefined
-    if (term !== value) {
-      setSent({ term })
-      apply(term)
+    const next = draft.trim() || undefined
+    if (next !== term) {
+      setSent({ term: next })
+      apply(next)
     }
   }, 300)
-  const onClearDraft = () => setDraft('')
-  // Empties the input and takes its term out of the route.
-  const clear = () => {
-    setDraft('')
-    if (value !== undefined) {
-      apply(undefined)
-    }
+  const change = (text: string) => {
+    setDraft(text)
+    applyDraft()
   }
-  const field = {
-    value: draft,
-    onChange: (event: ChangeEvent<HTMLInputElement>) => {
-      setDraft(event.currentTarget.value)
-      applyDraft()
-    },
-  }
-  const search = (
-    <FilterTextInput leftSection={<IconSearch size={16} />} placeholder={label} {...field} />
-  )
-  const empty = {
-    title: t(($) => $.table.noSearchResults),
-    action: (
-      <Button variant="default" onClick={clear}>
-        {t(($) => $.table.clearFilter)}
-      </Button>
-    ),
-  }
-  return { header: { draft, onClearDraft, search }, field, clear, empty }
+  return { value: draft, change }
 }

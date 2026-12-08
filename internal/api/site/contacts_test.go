@@ -68,17 +68,17 @@ func TestSiteContactsRequireAuth(t *testing.T) {
 	require.Error(t, err)
 }
 
-// The list narrows by a case-insensitive part of the stored email, and never reaches
-// another Workspace's contact (ContactGlobex, pat@globex.test, belongs to Globex).
-func TestSiteContactsListFiltersByEmail(t *testing.T) {
+// The list's search narrows by a case-insensitive part of the stored email or name, and never
+// reaches another Workspace's contact (ContactGlobex, pat@globex.test, belongs to Globex).
+func TestSiteContactsListSearchesByEmailAndName(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	emails := func(email string) []string {
+	emails := func(search string) []string {
 		res, err := c.SiteContactsList(ctx, siteapi.SiteContactsListParams{
 			WorkspaceId: fixtures.AcmeID,
-			Email:       siteapi.NewOptString(email),
+			Search:      siteapi.NewOptString(search),
 		})
 		require.NoError(t, err)
 		listed := res
@@ -91,20 +91,21 @@ func TestSiteContactsListFiltersByEmail(t *testing.T) {
 
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, emails("ALICE@Example"), "a hit, whatever the case")
 	assert.Equal(t, []string{fixtures.ContactBobEmail}, emails("bob@"), "a part of the address")
+	assert.Contains(t, emails("sMITH"), fixtures.ContactAliceEmail, "a part of the last name")
 	assert.Empty(t, emails("nobody"), "a miss")
 	assert.Empty(t, emails(fixtures.ContactGlobexEmail), "another Workspace's contact is never returned")
 }
 
 // Duff's three Contacts at @filter.test: two VIPs (one also in beta), in GB and DE, and a plain one
 // in GB.
-func TestSiteContactsListFiltersByTagAndCountry(t *testing.T) {
+func TestSiteContactsListFiltersByTagsAndCountry(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 	ctx := t.Context()
 
 	emails := func(params siteapi.SiteContactsListParams) []string {
 		params.WorkspaceId = fixtures.DuffID
-		params.Email = siteapi.NewOptString("@filter.test")
+		params.Search = siteapi.NewOptString("@filter.test")
 		res, err := c.SiteContactsList(ctx, params)
 		require.NoError(t, err)
 		listed := res
@@ -116,14 +117,16 @@ func TestSiteContactsListFiltersByTagAndCountry(t *testing.T) {
 	}
 
 	assert.ElementsMatch(t, []string{fixtures.ContactDuffVipGbEmail, fixtures.ContactDuffVipDeEmail},
-		emails(siteapi.SiteContactsListParams{Tag: siteapi.NewOptString("filter-vip")}))
-	assert.Empty(t, emails(siteapi.SiteContactsListParams{Tag: siteapi.NewOptString("filter")}),
+		emails(siteapi.SiteContactsListParams{Tags: []string{"filter-vip"}}))
+	assert.Empty(t, emails(siteapi.SiteContactsListParams{Tags: []string{"filter"}}),
 		"a tag matches by its whole name")
 	assert.ElementsMatch(t, []string{fixtures.ContactDuffVipGbEmail, fixtures.ContactDuffPlainGbEmail},
-		emails(siteapi.SiteContactsListParams{Country: siteapi.NewOptCountryCode("GB")}))
+		emails(siteapi.SiteContactsListParams{Country: []siteapi.CountryCode{"GB"}}))
+	assert.ElementsMatch(t, []string{fixtures.ContactDuffVipGbEmail, fixtures.ContactDuffVipDeEmail, fixtures.ContactDuffPlainGbEmail},
+		emails(siteapi.SiteContactsListParams{Country: []siteapi.CountryCode{"GB", "DE"}}), "any of the countries picked")
 	assert.Equal(t, []string{fixtures.ContactDuffVipGbEmail}, emails(siteapi.SiteContactsListParams{
-		Tag:     siteapi.NewOptString("filter-vip"),
-		Country: siteapi.NewOptCountryCode("GB"),
+		Tags:    []string{"filter-vip"},
+		Country: []siteapi.CountryCode{"GB"},
 	}), "the filters narrow together")
 }
 

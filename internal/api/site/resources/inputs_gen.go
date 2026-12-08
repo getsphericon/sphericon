@@ -196,8 +196,13 @@ func (c *InputsImpl) AutomationUpdate(source *site.SiteUpdateAutomationInput) (a
 func (c *InputsImpl) AutomationsListFilter(source site.SiteAutomationsListParams) automations.ListFilter {
 	var automationsListFilter automations.ListFilter
 	automationsListFilter.Archived = boolIn(source.Archived)
-	automationsListFilter.Name = stringIn(source.Name)
-	automationsListFilter.State = automationStateIn(c, source.State)
+	automationsListFilter.Search = stringIn(source.Search)
+	if source.State != nil {
+		automationsListFilter.States = make([]automations.State, len(source.State))
+		for i := 0; i < len(source.State); i++ {
+			automationsListFilter.States[i] = c.AutomationState(source.State[i])
+		}
+	}
 	automationsListFilter.SendsEmail = boolIn(source.SendsEmail)
 	automationsListFilter.Sort = automationsSortIn(c, source.Sort)
 	automationsListFilter.Direction = sortDirectionIn(c, source.Direction)
@@ -317,9 +322,14 @@ func (c *InputsImpl) BroadcastStatuses(source []site.BroadcastStatus) []broadcas
 func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
 	broadcastsListFilter.Archived = boolIn(source.Archived)
-	broadcastsListFilter.Name = stringIn(source.Name)
+	broadcastsListFilter.Search = stringIn(source.Search)
 	broadcastsListFilter.Statuses = c.BroadcastStatuses(source.Status)
-	broadcastsListFilter.Channel = broadcastChannelPtrIn(c, source.Channel)
+	if source.Channel != nil {
+		broadcastsListFilter.Channels = make([]channels.Channel, len(source.Channel))
+		for i := 0; i < len(source.Channel); i++ {
+			broadcastsListFilter.Channels[i] = c.BroadcastChannel(source.Channel[i])
+		}
+	}
 	// broadcastsListFilter.Order: ignore
 	return broadcastsListFilter
 }
@@ -625,31 +635,41 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 	}
 	return contactsUpdateInput
 }
-func (c *InputsImpl) ContactsExportFilter(source site.SiteContactCsvExportsCreateParams) (contacts.Filter, error) {
+func (c *InputsImpl) ContactsExportFilter(source site.SiteContactCsvExportsCreateParams) contacts.Filter {
 	var contactsFilter contacts.Filter
-	contactsFilter.EmailContains = stringIn(source.Email)
-	contactsFilter.Tag = stringIn(source.Tag)
-	contactsFilter.Country = countryIn(source.Country)
+	contactsFilter.Search = stringIn(source.Search)
+	if source.Tags != nil {
+		contactsFilter.Tags = make([]string, len(source.Tags))
+		for i := 0; i < len(source.Tags); i++ {
+			contactsFilter.Tags[i] = source.Tags[i]
+		}
+	}
+	if source.Country != nil {
+		contactsFilter.Countries = make([]string, len(source.Country))
+		for j := 0; j < len(source.Country); j++ {
+			contactsFilter.Countries[j] = string(source.Country[j])
+		}
+	}
 	contactsFilter.States = exportStatesIn(c, source)
-	sendingsourceSource, err := exportOptedOutIn(c, source)
-	if err != nil {
-		return contactsFilter, err
-	}
-	contactsFilter.EmailOptedOutOf = sendingsourceSource
-	return contactsFilter, nil
+	return contactsFilter
 }
-func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) (contacts.Filter, error) {
+func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) contacts.Filter {
 	var contactsFilter contacts.Filter
-	contactsFilter.EmailContains = stringIn(source.Email)
-	contactsFilter.Tag = stringIn(source.Tag)
-	contactsFilter.Country = countryIn(source.Country)
-	contactsFilter.States = listStatesIn(c, source)
-	sendingsourceSource, err := listOptedOutIn(c, source)
-	if err != nil {
-		return contactsFilter, err
+	contactsFilter.Search = stringIn(source.Search)
+	if source.Tags != nil {
+		contactsFilter.Tags = make([]string, len(source.Tags))
+		for i := 0; i < len(source.Tags); i++ {
+			contactsFilter.Tags[i] = source.Tags[i]
+		}
 	}
-	contactsFilter.EmailOptedOutOf = sendingsourceSource
-	return contactsFilter, nil
+	if source.Country != nil {
+		contactsFilter.Countries = make([]string, len(source.Country))
+		for j := 0; j < len(source.Country); j++ {
+			contactsFilter.Countries[j] = string(source.Country[j])
+		}
+	}
+	contactsFilter.States = listStatesIn(c, source)
+	return contactsFilter
 }
 func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) workspaces.SetControlGroupInput {
 	var workspacesSetControlGroupInput workspaces.SetControlGroupInput
@@ -1742,6 +1762,17 @@ func (c *InputsImpl) TokenCreate(source *site.SiteCreateTokenInput) apitokens.In
 		apitokensInput.ExpiresAt = timestampPtrIn((*source).ExpiresAt)
 	}
 	return apitokensInput
+}
+func (c *InputsImpl) TransactionalListFilter(source site.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter {
+	var outboundmessagesTransactionalListFilter outboundmessages.TransactionalListFilter
+	outboundmessagesTransactionalListFilter.Search = stringIn(source.Search)
+	if source.Status != nil {
+		outboundmessagesTransactionalListFilter.Statuses = make([]outboundmessage.Status, len(source.Status))
+		for i := 0; i < len(source.Status); i++ {
+			outboundmessagesTransactionalListFilter.Statuses[i] = c.TransactionalStatus(source.Status[i])
+		}
+	}
+	return outboundmessagesTransactionalListFilter
 }
 func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailStatus) outboundmessage.Status {
 	var outboundmessageStatus outboundmessage.Status

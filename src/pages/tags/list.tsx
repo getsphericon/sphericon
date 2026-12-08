@@ -1,4 +1,5 @@
 import { Menu, Stack } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { IconEye, IconTrash } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +8,6 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { siteTagsDeleteMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTagResource } from '../../generated/site/types.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
@@ -21,20 +21,14 @@ export function TagsListPage() {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const listSearch = tagsRoute.useSearch()
-  const { search } = listSearch
   const pageNavigate = tagsRoute.useNavigate()
-  const textFilter = useTableSearch(
-    search,
-    t(($) => $.table.searchName),
-    (value) =>
-      void pageNavigate({
-        search: (prev) => ({ ...prev, search: value, page: 1 }),
-        replace: true,
-      }),
-  )
   const { workspaceId } = tagsRoute.useParams()
   const taggedContacts = (record: SiteTagResource) =>
-    linkOptions({ to: contactsRoute.to, params: { workspaceId }, search: { tag: record.name } })
+    linkOptions({
+      to: contactsRoute.to,
+      params: { workspaceId },
+      search: { tags: Array.of(record.name) },
+    })
 
   const deleteTag = useDeleteResource({
     mutation: siteTagsDeleteMutation(),
@@ -49,17 +43,16 @@ export function TagsListPage() {
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={tagsListQuery(workspaceId, listSearch)}
+        search={listSearch}
         loadErrorTitle={t(($) => $.alerts.tagLoadErrorTitle)}
         collection={t(($) => $.nav.tags)}
-        pageHeader={{ ...textFilter.header }}
-        empty={
-          search
-            ? textFilter.empty
-            : {
-                title: t(($) => $.tags.noRecords),
-                description: t(($) => $.tags.emptyState),
-              }
-        }
+        pageHeader={{
+          search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
+        }}
+        empty={{
+          title: t(($) => $.tags.noRecords),
+          description: t(($) => $.tags.emptyState),
+        }}
         // A Tag opens the list of the contacts that carry it.
         rowClick={{ link: taggedContacts }}
         columns={[
@@ -85,7 +78,7 @@ export function TagsListPage() {
                   leftSection={<IconEye size={16} />}
                   to={contactsRoute.to}
                   params={{ workspaceId }}
-                  search={{ tag: record.name }}
+                  search={{ tags: Array.of(record.name) }}
                 >
                   {t(($) => $.tags.viewContacts)}
                 </MenuItemLink>

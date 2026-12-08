@@ -272,11 +272,11 @@ test('archiving a sent broadcast calls archive and refreshes the list', async ()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
 })
 
-test('each broadcast shows its Channel, and the list filters by Channel through the URL', async () => {
-  const channels: (string | null)[] = []
+test('each broadcast shows its Channel, and the list filters by Channels through the URL', async () => {
+  const channels: string[][] = []
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
-      channels.push(new URL(request.url).searchParams.get('channel'))
+      channels.push(new URL(request.url).searchParams.getAll('channel'))
       return HttpResponse.json(page([DRAFT]))
     }),
   )
@@ -284,31 +284,31 @@ test('each broadcast shows its Channel, and the list filters by Channel through 
   const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByRole('cell', { name: 'Email' })).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Channel', exact: true }).click()
-  await screen.getByRole('radio', { name: 'Email' }).click()
+  await screen.getByRole('checkbox', { name: 'Email' }).click()
 
   // The Channel replaces the entry it was picked on, and the list is asked for it anew.
-  await expect.poll(() => router.state.location.search).toEqual({ channel: 'email' })
+  await expect.poll(() => router.state.location.search).toEqual({ channel: ['email'] })
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
-  await expect.poll(() => channels).toEqual([null, 'email'])
+  await expect.poll(() => channels).toEqual([[], ['email']])
 })
 
-test('a list opened on a Channel asks the API for that Channel only', async () => {
-  const channels: (string | null)[] = []
+test('a list opened on Channels asks the API for those Channels only', async () => {
+  const channels: string[][] = []
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
-      channels.push(new URL(request.url).searchParams.get('channel'))
+      channels.push(new URL(request.url).searchParams.getAll('channel'))
       return HttpResponse.json(page([DRAFT]))
     }),
   )
 
   const { screen } = await renderWithRouter(
     <BroadcastsListPage />,
-    withSearch(LIST_ROUTE, { channel: 'email' }),
+    withSearch(LIST_ROUTE, { channel: JSON.stringify(['sms']) }),
   )
 
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  expect(channels).toEqual(['email'])
+  expect(channels).toEqual([['sms']])
 })
 
 // The name search goes to the URL a moment after the last keystroke, trimmed, and the list asks the
@@ -317,7 +317,7 @@ test('typing a name puts it in the URL and asks the API for it', async () => {
   const names: (string | null)[] = []
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
-      names.push(new URL(request.url).searchParams.get('name'))
+      names.push(new URL(request.url).searchParams.get('search'))
       return HttpResponse.json(page([DRAFT]))
     }),
   )
@@ -328,7 +328,7 @@ test('typing a name puts it in the URL and asks the API for it', async () => {
   )
   await screen.getByRole('textbox', { name: 'Search by name' }).fill(' spring ')
 
-  await expect.poll(() => router.state.location.search).toEqual({ name: 'spring' })
+  await expect.poll(() => router.state.location.search).toEqual({ search: 'spring' })
   await expect.poll(() => names.at(-1)).toBe('spring')
 })
 
@@ -345,17 +345,19 @@ test('the list filters by status through the URL', async () => {
 
   const { screen, router } = await renderWithRouter(
     <BroadcastsListPage />,
-    withSearch(LIST_ROUTE, { status: 'sending' }),
+    withSearch(LIST_ROUTE, { status: JSON.stringify(['sending']) }),
   )
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
   await screen.getByRole('button', { name: /^Status/ }).click()
-  await screen.getByRole('radio', { name: 'Cancelled' }).click()
+  await screen.getByRole('checkbox', { name: 'Cancelled' }).click()
 
-  // The status replaces the entry it was picked on, and the list is asked for it anew.
-  await expect.poll(() => router.state.location.search).toEqual({ status: 'cancelled' })
+  // The status joins the ones picked, replacing the entry, and the list is asked for them anew.
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ status: ['sending', 'cancelled'] })
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
-  await expect.poll(() => statuses).toEqual([['sending'], ['cancelled']])
+  await expect.poll(() => statuses).toEqual([['sending'], ['sending', 'cancelled']])
 })
 
 // A cancelled broadcast says in the list how many it left unsent (ADR 0150).
@@ -382,13 +384,13 @@ test('a cancelled broadcast shows how many it left unsent', async () => {
   await expect.element(table.getByText('12 not sent')).toBeInTheDocument()
 })
 
-test('one chip clears its column and the reset restores the current list with a clean URL', async () => {
+test('one chip clears its column and Clear filters clears every chip, the view kept', async () => {
   worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT]))))
   const { screen, router } = await renderWithRouter(
     <BroadcastsListPage />,
     withSearch(LIST_ROUTE, {
-      channel: 'email',
-      status: 'draft',
+      channel: JSON.stringify(['email']),
+      status: JSON.stringify(['draft']),
       archived: 'true',
       page: '2',
       extra: 'retained',
@@ -398,14 +400,12 @@ test('one chip clears its column and the reset restores the current list with a 
   await screen.getByRole('button', { name: 'Clear Status filter' }).click()
   await expect
     .poll(() => router.state.location.search)
-    .toEqual({ channel: 'email', archived: true, extra: 'retained' })
+    .toEqual({ channel: ['email'], archived: true, extra: 'retained' })
   const clear = screen.getByRole('button', { name: 'Clear filters', exact: true })
   await clear.click()
-  await expect.poll(() => router.state.location.searchStr).toBe('')
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ archived: true, extra: 'retained' })
   expect(router.state.location.pathname).toBe(pathname)
-  await expect.element(clear).toHaveAttribute('aria-disabled', 'true')
-  // Clicking the reset left the pointer on it. Leave first so hovering enters the button.
-  await screen.getByRole('heading', { level: 1 }).hover()
-  await clear.hover()
-  await expect.element(screen.getByRole('tooltip')).toHaveTextContent('No filters to clear')
+  await expect.element(clear).not.toBeInTheDocument()
 })

@@ -3,7 +3,6 @@ import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
@@ -13,7 +12,6 @@ import { AddButton } from '../../components/PageHeader.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteBroadcastsArchiveMutation,
   siteBroadcastsUnarchiveMutation,
@@ -24,7 +22,6 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-import { columnFilters, filterValues } from '../../utils/columnFilters.ts'
 import { broadcastsListQuery } from '../../utils/listQueries.ts'
 import { BroadcastHoldBadge } from './BroadcastHold.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
@@ -52,48 +49,24 @@ export function BroadcastsListPage() {
   const cancelBroadcast = useCancelBroadcast(workspaceId)
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const search = broadcastsRoute.useSearch()
-  const { archived, name, channel, status } = search
+  const { archived } = search
   const routeNavigate = broadcastsRoute.useNavigate()
-  // The filters a change keeps; a change starts again from the first page.
+  // A change of the view keeps the filters and starts again from the first page.
   const changeFilter = (patch: Partial<ReturnType<typeof broadcastsRoute.useSearch>>) =>
     void routeNavigate({
       search: (prev) => ({ ...prev, ...patch, page: 1 }),
       replace: true,
     })
-  const textFilter = useTableSearch(
-    name,
-    t(($) => $.broadcasts.searchPlaceholder),
-    (value) => changeFilter({ name: value }),
-  )
-  let empty: { title: string; action?: ReactNode } = {
-    title: t(($) => $.broadcasts.noRecords),
-    action: (
-      <Button variant="default" onClick={openCreate}>
-        {t(($) => $.broadcasts.addBroadcast)}
-      </Button>
-    ),
-  }
-  if (name || channel || status) {
-    empty = {
-      title: t(($) => $.broadcasts.noMatches),
-      action: (
-        <Button
-          variant="default"
-          onClick={() => {
-            textFilter.header.onClearDraft()
-            void routeNavigate({
-              search: {},
-              replace: true,
-            })
-          }}
-        >
-          {t(($) => $.table.clearFilter)}
-        </Button>
-      ),
-    }
-  } else if (archived) {
-    empty = { title: t(($) => $.broadcasts.noArchived) }
-  }
+  const empty = archived
+    ? { title: t(($) => $.broadcasts.noArchived) }
+    : {
+        title: t(($) => $.broadcasts.noRecords),
+        action: (
+          <Button variant="default" onClick={openCreate}>
+            {t(($) => $.broadcasts.addBroadcast)}
+          </Button>
+        ),
+      }
 
   return (
     <Stack flex={1}>
@@ -101,6 +74,7 @@ export function BroadcastsListPage() {
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
         options={broadcastsListQuery(workspaceId, search)}
+        search={search}
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}
         pageHeader={{
@@ -115,7 +89,6 @@ export function BroadcastsListPage() {
             <>
               <DataGrid.SelectFilter
                 column="channel"
-                multiple={false}
                 data={zBroadcastChannel.options.map((value) => ({
                   value,
                   label: t(($) => $.broadcasts.channels[value]),
@@ -123,7 +96,6 @@ export function BroadcastsListPage() {
               />
               <DataGrid.SelectFilter
                 column="status"
-                multiple={false}
                 data={zBroadcastStatus.options.map((value) => ({
                   value,
                   label: t(($) => $.broadcasts.status[value]),
@@ -131,20 +103,10 @@ export function BroadcastsListPage() {
               />
             </>
           ),
-          ...textFilter.header,
+          search: <DataGrid.GlobalFilter placeholder={t(($) => $.broadcasts.searchPlaceholder)} />,
         }}
         empty={empty}
         rowClick={{ link: broadcastReport }}
-        filters={{
-          value: columnFilters({ channel, status }),
-          onChange: (next) => {
-            const { channel: nextChannel, status: nextStatus } = filterValues(next)
-            changeFilter({
-              channel: zBroadcastChannel.optional().catch(undefined).parse(nextChannel),
-              status: zBroadcastStatus.optional().catch(undefined).parse(nextStatus),
-            })
-          },
-        }}
         columns={[
           {
             accessorKey: 'name',

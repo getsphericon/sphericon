@@ -1,19 +1,15 @@
 import { Badge, Group, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
-import { IconSearch } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { FilterTextInput } from '../components/FilterInputs.tsx'
 import { PagedTable } from '../components/PagedTable.tsx'
 import { RowLink } from '../components/RowLink.tsx'
-import { useTableSearch } from '../components/useTableSearch.tsx'
 import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { zStaffWorkspaceReview } from '../generated/staffee/zod.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { withPage } from '../searchSchemas.ts'
-import { columnFilters, filterValues } from '../utils/columnFilters.ts'
 import { staffWorkspacesListQuery } from '../utils/listQueries.ts'
 import { formatDateTime } from './format.ts'
 
@@ -27,59 +23,29 @@ const consoleWorkspace = (record: StaffWorkspaceResource) =>
 export function ConsoleWorkspacesPage() {
   const { t } = useTranslation()
   const listSearch = consoleWorkspacesRoute.useSearch()
-  const { search, review } = listSearch
   const routeNavigate = consoleWorkspacesRoute.useNavigate()
-  // A filter changes only its own key of the search and starts again from the first page.
-  const changeSearch = (patch: Partial<typeof listSearch>) =>
-    void routeNavigate({
-      search: (prev) => ({ ...prev, ...patch, page: 1 }),
-      replace: true,
-    })
-  const textFilter = useTableSearch(
-    search,
-    t(($) => $.console.workspaces.searchPlaceholder),
-    (value) => changeSearch({ search: value }),
-  )
 
   return (
     <PagedTable
       onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
       options={staffWorkspacesListQuery(listSearch)}
+      search={listSearch}
       loadErrorTitle={t(($) => $.console.workspaces.loadError)}
       collection={t(($) => $.console.workspaces.title)}
       pageHeader={{
-        draft: textFilter.header.draft,
-        onClearDraft: textFilter.header.onClearDraft,
         search: (
-          <FilterTextInput
-            {...textFilter.field}
-            aria-label={t(($) => $.console.workspaces.searchLabel)}
-            placeholder={t(($) => $.console.workspaces.searchPlaceholder)}
-            leftSection={<IconSearch size={16} />}
-            w={{ base: '100%', sm: 320 }}
-          />
+          <DataGrid.GlobalFilter placeholder={t(($) => $.console.workspaces.searchPlaceholder)} />
         ),
         toolbar: (
           <DataGrid.SelectFilter
             column="review"
             label={t(($) => $.console.workspaces.review.label)}
-            multiple={false}
             data={REVIEWS.map((r) => ({
               value: r,
               label: t(($) => $.console.workspaces.review[r]),
             }))}
           />
         ),
-      }}
-      filters={{
-        value: columnFilters({ review }),
-        onChange: (next) =>
-          changeSearch({
-            review: zStaffWorkspaceReview
-              .optional()
-              .catch(undefined)
-              .parse(filterValues(next).review),
-          }),
       }}
       empty={{ title: t(($) => $.console.workspaces.empty) }}
       rowClick={{ link: consoleWorkspace }}

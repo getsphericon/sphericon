@@ -81,10 +81,10 @@ model SiteAutomationsListFilter {
   @query archived?: boolean;
 
   /** Keeps the automations whose name contains this text, ignoring case */
-  @query name?: string;
+  @query search?: string;
 
-  /** Keeps the automations in this state */
-  @query state?: SiteAutomationState;
+  /** Keeps the automations in one of these states; every state when absent */
+  @query(#{ explode: true }) state?: SiteAutomationState[];
 
   /** true keeps the automations whose live version has an email step, in any of its paths */
   @query sendsEmail?: boolean;

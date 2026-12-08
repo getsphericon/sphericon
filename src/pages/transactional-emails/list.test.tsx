@@ -70,27 +70,30 @@ test('says a message sent through a Test inbox was captured, not delivered', asy
   await expect.element(screen.getByText('Captured, not delivered')).toBeInTheDocument()
 })
 
-test('filters the collection by recipient and outcome and clears both from the URL', async () => {
+test('filters the collection by recipient and outcome and clears each from the URL', async () => {
   // The list each filter answers, by its recipient and outcome: no filter lists the sent email.
   const lists = new Map([
     ['bob / failed', page([FAILED])],
+    ['bob / null', page([FAILED])],
     ['null / null', page([SENT])],
   ])
   worker.use(
     handleSiteTransactionalEmailsList(({ request }) => {
       const query = new URL(request.url).searchParams
-      return HttpResponse.json(
-        answerOf(lists, `${query.get('destination')} / ${query.get('status')}`),
-      )
+      return HttpResponse.json(answerOf(lists, `${query.get('search')} / ${query.get('status')}`))
     }),
   )
   const { screen, router } = await renderWithRouter(
     <TransactionalEmailsListPage />,
-    withSearch(LIST_ROUTE, { destination: 'bob', status: 'failed' }),
+    withSearch(LIST_ROUTE, { search: 'bob', status: JSON.stringify(['failed']) }),
   )
   await expect.element(screen.getByText('mailbox full')).toBeVisible()
-  await expect.element(screen.getByRole('textbox', { name: 'Search by email' })).toHaveValue('bob')
+  const searchField = screen.getByRole('textbox', { name: 'Search by email' })
+  await expect.element(searchField).toHaveValue('bob')
+  // Clear filters clears the chips; the text search is the field's own.
   await screen.getByRole('button', { name: 'Clear filters', exact: true }).click()
+  await expect.poll(() => router.state.location.search).toEqual({ search: 'bob' })
+  await searchField.fill('')
   await expect.element(screen.getByRole('link', { name: 'alice@example.com' })).toBeVisible()
   expect(router.state.location.search).toEqual({})
 })

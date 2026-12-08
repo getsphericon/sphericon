@@ -315,7 +315,7 @@ func TestSiteBroadcastListFiltersSMSBroadcasts(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{
-		WorkspaceId: fixtures.AcmeID, Channel: siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelSMS),
+		WorkspaceId: fixtures.AcmeID, Channel: []siteapi.BroadcastChannel{siteapi.BroadcastChannelSMS},
 	})
 
 	require.NoError(t, err)

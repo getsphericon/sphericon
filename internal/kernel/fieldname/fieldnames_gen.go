@@ -235,6 +235,7 @@ const (
 	ScheduledAt                        = "scheduledAt"
 	Scope                              = "scope"
 	Scopes                             = "scopes"
+	Search                             = "search"
 	SecondFactorGraceEndsAt            = "secondFactorGraceEndsAt"
 	SecondFactorRequiredAt             = "secondFactorRequiredAt"
 	SecondFactorRequirementGraceEndsAt = "secondFactorRequirementGraceEndsAt"

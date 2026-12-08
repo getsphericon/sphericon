@@ -71,7 +71,12 @@ func (c *StaffInputsImpl) WorkspaceSuspend(source *staffee.StaffSuspendInput) wo
 }
 func (c *StaffInputsImpl) WorkspacesList(source staffee.StaffWorkspacesListParams) workspaceoversight.ListWorkspacesInput {
 	var workspaceoversightListWorkspacesInput workspaceoversight.ListWorkspacesInput
-	workspaceoversightListWorkspacesInput.Review = staffReviewIn(c, source.Review)
+	if source.Review != nil {
+		workspaceoversightListWorkspacesInput.Reviews = make([]abusedetector.Review, len(source.Review))
+		for i := 0; i < len(source.Review); i++ {
+			workspaceoversightListWorkspacesInput.Reviews[i] = c.ReviewIn(source.Review[i])
+		}
+	}
 	workspaceoversightListWorkspacesInput.Search = staffSearchIn(source.Search)
 	return workspaceoversightListWorkspacesInput
 }

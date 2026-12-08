@@ -7806,15 +7806,15 @@ func (c *Client) sendSiteAutomationsList(ctx context.Context, params SiteAutomat
 		}
 	}
 	{
-		// Encode "name" parameter.
+		// Encode "search" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "name",
+			Name:    "search",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Name.Get(); ok {
+			if val, ok := params.Search.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
@@ -7827,12 +7827,21 @@ func (c *Client) sendSiteAutomationsList(ctx context.Context, params SiteAutomat
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "state",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.State.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
+			if params.State != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.State {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {
@@ -10068,15 +10077,15 @@ func (c *Client) sendSiteBroadcastsList(ctx context.Context, params SiteBroadcas
 		}
 	}
 	{
-		// Encode "name" parameter.
+		// Encode "search" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "name",
+			Name:    "search",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Name.Get(); ok {
+			if val, ok := params.Search.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
@@ -10115,12 +10124,21 @@ func (c *Client) sendSiteBroadcastsList(ctx context.Context, params SiteBroadcas
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "channel",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Channel.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
+			if params.Channel != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Channel {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {
@@ -12325,15 +12343,15 @@ func (c *Client) sendSiteContactCsvExportsCreate(ctx context.Context, request *S
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "email" parameter.
+		// Encode "search" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "email",
+			Name:    "search",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Email.Get(); ok {
+			if val, ok := params.Search.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
@@ -12342,16 +12360,25 @@ func (c *Client) sendSiteContactCsvExportsCreate(ctx context.Context, request *S
 		}
 	}
 	{
-		// Encode "tag" parameter.
+		// Encode "tags" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "tag",
+			Name:    "tags",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Tag.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if params.Tags != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Tags {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {
@@ -12363,15 +12390,24 @@ func (c *Client) sendSiteContactCsvExportsCreate(ctx context.Context, request *S
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "country",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Country.Get(); ok {
-				if unwrapped := string(val); true {
-					return e.EncodeValue(conv.StringToString(unwrapped))
-				}
-				return nil
+			if params.Country != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Country {
+						if err := func() error {
+							if unwrapped := string(item); true {
+								return e.EncodeValue(conv.StringToString(unwrapped))
+							}
+							return nil
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {
@@ -12450,43 +12486,6 @@ func (c *Client) sendSiteContactCsvExportsCreate(ctx context.Context, request *S
 					}
 					return nil
 				})
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "emailOptedOutOf" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "emailOptedOutOf",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.EmailOptedOutOf.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "emailOptedOutOfAutomationId" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "emailOptedOutOfAutomationId",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.EmailOptedOutOfAutomationId.Get(); ok {
-				if unwrapped := int64(val); true {
-					return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-				}
-				return nil
 			}
 			return nil
 		}); err != nil {
@@ -15065,15 +15064,15 @@ func (c *Client) sendSiteContactsList(ctx context.Context, params SiteContactsLi
 		}
 	}
 	{
-		// Encode "email" parameter.
+		// Encode "search" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "email",
+			Name:    "search",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Email.Get(); ok {
+			if val, ok := params.Search.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
@@ -15082,16 +15081,25 @@ func (c *Client) sendSiteContactsList(ctx context.Context, params SiteContactsLi
 		}
 	}
 	{
-		// Encode "tag" parameter.
+		// Encode "tags" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "tag",
+			Name:    "tags",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Tag.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if params.Tags != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Tags {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(item))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {
@@ -15103,15 +15111,24 @@ func (c *Client) sendSiteContactsList(ctx context.Context, params SiteContactsLi
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "country",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Country.Get(); ok {
-				if unwrapped := string(val); true {
-					return e.EncodeValue(conv.StringToString(unwrapped))
-				}
-				return nil
+			if params.Country != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Country {
+						if err := func() error {
+							if unwrapped := string(item); true {
+								return e.EncodeValue(conv.StringToString(unwrapped))
+							}
+							return nil
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {
@@ -15190,43 +15207,6 @@ func (c *Client) sendSiteContactsList(ctx context.Context, params SiteContactsLi
 					}
 					return nil
 				})
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "emailOptedOutOf" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "emailOptedOutOf",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.EmailOptedOutOf.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "emailOptedOutOfAutomationId" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "emailOptedOutOfAutomationId",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.EmailOptedOutOfAutomationId.Get(); ok {
-				if unwrapped := int64(val); true {
-					return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-				}
-				return nil
 			}
 			return nil
 		}); err != nil {
@@ -35691,15 +35671,15 @@ func (c *Client) sendSiteTransactionalEmailsList(ctx context.Context, params Sit
 		}
 	}
 	{
-		// Encode "destination" parameter.
+		// Encode "search" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "destination",
+			Name:    "search",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Destination.Get(); ok {
+			if val, ok := params.Search.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
@@ -35712,12 +35692,21 @@ func (c *Client) sendSiteTransactionalEmailsList(ctx context.Context, params Sit
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "status",
 			Style:   uri.QueryStyleForm,
-			Explode: false,
+			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Status.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
+			if params.Status != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.Status {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
 			}
 			return nil
 		}); err != nil {

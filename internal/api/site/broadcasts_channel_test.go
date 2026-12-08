@@ -98,7 +98,7 @@ func TestSiteBroadcastsListFiltersByChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	list := func(channel siteapi.OptBroadcastChannel) *siteapi.SiteBroadcastsListOK {
+	list := func(channel ...siteapi.BroadcastChannel) *siteapi.SiteBroadcastsListOK {
 		t.Helper()
 		got, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID, Channel: channel})
 		require.NoError(t, err)
@@ -106,10 +106,10 @@ func TestSiteBroadcastsListFiltersByChannel(t *testing.T) {
 		return page
 	}
 
-	everyList := list(siteapi.OptBroadcastChannel{})
-	emailList := list(siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelEmail))
-	telegramList := list(siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelTelegram))
-	smsList := list(siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelSMS))
+	everyList := list()
+	emailList := list(siteapi.BroadcastChannelEmail)
+	telegramList := list(siteapi.BroadcastChannelTelegram)
+	smsList := list(siteapi.BroadcastChannelSMS)
 	channels := lo.Uniq(lo.Map(emailList.Items, func(b siteapi.SiteBroadcastSummary, _ int) siteapi.BroadcastChannel { return b.Channel }))
 
 	assert.Equal(t, []siteapi.BroadcastChannel{siteapi.BroadcastChannelEmail}, channels)
