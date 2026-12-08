@@ -45,6 +45,9 @@ linters:
   #                     operation and the operand, so a "read file:" prefix only stutters, and the
   #                     rest are pass-through lifecycle methods (Close, Shutdown, Start, Stop, a
   #                     RoundTripper) and ent hooks, where wrapping is wrong.
+  # And one left off because another linter already reports what it finds:
+  #   wastedassign      ineffassign (in the standard set) reports each of its findings on the same
+  #                     line, and it took a quarter of a cold run (45 s of 167 on four cores).
   enable:
     - bodyclose
     - contextcheck
@@ -102,7 +105,6 @@ linters:
     - recvcheck
     - unconvert
     - usestdlibvars
-    - wastedassign
     - dupword
     - misspell
     - godoclint
