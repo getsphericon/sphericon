@@ -285,15 +285,8 @@ function ResultsFigures({
   show: 'cards' | 'table'
 }) {
   const { t } = useTranslation()
-  const {
-    formatChange,
-    formatDate,
-    formatDuration,
-    formatNumber,
-    formatPointChange,
-    formatRate,
-    locale,
-  } = useFormat()
+  const { formatChange, formatDuration, formatNumber, formatPointChange, formatRate, locale } =
+    useFormat()
   const refusedReasons = useRefusedReasons()
   const { current, previous } = report.results
   const ended = endedIn(current)
@@ -498,20 +491,12 @@ function ResultsFigures({
     )
   }
   return (
-    <Stack>
-      <FigureTable
-        groups={groups}
-        previousLabel={t(($) => $.automations.results.previous, {
-          period: t(($) => $.automations.results.periods[report.results.period]),
-        })}
-      />
-      <Text size="xs" c="dimmed">
-        {t(($) => $.automations.results.hint, {
-          from: formatDate(current.from),
-          to: formatDate(current.to),
-        })}
-      </Text>
-    </Stack>
+    <FigureTable
+      groups={groups}
+      previousLabel={t(($) => $.automations.results.previous, {
+        period: t(($) => $.automations.results.periods[report.results.period]),
+      })}
+    />
   )
 }
 
