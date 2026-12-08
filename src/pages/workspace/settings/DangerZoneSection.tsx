@@ -11,7 +11,7 @@ export function DangerZoneSection({ workspace }: { workspace: SiteWorkspaceResou
   const { t } = useTranslation()
 
   return (
-    <Stack maw={420}>
+    <Stack>
       <Title order={3}>{t(($) => $.settings.danger.title)}</Title>
       <LeaveWorkspaceSection workspace={workspace} />
       <DeleteWorkspaceSection workspace={workspace} />
