@@ -74,6 +74,12 @@ Sphericon's.
 - **Money is stored as an integer in the currency's minor unit** with an ISO 4217 code. The spec sends
   plain decimal numbers, which are converted at ingest using the currency's own exponent (two places for
   USD, none for JPY); an amount with more places than the currency has is rejected, not rounded.
+- **Each movement carries its Order's currency.** The Orders module takes the currency from the
+  Order when it writes a movement, including when it rebuilds movements after a late Event.
+  The Order's currency is fixed at completion. This single writer guarantees that the copy agrees
+  with the Order (ADR 0107). The foreign key identifies the Order within its Workspace.
+  A daily revenue report can then filter and sum movements directly. Changing the Workspace's
+  Reporting currency changes which movements qualify for the sum.
 - **Time and order are the sender's, within the rules of Backfill.** A movement is dated at its
   Event's `occurredAt`. Facts of one Order are interpreted by `(occurredAt, eventId)`, with the
   stable Event identity breaking equal times deterministically; delivery order decides neither
