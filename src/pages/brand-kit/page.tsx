@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
+import { MessageStyleFields } from '../../components/MessageStyleFields.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -21,18 +22,27 @@ import type { BrandKitResource } from '../../generated/site/types.gen.ts'
 import { zSiteSaveBrandKitInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
-import { boundsOf } from '../../utils/bounds.ts'
 import { can } from '../../utils/permissions.ts'
 import { isPictureAddress } from '../../utils/pictures.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { LogoUpload } from './LogoUpload.tsx'
 
-// The contract's bounds (TypeSpec -> zod) are the single source for the inputs' range.
-const RADIUS = boundsOf(zSiteSaveBrandKitInput.shape.buttonRadius)
+// The contract's bound (TypeSpec -> zod) is the single source for the footer's length.
 const FOOTER = zSiteSaveBrandKitInput.shape.footerText
 
 // The kit as the form holds it: the save's input, which the read is.
 type BrandKitValues = z.input<typeof zSiteSaveBrandKitInput>
+
+// The kit holds a message's style as seven fields of its own, beside its logo, website and footer.
+const STYLE_FIELDS = {
+  backgroundColor: 'backgroundColor',
+  textColor: 'textColor',
+  headingFont: 'headingFont',
+  bodyFont: 'bodyFont',
+  accentColor: 'accentColor',
+  buttonTextColor: 'buttonTextColor',
+  buttonRadius: 'buttonRadius',
+} as const
 
 // What the page shows of the stored kit under its form: the first save's hint, the recreation of
 // the starter Templates once it is saved, or that the person may only read it. The recreation acts
@@ -157,58 +167,7 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
         <Fieldset variant="unstyled" disabled={!canChange}>
           <Stack>
             <SimpleGrid cols={{ base: 1, sm: 2 }}>
-              <form.AppField name="accentColor">
-                {(field) => (
-                  <field.ColorField label={t(($) => $.brandKit.accentColorLabel)} format="hex" />
-                )}
-              </form.AppField>
-              <form.AppField name="buttonTextColor">
-                {(field) => (
-                  <field.ColorField
-                    label={t(($) => $.brandKit.buttonTextColorLabel)}
-                    format="hex"
-                  />
-                )}
-              </form.AppField>
-              <form.AppField name="textColor">
-                {(field) => (
-                  <field.ColorField label={t(($) => $.brandKit.textColorLabel)} format="hex" />
-                )}
-              </form.AppField>
-              <form.AppField name="backgroundColor">
-                {(field) => (
-                  <field.ColorField
-                    label={t(($) => $.brandKit.backgroundColorLabel)}
-                    format="hex"
-                  />
-                )}
-              </form.AppField>
-              <form.AppField name="headingFont">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.brandKit.headingFontLabel)}
-                    description={t(($) => $.brandKit.fontDescription)}
-                  />
-                )}
-              </form.AppField>
-              <form.AppField name="bodyFont">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.brandKit.bodyFontLabel)}
-                    description={t(($) => $.brandKit.fontDescription)}
-                  />
-                )}
-              </form.AppField>
-              <form.AppField name="buttonRadius">
-                {(field) => (
-                  <field.NumberField
-                    label={t(($) => $.brandKit.buttonRadiusLabel)}
-                    min={RADIUS.min}
-                    max={RADIUS.max}
-                    allowDecimal={false}
-                  />
-                )}
-              </form.AppField>
+              <MessageStyleFields form={form} fields={STYLE_FIELDS} />
               <Stack gap="xs">
                 <form.AppField name="logoUrl">
                   {(field) => (

@@ -1,4 +1,4 @@
-import { Button, Drawer, Group, SimpleGrid, Stack } from '@mantine/core'
+import { Button, Drawer, Group, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPalette } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
@@ -7,15 +7,12 @@ import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
 import type { EmailBlock, SitePreviewEmailInput } from '../generated/site/types.gen.ts'
-import { zMessageStyleInput } from '../generated/site/zod.gen.ts'
-import { boundsOf } from '../utils/bounds.ts'
 import { NOTHING_BOUND } from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../utils/messageStyle.ts'
 import { EmailMessageEditor } from './EmailMessageEditor.tsx'
 import { EmailPreview } from './EmailPreview.tsx'
-
-const RADIUS = boundsOf(zMessageStyleInput.shape.buttonRadius)
+import { MessageStyleFields } from './MessageStyleFields.tsx'
 
 // A message's content on email as a form holds it (ADR 0218): what its Preview renders, every field
 // held and the document of Email blocks null while nothing is written.
@@ -77,54 +74,9 @@ export const EmailContentFields = withFieldGroup({
           position="right"
           title={t(($) => $.emailEditor.styleTitle)}
         >
-          <SimpleGrid cols={1}>
-            <group.AppField name="style.backgroundColor">
-              {(field) => (
-                <field.ColorField label={t(($) => $.brandKit.backgroundColorLabel)} format="hex" />
-              )}
-            </group.AppField>
-            <group.AppField name="style.textColor">
-              {(field) => (
-                <field.ColorField label={t(($) => $.brandKit.textColorLabel)} format="hex" />
-              )}
-            </group.AppField>
-            <group.AppField name="style.accentColor">
-              {(field) => (
-                <field.ColorField label={t(($) => $.brandKit.accentColorLabel)} format="hex" />
-              )}
-            </group.AppField>
-            <group.AppField name="style.buttonTextColor">
-              {(field) => (
-                <field.ColorField label={t(($) => $.brandKit.buttonTextColorLabel)} format="hex" />
-              )}
-            </group.AppField>
-            <group.AppField name="style.headingFont">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.brandKit.headingFontLabel)}
-                  description={t(($) => $.brandKit.fontDescription)}
-                />
-              )}
-            </group.AppField>
-            <group.AppField name="style.bodyFont">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.brandKit.bodyFontLabel)}
-                  description={t(($) => $.brandKit.fontDescription)}
-                />
-              )}
-            </group.AppField>
-            <group.AppField name="style.buttonRadius">
-              {(field) => (
-                <field.NumberField
-                  label={t(($) => $.brandKit.buttonRadiusLabel)}
-                  min={RADIUS.min}
-                  max={RADIUS.max}
-                  allowDecimal={false}
-                />
-              )}
-            </group.AppField>
-          </SimpleGrid>
+          <Stack>
+            <MessageStyleFields form={group} fields="style" />
+          </Stack>
         </Drawer>
         <group.AppField name="style">
           {(style) => (
