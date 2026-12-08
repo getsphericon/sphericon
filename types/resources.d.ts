@@ -2593,6 +2593,7 @@ export default interface Resources {
       "twoFactorTitle": "Two-factor authentication"
     },
     "segments": {
+      "actions": "Segment actions",
       "addSegment": "Add segment",
       "conditionHint": "The tests that select matching contacts",
       "conditionLabel": "Condition",
@@ -3294,6 +3295,7 @@ export default interface Resources {
       "trackingTitle": "Embed snippet",
       "viewActivity": "Open Live Events",
       "webhooks": {
+        "actions": "Webhook actions",
         "allEvents": "All events",
         "copySecret": "Copy secret",
         "create": "Add endpoint",
