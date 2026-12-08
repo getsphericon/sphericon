@@ -1,4 +1,4 @@
-import { Box, EmptyState, Badge, Button, Menu, Modal, Stack } from '@mantine/core'
+import { Box, EmptyState, Badge, Button, Menu, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconBan, IconPencil } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -217,24 +217,19 @@ function TokenCreate({
 }
 
 // ApiKeysSection lists the API tokens to every member; creating, renaming and revoking one is
-// offered only with `canManage` (tokens:manage), as the API refuses everyone else. On a page that
-// opens with this list (API access), the page's own header holds Add and opens the create modal
-// through `create`; the section then draws no header of its own, so a second title does not sit
-// under the page's (docs/standards/ui.md, "Page header").
+// offered only with `canManage` (tokens:manage), as the API refuses everyone else. Under its header
+// a line says whose an API token is and when it ends (ADR 0220), as the Personal tokens' does.
 export function ApiKeysSection({
   workspaceId,
   canManage,
-  create,
 }: {
   workspaceId: string
   canManage: boolean
-  create?: { opened: boolean; close: () => void }
 }) {
   const { t } = useTranslation()
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const [newSecret, setNewSecret] = useState<string | null>(null)
-  const [ownOpened, { open: openCreate, close: closeOwn }] = useDisclosure(false)
-  const { opened: createOpened, close } = create ?? { opened: ownOpened, close: closeOwn }
+  const [createOpened, { open: openCreate, close }] = useDisclosure(false)
   const closeCreate = () => {
     close()
     setNewSecret(null)
@@ -251,13 +246,14 @@ export function ApiKeysSection({
 
   return (
     <Box>
-      {create ? null : (
-        <PageHeader order={4} title={t(($) => $.settings.tokens.title)}>
-          {canManage ? (
-            <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
-          ) : null}
-        </PageHeader>
-      )}
+      <PageHeader order={4} title={t(($) => $.settings.tokens.title)}>
+        {canManage ? (
+          <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
+        ) : null}
+      </PageHeader>
+      <Text c="dimmed" size="sm" mb="sm">
+        {t(($) => $.settings.tokens.whose)}
+      </Text>
 
       <Stack>
         <TableRefresh queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />

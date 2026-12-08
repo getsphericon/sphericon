@@ -670,7 +670,7 @@ rules:
   api-staff:
     because: the Staff surface depends on the Problem mapping and the core (its session check is the Staff member module's), never on another surface
   api-oauth:
-    because: the OAuth server reads and registers OAuth clients through their module and exchanges a grant for a Connection through the API tokens module, never through another surface
+    because: the OAuth server reads and registers OAuth clients through their module and exchanges a grant for an Agent connection through the API tokens module, never through another surface
   api-tracking:
     because: the tracked links record an open or a click through the Outbound message's engagement and an opt-out through its use case (ADR 0111); the host gate's Workspace comes from the shared auth package, never from the wiring
   api-hooks:

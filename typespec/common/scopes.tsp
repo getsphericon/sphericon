@@ -9,7 +9,7 @@ extern dec requiresScopes(
 );
 
 /**
- * A scope enum a User grants to a Connection (ADR 0061, "A Connection belongs to a User"): its
+ * A scope enum a User grants to an Agent connection (ADR 0061, "An Agent connection belongs to a User"): its
  * `x-grant-permissions` lists every member, with the Permission a User must hold to grant it
  * where the member carries @grantedWith, and none (any member's to grant) where it does not.
  */

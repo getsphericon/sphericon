@@ -133,7 +133,7 @@ type EnrollOnRuleInput struct {
 // a time and the Entry policy bound it (ADR 0053 as amended, ADR 0127). The Event's OccurredAt is
 // when it occurred, which
 // an Event without one does not say, so it is refused. Every Enrollment it makes copies the stored
-// Event's action and properties, read once (originOf, #752). An Event a write through a Connection
+// Event's action and properties, read once (originOf, #752). An Event a write through an Agent connection
 // without mcp:send published (Event.SendLocked) ends Enrollments as any other, and wakes and enrolls
 // no one: it starts nothing that sends (ADR 0132), and the lifecycle Events of the endings it makes
 // (automation.exited, automation.goal_reached) carry its mark, so they start nothing either.

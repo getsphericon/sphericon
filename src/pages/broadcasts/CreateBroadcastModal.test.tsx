@@ -121,10 +121,13 @@ test('a refused name shows under its field', async () => {
     .toHaveAttribute('aria-invalid', 'true')
 })
 
-test('a Channel with no enabled Integration cannot be picked', async () => {
+test('a Channel with no enabled Integration cannot be picked and links to its settings', async () => {
   worker.use(handleSiteIntegrationsList({ body: INTEGRATIONS }))
   const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)
 
   await expect.element(screen.getByRole('radio', { name: 'Telegram' })).toBeDisabled()
-  await expect.element(screen.getByText(/No provider yet for Telegram/)).toBeVisible()
+  await expect.element(screen.getByText(/^These channels have no provider yet:/)).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Telegram' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/telegram')
 })

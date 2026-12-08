@@ -37,12 +37,12 @@ type TokenAuth struct {
 	TokenID     int64
 	WorkspaceID int64
 	Scopes      []string
-	// Membership is, for a Connection or a Personal token (ADR 0061), its User's Membership as this
+	// Membership is, for an Agent connection or a Personal token (ADR 0061), its User's Membership as this
 	// request loaded it, with its User and Workspace: its current Role bounds what the scopes allow.
 	// It is nil for the Workspace's API token.
 	Membership *ent.Membership
-	// Connection is true for a Connection: a token an OAuth client was issued for its User (ADR 0061).
-	Connection bool
+	// AgentConnection is true for an Agent connection: a token an OAuth client was issued for its User (ADR 0061).
+	AgentConnection bool
 	// Scoped is the client confined to WorkspaceID. This file is the external
 	// API's construction point of it (ADR 0017); read it with TokenScoped.
 	Scoped *ent.Scoped
@@ -69,10 +69,10 @@ func HasScope(auth *TokenAuth, scope apitokens.Scope) bool {
 	return lo.Contains(auth.Scopes, string(scope))
 }
 
-// SendLocked reports whether the token is a Connection without mcp:send, whose User did not let the
+// SendLocked reports whether the token is an Agent connection without mcp:send, whose User did not let the
 // application send (ADR 0132): what it asks for may reach no one but that User.
 func SendLocked(auth *TokenAuth) bool {
-	return auth != nil && auth.Connection && !HasScope(auth, apitokens.ScopeMcpSend)
+	return auth != nil && auth.AgentConnection && !HasScope(auth, apitokens.ScopeMcpSend)
 }
 
 // TokenScoped returns the Workspace-scoped client of the authenticated api token.
@@ -100,9 +100,9 @@ type ExternalSecurityDeps struct {
 	Ent *ent.Client
 	// Bus opens the transactions of audited writes made under the token (ADR 0022).
 	Bus *events.Bus
-	// Admission admits a Connection's User as it admits their own session (AdmitMembership).
+	// Admission admits an Agent connection's User as it admits their own session (AdmitMembership).
 	Admission *admission.Module
-	// Clock is the Instance clock a token's expiry and a Connection's Two-factor requirement are
+	// Clock is the Instance clock a token's expiry and an Agent connection's Two-factor requirement are
 	// checked against. Required.
 	Clock func() time.Time
 }
@@ -120,7 +120,7 @@ var _ externalapi.SecurityHandler = (*ExternalSecurityHandler)(nil)
 
 // HandleBearerAuth authenticates the Bearer token (Authenticate) and then lets it call op only
 // when it carries every scope the contract declares for op (ExternalOperationScopes, ADR 0061)
-// and, for a User's own token (a Connection or a Personal token), when its User's current Role
+// and, for a User's own token (an Agent connection or a Personal token), when its User's current Role
 // holds the Permission granting each of
 // those scopes needs (memberships.MayGrant) and each Permission op itself declares
 // (ExternalOperationPermissions). An operation absent from the scope table is refused to every
@@ -143,7 +143,7 @@ func (h *ExternalSecurityHandler) HandleBearerAuth(ctx context.Context, op exter
 // the rate limits that need it (ADR 0025): a client address that spent its failed-authentication
 // budget is refused before the token is looked at, a failure counts against it, and a success
 // charges the Workspace's shared /api and /mcp budget. Rejections surface as
-// *ratelimit.LimitedError. A User's own token (a Connection or a Personal token) is admitted as the
+// *ratelimit.LimitedError. A User's own token (an Agent connection or a Personal token) is admitted as the
 // User's session is (admission.Module.AdmitMembership): refused with 403 second_factor_required
 // once the Workspace's Two-factor requirement withholds its User (ADR 0020); the Workspace's API
 // token does not meet it. /mcp authenticates its requests with it; each tool call it dispatches to
@@ -165,7 +165,7 @@ func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, t externalap
 }
 
 // permitted reports, as a refusal, whether the token may call op: the contract must declare op,
-// the token must carry each of its scopes, and the User of a Connection or a Personal token must
+// the token must carry each of its scopes, and the User of an Agent connection or a Personal token must
 // hold, in their current Role, the Permission granting each scope needs (memberships.MayGrant) and
 // each Permission op declares, so the token does no more than its User may on /site: a demotion
 // takes effect on the next request.
@@ -259,7 +259,7 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalap
 	actor := events.APITokenActor(tok)
 	m := token.Edges.Membership
 	if m != nil {
-		// A Connection and a Personal token act as their User, with themselves as the credential
+		// An Agent connection and a Personal token act as their User, with themselves as the credential
 		// (ADR 0061, ADR 0132). Each is admitted as the User's own session is, and a token carries
 		// no Second factor step. The Workspace's API token is no User's and is not admitted.
 		if err := h.admit.AdmitMembership(ctx, m, h.now()); err != nil {
@@ -267,20 +267,20 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalap
 		}
 		actor = events.PersonalTokenActor(m.UserID, m.Edges.User.Name, tok)
 		if c := token.Edges.OauthClient; c != nil {
-			actor = events.ConnectionActor(m.UserID, m.Edges.User.Name, tok, events.ConnectionClient{Name: c.Name, Host: oauthclients.ClientHost(c.ClientID)})
+			actor = events.AgentConnectionActor(m.UserID, m.Edges.User.Name, tok, events.AgentConnectionClient{Name: c.Name, Host: oauthclients.ClientHost(c.ClientID)})
 		}
 	}
 
 	auth := &TokenAuth{
-		TokenID:     token.ID,
-		WorkspaceID: token.WorkspaceID,
-		Scopes:      token.Scopes,
-		Membership:  m,
-		Connection:  token.OauthClientID != nil,
-		Scoped:      h.bus.Act(h.ent.Scoped(token.WorkspaceID), actor),
+		TokenID:         token.ID,
+		WorkspaceID:     token.WorkspaceID,
+		Scopes:          token.Scopes,
+		Membership:      m,
+		AgentConnection: token.OauthClientID != nil,
+		Scoped:          h.bus.Act(h.ent.Scoped(token.WorkspaceID), actor),
 	}
 	if SendLocked(auth) {
-		// What a Connection without mcp:send writes starts nothing that sends (ADR 0132): the
+		// What an Agent connection without mcp:send writes starts nothing that sends (ADR 0132): the
 		// events its writes publish carry the mark, and the Contact write reads it from ctx.
 		ctx = events.SendLocked(ctx)
 	}

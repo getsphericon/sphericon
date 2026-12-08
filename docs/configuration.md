@@ -219,7 +219,7 @@ with its first label `messaging` instead of `api`; a base whose host does not st
 `api.` (a proxy, a test's fake) takes both APIs' calls.
  - `SPHERICON_TRACKING_CNAME_TARGET` - The edge host a Workspace's Tracking domain (e.g. `t.example.com`) is a CNAME to, such as
 `edge.example.com`, in lowercase and without a trailing dot (ADR 0038, ADR 0071). Empty turns
-Tracking domains off: the section is hidden on Settings, Tracking and no host is set or
+Tracking domains off: the section is hidden on Settings, Domains and no host is set or
 checked.
  - `SPHERICON_TRACKING_HOST_HEADER` - The request header the edge sets to the customer's host, such as `X-Forwarded-Host` (ADR
 0038), believed only from a peer inside `SPHERICON_TRACKING_EDGE_CIDRS`. Empty uses the

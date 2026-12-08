@@ -33,8 +33,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
-	// EdgeConnections holds the string denoting the connections edge name in mutations.
-	EdgeConnections = "connections"
+	// EdgeAgentConnections holds the string denoting the agent_connections edge name in mutations.
+	EdgeAgentConnections = "agent_connections"
 	// EdgeOauthCodes holds the string denoting the oauth_codes edge name in mutations.
 	EdgeOauthCodes = "oauth_codes"
 	// EdgeContactImports holds the string denoting the contact_imports edge name in mutations.
@@ -57,13 +57,13 @@ const (
 	UserInverseTable = "users"
 	// UserColumn is the table column denoting the user relation/edge.
 	UserColumn = "user_id"
-	// ConnectionsTable is the table that holds the connections relation/edge.
-	ConnectionsTable = "api_tokens"
-	// ConnectionsInverseTable is the table name for the ApiToken entity.
+	// AgentConnectionsTable is the table that holds the agent_connections relation/edge.
+	AgentConnectionsTable = "api_tokens"
+	// AgentConnectionsInverseTable is the table name for the ApiToken entity.
 	// It exists in this package in order to avoid circular dependency with the "apitoken" package.
-	ConnectionsInverseTable = "api_tokens"
-	// ConnectionsColumn is the table column denoting the connections relation/edge.
-	ConnectionsColumn = "membership_id"
+	AgentConnectionsInverseTable = "api_tokens"
+	// AgentConnectionsColumn is the table column denoting the agent_connections relation/edge.
+	AgentConnectionsColumn = "membership_id"
 	// OauthCodesTable is the table that holds the oauth_codes relation/edge.
 	OauthCodesTable = "oauth_codes"
 	// OauthCodesInverseTable is the table name for the OAuthCode entity.
@@ -223,17 +223,17 @@ func ByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
-// ByConnectionsCount orders the results by connections count.
-func ByConnectionsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByAgentConnectionsCount orders the results by agent_connections count.
+func ByAgentConnectionsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newConnectionsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newAgentConnectionsStep(), opts...)
 	}
 }
 
-// ByConnections orders the results by connections terms.
-func ByConnections(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByAgentConnections orders the results by agent_connections terms.
+func ByAgentConnections(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newConnectionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newAgentConnectionsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -292,11 +292,11 @@ func newUserStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
 	)
 }
-func newConnectionsStep() *sqlgraph.Step {
+func newAgentConnectionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ConnectionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionsTable, ConnectionsColumn),
+		sqlgraph.To(AgentConnectionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AgentConnectionsTable, AgentConnectionsColumn),
 	)
 }
 func newOauthCodesStep() *sqlgraph.Step {
@@ -324,28 +324,28 @@ func newImagesStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace          = ""
-	ReadsOf_HasWorkspaceWith      = "Workspace"
-	ReadsOf_ByWorkspaceField      = "Workspace"
-	ReadsOf_HasUser               = ""
-	ReadsOf_HasUserWith           = "User"
-	ReadsOf_ByUserField           = "User"
-	ReadsOf_HasConnections        = "ApiToken"
-	ReadsOf_HasConnectionsWith    = "ApiToken"
-	ReadsOf_ByConnectionsCount    = "ApiToken"
-	ReadsOf_ByConnections         = "ApiToken"
-	ReadsOf_HasOauthCodes         = "OAuthCode"
-	ReadsOf_HasOauthCodesWith     = "OAuthCode"
-	ReadsOf_ByOauthCodesCount     = "OAuthCode"
-	ReadsOf_ByOauthCodes          = "OAuthCode"
-	ReadsOf_HasContactImports     = "ContactImport"
-	ReadsOf_HasContactImportsWith = "ContactImport"
-	ReadsOf_ByContactImportsCount = "ContactImport"
-	ReadsOf_ByContactImports      = "ContactImport"
-	ReadsOf_HasImages             = "Image"
-	ReadsOf_HasImagesWith         = "Image"
-	ReadsOf_ByImagesCount         = "Image"
-	ReadsOf_ByImages              = "Image"
+	ReadsOf_HasWorkspace            = ""
+	ReadsOf_HasWorkspaceWith        = "Workspace"
+	ReadsOf_ByWorkspaceField        = "Workspace"
+	ReadsOf_HasUser                 = ""
+	ReadsOf_HasUserWith             = "User"
+	ReadsOf_ByUserField             = "User"
+	ReadsOf_HasAgentConnections     = "ApiToken"
+	ReadsOf_HasAgentConnectionsWith = "ApiToken"
+	ReadsOf_ByAgentConnectionsCount = "ApiToken"
+	ReadsOf_ByAgentConnections      = "ApiToken"
+	ReadsOf_HasOauthCodes           = "OAuthCode"
+	ReadsOf_HasOauthCodesWith       = "OAuthCode"
+	ReadsOf_ByOauthCodesCount       = "OAuthCode"
+	ReadsOf_ByOauthCodes            = "OAuthCode"
+	ReadsOf_HasContactImports       = "ContactImport"
+	ReadsOf_HasContactImportsWith   = "ContactImport"
+	ReadsOf_ByContactImportsCount   = "ContactImport"
+	ReadsOf_ByContactImports        = "ContactImport"
+	ReadsOf_HasImages               = "Image"
+	ReadsOf_HasImagesWith           = "Image"
+	ReadsOf_ByImagesCount           = "Image"
+	ReadsOf_ByImages                = "Image"
 )
 
 // Values is every value of the Role enum, in the schema's order.

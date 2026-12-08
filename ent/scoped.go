@@ -55783,7 +55783,7 @@ func (s *Scoped) writeMembership(ctx context.Context, verb string, where []predi
 // statement for all of them (verifyRefs).
 func (s *Scoped) checkMembership(ctx context.Context, ms ...*MembershipMutation) error {
 	return s.verifyRefs(ctx,
-		scopedRef{name: "connections", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*MembershipMutation).ConnectionsIDs)},
+		scopedRef{name: "agent_connections", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*MembershipMutation).AgentConnectionsIDs)},
 		scopedRef{name: "oauth_codes", entity: "OAuthCode", table: "oauth_codes", ids: refIDs(ms, (*MembershipMutation).OauthCodesIDs)},
 		scopedRef{name: "contact_imports", entity: "ContactImport", table: "contact_imports", ids: refIDs(ms, (*MembershipMutation).ContactImportsIDs)},
 		scopedRef{name: "images", entity: "Image", table: "images", ids: refIDs(ms, (*MembershipMutation).ImagesIDs)},
@@ -55978,21 +55978,21 @@ func (x *MembershipScopedCreate) SetUser(v *User) *MembershipScopedCreate {
 
 const RoleOf_MembershipScopedCreate_SetUser = RoleStep
 
-// AddConnectionIDs adds the "connections" edge to the ApiToken entity by IDs.
-func (x *MembershipScopedCreate) AddConnectionIDs(ids ...int64) *MembershipScopedCreate {
-	x.set = append(x.set, func(b *MembershipCreate) { b.AddConnectionIDs(ids...) })
+// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+func (x *MembershipScopedCreate) AddAgentConnectionIDs(ids ...int64) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.AddAgentConnectionIDs(ids...) })
 	return x
 }
 
-const RoleOf_MembershipScopedCreate_AddConnectionIDs = RoleStep
+const RoleOf_MembershipScopedCreate_AddAgentConnectionIDs = RoleStep
 
-// AddConnections adds the "connections" edges to the ApiToken entity.
-func (x *MembershipScopedCreate) AddConnections(v ...*ApiToken) *MembershipScopedCreate {
-	x.set = append(x.set, func(b *MembershipCreate) { b.AddConnections(v...) })
+// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
+func (x *MembershipScopedCreate) AddAgentConnections(v ...*ApiToken) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.AddAgentConnections(v...) })
 	return x
 }
 
-const RoleOf_MembershipScopedCreate_AddConnections = RoleStep
+const RoleOf_MembershipScopedCreate_AddAgentConnections = RoleStep
 
 // AddOauthCodeIDs adds the "oauth_codes" edge to the OAuthCode entity by IDs.
 func (x *MembershipScopedCreate) AddOauthCodeIDs(ids ...int64) *MembershipScopedCreate {
@@ -56529,45 +56529,45 @@ func (x *MembershipScopedUpdateOne) ClearUser() *MembershipScopedUpdateOne {
 
 const RoleOf_MembershipScopedUpdateOne_ClearUser = RoleStep
 
-// AddConnectionIDs adds the "connections" edge to the ApiToken entity by IDs.
-func (x *MembershipScopedUpdateOne) AddConnectionIDs(ids ...int64) *MembershipScopedUpdateOne {
-	x.set = append(x.set, func(b *MembershipUpdateOne) { b.AddConnectionIDs(ids...) })
+// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+func (x *MembershipScopedUpdateOne) AddAgentConnectionIDs(ids ...int64) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.AddAgentConnectionIDs(ids...) })
 	return x
 }
 
-const RoleOf_MembershipScopedUpdateOne_AddConnectionIDs = RoleStep
+const RoleOf_MembershipScopedUpdateOne_AddAgentConnectionIDs = RoleStep
 
-// AddConnections adds the "connections" edges to the ApiToken entity.
-func (x *MembershipScopedUpdateOne) AddConnections(v ...*ApiToken) *MembershipScopedUpdateOne {
-	x.set = append(x.set, func(b *MembershipUpdateOne) { b.AddConnections(v...) })
+// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
+func (x *MembershipScopedUpdateOne) AddAgentConnections(v ...*ApiToken) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.AddAgentConnections(v...) })
 	return x
 }
 
-const RoleOf_MembershipScopedUpdateOne_AddConnections = RoleStep
+const RoleOf_MembershipScopedUpdateOne_AddAgentConnections = RoleStep
 
-// ClearConnections clears the "connections" edges to the ApiToken entity.
-func (x *MembershipScopedUpdateOne) ClearConnections() *MembershipScopedUpdateOne {
-	x.set = append(x.set, func(b *MembershipUpdateOne) { b.ClearConnections() })
+// ClearAgentConnections clears the "agent_connections" edges to the ApiToken entity.
+func (x *MembershipScopedUpdateOne) ClearAgentConnections() *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.ClearAgentConnections() })
 	return x
 }
 
-const RoleOf_MembershipScopedUpdateOne_ClearConnections = RoleStep
+const RoleOf_MembershipScopedUpdateOne_ClearAgentConnections = RoleStep
 
-// RemoveConnectionIDs removes the "connections" edge to ApiToken entities by IDs.
-func (x *MembershipScopedUpdateOne) RemoveConnectionIDs(ids ...int64) *MembershipScopedUpdateOne {
-	x.set = append(x.set, func(b *MembershipUpdateOne) { b.RemoveConnectionIDs(ids...) })
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to ApiToken entities by IDs.
+func (x *MembershipScopedUpdateOne) RemoveAgentConnectionIDs(ids ...int64) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.RemoveAgentConnectionIDs(ids...) })
 	return x
 }
 
-const RoleOf_MembershipScopedUpdateOne_RemoveConnectionIDs = RoleStep
+const RoleOf_MembershipScopedUpdateOne_RemoveAgentConnectionIDs = RoleStep
 
-// RemoveConnections removes "connections" edges to ApiToken entities.
-func (x *MembershipScopedUpdateOne) RemoveConnections(v ...*ApiToken) *MembershipScopedUpdateOne {
-	x.set = append(x.set, func(b *MembershipUpdateOne) { b.RemoveConnections(v...) })
+// RemoveAgentConnections removes "agent_connections" edges to ApiToken entities.
+func (x *MembershipScopedUpdateOne) RemoveAgentConnections(v ...*ApiToken) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.RemoveAgentConnections(v...) })
 	return x
 }
 
-const RoleOf_MembershipScopedUpdateOne_RemoveConnections = RoleStep
+const RoleOf_MembershipScopedUpdateOne_RemoveAgentConnections = RoleStep
 
 // AddOauthCodeIDs adds the "oauth_codes" edge to the OAuthCode entity by IDs.
 func (x *MembershipScopedUpdateOne) AddOauthCodeIDs(ids ...int64) *MembershipScopedUpdateOne {
@@ -56876,45 +56876,45 @@ func (x *MembershipScopedUpdate) ClearUser() *MembershipScopedUpdate {
 
 const RoleOf_MembershipScopedUpdate_ClearUser = RoleStep
 
-// AddConnectionIDs adds the "connections" edge to the ApiToken entity by IDs.
-func (x *MembershipScopedUpdate) AddConnectionIDs(ids ...int64) *MembershipScopedUpdate {
-	x.set = append(x.set, func(b *MembershipUpdate) { b.AddConnectionIDs(ids...) })
+// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+func (x *MembershipScopedUpdate) AddAgentConnectionIDs(ids ...int64) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.AddAgentConnectionIDs(ids...) })
 	return x
 }
 
-const RoleOf_MembershipScopedUpdate_AddConnectionIDs = RoleStep
+const RoleOf_MembershipScopedUpdate_AddAgentConnectionIDs = RoleStep
 
-// AddConnections adds the "connections" edges to the ApiToken entity.
-func (x *MembershipScopedUpdate) AddConnections(v ...*ApiToken) *MembershipScopedUpdate {
-	x.set = append(x.set, func(b *MembershipUpdate) { b.AddConnections(v...) })
+// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
+func (x *MembershipScopedUpdate) AddAgentConnections(v ...*ApiToken) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.AddAgentConnections(v...) })
 	return x
 }
 
-const RoleOf_MembershipScopedUpdate_AddConnections = RoleStep
+const RoleOf_MembershipScopedUpdate_AddAgentConnections = RoleStep
 
-// ClearConnections clears the "connections" edges to the ApiToken entity.
-func (x *MembershipScopedUpdate) ClearConnections() *MembershipScopedUpdate {
-	x.set = append(x.set, func(b *MembershipUpdate) { b.ClearConnections() })
+// ClearAgentConnections clears the "agent_connections" edges to the ApiToken entity.
+func (x *MembershipScopedUpdate) ClearAgentConnections() *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.ClearAgentConnections() })
 	return x
 }
 
-const RoleOf_MembershipScopedUpdate_ClearConnections = RoleStep
+const RoleOf_MembershipScopedUpdate_ClearAgentConnections = RoleStep
 
-// RemoveConnectionIDs removes the "connections" edge to ApiToken entities by IDs.
-func (x *MembershipScopedUpdate) RemoveConnectionIDs(ids ...int64) *MembershipScopedUpdate {
-	x.set = append(x.set, func(b *MembershipUpdate) { b.RemoveConnectionIDs(ids...) })
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to ApiToken entities by IDs.
+func (x *MembershipScopedUpdate) RemoveAgentConnectionIDs(ids ...int64) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.RemoveAgentConnectionIDs(ids...) })
 	return x
 }
 
-const RoleOf_MembershipScopedUpdate_RemoveConnectionIDs = RoleStep
+const RoleOf_MembershipScopedUpdate_RemoveAgentConnectionIDs = RoleStep
 
-// RemoveConnections removes "connections" edges to ApiToken entities.
-func (x *MembershipScopedUpdate) RemoveConnections(v ...*ApiToken) *MembershipScopedUpdate {
-	x.set = append(x.set, func(b *MembershipUpdate) { b.RemoveConnections(v...) })
+// RemoveAgentConnections removes "agent_connections" edges to ApiToken entities.
+func (x *MembershipScopedUpdate) RemoveAgentConnections(v ...*ApiToken) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.RemoveAgentConnections(v...) })
 	return x
 }
 
-const RoleOf_MembershipScopedUpdate_RemoveConnections = RoleStep
+const RoleOf_MembershipScopedUpdate_RemoveAgentConnections = RoleStep
 
 // AddOauthCodeIDs adds the "oauth_codes" edge to the OAuthCode entity by IDs.
 func (x *MembershipScopedUpdate) AddOauthCodeIDs(ids ...int64) *MembershipScopedUpdate {

@@ -15,6 +15,29 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+func encodeSiteAgentConnectionsDeleteResponse(response *SiteAgentConnectionsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteAgentConnectionsListResponse(response []SiteAgentConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	e.ArrStart()
+	for _, elem := range response {
+		elem.Encode(e)
+	}
+	e.ArrEnd()
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteAnalyticsClicksByLinkResponse(response *SiteAnalyticsClicksByLink, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -1006,29 +1029,6 @@ func encodeSiteConfirmationRequestsCreateResponse(response SiteConfirmationReque
 	default:
 		return errors.Errorf("unexpected response type: %T", response)
 	}
-}
-
-func encodeSiteConnectionsDeleteResponse(response *SiteConnectionsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
-func encodeSiteConnectionsListResponse(response []SiteConnectionResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	e.ArrStart()
-	for _, elem := range response {
-		elem.Encode(e)
-	}
-	e.ArrEnd()
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
 }
 
 func encodeSiteContactConsentsGetResponse(response *ContactConsent, w http.ResponseWriter, span trace.Span) error {

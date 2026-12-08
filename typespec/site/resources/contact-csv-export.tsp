@@ -1,4 +1,4 @@
-// The CSV export of a Segment's contacts, or of all of them (ADR 0138): /site only. A Connection's
+// The CSV export of a Segment's contacts, or of all of them (ADR 0138): /site only. An Agent connection's
 // contacts:export reaches the one-contact export of /api; bulk reads for a warehouse are Export
 // streams.
 

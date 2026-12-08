@@ -44,7 +44,7 @@ model SiteOAuthDecisionInput {
   /** Space-delimited scopes from the authorization request */
   scope?: string;
 
-  /** Id of the Workspace the Connection will belong to (the signed-in User must be a member) */
+  /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member) */
   workspaceId: EntityId;
 
   /** true to approve, false to deny */
@@ -78,7 +78,7 @@ namespace SiteOAuth {
       }
     | Problem;
 
-  /** Approve or deny an OAuth authorization request as the signed-in user. Approving creates a Connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
+  /** Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
   @post
   op decide(@body body: SiteOAuthDecisionInput):
     | {

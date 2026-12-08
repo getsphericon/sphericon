@@ -923,7 +923,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 
-# Halcyon (workspace 99): one Automation on each Event a write through a Connection publishes, each
+# Halcyon (workspace 99): one Automation on each Event a write through an Agent connection publishes, each
 # parking its Contact on a wait, and a course whose exit and goal Events end Ida's Enrollment.
 - id: 9900 # fixture: AutomationHalcyonOnSignal
   revision: 1

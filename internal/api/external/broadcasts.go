@@ -77,7 +77,7 @@ func (h *Handlers) BroadcastsUnschedule(ctx context.Context, params externalapi.
 
 // BroadcastsCancel ends a sending broadcast (ADR 0150) and answers it with the recipients it left
 // unsent. It only narrows reach, so it is authoring (broadcasts:write), not send-class: a token, or
-// a Connection without mcp:send, that cannot send can still stop a send.
+// an Agent connection without mcp:send, that cannot send can still stop a send.
 func (h *Handlers) BroadcastsCancel(ctx context.Context, params externalapi.BroadcastsCancelParams) (*externalapi.BroadcastSummary, error) {
 	return summarized(h.broadcastViews.Cancel(ctx, auth.TokenScoped(ctx), int64(params.ID)))
 }

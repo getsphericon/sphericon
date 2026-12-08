@@ -575,8 +575,8 @@ func (s *AuditCredentialKind) Decode(d *jx.Decoder) error {
 		*s = AuditCredentialKindSession
 	case AuditCredentialKindPersonalToken:
 		*s = AuditCredentialKindPersonalToken
-	case AuditCredentialKindConnection:
-		*s = AuditCredentialKindConnection
+	case AuditCredentialKindAgentConnection:
+		*s = AuditCredentialKindAgentConnection
 	case AuditCredentialKindAPIToken:
 		*s = AuditCredentialKindAPIToken
 	default:

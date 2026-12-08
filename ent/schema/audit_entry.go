@@ -58,16 +58,16 @@ func (AuditEntry) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		// The credential the actor acted with (ADR 0132), so the log tells an agent from a person
-		// without parsing a name: the User's own session, a Personal token or a Connection of theirs
+		// without parsing a name: the User's own session, a Personal token or an Agent connection of theirs
 		// (actor_kind user), or the Workspace's API token. Absent for the system, Staff, a Service
-		// credential and a job acting for a User. A token keeps its id and name, a Connection also
+		// credential and a job acting for a User. A token keeps its id and name, an Agent connection also
 		// its client's name and, when it has one, its host; a session keeps none.
 		field.Enum("credential_kind").
-			Values("session", "personal_token", "connection", "api_token").
+			Values("session", "personal_token", "agent_connection", "api_token").
 			Optional().
 			Nillable().
 			Immutable(),
-		// The token's public id: the Personal token, the Connection or the Workspace's API token.
+		// The token's public id: the Personal token, the Agent connection or the Workspace's API token.
 		field.String("credential_token_id").
 			Optional().
 			Nillable().
@@ -81,7 +81,7 @@ func (AuditEntry) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable(),
-		// A Connection's client, as it declared itself when the entry was written (untrusted text):
+		// An Agent connection's client, as it declared itself when the entry was written (untrusted text):
 		// its name, and the host of its client id when that id is the URL of a Client ID Metadata
 		// Document; a dynamically registered client has no host.
 		field.String("credential_client_name").

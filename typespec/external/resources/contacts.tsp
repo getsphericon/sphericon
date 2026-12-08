@@ -87,8 +87,8 @@ interface Contacts
    * message bodies are not included. Identify the contact by exactly one of
    * `id` or `email`.
    */
-  // The contacts:export scope needs the contacts:export Permission to be granted, and a
-  // Connection's User holds it on every request (ADR 0061); as `email` finds a Contact by
+  // The contacts:export scope needs the contacts:export Permission to be granted, and an
+  // Agent connection's User holds it on every request (ADR 0061); as `email` finds a Contact by
   // address, the User also needs contacts:erase, as on /site.
   @collectionAction(ContactResource, "export")
   @autoRoute

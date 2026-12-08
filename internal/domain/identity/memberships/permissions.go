@@ -112,7 +112,7 @@ func GrantRequires(scopes []string) map[string]Permission {
 
 // MayGrant is nil when role holds the Permission granting each of scopes needs, and otherwise the
 // refusal of the first Permission it lacks, in the order of scopes (ADR 0061). It bounds what a
-// User grants a Connection when they approve it, and what the Connection may still do on each
+// User grants an Agent connection when they approve it, and what the Agent connection may still do on each
 // request after the User's Role changed.
 func MayGrant(role membership.Role, scopes []string) error {
 	for _, scope := range scopes {

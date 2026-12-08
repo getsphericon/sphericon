@@ -229,7 +229,7 @@ func TestMCPPublishNeedsMCPSendAndDeactivateDoesNot(t *testing.T) {
 	assert.Contains(t, deactivatedRule.Text, `"status":"inactive"`)
 }
 
-// Cancelling a sending Broadcast only narrows reach (ADR 0150): a Connection that cannot send sees
+// Cancelling a sending Broadcast only narrows reach (ADR 0150): an Agent connection that cannot send sees
 // the tool and stops the send with the write scope alone, and learns how many were left unsent.
 func TestMCPCancelNeedsNoMCPSend(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -272,7 +272,7 @@ func TestMCPCapturedMessagesHideDeleteAll(t *testing.T) {
 
 func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 	env := testhelper.Setup(t)
-	bearer := env.ConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeMcpSend)
+	bearer := env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeMcpSend)
 	s := env.MCPClient(t, bearer)
 	got := listedTools(t, s)
 	names := toolNames(got)

@@ -30,6 +30,7 @@ import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { TIME_ZONES } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
+import { SendCapSection } from '../SendCapSection.tsx'
 import { ControlGroupSection } from './ControlGroupSection.tsx'
 import { DangerZoneSection } from './DangerZoneSection.tsx'
 import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSection.tsx'
@@ -270,6 +271,9 @@ export function GeneralPage() {
           <ControlGroupSection workspace={workspace} />
           <EngagementTrackingDefaultSection workspace={workspace} />
           <SendingRulesSection workspace={workspace} />
+          {/* The Send cap counts the sends of every Channel (ADR 0067), so it sits beside the
+          Sending rules, which hold across Channels too, not on one Channel's page. */}
+          <SendCapSection sendCap={workspace.sendCap} />
           <DangerZoneSection workspace={workspace} />
         </Stack>
       )}

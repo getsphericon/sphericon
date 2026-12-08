@@ -6,6 +6,8 @@ package siteapi
 type OperationName = string
 
 const (
+	SiteAgentConnectionsDeleteOperation                 OperationName = "SiteAgentConnectionsDelete"
+	SiteAgentConnectionsListOperation                   OperationName = "SiteAgentConnectionsList"
 	SiteAnalyticsClicksByLinkOperation                  OperationName = "SiteAnalyticsClicksByLink"
 	SiteAnalyticsDeliverabilityOperation                OperationName = "SiteAnalyticsDeliverability"
 	SiteAnalyticsEmailReportOperation                   OperationName = "SiteAnalyticsEmailReport"
@@ -72,8 +74,6 @@ const (
 	SiteCapturedMessagesGetOperation                    OperationName = "SiteCapturedMessagesGet"
 	SiteCapturedMessagesListOperation                   OperationName = "SiteCapturedMessagesList"
 	SiteConfirmationRequestsCreateOperation             OperationName = "SiteConfirmationRequestsCreate"
-	SiteConnectionsDeleteOperation                      OperationName = "SiteConnectionsDelete"
-	SiteConnectionsListOperation                        OperationName = "SiteConnectionsList"
 	SiteContactConsentsGetOperation                     OperationName = "SiteContactConsentsGet"
 	SiteContactCsvExportsCreateOperation                OperationName = "SiteContactCsvExportsCreate"
 	SiteContactCsvExportsDownloadOperation              OperationName = "SiteContactCsvExportsDownload"

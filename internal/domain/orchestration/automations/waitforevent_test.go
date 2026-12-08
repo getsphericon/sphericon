@@ -98,7 +98,7 @@ func (w waiting) enroll(t *testing.T, trigger string) (contact *ent.Contact, run
 	return c, run.ID
 }
 
-// handSendLocked stores ev as a write through a Connection without mcp:send stores it, with the
+// handSendLocked stores ev as a write through an Agent connection without mcp:send stores it, with the
 // send lock's mark (ADR 0132), and hands it to the Automations as its trigger job does.
 func handSendLocked(t *testing.T, env *testhelper.TestEnv, contactID int64, action string, ev events.DomainEvent) {
 	t.Helper()
@@ -234,7 +234,7 @@ func TestWithNoEventTheWaitTimesOutAtTheDeadlineAndNotBefore(t *testing.T) {
 }
 
 // An Event that occurred before the Enrollment reached the Step, the Enrollment's own triggering
-// Event, a machine open, loaded history and an Event written through a Connection without mcp:send
+// Event, a machine open, loaded history and an Event written through an Agent connection without mcp:send
 // (ADR 0132) each leave the Enrollment waiting, and it times out.
 func TestEventsThatDoNotCountLeaveTheEnrollmentWaiting(t *testing.T) {
 	for name, c := range map[string]struct {
@@ -265,7 +265,7 @@ func TestEventsThatDoNotCountLeaveTheEnrollmentWaiting(t *testing.T) {
 			t.Helper()
 			handStoredAs(t, w.env, contact.ID, "order.created", events.Import(7), collected(contact.ID, "order.created", w.clock.Now(), nil))
 		}},
-		"written through a connection without mcp:send": {"trial.started", "order.created", func(t *testing.T, w waiting, contact *ent.Contact) {
+		"written through an agent connection without mcp:send": {"trial.started", "order.created", func(t *testing.T, w waiting, contact *ent.Contact) {
 			t.Helper()
 			handSendLocked(t, w.env, contact.ID, "order.created", collected(contact.ID, "order.created", w.clock.Now(), nil))
 		}},

@@ -105,15 +105,15 @@ func TestAProviderProofDropsTheSecondFactorEnrolledBeforeIt(t *testing.T) {
 	assert.Equal(t, fixtures.OwnerJohnEmail, email)
 }
 
-func TestAProviderProofRevokesThePersonalTokensAndConnectionsOfBeforeIt(t *testing.T) {
+func TestAProviderProofRevokesThePersonalTokensAndAgentConnectionsOfBeforeIt(t *testing.T) {
 	env, fake := signinEnv(t)
 	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, siteapi.PersonalScopeContactsRead)
 	script := env.ExternalWithToken(t, minted.Token)
-	app := env.ExternalWithToken(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeContactsRead))
+	app := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeContactsRead))
 	_, scriptBefore := script.ContactsList(t.Context(), externalapi.ContactsListParams{})
 	_, appBefore := app.ContactsList(t.Context(), externalapi.ContactsListParams{})
 	require.NoError(t, scriptBefore, "the Personal token works before the proof")
-	require.NoError(t, appBefore, "the Connection works before the proof")
+	require.NoError(t, appBefore, "the Agent connection works before the proof")
 
 	signedIn(t, env, fake, johnWithGoogle)
 

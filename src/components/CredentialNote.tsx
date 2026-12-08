@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { AuditCredential } from '../generated/site/types.gen.ts'
 
 // CredentialNote names what an Audit entry's actor acted with when it was not their own session
-// (ADR 0132): a Connection by its client's self-declared name and host (or that it declared none),
+// (ADR 0132): an Agent connection by its client's self-declared name and host (or that it declared none),
 // a Personal token by its name. The Workspace's API token is the actor itself and needs no note. The
 // workspace's Audit log and the Staff console's show it alike.
 export function CredentialNote({ credential }: { credential: AuditCredential }) {
@@ -17,13 +17,15 @@ export function CredentialNote({ credential }: { credential: AuditCredential }) 
     case 'personal_token':
       note = t(($) => $.settings.auditLog.viaPersonalToken, { name: credential.tokenName ?? '' })
       break
-    case 'connection':
+    case 'agent_connection':
       note = credential.clientHost
-        ? t(($) => $.settings.auditLog.viaConnection, {
+        ? t(($) => $.settings.auditLog.viaAgentConnection, {
             client: credential.clientName ?? '',
             host: credential.clientHost,
           })
-        : t(($) => $.settings.auditLog.viaConnectionNoHost, { client: credential.clientName ?? '' })
+        : t(($) => $.settings.auditLog.viaAgentConnectionNoHost, {
+            client: credential.clientName ?? '',
+          })
       break
   }
   return note ? (

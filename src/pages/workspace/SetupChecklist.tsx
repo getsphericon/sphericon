@@ -9,8 +9,9 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as apiKeysRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
-import { Route as smsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/sms.tsx'
+import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
+import { Route as smsRoute } from '../../routes/workspaces/$workspaceId/settings/sms.tsx'
 import { Route as trackingRoute } from '../../routes/workspaces/$workspaceId/settings/tracking.tsx'
 
 type StepKey = keyof SiteSetupProgress['steps']
@@ -20,7 +21,7 @@ type LinkedStepKey = Exclude<StepKey, 'contact' | 'sentEmail'>
 // A step with no single page (`to: null`) renders its own actions.
 const STEPS = [
   { key: 'integration', to: emailRoute.to },
-  { key: 'sendingDomain', to: emailRoute.to },
+  { key: 'sendingDomain', to: domainsRoute.to },
   { key: 'contact', to: null },
   { key: 'sentEmail', to: null },
 ] as const satisfies readonly { key: StepKey; to: WorkspacePage | null }[]

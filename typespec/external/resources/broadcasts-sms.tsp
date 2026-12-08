@@ -67,7 +67,7 @@ interface BroadcastsSms {
     | SmsBroadcastResource
     | Problem;
 
-  /** Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Through a Connection without mcp:send it is refused with 422: such a Connection sends a Test send only to the email address of the User it acts for, never to a phone (ADR 0132). */
+  /** Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Through an Agent connection without mcp:send it is refused with 422: such an Agent connection sends a Test send only to the email address of the User it acts for, never to a phone (ADR 0132). */
   @post
   @route("/{id}/test-send")
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])

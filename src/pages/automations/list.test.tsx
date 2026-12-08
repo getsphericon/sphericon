@@ -18,7 +18,7 @@ import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/set
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
-  connectionAuthor,
+  agentConnectionAuthor,
   inAppAuthor,
   NO_DRAFT_REVIEW,
   page,
@@ -178,7 +178,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
       reviewed.push(params.id)
       return HttpResponse.json({
         revision: 1,
-        authors: [connectionAuthor(null), inAppAuthor('Ada Lovelace')],
+        authors: [agentConnectionAuthor(null), inAppAuthor('Ada Lovelace')],
         hosts: [{ host: 'api.shopfront.io', new: true, uses: [HostUse.HTTP] }],
       })
     }),
@@ -195,7 +195,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
 
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   const authors = dialog.getByRole('list', { name: 'Authors' })
-  await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expect.element(authors.getByText('Agent connection acting for Lena Park')).toBeVisible()
   await expectAccessible()
   await expect.element(authors.getByText('no host')).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()

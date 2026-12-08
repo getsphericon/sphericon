@@ -145,7 +145,7 @@ export type AuditAction = typeof AuditAction[keyof typeof AuditAction];
  */
 export type AuditCredential = {
   /**
-   * What the actor acted with; a Personal token and a Connection act as their User
+   * What the actor acted with; a Personal token and an Agent connection act as their User
    */
   kind: AuditCredentialKind;
   /**
@@ -157,11 +157,11 @@ export type AuditCredential = {
    */
   tokenName: string | null;
   /**
-   * A Connection's client name, as the client declared it when the entry was written; null for any other credential
+   * An Agent connection's client name, as the client declared it when the entry was written; null for any other credential
    */
   clientName: string | null;
   /**
-   * The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential
+   * The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential
    */
   clientHost: string | null;
 };
@@ -172,7 +172,7 @@ export type AuditCredential = {
 export const AuditCredentialKind = {
   SESSION: 'session',
   PERSONAL_TOKEN: 'personal_token',
-  CONNECTION: 'connection',
+  AGENT_CONNECTION: 'agent_connection',
   API_TOKEN: 'api_token'
 } as const;
 

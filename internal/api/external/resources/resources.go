@@ -1671,7 +1671,7 @@ func authorToken(c Converter, a ent.AuthorRecord) externalapi.OptAuthorToken {
 	return externalapi.NewOptAuthorToken(c.AuthorTokenToResource(a.Author))
 }
 
-// authorClient is a Connection's client: absent for any other kind of author.
+// authorClient is an Agent connection's client: absent for any other kind of author.
 func authorClient(c Converter, a ent.AuthorRecord) externalapi.OptAuthorClient {
 	if a.ClientName == "" {
 		return externalapi.OptAuthorClient{}

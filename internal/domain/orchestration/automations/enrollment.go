@@ -61,7 +61,7 @@ type Event struct {
 	Action     string
 	SourceID   string
 	OccurredAt time.Time
-	// SendLocked marks an Event a write through a Connection without mcp:send published
+	// SendLocked marks an Event a write through an Agent connection without mcp:send published
 	// (events.Envelope.SendLocked): it ends Enrollments, but enrolls no one (ADR 0132).
 	SendLocked bool
 	// Chain is the Automations the chain that caused the Event passed through

@@ -3,13 +3,9 @@ import type { FileRoutesByTo } from '../routeTree.gen.ts'
 
 // The generated route union makes every new destination choose a human-readable title.
 const titles: Readonly<Record<string, string | undefined>> = {
-  '/workspaces/$workspaceId/settings/channels/email': i18n.t(
-    ($) => $.settings.integrations.channels.email,
-  ),
-  '/workspaces/$workspaceId/settings/channels/sms': i18n.t(
-    ($) => $.settings.integrations.channels.sms,
-  ),
-  '/workspaces/$workspaceId/settings/channels/telegram': i18n.t(
+  '/workspaces/$workspaceId/settings/email': i18n.t(($) => $.settings.integrations.channels.email),
+  '/workspaces/$workspaceId/settings/sms': i18n.t(($) => $.settings.integrations.channels.sms),
+  '/workspaces/$workspaceId/settings/telegram': i18n.t(
     ($) => $.settings.integrations.channels.telegram,
   ),
   '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': i18n.t(
@@ -106,7 +102,6 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/captured-messages/$messageId': i18n.t(
     ($) => $.pageTitles.capturedMessage,
   ),
-  '/workspaces/$workspaceId/settings/channels': i18n.t(($) => $.nav.channels),
   '/workspaces/$workspaceId/contacts': i18n.t(($) => $.nav.contacts),
   '/workspaces/$workspaceId/contacts/$contactId': i18n.t(($) => $.pageTitles.contact),
   '/workspaces/$workspaceId/contacts/$contactId/edit': i18n.t(($) => $.pageTitles.editContacts),
@@ -124,9 +119,10 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/segments/$segmentId/edit': i18n.t(($) => $.segments.editTitle),
   '/workspaces/$workspaceId/segments/new': i18n.t(($) => $.segments.createTitle),
   '/workspaces/$workspaceId/settings': i18n.t(($) => $.nav.settings),
+  '/workspaces/$workspaceId/settings/ai-agents': i18n.t(($) => $.settings.nav.aiAgents),
   '/workspaces/$workspaceId/settings/api-keys': i18n.t(($) => $.settings.nav.apiKeys),
   '/workspaces/$workspaceId/settings/audit-log': i18n.t(($) => $.settings.nav.auditLog),
-  '/workspaces/$workspaceId/settings/mcp': i18n.t(($) => $.settings.nav.mcp),
+  '/workspaces/$workspaceId/settings/domains': i18n.t(($) => $.settings.nav.domains),
   '/workspaces/$workspaceId/settings/privacy': i18n.t(($) => $.settings.nav.privacy),
   '/workspaces/$workspaceId/settings/security': i18n.t(($) => $.settings.nav.security),
   '/workspaces/$workspaceId/settings/team': i18n.t(($) => $.settings.nav.team),

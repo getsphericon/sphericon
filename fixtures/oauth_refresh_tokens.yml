@@ -1,4 +1,4 @@
-# The unused refresh tokens of the fixture Connections (api_tokens.yml), of the fixture OAuth
+# The unused refresh tokens of the fixture Agent connections (api_tokens.yml), of the fixture OAuth
 # client (id 1). Stored as a SHA-256; the plaintext is lifted into <Name>Token.
 - id: 7610 # fixture: VehementOwnerRefresh
   token_hash: '{{secretHash "vehement-owner-refresh-token"}}'

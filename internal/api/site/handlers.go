@@ -211,7 +211,7 @@ type Deps struct {
 	// Attempts counts the password-reset mails per account (ADR 0025).
 	Attempts *throttle.Attempts
 	OAuth    *oauthclients.Module
-	// APITokens mints, lists and revokes the Workspace's API tokens, its Connections and the
+	// APITokens mints, lists and revokes the Workspace's API tokens, its Agent connections and the
 	// Personal tokens of its members (ADR 0061).
 	APITokens *apitokens.Module
 	// IdentityTokens keeps the Identity secret (ADR 0171).

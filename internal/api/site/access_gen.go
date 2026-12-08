@@ -12,6 +12,8 @@ import (
 // Two-factor requirement lets a withheld caller through. An operation with no entry is
 // refused to everyone.
 var operationAccess = map[siteapi.OperationName]access{
+	siteapi.SiteAgentConnectionsDeleteOperation:                 {workspace: true},
+	siteapi.SiteAgentConnectionsListOperation:                   {workspace: true},
 	siteapi.SiteAnalyticsClicksByLinkOperation:                  {workspace: true},
 	siteapi.SiteAnalyticsDeliverabilityOperation:                {workspace: true},
 	siteapi.SiteAnalyticsEmailReportOperation:                   {workspace: true},
@@ -78,8 +80,6 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteCapturedMessagesGetOperation:                    {workspace: true},
 	siteapi.SiteCapturedMessagesListOperation:                   {workspace: true},
 	siteapi.SiteConfirmationRequestsCreateOperation:             {workspace: true},
-	siteapi.SiteConnectionsDeleteOperation:                      {workspace: true},
-	siteapi.SiteConnectionsListOperation:                        {workspace: true},
 	siteapi.SiteContactConsentsGetOperation:                     {workspace: true},
 	siteapi.SiteContactCsvExportsCreateOperation:                {workspace: true, permissions: []memberships.Permission{memberships.PermContactsExport}},
 	siteapi.SiteContactCsvExportsDownloadOperation:              {workspace: true, permissions: []memberships.Permission{memberships.PermContactsExport}},

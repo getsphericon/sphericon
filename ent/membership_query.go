@@ -26,17 +26,17 @@ import (
 // MembershipQuery is the builder for querying Membership entities.
 type MembershipQuery struct {
 	config
-	ctx                *QueryContext
-	order              []membership.OrderOption
-	inters             []Interceptor
-	predicates         []predicate.Membership
-	withWorkspace      *WorkspaceQuery
-	withUser           *UserQuery
-	withConnections    *ApiTokenQuery
-	withOauthCodes     *OAuthCodeQuery
-	withContactImports *ContactImportQuery
-	withImages         *ImageQuery
-	modifiers          []func(*sql.Selector)
+	ctx                  *QueryContext
+	order                []membership.OrderOption
+	inters               []Interceptor
+	predicates           []predicate.Membership
+	withWorkspace        *WorkspaceQuery
+	withUser             *UserQuery
+	withAgentConnections *ApiTokenQuery
+	withOauthCodes       *OAuthCodeQuery
+	withContactImports   *ContactImportQuery
+	withImages           *ImageQuery
+	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -117,8 +117,8 @@ func (_q *MembershipQuery) QueryUser() *UserQuery {
 	return query
 }
 
-// QueryConnections chains the current query on the "connections" edge.
-func (_q *MembershipQuery) QueryConnections() *ApiTokenQuery {
+// QueryAgentConnections chains the current query on the "agent_connections" edge.
+func (_q *MembershipQuery) QueryAgentConnections() *ApiTokenQuery {
 	query := (&ApiTokenClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -131,7 +131,7 @@ func (_q *MembershipQuery) QueryConnections() *ApiTokenQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(membership.Table, membership.FieldID, selector),
 			sqlgraph.To(apitoken.Table, apitoken.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, membership.ConnectionsTable, membership.ConnectionsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, membership.AgentConnectionsTable, membership.AgentConnectionsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -392,17 +392,17 @@ func (_q *MembershipQuery) Clone() *MembershipQuery {
 		return nil
 	}
 	return &MembershipQuery{
-		config:             _q.config,
-		ctx:                _q.ctx.Clone(),
-		order:              append([]membership.OrderOption{}, _q.order...),
-		inters:             append([]Interceptor{}, _q.inters...),
-		predicates:         append([]predicate.Membership{}, _q.predicates...),
-		withWorkspace:      _q.withWorkspace.Clone(),
-		withUser:           _q.withUser.Clone(),
-		withConnections:    _q.withConnections.Clone(),
-		withOauthCodes:     _q.withOauthCodes.Clone(),
-		withContactImports: _q.withContactImports.Clone(),
-		withImages:         _q.withImages.Clone(),
+		config:               _q.config,
+		ctx:                  _q.ctx.Clone(),
+		order:                append([]membership.OrderOption{}, _q.order...),
+		inters:               append([]Interceptor{}, _q.inters...),
+		predicates:           append([]predicate.Membership{}, _q.predicates...),
+		withWorkspace:        _q.withWorkspace.Clone(),
+		withUser:             _q.withUser.Clone(),
+		withAgentConnections: _q.withAgentConnections.Clone(),
+		withOauthCodes:       _q.withOauthCodes.Clone(),
+		withContactImports:   _q.withContactImports.Clone(),
+		withImages:           _q.withImages.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -432,14 +432,14 @@ func (_q *MembershipQuery) WithUser(opts ...func(*UserQuery)) *MembershipQuery {
 	return _q
 }
 
-// WithConnections tells the query-builder to eager-load the nodes that are connected to
-// the "connections" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *MembershipQuery) WithConnections(opts ...func(*ApiTokenQuery)) *MembershipQuery {
+// WithAgentConnections tells the query-builder to eager-load the nodes that are connected to
+// the "agent_connections" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *MembershipQuery) WithAgentConnections(opts ...func(*ApiTokenQuery)) *MembershipQuery {
 	query := (&ApiTokenClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withConnections = query
+	_q.withAgentConnections = query
 	return _q
 }
 
@@ -557,7 +557,7 @@ func (_q *MembershipQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*M
 		loadedTypes = [6]bool{
 			_q.withWorkspace != nil,
 			_q.withUser != nil,
-			_q.withConnections != nil,
+			_q.withAgentConnections != nil,
 			_q.withOauthCodes != nil,
 			_q.withContactImports != nil,
 			_q.withImages != nil,
@@ -596,10 +596,10 @@ func (_q *MembershipQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*M
 			return nil, err
 		}
 	}
-	if query := _q.withConnections; query != nil {
-		if err := _q.loadConnections(ctx, query, nodes,
-			func(n *Membership) { n.Edges.Connections = []*ApiToken{} },
-			func(n *Membership, e *ApiToken) { n.Edges.Connections = append(n.Edges.Connections, e) }); err != nil {
+	if query := _q.withAgentConnections; query != nil {
+		if err := _q.loadAgentConnections(ctx, query, nodes,
+			func(n *Membership) { n.Edges.AgentConnections = []*ApiToken{} },
+			func(n *Membership, e *ApiToken) { n.Edges.AgentConnections = append(n.Edges.AgentConnections, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -685,7 +685,7 @@ func (_q *MembershipQuery) loadUser(ctx context.Context, query *UserQuery, nodes
 	}
 	return nil
 }
-func (_q *MembershipQuery) loadConnections(ctx context.Context, query *ApiTokenQuery, nodes []*Membership, init func(*Membership), assign func(*Membership, *ApiToken)) error {
+func (_q *MembershipQuery) loadAgentConnections(ctx context.Context, query *ApiTokenQuery, nodes []*Membership, init func(*Membership), assign func(*Membership, *ApiToken)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Membership)
 	for i := range nodes {
@@ -699,7 +699,7 @@ func (_q *MembershipQuery) loadConnections(ctx context.Context, query *ApiTokenQ
 		query.ctx.AppendFieldOnce(apitoken.FieldMembershipID)
 	}
 	query.Where(predicate.ApiToken(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(membership.ConnectionsColumn), fks...))
+		s.Where(sql.InValues(s.C(membership.AgentConnectionsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

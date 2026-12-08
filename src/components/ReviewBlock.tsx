@@ -9,7 +9,7 @@ import type { Author, ReviewHost } from '../generated/site/types.gen.ts'
 // changes since its last approval, who last changed the Segment it sends to, and every host its
 // messages reach, a host the Workspace never used marked new and a link whose host a merge tag
 // decides shown as written. It warns and never blocks: the confirmation around it keeps its
-// confirm button enabled. A Connection's client name and host, the hosts and the URLs are
+// confirm button enabled. An Agent connection's client name and host, the hosts and the URLs are
 // untrusted text: each is its own text node, never interpolated into a sentence or made a link.
 export function ReviewBlock({
   authors,
@@ -97,10 +97,10 @@ function AuthorLine({ author }: { author: Author }) {
         </Text>
       )
       break
-    case 'connection':
+    case 'agent_connection':
       line = (
         <Stack gap={2}>
-          <Text size="sm">{t(($) => $.review.connection, { user })}</Text>
+          <Text size="sm">{t(($) => $.review.agentConnection, { user })}</Text>
           <Group gap="xs" wrap="wrap">
             <Text size="xs" c="dimmed">
               {t(($) => $.review.client)}

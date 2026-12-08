@@ -121,19 +121,19 @@ func (_c *OAuthClientCreate) AddRefreshTokens(v ...*OAuthRefreshToken) *OAuthCli
 	return _c.AddRefreshTokenIDs(ids...)
 }
 
-// AddConnectionIDs adds the "connections" edge to the ApiToken entity by IDs.
-func (_c *OAuthClientCreate) AddConnectionIDs(ids ...int64) *OAuthClientCreate {
-	_c.mutation.AddConnectionIDs(ids...)
+// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+func (_c *OAuthClientCreate) AddAgentConnectionIDs(ids ...int64) *OAuthClientCreate {
+	_c.mutation.AddAgentConnectionIDs(ids...)
 	return _c
 }
 
-// AddConnections adds the "connections" edges to the ApiToken entity.
-func (_c *OAuthClientCreate) AddConnections(v ...*ApiToken) *OAuthClientCreate {
+// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
+func (_c *OAuthClientCreate) AddAgentConnections(v ...*ApiToken) *OAuthClientCreate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddConnectionIDs(ids...)
+	return _c.AddAgentConnectionIDs(ids...)
 }
 
 // Mutation returns the OAuthClientMutation object of the builder.
@@ -297,12 +297,12 @@ func (_c *OAuthClientCreate) createSpec() (*OAuthClient, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.ConnectionsIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.AgentConnectionsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   oauthclient.ConnectionsTable,
-			Columns: []string{oauthclient.ConnectionsColumn},
+			Table:   oauthclient.AgentConnectionsTable,
+			Columns: []string{oauthclient.AgentConnectionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),

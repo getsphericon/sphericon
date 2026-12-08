@@ -58974,9 +58974,9 @@ type MembershipMutation struct {
 	clearedworkspace          bool
 	user                      *int64
 	cleareduser               bool
-	connections               map[int64]struct{}
-	removedconnections        map[int64]struct{}
-	clearedconnections        bool
+	agent_connections         map[int64]struct{}
+	removedagent_connections  map[int64]struct{}
+	clearedagent_connections  bool
 	oauth_codes               map[int64]struct{}
 	removedoauth_codes        map[int64]struct{}
 	clearedoauth_codes        bool
@@ -59414,58 +59414,58 @@ func (m *MembershipMutation) ResetUser() {
 	m.cleareduser = false
 }
 
-// AddConnectionIDs adds the "connections" edge to the ApiToken entity by ids.
-func (m *MembershipMutation) AddConnectionIDs(ids ...int64) {
-	if m.connections == nil {
-		m.connections = make(map[int64]struct{})
+// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by ids.
+func (m *MembershipMutation) AddAgentConnectionIDs(ids ...int64) {
+	if m.agent_connections == nil {
+		m.agent_connections = make(map[int64]struct{})
 	}
 	for i := range ids {
-		m.connections[ids[i]] = struct{}{}
+		m.agent_connections[ids[i]] = struct{}{}
 	}
 }
 
-// ClearConnections clears the "connections" edge to the ApiToken entity.
-func (m *MembershipMutation) ClearConnections() {
-	m.clearedconnections = true
+// ClearAgentConnections clears the "agent_connections" edge to the ApiToken entity.
+func (m *MembershipMutation) ClearAgentConnections() {
+	m.clearedagent_connections = true
 }
 
-// ConnectionsCleared reports if the "connections" edge to the ApiToken entity was cleared.
-func (m *MembershipMutation) ConnectionsCleared() bool {
-	return m.clearedconnections
+// AgentConnectionsCleared reports if the "agent_connections" edge to the ApiToken entity was cleared.
+func (m *MembershipMutation) AgentConnectionsCleared() bool {
+	return m.clearedagent_connections
 }
 
-// RemoveConnectionIDs removes the "connections" edge to the ApiToken entity by IDs.
-func (m *MembershipMutation) RemoveConnectionIDs(ids ...int64) {
-	if m.removedconnections == nil {
-		m.removedconnections = make(map[int64]struct{})
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to the ApiToken entity by IDs.
+func (m *MembershipMutation) RemoveAgentConnectionIDs(ids ...int64) {
+	if m.removedagent_connections == nil {
+		m.removedagent_connections = make(map[int64]struct{})
 	}
 	for i := range ids {
-		delete(m.connections, ids[i])
-		m.removedconnections[ids[i]] = struct{}{}
+		delete(m.agent_connections, ids[i])
+		m.removedagent_connections[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedConnections returns the removed IDs of the "connections" edge to the ApiToken entity.
-func (m *MembershipMutation) RemovedConnectionsIDs() (ids []int64) {
-	for id := range m.removedconnections {
+// RemovedAgentConnections returns the removed IDs of the "agent_connections" edge to the ApiToken entity.
+func (m *MembershipMutation) RemovedAgentConnectionsIDs() (ids []int64) {
+	for id := range m.removedagent_connections {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ConnectionsIDs returns the "connections" edge IDs in the mutation.
-func (m *MembershipMutation) ConnectionsIDs() (ids []int64) {
-	for id := range m.connections {
+// AgentConnectionsIDs returns the "agent_connections" edge IDs in the mutation.
+func (m *MembershipMutation) AgentConnectionsIDs() (ids []int64) {
+	for id := range m.agent_connections {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetConnections resets all changes to the "connections" edge.
-func (m *MembershipMutation) ResetConnections() {
-	m.connections = nil
-	m.clearedconnections = false
-	m.removedconnections = nil
+// ResetAgentConnections resets all changes to the "agent_connections" edge.
+func (m *MembershipMutation) ResetAgentConnections() {
+	m.agent_connections = nil
+	m.clearedagent_connections = false
+	m.removedagent_connections = nil
 }
 
 // AddOauthCodeIDs adds the "oauth_codes" edge to the OAuthCode entity by ids.
@@ -59884,8 +59884,8 @@ func (m *MembershipMutation) AddedEdges() []string {
 	if m.user != nil {
 		edges = append(edges, membership.EdgeUser)
 	}
-	if m.connections != nil {
-		edges = append(edges, membership.EdgeConnections)
+	if m.agent_connections != nil {
+		edges = append(edges, membership.EdgeAgentConnections)
 	}
 	if m.oauth_codes != nil {
 		edges = append(edges, membership.EdgeOauthCodes)
@@ -59911,9 +59911,9 @@ func (m *MembershipMutation) AddedIDs(name string) []ent.Value {
 		if id := m.user; id != nil {
 			return []ent.Value{*id}
 		}
-	case membership.EdgeConnections:
-		ids := make([]ent.Value, 0, len(m.connections))
-		for id := range m.connections {
+	case membership.EdgeAgentConnections:
+		ids := make([]ent.Value, 0, len(m.agent_connections))
+		for id := range m.agent_connections {
 			ids = append(ids, id)
 		}
 		return ids
@@ -59942,8 +59942,8 @@ func (m *MembershipMutation) AddedIDs(name string) []ent.Value {
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *MembershipMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 6)
-	if m.removedconnections != nil {
-		edges = append(edges, membership.EdgeConnections)
+	if m.removedagent_connections != nil {
+		edges = append(edges, membership.EdgeAgentConnections)
 	}
 	if m.removedoauth_codes != nil {
 		edges = append(edges, membership.EdgeOauthCodes)
@@ -59961,9 +59961,9 @@ func (m *MembershipMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *MembershipMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
-	case membership.EdgeConnections:
-		ids := make([]ent.Value, 0, len(m.removedconnections))
-		for id := range m.removedconnections {
+	case membership.EdgeAgentConnections:
+		ids := make([]ent.Value, 0, len(m.removedagent_connections))
+		for id := range m.removedagent_connections {
 			ids = append(ids, id)
 		}
 		return ids
@@ -59998,8 +59998,8 @@ func (m *MembershipMutation) ClearedEdges() []string {
 	if m.cleareduser {
 		edges = append(edges, membership.EdgeUser)
 	}
-	if m.clearedconnections {
-		edges = append(edges, membership.EdgeConnections)
+	if m.clearedagent_connections {
+		edges = append(edges, membership.EdgeAgentConnections)
 	}
 	if m.clearedoauth_codes {
 		edges = append(edges, membership.EdgeOauthCodes)
@@ -60021,8 +60021,8 @@ func (m *MembershipMutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case membership.EdgeUser:
 		return m.cleareduser
-	case membership.EdgeConnections:
-		return m.clearedconnections
+	case membership.EdgeAgentConnections:
+		return m.clearedagent_connections
 	case membership.EdgeOauthCodes:
 		return m.clearedoauth_codes
 	case membership.EdgeContactImports:
@@ -60057,8 +60057,8 @@ func (m *MembershipMutation) ResetEdge(name string) error {
 	case membership.EdgeUser:
 		m.ResetUser()
 		return nil
-	case membership.EdgeConnections:
-		m.ResetConnections()
+	case membership.EdgeAgentConnections:
+		m.ResetAgentConnections()
 		return nil
 	case membership.EdgeOauthCodes:
 		m.ResetOauthCodes()
@@ -60076,29 +60076,29 @@ func (m *MembershipMutation) ResetEdge(name string) error {
 // OAuthClientMutation represents an operation that mutates the OAuthClient nodes in the graph.
 type OAuthClientMutation struct {
 	config
-	op                    Op
-	typ                   string
-	id                    *int64
-	created_at            *time.Time
-	updated_at            *time.Time
-	client_id             *string
-	name                  *string
-	redirect_uris         *[]string
-	appendredirect_uris   []string
-	metadata_expires_at   *time.Time
-	clearedFields         map[string]struct{}
-	codes                 map[int64]struct{}
-	removedcodes          map[int64]struct{}
-	clearedcodes          bool
-	refresh_tokens        map[int64]struct{}
-	removedrefresh_tokens map[int64]struct{}
-	clearedrefresh_tokens bool
-	connections           map[int64]struct{}
-	removedconnections    map[int64]struct{}
-	clearedconnections    bool
-	done                  bool
-	oldValue              func(context.Context) (*OAuthClient, error)
-	predicates            []predicate.OAuthClient
+	op                       Op
+	typ                      string
+	id                       *int64
+	created_at               *time.Time
+	updated_at               *time.Time
+	client_id                *string
+	name                     *string
+	redirect_uris            *[]string
+	appendredirect_uris      []string
+	metadata_expires_at      *time.Time
+	clearedFields            map[string]struct{}
+	codes                    map[int64]struct{}
+	removedcodes             map[int64]struct{}
+	clearedcodes             bool
+	refresh_tokens           map[int64]struct{}
+	removedrefresh_tokens    map[int64]struct{}
+	clearedrefresh_tokens    bool
+	agent_connections        map[int64]struct{}
+	removedagent_connections map[int64]struct{}
+	clearedagent_connections bool
+	done                     bool
+	oldValue                 func(context.Context) (*OAuthClient, error)
+	predicates               []predicate.OAuthClient
 }
 
 var _ ent.Mutation = (*OAuthClientMutation)(nil)
@@ -60557,58 +60557,58 @@ func (m *OAuthClientMutation) ResetRefreshTokens() {
 	m.removedrefresh_tokens = nil
 }
 
-// AddConnectionIDs adds the "connections" edge to the ApiToken entity by ids.
-func (m *OAuthClientMutation) AddConnectionIDs(ids ...int64) {
-	if m.connections == nil {
-		m.connections = make(map[int64]struct{})
+// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by ids.
+func (m *OAuthClientMutation) AddAgentConnectionIDs(ids ...int64) {
+	if m.agent_connections == nil {
+		m.agent_connections = make(map[int64]struct{})
 	}
 	for i := range ids {
-		m.connections[ids[i]] = struct{}{}
+		m.agent_connections[ids[i]] = struct{}{}
 	}
 }
 
-// ClearConnections clears the "connections" edge to the ApiToken entity.
-func (m *OAuthClientMutation) ClearConnections() {
-	m.clearedconnections = true
+// ClearAgentConnections clears the "agent_connections" edge to the ApiToken entity.
+func (m *OAuthClientMutation) ClearAgentConnections() {
+	m.clearedagent_connections = true
 }
 
-// ConnectionsCleared reports if the "connections" edge to the ApiToken entity was cleared.
-func (m *OAuthClientMutation) ConnectionsCleared() bool {
-	return m.clearedconnections
+// AgentConnectionsCleared reports if the "agent_connections" edge to the ApiToken entity was cleared.
+func (m *OAuthClientMutation) AgentConnectionsCleared() bool {
+	return m.clearedagent_connections
 }
 
-// RemoveConnectionIDs removes the "connections" edge to the ApiToken entity by IDs.
-func (m *OAuthClientMutation) RemoveConnectionIDs(ids ...int64) {
-	if m.removedconnections == nil {
-		m.removedconnections = make(map[int64]struct{})
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to the ApiToken entity by IDs.
+func (m *OAuthClientMutation) RemoveAgentConnectionIDs(ids ...int64) {
+	if m.removedagent_connections == nil {
+		m.removedagent_connections = make(map[int64]struct{})
 	}
 	for i := range ids {
-		delete(m.connections, ids[i])
-		m.removedconnections[ids[i]] = struct{}{}
+		delete(m.agent_connections, ids[i])
+		m.removedagent_connections[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedConnections returns the removed IDs of the "connections" edge to the ApiToken entity.
-func (m *OAuthClientMutation) RemovedConnectionsIDs() (ids []int64) {
-	for id := range m.removedconnections {
+// RemovedAgentConnections returns the removed IDs of the "agent_connections" edge to the ApiToken entity.
+func (m *OAuthClientMutation) RemovedAgentConnectionsIDs() (ids []int64) {
+	for id := range m.removedagent_connections {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ConnectionsIDs returns the "connections" edge IDs in the mutation.
-func (m *OAuthClientMutation) ConnectionsIDs() (ids []int64) {
-	for id := range m.connections {
+// AgentConnectionsIDs returns the "agent_connections" edge IDs in the mutation.
+func (m *OAuthClientMutation) AgentConnectionsIDs() (ids []int64) {
+	for id := range m.agent_connections {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetConnections resets all changes to the "connections" edge.
-func (m *OAuthClientMutation) ResetConnections() {
-	m.connections = nil
-	m.clearedconnections = false
-	m.removedconnections = nil
+// ResetAgentConnections resets all changes to the "agent_connections" edge.
+func (m *OAuthClientMutation) ResetAgentConnections() {
+	m.agent_connections = nil
+	m.clearedagent_connections = false
+	m.removedagent_connections = nil
 }
 
 // Where appends a list predicates to the OAuthClientMutation builder.
@@ -60845,8 +60845,8 @@ func (m *OAuthClientMutation) AddedEdges() []string {
 	if m.refresh_tokens != nil {
 		edges = append(edges, oauthclient.EdgeRefreshTokens)
 	}
-	if m.connections != nil {
-		edges = append(edges, oauthclient.EdgeConnections)
+	if m.agent_connections != nil {
+		edges = append(edges, oauthclient.EdgeAgentConnections)
 	}
 	return edges
 }
@@ -60867,9 +60867,9 @@ func (m *OAuthClientMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case oauthclient.EdgeConnections:
-		ids := make([]ent.Value, 0, len(m.connections))
-		for id := range m.connections {
+	case oauthclient.EdgeAgentConnections:
+		ids := make([]ent.Value, 0, len(m.agent_connections))
+		for id := range m.agent_connections {
 			ids = append(ids, id)
 		}
 		return ids
@@ -60886,8 +60886,8 @@ func (m *OAuthClientMutation) RemovedEdges() []string {
 	if m.removedrefresh_tokens != nil {
 		edges = append(edges, oauthclient.EdgeRefreshTokens)
 	}
-	if m.removedconnections != nil {
-		edges = append(edges, oauthclient.EdgeConnections)
+	if m.removedagent_connections != nil {
+		edges = append(edges, oauthclient.EdgeAgentConnections)
 	}
 	return edges
 }
@@ -60908,9 +60908,9 @@ func (m *OAuthClientMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case oauthclient.EdgeConnections:
-		ids := make([]ent.Value, 0, len(m.removedconnections))
-		for id := range m.removedconnections {
+	case oauthclient.EdgeAgentConnections:
+		ids := make([]ent.Value, 0, len(m.removedagent_connections))
+		for id := range m.removedagent_connections {
 			ids = append(ids, id)
 		}
 		return ids
@@ -60927,8 +60927,8 @@ func (m *OAuthClientMutation) ClearedEdges() []string {
 	if m.clearedrefresh_tokens {
 		edges = append(edges, oauthclient.EdgeRefreshTokens)
 	}
-	if m.clearedconnections {
-		edges = append(edges, oauthclient.EdgeConnections)
+	if m.clearedagent_connections {
+		edges = append(edges, oauthclient.EdgeAgentConnections)
 	}
 	return edges
 }
@@ -60941,8 +60941,8 @@ func (m *OAuthClientMutation) EdgeCleared(name string) bool {
 		return m.clearedcodes
 	case oauthclient.EdgeRefreshTokens:
 		return m.clearedrefresh_tokens
-	case oauthclient.EdgeConnections:
-		return m.clearedconnections
+	case oauthclient.EdgeAgentConnections:
+		return m.clearedagent_connections
 	}
 	return false
 }
@@ -60965,8 +60965,8 @@ func (m *OAuthClientMutation) ResetEdge(name string) error {
 	case oauthclient.EdgeRefreshTokens:
 		m.ResetRefreshTokens()
 		return nil
-	case oauthclient.EdgeConnections:
-		m.ResetConnections()
+	case oauthclient.EdgeAgentConnections:
+		m.ResetAgentConnections()
 		return nil
 	}
 	return fmt.Errorf("unknown OAuthClient edge %s", name)

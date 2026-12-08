@@ -11,11 +11,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A Segment's read over MCP lists the Connection that renamed it, its client's self-declared name
+// A Segment's read over MCP lists the Agent connection that renamed it, its client's self-declared name
 // and host wrapped as data (ADR 0132). Fixture: Acme's Newsletter Segment.
 func TestASegmentsReadOverMCPListsItsAuthorsWithTheClientWrapped(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
+	s := env.MCPClient(t, env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
 	id := testhelper.ID(fixtures.SegmentNewsletterID)
 	read := call(t, s, "segments_get", map[string]any{"id": id})
 	require.False(t, read.IsError, read.Text)
@@ -26,18 +26,18 @@ func TestASegmentsReadOverMCPListsItsAuthorsWithTheClientWrapped(t *testing.T) {
 
 	require.False(t, res.IsError, res.Text)
 	author := item(t, decode(t, res.Text), "authors", 0)
-	assert.Equal(t, "connection", author["kind"])
+	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
 	userInfo := object(t, author, "user")
 	assert.Equal(t, fixtures.MemberMaryName, userInfo["name"])
 }
 
-// A Template's read over MCP lists the Connection that edited it the same way. Fixture: Acme's
+// A Template's read over MCP lists the Agent connection that edited it the same way. Fixture: Acme's
 // Product update Template, which no Transactional send referenced.
 func TestATemplatesReadOverMCPListsItsAuthorsWithTheClientWrapped(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
+	s := env.MCPClient(t, env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
 	id := testhelper.ID(fixtures.TemplateAuthoredID)
 	read := call(t, s, "templates_get", map[string]any{"id": id})
 	require.False(t, read.IsError, read.Text)
@@ -48,7 +48,7 @@ func TestATemplatesReadOverMCPListsItsAuthorsWithTheClientWrapped(t *testing.T) 
 
 	require.False(t, res.IsError, res.Text)
 	author := item(t, decode(t, res.Text), "authors", 0)
-	assert.Equal(t, "connection", author["kind"])
+	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
 }

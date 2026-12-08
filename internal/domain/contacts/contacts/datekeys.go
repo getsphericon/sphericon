@@ -18,7 +18,7 @@ import (
 // The dates a Contact holds (ContactDate, ADR 0126): a row for each, its birthday and each Custom
 // field value that is a date, by the key the date scheduler's band finds it by
 // (datetrigger.Holder.Keys), with when the write that set the key was made and whether it came
-// through a Connection without mcp:send (ADR 0132 as amended by ADR 0126). Every writer of a
+// through an Agent connection without mcp:send (ADR 0132 as amended by ADR 0126). Every writer of a
 // Contact keeps them from the row it wrote, in its transaction (keepDates).
 
 // The unique constraint of a Contact's dates (ADR 0106): no client can break it.

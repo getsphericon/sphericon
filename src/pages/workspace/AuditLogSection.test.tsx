@@ -83,7 +83,7 @@ test('names the credential an agent or a script acted with beside its User', asy
             id: testId(4),
             actor: { kind: 'user', id: testId(1), name: 'Mel' },
             credential: {
-              kind: 'connection',
+              kind: 'agent_connection',
               tokenId: testId(9),
               tokenName: 'Example Agent',
               clientName: 'Example Agent',
@@ -94,7 +94,7 @@ test('names the credential an agent or a script acted with beside its User', asy
             id: testId(5),
             actor: { kind: 'user', id: testId(1), name: 'Mel' },
             credential: {
-              kind: 'connection',
+              kind: 'agent_connection',
               tokenId: testId(8),
               tokenName: null,
               clientName: 'Fixture Connector',

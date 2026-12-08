@@ -244,14 +244,14 @@ type Converter interface {
 	TokenToResource(source *ent.ApiToken) siteapi.SiteApiTokenResource
 	// goverter:useEmptyOnNil:slice
 	TokensToResources(source []*ent.ApiToken) []siteapi.SiteApiTokenResource
-	// A Connection is an API token read with its Membership and that Membership's User loaded
-	// (apitokens.Module.Connections); the User is who it belongs to.
+	// An Agent connection is an API token read with its Membership and that Membership's User loaded
+	// (apitokens.Module.AgentConnections); the User is who it belongs to.
 	// goverter:map Edges.Membership.UserID UserId
 	// goverter:map Edges.Membership.Edges.User.Name UserName
 	// goverter:map Edges.Membership.Edges.User.Email UserEmail
-	ConnectionToResource(source *ent.ApiToken) siteapi.SiteConnectionResource
+	AgentConnectionToResource(source *ent.ApiToken) siteapi.SiteAgentConnectionResource
 	// goverter:useEmptyOnNil:slice
-	ConnectionsToResources(source []*ent.ApiToken) []siteapi.SiteConnectionResource
+	AgentConnectionsToResources(source []*ent.ApiToken) []siteapi.SiteAgentConnectionResource
 	// A Personal token is an API token read with its Membership and that Membership's User loaded
 	// (apitokens.Module.PersonalTokens, MintPersonal); the User is who it belongs to.
 	// goverter:map Edges.Membership.UserID UserId
@@ -423,7 +423,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	AttentionItemsToResources(source []needsattentionreport.Item) []siteapi.SiteAttentionItem
 	// The arms of what an item is about, the one of its type that attentionSubject wraps; a
-	// Broadcast's carries its Channel.
+	// Broadcast's and an Integration's carry their Channel.
 	AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionBroadcastSubject
 	AttentionSendingDomainSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSendingDomainSubject
 	AttentionSendingDomainEnvelopeSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSendingDomainEnvelopeSubject
@@ -2314,7 +2314,7 @@ func authorToken(c Converter, a ent.AuthorRecord) siteapi.OptAuthorToken {
 	return siteapi.NewOptAuthorToken(c.AuthorTokenToResource(a.Author))
 }
 
-// authorClient is a Connection's client: absent for any other kind of author.
+// authorClient is an Agent connection's client: absent for any other kind of author.
 func authorClient(c Converter, a ent.AuthorRecord) siteapi.OptAuthorClient {
 	if a.ClientName == "" {
 		return siteapi.OptAuthorClient{}

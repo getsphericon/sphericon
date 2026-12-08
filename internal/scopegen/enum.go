@@ -574,7 +574,7 @@ var UserScopes = Table{
 		Enum{
 			Schema: "PersonalScope",
 			Doc: []string{
-				"PersonalScope is a scope a User may give a credential of their own: a Connection by",
+				"PersonalScope is a scope a User may give a credential of their own: an Agent connection by",
 				"consenting, a Personal token by minting it (ADR 0061).",
 			},
 			Type:    "PersonalScope",

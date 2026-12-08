@@ -78,7 +78,7 @@ import "./resources/passkeys.tsp";
 import "./resources/passkey-login.tsp";
 import "./resources/events.tsp";
 import "./resources/tokens.tsp";
-import "./resources/connections.tsp";
+import "./resources/agent-connections.tsp";
 import "./resources/personal-tokens.tsp";
 import "./resources/integrations.tsp";
 import "./resources/broadcasts.tsp";

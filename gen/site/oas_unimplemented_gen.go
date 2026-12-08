@@ -13,6 +13,24 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// SiteAgentConnectionsDelete implements SiteAgentConnections_delete operation.
+//
+// Revoke an Agent connection: the caller's own, or anyone's with members:manage.
+//
+// DELETE /workspaces/{workspaceId}/agent-connections/{id}
+func (UnimplementedHandler) SiteAgentConnectionsDelete(ctx context.Context, params SiteAgentConnectionsDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteAgentConnectionsList implements SiteAgentConnections_list operation.
+//
+// List the Agent connections the caller may see: their own, or every member's with members:manage.
+//
+// GET /workspaces/{workspaceId}/agent-connections
+func (UnimplementedHandler) SiteAgentConnectionsList(ctx context.Context, params SiteAgentConnectionsListParams) (r []SiteAgentConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAnalyticsClicksByLink implements SiteAnalytics_clicksByLink operation.
 //
 // Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link.
@@ -722,24 +740,6 @@ func (UnimplementedHandler) SiteConfirmationRequestsCreate(ctx context.Context, 
 	return r, ht.ErrNotImplemented
 }
 
-// SiteConnectionsDelete implements SiteConnections_delete operation.
-//
-// Revoke a Connection: the caller's own, or anyone's with members:manage.
-//
-// DELETE /workspaces/{workspaceId}/connections/{id}
-func (UnimplementedHandler) SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error {
-	return ht.ErrNotImplemented
-}
-
-// SiteConnectionsList implements SiteConnections_list operation.
-//
-// List the Connections the caller may see: their own, or every member's with members:manage.
-//
-// GET /workspaces/{workspaceId}/connections
-func (UnimplementedHandler) SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams) (r []SiteConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteContactConsentsGet implements SiteContactConsents_get operation.
 //
 // Read the contact's consent on every Channel it has a Destination on: the Channel state, the
@@ -1413,9 +1413,9 @@ func (UnimplementedHandler) SiteMembershipsUpdate(ctx context.Context, req *Site
 
 // SiteOAuthDecide implements SiteOAuth_decide operation.
 //
-// Approve or deny an OAuth authorization request as the signed-in user. Approving creates a Connection
-// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
-// lacks is refused (403 permission_required).
+// Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent
+// connection tied to the User's Membership, so any member may approve; a scope whose Permission the
+// User's Role lacks is refused (403 permission_required).
 //
 // POST /oauth/authorization
 func (UnimplementedHandler) SiteOAuthDecide(ctx context.Context, req *SiteOAuthDecisionInput) (r *SiteOAuthDecisionResult, _ error) {

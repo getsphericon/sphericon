@@ -10582,15 +10582,15 @@ func (c *MembershipClient) QueryUser(_m *Membership) *UserQuery {
 	return query
 }
 
-// QueryConnections queries the connections edge of a Membership.
-func (c *MembershipClient) QueryConnections(_m *Membership) *ApiTokenQuery {
+// QueryAgentConnections queries the agent_connections edge of a Membership.
+func (c *MembershipClient) QueryAgentConnections(_m *Membership) *ApiTokenQuery {
 	query := (&ApiTokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(membership.Table, membership.FieldID, id),
 			sqlgraph.To(apitoken.Table, apitoken.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, membership.ConnectionsTable, membership.ConnectionsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, membership.AgentConnectionsTable, membership.AgentConnectionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -10811,15 +10811,15 @@ func (c *OAuthClientClient) QueryRefreshTokens(_m *OAuthClient) *OAuthRefreshTok
 	return query
 }
 
-// QueryConnections queries the connections edge of a OAuthClient.
-func (c *OAuthClientClient) QueryConnections(_m *OAuthClient) *ApiTokenQuery {
+// QueryAgentConnections queries the agent_connections edge of a OAuthClient.
+func (c *OAuthClientClient) QueryAgentConnections(_m *OAuthClient) *ApiTokenQuery {
 	query := (&ApiTokenClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(oauthclient.Table, oauthclient.FieldID, id),
 			sqlgraph.To(apitoken.Table, apitoken.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, oauthclient.ConnectionsTable, oauthclient.ConnectionsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, oauthclient.AgentConnectionsTable, oauthclient.AgentConnectionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

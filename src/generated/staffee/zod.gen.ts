@@ -124,7 +124,7 @@ export const zAuditAction = z.enum([
 export const zAuditCredentialKind = z.enum([
   'session',
   'personal_token',
-  'connection',
+  'agent_connection',
   'api_token'
 ]);
 

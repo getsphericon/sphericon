@@ -39,19 +39,19 @@ func contactUpdateCredential(t *testing.T, env *testhelper.TestEnv, workspaceID,
 	return page.Items[0].Credential
 }
 
-// The Audit log tells a Connection from a person without parsing a name: an entry of a write
-// through a Connection reads back with the Connection, its token and its client (ADR 0132).
-func TestTheAuditLogReadsAConnectionWithItsClient(t *testing.T) {
+// The Audit log tells an Agent connection from a person without parsing a name: an entry of a write
+// through an Agent connection reads back with the Agent connection, its token and its client (ADR 0132).
+func TestTheAuditLogReadsAnAgentConnectionWithItsClient(t *testing.T) {
 	env := testhelper.Setup(t)
-	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerConnectionPrefix, fixtures.LacunaOwnerConnectionSecret)
+	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerAgentConnectionPrefix, fixtures.LacunaOwnerAgentConnectionSecret)
 
 	renameContact(t, env, lenas, fixtures.ContactLacunaAdaID)
 
 	viaAPI := contactUpdateCredential(t, env, fixtures.LacunaID, fixtures.ContactLacunaAdaID)
 	assert.Equal(t, externalapi.NewNilAuditCredential(externalapi.AuditCredential{
-		Kind:       externalapi.AuditCredentialKindConnection,
-		TokenId:    externalapi.NewNilString(testhelper.ID(fixtures.LacunaOwnerConnectionID)),
-		TokenName:  externalapi.NewNilString(fixtures.LacunaOwnerConnectionName),
+		Kind:       externalapi.AuditCredentialKindAgentConnection,
+		TokenId:    externalapi.NewNilString(testhelper.ID(fixtures.LacunaOwnerAgentConnectionID)),
+		TokenName:  externalapi.NewNilString(fixtures.LacunaOwnerAgentConnectionName),
 		ClientName: externalapi.NewNilString("Example Agent"),
 		ClientHost: externalapi.NewNilString("agent.example"),
 	}), viaAPI)
@@ -60,24 +60,24 @@ func TestTheAuditLogReadsAConnectionWithItsClient(t *testing.T) {
 	require.NoError(t, err)
 	entry, found := lo.Find(page.Items, func(e siteapi.AuditEntryResource) bool { return e.Action == siteapi.AuditActionContactUpdate })
 	require.True(t, found)
-	assert.Equal(t, siteapi.AuditActorKindUser, entry.Actor.Kind, "a Connection acts as its User")
+	assert.Equal(t, siteapi.AuditActorKindUser, entry.Actor.Kind, "an Agent connection acts as its User")
 	assert.Equal(t, fixtures.LacunaOwnerLenaName, entry.Actor.Name.Value, "the User's name, not one built through the client")
-	assert.Equal(t, siteapi.AuditCredentialKindConnection, entry.Credential.Value.Kind)
+	assert.Equal(t, siteapi.AuditCredentialKindAgentConnection, entry.Credential.Value.Kind)
 	assert.Equal(t, "agent.example", entry.Credential.Value.ClientHost.Value)
 }
 
-// A Connection whose client registered itself dynamically has no host, and is recorded with none.
-func TestTheAuditLogReadsAConnectionOfAClientWithoutAHostWithNone(t *testing.T) {
+// An Agent connection whose client registered itself dynamically has no host, and is recorded with none.
+func TestTheAuditLogReadsAnAgentConnectionOfAClientWithoutAHostWithNone(t *testing.T) {
 	env := testhelper.Setup(t)
-	mels := credentials.APIToken.Value(fixtures.VehementMemberConnectionPrefix, fixtures.VehementMemberConnectionSecret)
+	mels := credentials.APIToken.Value(fixtures.VehementMemberAgentConnectionPrefix, fixtures.VehementMemberAgentConnectionSecret)
 
 	renameContact(t, env, mels, fixtures.ContactVehementVicID)
 
 	got := contactUpdateCredential(t, env, fixtures.VehementID, fixtures.ContactVehementVicID)
 	assert.Equal(t, externalapi.NewNilAuditCredential(externalapi.AuditCredential{
-		Kind:       externalapi.AuditCredentialKindConnection,
-		TokenId:    externalapi.NewNilString(testhelper.ID(fixtures.VehementMemberConnectionID)),
-		TokenName:  externalapi.NewNilString(fixtures.VehementMemberConnectionName),
+		Kind:       externalapi.AuditCredentialKindAgentConnection,
+		TokenId:    externalapi.NewNilString(testhelper.ID(fixtures.VehementMemberAgentConnectionID)),
+		TokenName:  externalapi.NewNilString(fixtures.VehementMemberAgentConnectionName),
 		ClientName: externalapi.NewNilString("Fixture Connector"),
 		ClientHost: externalapi.NilString{Null: true},
 	}), got)
@@ -101,19 +101,19 @@ func TestTheAuditLogReadsAPersonalTokenAsItself(t *testing.T) {
 }
 
 // The Audit stream carries the credential as columns of the row, so a machine reading the log
-// tells a Connection from a person too.
+// tells an Agent connection from a person too.
 func TestTheAuditStreamCarriesTheCredential(t *testing.T) {
 	env := testhelper.Setup(t)
-	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerConnectionPrefix, fixtures.LacunaOwnerConnectionSecret)
+	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerAgentConnectionPrefix, fixtures.LacunaOwnerAgentConnectionSecret)
 	renameContact(t, env, lenas, fixtures.ContactLacunaAdaID)
 
 	page := readExportAudit(t, exportClient(t, env, fixtures.LacunaID), "", 0)
 
 	row, found := lo.Find(page.rows, func(r map[string]any) bool { return r["action"] == "contact.update" })
 	require.True(t, found)
-	assert.Equal(t, "connection", row["credential_kind"])
-	assert.Equal(t, testhelper.ID(fixtures.LacunaOwnerConnectionID), row["credential_token_id"])
-	assert.Equal(t, fixtures.LacunaOwnerConnectionName, row["credential_token_name"])
+	assert.Equal(t, "agent_connection", row["credential_kind"])
+	assert.Equal(t, testhelper.ID(fixtures.LacunaOwnerAgentConnectionID), row["credential_token_id"])
+	assert.Equal(t, fixtures.LacunaOwnerAgentConnectionName, row["credential_token_name"])
 	assert.Equal(t, "Example Agent", row["credential_client_name"])
 	assert.Equal(t, "agent.example", row["credential_client_host"])
 }

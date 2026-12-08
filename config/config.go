@@ -272,7 +272,7 @@ type Environment struct {
 
 	// The edge host a Workspace's Tracking domain (e.g. `t.example.com`) is a CNAME to, such as
 	// `edge.example.com`, in lowercase and without a trailing dot (ADR 0038, ADR 0071). Empty turns
-	// Tracking domains off: the section is hidden on Settings, Tracking and no host is set or
+	// Tracking domains off: the section is hidden on Settings, Domains and no host is set or
 	// checked.
 	TrackingCNAMETarget string `env:"SPHERICON_TRACKING_CNAME_TARGET"`
 	// The request header the edge sets to the customer's host, such as `X-Forwarded-Host` (ADR

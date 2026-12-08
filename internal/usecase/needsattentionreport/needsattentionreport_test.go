@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -86,7 +87,7 @@ func TestAHeldBroadcastIsABlockedItemThatSaysWhy(t *testing.T) {
 }
 
 // Fixtures: Meridian's stopped relay was stopped by its provider; its default is on probation and in
-// its provider's sandbox.
+// its provider's sandbox. An item names the Integration's Channel, whose settings page holds it.
 func TestTheProviderStandingOfAnIntegrationIsAnItem(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -95,6 +96,8 @@ func TestTheProviderStandingOfAnIntegrationIsAnItem(t *testing.T) {
 	stopped, ok := itemAbout(items, needsattentionreport.KindIntegrationProviderStopped, fixtures.IntegrationMeridianStoppedID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityBlocked, stopped.Severity)
+	require.NotNil(t, stopped.Subject)
+	assert.Equal(t, channels.Email, stopped.Subject.Channel)
 	probation, ok := itemAbout(items, needsattentionreport.KindIntegrationProviderProbation, fixtures.IntegrationMeridianDefaultID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityDegraded, probation.Severity)
@@ -228,7 +231,7 @@ func TestABlockedItemWithAStartComesBeforeOneWithNone(t *testing.T) {
 	first, ok := lo.Find(items, func(i needsattentionreport.Item) bool { return i.Severity == needsattentionreport.SeverityBlocked })
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.KindIntegrationProviderRefused, first.Kind)
-	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectIntegration, ID: fixtures.IntegrationMeridianRelayID, Name: fixtures.IntegrationMeridianRelayName}, first.Subject)
+	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectIntegration, ID: fixtures.IntegrationMeridianRelayID, Name: fixtures.IntegrationMeridianRelayName, Channel: channels.Email}, first.Subject)
 }
 
 // A verified Sending domain whose last DMARC lookup found no record is not bulk-ready (ADR 0012), which

@@ -2000,7 +2000,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 
-# --- Vehement (workspace 91): the Contact its tokens and Connections change ---
+# --- Vehement (workspace 91): the Contact its tokens and Agent connections change ---
 - id: 7600 # fixture: ContactVehementVic
   source: manual
   revision: 1

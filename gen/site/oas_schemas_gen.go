@@ -1892,17 +1892,17 @@ func (s *AuditActorKind) UnmarshalText(data []byte) error {
 // The credential an audited change was made with, which tells an agent from a person.
 // Ref: #/components/schemas/AuditCredential
 type AuditCredential struct {
-	// What the actor acted with; a Personal token and a Connection act as their User.
+	// What the actor acted with; a Personal token and an Agent connection act as their User.
 	Kind AuditCredentialKind `json:"kind"`
 	// The token's id; null for a session.
 	TokenId NilString `json:"tokenId"`
 	// Name snapshot of the token taken when the entry was written; null for a session.
 	TokenName NilString `json:"tokenName"`
-	// A Connection's client name, as the client declared it when the entry was written; null for any other
-	// credential.
+	// An Agent connection's client name, as the client declared it when the entry was written; null for
+	// any other credential.
 	ClientName NilString `json:"clientName"`
-	// The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata
-	// Document; null for a dynamically registered client and any other credential.
+	// The host of an Agent connection client's id, known only when that id is the URL of a Client ID
+	// Metadata Document; null for a dynamically registered client and any other credential.
 	ClientHost NilString `json:"clientHost"`
 }
 
@@ -1961,10 +1961,10 @@ func (s *AuditCredential) SetClientHost(val NilString) {
 type AuditCredentialKind string
 
 const (
-	AuditCredentialKindSession       AuditCredentialKind = "session"
-	AuditCredentialKindPersonalToken AuditCredentialKind = "personal_token"
-	AuditCredentialKindConnection    AuditCredentialKind = "connection"
-	AuditCredentialKindAPIToken      AuditCredentialKind = "api_token"
+	AuditCredentialKindSession         AuditCredentialKind = "session"
+	AuditCredentialKindPersonalToken   AuditCredentialKind = "personal_token"
+	AuditCredentialKindAgentConnection AuditCredentialKind = "agent_connection"
+	AuditCredentialKindAPIToken        AuditCredentialKind = "api_token"
 )
 
 // AllValues returns all AuditCredentialKind values.
@@ -1972,7 +1972,7 @@ func (AuditCredentialKind) AllValues() []AuditCredentialKind {
 	return []AuditCredentialKind{
 		AuditCredentialKindSession,
 		AuditCredentialKindPersonalToken,
-		AuditCredentialKindConnection,
+		AuditCredentialKindAgentConnection,
 		AuditCredentialKindAPIToken,
 	}
 }
@@ -1984,7 +1984,7 @@ func (s AuditCredentialKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditCredentialKindPersonalToken:
 		return []byte(s), nil
-	case AuditCredentialKindConnection:
+	case AuditCredentialKindAgentConnection:
 		return []byte(s), nil
 	case AuditCredentialKindAPIToken:
 		return []byte(s), nil
@@ -2002,8 +2002,8 @@ func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
 	case AuditCredentialKindPersonalToken:
 		*s = AuditCredentialKindPersonalToken
 		return nil
-	case AuditCredentialKindConnection:
-		*s = AuditCredentialKindConnection
+	case AuditCredentialKindAgentConnection:
+		*s = AuditCredentialKindAgentConnection
 		return nil
 	case AuditCredentialKindAPIToken:
 		*s = AuditCredentialKindAPIToken
@@ -2212,12 +2212,12 @@ func (s *AuditTarget) SetName(val NilString) {
 type Author struct {
 	// What wrote it.
 	Kind AuthorKind `json:"kind"`
-	// The User: a User in the app, the User of a Personal token or of a Connection; absent for the
+	// The User: a User in the app, the User of a Personal token or of an Agent connection; absent for the
 	// Workspace's API token.
 	User OptAuthorUser `json:"user"`
 	// The token: absent for a User in the app.
 	Token OptAuthorToken `json:"token"`
-	// The client of a Connection; absent for any other kind.
+	// The client of an Agent connection; absent for any other kind.
 	Client OptAuthorClient `json:"client"`
 	// The author's first write since the object was last approved, or since it was made for an object
 	// never approved (a segment, a template).
@@ -2286,7 +2286,8 @@ func (s *Author) SetLastWriteAt(val Timestamp) {
 	s.LastWriteAt = val
 }
 
-// A Connection's client as it declared itself at the author's last write: nothing in it is checked.
+// An Agent connection's client as it declared itself at the author's last write: nothing in it is
+// checked.
 // Ref: #/components/schemas/AuthorClient
 type AuthorClient struct {
 	// The client's self-declared name.
@@ -2321,9 +2322,9 @@ func (s *AuthorClient) SetHost(val NilString) {
 type AuthorKind string
 
 const (
-	AuthorKindUser       AuthorKind = "user"
-	AuthorKindAPIToken   AuthorKind = "api_token"
-	AuthorKindConnection AuthorKind = "connection"
+	AuthorKindUser            AuthorKind = "user"
+	AuthorKindAPIToken        AuthorKind = "api_token"
+	AuthorKindAgentConnection AuthorKind = "agent_connection"
 )
 
 // AllValues returns all AuthorKind values.
@@ -2331,7 +2332,7 @@ func (AuthorKind) AllValues() []AuthorKind {
 	return []AuthorKind{
 		AuthorKindUser,
 		AuthorKindAPIToken,
-		AuthorKindConnection,
+		AuthorKindAgentConnection,
 	}
 }
 
@@ -2342,7 +2343,7 @@ func (s AuthorKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuthorKindAPIToken:
 		return []byte(s), nil
-	case AuthorKindConnection:
+	case AuthorKindAgentConnection:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2358,15 +2359,15 @@ func (s *AuthorKind) UnmarshalText(data []byte) error {
 	case AuthorKindAPIToken:
 		*s = AuthorKindAPIToken
 		return nil
-	case AuthorKindConnection:
-		*s = AuthorKindConnection
+	case AuthorKindAgentConnection:
+		*s = AuthorKindAgentConnection
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// The token an author wrote with: an API token, a Personal token or a Connection.
+// The token an author wrote with: an API token, a Personal token or an Agent connection.
 // Ref: #/components/schemas/AuthorToken
 type AuthorToken struct {
 	// The token's id; absent once the token was deleted.
@@ -3254,9 +3255,9 @@ type AutomationSkippedCounts struct {
 	// date was already set at their moment, which enroll no one; a date set after its occurrence counts
 	// nothing.
 	Missed int32 `json:"missed"`
-	// Occurrences of a date Trigger whose date was set through a Connection without mcp:send, which enroll
-	// no one while it stays so; a later write of another value without the mark may still enroll the same
-	// occurrence within 24 hours, which then counts as entered too.
+	// Occurrences of a date Trigger whose date was set through an Agent connection without mcp:send, which
+	// enroll no one while it stays so; a later write of another value without the mark may still enroll
+	// the same occurrence within 24 hours, which then counts as entered too.
 	SendLocked int32 `json:"sendLocked"`
 }
 
@@ -31247,11 +31248,11 @@ func (s *Permission) UnmarshalText(data []byte) error {
 	}
 }
 
-// The scopes a User may give a credential of their own: a Connection by consenting, a Personal token
-// by minting it (ADR 0061). The authorization server advertises these and no other, and the Personal
-// token form offers them. Each still needs the Permission its enum declares in `x-grant-permissions`;
-// the token-only scopes are never a User's to give. Only /site names it, so it is declared here and
-// not with the external vocabulary.
+// The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal
+// token by minting it (ADR 0061). The authorization server advertises these and no other, and the
+// Personal token form offers them. Each still needs the Permission its enum declares in
+// `x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it, so it
+// is declared here and not with the external vocabulary.
 // Ref: #/components/schemas/PersonalScope
 type PersonalScope string
 
@@ -36912,6 +36913,101 @@ func (s *SiteAddJoinDomainInput) SetDomain(val string) {
 	s.Domain = val
 }
 
+// An Agent connection: the access a User gave an application (an MCP client) to the Workspace by
+// consenting to it (ADR 0061). It belongs to that User's Membership, can do no more than the User's
+// Role allows and ends with the Membership. Agent connections are not API tokens and are not listed
+// with them.
+// Ref: #/components/schemas/SiteAgentConnectionResource
+type SiteAgentConnectionResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// The application's name, as it registered itself (untrusted: show as text).
+	Name string `json:"name"`
+	// Granted scopes.
+	Scopes []ApiTokenScope `json:"scopes"`
+	// The User the Agent connection belongs to.
+	UserId EntityId `json:"userId"`
+	// That User's display name.
+	UserName string `json:"userName"`
+	// That User's email.
+	UserEmail EmailAddress `json:"userEmail"`
+	// When the User approved the application.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteAgentConnectionResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAgentConnectionResource) GetName() string {
+	return s.Name
+}
+
+// GetScopes returns the value of Scopes.
+func (s *SiteAgentConnectionResource) GetScopes() []ApiTokenScope {
+	return s.Scopes
+}
+
+// GetUserId returns the value of UserId.
+func (s *SiteAgentConnectionResource) GetUserId() EntityId {
+	return s.UserId
+}
+
+// GetUserName returns the value of UserName.
+func (s *SiteAgentConnectionResource) GetUserName() string {
+	return s.UserName
+}
+
+// GetUserEmail returns the value of UserEmail.
+func (s *SiteAgentConnectionResource) GetUserEmail() EmailAddress {
+	return s.UserEmail
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteAgentConnectionResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteAgentConnectionResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAgentConnectionResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetScopes sets the value of Scopes.
+func (s *SiteAgentConnectionResource) SetScopes(val []ApiTokenScope) {
+	s.Scopes = val
+}
+
+// SetUserId sets the value of UserId.
+func (s *SiteAgentConnectionResource) SetUserId(val EntityId) {
+	s.UserId = val
+}
+
+// SetUserName sets the value of UserName.
+func (s *SiteAgentConnectionResource) SetUserName(val string) {
+	s.UserName = val
+}
+
+// SetUserEmail sets the value of UserEmail.
+func (s *SiteAgentConnectionResource) SetUserEmail(val EmailAddress) {
+	s.UserEmail = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteAgentConnectionResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SiteAgentConnectionsDeleteNoContent is response for SiteAgentConnectionsDelete operation.
+type SiteAgentConnectionsDeleteNoContent struct{}
+
 // The clicks of one link in the messages of one Automation.
 // Ref: #/components/schemas/SiteAnalyticsAutomationLinkOwner
 type SiteAnalyticsAutomationLinkOwner struct {
@@ -39372,7 +39468,7 @@ func (s *SiteAttentionBroadcastSubjectType) UnmarshalText(data []byte) error {
 	}
 }
 
-// Any other object a Needs attention item is about, of the given `type`.
+// An Integration a Needs attention item is about, with the Channel whose settings page holds it.
 // Ref: #/components/schemas/SiteAttentionIntegrationSubject
 type SiteAttentionIntegrationSubject struct {
 	Type SiteAttentionIntegrationSubjectType `json:"type"`
@@ -39381,6 +39477,8 @@ type SiteAttentionIntegrationSubject struct {
 	ID EntityId `json:"id"`
 	// Its name: the domain, the label, the name, or the endpoint's URL.
 	Name string `json:"name"`
+	// The Channel the Integration sends on.
+	Channel IntegrationChannel `json:"channel"`
 }
 
 // GetType returns the value of Type.
@@ -39398,6 +39496,11 @@ func (s *SiteAttentionIntegrationSubject) GetName() string {
 	return s.Name
 }
 
+// GetChannel returns the value of Channel.
+func (s *SiteAttentionIntegrationSubject) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
 // SetType sets the value of Type.
 func (s *SiteAttentionIntegrationSubject) SetType(val SiteAttentionIntegrationSubjectType) {
 	s.Type = val
@@ -39411,6 +39514,11 @@ func (s *SiteAttentionIntegrationSubject) SetID(val EntityId) {
 // SetName sets the value of Name.
 func (s *SiteAttentionIntegrationSubject) SetName(val string) {
 	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteAttentionIntegrationSubject) SetChannel(val IntegrationChannel) {
+	s.Channel = val
 }
 
 type SiteAttentionIntegrationSubjectType string
@@ -41803,100 +41911,6 @@ func (*SiteConfirmationRequestsCreateAccepted) siteConfirmationRequestsCreateRes
 type SiteConfirmationRequestsCreateOK ConfirmationRequestResult
 
 func (*SiteConfirmationRequestsCreateOK) siteConfirmationRequestsCreateRes() {}
-
-// A Connection: the access a User gave an application (an MCP client) to the Workspace by consenting
-// to it (ADR 0061). It belongs to that User's Membership, can do no more than the User's Role allows
-// and ends with the Membership. Connections are not API tokens and are not listed with them.
-// Ref: #/components/schemas/SiteConnectionResource
-type SiteConnectionResource struct {
-	// Unique identifier.
-	ID EntityId `json:"id"`
-	// The application's name, as it registered itself (untrusted: show as text).
-	Name string `json:"name"`
-	// Granted scopes.
-	Scopes []ApiTokenScope `json:"scopes"`
-	// The User the Connection belongs to.
-	UserId EntityId `json:"userId"`
-	// That User's display name.
-	UserName string `json:"userName"`
-	// That User's email.
-	UserEmail EmailAddress `json:"userEmail"`
-	// When the User approved the application.
-	CreatedAt Timestamp `json:"createdAt"`
-}
-
-// GetID returns the value of ID.
-func (s *SiteConnectionResource) GetID() EntityId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SiteConnectionResource) GetName() string {
-	return s.Name
-}
-
-// GetScopes returns the value of Scopes.
-func (s *SiteConnectionResource) GetScopes() []ApiTokenScope {
-	return s.Scopes
-}
-
-// GetUserId returns the value of UserId.
-func (s *SiteConnectionResource) GetUserId() EntityId {
-	return s.UserId
-}
-
-// GetUserName returns the value of UserName.
-func (s *SiteConnectionResource) GetUserName() string {
-	return s.UserName
-}
-
-// GetUserEmail returns the value of UserEmail.
-func (s *SiteConnectionResource) GetUserEmail() EmailAddress {
-	return s.UserEmail
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteConnectionResource) GetCreatedAt() Timestamp {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *SiteConnectionResource) SetID(val EntityId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteConnectionResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *SiteConnectionResource) SetScopes(val []ApiTokenScope) {
-	s.Scopes = val
-}
-
-// SetUserId sets the value of UserId.
-func (s *SiteConnectionResource) SetUserId(val EntityId) {
-	s.UserId = val
-}
-
-// SetUserName sets the value of UserName.
-func (s *SiteConnectionResource) SetUserName(val string) {
-	s.UserName = val
-}
-
-// SetUserEmail sets the value of UserEmail.
-func (s *SiteConnectionResource) SetUserEmail(val EmailAddress) {
-	s.UserEmail = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteConnectionResource) SetCreatedAt(val Timestamp) {
-	s.CreatedAt = val
-}
-
-// SiteConnectionsDeleteNoContent is response for SiteConnectionsDelete operation.
-type SiteConnectionsDeleteNoContent struct{}
 
 // What to export: a segment's contacts, or all of them, with the columns chosen; the request's query
 // narrows them as the Contacts list's does.
@@ -47745,7 +47759,7 @@ type SiteOAuthDecisionInput struct {
 	CodeChallenge string `json:"codeChallenge"`
 	// Space-delimited scopes from the authorization request.
 	Scope OptString `json:"scope"`
-	// Id of the Workspace the Connection will belong to (the signed-in User must be a member).
+	// Id of the Workspace the Agent connection will belong to (the signed-in User must be a member).
 	WorkspaceId EntityId `json:"workspaceId"`
 	// True to approve, false to deny.
 	Approve bool `json:"approve"`
@@ -49218,10 +49232,10 @@ func (s *SitePendingSignup) SetName(val string) {
 }
 
 // A Personal token: a User's own bearer credential for the external API in this Workspace, for the
-// scripts and tools they run (ADR 0061: a Connection without the application). It belongs to that
+// scripts and tools they run (ADR 0061: like an Agent connection, but of no agent). It belongs to that
 // User's Membership, can do no more than the User's current Role allows and ends with the Membership.
 // Its secret is shown only once, at creation. Personal tokens are neither the Workspace's API tokens
-// nor Connections and are listed with neither.
+// nor Agent connections and are listed with neither.
 // Ref: #/components/schemas/SitePersonalTokenResource
 type SitePersonalTokenResource struct {
 	// Unique identifier.
@@ -61327,8 +61341,9 @@ type SiteWorkspacesLeaveNoContent struct{}
 // or `enrollment_ceiling` (the keyed automation's contact had 10 active enrollments, or 10 begun in a
 // day). An occurrence of a date Trigger (ADR 0126) is skipped as `active_enrollment` (an enrollment of
 // the contact was active at its moment), `missed` (it was reached 24 hours late or more while its date
-// was already set at its moment) or `send_locked` (its date was set through a Connection without
-// mcp:send; a later write of another value without the mark may still enroll it within 24 hours).
+// was already set at its moment) or `send_locked` (its date was set through an Agent connection
+// without mcp:send; a later write of another value without the mark may still enroll it within 24
+// hours).
 // Ref: #/components/schemas/SkippedEntryReason
 type SkippedEntryReason string
 

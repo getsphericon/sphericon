@@ -41,10 +41,10 @@ func TestMCPWritesADateTrigger(t *testing.T) {
 	assert.True(t, refused.IsError, refused.Text)
 }
 
-// A birthday written through a Connection without mcp:send is send-locked (ADR 0132 as amended by
+// A birthday written through an Agent connection without mcp:send is send-locked (ADR 0132 as amended by
 // ADR 0126): its occurrence enrolls no one and is skipped as `send_locked`; written through one with
 // mcp:send, it enrolls the Contact.
-func TestABirthdayWrittenThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
+func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
 	for name, c := range map[string]struct {
 		scopes   []apitokens.Scope
 		contacts []int
@@ -65,7 +65,7 @@ func TestABirthdayWrittenThroughAConnectionStartsASendOnlyWithMCPSend(t *testing
 			require.NoError(t, err)
 			_, err = m.Publish(ctx, acme, created.ID, testhelper.AutomationRevisionIn(ctx, t, acme, created.ID))
 			require.NoError(t, err)
-			s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, c.scopes...))
+			s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, c.scopes...))
 
 			written := call(t, s, "contacts_update", map[string]any{
 				"id": testhelper.ID(fixtures.ContactAliceID), "revision": 1, "birthday": "1990-03-14",

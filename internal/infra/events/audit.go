@@ -52,10 +52,10 @@ func CLIStaff() Actor { return Actor{Kind: ActorStaff, ID: "cli"} }
 // Credential kinds: what an actor acted with (ADR 0132). The kinds and the Credential type live in
 // the generated scoped client (package ent), beside the Actor that carries them.
 const (
-	CredentialSession       = ent.CredentialSession
-	CredentialPersonalToken = ent.CredentialPersonalToken
-	CredentialConnection    = ent.CredentialConnection
-	CredentialAPIToken      = ent.CredentialAPIToken
+	CredentialSession         = ent.CredentialSession
+	CredentialPersonalToken   = ent.CredentialPersonalToken
+	CredentialAgentConnection = ent.CredentialAgentConnection
+	CredentialAPIToken        = ent.CredentialAPIToken
 )
 
 // Credential is what an actor acted with; its zero value is none.
@@ -80,19 +80,19 @@ func PersonalTokenActor(userID int64, userName string, token ActorToken) Actor {
 	}}
 }
 
-// ConnectionClient is the OAuth client of a Connection as it declared itself: its name, and the host of its
+// AgentConnectionClient is the OAuth client of an Agent connection as it declared itself: its name, and the host of its
 // client id, empty unless that id is the URL of a Client ID Metadata Document.
-type ConnectionClient struct {
+type AgentConnectionClient struct {
 	Name string
 	Host string
 }
 
-// ConnectionActor is the actor of what a Connection does (ADR 0061): its User, with the Connection
+// AgentConnectionActor is the actor of what an Agent connection does (ADR 0061): its User, with the Agent connection
 // and the client the User approved as the credential. The kind stays the User's, which the Test
 // send rule that mails only the asking User relies on.
-func ConnectionActor(userID int64, userName string, token ActorToken, client ConnectionClient) Actor {
+func AgentConnectionActor(userID int64, userName string, token ActorToken, client AgentConnectionClient) Actor {
 	return Actor{Kind: ActorUser, ID: strconv.FormatInt(userID, 10), Name: userName, Credential: Credential{
-		Kind: CredentialConnection, TokenID: strconv.FormatInt(token.ID, 10), TokenName: token.Name,
+		Kind: CredentialAgentConnection, TokenID: strconv.FormatInt(token.ID, 10), TokenName: token.Name,
 		ClientName: client.Name, ClientHost: client.Host,
 	}}
 }

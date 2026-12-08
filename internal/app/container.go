@@ -767,7 +767,7 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*oauthclients.Module, error) {
 		return oauthclients.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[OAuthFetcher](i).Doer, do.MustInvoke[*admission.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
-	// The tokens whose request names no Workspace yet: a Connection the token endpoint exchanges a
+	// The tokens whose request names no Workspace yet: an Agent connection the token endpoint exchanges a
 	// code or a refresh token for, and the Instance's first token, minted by its bootstrap token.
 	do.Lazy(func(i do.Injector) (*apitokens.Module, error) {
 		return apitokens.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*oauthclients.Module](i),

@@ -1,21 +1,22 @@
-import { Anchor, Box, Button, EmptyState, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Box, Button, EmptyState, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import {
-  siteConnectionsDeleteMutation,
-  siteConnectionsListOptions,
+  siteAgentConnectionsDeleteMutation,
+  siteAgentConnectionsListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
-import { Route as mcpRoute } from '../../../routes/workspaces/$workspaceId/settings/mcp.tsx'
+import { Route as aiAgentsRoute } from '../../../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { DOCS_URL } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -23,7 +24,7 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 // The guide with the Bearer token setup the app does not repeat.
 const MCP_GUIDE_URL = `${DOCS_URL}/guide/mcp`
 
-// McpSection tells how to connect an AI agent: the endpoint to paste into a connector
+// McpSection tells how to connect an AI agent over MCP: the endpoint to paste into a connector
 // and what approving it does. Any member may approve one (ADR 0061).
 function McpSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
@@ -32,61 +33,63 @@ function McpSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   return (
     <Box>
       <Text c="dimmed" size="sm" mb="sm">
-        {t(($) => $.settings.mcp.description)}
+        {t(($) => $.settings.aiAgents.description)}
       </Text>
-      <CopyField maw={480} value={url} aria-label={t(($) => $.settings.mcp.addressLabel)} />
+      <CopyField maw={480} value={url} aria-label={t(($) => $.settings.aiAgents.addressLabel)} />
       <Text size="sm" mt="md">
-        {t(($) => $.settings.mcp.approveNote)}
+        {t(($) => $.settings.aiAgents.approveNote)}
       </Text>
       <Anchor href={MCP_GUIDE_URL} target="_blank" rel="noreferrer" size="sm" mt="xs">
-        {t(($) => $.settings.mcp.guideLink)}
+        {t(($) => $.settings.aiAgents.guideLink)}
       </Anchor>
     </Box>
   )
 }
 
-// ConnectionsSection lists the Connections the caller may see (their own, or everyone's with
+// AgentConnectionsSection lists the Agent connections the caller may see (their own, or everyone's with
 // members:manage, which the server decides) and revokes one. They are not API tokens and are not
 // listed with them.
-function ConnectionsSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+function AgentConnectionsSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
 
   return (
     <Box>
-      <Title order={4} mb="xs">
-        {t(($) => $.settings.connections.title)}
-      </Title>
+      <PageHeader order={4} title={t(($) => $.settings.agentConnections.title)} />
       <Text c="dimmed" size="sm" mb="sm">
         {can(workspace, 'members:manage')
-          ? t(($) => $.settings.connections.descriptionManager)
-          : t(($) => $.settings.connections.description)}
+          ? t(($) => $.settings.agentConnections.descriptionManager)
+          : t(($) => $.settings.agentConnections.description)}
       </Text>
       <Stack>
         <TableRefresh
-          queryKey={siteConnectionsListOptions({ path: { workspaceId: workspace.id } }).queryKey}
+          queryKey={
+            siteAgentConnectionsListOptions({ path: { workspaceId: workspace.id } }).queryKey
+          }
         />
         <QueryBoundary
           fallback={<TableSkeleton />}
-          errorTitle={t(($) => $.settings.connections.loadError)}
+          errorTitle={t(($) => $.settings.agentConnections.loadError)}
         >
-          <ConnectionsTable workspaceId={workspace.id} />
+          <AgentConnectionsTable workspaceId={workspace.id} />
         </QueryBoundary>
       </Stack>
     </Box>
   )
 }
 
-function ConnectionsTable({ workspaceId }: { workspaceId: string }) {
+function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const { data: records } = useSuspenseQuery(siteConnectionsListOptions({ path: { workspaceId } }))
+  const { data: records } = useSuspenseQuery(
+    siteAgentConnectionsListOptions({ path: { workspaceId } }),
+  )
   const revoke = useDeleteResource({
-    mutation: siteConnectionsDeleteMutation(),
+    mutation: siteAgentConnectionsDeleteMutation(),
     workspaceId,
-    errorTitle: t(($) => $.settings.connections.revokeError),
-    title: t(($) => $.settings.connections.revokeConfirmTitle),
-    consequence: t(($) => $.settings.connections.revokeConfirmDescription),
-    confirmLabel: t(($) => $.settings.connections.revoke),
+    errorTitle: t(($) => $.settings.agentConnections.revokeError),
+    title: t(($) => $.settings.agentConnections.revokeConfirmTitle),
+    consequence: t(($) => $.settings.agentConnections.revokeConfirmDescription),
+    confirmLabel: t(($) => $.settings.agentConnections.revoke),
   })
   const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, name)
 
@@ -97,21 +100,21 @@ function ConnectionsTable({ workspaceId }: { workspaceId: string }) {
       columns={[
         {
           accessorKey: 'name',
-          header: t(($) => $.settings.connections.application),
+          header: t(($) => $.settings.agentConnections.agent),
         },
         {
           accessorKey: 'userName',
-          header: t(($) => $.settings.connections.user),
+          header: t(($) => $.settings.agentConnections.user),
           cell: ({ row: { original: record } }) => `${record.userName} (${record.userEmail})`,
         },
         {
           accessorKey: 'scopes',
-          header: t(($) => $.settings.connections.scopes),
+          header: t(($) => $.settings.agentConnections.scopes),
           cell: ({ row: { original: record } }) => <ScopesBadge scopes={record.scopes} />,
         },
         {
           accessorKey: 'createdAt',
-          header: t(($) => $.settings.connections.created),
+          header: t(($) => $.settings.agentConnections.created),
           cell: ({ row: { original: record } }) => formatDate(record.createdAt),
         },
         {
@@ -125,28 +128,28 @@ function ConnectionsTable({ workspaceId }: { workspaceId: string }) {
               variant="subtle"
               color="red"
               onClick={() => onRevoke(record)}
-              aria-label={t(($) => $.settings.connections.revokeLabel, { name: record.name })}
+              aria-label={t(($) => $.settings.agentConnections.revokeLabel, { name: record.name })}
             >
-              {t(($) => $.settings.connections.revoke)}
+              {t(($) => $.settings.agentConnections.revoke)}
             </Button>
           ),
         },
       ]}
-      emptyState={<EmptyState title={t(($) => $.settings.connections.empty)} />}
+      emptyState={<EmptyState title={t(($) => $.settings.agentConnections.empty)} />}
     />
   )
 }
 
-export function McpPage() {
+export function AiAgentsPage() {
   const { t } = useTranslation()
-  const { workspaceId } = mcpRoute.useParams()
+  const { workspaceId } = aiAgentsRoute.useParams()
 
   return (
-    <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.nav.mcp)}>
+    <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.nav.aiAgents)}>
       {(workspace) => (
         <Stack>
           <McpSection workspace={workspace} />
-          <ConnectionsSection workspace={workspace} />
+          <AgentConnectionsSection workspace={workspace} />
         </Stack>
       )}
     </SettingsFrame>

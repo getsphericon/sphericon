@@ -11,7 +11,7 @@ import (
 
 // OAuthCode is a short-lived, single-use authorization code minted when a user
 // approves the consent screen. The token endpoint exchanges it (with the PKCE
-// verifier) for a Connection: an ApiToken of the chosen workspace tied to the approving
+// verifier) for an Agent connection: an ApiToken of the chosen workspace tied to the approving
 // User's Membership. It is Workspace-owned: the consent creates it through the scope of the
 // Workspace it names, and the exchange reads it by its secret with the raw client and claims it
 // through the scope of the Workspace the row names.
@@ -53,7 +53,7 @@ func (OAuthCode) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		field.Int64("client_id"),
-		// The approving User's Membership of that workspace, which the Connection belongs to.
+		// The approving User's Membership of that workspace, which the Agent connection belongs to.
 		field.Int64("membership_id"),
 	}
 }

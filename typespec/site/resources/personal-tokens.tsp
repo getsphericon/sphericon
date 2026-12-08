@@ -6,10 +6,10 @@ using TypeSpec.OpenAPI;
 namespace Sphericon;
 
 /** A Personal token: a User's own bearer credential for the external API in this Workspace, for
- * the scripts and tools they run (ADR 0061: a Connection without the application). It belongs to
+ * the scripts and tools they run (ADR 0061: like an Agent connection, but of no agent). It belongs to
  * that User's Membership, can do no more than the User's current Role allows and ends with the
  * Membership. Its secret is shown only once, at creation. Personal tokens are neither the
- * Workspace's API tokens nor Connections and are listed with neither. */
+ * Workspace's API tokens nor Agent connections and are listed with neither. */
 @resource("personal-tokens")
 @segment("personal-tokens")
 @parentResource(SiteWorkspaceResource)
@@ -68,7 +68,7 @@ model SiteCreatePersonalTokenResponse {
 
 // Bespoke (not WorkspaceCrud): any member mints one of their own, create returns the one-time
 // secret, and there is no GET or PUT of one. Each User sees and revokes their own; members:manage
-// sees and revokes anyone's. The server checks that per token, as for a Connection, so the
+// sees and revokes anyone's. The server checks that per token, as for an Agent connection, so the
 // operations declare no Permission.
 @tag("Site Personal Tokens")
 namespace SitePersonalTokens {

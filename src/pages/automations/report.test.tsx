@@ -21,7 +21,7 @@ import { Route as automationsReportRoute } from '../../routes/workspaces/$worksp
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   openFigure,
-  connectionAuthor,
+  agentConnectionAuthor,
   emailIntegration,
   inAppAuthor,
   NO_AUTOMATION_REPORT,
@@ -378,7 +378,7 @@ const PUBLISH_DIALOG = 'Publish this automation?'
 // step and links to a known one (ADR 0132).
 const REVIEW: AutomationDraftReview = {
   revision: 1,
-  authors: [connectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
+  authors: [agentConnectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
   hosts: [
     { host: 'acme.com', new: false, uses: [HostUse.LINK] },
     { host: 'api.shopfront.io', new: true, uses: [HostUse.HTTP] },
@@ -407,7 +407,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
 
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   const authors = dialog.getByRole('list', { name: 'Authors' })
-  await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expect.element(authors.getByText('Agent connection acting for Lena Park')).toBeVisible()
   await expectAccessible()
   await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()

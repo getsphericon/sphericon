@@ -110,19 +110,19 @@ func (_c *MembershipCreate) SetUser(v *User) *MembershipCreate {
 	return _c.SetUserID(v.ID)
 }
 
-// AddConnectionIDs adds the "connections" edge to the ApiToken entity by IDs.
-func (_c *MembershipCreate) AddConnectionIDs(ids ...int64) *MembershipCreate {
-	_c.mutation.AddConnectionIDs(ids...)
+// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+func (_c *MembershipCreate) AddAgentConnectionIDs(ids ...int64) *MembershipCreate {
+	_c.mutation.AddAgentConnectionIDs(ids...)
 	return _c
 }
 
-// AddConnections adds the "connections" edges to the ApiToken entity.
-func (_c *MembershipCreate) AddConnections(v ...*ApiToken) *MembershipCreate {
+// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
+func (_c *MembershipCreate) AddAgentConnections(v ...*ApiToken) *MembershipCreate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddConnectionIDs(ids...)
+	return _c.AddAgentConnectionIDs(ids...)
 }
 
 // AddOauthCodeIDs adds the "oauth_codes" edge to the OAuthCode entity by IDs.
@@ -338,12 +338,12 @@ func (_c *MembershipCreate) createSpec() (*Membership, *sqlgraph.CreateSpec) {
 		_node.UserID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.ConnectionsIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.AgentConnectionsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   membership.ConnectionsTable,
-			Columns: []string{membership.ConnectionsColumn},
+			Table:   membership.AgentConnectionsTable,
+			Columns: []string{membership.AgentConnectionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),

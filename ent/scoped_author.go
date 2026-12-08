@@ -20,7 +20,7 @@ import (
 )
 
 // Author is who wrote a change to an authored object (ADR 0132): a User in the app, an API token
-// (the Workspace's, or a Personal token with its User) or a Connection (with its User and its
+// (the Workspace's, or a Personal token with its User) or an Agent connection (with its User and its
 // client's self-declared name and host). A User or a token is its row id while it exists, nil once
 // it is gone; the names are snapshots taken at the write. Its zero value (Kind "") is no author.
 type Author struct {
@@ -70,7 +70,7 @@ func (s *Scoped) Author() (Author, error) {
 }
 
 // authorOf is the Author an actor gives (ADR 0132): a User in their session (or with no credential,
-// a job acting for them), a Personal token with its User, a Connection with its User and client,
+// a job acting for them), a Personal token with its User, an Agent connection with its User and client,
 // the Workspace's API token; none for the system, Staff, a Service credential, ingest or a scope
 // with no actor. Every kind of actor and of credential is named: one this does not know is an
 // error, never an Author it falls back to.
@@ -104,8 +104,8 @@ func userAuthorOf(a Actor) (Author, error) {
 		return author, nil
 	case CredentialPersonalToken:
 		author.Kind = authorkind.APIToken
-	case CredentialConnection:
-		author.Kind = authorkind.Connection
+	case CredentialAgentConnection:
+		author.Kind = authorkind.AgentConnection
 		author.ClientName, author.ClientHost = a.Credential.ClientName, a.Credential.ClientHost
 	case CredentialAPIToken:
 		return Author{}, fmt.Errorf("author: user %q acts with the Workspace's API token, which acts only as itself", a.ID)

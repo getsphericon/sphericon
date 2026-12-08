@@ -290,7 +290,7 @@ export const broadcastsEmailUpdate = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
- * Send a rendered preview of an email broadcast with sample merge data to the address given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The answer names the From address the preview went out from, and whether a Test inbox captured it. Through a Connection without mcp:send, only to the email address of the User the Connection acts for: another address is refused with 422 (ADR 0132).
+ * Send a rendered preview of an email broadcast with sample merge data to the address given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The answer names the From address the preview went out from, and whether a Test inbox captured it. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address is refused with 422 (ADR 0132).
  */
 export const broadcastsEmailTestSend = <ThrowOnError extends boolean = false>(options: Options<BroadcastsEmailTestSendData, ThrowOnError>): RequestResult<BroadcastsEmailTestSendResponses, BroadcastsEmailTestSendErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsEmailTestSendResponses, BroadcastsEmailTestSendErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -338,7 +338,7 @@ export const broadcastsSmsUpdate = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Through a Connection without mcp:send it is refused with 422: such a Connection sends a Test send only to the email address of the User it acts for, never to a phone (ADR 0132).
+ * Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Through an Agent connection without mcp:send it is refused with 422: such an Agent connection sends a Test send only to the email address of the User it acts for, never to a phone (ADR 0132).
  */
 export const broadcastsSmsTestSend = <ThrowOnError extends boolean = false>(options: Options<BroadcastsSmsTestSendData, ThrowOnError>): RequestResult<BroadcastsSmsTestSendResponses, BroadcastsSmsTestSendErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsSmsTestSendResponses, BroadcastsSmsTestSendErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

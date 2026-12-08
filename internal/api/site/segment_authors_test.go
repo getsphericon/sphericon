@@ -55,11 +55,11 @@ func renameSegmentInApp(t *testing.T, env *testhelper.TestEnv, email string, id 
 	return res
 }
 
-// A Connection makes a Segment and edits it, then a User edits it in the app: every read lists
-// both, the Connection with its User and client, each with its first and last write (ADR 0132).
-func TestASegmentListsTheConnectionAndTheUserThatWroteIt(t *testing.T) {
+// An Agent connection makes a Segment and edits it, then a User edits it in the app: every read lists
+// both, the Agent connection with its User and client, each with its first and last write (ADR 0132).
+func TestASegmentListsTheAgentConnectionAndTheUserThatWroteIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
+	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
 	created, err := env.ExternalWithToken(t, agent).SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 		Name:      "Agent's audience",
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
@@ -72,19 +72,19 @@ func TestASegmentListsTheConnectionAndTheUserThatWroteIt(t *testing.T) {
 	updated := renameSegmentInApp(t, env, fixtures.OwnerJohnEmail, id, "John's audience")
 
 	want := []shown{
-		{Kind: siteapi.AuthorKindConnection, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName,
+		{Kind: siteapi.AuthorKindAgentConnection, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName,
 			TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example")},
 		{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(fixtures.OwnerJohnID), UserName: fixtures.OwnerJohnName},
 	}
 	read := segmentOf(t, env, id)
 	assert.Equal(t, want, shownList(read.Authors))
 	assert.Equal(t, want, shownList(updated.Authors), "the update's answer lists them too")
-	connection, john := read.Authors[0], read.Authors[1]
+	agentConnection, john := read.Authors[0], read.Authors[1]
 	// The API shows whole seconds, so two writes in one second read alike: the second write keeps
 	// the first write's moment and never puts the last one before it.
-	assert.Equal(t, firstWrite, connection.FirstWriteAt, "the Connection's second write kept its first write")
-	assert.False(t, time.Time(connection.LastWriteAt).Before(time.Time(connection.FirstWriteAt)), "the last write is not before the first")
-	assert.False(t, time.Time(john.FirstWriteAt).Before(time.Time(connection.LastWriteAt)), "John wrote after the Connection")
+	assert.Equal(t, firstWrite, agentConnection.FirstWriteAt, "the Agent connection's second write kept its first write")
+	assert.False(t, time.Time(agentConnection.LastWriteAt).Before(time.Time(agentConnection.FirstWriteAt)), "the last write is not before the first")
+	assert.False(t, time.Time(john.FirstWriteAt).Before(time.Time(agentConnection.LastWriteAt)), "John wrote after the Agent connection")
 
 	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentsList(t.Context(), siteapi.SiteSegmentsListParams{
 		WorkspaceId: fixtures.AcmeID, PageSize: siteapi.NewOptInt32(100),
@@ -97,7 +97,7 @@ func TestASegmentListsTheConnectionAndTheUserThatWroteIt(t *testing.T) {
 	api, err := env.ExternalWithToken(t, agent).SegmentsGet(t.Context(), externalapi.SegmentsGetParams{ID: externalapi.EntityId(id)})
 	require.NoError(t, err)
 	apiKinds := lo.Map(api.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
-	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindConnection, externalapi.AuthorKindUser}, apiKinds, "/api reads the same")
+	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindAgentConnection, externalapi.AuthorKindUser}, apiKinds, "/api reads the same")
 }
 
 // The answer of a create names its author.
@@ -132,12 +132,12 @@ func TestArchivingASegmentIsNoAuthorsWrite(t *testing.T) {
 	assert.Equal(t, mary, shownList(newsletter.Authors))
 }
 
-// The review of a Broadcast sent to a Segment names who last changed the Segment: a User, then a
-// Connection, then another User wrote it, and the last of them is named (ADR 0132).
+// The review of a Broadcast sent to a Segment names who last changed the Segment: a User, then an
+// Agent connection, then another User wrote it, and the last of them is named (ADR 0132).
 func TestTheReviewNamesTheSegmentsLastAuthor(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
+	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
 	renameSegmentInApp(t, env, fixtures.MemberMaryEmail, fixtures.SegmentNewsletterID, "by Mary")
 	renameSegmentOverAPI(t, env, agent, fixtures.SegmentNewsletterID, "by an agent")
 	renameSegmentInApp(t, env, fixtures.AdminAliceEmail, fixtures.SegmentNewsletterID, "by Alice")

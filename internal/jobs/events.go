@@ -82,7 +82,7 @@ func triggers(p events.Published) bool {
 }
 
 // firesRules wants what triggers wants, except an event a Rule's Action published (its envelope
-// carries CausedBy): Rules never chain (ADR 0054); and an event a write through a Connection
+// carries CausedBy): Rules never chain (ADR 0054); and an event a write through an Agent connection
 // without mcp:send published (its envelope carries SendLocked), which starts nothing that sends
 // (ADR 0132).
 func firesRules(p events.Published) bool {

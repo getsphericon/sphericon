@@ -127,19 +127,19 @@ func (_u *MembershipUpdate) SetUser(v *User) *MembershipUpdate {
 	return _u.SetUserID(v.ID)
 }
 
-// AddConnectionIDs adds the "connections" edge to the ApiToken entity by IDs.
-func (_u *MembershipUpdate) AddConnectionIDs(ids ...int64) *MembershipUpdate {
-	_u.mutation.AddConnectionIDs(ids...)
+// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+func (_u *MembershipUpdate) AddAgentConnectionIDs(ids ...int64) *MembershipUpdate {
+	_u.mutation.AddAgentConnectionIDs(ids...)
 	return _u
 }
 
-// AddConnections adds the "connections" edges to the ApiToken entity.
-func (_u *MembershipUpdate) AddConnections(v ...*ApiToken) *MembershipUpdate {
+// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
+func (_u *MembershipUpdate) AddAgentConnections(v ...*ApiToken) *MembershipUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddConnectionIDs(ids...)
+	return _u.AddAgentConnectionIDs(ids...)
 }
 
 // AddOauthCodeIDs adds the "oauth_codes" edge to the OAuthCode entity by IDs.
@@ -204,25 +204,25 @@ func (_u *MembershipUpdate) ClearUser() *MembershipUpdate {
 	return _u
 }
 
-// ClearConnections clears all "connections" edges to the ApiToken entity.
-func (_u *MembershipUpdate) ClearConnections() *MembershipUpdate {
-	_u.mutation.ClearConnections()
+// ClearAgentConnections clears all "agent_connections" edges to the ApiToken entity.
+func (_u *MembershipUpdate) ClearAgentConnections() *MembershipUpdate {
+	_u.mutation.ClearAgentConnections()
 	return _u
 }
 
-// RemoveConnectionIDs removes the "connections" edge to ApiToken entities by IDs.
-func (_u *MembershipUpdate) RemoveConnectionIDs(ids ...int64) *MembershipUpdate {
-	_u.mutation.RemoveConnectionIDs(ids...)
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to ApiToken entities by IDs.
+func (_u *MembershipUpdate) RemoveAgentConnectionIDs(ids ...int64) *MembershipUpdate {
+	_u.mutation.RemoveAgentConnectionIDs(ids...)
 	return _u
 }
 
-// RemoveConnections removes "connections" edges to ApiToken entities.
-func (_u *MembershipUpdate) RemoveConnections(v ...*ApiToken) *MembershipUpdate {
+// RemoveAgentConnections removes "agent_connections" edges to ApiToken entities.
+func (_u *MembershipUpdate) RemoveAgentConnections(v ...*ApiToken) *MembershipUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveConnectionIDs(ids...)
+	return _u.RemoveAgentConnectionIDs(ids...)
 }
 
 // ClearOauthCodes clears all "oauth_codes" edges to the OAuthCode entity.
@@ -436,12 +436,12 @@ func (_u *MembershipUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.ConnectionsCleared() {
+	if _u.mutation.AgentConnectionsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   membership.ConnectionsTable,
-			Columns: []string{membership.ConnectionsColumn},
+			Table:   membership.AgentConnectionsTable,
+			Columns: []string{membership.AgentConnectionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
@@ -449,12 +449,12 @@ func (_u *MembershipUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedConnectionsIDs(); len(nodes) > 0 && !_u.mutation.ConnectionsCleared() {
+	if nodes := _u.mutation.RemovedAgentConnectionsIDs(); len(nodes) > 0 && !_u.mutation.AgentConnectionsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   membership.ConnectionsTable,
-			Columns: []string{membership.ConnectionsColumn},
+			Table:   membership.AgentConnectionsTable,
+			Columns: []string{membership.AgentConnectionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
@@ -465,12 +465,12 @@ func (_u *MembershipUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.ConnectionsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.AgentConnectionsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   membership.ConnectionsTable,
-			Columns: []string{membership.ConnectionsColumn},
+			Table:   membership.AgentConnectionsTable,
+			Columns: []string{membership.AgentConnectionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
@@ -730,19 +730,19 @@ func (_u *MembershipUpdateOne) SetUser(v *User) *MembershipUpdateOne {
 	return _u.SetUserID(v.ID)
 }
 
-// AddConnectionIDs adds the "connections" edge to the ApiToken entity by IDs.
-func (_u *MembershipUpdateOne) AddConnectionIDs(ids ...int64) *MembershipUpdateOne {
-	_u.mutation.AddConnectionIDs(ids...)
+// AddAgentConnectionIDs adds the "agent_connections" edge to the ApiToken entity by IDs.
+func (_u *MembershipUpdateOne) AddAgentConnectionIDs(ids ...int64) *MembershipUpdateOne {
+	_u.mutation.AddAgentConnectionIDs(ids...)
 	return _u
 }
 
-// AddConnections adds the "connections" edges to the ApiToken entity.
-func (_u *MembershipUpdateOne) AddConnections(v ...*ApiToken) *MembershipUpdateOne {
+// AddAgentConnections adds the "agent_connections" edges to the ApiToken entity.
+func (_u *MembershipUpdateOne) AddAgentConnections(v ...*ApiToken) *MembershipUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddConnectionIDs(ids...)
+	return _u.AddAgentConnectionIDs(ids...)
 }
 
 // AddOauthCodeIDs adds the "oauth_codes" edge to the OAuthCode entity by IDs.
@@ -807,25 +807,25 @@ func (_u *MembershipUpdateOne) ClearUser() *MembershipUpdateOne {
 	return _u
 }
 
-// ClearConnections clears all "connections" edges to the ApiToken entity.
-func (_u *MembershipUpdateOne) ClearConnections() *MembershipUpdateOne {
-	_u.mutation.ClearConnections()
+// ClearAgentConnections clears all "agent_connections" edges to the ApiToken entity.
+func (_u *MembershipUpdateOne) ClearAgentConnections() *MembershipUpdateOne {
+	_u.mutation.ClearAgentConnections()
 	return _u
 }
 
-// RemoveConnectionIDs removes the "connections" edge to ApiToken entities by IDs.
-func (_u *MembershipUpdateOne) RemoveConnectionIDs(ids ...int64) *MembershipUpdateOne {
-	_u.mutation.RemoveConnectionIDs(ids...)
+// RemoveAgentConnectionIDs removes the "agent_connections" edge to ApiToken entities by IDs.
+func (_u *MembershipUpdateOne) RemoveAgentConnectionIDs(ids ...int64) *MembershipUpdateOne {
+	_u.mutation.RemoveAgentConnectionIDs(ids...)
 	return _u
 }
 
-// RemoveConnections removes "connections" edges to ApiToken entities.
-func (_u *MembershipUpdateOne) RemoveConnections(v ...*ApiToken) *MembershipUpdateOne {
+// RemoveAgentConnections removes "agent_connections" edges to ApiToken entities.
+func (_u *MembershipUpdateOne) RemoveAgentConnections(v ...*ApiToken) *MembershipUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveConnectionIDs(ids...)
+	return _u.RemoveAgentConnectionIDs(ids...)
 }
 
 // ClearOauthCodes clears all "oauth_codes" edges to the OAuthCode entity.
@@ -1069,12 +1069,12 @@ func (_u *MembershipUpdateOne) sqlSave(ctx context.Context) (_node *Membership, 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.ConnectionsCleared() {
+	if _u.mutation.AgentConnectionsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   membership.ConnectionsTable,
-			Columns: []string{membership.ConnectionsColumn},
+			Table:   membership.AgentConnectionsTable,
+			Columns: []string{membership.AgentConnectionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
@@ -1082,12 +1082,12 @@ func (_u *MembershipUpdateOne) sqlSave(ctx context.Context) (_node *Membership, 
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedConnectionsIDs(); len(nodes) > 0 && !_u.mutation.ConnectionsCleared() {
+	if nodes := _u.mutation.RemovedAgentConnectionsIDs(); len(nodes) > 0 && !_u.mutation.AgentConnectionsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   membership.ConnectionsTable,
-			Columns: []string{membership.ConnectionsColumn},
+			Table:   membership.AgentConnectionsTable,
+			Columns: []string{membership.AgentConnectionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
@@ -1098,12 +1098,12 @@ func (_u *MembershipUpdateOne) sqlSave(ctx context.Context) (_node *Membership, 
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.ConnectionsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.AgentConnectionsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   membership.ConnectionsTable,
-			Columns: []string{membership.ConnectionsColumn},
+			Table:   membership.AgentConnectionsTable,
+			Columns: []string{membership.AgentConnectionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),

@@ -30,8 +30,8 @@ const (
 	EdgeCodes = "codes"
 	// EdgeRefreshTokens holds the string denoting the refresh_tokens edge name in mutations.
 	EdgeRefreshTokens = "refresh_tokens"
-	// EdgeConnections holds the string denoting the connections edge name in mutations.
-	EdgeConnections = "connections"
+	// EdgeAgentConnections holds the string denoting the agent_connections edge name in mutations.
+	EdgeAgentConnections = "agent_connections"
 	// Table holds the table name of the oauthclient in the database.
 	Table = "oauth_clients"
 	// CodesTable is the table that holds the codes relation/edge.
@@ -48,13 +48,13 @@ const (
 	RefreshTokensInverseTable = "oauth_refresh_tokens"
 	// RefreshTokensColumn is the table column denoting the refresh_tokens relation/edge.
 	RefreshTokensColumn = "client_id"
-	// ConnectionsTable is the table that holds the connections relation/edge.
-	ConnectionsTable = "api_tokens"
-	// ConnectionsInverseTable is the table name for the ApiToken entity.
+	// AgentConnectionsTable is the table that holds the agent_connections relation/edge.
+	AgentConnectionsTable = "api_tokens"
+	// AgentConnectionsInverseTable is the table name for the ApiToken entity.
 	// It exists in this package in order to avoid circular dependency with the "apitoken" package.
-	ConnectionsInverseTable = "api_tokens"
-	// ConnectionsColumn is the table column denoting the connections relation/edge.
-	ConnectionsColumn = "oauth_client_id"
+	AgentConnectionsInverseTable = "api_tokens"
+	// AgentConnectionsColumn is the table column denoting the agent_connections relation/edge.
+	AgentConnectionsColumn = "oauth_client_id"
 )
 
 // Columns holds all SQL columns for oauthclient fields.
@@ -152,17 +152,17 @@ func ByRefreshTokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByConnectionsCount orders the results by connections count.
-func ByConnectionsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByAgentConnectionsCount orders the results by agent_connections count.
+func ByAgentConnectionsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newConnectionsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newAgentConnectionsStep(), opts...)
 	}
 }
 
-// ByConnections orders the results by connections terms.
-func ByConnections(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByAgentConnections orders the results by agent_connections terms.
+func ByAgentConnections(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newConnectionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newAgentConnectionsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 func newCodesStep() *sqlgraph.Step {
@@ -179,27 +179,27 @@ func newRefreshTokensStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RefreshTokensTable, RefreshTokensColumn),
 	)
 }
-func newConnectionsStep() *sqlgraph.Step {
+func newAgentConnectionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ConnectionsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionsTable, ConnectionsColumn),
+		sqlgraph.To(AgentConnectionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AgentConnectionsTable, AgentConnectionsColumn),
 	)
 }
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasCodes             = "OAuthCode"
-	ReadsOf_HasCodesWith         = "OAuthCode"
-	ReadsOf_ByCodesCount         = "OAuthCode"
-	ReadsOf_ByCodes              = "OAuthCode"
-	ReadsOf_HasRefreshTokens     = "OAuthRefreshToken"
-	ReadsOf_HasRefreshTokensWith = "OAuthRefreshToken"
-	ReadsOf_ByRefreshTokensCount = "OAuthRefreshToken"
-	ReadsOf_ByRefreshTokens      = "OAuthRefreshToken"
-	ReadsOf_HasConnections       = "ApiToken"
-	ReadsOf_HasConnectionsWith   = "ApiToken"
-	ReadsOf_ByConnectionsCount   = "ApiToken"
-	ReadsOf_ByConnections        = "ApiToken"
+	ReadsOf_HasCodes                = "OAuthCode"
+	ReadsOf_HasCodesWith            = "OAuthCode"
+	ReadsOf_ByCodesCount            = "OAuthCode"
+	ReadsOf_ByCodes                 = "OAuthCode"
+	ReadsOf_HasRefreshTokens        = "OAuthRefreshToken"
+	ReadsOf_HasRefreshTokensWith    = "OAuthRefreshToken"
+	ReadsOf_ByRefreshTokensCount    = "OAuthRefreshToken"
+	ReadsOf_ByRefreshTokens         = "OAuthRefreshToken"
+	ReadsOf_HasAgentConnections     = "ApiToken"
+	ReadsOf_HasAgentConnectionsWith = "ApiToken"
+	ReadsOf_ByAgentConnectionsCount = "ApiToken"
+	ReadsOf_ByAgentConnections      = "ApiToken"
 )

@@ -3,15 +3,16 @@ import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
 import { AddButton } from '../../../components/PageHeader.tsx'
-import { Route as route } from '../../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
+import { Route as route } from '../../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { IntegrationsSection } from '../IntegrationsSection.tsx'
-import { SendingDomainsSection } from '../SendingDomainsSection.tsx'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
+import { DomainsNote } from './DomainsNote.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // The Channel's providers open the page: their Add is in the page's header and they draw no title
-// under it; the sections below keep their own headers.
+// under it; the sections below keep their own headers. The Sending domains are on Domains (ADR 0220),
+// which the page links to.
 export function EmailSettingsPage() {
   const { workspaceId } = route.useParams()
   const { t } = useTranslation()
@@ -33,10 +34,7 @@ export function EmailSettingsPage() {
             channelFilter="email"
             create={{ opened, close }}
           />
-          <SendingDomainsSection
-            workspaceId={workspaceId}
-            canEdit={can(workspace, 'sending_domains:manage')}
-          />
+          <DomainsNote workspaceId={workspaceId} note={t(($) => $.settings.domainsNote.sending)} />
           <ConfirmedOptInSection workspace={workspace} />
         </Stack>
       )}

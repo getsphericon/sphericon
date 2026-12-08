@@ -352,7 +352,7 @@ func TestADateTriggerKeepsTheCalendarRules(t *testing.T) {
 	assert.Equal(t, []time.Time{at(2027, time.March, 28, 1, 0)}, c.beganAt(gap, fixtures.ContactExportSubjectID), "03:00 CEST")
 }
 
-// A birthday set to today through a Connection without mcp:send enrolls no one at its occurrence
+// A birthday set to today through an Agent connection without mcp:send enrolls no one at its occurrence
 // and records `send_locked`; the same value written again without the mark changes nothing, a new
 // value written without it within 24 hours after the occurrence enrolls it, and a clean value
 // written later enrolls the next year's occurrence.

@@ -397,7 +397,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
-# Vehement's owner, admin and member, each holding a Personal token or a Connection there. None has
+# Vehement's owner, admin and member, each holding a Personal token or an Agent connection there. None has
 # accepted anything, so putting the fixture terms in effect gates them.
 - id: 7600 # fixture: VehementOwnerVal
   name: Val
@@ -452,7 +452,7 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
-# Halcyon's owner, whose Connections the send-lock tests write through (ADR 0132).
+# Halcyon's owner, whose Agent connections the send-lock tests write through (ADR 0132).
 - id: 9900 # fixture: HalcyonOwnerHal
   name: Hal
   email: hal@halcyon.test

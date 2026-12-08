@@ -34,12 +34,12 @@ func retitleTemplateInApp(t *testing.T, env *testhelper.TestEnv, email string, w
 	return res
 }
 
-// A Template's authors are every author since it was made: a Connection's edit before a Broadcast
+// A Template's authors are every author since it was made: an Agent connection's edit before a Broadcast
 // is scheduled and a User's after it are both listed, since nothing approves a Template (ADR 0132).
 func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
+	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 	api := env.ExternalWithToken(t, agent)
 	revision := templateOf(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.TemplateAuthoredID).Revision
 	edited, err := api.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Revision: externalapi.Revision(revision), Subject: externalapi.NewOptString("An agent's subject")},
@@ -53,7 +53,7 @@ func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 	updated := retitleTemplateInApp(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.TemplateAuthoredID, "John's subject")
 
 	want := []shown{
-		{Kind: siteapi.AuthorKindConnection, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName,
+		{Kind: siteapi.AuthorKindAgentConnection, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName,
 			TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example")},
 		{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(fixtures.OwnerJohnID), UserName: fixtures.OwnerJohnName},
 	}
@@ -61,7 +61,7 @@ func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 	assert.Equal(t, want, shownList(read.Authors))
 	assert.Equal(t, want, shownList(updated.Authors), "the update's answer lists them too")
 	editedKinds := lo.Map(edited.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
-	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindConnection}, editedKinds, "/api answers with the authors so far")
+	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindAgentConnection}, editedKinds, "/api answers with the authors so far")
 
 	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesList(ctx, siteapi.SiteTemplatesListParams{
 		WorkspaceId: fixtures.AcmeID, PageSize: siteapi.NewOptInt32(100),

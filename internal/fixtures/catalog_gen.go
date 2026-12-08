@@ -3365,14 +3365,14 @@ const (
 	LacunaLenaMembershipID = 7740
 	// LacunaName is from fixtures/workspaces.
 	LacunaName = "Lacuna"
-	// LacunaOwnerConnectionID is from fixtures/api_tokens.
-	LacunaOwnerConnectionID = 7614
-	// LacunaOwnerConnectionName is from fixtures/api_tokens.
-	LacunaOwnerConnectionName = "Example Agent"
-	// LacunaOwnerConnectionPrefix is from fixtures/api_tokens.
-	LacunaOwnerConnectionPrefix = "laclenconn01"
-	// LacunaOwnerConnectionSecret is from fixtures/api_tokens.
-	LacunaOwnerConnectionSecret = "lacuna-owner-connection-secret-000000000"
+	// LacunaOwnerAgentConnectionID is from fixtures/api_tokens.
+	LacunaOwnerAgentConnectionID = 7614
+	// LacunaOwnerAgentConnectionName is from fixtures/api_tokens.
+	LacunaOwnerAgentConnectionName = "Example Agent"
+	// LacunaOwnerAgentConnectionPrefix is from fixtures/api_tokens.
+	LacunaOwnerAgentConnectionPrefix = "laclenconn01"
+	// LacunaOwnerAgentConnectionSecret is from fixtures/api_tokens.
+	LacunaOwnerAgentConnectionSecret = "lacuna-owner-agent-connection-0000000000"
 	// LacunaOwnerLenaEmail is from fixtures/users.
 	LacunaOwnerLenaEmail = "lena@lacuna.test"
 	// LacunaOwnerLenaID is from fixtures/users.
@@ -5057,14 +5057,14 @@ const (
 	UmbrellaOwnerRitaName = "Rita"
 	// UmbrellaOwnerRitaPassword is from fixtures/users.
 	UmbrellaOwnerRitaPassword = "password"
-	// UmbrellaRitaConnectionID is from fixtures/api_tokens.
-	UmbrellaRitaConnectionID = 7613
-	// UmbrellaRitaConnectionName is from fixtures/api_tokens.
-	UmbrellaRitaConnectionName = "Fixture Connector"
-	// UmbrellaRitaConnectionPrefix is from fixtures/api_tokens.
-	UmbrellaRitaConnectionPrefix = "umbritaconn1"
-	// UmbrellaRitaConnectionSecret is from fixtures/api_tokens.
-	UmbrellaRitaConnectionSecret = "umbrella-rita-connection-secret-00000000"
+	// UmbrellaRitaAgentConnectionID is from fixtures/api_tokens.
+	UmbrellaRitaAgentConnectionID = 7613
+	// UmbrellaRitaAgentConnectionName is from fixtures/api_tokens.
+	UmbrellaRitaAgentConnectionName = "Fixture Connector"
+	// UmbrellaRitaAgentConnectionPrefix is from fixtures/api_tokens.
+	UmbrellaRitaAgentConnectionPrefix = "umbritaconn1"
+	// UmbrellaRitaAgentConnectionSecret is from fixtures/api_tokens.
+	UmbrellaRitaAgentConnectionSecret = "umbrella-rita-agent-connection-000000000"
 	// UmbrellaRitaMembershipID is from fixtures/memberships.
 	UmbrellaRitaMembershipID = 10
 	// UmbrellaRitaPersonalTokenID is from fixtures/api_tokens.
@@ -5219,14 +5219,14 @@ const (
 	VehementAdminAdaName = "Ada"
 	// VehementAdminAdaPassword is from fixtures/users.
 	VehementAdminAdaPassword = "password"
-	// VehementAdminConnectionID is from fixtures/api_tokens.
-	VehementAdminConnectionID = 7611
-	// VehementAdminConnectionName is from fixtures/api_tokens.
-	VehementAdminConnectionName = "Fixture Connector"
-	// VehementAdminConnectionPrefix is from fixtures/api_tokens.
-	VehementAdminConnectionPrefix = "vehadaconn01"
-	// VehementAdminConnectionSecret is from fixtures/api_tokens.
-	VehementAdminConnectionSecret = "vehement-admin-connection-secret-0000000"
+	// VehementAdminAgentConnectionID is from fixtures/api_tokens.
+	VehementAdminAgentConnectionID = 7611
+	// VehementAdminAgentConnectionName is from fixtures/api_tokens.
+	VehementAdminAgentConnectionName = "Fixture Connector"
+	// VehementAdminAgentConnectionPrefix is from fixtures/api_tokens.
+	VehementAdminAgentConnectionPrefix = "vehadaconn01"
+	// VehementAdminAgentConnectionSecret is from fixtures/api_tokens.
+	VehementAdminAgentConnectionSecret = "vehement-admin-agent-connection-00000000"
 	// VehementAdminMembershipID is from fixtures/memberships.
 	VehementAdminMembershipID = 7601
 	// VehementAdminPersonalTokenID is from fixtures/api_tokens.
@@ -5241,14 +5241,14 @@ const (
 	VehementCollectKey = "omck_test_vehement_collect_key"
 	// VehementID is from fixtures/workspaces.
 	VehementID = 91
-	// VehementMemberConnectionID is from fixtures/api_tokens.
-	VehementMemberConnectionID = 7612
-	// VehementMemberConnectionName is from fixtures/api_tokens.
-	VehementMemberConnectionName = "Fixture Connector"
-	// VehementMemberConnectionPrefix is from fixtures/api_tokens.
-	VehementMemberConnectionPrefix = "vehmelconn01"
-	// VehementMemberConnectionSecret is from fixtures/api_tokens.
-	VehementMemberConnectionSecret = "vehement-member-connection-secret-000000"
+	// VehementMemberAgentConnectionID is from fixtures/api_tokens.
+	VehementMemberAgentConnectionID = 7612
+	// VehementMemberAgentConnectionName is from fixtures/api_tokens.
+	VehementMemberAgentConnectionName = "Fixture Connector"
+	// VehementMemberAgentConnectionPrefix is from fixtures/api_tokens.
+	VehementMemberAgentConnectionPrefix = "vehmelconn01"
+	// VehementMemberAgentConnectionSecret is from fixtures/api_tokens.
+	VehementMemberAgentConnectionSecret = "vehement-member-agent-connection-0000000"
 	// VehementMemberMelEmail is from fixtures/users.
 	VehementMemberMelEmail = "mel@vehement.test"
 	// VehementMemberMelID is from fixtures/users.
@@ -5273,14 +5273,14 @@ const (
 	VehementMemberRefreshToken = "vehement-member-refresh-token"
 	// VehementName is from fixtures/workspaces.
 	VehementName = "Vehement"
-	// VehementOwnerConnectionID is from fixtures/api_tokens.
-	VehementOwnerConnectionID = 7610
-	// VehementOwnerConnectionName is from fixtures/api_tokens.
-	VehementOwnerConnectionName = "Fixture Connector"
-	// VehementOwnerConnectionPrefix is from fixtures/api_tokens.
-	VehementOwnerConnectionPrefix = "vehvalconn01"
-	// VehementOwnerConnectionSecret is from fixtures/api_tokens.
-	VehementOwnerConnectionSecret = "vehement-owner-connection-secret-0000000"
+	// VehementOwnerAgentConnectionID is from fixtures/api_tokens.
+	VehementOwnerAgentConnectionID = 7610
+	// VehementOwnerAgentConnectionName is from fixtures/api_tokens.
+	VehementOwnerAgentConnectionName = "Fixture Connector"
+	// VehementOwnerAgentConnectionPrefix is from fixtures/api_tokens.
+	VehementOwnerAgentConnectionPrefix = "vehvalconn01"
+	// VehementOwnerAgentConnectionSecret is from fixtures/api_tokens.
+	VehementOwnerAgentConnectionSecret = "vehement-owner-agent-connection-00000000"
 	// VehementOwnerMembershipID is from fixtures/memberships.
 	VehementOwnerMembershipID = 7600
 	// VehementOwnerRefreshID is from fixtures/oauth_refresh_tokens.

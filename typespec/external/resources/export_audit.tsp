@@ -20,7 +20,7 @@ model ExportAuditRow {
   /** Display name of the actor when the entry was written */
   actor_name: string | null;
 
-  /** What the actor acted with: `session`, `personal_token`, `connection` or `api_token`; absent for the system, Staff and work the server does for a User */
+  /** What the actor acted with: `session`, `personal_token`, `agent_connection` or `api_token`; absent for the system, Staff and work the server does for a User */
   credential_kind: AuditCredentialKind | null;
 
   /** The id of the token the actor acted with; absent for a session */
@@ -29,11 +29,11 @@ model ExportAuditRow {
   /** Name of that token when the entry was written */
   credential_token_name: string | null;
 
-  /** A Connection's client name, as the client declared it when the entry was written */
+  /** An Agent connection's client name, as the client declared it when the entry was written */
   @untrusted
   credential_client_name: string | null;
 
-  /** The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document */
+  /** The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document */
   @untrusted
   credential_client_host: string | null;
 

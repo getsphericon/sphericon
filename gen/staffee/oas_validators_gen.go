@@ -274,7 +274,7 @@ func (s AuditCredentialKind) Validate() error {
 		return nil
 	case "personal_token":
 		return nil
-	case "connection":
+	case "agent_connection":
 		return nil
 	case "api_token":
 		return nil

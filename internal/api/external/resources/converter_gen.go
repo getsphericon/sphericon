@@ -287,8 +287,8 @@ func (c *ConverterImpl) AuthorKindToResource(source authorkind.Kind) external.Au
 	switch source {
 	case authorkind.APIToken:
 		externalapiAuthorKind = external.AuthorKindAPIToken
-	case authorkind.Connection:
-		externalapiAuthorKind = external.AuthorKindConnection
+	case authorkind.AgentConnection:
+		externalapiAuthorKind = external.AuthorKindAgentConnection
 	case authorkind.User:
 		externalapiAuthorKind = external.AuthorKindUser
 	default:

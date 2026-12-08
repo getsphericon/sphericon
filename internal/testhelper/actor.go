@@ -119,17 +119,17 @@ func (env *TestEnv) ScopedBearerFor(t *testing.T, workspaceID int64, scopes ...a
 // fixtureOAuthClientID is the anchor OAuth client of fixtures/oauth_clients.yml.
 const fixtureOAuthClientID = 1
 
-// ConnectionBearer returns the raw bearer value of a fresh Connection (ADR 0061): a token the
+// AgentConnectionBearer returns the raw bearer value of a fresh Agent connection (ADR 0061): a token the
 // fixture OAuth client was issued for the Acme Membership of the User with email, with exactly the
 // given scopes.
-func (env *TestEnv) ConnectionBearer(t *testing.T, email string, scopes ...apitokens.Scope) string {
+func (env *TestEnv) AgentConnectionBearer(t *testing.T, email string, scopes ...apitokens.Scope) string {
 	t.Helper()
-	return env.ConnectionBearerIn(t, fixtures.AcmeID, email, scopes...)
+	return env.AgentConnectionBearerIn(t, fixtures.AcmeID, email, scopes...)
 }
 
-// ConnectionBearerIn is ConnectionBearer for the Membership of the User with email in another
+// AgentConnectionBearerIn is AgentConnectionBearer for the Membership of the User with email in another
 // fixture Workspace.
-func (env *TestEnv) ConnectionBearerIn(t *testing.T, workspaceID int64, email string, scopes ...apitokens.Scope) string {
+func (env *TestEnv) AgentConnectionBearerIn(t *testing.T, workspaceID int64, email string, scopes ...apitokens.Scope) string {
 	t.Helper()
 	client := int64(fixtureOAuthClientID)
 	return env.membershipBearer(t, workspaceID, email, "Fixture Connector", &client, scopes)
@@ -139,10 +139,10 @@ func (env *TestEnv) ConnectionBearerIn(t *testing.T, workspaceID int64, email st
 // URL of its Client ID Metadata Document: "Example Agent", host agent.example.
 const metadataOAuthClientID = 2
 
-// AgentConnectionBearer is ConnectionBearer for a Connection of the client whose client id is the
+// MetadataClientBearer is AgentConnectionBearer for an Agent connection of the client whose client id is the
 // URL of its Client ID Metadata Document, so the client has a host: "Example Agent" at
 // agent.example.
-func (env *TestEnv) AgentConnectionBearer(t *testing.T, email string, scopes ...apitokens.Scope) string {
+func (env *TestEnv) MetadataClientBearer(t *testing.T, email string, scopes ...apitokens.Scope) string {
 	t.Helper()
 	client := int64(metadataOAuthClientID)
 	return env.membershipBearer(t, fixtures.AcmeID, email, "Example Agent", &client, scopes)
@@ -157,7 +157,7 @@ func (env *TestEnv) PersonalBearer(t *testing.T, email string, scopes ...apitoke
 }
 
 // membershipBearer is a token of the Membership of the User with email in the Workspace, issued to
-// the OAuth client (a Connection) or to none (a Personal token).
+// the OAuth client (an Agent connection) or to none (a Personal token).
 func (env *TestEnv) membershipBearer(t *testing.T, workspaceID int64, email, name string, client *int64, scopes []apitokens.Scope) string {
 	t.Helper()
 	m, err := env.DB.Membership.Query().

@@ -127,6 +127,50 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.Sit
 	siteapiSitePostalAddress.PostalCode = source.PostalCode
 	return siteapiSitePostalAddress
 }
+func (c *ConverterImpl) AgentConnectionToResource(source *ent.ApiToken) site.SiteAgentConnectionResource {
+	var siteapiSiteAgentConnectionResource site.SiteAgentConnectionResource
+	if source != nil {
+		siteapiSiteAgentConnectionResource.ID = site.EntityId((*source).ID)
+		siteapiSiteAgentConnectionResource.Name = (*source).Name
+		if (*source).Scopes != nil {
+			siteapiSiteAgentConnectionResource.Scopes = make([]site.ApiTokenScope, len((*source).Scopes))
+			for i := 0; i < len((*source).Scopes); i++ {
+				siteapiSiteAgentConnectionResource.Scopes[i] = site.ApiTokenScope((*source).Scopes[i])
+			}
+		}
+		var pInt64 *int64
+		if (*source).Edges.Membership != nil {
+			pInt64 = &(*source).Edges.Membership.UserID
+		}
+		if pInt64 != nil {
+			siteapiSiteAgentConnectionResource.UserId = site.EntityId(*pInt64)
+		}
+		var pString *string
+		if (*source).Edges.Membership != nil && (*source).Edges.Membership.Edges.User != nil {
+			pString = &(*source).Edges.Membership.Edges.User.Name
+		}
+		if pString != nil {
+			siteapiSiteAgentConnectionResource.UserName = *pString
+		}
+		var pString2 *string
+		if (*source).Edges.Membership != nil && (*source).Edges.Membership.Edges.User != nil {
+			pString2 = &(*source).Edges.Membership.Edges.User.Email
+		}
+		if pString2 != nil {
+			siteapiSiteAgentConnectionResource.UserEmail = site.EmailAddress(*pString2)
+		}
+		siteapiSiteAgentConnectionResource.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiSiteAgentConnectionResource
+}
+func (c *ConverterImpl) AgentConnectionsToResources(source []*ent.ApiToken) []site.SiteAgentConnectionResource {
+	var siteapiSiteAgentConnectionResourceList []site.SiteAgentConnectionResource
+	siteapiSiteAgentConnectionResourceList = make([]site.SiteAgentConnectionResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteAgentConnectionResourceList[i] = c.AgentConnectionToResource(source[i])
+	}
+	return siteapiSiteAgentConnectionResourceList
+}
 func (c *ConverterImpl) AnalyticsAutomationLinkOwnerToResource(source analyticsreport.OwnerClicks) site.SiteAnalyticsAutomationLinkOwner {
 	var siteapiSiteAnalyticsAutomationLinkOwner site.SiteAnalyticsAutomationLinkOwner
 	siteapiSiteAnalyticsAutomationLinkOwner.Kind = automationOwnerKind(source.Kind)
@@ -394,6 +438,7 @@ func (c *ConverterImpl) AttentionIntegrationSubjectToResource(source needsattent
 	siteapiSiteAttentionIntegrationSubject.Type = attentionIntegrationType(source.Type)
 	siteapiSiteAttentionIntegrationSubject.ID = site.EntityId(source.ID)
 	siteapiSiteAttentionIntegrationSubject.Name = source.Name
+	siteapiSiteAttentionIntegrationSubject.Channel = c.IntegrationChannelToResource(source.Channel)
 	return siteapiSiteAttentionIntegrationSubject
 }
 func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.Item) []site.SiteAttentionItem {
@@ -560,8 +605,8 @@ func (c *ConverterImpl) AuthorKindToResource(source authorkind.Kind) site.Author
 	switch source {
 	case authorkind.APIToken:
 		siteapiAuthorKind = site.AuthorKindAPIToken
-	case authorkind.Connection:
-		siteapiAuthorKind = site.AuthorKindConnection
+	case authorkind.AgentConnection:
+		siteapiAuthorKind = site.AuthorKindAgentConnection
 	case authorkind.User:
 		siteapiAuthorKind = site.AuthorKindUser
 	default:
@@ -1286,50 +1331,6 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 		siteapiContactExportConfirmation.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportConfirmation
-}
-func (c *ConverterImpl) ConnectionToResource(source *ent.ApiToken) site.SiteConnectionResource {
-	var siteapiSiteConnectionResource site.SiteConnectionResource
-	if source != nil {
-		siteapiSiteConnectionResource.ID = site.EntityId((*source).ID)
-		siteapiSiteConnectionResource.Name = (*source).Name
-		if (*source).Scopes != nil {
-			siteapiSiteConnectionResource.Scopes = make([]site.ApiTokenScope, len((*source).Scopes))
-			for i := 0; i < len((*source).Scopes); i++ {
-				siteapiSiteConnectionResource.Scopes[i] = site.ApiTokenScope((*source).Scopes[i])
-			}
-		}
-		var pInt64 *int64
-		if (*source).Edges.Membership != nil {
-			pInt64 = &(*source).Edges.Membership.UserID
-		}
-		if pInt64 != nil {
-			siteapiSiteConnectionResource.UserId = site.EntityId(*pInt64)
-		}
-		var pString *string
-		if (*source).Edges.Membership != nil && (*source).Edges.Membership.Edges.User != nil {
-			pString = &(*source).Edges.Membership.Edges.User.Name
-		}
-		if pString != nil {
-			siteapiSiteConnectionResource.UserName = *pString
-		}
-		var pString2 *string
-		if (*source).Edges.Membership != nil && (*source).Edges.Membership.Edges.User != nil {
-			pString2 = &(*source).Edges.Membership.Edges.User.Email
-		}
-		if pString2 != nil {
-			siteapiSiteConnectionResource.UserEmail = site.EmailAddress(*pString2)
-		}
-		siteapiSiteConnectionResource.CreatedAt = timestamp((*source).CreatedAt)
-	}
-	return siteapiSiteConnectionResource
-}
-func (c *ConverterImpl) ConnectionsToResources(source []*ent.ApiToken) []site.SiteConnectionResource {
-	var siteapiSiteConnectionResourceList []site.SiteConnectionResource
-	siteapiSiteConnectionResourceList = make([]site.SiteConnectionResource, len(source))
-	for i := 0; i < len(source); i++ {
-		siteapiSiteConnectionResourceList[i] = c.ConnectionToResource(source[i])
-	}
-	return siteapiSiteConnectionResourceList
 }
 func (c *ConverterImpl) ConsentAutomationToResource(source *ent.Automation) site.ConsentAutomation {
 	var siteapiConsentAutomation site.ConsentAutomation

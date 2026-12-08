@@ -1,4 +1,4 @@
-import { Box, Button, EmptyState, Modal, Stack } from '@mantine/core'
+import { Box, Button, EmptyState, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -182,7 +182,8 @@ function PersonalTokenCreate({
 }
 
 // PersonalTokensSection lists the Personal tokens the caller may see (their own, or everyone's with
-// members:manage, which the server decides) and mints one of the caller's own (ADR 0061).
+// members:manage, which the server decides) and mints one of the caller's own (ADR 0061). Under its
+// header a line says whose a Personal token is and when it ends (ADR 0220).
 export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
@@ -208,6 +209,9 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
       <PageHeader order={4} title={t(($) => $.settings.personalTokens.title)}>
         <AddButton label={t(($) => $.settings.personalTokens.add)} onClick={openCreate} />
       </PageHeader>
+      <Text c="dimmed" size="sm" mb="sm">
+        {t(($) => $.settings.personalTokens.whose)}
+      </Text>
       <Stack>
         <TableRefresh
           queryKey={sitePersonalTokensListOptions({ path: { workspaceId } }).queryKey}

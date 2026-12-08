@@ -152,10 +152,10 @@ type CredentialKind string
 
 // CredentialKind values.
 const (
-	CredentialKindSession       CredentialKind = "session"
-	CredentialKindPersonalToken CredentialKind = "personal_token"
-	CredentialKindConnection    CredentialKind = "connection"
-	CredentialKindAPIToken      CredentialKind = "api_token"
+	CredentialKindSession         CredentialKind = "session"
+	CredentialKindPersonalToken   CredentialKind = "personal_token"
+	CredentialKindAgentConnection CredentialKind = "agent_connection"
+	CredentialKindAPIToken        CredentialKind = "api_token"
 )
 
 func (ck CredentialKind) String() string {
@@ -165,7 +165,7 @@ func (ck CredentialKind) String() string {
 // CredentialKindValidator is a validator for the "credential_kind" field enum values. It is called by the builders before save.
 func CredentialKindValidator(ck CredentialKind) error {
 	switch ck {
-	case CredentialKindSession, CredentialKindPersonalToken, CredentialKindConnection, CredentialKindAPIToken:
+	case CredentialKindSession, CredentialKindPersonalToken, CredentialKindAgentConnection, CredentialKindAPIToken:
 		return nil
 	default:
 		return fmt.Errorf("auditentry: invalid enum value for credential_kind field: %q", ck)
@@ -309,5 +309,5 @@ func (ActorKind) Values() []string {
 
 // Values is every value of the CredentialKind enum, in the schema's order.
 func (CredentialKind) Values() []string {
-	return []string{"session", "personal_token", "connection", "api_token"}
+	return []string{"session", "personal_token", "agent_connection", "api_token"}
 }

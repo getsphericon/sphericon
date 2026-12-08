@@ -64,8 +64,8 @@ const (
 // of the object since its last approval (a Broadcast's Schedule or Send, an Automation's or a
 // Rule's Publish), with the first and the
 // last write (TimeMixin's created_at and updated_at) and approved_at, the Latch the approval stamps.
-// A User and a token are referenced while they exist and set null when they go; their names, and a
-// Connection's client's self-declared name and host, are snapshots taken at the write, so a review
+// A User and a token are referenced while they exist and set null when they go; their names, and an
+// Agent connection's client's self-declared name and host, are snapshots taken at the write, so a review
 // still names an author whose User was deleted or whose token was revoked. The entity takes
 // TimeMixin and WorkspaceMixin beside it.
 type AuthorMixin struct {
@@ -120,7 +120,7 @@ func (m AuthorMixin) Fields() []ent.Field {
 		field.String(AuthorTokenNameColumn).
 			Optional().
 			Nillable(),
-		// A Connection's client as it declared itself at the last write: its name, and the host of
+		// An Agent connection's client as it declared itself at the last write: its name, and the host of
 		// its client id when that id is the URL of a Client ID Metadata Document.
 		field.String("client_name").
 			Optional().

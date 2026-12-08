@@ -45,7 +45,7 @@ type Module struct {
 	memberships *memberships.Module
 	// defaultSendCap is the default Send cap (ADR 0146), the Send cap the first Workspace starts with.
 	defaultSendCap *suspension.DefaultSendCap
-	// tokens revokes the User's Personal tokens and Connections, and factors clears their Second
+	// tokens revokes the User's Personal tokens and Agent connections, and factors clears their Second
 	// factor and Passkeys, when the first proof of an address drops them (ADR 0170); factors also
 	// says whether a User signing in through a provider has a Second factor due (ADR 0020).
 	tokens  *apitokens.Module

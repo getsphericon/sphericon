@@ -102,7 +102,7 @@ func TestMetadataDocumentClientCompletesTheAuthorizationCodeFlow(t *testing.T) {
 	assert.NotNil(t, stored.MetadataExpiresAt)
 	minted, err := env.DB.Scoped(fixtures.AcmeID).ApiToken().Query().Where(apitoken.Name("Claude"), apitoken.MembershipIDNotNil()).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, &stored.ID, minted.OauthClientID, "the Connection is the metadata client's")
+	assert.Equal(t, &stored.ID, minted.OauthClientID, "the Agent connection is the metadata client's")
 }
 
 func TestMetadataDocumentClientIsRefusedWhenTheDocumentIsWrong(t *testing.T) {

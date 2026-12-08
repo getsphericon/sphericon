@@ -14,10 +14,10 @@ import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceI
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
 import { DOCS_URL, SDK_SOURCE_URL } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
+import { DomainsNote } from './DomainsNote.tsx'
 import { IdentitySecretSection } from './IdentitySecretSection.tsx'
 import { LinkIdentitySection } from './LinkIdentitySection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
-import { TrackingDomainSection } from './TrackingDomainSection.tsx'
 
 // InstallStatus polls the events feed and tells the user whether their tracker
 // is connected yet. Accurate only because the dashboard no longer self-tracks
@@ -150,8 +150,11 @@ function SendEvents() {
 
 // TrackerSetup builds the snippet and the test command on the host the Workspace's tracking is
 // served on (ADR 0071): its current Tracking domain while that serves, the Instance's tracker origin
-// otherwise (and while the list loads or fails, or when the Instance offers no Tracking domains).
+// otherwise (and while the list loads or fails, or when the Instance offers no Tracking domains). The
+// Tracking domain itself is set up on Domains (ADR 0220), which the page links to while the Instance
+// offers one.
 function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const { t } = useTranslation()
   const domainsQuery = useQuery({
     ...siteTrackingDomainsListOptions({ path: { workspaceId: workspace.id } }),
     enabled: Boolean(workspace.trackingTarget),
@@ -169,7 +172,9 @@ function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }) {
       <TestEvent collectKey={workspace.collectKey} trackerUrl={trackerUrl} />
       {can(workspace, 'tokens:manage') && <IdentitySecretSection workspaceId={workspace.id} />}
       <LinkIdentitySection workspace={workspace} />
-      <TrackingDomainSection workspace={workspace} />
+      {workspace.trackingTarget ? (
+        <DomainsNote workspaceId={workspace.id} note={t(($) => $.settings.domainsNote.tracking)} />
+      ) : null}
       <SendEvents />
     </Stack>
   )

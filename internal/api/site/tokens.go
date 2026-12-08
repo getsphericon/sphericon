@@ -6,7 +6,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
-// SiteTokensList returns the workspace's API tokens (Connections are listed apart, ADR 0061); a
+// SiteTokensList returns the workspace's API tokens (Agent connections are listed apart, ADR 0061); a
 // revoked one stays listed, marked by its revoked_at.
 func (h *Handlers) SiteTokensList(ctx context.Context, _ siteapi.SiteTokensListParams) ([]siteapi.SiteApiTokenResource, error) {
 	scoped := workspaceScope(ctx)

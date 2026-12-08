@@ -27,16 +27,39 @@ beforeEach(() => {
   )
 })
 
+test('the entries are flat, in the order of first setup, each at its own path', async () => {
+  const { screen } = await renderWithRouter(<SettingsNavbar workspaceId="1" />)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Privacy requests', exact: true }))
+    .toBeInTheDocument()
+  await expectAccessible()
+  const links = screen.getByRole('link').elements()
+  expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+    ['Back to workspace', '/workspaces/1'],
+    ['General', '/workspaces/1/settings'],
+    ['Team', '/workspaces/1/settings/team'],
+    ['Email', '/workspaces/1/settings/email'],
+    ['Domains', '/workspaces/1/settings/domains'],
+    ['SMS', '/workspaces/1/settings/sms'],
+    ['Telegram', '/workspaces/1/settings/telegram'],
+    ['Tracking', '/workspaces/1/settings/tracking'],
+    ['AI agents', '/workspaces/1/settings/ai-agents'],
+    ['API access', '/workspaces/1/settings/api-keys'],
+    ['Webhooks', '/workspaces/1/settings/webhooks'],
+    ['Security', '/workspaces/1/settings/security'],
+    ['Audit log', '/workspaces/1/settings/audit-log'],
+    ['Privacy requests', '/workspaces/1/settings/privacy'],
+  ])
+  expect(screen.getByRole('heading').elements()).toEqual([])
+})
+
 test('General is not current on a page under settings', async () => {
   const { screen } = await renderWithRouter(
     <SettingsNavbar workspaceId="1" />,
     routeMount(teamRoute, { workspaceId: '1' }),
   )
 
-  await expect
-    .element(screen.getByRole('link', { name: 'Channels', exact: true }))
-    .toHaveAttribute('href', '/workspaces/1/settings/channels')
-  await expectAccessible()
   await expect
     .element(screen.getByRole('link', { name: 'Team', exact: true }))
     .toHaveAttribute('aria-current', 'page')

@@ -524,7 +524,7 @@ export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
  */
 export type AuditCredential = {
   /**
-   * What the actor acted with; a Personal token and a Connection act as their User
+   * What the actor acted with; a Personal token and an Agent connection act as their User
    */
   kind: AuditCredentialKind;
   /**
@@ -536,11 +536,11 @@ export type AuditCredential = {
    */
   tokenName: string | null;
   /**
-   * A Connection's client name, as the client declared it when the entry was written; null for any other credential
+   * An Agent connection's client name, as the client declared it when the entry was written; null for any other credential
    */
   clientName: string | null;
   /**
-   * The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential
+   * The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential
    */
   clientHost: string | null;
 };
@@ -551,7 +551,7 @@ export type AuditCredential = {
 export const AuditCredentialKind = {
   SESSION: 'session',
   PERSONAL_TOKEN: 'personal_token',
-  CONNECTION: 'connection',
+  AGENT_CONNECTION: 'agent_connection',
   API_TOKEN: 'api_token'
 } as const;
 
@@ -644,7 +644,7 @@ export type Author = {
    */
   kind: AuthorKind;
   /**
-   * The User: a User in the app, the User of a Personal token or of a Connection; absent for the Workspace's API token
+   * The User: a User in the app, the User of a Personal token or of an Agent connection; absent for the Workspace's API token
    */
   user?: AuthorUser;
   /**
@@ -652,7 +652,7 @@ export type Author = {
    */
   token?: AuthorToken;
   /**
-   * The client of a Connection; absent for any other kind
+   * The client of an Agent connection; absent for any other kind
    */
   client?: AuthorClient;
   /**
@@ -666,7 +666,7 @@ export type Author = {
 };
 
 /**
- * A Connection's client as it declared itself at the author's last write: nothing in it is checked
+ * An Agent connection's client as it declared itself at the author's last write: nothing in it is checked
  */
 export type AuthorClient = {
   /**
@@ -685,7 +685,7 @@ export type AuthorClient = {
 export const AuthorKind = {
   USER: 'user',
   API_TOKEN: 'api_token',
-  CONNECTION: 'connection'
+  AGENT_CONNECTION: 'agent_connection'
 } as const;
 
 /**
@@ -694,7 +694,7 @@ export const AuthorKind = {
 export type AuthorKind = typeof AuthorKind[keyof typeof AuthorKind];
 
 /**
- * The token an author wrote with: an API token, a Personal token or a Connection
+ * The token an author wrote with: an API token, a Personal token or an Agent connection
  */
 export type AuthorToken = {
   /**
@@ -1150,7 +1150,7 @@ export type AutomationSkippedCounts = {
    */
   missed: number;
   /**
-   * Occurrences of a date Trigger whose date was set through a Connection without mcp:send, which
+   * Occurrences of a date Trigger whose date was set through an Agent connection without mcp:send, which
    * enroll no one while it stays so; a later write of another value without the mark may still enroll the same
    * occurrence within 24 hours, which then counts as entered too
    */
@@ -5386,7 +5386,7 @@ export type ExportAuditRow = {
    */
   actor_name: string | null;
   /**
-   * What the actor acted with: `session`, `personal_token`, `connection` or `api_token`; absent for the system, Staff and work the server does for a User
+   * What the actor acted with: `session`, `personal_token`, `agent_connection` or `api_token`; absent for the system, Staff and work the server does for a User
    */
   credential_kind: AuditCredentialKind | null;
   /**
@@ -5398,11 +5398,11 @@ export type ExportAuditRow = {
    */
   credential_token_name: string | null;
   /**
-   * A Connection's client name, as the client declared it when the entry was written
+   * An Agent connection's client name, as the client declared it when the entry was written
    */
   credential_client_name: string | null;
   /**
-   * The host of a Connection client's id, known only when that id is the URL of a Client ID Metadata Document
+   * The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document
    */
   credential_client_host: string | null;
   /**
@@ -8434,7 +8434,7 @@ export type SigningSecret = string;
  * active enrollments, or 10 begun in a day). An occurrence of a date Trigger (ADR 0126) is skipped as
  * `active_enrollment` (an enrollment of the contact was active at its moment), `missed` (it was
  * reached 24 hours late or more while its date was already set at its moment) or `send_locked` (its
- * date was set through a Connection without mcp:send; a later write of another value without the mark may
+ * date was set through an Agent connection without mcp:send; a later write of another value without the mark may
  * still enroll it within 24 hours).
  */
 export const SkippedEntryReason = {
@@ -8460,7 +8460,7 @@ export const SkippedEntryReason = {
  * active enrollments, or 10 begun in a day). An occurrence of a date Trigger (ADR 0126) is skipped as
  * `active_enrollment` (an enrollment of the contact was active at its moment), `missed` (it was
  * reached 24 hours late or more while its date was already set at its moment) or `send_locked` (its
- * date was set through a Connection without mcp:send; a later write of another value without the mark may
+ * date was set through an Agent connection without mcp:send; a later write of another value without the mark may
  * still enroll it within 24 hours).
  */
 export type SkippedEntryReason = typeof SkippedEntryReason[keyof typeof SkippedEntryReason];

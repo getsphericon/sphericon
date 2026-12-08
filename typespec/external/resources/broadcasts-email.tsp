@@ -67,7 +67,7 @@ interface BroadcastsEmail {
     | EmailBroadcastResource
     | Problem;
 
-  /** Send a rendered preview of an email broadcast with sample merge data to the address given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The answer names the From address the preview went out from, and whether a Test inbox captured it. Through a Connection without mcp:send, only to the email address of the User the Connection acts for: another address is refused with 422 (ADR 0132). */
+  /** Send a rendered preview of an email broadcast with sample merge data to the address given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The answer names the From address the preview went out from, and whether a Test inbox captured it. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address is refused with 422 (ADR 0132). */
   @post
   @route("/{id}/test-send")
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])

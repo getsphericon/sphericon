@@ -774,7 +774,7 @@ const workspaceToken: Author = {
 }
 
 const agent = (host: string | null): Author => ({
-  kind: 'connection',
+  kind: 'agent_connection',
   user: { id: testId(5), name: 'Lena Park' },
   token: { id: testId(6), name: 'Example Agent' },
   client: { name: 'Example Agent', host },
@@ -814,7 +814,7 @@ test('scheduling shows the review beside the count, a new host marked, and still
   const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
   await expect.element(dialog.getByText(/37 recipients/)).toBeVisible()
   const authors = dialog.getByRole('list', { name: 'Authors' })
-  await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expect.element(authors.getByText('Agent connection acting for Lena Park')).toBeVisible()
   await expect.element(authors.getByText('Example Agent', { exact: true })).toBeVisible()
   await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
@@ -838,7 +838,7 @@ test('scheduling shows the review beside the count, a new host marked, and still
   await expect.poll(() => bodies).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
 })
 
-// A Connection whose client declared no host says so, and a link whose host a merge tag decides
+// An Agent connection whose client declared no host says so, and a link whose host a merge tag decides
 // shows the URL exactly as it was written.
 test('the review shows a client with no host and a per-recipient link as written', async () => {
   serveDraft()

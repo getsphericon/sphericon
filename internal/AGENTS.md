@@ -290,9 +290,9 @@ Clients are the generated ogen clients (`siteapi.Client`, `externalapi.Client`,
 can be injected there later. Do not mint JWTs, hash tokens, or build security sources or
 clients in a test: ask the env for an actor. For a raw bearer (raw HTTP or MCP) use
 `env.ScopedBearer(t, scopes...)`, or `env.ScopedBearerFor(t, fixtures.GlobexID, scopes...)`
-for another tenant; `env.ConnectionBearer(t, email, scopes...)` and `env.PersonalBearer(t, email,
-scopes...)` for a Connection and a Personal token of an Acme User, `env.AgentConnectionBearer(t, email,
-scopes...)` for a Connection of the client with a host ("Example Agent", agent.example). Such helpers may persist a token with explicit scopes, but only
+for another tenant; `env.AgentConnectionBearer(t, email, scopes...)` and `env.PersonalBearer(t, email,
+scopes...)` for an Agent connection and a Personal token of an Acme User, `env.MetadataClientBearer(t, email,
+scopes...)` for an Agent connection of the client with a host ("Example Agent", agent.example). Such helpers may persist a token with explicit scopes, but only
 through the production hash/generate functions.
 `env.MCPClient(t, bearer)` connects an MCP session.
 A test of the raw HTTP surface (a header, a redirect, a cookie) builds its request and sends it
