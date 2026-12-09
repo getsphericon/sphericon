@@ -77,6 +77,10 @@ await identify({ email: 'ada@example.com', subjectId: 'user_42', traits: { first
 | `reset()`                                                           | Call on sign-out: forgets the identity token and starts a new visitor id.                                                       |
 | `telegramStartLink()`                                               | A Telegram start link for the current visitor, or `null` when the workspace has no default Telegram bot.                        |
 
+Every function, its parameters and the fields of its types are in the
+[browser SDK reference](https://getsphericon.com/docs/sdk/analytics/), generated from this
+package's doc comments.
+
 Every function is safe to import during server-side rendering: on the server it does nothing.
 Calls made before `initTracking` wait in the same `_omq` queue the script uses.
 
@@ -91,5 +95,6 @@ Calls made before `initTracking` wait in the same `_omq` queue the script uses.
 ## Working on the package
 
 The collect client under `src/generated/` is generated from `openapi/collect.openapi.json` by
-`mise run generate`; never edit it by hand. `pnpm build:tracker` at the repository root builds
+`mise run generate`, and so is `api.typedoc.json`, the reference the documentation site renders,
+from the doc comments of `src/index.ts`; never edit them by hand. `pnpm build:tracker` at the repository root builds
 `dist/t.js`, the script the instance serves.
