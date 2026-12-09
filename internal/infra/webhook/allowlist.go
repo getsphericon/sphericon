@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 	"unicode"
+
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 )
 
 // Allowlist names the internal host:port pairs an outbound call may reach although the
@@ -64,6 +66,7 @@ func NewClientAllowing(timeout time.Duration, allow Allowlist) Doer {
 	}
 	return allowingDoer{allow: allow, hardened: hardened, plain: &http.Client{
 		Timeout:       timeout,
+		Transport:     httptelemetry.NewPrivateDestinationTransport(nil),
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}
 }

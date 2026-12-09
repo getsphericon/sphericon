@@ -15,7 +15,6 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
-	"sync"
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
@@ -185,29 +184,14 @@ func New(cfg Config, client *http.Client, flows *FlowCodec) *Providers {
 			},
 		}
 		if entry.Endpoints.Issuer != "" {
-			keys := &lazyKeys{url: entry.Endpoints.JWKSURL, http: client}
+			// The shared key set owns its context for the lifetime of the provider,
+			// so refreshes start their own trace.
+			keys := oidc.NewRemoteKeySet(oidc.ClientContext(context.Background(), client), entry.Endpoints.JWKSURL)
 			live.verifier = oidc.NewVerifier(entry.Endpoints.Issuer, keys, &oidc.Config{ClientID: c.ClientID})
 		}
 		p.live = append(p.live, live)
 	}
 	return p
-}
-
-// lazyKeys is the provider's signing keys, fetched from its JWKS URL on first use and cached
-// by go-oidc's remote key set. The set outlives the request that first needs it, so it is
-// built from that request's context without its cancellation.
-type lazyKeys struct {
-	url  string
-	http *http.Client
-	once sync.Once
-	keys *oidc.RemoteKeySet
-}
-
-func (l *lazyKeys) VerifySignature(ctx context.Context, jwt string) ([]byte, error) {
-	l.once.Do(func() {
-		l.keys = oidc.NewRemoteKeySet(oidc.ClientContext(context.WithoutCancel(ctx), l.http), l.url)
-	})
-	return l.keys.VerifySignature(ctx, jwt)
 }
 
 // SealFlow wraps a started flow for the browser's cookie, valid for FlowTTL.

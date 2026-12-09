@@ -6,9 +6,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-
 	"github.com/XSAM/otelsql"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5/stdlib"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 
@@ -21,18 +22,31 @@ const (
 	PoolRiver = "river"
 )
 
-// ConfigurePool applies the DB_* limits to the database/sql pool so the app
-// never opens unbounded Postgres connections.
-func ConfigurePool(sqlDB *sql.DB, p config.DBPool) {
+// OpenSQLDB opens the application's database/sql pool with the configured connection limits.
+func OpenSQLDB(url string, p config.DBPool) (*sql.DB, error) {
+	sqlDB, err := openTracedSQLDB(url)
+	if err != nil {
+		return nil, err
+	}
 	sqlDB.SetMaxOpenConns(p.MaxOpenConns)
 	sqlDB.SetMaxIdleConns(p.MaxIdleConns)
 	sqlDB.SetConnMaxLifetime(p.ConnMaxLifetime)
+	return sqlDB, nil
+}
+
+func openTracedSQLDB(url string) (*sql.DB, error) {
+	cfg, err := pgx.ParseConfig(url)
+	if err != nil {
+		return nil, err
+	}
+	cfg.Tracer = newQueryTracer()
+	return stdlib.OpenDB(*cfg), nil
 }
 
 // OpenRiverDB opens the river pool: a database/sql pool of its own, capped at
 // SPHERICON_RIVER_DB_MAX_CONNS, so job workers can never starve the API's pool.
 func OpenRiverDB(url string, p config.DBPool) (*sql.DB, error) {
-	riverDB, err := sql.Open("pgx", url)
+	riverDB, err := openTracedSQLDB(url)
 	if err != nil {
 		return nil, err
 	}
@@ -51,6 +65,7 @@ func OpenRiverListener(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	if err != nil {
 		return nil, err
 	}
+	cfg.ConnConfig.Tracer = newQueryTracer()
 	cfg.MaxConns = 1
 	return pgxpool.NewWithConfig(ctx, cfg)
 }

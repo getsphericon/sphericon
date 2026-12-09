@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/wneessen/go-mail"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/licensekey"
@@ -45,7 +46,7 @@ func DefaultSeams() Seams {
 	return Seams{
 		Now:       time.Now,
 		DialSMTP:  dialSMTP,
-		HTTP:      &http.Client{Timeout: httpTimeout},
+		HTTP:      &http.Client{Transport: otelhttp.NewTransport(nil), Timeout: httpTimeout},
 		LookupTXT: net.DefaultResolver.LookupTXT,
 	}
 }

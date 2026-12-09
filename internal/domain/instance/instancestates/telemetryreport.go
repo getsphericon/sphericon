@@ -2,7 +2,10 @@ package instancestates
 
 import (
 	"context"
+	"net/http"
 	"time"
+
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
 	"github.com/getsphericon/sphericon/ent"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
@@ -15,6 +18,11 @@ const (
 	// reportTimeout bounds one send; there is no retry beyond the next cycle.
 	reportTimeout = 5 * time.Second
 )
+
+// NewTelemetryReceiver builds the client that submits the Instance's Telemetry report.
+func NewTelemetryReceiver(url string) (*telemetryapi.Client, error) {
+	return telemetryapi.NewClient(url, telemetryapi.WithClient(&http.Client{Transport: otelhttp.NewTransport(nil)}))
+}
 
 // reportDue is whether a report is due at now. The first one goes out once the Instance's
 // offset (ReportOffset) has passed since its notice was acknowledged (never at the first tick).

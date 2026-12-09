@@ -17,6 +17,7 @@ import (
 	"github.com/doyensec/safeurl"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
@@ -54,7 +55,9 @@ func NewClient(timeout time.Duration) Doer {
 			return http.ErrUseLastResponse // surface the 3xx; never follow it
 		}).
 		Build()
-	return safeurl.Client(cfg)
+	client := safeurl.Client(cfg)
+	client.Client.Transport = httptelemetry.NewPrivateDestinationTransport(client.Client.Transport)
+	return client
 }
 
 // Send signs the body with the endpoint secret (Standard Webhooks scheme) and

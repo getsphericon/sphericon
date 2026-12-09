@@ -80,7 +80,7 @@ var fakeSigninKey = sync.OnceValues(func() (*rsa.PrivateKey, error) {
 })
 
 // NewFakeSignin starts the fake and stops it when the test ends.
-func NewFakeSignin(t *testing.T) *FakeSignin {
+func NewFakeSignin(t *testing.T, observe ...func(*http.Request)) *FakeSignin {
 	t.Helper()
 	key, err := fakeSigninKey()
 	require.NoError(t, err)
@@ -89,7 +89,12 @@ func NewFakeSignin(t *testing.T) *FakeSignin {
 	f.mux.HandleFunc("GET /keys", f.keys)
 	f.mux.HandleFunc("GET /user", f.githubUser)
 	f.mux.HandleFunc("GET /user/emails", f.githubEmails)
-	f.Server = httptest.NewServer(f.mux)
+	f.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for _, listener := range observe {
+			listener(r)
+		}
+		f.mux.ServeHTTP(w, r)
+	}))
 	t.Cleanup(f.Server.Close)
 	return f
 }

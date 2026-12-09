@@ -1,12 +1,12 @@
 // Package logging builds the application's structured logger (log/slog) and
-// carries the request id and the correlation id through context.
+// adds IDs from context to each log record.
 //
 // Wiring model: the process installs one configured logger as slog.Default via
 // Setup, so every subsystem that already logs through slog (river and the HTTP
 // handlers) shares the same level, format,
 // and sink without threading a *slog.Logger through every constructor. Request
 // scoping is done via context: a line logged with slog's *Context functions is
-// tagged with the ids its context carries (WithRequestID, WithCorrelationID).
+// tagged with the request, correlation, trace and span IDs its context carries.
 package logging
 
 import (
@@ -21,11 +21,12 @@ import (
 	"github.com/lmittmann/tint"
 	"github.com/riverqueue/river/riverlog"
 	slogctx "github.com/veqryn/slog-context"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // New builds a logger from config, writing to w: a coloured, human-readable handler for
 // LogFormat "text" (dev), otherwise structured JSON (prod), from the configured level up. Every
-// line logged with a context is tagged with the request id and the correlation id it carries,
+// line logged with a context is tagged with the IDs it carries,
 // and a line logged with a running job's context is also kept on the job.
 func New(cfg *config.Config, w io.Writer) *slog.Logger {
 	var handler slog.Handler
@@ -40,7 +41,7 @@ func New(cfg *config.Config, w io.Writer) *slog.Logger {
 	}))
 }
 
-// contextIDs are the attributes of the ids ctx carries: the request id and the correlation id.
+// contextIDs extracts the IDs for the request, event chain and active span from ctx.
 func contextIDs(ctx context.Context, _ time.Time, _ slog.Level, _ string) []slog.Attr {
 	var attrs []slog.Attr
 	if id, ok := RequestIDFromContext(ctx); ok && id != "" {
@@ -48,6 +49,9 @@ func contextIDs(ctx context.Context, _ time.Time, _ slog.Level, _ string) []slog
 	}
 	if id, ok := correlationIDFromContext(ctx); ok && id != "" {
 		attrs = append(attrs, slog.String("correlation_id", id))
+	}
+	if span := trace.SpanContextFromContext(ctx); span.IsValid() {
+		attrs = append(attrs, slog.String("trace_id", span.TraceID().String()), slog.String("span_id", span.SpanID().String()))
 	}
 	return attrs
 }

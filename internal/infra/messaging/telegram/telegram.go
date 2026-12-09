@@ -18,6 +18,7 @@ import (
 	"github.com/mymmrac/telego"
 	ta "github.com/mymmrac/telego/telegoapi"
 
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
@@ -102,6 +103,7 @@ func New(apiURL, token string, opts ...Option) (*Bot, error) {
 	for _, opt := range opts {
 		opt(client)
 	}
+	client.Transport = httptelemetry.NewPrivateURLTransport(client.Transport)
 	b, err := telego.NewBot(token,
 		telego.WithAPIServer(strings.TrimRight(apiURL, "/")),
 		telego.WithHTTPClient(client),

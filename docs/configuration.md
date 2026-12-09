@@ -14,8 +14,11 @@ Two variables are read apart from the list below:
   `development` and `test` for a checkout's dev stack and the test suites.
   It changes no default; `development` and `test` relax production-only behaviour such as the
   development License key, and the release image sets `production`.
-- `OTEL_CONFIG_FILE`: the path of an OpenTelemetry declarative configuration file (YAML), which says
-  where traces, metrics and logs are exported. Unset, nothing is exported over OTLP.
+- `OTEL_CONFIG_FILE` points to an OpenTelemetry declarative configuration file (YAML) for exporting
+  traces and metrics. The [example configuration](otel.example.yaml) sends both over OTLP/HTTP to a
+  local collector at `http://localhost:4318`. To use a different collector, set
+  `OTEL_EXPORTER_OTLP_ENDPOINT` to its base URL without a trailing slash. OTLP export is off when
+  `OTEL_CONFIG_FILE` is unset. Logs go to stdout.
 
 <!-- The list between the envdoc markers is generated from the `env` tags and doc comments of
 config.Environment: change the code and run `mise run generate:configdoc`, never edit it by hand. -->
@@ -197,8 +200,8 @@ stops the start.
 start.
  - `OTEL_SERVICE_NAME` (default: `sphericon`) - The `service.name` reported on OpenTelemetry traces and metrics. The export destinations come
 from the declarative configuration file `OTEL_CONFIG_FILE` names.
- - `SPHERICON_METRICS_ADDR` - The `host:port` of the opt-in Prometheus listener. Empty runs none; the public port never
-serves `/metrics` (ADR 0025). Give it a port other than `PORT`.
+ - `SPHERICON_METRICS_ADDR` - The `host:port` of the opt-in Prometheus listener (ADR 0018). Leave it empty to disable
+the listener. Give it a port other than `PORT`.
  - `SPHERICON_DNS_ADDR` - The `host:port` of a DNS server that verifies Sending domains and Join domains instead of the
 host's resolver, for a development stack that publishes its own records. Leave it empty in
 production.

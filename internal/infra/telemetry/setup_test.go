@@ -5,7 +5,6 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
@@ -13,6 +12,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/propagation"
+	metricspb "go.opentelemetry.io/proto/otlp/collector/metrics/v1"
+	tracepb "go.opentelemetry.io/proto/otlp/collector/trace/v1"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
@@ -102,43 +105,102 @@ func TestReleaseAvailableGaugeFollowsTheCachedResult(t *testing.T) {
 	assert.NotContains(t, body, "sphericon_release_available{")
 }
 
-// With OTEL_CONFIG_FILE naming an OTLP exporter, traces and metrics push to it and shutdown
-// flushes both.
-func TestSetupWithOTLPPush(t *testing.T) {
+func TestDocumentedOTelConfigExportsTracesAndMetrics(t *testing.T) {
 	testhelper.IsolateOtel(t)
 
-	var hits atomic.Int64
-	collector := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		hits.Add(1)
-		w.WriteHeader(http.StatusOK)
-	}))
+	var receivedTraces atomic.Pointer[tracepb.ExportTraceServiceRequest]
+	var receivedMetrics atomic.Pointer[metricspb.ExportMetricsServiceRequest]
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /v1/traces", func(w http.ResponseWriter, r *http.Request) {
+		payload := new(tracepb.ExportTraceServiceRequest)
+		if decodeOTLP(w, r, payload) {
+			receivedTraces.Store(payload)
+		}
+	})
+	mux.HandleFunc("POST /v1/metrics", func(w http.ResponseWriter, r *http.Request) {
+		payload := new(metricspb.ExportMetricsServiceRequest)
+		if decodeOTLP(w, r, payload) {
+			receivedMetrics.Store(payload)
+		}
+	})
+	collector := httptest.NewServer(mux)
 	t.Cleanup(collector.Close)
-	file := filepath.Join(t.TempDir(), "otel.yaml")
-	require.NoError(t, os.WriteFile(file, []byte(`file_format: "1.0"
-tracer_provider:
-  processors:
-    - simple:
-        exporter:
-          otlp_http:
-            endpoint: `+collector.URL+`/v1/traces
-meter_provider:
-  readers:
-    - periodic:
-        interval: 100000
-        exporter:
-          otlp_http:
-            endpoint: `+collector.URL+`/v1/metrics
-`), 0o600))
-	t.Setenv("OTEL_CONFIG_FILE", file)
+	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", collector.URL)
+	t.Setenv("OTEL_CONFIG_FILE", filepath.Join("..", "..", "..", "docs", "otel.example.yaml"))
 
 	ctx := t.Context()
 	stop, err := setup(telemetry.BuildInfo{})(ctx)
 	require.NoError(t, err)
 
-	_, span := otel.Tracer("test").Start(ctx, "work")
-	assert.True(t, span.SpanContext().IsValid(), "a real tracer provider is installed by the config file")
+	tracer := otel.Tracer("test")
+	_, span := tracer.Start(ctx, "work")
 	span.End()
+	parent := otel.GetTextMapPropagator().Extract(ctx, propagation.MapCarrier{
+		"traceparent": "00-1234567890abcdef1234567890abcdef-1234567890abcdef-00",
+	})
+	_, child := tracer.Start(parent, "unsampled child")
+	child.End()
+	childSampled := child.SpanContext().IsSampled()
+	assert.False(t, childSampled, "the sampler follows an unsampled remote parent")
+
+	t.Run("Prometheus scrape", func(t *testing.T) {
+		base := serveMetrics(t)
+		code, body := testhelper.HTTPGet(t, base+"/metrics")
+		assert.Equal(t, http.StatusOK, code)
+		assert.Contains(t, body, "sphericon_build_info")
+	})
 
 	require.NoError(t, stop(ctx))
-	assert.Positive(t, hits.Load(), "shutdown flushed spans/metrics to the collector")
+	traceID := span.SpanContext().TraceID()
+	spans := exportedTraces(receivedTraces.Load())
+	assert.Equal(t, traceID[:], spans["work"])
+	assert.NotContains(t, spans, "unsampled child")
+	gauges := exportedGauges(receivedMetrics.Load())
+	assert.Equal(t, int64(1), gauges["sphericon_build_info"])
+}
+
+func decodeOTLP(w http.ResponseWriter, r *http.Request, payload proto.Message) bool {
+	const contentType = "application/x-protobuf"
+	if r.Header.Get("Content-Type") != contentType {
+		http.Error(w, "expected an OTLP protobuf payload", http.StatusUnsupportedMediaType)
+		return false
+	}
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return false
+	}
+	if err := proto.Unmarshal(raw, payload); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return false
+	}
+	w.Header().Set("Content-Type", contentType)
+	w.WriteHeader(http.StatusOK)
+	return true
+}
+
+func exportedTraces(payload *tracepb.ExportTraceServiceRequest) map[string][]byte {
+	spans := make(map[string][]byte)
+	for _, resource := range payload.GetResourceSpans() {
+		for _, scope := range resource.GetScopeSpans() {
+			for _, span := range scope.GetSpans() {
+				spans[span.GetName()] = span.GetTraceId()
+			}
+		}
+	}
+	return spans
+}
+
+func exportedGauges(payload *metricspb.ExportMetricsServiceRequest) map[string]int64 {
+	gauges := make(map[string]int64)
+	for _, resource := range payload.GetResourceMetrics() {
+		for _, scope := range resource.GetScopeMetrics() {
+			for _, metric := range scope.GetMetrics() {
+				for _, point := range metric.GetGauge().GetDataPoints() {
+					gauges[metric.GetName()] = point.GetAsInt()
+				}
+			}
+		}
+	}
+	return gauges
 }

@@ -12,8 +12,16 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/propagation"
+	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/dkimtest"
@@ -611,4 +619,52 @@ func TestMailFrom(t *testing.T) {
 
 		assert.Error(t, err)
 	})
+}
+
+func TestSendTracesAndPropagatesTheSDKCall(t *testing.T) {
+	testhelper.IsolateOtel(t)
+	recorder := tracetest.NewSpanRecorder()
+	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+	otel.SetTracerProvider(tp)
+	reader := sdkmetric.NewManualReader()
+	mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
+	otel.SetMeterProvider(mp)
+	otel.SetTextMapPropagator(propagation.TraceContext{})
+	ctx, parent := tp.Tracer("test").Start(t.Context(), "send system email")
+	t.Cleanup(func() { parent.End() })
+
+	received := make(chan string, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		received <- r.Header.Get("Traceparent")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = fmt.Fprint(w, okBody)
+	}))
+	t.Cleanup(srv.Close)
+	_, err := build(t, srv.URL).Send(ctx, messaging.EmailMessage{
+		Unsigned: true,
+		To:       "rcpt@example.com",
+		Subject:  "Hello",
+		Text:     "plain body",
+	})
+	require.NoError(t, err)
+
+	header := testhelper.Receive(t, received, "SES received the send")
+	remote := trace.SpanContextFromContext(propagation.TraceContext{}.Extract(ctx, propagation.MapCarrier{"traceparent": header}))
+	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
+		return span.SpanContext().WithRemote(true).Equal(remote)
+	})
+	require.True(t, ok, "the received traceparent identifies a completed client span")
+	assert.Contains(t, span.Name(), "SendEmail")
+	assert.Equal(t, trace.SpanKindClient, span.SpanKind())
+	assert.Equal(t, parent.SpanContext(), span.Parent())
+
+	var metrics metricdata.ResourceMetrics
+	err = reader.Collect(ctx, &metrics)
+	require.NoError(t, err)
+	sdk, ok := lo.Find(metrics.ScopeMetrics, func(scope metricdata.ScopeMetrics) bool {
+		return scope.Scope.Name == "github.com/aws/aws-sdk-go-v2/service/sesv2"
+	})
+	require.True(t, ok, "SES records SDK metrics")
+	hasDuration := lo.ContainsBy(sdk.Metrics, func(metric metricdata.Metrics) bool { return metric.Name == "client.call.duration" })
+	assert.True(t, hasDuration)
 }

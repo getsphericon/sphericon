@@ -17,6 +17,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/samber/do/v2"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"gocloud.dev/blob"
 
 	sphericon "github.com/getsphericon/sphericon"
@@ -29,7 +30,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ee/usecase/auditlogretention"
 	"github.com/getsphericon/sphericon/ent"
-	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	apicollect "github.com/getsphericon/sphericon/internal/api/collect"
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
@@ -157,9 +157,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
-
-	// The pgx driver behind database/sql.
-	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
 // Container is the dependency container of an Instance over cfg: every singleton registered,
@@ -354,11 +351,10 @@ func (u *JobsUI) Shutdown() {
 var infraPackage = do.Package(
 	do.Lazy(func(i do.Injector) (Database, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		database, err := sql.Open("pgx", cfg.DatabaseURL)
+		database, err := db.OpenSQLDB(cfg.DatabaseURL, cfg.DBPool)
 		if err != nil {
 			return Database{}, err
 		}
-		db.ConfigurePool(database, cfg.DBPool)
 		return Database{DB: database}, nil
 	}),
 	// The one builder of the Instance's ent clients, with the core's hooks and the Edition's
@@ -779,7 +775,7 @@ var identityPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		return signinprovider.New(
 			signinprovider.Config{Credentials: cfg.Signin, AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
-			&http.Client{Timeout: signinprovider.ProviderTimeout},
+			&http.Client{Transport: otelhttp.NewTransport(nil), Timeout: signinprovider.ProviderTimeout},
 			signinprovider.NewFlowCodec(cfg.JWTSecret, do.MustInvoke[Clock](i)),
 		), nil
 	}),
@@ -964,7 +960,7 @@ var sendingPackage = do.Package(
 	}),
 	// Apple's published Private Relay list, which the refresh job reads.
 	do.Lazy(func(do.Injector) (privaterelayranges.Source, error) {
-		return privaterelayranges.NewHTTPSource(), nil
+		return privaterelayranges.NewHTTPSource(privaterelayranges.RangesURL), nil
 	}),
 	// Machine engagement (ADR 0053): the detector tracking judges hits by and the refresh job
 	// keeps current.
@@ -1140,7 +1136,7 @@ var instancePackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL)
+		receiver, err := instancestates.NewTelemetryReceiver(config.TelemetryReceiverURL)
 		if err != nil {
 			return nil, err
 		}

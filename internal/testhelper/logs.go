@@ -5,6 +5,9 @@ import (
 	"log/slog"
 	"sync"
 	"testing"
+
+	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/infra/logging"
 )
 
 // Logs is what the default logger wrote while a test captured it (CaptureLogs), as slog's text
@@ -32,22 +35,21 @@ func (l *Logs) String() string {
 func CaptureLogs(t *testing.T) *Logs {
 	t.Helper()
 	logs := &Logs{}
-	capture(t, slog.NewTextHandler(logs, nil))
+	capture(t, slog.New(slog.NewTextHandler(logs, nil)))
 	return logs
 }
 
-// CaptureJSONLogs is CaptureLogs written by slog's JSON handler, the production format, for a test
-// that reads a record's level or attributes as they are shipped.
+// CaptureJSONLogs captures the production JSON logger at info level, including contextual fields.
 func CaptureJSONLogs(t *testing.T) *Logs {
 	t.Helper()
 	logs := &Logs{}
-	capture(t, slog.NewJSONHandler(logs, nil))
+	capture(t, logging.New(&config.Config{LogFormat: config.LogFormatJSON, LogLevel: slog.LevelInfo}, logs))
 	return logs
 }
 
-func capture(t *testing.T, h slog.Handler) {
+func capture(t *testing.T, logger *slog.Logger) {
 	t.Helper()
 	prev := slog.Default()
-	slog.SetDefault(slog.New(h))
+	slog.SetDefault(logger)
 	t.Cleanup(func() { slog.SetDefault(prev) })
 }

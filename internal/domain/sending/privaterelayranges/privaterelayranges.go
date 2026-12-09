@@ -28,6 +28,7 @@ import (
 
 	"github.com/gaissmai/bart"
 	agents "github.com/monperrus/crawler-user-agents"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
@@ -63,9 +64,9 @@ type HTTPSource struct {
 	client *http.Client
 }
 
-// NewHTTPSource is the source of the composition root: Apple's published URL.
-func NewHTTPSource() *HTTPSource {
-	return &HTTPSource{url: RangesURL, client: &http.Client{Timeout: 2 * time.Minute}}
+// NewHTTPSource builds an HTTP source for the published Private Relay ranges.
+func NewHTTPSource(url string) *HTTPSource {
+	return &HTTPSource{url: url, client: &http.Client{Transport: otelhttp.NewTransport(nil), Timeout: 2 * time.Minute}}
 }
 
 // Fetch implements Source.

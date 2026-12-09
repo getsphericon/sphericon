@@ -2,14 +2,12 @@ package db_test
 
 import (
 	"context"
-	"database/sql"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/stretchr/testify/assert"
@@ -30,13 +28,11 @@ func testConfig(t *testing.T) *config.Config {
 	return cfg
 }
 
-func TestConfigurePoolAppliesLimits(t *testing.T) {
+func TestOpenSQLDBAppliesLimits(t *testing.T) {
 	cfg := testConfig(t)
-	sqlDB, err := sql.Open("pgx", cfg.DatabaseURL)
+	sqlDB, err := db.OpenSQLDB(cfg.DatabaseURL, config.DBPool{MaxOpenConns: 7, MaxIdleConns: 3, ConnMaxLifetime: time.Minute})
 	require.NoError(t, err)
 	t.Cleanup(func() { cleanup.Close(sqlDB, "sqlDB") })
-
-	db.ConfigurePool(sqlDB, config.DBPool{MaxOpenConns: 7, MaxIdleConns: 3, ConnMaxLifetime: time.Minute, RiverMaxConns: 11})
 
 	assert.Equal(t, 7, sqlDB.Stats().MaxOpenConnections)
 }
@@ -56,10 +52,9 @@ func TestPoolMetricsAppearInScrape(t *testing.T) {
 	cfg := testConfig(t)
 	pool := config.DBPool{MaxOpenConns: 7, MaxIdleConns: 7, ConnMaxLifetime: time.Minute, RiverMaxConns: 11}
 
-	sqlDB, err := sql.Open("pgx", cfg.DatabaseURL)
+	sqlDB, err := db.OpenSQLDB(cfg.DatabaseURL, pool)
 	require.NoError(t, err)
 	t.Cleanup(func() { cleanup.Close(sqlDB, "sqlDB") })
-	db.ConfigurePool(sqlDB, pool)
 	riverDB, err := db.OpenRiverDB(cfg.DatabaseURL, pool)
 	require.NoError(t, err)
 	t.Cleanup(func() { cleanup.Close(riverDB, "riverDB") })
