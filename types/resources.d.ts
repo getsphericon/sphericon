@@ -2613,6 +2613,7 @@ export default interface Resources {
       "eventWindowLabel": "In the last (days)",
       "eventWindowLead": "in the last",
       "loadMoreContacts": "Load more contacts",
+      "matchesEveryContact": "Every contact",
       "matchingContacts": "Matching contacts",
       "nameLabel": "Name",
       "noMatchingContacts": "No contacts match this segment",
@@ -2620,7 +2621,8 @@ export default interface Resources {
       "previewButton": "Preview segment",
       "previewCount": "{{count, number}} matching contact" | "{{count, number}} matching contacts",
       "previewUnknownEngagement": "{{count, number}} contact left out: its opens and clicks are not tracked" | "{{count, number}} contacts left out: their opens and clicks are not tracked",
-      "propertyKeyLabel": "Event property name"
+      "propertyKeyLabel": "Event property name",
+      "subjectTag": "Tag {{name}}"
     },
     "settings": {
       "agentConnections": {

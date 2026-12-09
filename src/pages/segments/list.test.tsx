@@ -8,14 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import {
-  agentConnectionAuthor,
-  EMPTY_CONDITION,
-  inAppAuthor,
-  page,
-  testId,
-  TIMESTAMPS,
-} from '../../test/payloads.ts'
+import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -59,18 +52,55 @@ test('lists the workspace segments', async () => {
   await expect.element(screen.getByText('Trial users')).toBeInTheDocument()
 })
 
-test('names each segment author, with who they are on hover', async () => {
-  const authored = { ...VIPS, authors: [inAppAuthor('Mia Chen'), agentConnectionAuthor(null)] }
-  worker.use(handleSiteSegmentsList({ body: page([authored]) }))
+test('says what each segment condition tests, and every contact for an empty one', async () => {
+  const tested = {
+    ...VIPS,
+    condition: {
+      kind: 'group' as const,
+      combinator: 'and' as const,
+      entries: [
+        { kind: 'tag' as const, name: 'newsletter', operator: 'has' as const },
+        {
+          kind: 'group' as const,
+          combinator: 'or' as const,
+          entries: [
+            {
+              kind: 'customField' as const,
+              key: 'plan',
+              test: { kind: 'text' as const, operator: 'eq' as const, value: 'pro' },
+            },
+            {
+              kind: 'customField' as const,
+              key: 'plan',
+              test: { kind: 'text' as const, operator: 'eq' as const, value: 'team' },
+            },
+          ],
+        },
+        {
+          kind: 'event' as const,
+          action: 'viewed_pricing',
+          operator: 'atLeast' as const,
+          times: 1,
+        },
+      ],
+    },
+  }
+  worker.use(handleSiteSegmentsList({ body: page([tested, TRIAL]) }))
 
   const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
 
-  const row = screen.getByRole('row', { name: /VIP customers/ })
-  await expect.element(row.getByRole('cell', { name: 'Mia Chen, Lena Park' })).toBeVisible()
-  await row.getByText('Lena Park').hover()
   await expect
-    .element(screen.getByText('Agent connection acting for Lena Park'))
-    .toBeInTheDocument()
+    .element(
+      screen
+        .getByRole('row', { name: /VIP customers/ })
+        .getByRole('cell', { name: 'Tag newsletter · plan · Did "viewed_pricing"' }),
+    )
+    .toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('row', { name: /Trial users/ }).getByRole('cell', { name: 'Every contact' }),
+    )
+    .toBeVisible()
 })
 
 test('archiving a segment calls archive and refreshes the list', async () => {

@@ -15,18 +15,20 @@ import {
   siteSegmentsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
+import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { authorName, authorSentence } from '../../utils/authors.ts'
 import { segmentsListQuery } from '../../utils/listQueries.ts'
+import { conditionSubjects } from './conditionSubjects.ts'
 
 export function SegmentsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = segmentsRoute.useParams()
+  const labelOf = useEventActionLabel()
   const segmentDetail = (record: SiteSegmentResource) =>
     linkOptions({ to: segmentsDetailRoute.to, params: { workspaceId, segmentId: record.id } })
 
@@ -83,23 +85,24 @@ export function SegmentsListPage() {
             ),
           },
           {
-            // Every author of the name and the Condition, earliest first, each with its full
-            // description on hover: the list's answer carries them, so they cost no request.
-            id: 'authors',
-            header: t(($) => $.review.authors),
-            cell: ({ row: { original: record } }) => (
-              <Text span inherit>
-                {record.authors.map((author, index) => (
-                  // oxlint-disable-next-line react/no-array-index-key -- the ids of a deleted User or a revoked token are gone; the list is the server's order
-                  <span key={`${author.kind}-${index}`}>
-                    {index > 0 && ', '}
-                    <Tooltip label={authorSentence(t, author)}>
-                      <span>{authorName(author)}</span>
-                    </Tooltip>
-                  </span>
-                ))}
-              </Text>
-            ),
+            // What the Condition tests, without how: the list's answer carries the Condition, so
+            // it costs no request. The whole of it shows on hover when the line is cut.
+            id: 'condition',
+            header: t(($) => $.segments.conditionLabel),
+            cell: ({ row: { original: record } }) => {
+              const subjects = conditionSubjects(t, labelOf, record.condition)
+              const text =
+                subjects.length === 0
+                  ? t(($) => $.segments.matchesEveryContact)
+                  : subjects.join(' · ')
+              return (
+                <Tooltip label={text} multiline maw={360}>
+                  <Text span inherit lineClamp={1}>
+                    {text}
+                  </Text>
+                </Tooltip>
+              )
+            },
           },
           {
             accessorKey: 'updatedAt',

@@ -1,0 +1,51 @@
+import type { TFunction } from 'i18next'
+
+import type { SegmentCondition } from '../../generated/site/types.gen.ts'
+
+// conditionSubjects is what a Segment's Condition tests, each once and in the order the tree names
+// them: the Contact's attributes, birthday, Tags, Channel states, tracking consents, Custom fields and
+// the events it counts. It leaves out how each is tested, so a list can show it in a line; labelOf
+// words an event action as the builder does.
+export function conditionSubjects(
+  t: TFunction,
+  labelOf: (action: string) => string,
+  condition: SegmentCondition,
+): string[] {
+  const subjects = new Set<string>()
+  const visit = (group: SegmentCondition) => {
+    for (const node of group.entries) {
+      switch (node.kind) {
+        case 'group':
+          visit(node)
+          break
+        case 'attribute':
+          subjects.add(t(($) => $.conditions.attributes[node.attribute]))
+          break
+        case 'birthday':
+          subjects.add(t(($) => $.conditions.fields.birthday))
+          break
+        case 'tag':
+          subjects.add(t(($) => $.segments.subjectTag, { name: node.name }))
+          break
+        case 'channelState':
+          subjects.add(t(($) => $.conditions.channelStateFields[node.channel]))
+          break
+        case 'engagementTracking':
+          subjects.add(t(($) => $.conditions.trackingFields[node.channel]))
+          break
+        case 'customField':
+          subjects.add(node.key)
+          break
+        case 'event': {
+          const label = labelOf(node.action)
+          subjects.add(
+            label === node.action ? t(($) => $.segments.didEvent, { action: node.action }) : label,
+          )
+          break
+        }
+      }
+    }
+  }
+  visit(condition)
+  return [...subjects]
+}
