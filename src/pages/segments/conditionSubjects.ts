@@ -36,16 +36,23 @@ export function conditionSubjects(
         case 'customField':
           subjects.add(node.key)
           break
-        case 'event': {
-          const label = labelOf(node.action)
-          subjects.add(
-            label === node.action ? t(($) => $.segments.didEvent, { action: node.action }) : label,
-          )
+        case 'event':
+          subjects.add(eventSubject(t, labelOf, node.action))
           break
-        }
       }
     }
   }
   visit(condition)
   return [...subjects]
+}
+
+// eventSubject names an event test by its action as the builder does: a System event by its words
+// ("Opened an email"), a customer's action as it was tracked ('Did "purchase"').
+export function eventSubject(
+  t: TFunction,
+  labelOf: (action: string) => string,
+  action: string,
+): string {
+  const label = labelOf(action)
+  return label === action ? t(($) => $.segments.didEvent, { action }) : label
 }

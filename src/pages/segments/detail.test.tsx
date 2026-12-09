@@ -36,17 +36,17 @@ function contact(id: number, email: string): SiteContactResource {
   return { ...NO_CONTACT_FIELDS, id: testId(id), email, tags: [], revision: 1, ...TIMESTAMPS }
 }
 
-const SEGMENT = handleSiteSegmentsGet({
-  body: {
-    archivedAt: null,
-    id: testId(1),
-    name: 'VIP customers',
-    condition: EMPTY_CONDITION,
-    authors: [],
-    revision: 1,
-    ...TIMESTAMPS,
-  },
-})
+const SEGMENT_BODY: SiteSegmentResource = {
+  archivedAt: null,
+  id: testId(1),
+  name: 'VIP customers',
+  condition: EMPTY_CONDITION,
+  authors: [],
+  revision: 1,
+  ...TIMESTAMPS,
+}
+
+const SEGMENT = handleSiteSegmentsGet({ body: SEGMENT_BODY })
 
 test('shows the segment name and the contacts it matches', async () => {
   worker.use(
@@ -81,6 +81,62 @@ test('names a matching contact as the contacts list does: the name, with the ema
 
   await expect.element(screen.getByRole('link', { name: 'Ada Lovelace' })).toBeVisible()
   await expect.element(screen.getByText('ada@example.com')).toBeVisible()
+})
+
+test('says in a line what the segment condition tests', async () => {
+  const condition: SiteSegmentResource['condition'] = {
+    kind: 'group',
+    combinator: 'and',
+    entries: [
+      { kind: 'tag', name: 'newsletter', operator: 'has' },
+      {
+        kind: 'group',
+        combinator: 'or',
+        entries: [
+          {
+            kind: 'customField',
+            key: 'plan',
+            test: { kind: 'text', operator: 'eq', value: 'pro' },
+          },
+          {
+            kind: 'attribute',
+            attribute: 'city',
+            test: { kind: 'presence', operator: 'set' },
+          },
+        ],
+      },
+      {
+        kind: 'channelState',
+        channel: 'email',
+        operator: 'is',
+        states: ['may_receive'],
+      },
+      { kind: 'event', action: 'viewed_pricing', operator: 'atLeast', times: 3, withinDays: 30 },
+    ],
+  }
+  worker.use(
+    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
+    handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  await expect
+    .element(
+      screen.getByText(
+        'Condition: Has tag "newsletter" and (plan is "pro" or City is set) and Email state is one of Can ' +
+          'receive and Did "viewed_pricing" at least 3 times in the last 30 days',
+      ),
+    )
+    .toBeVisible()
+})
+
+test('says an empty condition matches every contact', async () => {
+  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }))
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  await expect.element(screen.getByText('Condition: Every contact')).toBeVisible()
 })
 
 const PHOTO = 'https://pixel.test/vip.gif'

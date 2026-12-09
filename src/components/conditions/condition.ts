@@ -393,7 +393,7 @@ function momentOfSide(operator: MomentOperator, value: unknown, timeZone?: strin
 
 // The day a loaded moment test shows: the one `at` starts for before, the one it ends for after;
 // none while it is blank.
-function dayOfSide(test: Blank<MomentTestInput, 'at'>, timeZone?: string): string {
+export function dayOfSide(test: Blank<MomentTestInput, 'at'>, timeZone?: string): string {
   const at = test.at === undefined ? Number.NaN : Date.parse(test.at)
   if (Number.isNaN(at)) {
     return ''

@@ -1,0 +1,176 @@
+import type { TFunction } from 'i18next'
+
+import { dayOfSide } from '../../components/conditions/condition.ts'
+import { operatorLabel } from '../../components/conditions/fieldOperators.ts'
+import {
+  ConditionCombinator,
+  EventCountOperator,
+  HasOperator,
+} from '../../generated/site/types.gen.ts'
+import type {
+  CustomFieldTest,
+  EngagementTrackingTest,
+  EventFilter,
+  EventFilterNode,
+  EventLeaf,
+  SegmentCondition,
+  SegmentConditionNode,
+} from '../../generated/site/types.gen.ts'
+import { eventSubject } from './conditionSubjects.ts'
+
+// What conditionText writes with: the catalog, the words of an Event action (useEventActionLabel),
+// the User's Regional format, and the User time zone a day of before and after is read in (ADR 0068).
+export interface ConditionWords {
+  t: TFunction
+  labelOf: (action: string) => string
+  formatDay: (day: string) => string
+  formatNumber: (value: number) => string
+  timeZone: string | undefined
+}
+
+type Group = SegmentCondition | EventFilter
+
+// conditionText is a Segment's Condition in one line of words, for a page that shows it without the
+// builder: each test as its subject, the builder's word for its operator and its value; a nested
+// group in brackets, its entries joined by its own and or or. An empty Condition is every contact.
+// The switches return once after the switch, as in condition.ts: tsc refuses the read while a kind
+// of the contract is missing.
+export function conditionText(words: ConditionWords, condition: SegmentCondition): string {
+  const { t, labelOf } = words
+  if (condition.entries.length === 0 && condition.not !== true) {
+    return t(($) => $.segments.matchesEveryContact)
+  }
+
+  // A typed test after its subject. A text value is quoted, so where it starts and ends shows.
+  const typed = (subject: string, test: CustomFieldTest | EngagementTrackingTest): string => {
+    let text: string
+    switch (test.kind) {
+      case 'text':
+        text = `${subject} ${operatorLabel(t, test)} "${test.value}"`
+        break
+      case 'number':
+        text = `${subject} ${operatorLabel(t, test)} ${words.formatNumber(test.value)}`
+        break
+      case 'moment':
+        text = `${subject} ${operatorLabel(t, test)} ${words.formatDay(dayOfSide(test, words.timeZone))}`
+        break
+      case 'withinLast':
+        text = t(($) => $.segments.conditionText.withinLast, { subject, count: test.days })
+        break
+      case 'presence':
+        text = `${subject} ${operatorLabel(t, test)}`
+        break
+    }
+    return text
+  }
+
+  // An event test: how many times, in how many days back, of the Events its filter keeps.
+  const event = (leaf: EventLeaf): string => {
+    const subject = eventSubject(t, labelOf, leaf.action)
+    let text: string
+    if (leaf.operator === EventCountOperator.AT_LEAST) {
+      text =
+        leaf.times === 1
+          ? subject
+          : t(($) => $.segments.conditionText.atLeast, { event: subject, count: leaf.times })
+    } else {
+      text =
+        leaf.times === 0
+          ? t(($) => $.segments.conditionText.never, { event: subject })
+          : t(($) => $.segments.conditionText.atMost, { event: subject, count: leaf.times })
+    }
+    if (leaf.withinDays !== undefined) {
+      text = t(($) => $.segments.conditionText.inLastDays, { test: text, count: leaf.withinDays })
+    }
+    if (leaf.filter !== undefined && leaf.filter.entries.length > 0) {
+      text = t(($) => $.segments.conditionText.where, {
+        test: text,
+        filter: joined(leaf.filter, filterNode),
+      })
+    }
+    return text
+  }
+
+  function filterNode(entry: EventFilterNode): string {
+    let text: string
+    switch (entry.kind) {
+      case 'group':
+        text = bracketed(entry, filterNode)
+        break
+      case 'property':
+        text = typed(entry.key, entry.test)
+        break
+      case 'sentBy':
+        text = t(($) => $.conditions.sentBy[entry.sender])
+        break
+    }
+    return text
+  }
+
+  function node(entry: SegmentConditionNode): string {
+    let text: string
+    switch (entry.kind) {
+      case 'group':
+        text = bracketed(entry, node)
+        break
+      case 'attribute':
+        text = typed(
+          t(($) => $.conditions.attributes[entry.attribute]),
+          entry.test,
+        )
+        break
+      case 'birthday':
+        text = typed(
+          t(($) => $.conditions.fields.birthday),
+          entry.test,
+        )
+        break
+      case 'tag':
+        text =
+          entry.operator === HasOperator.HAS
+            ? t(($) => $.segments.conditionText.hasTag, { name: entry.name })
+            : t(($) => $.segments.conditionText.doesNotHaveTag, { name: entry.name })
+        break
+      case 'channelState': {
+        const states = entry.states.map((state) => t(($) => $.channelStates[state])).join(', ')
+        text = `${t(($) => $.conditions.channelStateFields[entry.channel])} ${t(($) => $.conditions.channelStateOperators[entry.operator])} ${states}`
+        break
+      }
+      case 'engagementTracking': {
+        const subject = t(($) => $.conditions.trackingFields[entry.channel])
+        const { test } = entry
+        text =
+          test.kind === 'text'
+            ? `${subject} ${operatorLabel(t, test)} ${t(($) => $.conditions.trackingStates[test.value])}`
+            : typed(subject, test)
+        break
+      }
+      case 'customField':
+        text = typed(entry.key, entry.test)
+        break
+      case 'event':
+        text = event(entry)
+        break
+    }
+    return text
+  }
+
+  // A group's entries joined by its combinator, the whole negated when it is.
+  function joined<G extends Group>(group: G, write: (entry: G['entries'][number]) => string) {
+    const word =
+      group.combinator === ConditionCombinator.AND
+        ? t(($) => $.segments.conditionText.and)
+        : t(($) => $.segments.conditionText.or)
+    const text = group.entries.map((entry) => write(entry)).join(` ${word} `)
+    return group.not === true ? t(($) => $.segments.conditionText.not, { condition: text }) : text
+  }
+
+  // A nested group, bracketed so that its combinator reads apart from its parent's; a negated one
+  // is bracketed by its not already.
+  function bracketed<G extends Group>(group: G, write: (entry: G['entries'][number]) => string) {
+    const text = joined(group, write)
+    return group.not === true ? text : `(${text})`
+  }
+
+  return joined(condition, node)
+}

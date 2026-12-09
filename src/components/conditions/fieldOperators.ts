@@ -14,10 +14,10 @@ import type { NamedOperator, TestKind } from './condition.ts'
 // The builder's operators, each the operator of a test the contract names (condition.ts reads them
 // once from the generated enums and test unions), labelled from the en catalog.
 
-// label is how the builder names the operator of a test. The switch narrows the operator by its
+// operatorLabel is how the builder names the operator of a test. The switch narrows the operator by its
 // test's kind, one case per kind, and returns once after it: tsc refuses the read of the label
 // while a kind is missing.
-function label(t: TFunction, named: NamedOperator): string {
+export function operatorLabel(t: TFunction, named: NamedOperator): string {
   let text: string
   switch (named.kind) {
     case 'text':
@@ -43,7 +43,7 @@ function label(t: TFunction, named: NamedOperator): string {
 // builder shows no value input for it, unless the leaf types something else in its value (a
 // property's key).
 function operator(t: TFunction, named: NamedOperator, unaryPresence: boolean): Operator {
-  const base = { name: operatorName(named), label: label(t, named) }
+  const base = { name: operatorName(named), label: operatorLabel(t, named) }
   return named.kind === 'presence' && unaryPresence ? { ...base, arity: 'unary' } : base
 }
 
