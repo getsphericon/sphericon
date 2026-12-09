@@ -4934,9 +4934,9 @@ func (s *Server) handleSiteAuthLogoutRequest(args [0]string, argsEscaped bool, w
 //
 // Send the verification link again to an Unverified User. Answers 202 the same way whether the address
 // is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
-// a mail. Uses Sign-up's address wait (ADR 0223) and its own per-IP limit. An address wait returns
-// 429, Retry-After, and the same Verification-Next-Request-At and optional Verification-Wait headers
-// as the accepted response.
+// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
+// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
+// schedule.
 //
 // POST /auth/resend-verification
 func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5043,7 +5043,7 @@ func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEsc
 		}
 	}()
 
-	var response *SiteAuthResendVerificationAccepted
+	var response SiteAuthResendVerificationRes
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5065,7 +5065,7 @@ func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEsc
 		type (
 			Request  = *SiteResendVerificationInput
 			Params   = SiteAuthResendVerificationParams
-			Response = *SiteAuthResendVerificationAccepted
+			Response = SiteAuthResendVerificationRes
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5539,7 +5539,7 @@ func (s *Server) handleSiteAuthSignUpRequest(args [0]string, argsEscaped bool, w
 		}
 	}()
 
-	var response *SiteAuthSignUpAccepted
+	var response SiteAuthSignUpRes
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5556,7 +5556,7 @@ func (s *Server) handleSiteAuthSignUpRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = *SiteSignUpInput
 			Params   = struct{}
-			Response = *SiteAuthSignUpAccepted
+			Response = SiteAuthSignUpRes
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

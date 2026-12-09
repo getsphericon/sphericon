@@ -257,7 +257,10 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
     const { screen } = await renderWithRouter(<SignUpPage />)
     await fillAndSubmit(screen)
     await expect.element(screen.getByLabelText(/^Email/)).toBeDisabled()
-    await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeDisabled()
+    const submit = screen.getByRole('button', { name: 'Sign up' })
+    await expect.element(submit).toBeDisabled()
+    const form = submit.element().closest('form')
+    form?.requestSubmit()
     answer.resolve(
       HttpResponse.json(
         { status: 429, retryAfter: 40 },

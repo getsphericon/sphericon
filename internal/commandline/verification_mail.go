@@ -12,7 +12,13 @@ import (
 // one JSON record for each affected job.
 func RecoverVerificationMail(ctx context.Context, out io.Writer, recovery *noticedelivery.VerificationRecovery) error {
 	encoder := json.NewEncoder(out)
-	return recovery.Recover(ctx, func(result noticedelivery.VerificationRecoveryResult) error {
-		return encoder.Encode(result)
-	})
+	for result, err := range recovery.Recover(ctx) {
+		if err != nil {
+			return err
+		}
+		if err := encoder.Encode(result); err != nil {
+			return err
+		}
+	}
+	return nil
 }

@@ -185,9 +185,8 @@ export const siteAuthResendVerificationMutationKey = (options?: Partial<Options<
  * Send the verification link again to an Unverified User. Answers 202 the same
  * way whether the address is unknown, already verified or unverified, so it adds no
  * enumeration; only an Unverified User gets a mail. Uses Sign-up's address wait
- * (ADR 0223) and its own per-IP limit. An address wait returns 429, Retry-After,
- * and the same Verification-Next-Request-At and optional Verification-Wait headers
- * as the accepted response.
+ * (ADR 0223) when email verification is required and has its own per-IP limit.
+ * When verification is off, the per-address budget is silent and acceptance carries no schedule.
  */
 export const siteAuthResendVerificationMutation = (options?: Partial<Options<SiteAuthResendVerificationData>>): UseMutationOptions<unknown, SiteAuthResendVerificationError, Options<SiteAuthResendVerificationData>> => {
   const mutationOptions: UseMutationOptions<unknown, SiteAuthResendVerificationError, Options<SiteAuthResendVerificationData>> = {

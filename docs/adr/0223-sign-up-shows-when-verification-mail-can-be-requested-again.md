@@ -25,7 +25,9 @@ same request history. Publishing the wait lets another person infer recent reque
 We accept that disclosure so the person can see when to retry from any browser. Whether the
 address belongs to a User stays private. This amends the Sign-up behavior in
 [[0031-no-endpoint-confirms-an-address-is-taken]]. Password recovery keeps its separate counter and
-its silent per-address `202` under [[0025-rate-limiting-hybrid-store-workspace-key]].
+its silent per-address `202` under [[0025-rate-limiting-hybrid-store-workspace-key]]. When the
+Instance does not require email verification, a resend keeps its silent per-address budget and
+returns no request schedule.
 
 ## What the person sees
 
@@ -37,11 +39,15 @@ wait. A refusal shows the same next available time.
 
 ## Recovering verification mail
 
-The queue retries temporary delivery failures automatically. A sender configuration failure alerts
-the operator. Once the configuration is repaired, the operator can retry the latest applicable
-verification email for each affected address. Recovery spends no user request slot.
+The queue retries temporary delivery failures automatically. A missing System sender or a
+configuration refusal raises the `SphericonVerificationMailSenderConfiguration` alert. The queue
+holds the original Notice for recovery through the 30-day failed-job retention window. After
+repairing the sender, the operator runs `sphericon verification-mail recover` to requeue the latest
+applicable verification email per affected address and print one JSON outcome per affected Notice.
+Recovery spends no user request slot.
 
 Before retrying, check that the User still needs verification at that address and that the link
-is still valid for the current registration. Skip superseded or expired links, already verified
+is still valid for the current registration. A newer applicable request supersedes the original
+even while its Notice is waiting to be issued. Skip superseded or expired links, already verified
 addresses and permanent recipient failures, and show the operator why each was skipped. An expired
 link requires a fresh request from the person's browser.

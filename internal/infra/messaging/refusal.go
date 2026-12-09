@@ -15,3 +15,11 @@ var ErrRefused = errors.New("provider refuses the send")
 // alone (ADR 0079), and the System sender's Notice job ends. An adapter wraps it around the
 // provider's own error.
 var ErrMessageRefused = errors.New("provider refuses the message")
+
+// ErrSenderConfiguration identifies a definite configuration failure for verification Notice
+// recovery. It does not change the retry policy of other sends.
+var ErrSenderConfiguration = errors.New("invalid sender configuration")
+
+// ErrRecipientRejected identifies a definite recipient or message rejection for verification
+// Notice recovery. It does not change the retry policy of other sends.
+var ErrRecipientRejected = errors.New("recipient or message rejected")

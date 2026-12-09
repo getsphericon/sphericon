@@ -715,7 +715,7 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*noticedelivery.VerificationRecovery, error) {
 		queue := noticequeue.New(do.MustInvoke[Database](i).DB, do.MustInvoke[*river.Client[*sql.Tx]](i))
-		return noticedelivery.NewVerificationRecovery(queue, do.MustInvoke[*users.Links](i)), nil
+		return noticedelivery.NewVerificationRecovery(queue, do.MustInvoke[*noticedelivery.Module](i)), nil
 	}),
 	// The Sign-up survey is on only with an explicit switch and the `staff` license; the warning for
 	// a switch without the license is logged here, once, at start.
@@ -1473,7 +1473,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Users:           do.MustInvoke[*users.Module](i),
 		Invitations:     do.MustInvoke[*invitations.Module](i),
 		Memberships:     do.MustInvoke[*memberships.Module](i),
-		Attempts:        do.MustInvoke[*throttle.Attempts](i),
+		Requests:        users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*throttle.Attempts](i), cfg.RequireEmailVerification),
 		OAuth:           do.MustInvoke[*oauthclients.Module](i),
 		APITokens:       do.MustInvoke[*apitokens.Module](i),
 		IdentityTokens:  do.MustInvoke[*identitytokens.Module](i),

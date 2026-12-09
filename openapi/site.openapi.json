@@ -427,7 +427,7 @@
     "/auth/resend-verification": {
       "post": {
         "operationId": "SiteAuth_resendVerification",
-        "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Uses Sign-up's address wait\n(ADR 0223) and its own per-IP limit. An address wait returns 429, Retry-After,\nand the same Verification-Next-Request-At and optional Verification-Wait headers\nas the accepted response.",
+        "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Uses Sign-up's address wait\n(ADR 0223) when email verification is required and has its own per-IP limit.\nWhen verification is off, the per-address budget is silent and acceptance carries no schedule.",
         "parameters": [
           {
             "name": "SIGN_UP_BROWSER",
@@ -445,17 +445,51 @@
             "description": "The request has been accepted for processing, but processing has not yet completed.",
             "headers": {
               "Verification-Next-Request-At": {
-                "required": true,
-                "description": "The next verification mail request time in RFC 3339",
+                "required": false,
+                "description": "The next verification mail request time in RFC 3339.",
                 "schema": {
                   "type": "string"
                 }
               },
               "Verification-Wait": {
                 "required": false,
-                "description": "Set to \"budget\" when the address has an hour wait",
+                "description": "Set to \"budget\" when the address has an hour wait.",
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "An address or IP wait. Only an address wait includes the next verification request time.",
+            "headers": {
+              "Verification-Next-Request-At": {
+                "required": false,
+                "description": "The next verification mail request time in RFC 3339.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Verification-Wait": {
+                "required": false,
+                "description": "Set to \"budget\" when the address has an hour wait.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds until the limit allows another request.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -589,16 +623,50 @@
               },
               "Verification-Next-Request-At": {
                 "required": false,
-                "description": "The next verification mail request time in RFC 3339, absent when verification is off",
+                "description": "The next verification mail request time in RFC 3339.",
                 "schema": {
                   "type": "string"
                 }
               },
               "Verification-Wait": {
                 "required": false,
-                "description": "Set to \"budget\" when the address has an hour wait",
+                "description": "Set to \"budget\" when the address has an hour wait.",
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "An address or IP wait. Only an address wait includes the next verification request time.",
+            "headers": {
+              "Verification-Next-Request-At": {
+                "required": false,
+                "description": "The next verification mail request time in RFC 3339.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Verification-Wait": {
+                "required": false,
+                "description": "Set to \"budget\" when the address has an hour wait.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds until the limit allows another request.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -35675,6 +35743,10 @@
           }
         },
         "description": "The authenticated dashboard user"
+      },
+      "SiteVerificationRequestSchedule": {
+        "type": "object",
+        "description": "The address schedule for a Sign-up verification request when verification is required."
       },
       "SiteVerifyEmailInput": {
         "type": "object",

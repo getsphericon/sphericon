@@ -4718,6 +4718,11 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
 });
 
 /**
+ * The address schedule for a Sign-up verification request when verification is required.
+ */
+export const zSiteVerificationRequestSchedule = z.record(z.string(), z.unknown());
+
+/**
  * Prove an email address with the token sent to it
  */
 export const zSiteVerifyEmailInput = z.strictObject({

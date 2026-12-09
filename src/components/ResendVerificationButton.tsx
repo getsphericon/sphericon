@@ -43,7 +43,7 @@ export function ResendVerificationButton({ email, variant }: ResendVerificationB
     },
   })
 
-  let label = t(($) => $.login.resendVerification)
+  let label: string = t(($) => $.login.resendVerification)
   if (wait.localDeadline) {
     label = t(($) => $.login.resendAt, { time: wait.localDeadline })
   } else if (wait.seconds > 0) {

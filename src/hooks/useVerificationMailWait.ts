@@ -1,5 +1,6 @@
 import { useCountdown, useSessionStorage } from '@mantine/hooks'
 
+import { parseDeadlineMillis } from '../utils/datetime.ts'
 import { useFormat } from './useFormat.ts'
 
 interface VerificationMailWait {
@@ -47,13 +48,6 @@ function addressKey(email: string) {
   return `email:${email.trim().toLowerCase()}`
 }
 
-// Browser timers have millisecond precision. Round a fractional deadline up so a request
-// cannot be enabled before the server's microsecond deadline.
-function countdownTarget(deadline: string) {
-  const millisecond = Date.parse(deadline)
-  return millisecond + Number(/\.\d{3}0*[1-9]\d*Z$/.test(deadline))
-}
-
 // Remember the server's deadlines by normalized address for this tab, including after a reload.
 export function useVerificationMailWait(email: string) {
   const { formatDateTime } = useFormat()
@@ -63,10 +57,14 @@ export function useVerificationMailWait(email: string) {
     getInitialValueInEffect: false,
   })
   const wait = deadlines[addressKey(email)]
-  const { count } = useCountdown({
-    targetDate: wait && countdownTarget(wait.deadline),
-    interval: wait?.budgetExhausted ? 60_000 : 1_000,
-  })
+  const { count } = useCountdown(
+    wait
+      ? {
+          targetDate: parseDeadlineMillis(wait.deadline),
+          interval: wait.budgetExhausted ? 60_000 : 1_000,
+        }
+      : {},
+  )
   const seconds = wait ? Math.ceil(count / 1000) : 0
   return {
     seconds,
@@ -75,7 +73,7 @@ export function useVerificationMailWait(email: string) {
       setDeadlines((current) => ({
         ...Object.fromEntries(
           Object.entries(current).filter(
-            ([, value]) => countdownTarget(value.deadline) > Date.now(),
+            ([, value]) => parseDeadlineMillis(value.deadline) > Date.now(),
           ),
         ),
         [addressKey(address)]: nextWait,

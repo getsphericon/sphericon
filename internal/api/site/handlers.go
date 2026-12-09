@@ -62,7 +62,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
@@ -208,8 +207,8 @@ type Deps struct {
 	// Instance is the Instance state, whose Release check (ADR 0032) finds the newer release an
 	// owner is told of.
 	Instance *instancestates.Module
-	// Attempts counts the password-reset mails per account (ADR 0025).
-	Attempts *throttle.Attempts
+	// Requests applies the per-address mail budgets (ADR 0025, ADR 0223).
+	Requests *users.Requests
 	OAuth    *oauthclients.Module
 	// APITokens mints, lists and revokes the Workspace's API tokens, its Agent connections and the
 	// Personal tokens of its members (ADR 0061).
@@ -290,7 +289,7 @@ func NewHandlers(d *Deps) *Handlers {
 		users: d.Users, invitations: d.Invitations, workspaces: d.Workspaces, revenues: d.Revenues, memberships: d.Memberships, webhooks: d.Webhooks, identityTokens: d.IdentityTokens, outbound: d.Outbound,
 		segments: d.Segments, contactsExport: d.ContactsExport, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, unsubscribe: d.Unsubscribe, templates: d.Templates, templateViews: d.TemplateViews, brandKit: brandkits.New(), brandKitSaving: d.BrandKitSaving,
 		automations: d.Automations, automationViews: d.AutomationViews, rules: d.Rules, broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews,
-		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, confirmationEmailSaving: d.ConfirmationEmailSaving, captured: d.CapturedMessages, links: d.Links, requests: users.NewRequests(d.Users, d.Attempts), tracker: d.Tracker, appURL: d.AppURL,
+		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, confirmationEmailSaving: d.ConfirmationEmailSaving, captured: d.CapturedMessages, links: d.Links, requests: d.Requests, tracker: d.Tracker, appURL: d.AppURL,
 		oauth: d.OAuth, apiTokens: d.APITokens, audit: d.Audit, attention: d.Attention, setupChecklist: d.SetupChecklist, locale: i18n.Normalize(d.Locale), supportEmail: d.SupportEmail, origins: d.Origins, analytics: d.Analytics, eventLog: d.EventLog, sessions: d.Sessions, secondFactor: d.SecondFactor, admission: d.Admission, signUp: d.SignUp, userDeletion: d.UserDeletion, passkeys: d.Passkeys, now: now, instance: d.Instance, accountLink: d.AccountLink, workspaceView: d.WorkspaceView, signupSurvey: d.SignupSurvey, signupItems: d.SignupItems, consentRecords: d.ConsentRecords,
 		suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests, tracking: d.Tracking, consent: d.Consent, exports: d.Exports, contactImports: d.ContactImports, imageUpload: d.ImageUpload, images: d.Images,
 		signin:     d.Signin,

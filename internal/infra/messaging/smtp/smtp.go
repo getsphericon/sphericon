@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"net/textproto"
 	"slices"
+	"strings"
 
 	"github.com/wneessen/go-mail"
 	smtpclient "github.com/wneessen/go-mail/smtp"
@@ -126,7 +127,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 
 	client, err := mail.NewClient(s.cfg.Host, opts...)
 	if err != nil {
-		return messaging.Receipt{}, fmt.Errorf("smtp: client: %w: %w", messaging.ErrRefused, err)
+		return messaging.Receipt{}, fmt.Errorf("smtp: client: %w: %w", messaging.ErrSenderConfiguration, err)
 	}
 	if err := deliver(ctx, client, wire); err != nil {
 		// Only a transient (4xx) reply can mean "too fast"; a permanent one never does.
@@ -157,16 +158,16 @@ func deliver(ctx context.Context, client *mail.Client, wire messaging.Wire) erro
 	}()
 
 	if err := conn.Mail(wire.Sender); err != nil {
-		return fmt.Errorf("smtp: mail from: %w", classifyRefusal(err, messaging.ErrRefused))
+		return fmt.Errorf("smtp: mail from: %w", classifyRefusal(err, messaging.ErrSenderConfiguration))
 	}
 	for _, rcpt := range wire.Recipients {
 		if err := conn.Rcpt(rcpt); err != nil {
-			return fmt.Errorf("smtp: rcpt to: %w", classifyRefusal(err, messaging.ErrMessageRefused))
+			return fmt.Errorf("smtp: rcpt to: %w", classifyRefusal(err, messaging.ErrRecipientRejected))
 		}
 	}
 	data, err := conn.Data()
 	if err != nil {
-		return fmt.Errorf("smtp: data: %w", classifyRefusal(err, messaging.ErrMessageRefused))
+		return fmt.Errorf("smtp: data: %w", classifyRefusal(err, messaging.ErrRecipientRejected))
 	}
 	if _, err := data.Write(wire.Bytes); err != nil {
 		return fmt.Errorf("smtp: write message: %w", err)
@@ -174,7 +175,7 @@ func deliver(ctx context.Context, client *mail.Client, wire messaging.Wire) erro
 	// The server answers the message itself when its data ends: an accepted or refused message
 	// is known only here.
 	if err := data.Close(); err != nil {
-		return fmt.Errorf("smtp: end data: %w", classifyRefusal(err, messaging.ErrMessageRefused))
+		return fmt.Errorf("smtp: end data: %w", classifyRefusal(err, messaging.ErrRecipientRejected))
 	}
 	return nil
 }
@@ -183,8 +184,10 @@ func deliver(ctx context.Context, client *mail.Client, wire messaging.Wire) erro
 // message. The failed SMTP command defines the scope unless the relay explicitly demands a change
 // to authentication. A connection or 4xx failure stays eligible for retry.
 func classifyRefusal(err, permanent error) error {
-	if errors.Is(err, mail.ErrPlainAuthNotSupported) || errors.Is(err, smtpclient.ErrUnencrypted) {
-		return fmt.Errorf("%w: %w", messaging.ErrRefused, err)
+	// go-mail returns this specific error without a sentinel when EHLO lists no AUTH.
+	if strings.HasSuffix(err.Error(), "server does not support SMTP AUTH") ||
+		errors.Is(err, mail.ErrPlainAuthNotSupported) || errors.Is(err, smtpclient.ErrUnencrypted) {
+		return fmt.Errorf("%w: %w", messaging.ErrSenderConfiguration, err)
 	}
 	reply, ok := errors.AsType[*textproto.Error](err)
 	if !ok || reply.Code/100 != 5 {
@@ -192,7 +195,7 @@ func classifyRefusal(err, permanent error) error {
 	}
 	switch reply.Code {
 	case 530, 534, 535, 538:
-		return fmt.Errorf("%w: %w", messaging.ErrRefused, err)
+		return fmt.Errorf("%w: %w", messaging.ErrSenderConfiguration, err)
 	}
 	if permanent != nil {
 		return fmt.Errorf("%w: %w", permanent, err)

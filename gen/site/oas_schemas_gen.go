@@ -32602,6 +32602,57 @@ func (s *ProblemDetailsFields) init() ProblemDetailsFields {
 	return m
 }
 
+// ProblemDetailsHeaders wraps ProblemDetails with response headers.
+type ProblemDetailsHeaders struct {
+	RetryAfter                OptInt32
+	VerificationNextRequestAt OptString
+	VerificationWait          OptString
+	Response                  ProblemDetails
+}
+
+// GetRetryAfter returns the value of RetryAfter.
+func (s *ProblemDetailsHeaders) GetRetryAfter() OptInt32 {
+	return s.RetryAfter
+}
+
+// GetVerificationNextRequestAt returns the value of VerificationNextRequestAt.
+func (s *ProblemDetailsHeaders) GetVerificationNextRequestAt() OptString {
+	return s.VerificationNextRequestAt
+}
+
+// GetVerificationWait returns the value of VerificationWait.
+func (s *ProblemDetailsHeaders) GetVerificationWait() OptString {
+	return s.VerificationWait
+}
+
+// GetResponse returns the value of Response.
+func (s *ProblemDetailsHeaders) GetResponse() ProblemDetails {
+	return s.Response
+}
+
+// SetRetryAfter sets the value of RetryAfter.
+func (s *ProblemDetailsHeaders) SetRetryAfter(val OptInt32) {
+	s.RetryAfter = val
+}
+
+// SetVerificationNextRequestAt sets the value of VerificationNextRequestAt.
+func (s *ProblemDetailsHeaders) SetVerificationNextRequestAt(val OptString) {
+	s.VerificationNextRequestAt = val
+}
+
+// SetVerificationWait sets the value of VerificationWait.
+func (s *ProblemDetailsHeaders) SetVerificationWait(val OptString) {
+	s.VerificationWait = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ProblemDetailsHeaders) SetResponse(val ProblemDetails) {
+	s.Response = val
+}
+
+func (*ProblemDetailsHeaders) siteAuthResendVerificationRes() {}
+func (*ProblemDetailsHeaders) siteAuthSignUpRes()             {}
+
 // ProblemDetailsStatusCode wraps ProblemDetails with StatusCode.
 type ProblemDetailsStatusCode struct {
 	StatusCode int
@@ -40511,12 +40562,12 @@ func (s *SiteAuthLogoutNoContent) SetSetCookie(val string) {
 
 // SiteAuthResendVerificationAccepted is response for SiteAuthResendVerification operation.
 type SiteAuthResendVerificationAccepted struct {
-	VerificationNextRequestAt string
+	VerificationNextRequestAt OptString
 	VerificationWait          OptString
 }
 
 // GetVerificationNextRequestAt returns the value of VerificationNextRequestAt.
-func (s *SiteAuthResendVerificationAccepted) GetVerificationNextRequestAt() string {
+func (s *SiteAuthResendVerificationAccepted) GetVerificationNextRequestAt() OptString {
 	return s.VerificationNextRequestAt
 }
 
@@ -40526,7 +40577,7 @@ func (s *SiteAuthResendVerificationAccepted) GetVerificationWait() OptString {
 }
 
 // SetVerificationNextRequestAt sets the value of VerificationNextRequestAt.
-func (s *SiteAuthResendVerificationAccepted) SetVerificationNextRequestAt(val string) {
+func (s *SiteAuthResendVerificationAccepted) SetVerificationNextRequestAt(val OptString) {
 	s.VerificationNextRequestAt = val
 }
 
@@ -40534,6 +40585,8 @@ func (s *SiteAuthResendVerificationAccepted) SetVerificationNextRequestAt(val st
 func (s *SiteAuthResendVerificationAccepted) SetVerificationWait(val OptString) {
 	s.VerificationWait = val
 }
+
+func (*SiteAuthResendVerificationAccepted) siteAuthResendVerificationRes() {}
 
 // SiteAuthResetPasswordOK is response for SiteAuthResetPassword operation.
 type SiteAuthResetPasswordOK struct{}
@@ -40574,6 +40627,8 @@ func (s *SiteAuthSignUpAccepted) SetVerificationNextRequestAt(val OptString) {
 func (s *SiteAuthSignUpAccepted) SetVerificationWait(val OptString) {
 	s.VerificationWait = val
 }
+
+func (*SiteAuthSignUpAccepted) siteAuthSignUpRes() {}
 
 // SiteAuthSigninCallbackFound is response for SiteAuthSigninCallback operation.
 type SiteAuthSigninCallbackFound struct {

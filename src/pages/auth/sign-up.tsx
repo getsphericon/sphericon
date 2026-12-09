@@ -154,7 +154,7 @@ function SignUpForm({
   const form = useAppForm({
     defaultValues: blank,
     validators: { onBlur: schema },
-    onSubmit: async ({ value }) => save(value),
+    onSubmit: ({ value }) => save(value),
   })
   const address = useSelector(form.store, (state) => state.values.email)
   const wait = useVerificationMailWait(address)
@@ -180,7 +180,7 @@ function SignUpForm({
     },
   })
   const waiting = verificationRequired && wait.seconds > 0
-  let label = t(($) => $.signUp.submitButton)
+  let label: string = t(($) => $.signUp.submitButton)
   if (waiting) {
     label = wait.localDeadline
       ? t(($) => $.signUp.signUpAt, { time: wait.localDeadline })
@@ -188,14 +188,9 @@ function SignUpForm({
   }
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  async function save(value: SignUpValues) {
-    if (waiting) {
-      return
-    }
-    try {
-      await mutation.mutateAsync({ body: omit(value, ['confirm']) })
-    } catch {
-      // useResourceMutation shows refusals as field errors, a wait, or a toast.
+  function save(value: SignUpValues) {
+    if (!waiting && !mutation.isPending) {
+      mutation.mutate({ body: omit(value, ['confirm']) })
     }
   }
 

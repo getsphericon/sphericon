@@ -13,7 +13,7 @@ import (
 // carries its outcome and, when a verification link follows, the Sign-up browser's cookie
 // (whatever the address, ADR 0031). No session starts and no Workspace is made here; they
 // follow the proof.
-func (h *Handlers) SiteAuthSignUp(ctx context.Context, req *siteapi.SiteSignUpInput) (*siteapi.SiteAuthSignUpAccepted, error) {
+func (h *Handlers) SiteAuthSignUp(ctx context.Context, req *siteapi.SiteSignUpInput) (siteapi.SiteAuthSignUpRes, error) {
 	res, err := h.signUp.SignUp(ctx, inputs.SignUp(req))
 	if err != nil {
 		return nil, err
@@ -35,12 +35,15 @@ func (h *Handlers) SiteAuthSignUp(ctx context.Context, req *siteapi.SiteSignUpIn
 // account. The per-IP cap answers 429 in the rate limit middleware, before this runs. The Sign-up
 // browser cookie is SameSite=Strict: the browser withholds it on the cross-site click from the
 // mail, but sends it on the page's own request that follows (same site), which carries the token.
-func (h *Handlers) SiteAuthResendVerification(ctx context.Context, req *siteapi.SiteResendVerificationInput, params siteapi.SiteAuthResendVerificationParams) (*siteapi.SiteAuthResendVerificationAccepted, error) {
+func (h *Handlers) SiteAuthResendVerification(ctx context.Context, req *siteapi.SiteResendVerificationInput, params siteapi.SiteAuthResendVerificationParams) (siteapi.SiteAuthResendVerificationRes, error) {
 	schedule, err := h.requests.Verification(ctx, string(req.Email), params.SIGNUPBROWSER.Or(""))
 	if err != nil {
 		return nil, err
 	}
-	accepted := &siteapi.SiteAuthResendVerificationAccepted{VerificationNextRequestAt: schedule.NextRequestAt.Format(time.RFC3339Nano)}
+	accepted := &siteapi.SiteAuthResendVerificationAccepted{}
+	if !schedule.NextRequestAt.IsZero() {
+		accepted.VerificationNextRequestAt = siteapi.NewOptString(schedule.NextRequestAt.Format(time.RFC3339Nano))
+	}
 	if schedule.BudgetExhausted {
 		accepted.VerificationWait = siteapi.NewOptString(problem.VerificationWaitBudget)
 	}

@@ -1,3 +1,4 @@
+// Package noticequeue locates and requeues original verification emails in River.
 package noticequeue
 
 import (
@@ -6,14 +7,21 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"iter"
 	"time"
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
+
+	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
-// SendKind identifies jobs that deliver an original Notice through the System sender.
-const SendKind = "send_notice"
+const (
+	// EventKind identifies jobs that turn requests into Notices.
+	EventKind = "event_notice"
+	// SendKind identifies jobs that deliver an original Notice through the System sender.
+	SendKind = "send_notice"
+)
 
 // Verification identifies the User, the credential in the original mail and when its request
 // was recorded, independently of when a worker issued the Notice.
@@ -67,37 +75,79 @@ func New(db *sql.DB, jobs *river.Client[*sql.Tx]) *Queue {
 
 // VerificationSends reads the retained verification Notices, for one address or for the Instance.
 func (q *Queue) VerificationSends(ctx context.Context, address string) ([]VerificationSend, error) {
-	const pageSize = 100
 	// raw sql: River's list has no built-in filters for fields in job args.
-	params := river.NewJobListParams().Kinds(SendKind).OrderBy(river.JobListOrderByID, river.SortOrderAsc).
-		First(pageSize).Where("args -> 'verification' IS NOT NULL")
+	params := river.NewJobListParams().Kinds(SendKind).Where("args -> 'verification' IS NOT NULL")
 	if address != "" {
 		// raw sql: River's list has no built-in filter for the Notice's recipient.
 		params = params.Where("args ->> 'to' = @address", river.NamedArgs{"address": address})
 	}
 	var sends []VerificationSend
-	for {
-		page, err := q.jobs.JobList(ctx, params)
+	for row, err := range q.list(ctx, params) {
 		if err != nil {
 			return nil, err
 		}
-		for _, row := range page.Jobs {
-			send := VerificationSend{ID: row.ID, State: row.State}
-			if err := json.Unmarshal(row.EncodedArgs, &send); err != nil {
-				return nil, fmt.Errorf("read verification mail job %d: %w", row.ID, err)
-			}
-			send.Failure, err = Outcome(row.Metadata)
+		send := VerificationSend{ID: row.ID, State: row.State}
+		if err := json.Unmarshal(row.EncodedArgs, &send); err != nil {
+			return nil, fmt.Errorf("read verification mail job %d: %w", row.ID, err)
+		}
+		send.Failure, err = Outcome(row.Metadata)
+		if err != nil {
+			return nil, fmt.Errorf("verification mail job %d: %w", row.ID, err)
+		}
+		if send.Verification != nil {
+			sends = append(sends, send)
+		}
+	}
+	return sends, nil
+}
+
+// PendingVerificationRequests reads the address's deliverable verification requests whose
+// consumer jobs may still issue a Notice.
+func (q *Queue) PendingVerificationRequests(ctx context.Context, address string) iter.Seq2[events.Envelope, error] {
+	// raw sql: River's list has no built-in filters for fields in an event's envelope.
+	params := river.NewJobListParams().Kinds(EventKind).States(
+		rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRetryable,
+		rivertype.JobStateRunning, rivertype.JobStateScheduled,
+	).Where("args ->> 'name' = @name AND args -> 'data' ->> 'email' = @address AND args -> 'data' -> 'deliver' = 'true'::jsonb",
+		river.NamedArgs{"name": events.NameUserVerificationRequested, "address": address})
+	return func(yield func(events.Envelope, error) bool) {
+		for row, err := range q.list(ctx, params) {
 			if err != nil {
-				return nil, fmt.Errorf("verification mail job %d: %w", row.ID, err)
+				yield(events.Envelope{}, err)
+				return
 			}
-			if send.Verification != nil {
-				sends = append(sends, send)
+			var envelope events.Envelope
+			if err := json.Unmarshal(row.EncodedArgs, &envelope); err != nil {
+				yield(events.Envelope{}, fmt.Errorf("read verification request job %d: %w", row.ID, err))
+				return
+			}
+			if !yield(envelope, nil) {
+				return
 			}
 		}
-		if len(page.Jobs) < pageSize {
-			return sends, nil
+	}
+}
+
+func (q *Queue) list(ctx context.Context, params *river.JobListParams) iter.Seq2[*rivertype.JobRow, error] {
+	return func(yield func(*rivertype.JobRow, error) bool) {
+		const pageSize = 100
+		params := params.OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(pageSize)
+		for {
+			page, err := q.jobs.JobList(ctx, params)
+			if err != nil {
+				yield(nil, err)
+				return
+			}
+			for _, row := range page.Jobs {
+				if !yield(row, nil) {
+					return
+				}
+			}
+			if len(page.Jobs) < pageSize {
+				return
+			}
+			params = params.After(page.LastCursor)
 		}
-		params = params.After(page.LastCursor)
 	}
 }
 

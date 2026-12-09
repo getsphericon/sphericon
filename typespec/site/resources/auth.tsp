@@ -175,6 +175,26 @@ enum SiteSigninError {
   invitationInvalid: "invitation_invalid",
 }
 
+/** The address schedule for a Sign-up verification request when verification is required. */
+model SiteVerificationRequestSchedule {
+  /** The next verification mail request time in RFC 3339. */
+  @header("Verification-Next-Request-At") nextRequestAt?: string;
+
+  /** Set to "budget" when the address has an hour wait. */
+  @header("Verification-Wait") verificationWait?: string;
+}
+
+/** An address or IP wait. Only an address wait includes the next verification request time. */
+@error
+model SiteVerificationRequestLimited {
+  @statusCode statusCode: 429;
+  ...Problem;
+  ...SiteVerificationRequestSchedule;
+
+  /** Seconds until the limit allows another request. */
+  @header("Retry-After") retryAfter?: int32;
+}
+
 @route("/auth")
 @tag("Site Auth")
 namespace SiteAuth {
@@ -201,12 +221,9 @@ namespace SiteAuth {
         /** The Sign-up browser cookie, absent when the install does not require verification */
         @header("Set-Cookie") setCookie?: string;
 
-        /** The next verification mail request time in RFC 3339, absent when verification is off */
-        @header("Verification-Next-Request-At") nextRequestAt?: string;
-
-        /** Set to "budget" when the address has an hour wait */
-        @header("Verification-Wait") verificationWait?: string;
+        ...SiteVerificationRequestSchedule;
       }
+    | SiteVerificationRequestLimited
     | Problem;
 
   /** Check the password. A User without a Second factor gets a session (outcome
@@ -442,9 +459,8 @@ namespace SiteAuth {
   /** Send the verification link again to an Unverified User. Answers 202 the same
    * way whether the address is unknown, already verified or unverified, so it adds no
    * enumeration; only an Unverified User gets a mail. Uses Sign-up's address wait
-   * (ADR 0223) and its own per-IP limit. An address wait returns 429, Retry-After,
-   * and the same Verification-Next-Request-At and optional Verification-Wait headers
-   * as the accepted response. */
+   * (ADR 0223) when email verification is required and has its own per-IP limit.
+   * When verification is off, the per-address budget is silent and acceptance carries no schedule. */
   @useAuth(NoAuth)
   @post
   @route("/resend-verification")
@@ -459,13 +475,9 @@ namespace SiteAuth {
   ):
     | {
         @statusCode statusCode: 202;
-
-        /** The next verification mail request time in RFC 3339 */
-        @header("Verification-Next-Request-At") nextRequestAt: string;
-
-        /** Set to "budget" when the address has an hour wait */
-        @header("Verification-Wait") verificationWait?: string;
+        ...SiteVerificationRequestSchedule;
       }
+    | SiteVerificationRequestLimited
     | Problem;
 
   /** Confirm an email change from the token sent to the new address. Public:

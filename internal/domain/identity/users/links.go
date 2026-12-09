@@ -200,35 +200,35 @@ func (l *Links) VerificationLink(u *ent.User, browserHash string) (string, error
 // verification flow continues to use ErrVerifyLinkInvalid for this case.
 var ErrVerifyLinkExpired = errors.New("users: verification link expired")
 
-// CheckVerificationNotice verifies the original mailed credential against the current
-// registration and recipient. It does not need the browser or consume the link.
-func (l *Links) CheckVerificationNotice(ctx context.Context, token string, userID int64, address string) error {
-	u, err := l.users.User(ctx, userID)
+// VerificationNoticeInput identifies the original verification Notice and its credential.
+type VerificationNoticeInput struct {
+	Token   string
+	UserID  int64
+	Address string
+}
+
+// CheckVerificationNotice checks the original mailed credential without consuming the link.
+func (l *Links) CheckVerificationNotice(ctx context.Context, in VerificationNoticeInput) error {
+	u, err := l.users.User(ctx, in.UserID)
 	if ent.IsNotFound(err) {
 		return ErrVerifyLinkInvalid
 	}
 	if err != nil {
 		return err
 	}
-	if u.Email != address {
+	if u.Email != in.Address {
 		return ErrVerifyLinkStale
 	}
 	if u.EmailVerifiedAt != nil {
 		return ErrVerifyLinkUsed
 	}
-	id, extra, err := l.tokens.Parse(token, authtoken.PurposeEmailVerify, func(id int64) (string, error) {
-		if id != u.ID {
-			return "", ErrVerifyLinkInvalid
-		}
-		return u.PasswordHash, nil
+	id, _, err := l.verificationClaims(in.Token, func(int64) (*ent.User, error) {
+		return u, nil
 	})
-	if authtoken.Expired(err) {
-		return ErrVerifyLinkExpired
-	}
-	if err != nil || id != userID || extra[claimEmail] != address {
+	if err == nil && id != u.ID {
 		return ErrVerifyLinkInvalid
 	}
-	return nil
+	return err
 }
 
 // VerificationInput is a followed verification link: its token, the Sign-up browser cookie the
@@ -255,23 +255,14 @@ type VerificationLinkRead struct {
 // ErrVerifyPasswordNeeded, and a *validation.FieldsError for a password the rule refuses (the
 // link stays valid for a better one).
 func (l *Links) Verification(ctx context.Context, in VerificationInput) (VerificationLinkRead, error) {
-	// The link is bound to the User's password hash; the User read for it is the one checked below.
-	var u *ent.User
-	uid, extra, err := l.parse(in.Token, authtoken.PurposeEmailVerify, func(id int64) (string, error) {
-		var err error
-		if u, err = l.users.User(ctx, id); err != nil {
-			return "", err
-		}
-		return u.PasswordHash, nil
-	}, ErrVerifyLinkInvalid)
+	uid, extra, err := l.verificationClaims(in.Token, func(id int64) (*ent.User, error) {
+		return l.users.User(ctx, id)
+	})
+	if errors.Is(err, ErrVerifyLinkExpired) {
+		err = ErrVerifyLinkInvalid
+	}
 	if err != nil {
 		return VerificationLinkRead{}, err
-	}
-	if u.EmailVerifiedAt != nil {
-		return VerificationLinkRead{}, ErrVerifyLinkUsed
-	}
-	if extra[claimEmail] != u.Email {
-		return VerificationLinkRead{}, ErrVerifyLinkStale
 	}
 	if SameBrowser(extra[claimBrowser], in.Browser) {
 		return VerificationLinkRead{UserID: uid}, nil
@@ -284,6 +275,32 @@ func (l *Links) Verification(ctx context.Context, in VerificationInput) (Verific
 		return VerificationLinkRead{}, err
 	}
 	return VerificationLinkRead{UserID: uid, PasswordHash: &replacement}, nil
+}
+
+// verificationClaims validates the signed credential against the User and email it names.
+func (l *Links) verificationClaims(token string, holder func(int64) (*ent.User, error)) (int64, map[string]string, error) {
+	var u *ent.User
+	id, extra, err := l.tokens.Parse(token, authtoken.PurposeEmailVerify, func(id int64) (string, error) {
+		var err error
+		u, err = holder(id)
+		if err != nil {
+			return "", err
+		}
+		return u.PasswordHash, nil
+	})
+	switch {
+	case lookupFailed(err):
+		return 0, nil, err
+	case authtoken.Expired(err):
+		return 0, nil, ErrVerifyLinkExpired
+	case err != nil:
+		return 0, nil, ErrVerifyLinkInvalid
+	case u.EmailVerifiedAt != nil:
+		return 0, nil, ErrVerifyLinkUsed
+	case extra[claimEmail] != u.Email:
+		return 0, nil, ErrVerifyLinkStale
+	}
+	return id, extra, nil
 }
 
 // emailChange is what an email change link asks: the User and the address to change to.

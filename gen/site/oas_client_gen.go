@@ -194,12 +194,12 @@ type Invoker interface {
 	//
 	// Send the verification link again to an Unverified User. Answers 202 the same way whether the address
 	// is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
-	// a mail. Uses Sign-up's address wait (ADR 0223) and its own per-IP limit. An address wait returns
-	// 429, Retry-After, and the same Verification-Next-Request-At and optional Verification-Wait headers
-	// as the accepted response.
+	// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
+	// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
+	// schedule.
 	//
 	// POST /auth/resend-verification
-	SiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (*SiteAuthResendVerificationAccepted, error)
+	SiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (SiteAuthResendVerificationRes, error)
 	// SiteAuthResetPassword invokes SiteAuth_resetPassword operation.
 	//
 	// Set a new password from a reset token. A password outside the length rule answers 422 with the field
@@ -231,7 +231,7 @@ type Invoker interface {
 	// signs in next), and a taken address answers 409. Sign-up is open on every Instance (ADR 0063).
 	//
 	// POST /auth/sign-up
-	SiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (*SiteAuthSignUpAccepted, error)
+	SiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (SiteAuthSignUpRes, error)
 	// SiteAuthSigninCallback invokes SiteAuth_signinCallback operation.
 	//
 	// Where the provider sends the browser back (the redirect URI derived from the app URL). Always
@@ -5721,17 +5721,17 @@ func (c *Client) sendSiteAuthLogout(ctx context.Context) (res *SiteAuthLogoutNoC
 //
 // Send the verification link again to an Unverified User. Answers 202 the same way whether the address
 // is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
-// a mail. Uses Sign-up's address wait (ADR 0223) and its own per-IP limit. An address wait returns
-// 429, Retry-After, and the same Verification-Next-Request-At and optional Verification-Wait headers
-// as the accepted response.
+// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
+// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
+// schedule.
 //
 // POST /auth/resend-verification
-func (c *Client) SiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (*SiteAuthResendVerificationAccepted, error) {
+func (c *Client) SiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (SiteAuthResendVerificationRes, error) {
 	res, err := c.sendSiteAuthResendVerification(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (res *SiteAuthResendVerificationAccepted, err error) {
+func (c *Client) sendSiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (res SiteAuthResendVerificationRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAuth_resendVerification"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -6008,12 +6008,12 @@ func (c *Client) sendSiteAuthSecondFactor(ctx context.Context, request *SiteLogi
 // signs in next), and a taken address answers 409. Sign-up is open on every Instance (ADR 0063).
 //
 // POST /auth/sign-up
-func (c *Client) SiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (*SiteAuthSignUpAccepted, error) {
+func (c *Client) SiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (SiteAuthSignUpRes, error) {
 	res, err := c.sendSiteAuthSignUp(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendSiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (res *SiteAuthSignUpAccepted, err error) {
+func (c *Client) sendSiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (res SiteAuthSignUpRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAuth_signUp"),
 		semconv.HTTPRequestMethodKey.String("POST"),

@@ -48,6 +48,7 @@ type testServer struct {
 	mailReply string
 	rcptReply string
 	authReply string
+	noAuth    bool
 }
 
 func newTestServer(ctx context.Context, t *testing.T, rejectData bool) *testServer {
@@ -106,7 +107,12 @@ type session struct {
 	cur capture
 }
 
-func (s *session) AuthMechanisms() []string { return []string{sasl.Plain} }
+func (s *session) AuthMechanisms() []string {
+	if s.srv.noAuth {
+		return nil
+	}
+	return []string{sasl.Plain}
+}
 
 func (s *session) Auth(string) (sasl.Server, error) {
 	return sasl.NewPlainServer(func(_, username, password string) error {
@@ -355,10 +361,10 @@ func TestSendDistinguishesSMTPSenderAndRecipientRefusals(t *testing.T) {
 		auth, from, to string
 		want           error
 	}{
-		"bad account credentials":     {auth: "535 5.7.8 Authentication credentials invalid", want: messaging.ErrRefused},
-		"sender address rejected":     {from: "550 5.7.1 Sender address rejected", want: messaging.ErrRefused},
-		"authentication required":     {to: "530 5.7.0 Authentication required", want: messaging.ErrRefused},
-		"recipient does not exist":    {to: "550 5.1.1 No such mailbox", want: messaging.ErrMessageRefused},
+		"bad account credentials":     {auth: "535 5.7.8 Authentication credentials invalid", want: messaging.ErrSenderConfiguration},
+		"sender address rejected":     {from: "550 5.7.1 Sender address rejected", want: messaging.ErrSenderConfiguration},
+		"authentication required":     {to: "530 5.7.0 Authentication required", want: messaging.ErrSenderConfiguration},
+		"recipient does not exist":    {to: "550 5.1.1 No such mailbox", want: messaging.ErrRecipientRejected},
 		"temporary recipient failure": {to: "450 4.2.0 Mailbox temporarily unavailable"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -371,12 +377,34 @@ func TestSendDistinguishesSMTPSenderAndRecipientRefusals(t *testing.T) {
 			_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
 
 			require.Error(t, err)
-			senderRefused := errors.Is(err, messaging.ErrRefused)
-			recipientRefused := errors.Is(err, messaging.ErrMessageRefused)
-			assert.Equal(t, errors.Is(tc.want, messaging.ErrRefused), senderRefused, "%v", err)
-			assert.Equal(t, errors.Is(tc.want, messaging.ErrMessageRefused), recipientRefused, "%v", err)
+			senderRefused := errors.Is(err, messaging.ErrSenderConfiguration)
+			recipientRefused := errors.Is(err, messaging.ErrRecipientRejected)
+			assert.Equal(t, errors.Is(tc.want, messaging.ErrSenderConfiguration), senderRefused, "%v", err)
+			assert.Equal(t, errors.Is(tc.want, messaging.ErrRecipientRejected), recipientRefused, "%v", err)
+			assert.NotErrorIs(t, err, messaging.ErrRefused)
+			assert.NotErrorIs(t, err, messaging.ErrMessageRefused)
 		})
 	}
+}
+
+func TestSMTPWithCredentialsRequiresRelayAuthentication(t *testing.T) {
+	srv := newTestServer(t.Context(), t, false)
+	srv.noAuth = true
+	sender := build(t, smtp.Config{
+		Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com", Username: "user", Password: "secret",
+	})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Text: "x"})
+	require.ErrorContains(t, err, "server does not support SMTP AUTH")
+	assert.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+	assert.NotErrorIs(t, err, messaging.ErrRefused)
+}
+
+func TestSMTPIdentifiesMalformedFromAsSenderConfiguration(t *testing.T) {
+	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: 25, From: "not an address"})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Text: "x"})
+	require.ErrorContains(t, err, "invalid from address")
+	assert.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+	assert.NotErrorIs(t, err, messaging.ErrRefused)
 }
 
 func TestDefaultFrom(t *testing.T) {

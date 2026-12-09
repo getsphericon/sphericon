@@ -27,7 +27,7 @@ type NoticeEventArgs struct {
 	events.EventJob
 }
 
-func (NoticeEventArgs) Kind() string { return "event_notice" }
+func (NoticeEventArgs) Kind() string { return noticequeue.EventKind }
 
 // callsForNotices wants an event that calls for Notices, as Notice delivery decides it
 // (noticedelivery.CallsForNotices), reading the event alone, as a consumer's filter must.
@@ -120,23 +120,21 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 	}
 	var err error
 	if w.sender == nil {
-		err = errors.New("send notice: no system email sender configured")
+		err = fmt.Errorf("send notice: no system email sender configured: %w", messaging.ErrSenderConfiguration)
 	} else {
 		_, err = w.sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text})
 	}
-	senderRefused := errors.Is(err, messaging.ErrRefused)
-	messageRefused := errors.Is(err, messaging.ErrMessageRefused)
 	if job.Args.Verification != nil {
-		switch {
-		case w.sender == nil || senderRefused:
+		switch noticedelivery.VerificationDeliveryFailure(err) {
+		case noticequeue.SenderConfiguration:
 			return stopVerificationNotice(ctx, job, err, noticequeue.SenderConfiguration, slog.LevelError,
 				"verification mail blocked by System sender configuration")
-		case messageRefused:
+		case noticequeue.RecipientRefused:
 			return stopVerificationNotice(ctx, job, err, noticequeue.RecipientRefused, slog.LevelWarn,
 				"verification mail permanently refused for recipient")
 		}
 	}
-	if senderRefused || messageRefused {
+	if errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrMessageRefused) {
 		// River logs a cancel only at debug level.
 		slog.ErrorContext(ctx, "notice refused by the system sender's provider, cancelled",
 			slog.Int64("job_id", job.ID),
@@ -152,17 +150,17 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 // manually retries the job through the generic queue interface.
 func (w *SendNoticeWorker) checkVerificationRecovery(ctx context.Context, job *river.Job[SendNoticeArgs]) error {
 	failure, err := noticequeue.Outcome(job.Metadata)
-	if err != nil || failure == "" {
+	if err != nil {
 		return err
 	}
-	if failure != noticequeue.SenderConfiguration {
-		return river.JobCancel(errors.New(failure))
-	}
-	reason, err := w.recovery.CheckBeforeRetry(ctx, noticequeue.VerificationSend{
-		EventID: job.Args.EventID, To: job.Args.To, Verification: job.Args.Verification,
+	reason, err := w.recovery.CheckBeforeDelivery(ctx, noticequeue.VerificationSend{
+		Failure: failure, EventID: job.Args.EventID, To: job.Args.To, Verification: job.Args.Verification,
 	})
 	if err != nil || reason == "" {
 		return err
+	}
+	if reason == failure {
+		return river.JobCancel(errors.New(reason))
 	}
 	return stopVerificationNotice(ctx, job, errors.New(reason), reason, slog.LevelInfo, "verification mail recovery skipped")
 }

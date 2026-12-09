@@ -4,6 +4,9 @@ status: accepted
 
 # A notice is a reaction to a domain event, and an event need not belong to a Workspace
 
+> **Amended by [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]]:** Sign-up
+> verification mail is queued even when the System sender is missing, for operator recovery.
+
 > **Amended by [[0187-what-needs-attention-reaches-a-webhook-endpoint-that-asks-for-it]]:** the changes of Needs attention, a suspension and a Staff hold also leave through a Webhook endpoint whose filter names them.
 
 > Amends [[0101-a-domain-event-is-a-river-job-for-each-consumer-that-wants-it]]: an event belongs to a
@@ -62,8 +65,8 @@ Workspace.
   read when the event is handled (a suspension lifted since, a requirement switched off since, tells
   no one). The Notices' consumer (`internal/jobs/notices.go`) queues one send job per Notice, unique
   on the event and the address, which the System sender delivers; a failed send is retried on its own,
-  and a retried event job queues nobody twice. On an Instance with no System sender nothing is
-  queued. (Amended by #1362: Notice delivery is a domain module of identity,
+  and a retried event job queues nobody twice. On an Instance with no System sender, only Sign-up
+  verification mail is queued, as specified in ADR 0223. (Amended by #1362: Notice delivery is a domain module of identity,
   `internal/domain/identity/noticedelivery`, since the events it reads carry what it words; see
   [[0112-an-operation-belongs-to-the-module-that-owns-its-subject]].)
 - **The modules know no recipient and no sender.** `memberships.Notify`, `OwnerNotifier`,

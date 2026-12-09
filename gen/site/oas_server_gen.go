@@ -173,12 +173,12 @@ type Handler interface {
 	//
 	// Send the verification link again to an Unverified User. Answers 202 the same way whether the address
 	// is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
-	// a mail. Uses Sign-up's address wait (ADR 0223) and its own per-IP limit. An address wait returns
-	// 429, Retry-After, and the same Verification-Next-Request-At and optional Verification-Wait headers
-	// as the accepted response.
+	// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
+	// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
+	// schedule.
 	//
 	// POST /auth/resend-verification
-	SiteAuthResendVerification(ctx context.Context, req *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (*SiteAuthResendVerificationAccepted, error)
+	SiteAuthResendVerification(ctx context.Context, req *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (SiteAuthResendVerificationRes, error)
 	// SiteAuthResetPassword implements SiteAuth_resetPassword operation.
 	//
 	// Set a new password from a reset token. A password outside the length rule answers 422 with the field
@@ -210,7 +210,7 @@ type Handler interface {
 	// signs in next), and a taken address answers 409. Sign-up is open on every Instance (ADR 0063).
 	//
 	// POST /auth/sign-up
-	SiteAuthSignUp(ctx context.Context, req *SiteSignUpInput) (*SiteAuthSignUpAccepted, error)
+	SiteAuthSignUp(ctx context.Context, req *SiteSignUpInput) (SiteAuthSignUpRes, error)
 	// SiteAuthSigninCallback implements SiteAuth_signinCallback operation.
 	//
 	// Where the provider sends the browser back (the redirect URI derived from the app URL). Always

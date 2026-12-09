@@ -3,12 +3,16 @@ package site_test
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,6 +23,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -47,9 +53,23 @@ func recoveryOutcomes(t *testing.T, out *bytes.Buffer) []string {
 
 func tryResendVerification(t *testing.T, browser *siteapi.Client, address string) (*siteapi.SiteAuthResendVerificationAccepted, error) {
 	t.Helper()
-	return browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{
+	response, err := browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{
 		Email: siteapi.EmailAddress(address),
 	}, siteapi.SiteAuthResendVerificationParams{})
+	if err != nil {
+		return nil, err
+	}
+	return acceptedResend(t, response), nil
+}
+
+func refusedResendHeaders(t *testing.T, env *testhelper.TestEnv, address string) http.Header {
+	t.Helper()
+	body := fmt.Sprintf(`{"email":%q}`, address)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/resend-verification", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	rec := env.Serve(req)
+	require.Equal(t, http.StatusTooManyRequests, rec.Code)
+	return rec.Header()
 }
 
 func verificationMailTo(env *testhelper.TestEnv, address string) []messaging.EmailMessage {
@@ -57,6 +77,31 @@ func verificationMailTo(env *testhelper.TestEnv, address string) []messaging.Ema
 	return lo.Filter(mails, func(mail messaging.EmailMessage, _ int) bool {
 		return mail.Subject == "Verify your Sphericon email"
 	})
+}
+
+func originalVerificationToken(t *testing.T, env *testhelper.TestEnv, address, eventID string) string {
+	t.Helper()
+	rows := env.JobRowsOf(t, (jobs.SendNoticeArgs{}).Kind())
+	args := lo.Map(rows, func(row *rivertype.JobRow, _ int) jobs.SendNoticeArgs {
+		var notice jobs.SendNoticeArgs
+		require.NoError(t, json.Unmarshal(row.EncodedArgs, &notice))
+		return notice
+	})
+	original, ok := lo.Find(args, func(notice jobs.SendNoticeArgs) bool {
+		return notice.To == address && notice.EventID == eventID
+	})
+	require.True(t, ok, "expected the original Notice for %s", address)
+	return tokenFromEmail(t, original.Text)
+}
+
+func assertRecoveredVerification(t *testing.T, env *testhelper.TestEnv, address, originalToken string) {
+	t.Helper()
+	mails := verificationMailTo(env, address)
+	assert.Equal(t, []noticeHeader{{address, "Verify your Sphericon email"}}, noticeHeaders(mails))
+	credentials := lo.Map(mails, func(mail messaging.EmailMessage, _ int) string {
+		return tokenFromEmail(t, mail.Text)
+	})
+	assert.Equal(t, []string{originalToken}, credentials)
 }
 
 func TestVerificationMailRecoverySendsLatestOriginalOnce(t *testing.T) {
@@ -80,13 +125,19 @@ func TestVerificationMailRecoverySendsLatestOriginalOnce(t *testing.T) {
 	// cannot identify which request is the latest.
 	env.PerformEnqueuedJobsNewestFirst(t, jobs.NoticeEventArgs{})
 	env.TryPerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
+	requests := env.QueuedEnvelopes(t, events.NameUserVerificationRequested)
+	newest, ok := lo.Find(requests, func(request events.Envelope) bool {
+		return request.RecordedAt.Equal(clock.Now())
+	})
+	require.True(t, ok, "the newest verification request was queued")
+	originalToken := originalVerificationToken(t, env, email, newest.ID)
 	env.SystemMail.SetErr(nil)
 	beforeRecovery := verificationMailTo(env, email)
 	assert.Empty(t, beforeRecovery)
 
-	_, err = tryResendVerification(t, original, email)
-	before := testhelper.SiteRefusal(t, err, http.StatusTooManyRequests)
-	assert.Equal(t, before.NextRequestAt.Value.Format(time.RFC3339Nano), accepted.VerificationNextRequestAt)
+	before := refusedResendHeaders(t, env, email)
+	assert.Equal(t, accepted.VerificationNextRequestAt.Value, before.Get("Verification-Next-Request-At"))
+	assert.Equal(t, "3600", before.Get("Retry-After"))
 
 	first := recoverVerificationMail(t, env)
 	assert.ElementsMatch(t, []string{
@@ -97,28 +148,21 @@ func TestVerificationMailRecoverySendsLatestOriginalOnce(t *testing.T) {
 		email + " superseded", email + " superseded", email + " already_queued", secondEmail + " already_queued",
 	}, repeated)
 
-	mails := verificationMailTo(env, email)
-	index := slices.IndexFunc(mails, func(mail messaging.EmailMessage) bool { return mail.To == email })
-	require.NotEqual(t, -1, index)
-	mail := mails[index]
-	assert.Equal(t, []messaging.EmailMessage{mail}, mails)
+	assertRecoveredVerification(t, env, email, originalToken)
 	secondMails := verificationMailTo(env, secondEmail)
 	assert.Contains(t, noticeHeaders(secondMails), noticeHeader{to: secondEmail, subject: "Verify your Sphericon email"})
 
-	_, err = tryResendVerification(t, original, email)
-	after := testhelper.SiteRefusal(t, err, http.StatusTooManyRequests)
-	assert.Equal(t, before.NextRequestAt, after.NextRequestAt)
-	assert.Equal(t, before.RetryAfter, after.RetryAfter)
+	after := refusedResendHeaders(t, env, email)
+	assert.Equal(t, before.Get("Verification-Next-Request-At"), after.Get("Verification-Next-Request-At"))
+	assert.Equal(t, before.Get("Retry-After"), after.Get("Retry-After"))
 
 	repeated = recoverVerificationMail(t, env)
 	assert.ElementsMatch(t, []string{
 		email + " superseded", email + " superseded", email + " already_recovered", secondEmail + " already_recovered",
 	}, repeated)
-	got := verificationMailTo(env, email)
-	assert.Equal(t, []messaging.EmailMessage{mail}, got)
-	token := tokenFromEmail(t, mail.Text)
-	testhelper.SiteRefusal(t, tryVerifyIn(t, original, token, ""), http.StatusPreconditionRequired)
-	verified := verifyIn(t, latest, token, "")
+	assertRecoveredVerification(t, env, email, originalToken)
+	testhelper.SiteRefusal(t, tryVerifyIn(t, original, originalToken, ""), http.StatusPreconditionRequired)
+	verified := verifyIn(t, latest, originalToken, "")
 	landsInFirstWorkspace(t, env, sessionOf(t, verified))
 	status := loginStatus(t, env, email, formPassword)
 	assert.Equal(t, http.StatusOK, status)
@@ -237,6 +281,10 @@ func TestVerificationMailRecoveryConcurrentOperatorsClaimOneOriginal(t *testing.
 	env.SystemMail.SetErr(messaging.ErrRefused)
 	requestVerificationNotice(t, env.SiteBrowser(t), email)
 	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
+	row := verificationNoticeJob(t, env, email)
+	var original jobs.SendNoticeArgs
+	require.NoError(t, json.Unmarshal(row.EncodedArgs, &original))
+	originalToken := tokenFromEmail(t, original.Text)
 	env.SystemMail.SetErr(nil)
 
 	recovery := testhelper.Module[*noticedelivery.VerificationRecovery](env)
@@ -251,8 +299,63 @@ func TestVerificationMailRecoveryConcurrentOperatorsClaimOneOriginal(t *testing.
 	outcomes := append(recoveryOutcomes(t, &first), recoveryOutcomes(t, &second)...)
 	assert.ElementsMatch(t, []string{email + " queued", email + " already_queued"}, outcomes)
 
-	sent := verificationMailTo(env, email)
-	index := slices.IndexFunc(sent, func(mail messaging.EmailMessage) bool { return mail.To == email })
-	require.NotEqual(t, -1, index)
-	assert.Equal(t, []messaging.EmailMessage{sent[index]}, sent)
+	assertRecoveredVerification(t, env, email, originalToken)
+}
+
+func TestVerificationMailRecoverySkipsAnOriginalWhenANewerRequestIsPending(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	const email = "verify-newer-request-pending@example.com"
+	browser := env.SiteBrowser(t)
+	env.SystemMail.SetErr(messaging.ErrRefused)
+	requestVerificationNotice(t, browser, email)
+	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
+	env.SystemMail.SetErr(nil)
+
+	clock.Advance(time.Minute)
+	_, err := tryResendVerification(t, browser, email)
+	require.NoError(t, err)
+	outcomes := recoverVerificationMail(t, env)
+	assert.Equal(t, []string{email + " superseded"}, outcomes)
+}
+
+func TestVerificationMailRecoveryRechecksPendingRequestsAtSendTime(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	const email = "verify-newer-request-before-send@example.com"
+	browser := env.SiteBrowser(t)
+	env.SystemMail.SetErr(messaging.ErrRefused)
+	requestVerificationNotice(t, browser, email)
+	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
+	env.SystemMail.SetErr(nil)
+	queued := recoverVerificationMail(t, env)
+	assert.Equal(t, []string{email + " queued"}, queued)
+
+	clock.Advance(time.Minute)
+	_, err := tryResendVerification(t, browser, email)
+	require.NoError(t, err)
+	env.TryPerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
+	outcomes := recoverVerificationMail(t, env)
+	assert.Equal(t, []string{email + " superseded"}, outcomes)
+}
+
+func TestResendVerificationWithoutTheGateKeepsSilentAddressBudget(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
+		cfg.RequireEmailVerification = false
+	}), testhelper.WithRateLimits(config.RateLimits{ForgotAddress: 1}))
+	browser := env.SiteBrowser(t)
+	address := fixtures.FreshUnverifiedUserEmail
+
+	requested, err := tryResendVerification(t, browser, address)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.OptString{}, requested.VerificationNextRequestAt)
+	body := fmt.Sprintf(`{"email":%q}`, address)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/resend-verification", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	refusedSilently := env.Serve(req)
+	assert.Equal(t, http.StatusAccepted, refusedSilently.Code)
+	nextRequestAt := refusedSilently.Header().Get("Verification-Next-Request-At")
+	assert.Empty(t, nextRequestAt)
+	mails := verificationMailTo(env, address)
+	assert.Equal(t, []noticeHeader{{address, "Verify your Sphericon email"}}, noticeHeaders(mails))
 }

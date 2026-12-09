@@ -15707,6 +15707,13 @@ export type SiteUserResource = {
 };
 
 /**
+ * The address schedule for a Sign-up verification request when verification is required.
+ */
+export type SiteVerificationRequestSchedule = {
+  [key: string]: unknown;
+};
+
+/**
  * Prove an email address with the token sent to it
  */
 export type SiteVerifyEmailInput = {
@@ -18741,6 +18748,10 @@ export type SiteAuthResendVerificationData = {
 
 export type SiteAuthResendVerificationErrors = {
   /**
+   * An address or IP wait. Only an address wait includes the next verification request time.
+   */
+  429: ProblemDetails;
+  /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
@@ -18826,6 +18837,10 @@ export type SiteAuthSignUpData = {
 };
 
 export type SiteAuthSignUpErrors = {
+  /**
+   * An address or IP wait. Only an address wait includes the next verification request time.
+   */
+  429: ProblemDetails;
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
