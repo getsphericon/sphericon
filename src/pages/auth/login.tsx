@@ -13,19 +13,16 @@ import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { ResendVerificationButton } from '../../components/ResendVerificationButton.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteAuthLoginMutation,
-  siteAuthResendVerificationMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAuthLoginMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { sitePasskeyLoginBegin, sitePasskeyLoginFinish } from '../../generated/site/sdk.gen.ts'
 import type { SiteLoginInput, SiteLoginResult } from '../../generated/site/types.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
@@ -88,12 +85,6 @@ export function LoginPage() {
   // Set when the login was refused because the address is not proven yet (ADR 0030):
   // the refusal offers to send the verification link again to this address.
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
-
-  const resendMutation = useResourceMutation({
-    mutation: siteAuthResendVerificationMutation(),
-    successMessage: t(($) => $.login.resendSuccess),
-    errorTitle: t(($) => $.login.resendErrorTitle),
-  })
 
   const showError = (error: unknown) =>
     notify({
@@ -207,13 +198,7 @@ export function LoginPage() {
         <Alert color="yellow" title={t(($) => $.login.verifyRequiredTitle)}>
           <Stack gap="xs" align="flex-start">
             <Text size="sm">{t(($) => $.login.verifyRequiredMessage)}</Text>
-            <Button
-              variant="light"
-              loading={resendMutation.isPending}
-              onClick={() => resendMutation.mutate({ body: { email: unverifiedEmail } })}
-            >
-              {t(($) => $.login.resendVerification)}
-            </Button>
+            <ResendVerificationButton email={unverifiedEmail} variant="light" />
           </Stack>
         </Alert>
       ) : null}
