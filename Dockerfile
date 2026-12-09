@@ -6,7 +6,7 @@
 # --- Stage 1: frontend (SPA + tracker bundle) ---
 FROM node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS frontend
 
-RUN npm install -g pnpm@12.21.0
+RUN npm install -g pnpm@12.28.0
 WORKDIR /src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY packages/analytics/package.json packages/analytics/
