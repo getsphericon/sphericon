@@ -30,8 +30,8 @@ import type {
   TextareaProps,
   TextInputProps,
 } from '@mantine/core'
-import { DateInput, TimeInput } from '@mantine/dates'
-import type { DateInputProps, TimeInputProps } from '@mantine/dates'
+import { DateInput, DateTimePicker, TimeInput } from '@mantine/dates'
+import type { DateInputProps, DateTimePickerProps, TimeInputProps } from '@mantine/dates'
 import { useState } from 'react'
 import type { ComponentProps } from 'react'
 
@@ -229,6 +229,22 @@ export function DateField(props: Bound<DateInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
+      onBlur={blurOf(field)}
+      error={error}
+    />
+  )
+}
+
+// The picker returns YYYY-MM-DD HH:mm:ss. The scheduling contract takes local minutes,
+// YYYY-MM-DDTHH:mm, on the Workspace's clock.
+export function DateTimeField(props: Bound<Omit<DateTimePickerProps, 'ref'>>) {
+  const { field, error } = useBoundField<string>()
+  return (
+    <DateTimePicker
+      {...props}
+      name={field.name}
+      value={field.state.value || null}
+      onChange={(value) => field.handleChange(value?.slice(0, 16).replace(' ', 'T') ?? '')}
       onBlur={blurOf(field)}
       error={error}
     />

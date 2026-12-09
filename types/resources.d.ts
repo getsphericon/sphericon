@@ -958,7 +958,9 @@ export default interface Resources {
         "recipients": "It would reach {{count, number}} recipient now: the contacts of its audience who can receive it on its channel. Who receives it is settled when it sends." | "It would reach {{count, number}} recipients now: the contacts of its audience who can receive it on its channel. Who receives it is settled when it sends.",
         "title": "Schedule this broadcast?"
       },
+      "scheduleHours": "Hours",
       "scheduleLabel": "Schedule for",
+      "scheduleMinutes": "Minutes",
       "scheduleReview": "Schedule…",
       "scheduleZone": "On the workspace's clock: {{zone}}",
       "searchPlaceholder": "Search by name",

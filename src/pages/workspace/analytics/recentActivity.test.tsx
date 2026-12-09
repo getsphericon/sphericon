@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { page } from 'vitest/browser'
 
 import { handleSiteAnalyticsRecentActivity } from '../../../generated/site/msw.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
@@ -12,6 +13,7 @@ import { RecentActivityPage } from './recentActivity.tsx'
 
 const workspaceId = '101'
 test('the selected day shows the Contact and links to their history', async () => {
+  await page.viewport(390, 844)
   const contactId = testId(2)
   worker.use(
     handleSiteAnalyticsRecentActivity({
@@ -28,15 +30,22 @@ test('the selected day shows the Contact and links to their history', async () =
       },
     }),
   )
-  const { screen } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <RecentActivityPage />,
     routeMount(Route, { workspaceId }),
   )
-  await expect.element(screen.getByLabelText('Report day')).toHaveValue('2026-01-02')
+  await expect.element(screen.getByLabelText('Report day')).toHaveTextContent('01/02/2026')
   await expectAccessible()
   await expect
     .element(screen.getByRole('link', { name: 'shop-customer' }))
     .toHaveAttribute('href', routeMount(history, { workspaceId, contactId }).initialPath)
+
+  await screen.getByLabelText('Report day').click()
+  await screen.getByRole('button', { name: '3 January 2026' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => router.state.location.search).toEqual({ day: '2026-01-03' })
+  await screen.getByRole('button', { name: 'Clear filter' }).click()
+  await expect.poll(() => router.state.location.search).toEqual({})
 })
 
 test('shows when no Contacts acted on the selected day', async () => {

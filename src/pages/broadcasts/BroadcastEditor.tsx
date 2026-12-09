@@ -194,8 +194,15 @@ export function BroadcastEditor({
         {mode === 'at' ? (
           <scheduleForm.AppField name="scheduledAt">
             {(field) => (
-              <field.TextField
-                type="datetime-local"
+              <field.DateTimeField
+                valueFormat="L LT"
+                clearable
+                clearButtonProps={{ 'aria-label': t(($) => $.actions.clear) }}
+                timePickerProps={{
+                  'aria-label': t(($) => $.activity.time),
+                  hoursInputLabel: t(($) => $.broadcasts.scheduleHours),
+                  minutesInputLabel: t(($) => $.broadcasts.scheduleMinutes),
+                }}
                 label={t(($) => $.broadcasts.scheduleLabel)}
                 {...(zone !== undefined && {
                   description: t(($) => $.broadcasts.scheduleZone, { zone }),

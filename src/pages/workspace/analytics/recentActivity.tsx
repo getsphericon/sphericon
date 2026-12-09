@@ -1,12 +1,12 @@
-import { EmptyState, Group } from '@mantine/core'
+import { EmptyState, Group, VisuallyHidden } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
+import { DatePickerInput } from '@mantine/dates'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionCell } from '../../../components/EventActionName.tsx'
-import { FilterTextInput } from '../../../components/FilterInputs.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
@@ -75,14 +75,18 @@ function RecentActivity() {
     >
       <DataGrid.Toolbar>
         <Group gap="xs" w="100%">
-          <FilterTextInput
-            type="date"
-            size="grid-toolbar"
-            placeholder={t(($) => $.recentActivity.day)}
+          <DatePickerInput
+            size="xs"
+            w={168}
+            miw={0}
+            label={<VisuallyHidden>{t(($) => $.recentActivity.day)}</VisuallyHidden>}
+            labelProps={{ display: 'block' }}
+            valueFormat="L"
+            clearable={day !== undefined}
+            clearButtonProps={{ 'aria-label': t(($) => $.table.clearFilter) }}
             value={data.day}
-            onChange={(e) => {
-              const value = e.currentTarget.value
-              void navigate({ search: (prev) => ({ ...prev, day: value || undefined }) })
+            onChange={(value) => {
+              void navigate({ search: (prev) => ({ ...prev, day: value ?? undefined }) })
             }}
           />
           <TableRefresh queryKey={query.queryKey} size="grid-toolbar" />

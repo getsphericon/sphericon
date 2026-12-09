@@ -40,6 +40,7 @@ import {
   TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
+import { pickBroadcastTime } from '../../../test/pickBroadcastTime.ts'
 import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
@@ -168,8 +169,7 @@ async function openRow(screen: Screen, label: string) {
 // Schedule: the Send row's time, then the button it turns into, which asks first (ADR 0132).
 async function scheduleAt(screen: Screen, at: string) {
   await openRow(screen, 'Send')
-  await screen.getByText('At a time').click()
-  await screen.getByLabelText('Schedule for').fill(at)
+  await pickBroadcastTime(screen, at)
   await screen.getByRole('button', { name: 'Schedule…' }).click()
 }
 
@@ -959,9 +959,8 @@ test("a time is picked on the Workspace's clock and shown as it was picked", asy
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await openRow(screen, 'Send')
-  await screen.getByText('At a time').click()
+  await pickBroadcastTime(screen, '2030-05-06T07:08')
   await expect.element(screen.getByText("On the workspace's clock: America/New_York")).toBeVisible()
-  await screen.getByLabelText('Schedule for').fill('2030-05-06T07:08')
 
   await expect
     .element(
