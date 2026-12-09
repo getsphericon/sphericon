@@ -1,7 +1,7 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
-import { useSessionStorage } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import { omit } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,6 @@ import * as z from 'zod'
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { ResendVerificationButton } from '../../components/ResendVerificationButton.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
@@ -23,6 +22,7 @@ import {
 import { siteAuthSignUp } from '../../generated/site/sdk.gen.ts'
 import { zSiteSignUpInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import {
   useVerificationMailWait,
   verificationMailWait,
@@ -30,6 +30,7 @@ import {
 } from '../../hooks/useVerificationMailWait.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as checkEmailRoute } from '../../routes/sign-up/check-email.tsx'
 import { blankAnswers } from '../../utils/signupItems.ts'
 
 // The Sign-up as the form holds it: the request, with the answers it always holds (none with no
@@ -45,11 +46,9 @@ export function SignUpPage() {
   // With the gate off (ADR 0030) the account is usable at once; with it on, the link
   // to the address proves it, and signs in when followed in this browser.
   const usableAtOnce = !requiresEmailVerification()
-  const [acceptedAddress, setAcceptedAddress, clearAcceptedAddress] = useSessionStorage({
-    key: 'sign-up-accepted-address',
-    getInitialValueInEffect: false,
-  })
-  const [editedAddress, setEditedAddress] = useState('')
+  const editedAddress = useLocation({ select: (location) => location.state.signUpEmail ?? '' })
+  const navigate = useNavigate()
+  const [, setNotice] = useSignUpNotice()
   const [created, setCreated] = useState(false)
 
   if (created) {
@@ -70,37 +69,6 @@ export function SignUpPage() {
     )
   }
 
-  if (!usableAtOnce && acceptedAddress) {
-    return (
-      <AuthLayout maw={460}>
-        <Card withBorder padding="xl">
-          <Stack align="center" gap="sm">
-            <PageHeader title={t(($) => $.signUp.checkEmailTitle)} />
-            <Text c="dimmed" ta="center">
-              {t(($) => $.signUp.checkEmailBody, { email: acceptedAddress })}
-            </Text>
-            <ResendVerificationButton email={acceptedAddress} variant="default" />
-            <Group gap="md">
-              <Button
-                variant="subtle"
-                size="sm"
-                onClick={() => {
-                  setEditedAddress(acceptedAddress)
-                  clearAcceptedAddress()
-                }}
-              >
-                {t(($) => $.signUp.editEmail)}
-              </Button>
-              <AnchorLink to={loginRoute.to} size="sm">
-                {t(($) => $.signUp.signInLink)}
-              </AnchorLink>
-            </Group>
-          </Stack>
-        </Card>
-      </AuthLayout>
-    )
-  }
-
   return (
     <AuthLayout>
       <PageHeader title={t(($) => $.signUp.title)} />
@@ -109,11 +77,12 @@ export function SignUpPage() {
         <SignUpForm
           email={editedAddress}
           verificationRequired={!usableAtOnce}
-          onSignedUp={(email) => {
+          onSignedUp={async (email) => {
             if (usableAtOnce) {
               setCreated(true)
             } else {
-              setAcceptedAddress(email)
+              setNotice(email)
+              await navigate({ to: checkEmailRoute.to })
             }
           }}
         />
@@ -132,7 +101,7 @@ function SignUpForm({
 }: {
   email: string
   verificationRequired: boolean
-  onSignedUp: (email: string) => void
+  onSignedUp: (email: string) => Promise<void>
 }) {
   const { t } = useTranslation()
   const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
@@ -165,11 +134,11 @@ function SignUpForm({
     },
     errorTitle: t(($) => $.signUp.errorTitle),
     form,
-    onDone: (nextWait, variables) => {
+    onDone: async (nextWait, variables) => {
       if (nextWait) {
         wait.remember(variables.body.email, nextWait)
       }
-      onSignedUp(variables.body.email)
+      await onSignedUp(variables.body.email)
     },
     handleError: (error, variables) => {
       if (!(error instanceof VerificationMailWaitRefusal)) {

@@ -17,6 +17,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { siteAuthVerifyEmail } from '../../generated/site/sdk.gen.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
+import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
@@ -74,6 +75,7 @@ function PasswordForm({ token }: { token: string }) {
   const { t } = useTranslation()
   const notify = useNotify()
   const navigate = useNavigate()
+  const [, setNotice] = useSignUpNotice()
 
   // The confirmation is the form's own: the request takes the password once. It is checked with
   // the form, so a change of the password checks it again and leaves the password's own error.
@@ -91,12 +93,14 @@ function PasswordForm({ token }: { token: string }) {
   const mutation = useMutation({
     ...siteAuthVerifyEmailMutation(),
     // The session cookie is set by the answer, which also names the Workspace to open.
-    onSuccess: async (result) =>
-      navigate({
+    onSuccess: async (result) => {
+      setNotice(undefined)
+      await navigate({
         to: overviewRoute.to,
         params: { workspaceId: result.landingWorkspaceId },
         replace: true,
-      }),
+      })
+    },
     onError: (error) => {
       form.reset()
       if (hasErrorStatus(error, [400])) {
@@ -162,6 +166,7 @@ function PasswordForm({ token }: { token: string }) {
 // and the answer starts the session; anywhere else the answer is "password needed" (428) and
 // nothing has changed; a refused link (400) is spent. The page reads it once (oneShotTokenQuery).
 function Verification({ token }: { token: string }) {
+  const [, setNotice] = useSignUpNotice()
   const { data } = useSuspenseQuery(
     oneShotTokenQuery(
       siteAuthVerifyEmailMutationKey({ body: { token } }),
@@ -171,6 +176,7 @@ function Verification({ token }: { token: string }) {
             body: { token },
             throwOnError: true,
           })
+          setNotice(undefined)
           return { kind: 'verified', landingWorkspaceId: verified.landingWorkspaceId } as const
         } catch (error) {
           if (hasErrorStatus(error, [428])) {
