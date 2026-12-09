@@ -196,6 +196,41 @@ func (l *Links) VerificationLink(u *ent.User, browserHash string) (string, error
 		map[string]string{claimEmail: email, claimBrowser: browserHash})
 }
 
+// ErrVerifyLinkExpired distinguishes a signed but expired link for the operator. The public
+// verification flow continues to use ErrVerifyLinkInvalid for this case.
+var ErrVerifyLinkExpired = errors.New("users: verification link expired")
+
+// CheckVerificationNotice verifies the original mailed credential against the current
+// registration and recipient. It does not need the browser or consume the link.
+func (l *Links) CheckVerificationNotice(ctx context.Context, token string, userID int64, address string) error {
+	u, err := l.users.User(ctx, userID)
+	if ent.IsNotFound(err) {
+		return ErrVerifyLinkInvalid
+	}
+	if err != nil {
+		return err
+	}
+	if u.Email != address {
+		return ErrVerifyLinkStale
+	}
+	if u.EmailVerifiedAt != nil {
+		return ErrVerifyLinkUsed
+	}
+	id, extra, err := l.tokens.Parse(token, authtoken.PurposeEmailVerify, func(id int64) (string, error) {
+		if id != u.ID {
+			return "", ErrVerifyLinkInvalid
+		}
+		return u.PasswordHash, nil
+	})
+	if authtoken.Expired(err) {
+		return ErrVerifyLinkExpired
+	}
+	if err != nil || id != userID || extra[claimEmail] != address {
+		return ErrVerifyLinkInvalid
+	}
+	return nil
+}
+
 // VerificationInput is a followed verification link: its token, the Sign-up browser cookie the
 // request carries ("" for none) and the password a request from another browser sends.
 type VerificationInput struct {

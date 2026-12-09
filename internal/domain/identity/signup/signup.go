@@ -104,7 +104,8 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	// User draws the same browser, and the notice to its owner carries no token.
 	browser, browserHash := newBrowser()
 	var request events.DomainEvent = &events.LinkRequested{
-		Action: events.NameUserVerificationRequested, UserID: usr.ID, Email: usr.Email, BrowserHash: browserHash, Deliver: true,
+		Action: events.NameUserVerificationRequested, UserID: usr.ID, Email: usr.Email,
+		BrowserHash: browserHash, SessionEpoch: usr.SessionEpoch, Deliver: true,
 	}
 	if usr.EmailVerifiedAt != nil {
 		request = &events.AddressClaimed{Email: usr.Email, Deliver: true}

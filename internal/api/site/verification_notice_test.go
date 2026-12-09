@@ -51,7 +51,7 @@ func TestVerificationNoticeAlertsOperatorWhenSenderConfigurationBlocksDelivery(t
 	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
 
 	job := verificationNoticeJob(t, env, address)
-	assert.Equal(t, rivertype.JobStateCancelled, job.State)
+	assert.Equal(t, rivertype.JobStateScheduled, job.State)
 	var metadata map[string]any
 	require.NoError(t, json.Unmarshal(job.Metadata, &metadata))
 	assert.Equal(t, "sender_configuration", metadata["verification_notice_failure"])
@@ -76,7 +76,7 @@ func TestVerificationNoticeAlertsOperatorWhenSystemSenderIsMissing(t *testing.T)
 	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
 
 	job := verificationNoticeJob(t, env, address)
-	assert.Equal(t, rivertype.JobStateCancelled, job.State)
+	assert.Equal(t, rivertype.JobStateScheduled, job.State)
 	assert.Contains(t, logs.String(), "no system email sender configured")
 }
 

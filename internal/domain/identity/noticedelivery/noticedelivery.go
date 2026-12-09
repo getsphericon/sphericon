@@ -226,7 +226,10 @@ var linkCopies = map[string]linkCopy{
 		mint: func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error) {
 			return l.VerificationLink(usr, e.BrowserHash)
 		},
-		stale: addressMoved,
+		stale: func(usr *ent.User, e *events.LinkRequested) bool {
+			// A replacement Sign-up must not issue a credential bound to an earlier browser.
+			return usr.EmailVerifiedAt != nil || addressMoved(usr, e) || sessionEnded(usr, e)
+		},
 	},
 	events.NameUserEmailChangeRequested: {
 		subject: i18n.EmailEmailChangeSubject, page: pagelinks.ConfirmEmailChange, intro: i18n.EmailEmailChangeIntro,

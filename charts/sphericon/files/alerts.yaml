@@ -127,6 +127,7 @@ groups:
           description: >-
             Find affected sends by job_id in "verification mail blocked by System sender configuration"
             log entries. Check the provider's error and repair the System sender before recovering mail.
+          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonverificationmailsenderconfiguration
 
       - alert: SphericonEmailSendErrorsHigh
         expr: |

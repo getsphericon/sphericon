@@ -75,6 +75,9 @@ func (r *Requests) Verification(ctx context.Context, typed, browser string) (thr
 	request := &events.LinkRequested{Action: events.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(browser)}
 	if found {
 		request.UserID, request.Email, request.Deliver = u.ID, u.Email, u.EmailVerifiedAt == nil
+		if request.Deliver {
+			request.SessionEpoch = u.SessionEpoch
+		}
 	}
 	r.publish(ctx, request)
 	return schedule, nil
