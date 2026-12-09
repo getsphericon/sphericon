@@ -153,7 +153,7 @@ export const zAuditTarget = z.object({
  */
 export const zCountryCode = z.string().regex(/^[A-Z]{2}$/);
 
-export const zEmailAddress = z.email().max(320);
+export const zEmailAddress = z.email({ pattern: z.regexes.html5Email }).max(320);
 
 /**
  * A primary key, written as a decimal string so JavaScript never rounds it. The format

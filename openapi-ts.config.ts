@@ -68,11 +68,28 @@ const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
                 .call(ctx.$.regexp('^[0-9]+$'))
             : undefined,
         // A binary body (an uploaded file, `format: binary`) is a Blob in the browser: the stock
-        // output reads it as a string.
-        string: (ctx) =>
-          ctx.schema.format === 'binary'
-            ? ctx.$(ctx.plugin.imports.z).attr('instanceof').call(ctx.$.id('Blob'))
-            : undefined,
+        // output reads it as a string. An address (`format: email`) is checked by the HTML rule, as
+        // the browser's email input checks it: zod's default is stricter than the server
+        // (validation.Email) and refuses a punycode domain (user@xn--e1afmkfd.xn--p1ai).
+        string: (ctx) => {
+          const { z } = ctx.plugin.imports
+          if (ctx.schema.format === 'binary') {
+            return ctx.$(z).attr('instanceof').call(ctx.$.id('Blob'))
+          }
+          if (ctx.schema.format !== 'email') {
+            return undefined
+          }
+          ctx.chain.current = ctx
+            .$(z)
+            .attr('email')
+            // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment -- the plugin's own nodes: ctx.$ builds them, its types only lose the class
+            .call(ctx.$.object().prop('pattern', ctx.$(z).attr('regexes').attr('html5Email')))
+          const max = ctx.nodes.maxLength(ctx)
+          if (max) {
+            ctx.chain.current = max
+          }
+          return ctx.chain.current
+        },
         object: (ctx) =>
           ctx.nodes.base({
             ...ctx,

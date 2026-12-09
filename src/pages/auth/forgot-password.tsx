@@ -1,16 +1,13 @@
 import { Alert, Button, Card, Group, Stack, Text } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
-import { emailAddressOf } from '../../forms/emailAddress.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthForgotPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteForgotPasswordInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 
@@ -24,9 +21,6 @@ export function ForgotPasswordPage() {
   const mutation = useMutation(siteAuthForgotPasswordMutation())
   const form = useAppForm({
     defaultValues: { email: '' },
-    validators: {
-      onChange: z.object({ email: emailAddressOf(zSiteForgotPasswordInput.shape.email) }),
-    },
     onSubmit: ({ value }) => mutation.mutate({ body: value }),
   })
 

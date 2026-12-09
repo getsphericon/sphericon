@@ -166,35 +166,19 @@ test('shows how long to wait when login is rate limited', async () => {
   await expect.element(screen.getByText(/Try again in 2 minutes/)).toBeInTheDocument()
 })
 
-// An empty field stops the login on the page: a password the server refused would count as a
-// failed login of the address.
-test('a login with empty fields shows each as required and sends nothing', async () => {
+// An empty password stops the login on the page: a refused login counts against the throttle.
+test('a login with an empty password shows it as required and sends nothing', async () => {
   const bodies: unknown[] = []
   worker.use(handleSiteAuthLogin(recording(bodies, { outcome: 'session' })))
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
 
+  await screen.getByLabelText(/^Email/).fill('user@example.com')
   await screen.getByRole('button', { name: 'Sign in' }).click()
 
-  await expect
-    .element(screen.getByLabelText(/^Email/))
-    .toHaveAccessibleDescription('This field is required')
   await expect
     .element(screen.getByLabelText(/^Password/))
     .toHaveAccessibleDescription('This field is required')
   expect(bodies).toEqual([])
-})
-
-// The page takes any address the browser's email input takes, a punycode domain included.
-test('a login with a punycode domain reaches the server', async () => {
-  const bodies: unknown[] = []
-  worker.use(handleSiteAuthLogin(recording(bodies, { outcome: 'session' })))
-  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await signInWithPassword(screen, 'user@xn--e1afmkfd.xn--p1ai')
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ email: 'user@xn--e1afmkfd.xn--p1ai', password: 'secret' }])
 })
 
 test('an empty code shows as required on the second step and sends nothing', async () => {

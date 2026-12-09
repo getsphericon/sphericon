@@ -4,8 +4,6 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
-import { emailAddressOf } from '../../forms/emailAddress.ts'
-import { requiredText } from '../../forms/requiredText.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -14,7 +12,7 @@ import {
   siteUserDeleteUserMutation,
   siteWorkspacesListDeletedOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteDeleteUserInput, zSiteDeleteUserLinkInput } from '../../generated/site/zod.gen.ts'
+import { zSiteDeleteUserInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
@@ -51,14 +49,17 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
   const statusQuery = useQuery(siteSecondFactorGetStatusOptions())
   const form = useAppForm({
     defaultValues: { email: '', currentPassword: '', code: '' },
-    // Only a field on screen is asked for: the password without a link's token, the code with a
-    // Second factor.
+    // The fields the form holds, all of them always there: the server reads a blank one as not
+    // given. A blank code is refused here, not sent; the code shows only with a Second factor.
     validators: {
-      onChange: z.object({
-        email: emailAddressOf(zSiteDeleteUserInput.shape.email),
-        currentPassword: token === undefined ? requiredText : z.string(),
-        code: statusQuery.data?.enabled ? requiredText : z.string(),
-      }),
+      onChange: zSiteDeleteUserInput
+        .pick({ email: true, currentPassword: true, code: true })
+        .required()
+        .extend({
+          code: statusQuery.data?.enabled
+            ? zSiteDeleteUserInput.shape.code.unwrap().min(1)
+            : z.string(),
+        }),
     },
     onSubmit: ({ value }) => save(value),
   })
@@ -132,9 +133,6 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { email: '' },
-    validators: {
-      onChange: z.object({ email: emailAddressOf(zSiteDeleteUserLinkInput.shape.email) }),
-    },
     onSubmit: ({ value }) => save(value),
   })
 

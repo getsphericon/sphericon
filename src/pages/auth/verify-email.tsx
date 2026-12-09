@@ -4,13 +4,11 @@ import { Navigate, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
-import { requiredText } from '../../forms/requiredText.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -82,13 +80,10 @@ function PasswordForm({ token }: { token: string }) {
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
     validators: {
-      onChange: z
-        .object({ password: requiredText, confirm: requiredText })
-        .refine((values) => values.confirm === values.password, {
-          path: ['confirm'],
-          message: t(($) => $.verifyEmail.mismatch),
-          when: () => true,
-        }),
+      onChange: ({ value }) =>
+        value.confirm === value.password
+          ? undefined
+          : { fields: { confirm: t(($) => $.verifyEmail.mismatch) } },
     },
     onSubmit: ({ value }) => save(value.password),
   })

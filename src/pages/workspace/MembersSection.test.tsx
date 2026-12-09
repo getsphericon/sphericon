@@ -21,6 +21,7 @@ import type {
 import { Route as teamRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -153,14 +154,17 @@ test('invites a member and reveals the invite link', async () => {
     .not.toBeInTheDocument()
 })
 
-test('an address that is not one shows its error and sends no invitation', async () => {
+// The contract takes any text as the address, and the server refuses one that is not an address:
+// the browser's bubble does not stop the Invite (noValidate), and the refusal shows under the field.
+test('an address that is not one goes to the server, whose refusal shows under it', async () => {
   const bodies: unknown[] = []
   worker.use(
     ...members(),
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteInvitationsCreate(
-      recording(bodies, { inviteUrl: 'https://app.test/invite/abc', resource: invitation }, 201),
-    ),
+    handleSiteInvitationsCreate(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(422, { errors: { email: ['Enter a valid email address.'] } })
+    }),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,
@@ -174,8 +178,8 @@ test('an address that is not one shows its error and sends no invitation', async
 
   await expect
     .element(dialog.getByLabelText(/^Email/))
-    .toHaveAccessibleDescription('Invalid email address')
-  expect(bodies).toEqual([])
+    .toHaveAccessibleDescription('Enter a valid email address.')
+  expect(bodies).toEqual([{ email: 'broken-address', role: 'member' }])
 })
 
 test('revokes an invitation after confirmation', async () => {

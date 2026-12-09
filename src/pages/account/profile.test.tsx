@@ -9,6 +9,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { ProfilePage } from './profile.tsx'
@@ -63,9 +64,17 @@ test('loads the profile and submits a name change', async () => {
     .toEqual(['{"name":"Renamed","timezone":null,"regionalFormat":null}'])
 })
 
-test('a cleared name shows as required and sends nothing', async () => {
+// The page does not check the name: the browser's bubble does not stop the Save either
+// (noValidate), and the server's refusal shows under the field.
+test('a cleared name goes to the server, whose refusal shows under it', async () => {
   const puts: string[] = []
   serve(puts)
+  worker.use(
+    handleSiteUserUpdateMe(async ({ request }) => {
+      puts.push(await request.clone().text())
+      return problem(422, { errors: { name: ['Name is required.'] } })
+    }),
+  )
 
   const { screen } = await renderWithRouter(<ProfilePage />)
   const nameInput = screen.getByLabelText(/^Name/)
@@ -74,8 +83,8 @@ test('a cleared name shows as required and sends nothing', async () => {
   await nameInput.fill('')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.element(nameInput).toHaveAccessibleDescription('This field is required')
-  expect(puts).toEqual([])
+  await expect.element(nameInput).toHaveAccessibleDescription('Name is required.')
+  expect(puts).toEqual(['{"name":"","timezone":null,"regionalFormat":null}'])
 })
 
 // The User time zone (ADR 0068) is empty until chosen, and then sent with the profile.

@@ -7,7 +7,6 @@ import type * as z from 'zod'
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { withEmailRule } from '../../../forms/emailAddress.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -28,10 +27,6 @@ import { Setting, SettingActions } from './Setting.tsx'
 // The confirmation email as the form holds it: its update's input, which the read is (ADR 0206).
 // A blank name, subject or intro shows, and goes out as, its default.
 type ConfirmationEmailValues = z.input<typeof zSiteUpdateConfirmationEmailInput>
-// The update, with its sender checked as the browser's email input did too.
-const confirmationEmail = zSiteUpdateConfirmationEmailInput.extend({
-  fromEmail: withEmailRule(zSiteUpdateConfirmationEmailInput.shape.fromEmail),
-})
 
 // The confirmation email's form (ADR 0013), set up by an Owner or Admin. Its fields are one setting:
 // the update needs the From address whichever field changes.
@@ -48,7 +43,7 @@ function ConfirmationEmailForm({
   const values: ConfirmationEmailValues = email
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: confirmationEmail },
+    validators: { onChange: zSiteUpdateConfirmationEmailInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

@@ -198,6 +198,10 @@ A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantin
   does not touch it (`blurOf`, `src/forms/fieldState.ts`): the error its blur would show comes up
   while the press that took the focus is still down, and can push the submit button from under it,
   so that no click fires ([#2284](https://github.com/getsphericon/sphericon/issues/2284)).
+- The form checks what its schema checks, not the browser: `SaveForm` is `noValidate`, so an
+  input's `required` or `type="email"` only marks the field. A check the contract does not hold
+  (a blank name) is the server's, whose refusal shows under the field; the page adds one of its
+  own only where a blank send costs something: a login's password (the throttle) and a code.
 - An error about one field, from the schema or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.

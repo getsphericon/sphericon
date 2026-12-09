@@ -1,7 +1,6 @@
 import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -22,7 +21,6 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { FormActions } from './FormActions.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
-import { proofPassword } from './proofPassword.ts'
 import { SecuritySection } from './SecuritySection.tsx'
 
 // The account's Linked identities (ADR 0048): one row per Sign-in provider the Instance enabled,
@@ -152,7 +150,6 @@ function ConnectForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
-    validators: { onChange: z.object({ currentPassword: proofPassword(passwordless) }) },
     onSubmit: ({ value }) => save(value),
   })
   const start = useResourceMutation({

@@ -3,13 +3,10 @@ import { modals } from '@mantine/modals'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { emailAddressOf } from '../../forms/emailAddress.ts'
-import { requiredText } from '../../forms/requiredText.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -19,11 +16,6 @@ import {
   siteUserUpdateMeMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
-import {
-  zSiteEmailChangeInput,
-  zSiteUpdateMeInput,
-  zUserName,
-} from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { resolveLocale } from '../../i18n.ts'
@@ -41,19 +33,12 @@ function profileOf({ name, timezone, regionalFormat }: SiteUserResource) {
   return { name, timezone, regionalFormat }
 }
 
-// The update the profile form makes, with every field it holds, and a name it requires.
-const profileUpdate = zSiteUpdateMeInput
-  .pick({ name: true, timezone: true, regionalFormat: true })
-  .required()
-  .extend({ name: zUserName.min(1) })
-
 // ProfileForm starts from the loaded User: the parent renders it once the User is read. A save
 // resets it to the User the server answered.
 function ProfileForm({ user }: { user: SiteUserResource }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: profileOf(user),
-    validators: { onChange: profileUpdate },
     onSubmit: ({ value }) => save(value),
   })
   const updateMutation = useResourceMutation({
@@ -126,9 +111,6 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '' },
-    validators: {
-      onChange: z.object({ currentPassword: requiredText, newPassword: requiredText }),
-    },
     onSubmit: ({ value }) => save(value),
   })
   const updateMutation = useResourceMutation({
@@ -172,12 +154,6 @@ function EmailForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { newEmail: '', currentPassword: '' },
-    validators: {
-      onChange: z.object({
-        newEmail: emailAddressOf(zSiteEmailChangeInput.shape.newEmail),
-        currentPassword: requiredText,
-      }),
-    },
     onSubmit: ({ value }) => save(value),
   })
   const changeMutation = useResourceMutation({

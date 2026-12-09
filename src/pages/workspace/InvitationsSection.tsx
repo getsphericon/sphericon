@@ -8,7 +8,6 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { emailAddressOf } from '../../forms/emailAddress.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -63,11 +62,7 @@ function InviteForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankInvitation,
-    validators: {
-      onChange: zSiteCreateInvitationInput.extend({
-        email: emailAddressOf(zSiteCreateInvitationInput.shape.email),
-      }),
-    },
+    validators: { onChange: zSiteCreateInvitationInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

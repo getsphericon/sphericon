@@ -3,7 +3,6 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { withEmailRule } from '../../../forms/emailAddress.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -25,11 +24,7 @@ export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: s
   const start: EmailTestSendValues = { email: me.email }
   const form = useAppForm({
     defaultValues: start,
-    validators: {
-      onChange: zSiteTestSendEmailBroadcastInput.extend({
-        email: withEmailRule(zSiteTestSendEmailBroadcastInput.shape.email),
-      }),
-    },
+    validators: { onChange: zSiteTestSendEmailBroadcastInput },
     onSubmit: ({ value }) => send(value),
   })
   const mutation = useResourceMutation({

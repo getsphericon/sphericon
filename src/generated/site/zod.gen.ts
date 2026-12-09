@@ -1090,7 +1090,7 @@ export const zDryRunHttpStepResult = z.object({
   detail: z.string().exactOptional()
 });
 
-export const zEmailAddress = z.email().max(320);
+export const zEmailAddress = z.email({ pattern: z.regexes.html5Email }).max(320);
 
 /**
  * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,

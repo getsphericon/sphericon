@@ -10,7 +10,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
-import { requiredText } from '../../forms/requiredText.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -29,10 +28,7 @@ import { blankAnswers } from '../../utils/signupItems.ts'
 
 // The accept input of an invitee who sets up an account, as the form holds it: a name, a password
 // and the answers to the Sign-up items, all of them always there.
-const setUpAccount = zSiteAcceptInvitationInput.required().extend({
-  name: zSiteAcceptInvitationInput.shape.name.unwrap().min(1),
-  password: requiredText,
-})
+const setUpAccount = zSiteAcceptInvitationInput.required()
 type SetUpValues = z.input<typeof setUpAccount>
 
 // InvitationLoading shows while the invitation is looked up and the session probed.
