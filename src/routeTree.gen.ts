@@ -34,6 +34,8 @@ import { Route as InvitationsTokenRouteImport } from './routes/invitations/$toke
 import { Route as LegalKeyRouteImport } from './routes/legal.$key.tsx'
 import { Route as LoginSecondFactorRouteImport } from './routes/login_/second-factor.tsx'
 import { Route as OauthConsentRouteImport } from './routes/oauth/consent.tsx'
+import { Route as SignUpIndexRouteImport } from './routes/sign-up/index.tsx'
+import { Route as SignUpCheckEmailRouteImport } from './routes/sign-up/check-email.tsx'
 import { Route as WorkspacesWorkspaceIdRouteRouteImport } from './routes/workspaces/$workspaceId/route.tsx'
 import { Route as WorkspacesNewRouteImport } from './routes/workspaces/new.tsx'
 import { Route as ConsoleAuthedIndexRouteImport } from './routes/console/_authed/index.tsx'
@@ -172,7 +174,7 @@ const SignUpRoute = SignUpRouteImport.update({
   id: '/sign-up',
   path: '/sign-up',
   getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/sign-up.lazy.tsx').then((d) => d.Route))
+} as any)
 const SigninNotMeRoute = SigninNotMeRouteImport.update({
   id: '/signin-not-me',
   path: '/signin-not-me',
@@ -276,6 +278,20 @@ const OauthConsentRoute = OauthConsentRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./routes/oauth/consent.lazy.tsx').then((d) => d.Route),
+)
+const SignUpIndexRoute = SignUpIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SignUpRoute,
+} as any).lazy(() =>
+  import('./routes/sign-up/index.lazy.tsx').then((d) => d.Route),
+)
+const SignUpCheckEmailRoute = SignUpCheckEmailRouteImport.update({
+  id: '/check-email',
+  path: '/check-email',
+  getParentRoute: () => SignUpRoute,
+} as any).lazy(() =>
+  import('./routes/sign-up/check-email.lazy.tsx').then((d) => d.Route),
 )
 const WorkspacesWorkspaceIdRouteRoute =
   WorkspacesWorkspaceIdRouteRouteImport.update({
@@ -1044,7 +1060,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/sign-up': typeof SignUpRoute
+  '/sign-up': typeof SignUpRouteWithChildren
   '/signin-not-me': typeof SigninNotMeRoute
   '/signin-pending': typeof SigninPendingRoute
   '/signup-survey': typeof SignupSurveyRoute
@@ -1059,8 +1075,10 @@ export interface FileRoutesByFullPath {
   '/legal/$key': typeof LegalKeyRoute
   '/login/second-factor': typeof LoginSecondFactorRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account/': typeof AccountIndexRoute
+  '/sign-up/': typeof SignUpIndexRoute
   '/workspaces/$workspaceId/analytics': typeof WorkspacesWorkspaceIdAnalyticsRouteRouteWithChildren
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
   '/console/instance': typeof ConsoleAuthedInstanceRoute
@@ -1146,7 +1164,6 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/sign-up': typeof SignUpRoute
   '/signin-not-me': typeof SigninNotMeRoute
   '/signin-pending': typeof SigninPendingRoute
   '/signup-survey': typeof SignupSurveyRoute
@@ -1160,8 +1177,10 @@ export interface FileRoutesByTo {
   '/legal/$key': typeof LegalKeyRoute
   '/login/second-factor': typeof LoginSecondFactorRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account': typeof AccountIndexRoute
+  '/sign-up': typeof SignUpIndexRoute
   '/console/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
@@ -1245,7 +1264,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/sign-up': typeof SignUpRoute
+  '/sign-up': typeof SignUpRouteWithChildren
   '/signin-not-me': typeof SigninNotMeRoute
   '/signin-pending': typeof SigninPendingRoute
   '/signup-survey': typeof SignupSurveyRoute
@@ -1261,8 +1280,10 @@ export interface FileRoutesById {
   '/legal/$key': typeof LegalKeyRoute
   '/login_/second-factor': typeof LoginSecondFactorRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account/': typeof AccountIndexRoute
+  '/sign-up/': typeof SignUpIndexRoute
   '/console/_authed/_enterprise': typeof ConsoleAuthedEnterpriseRouteRouteWithChildren
   '/workspaces/$workspaceId/analytics': typeof WorkspacesWorkspaceIdAnalyticsRouteRouteWithChildren
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
@@ -1367,8 +1388,10 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/login/second-factor'
     | '/oauth/consent'
+    | '/sign-up/check-email'
     | '/workspaces/new'
     | '/account/'
+    | '/sign-up/'
     | '/workspaces/$workspaceId/analytics'
     | '/workspaces/$workspaceId/settings'
     | '/console/instance'
@@ -1454,7 +1477,6 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
-    | '/sign-up'
     | '/signin-not-me'
     | '/signin-pending'
     | '/signup-survey'
@@ -1468,8 +1490,10 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/login/second-factor'
     | '/oauth/consent'
+    | '/sign-up/check-email'
     | '/workspaces/new'
     | '/account'
+    | '/sign-up'
     | '/console/instance'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/attention'
@@ -1568,8 +1592,10 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/login_/second-factor'
     | '/oauth/consent'
+    | '/sign-up/check-email'
     | '/workspaces/new'
     | '/account/'
+    | '/sign-up/'
     | '/console/_authed/_enterprise'
     | '/workspaces/$workspaceId/analytics'
     | '/workspaces/$workspaceId/settings'
@@ -1658,7 +1684,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  SignUpRoute: typeof SignUpRoute
+  SignUpRoute: typeof SignUpRouteWithChildren
   SigninNotMeRoute: typeof SigninNotMeRoute
   SigninPendingRoute: typeof SigninPendingRoute
   SignupSurveyRoute: typeof SignupSurveyRoute
@@ -1850,6 +1876,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/oauth/consent'
       preLoaderRoute: typeof OauthConsentRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/sign-up/': {
+      id: '/sign-up/'
+      path: '/'
+      fullPath: '/sign-up/'
+      preLoaderRoute: typeof SignUpIndexRouteImport
+      parentRoute: typeof SignUpRoute
+    }
+    '/sign-up/check-email': {
+      id: '/sign-up/check-email'
+      path: '/check-email'
+      fullPath: '/sign-up/check-email'
+      preLoaderRoute: typeof SignUpCheckEmailRouteImport
+      parentRoute: typeof SignUpRoute
     }
     '/workspaces/$workspaceId': {
       id: '/workspaces/$workspaceId'
@@ -2466,6 +2506,19 @@ const ConsoleRouteRouteWithChildren = ConsoleRouteRoute._addFileChildren(
   ConsoleRouteRouteChildren,
 )
 
+interface SignUpRouteChildren {
+  SignUpCheckEmailRoute: typeof SignUpCheckEmailRoute
+  SignUpIndexRoute: typeof SignUpIndexRoute
+}
+
+const SignUpRouteChildren: SignUpRouteChildren = {
+  SignUpCheckEmailRoute: SignUpCheckEmailRoute,
+  SignUpIndexRoute: SignUpIndexRoute,
+}
+
+const SignUpRouteWithChildren =
+  SignUpRoute._addFileChildren(SignUpRouteChildren)
+
 interface WorkspacesWorkspaceIdAnalyticsRouteRouteChildren {
   WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute: typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   WorkspacesWorkspaceIdAnalyticsEventsRoute: typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
@@ -2723,7 +2776,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  SignUpRoute: SignUpRoute,
+  SignUpRoute: SignUpRouteWithChildren,
   SigninNotMeRoute: SigninNotMeRoute,
   SigninPendingRoute: SigninPendingRoute,
   SignupSurveyRoute: SignupSurveyRoute,
