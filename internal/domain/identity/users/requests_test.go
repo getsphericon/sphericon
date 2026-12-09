@@ -57,8 +57,10 @@ func TestAVerificationIsDeliveredOnlyToAnUnverifiedUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	r := requests(env)
 
-	require.NoError(t, r.Verification(t.Context(), fixtures.FreshUnverifiedUserEmail, "browser-1"))
-	require.NoError(t, r.Verification(t.Context(), fixtures.OwnerJohnEmail, ""))
+	_, err := r.Verification(t.Context(), fixtures.FreshUnverifiedUserEmail, "browser-1")
+	require.NoError(t, err)
+	_, err = r.Verification(t.Context(), fixtures.OwnerJohnEmail, "")
+	require.NoError(t, err)
 
 	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{

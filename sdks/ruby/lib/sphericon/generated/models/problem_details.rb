@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "date"
 require "microsoft_kiota_abstractions"
 
 module Sphericon
@@ -86,6 +87,15 @@ module Sphericon
           @backing_store.set("instance", value)
         end
 
+        # The address's next available verification mail request time on a Sign-up or resend refusal (ADR 0223)
+        def next_request_at
+          @backing_store.get("nextRequestAt")
+        end
+
+        def next_request_at=(value)
+          @backing_store.set("nextRequestAt", value)
+        end
+
         # Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
         def retry_after
           @backing_store.get("retryAfter")
@@ -168,6 +178,7 @@ module Sphericon
             "fields" => ->(n) { @backing_store.set("fields", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProblemDetailsFields.create_from_discriminator_value(pn) })) },
             "form" => ->(n) { @backing_store.set("form", n.get_string_value) },
             "instance" => ->(n) { @backing_store.set("instance", n.get_string_value) },
+            "nextRequestAt" => ->(n) { @backing_store.set("nextRequestAt", n.get_date_time_value) },
             "retryAfter" => ->(n) { @backing_store.set("retryAfter", n.get_number_value) },
             "status" => ->(n) { @backing_store.set("status", n.get_number_value) },
             "title" => ->(n) { @backing_store.set("title", n.get_string_value) },
@@ -191,6 +202,7 @@ module Sphericon
           writer.write_object_value("fields", @backing_store.get("fields"))
           writer.write_string_value("form", @backing_store.get("form"))
           writer.write_string_value("instance", @backing_store.get("instance"))
+          writer.write_date_time_value("nextRequestAt", @backing_store.get("nextRequestAt"))
           writer.write_number_value("retryAfter", @backing_store.get("retryAfter"))
           writer.write_number_value("status", @backing_store.get("status"))
           writer.write_string_value("title", @backing_store.get("title"))

@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -181,6 +182,7 @@ func TestARepeatedSignUpOfAnUnverifiedAddressRecordsItsAnswers(t *testing.T) {
 	_, err := r.signUpAnswering(t, fixtures.FreshUnverifiedUserEmail, termsAccepted, newsTicked)
 	require.NoError(t, err)
 
+	r.clock.Advance(time.Minute)
 	_, err = r.signUpAnswering(t, fixtures.FreshUnverifiedUserEmail, termsAccepted, newsUnticked)
 
 	require.NoError(t, err)

@@ -688,7 +688,7 @@ var identityPackage = do.Package(
 			do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*suspension.DefaultSendCap](i),
 			do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*secondfactors.Module](i),
 			signup.SignUpConfig{
-				Budget:              do.MustInvoke[*throttle.Attempts](i).For(throttle.KindSignUp),
+				Budget:              do.MustInvoke[*throttle.Attempts](i),
 				RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 				SurveyDue:           do.MustInvoke[*signupsurveyresponses.Module](i).Enabled,
 			},

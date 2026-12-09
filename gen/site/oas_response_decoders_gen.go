@@ -2429,7 +2429,41 @@ func decodeSiteAuthResendVerificationResponse(resp *http.Response) (res *SiteAut
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
-		return &SiteAuthResendVerificationAccepted{}, nil
+		var wrapper SiteAuthResendVerificationAccepted
+		h := uri.NewHeaderDecoder(resp.Header)
+		// Parse "Verification-Next-Request-At" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "Verification-Next-Request-At",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						wrapper.VerificationNextRequestAt = c
+						return nil
+					}); err != nil {
+						return err
+					}
+				} else {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse Verification-Next-Request-At header")
+			}
+		}
+		return &wrapper, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ProblemDetailsStatusCode, err error) {
@@ -2727,6 +2761,43 @@ func decodeSiteAuthSignUpResponse(resp *http.Response) (res *SiteAuthSignUpAccep
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "parse Set-Cookie header")
+			}
+		}
+		// Parse "Verification-Next-Request-At" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "Verification-Next-Request-At",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotVerificationNextRequestAtVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotVerificationNextRequestAtVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.VerificationNextRequestAt.SetTo(wrapperDotVerificationNextRequestAtVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse Verification-Next-Request-At header")
 			}
 		}
 		return &wrapper, nil

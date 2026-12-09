@@ -427,7 +427,7 @@
     "/auth/resend-verification": {
       "post": {
         "operationId": "SiteAuth_resendVerification",
-        "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Rate limited per IP\nlike Sign-up.",
+        "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Uses Sign-up's address wait\n(ADR 0223) and its own per-IP limit.",
         "parameters": [
           {
             "name": "SIGN_UP_BROWSER",
@@ -442,7 +442,16 @@
         ],
         "responses": {
           "202": {
-            "description": "The request has been accepted for processing, but processing has not yet completed."
+            "description": "The request has been accepted for processing, but processing has not yet completed.",
+            "headers": {
+              "Verification-Next-Request-At": {
+                "required": true,
+                "description": "The next verification mail request time in RFC 3339",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
@@ -558,7 +567,7 @@
     "/auth/sign-up": {
       "post": {
         "operationId": "SiteAuth_signUp",
-        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nemail with the link is on its way (202), and 202 is the answer for every address,\ntaken or not (ADR 0031): the owner of a taken address gets a notice by mail\ninstead. The answer always sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(422 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. Sign-up is open on every Instance (ADR 0063).",
+        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(422 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. Sign-up is open on every Instance (ADR 0063).",
         "parameters": [],
         "responses": {
           "202": {
@@ -567,6 +576,13 @@
               "Set-Cookie": {
                 "required": false,
                 "description": "The Sign-up browser cookie, absent when the install does not require verification",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Verification-Next-Request-At": {
+                "required": false,
+                "description": "The next verification mail request time in RFC 3339, absent when verification is off",
                 "schema": {
                   "type": "string"
                 }
@@ -22229,6 +22245,11 @@
             "format": "int32",
             "description": "Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait"
           },
+          "nextRequestAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The address's next available verification mail request time on a Sign-up or resend refusal (ADR 0223)"
+          },
           "debug": {
             "allOf": [
               {
@@ -31342,7 +31363,7 @@
             "$ref": "#/components/schemas/EmailAddress"
           }
         },
-        "description": "Ask for the verification link again (always accepted; no account enumeration)",
+        "description": "Ask for the verification link again (same address wait whatever the account state)",
         "additionalProperties": false
       },
       "SiteResetPasswordInput": {
@@ -33015,7 +33036,7 @@
           },
           "password": {
             "type": "string",
-            "description": "Required whenever sign-up is open. Stored hashed on the Unverified User; a repeated\nSign-up of the address replaces it."
+            "description": "Required whenever sign-up is open. Stored hashed on the Unverified User; an accepted repeated\nSign-up of the address replaces it."
           },
           "signupItems": {
             "type": "array",

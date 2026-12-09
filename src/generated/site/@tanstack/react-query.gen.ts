@@ -184,8 +184,8 @@ export const siteAuthResendVerificationMutationKey = (options?: Partial<Options<
 /**
  * Send the verification link again to an Unverified User. Answers 202 the same
  * way whether the address is unknown, already verified or unverified, so it adds no
- * enumeration; only an Unverified User gets a mail. Rate limited per IP
- * like Sign-up.
+ * enumeration; only an Unverified User gets a mail. Uses Sign-up's address wait
+ * (ADR 0223) and its own per-IP limit.
  */
 export const siteAuthResendVerificationMutation = (options?: Partial<Options<SiteAuthResendVerificationData>>): UseMutationOptions<unknown, SiteAuthResendVerificationError, Options<SiteAuthResendVerificationData>> => {
   const mutationOptions: UseMutationOptions<unknown, SiteAuthResendVerificationError, Options<SiteAuthResendVerificationData>> = {
@@ -251,9 +251,9 @@ export const siteAuthSignUpMutationKey = (options?: Partial<Options<SiteAuthSign
 
 /**
  * Create an Unverified User (ADR 0030): no session, no Workspace. A verification
- * email with the link is on its way (202), and 202 is the answer for every address,
- * taken or not (ADR 0031): the owner of a taken address gets a notice by mail
- * instead. The answer always sets the Sign-up browser cookie (httpOnly, SameSite=Strict,
+ * mail request is accepted (202) subject to the same address wait as verification resend
+ * (ADR 0223). The answer is the same for taken and untaken addresses (ADR 0031): the
+ * owner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,
  * scoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the
  * header does not say whether the address is taken either. The password is required
  * (422 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no

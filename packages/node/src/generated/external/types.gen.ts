@@ -7116,6 +7116,10 @@ export type ProblemDetails = {
    */
   retryAfter?: number;
   /**
+   * The address's next available verification mail request time on a Sign-up or resend refusal (ADR 0223)
+   */
+  nextRequestAt?: string;
+  /**
    * Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
    */
   debug?: ProblemDebug;

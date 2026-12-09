@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"time"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -18,6 +19,7 @@ func (h *Handlers) SiteAuthSignUp(ctx context.Context, req *siteapi.SiteSignUpIn
 	}
 	accepted := &siteapi.SiteAuthSignUpAccepted{}
 	if res.Browser != "" {
+		accepted.VerificationNextRequestAt = siteapi.NewOptString(res.NextRequestAt.Format(time.RFC3339Nano))
 		accepted.SetCookie = siteapi.NewOptString(h.sessions.SignUpBrowser(res.Browser, users.VerificationLinkTTL).String())
 	}
 	return accepted, nil
@@ -29,6 +31,10 @@ func (h *Handlers) SiteAuthSignUp(ctx context.Context, req *siteapi.SiteSignUpIn
 // account. The per-IP cap answers 429 in the rate limit middleware, before this runs. The Sign-up
 // browser cookie is SameSite=Strict: the browser withholds it on the cross-site click from the
 // mail, but sends it on the page's own request that follows (same site), which carries the token.
-func (h *Handlers) SiteAuthResendVerification(ctx context.Context, req *siteapi.SiteResendVerificationInput, params siteapi.SiteAuthResendVerificationParams) error {
-	return h.requests.Verification(ctx, string(req.Email), params.SIGNUPBROWSER.Or(""))
+func (h *Handlers) SiteAuthResendVerification(ctx context.Context, req *siteapi.SiteResendVerificationInput, params siteapi.SiteAuthResendVerificationParams) (*siteapi.SiteAuthResendVerificationAccepted, error) {
+	nextRequestAt, err := h.requests.Verification(ctx, string(req.Email), params.SIGNUPBROWSER.Or(""))
+	if err != nil {
+		return nil, err
+	}
+	return &siteapi.SiteAuthResendVerificationAccepted{VerificationNextRequestAt: nextRequestAt.Format(time.RFC3339Nano)}, nil
 }

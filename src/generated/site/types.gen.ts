@@ -6439,6 +6439,10 @@ export type ProblemDetails = {
    */
   retryAfter?: number;
   /**
+   * The address's next available verification mail request time on a Sign-up or resend refusal (ADR 0223)
+   */
+  nextRequestAt?: string;
+  /**
    * Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
    */
   debug?: ProblemDebug;
@@ -12415,7 +12419,7 @@ export type SiteRequireSecondFactorInput = {
 };
 
 /**
- * Ask for the verification link again (always accepted; no account enumeration)
+ * Ask for the verification link again (same address wait whatever the account state)
  */
 export type SiteResendVerificationInput = {
   email: EmailAddress;
@@ -13717,7 +13721,7 @@ export type SiteSignUpInput = {
   name: UserName;
   email: EmailAddress;
   /**
-   * Required whenever sign-up is open. Stored hashed on the Unverified User; a repeated
+   * Required whenever sign-up is open. Stored hashed on the Unverified User; an accepted repeated
    * Sign-up of the address replaces it.
    */
   password?: string;

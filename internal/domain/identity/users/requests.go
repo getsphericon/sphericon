@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"strings"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -60,29 +61,24 @@ func (r *Requests) PasswordReset(ctx context.Context, typed string) error {
 // Verification asks for the verification link of the address typed again, the same link as at
 // Sign-up: it works until the password is replaced or the address verified, and it trusts the
 // Sign-up browser whose cookie value is browser ("" for none; then the link asks for a password).
-// Every address takes a slot of the Sign-up's budget, since it is mailed the same link, is looked
-// up and hashes the cookie the same way; only an Unverified User granted the slot is mailed. A
-// blank address asks for nothing.
-func (r *Requests) Verification(ctx context.Context, typed, browser string) error {
+// Every address takes a slot of the Sign-up's budget (ADR 0223). A refused request
+// queues no mail. Of accepted requests, only those for an Unverified User deliver mail.
+func (r *Requests) Verification(ctx context.Context, typed, browser string) (time.Time, error) {
 	email := strings.TrimSpace(typed)
-	if email == "" {
-		return nil
-	}
-	// Unknown and Verified addresses spend their budget exactly like Unverified ones.
-	granted, err := r.attempts.Take(ctx, throttle.KindSignUp, email)
+	nextRequestAt, err := r.attempts.TakeVerification(ctx, email)
 	if err != nil {
-		return err
+		return time.Time{}, err
 	}
 	u, found, err := r.holder(ctx, email)
 	if err != nil {
-		return err
+		return time.Time{}, err
 	}
 	request := &events.LinkRequested{Action: events.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(browser)}
 	if found {
-		request.UserID, request.Email, request.Deliver = u.ID, u.Email, granted && u.EmailVerifiedAt == nil
+		request.UserID, request.Email, request.Deliver = u.ID, u.Email, u.EmailVerifiedAt == nil
 	}
 	r.publish(ctx, request)
-	return nil
+	return nextRequestAt, nil
 }
 
 // EmailChangeInput is a User's ask to change their login address: the new address as typed and

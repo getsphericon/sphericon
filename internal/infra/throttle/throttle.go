@@ -393,11 +393,6 @@ func (c Counter) RecordSuccess(ctx context.Context, email string) error {
 	return c.attempts.RecordSuccess(ctx, c.kind, email)
 }
 
-// Take is Attempts.Take for the bound Kind.
-func (c Counter) Take(ctx context.Context, email string) (bool, error) {
-	return c.attempts.Take(ctx, c.kind, email)
-}
-
 // Limit is Attempts.Limit for the bound Kind.
 func (c Counter) Limit() int { return c.attempts.Limit(c.kind) }
 

@@ -2,8 +2,12 @@ package site_test
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -337,7 +341,14 @@ func gateOff(t *testing.T) *testhelper.TestEnv {
 func TestWithTheGateOffSigningUpCreatesAVerifiedUserWithAWorkspaceAndSignInWorks(t *testing.T) {
 	env := gateOff(t)
 
-	signUpWithPassword(t, env, "Grace Hopper", "grace@example.com", "grace-password-1")
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(
+		`{"name":"Grace Hopper","email":"grace@example.com","password":"grace-password-1"}`))
+	req.Header.Set("Content-Type", "application/json")
+	accepted := env.Serve(req)
+	require.Equal(t, http.StatusAccepted, accepted.Code)
+	assert.Empty(t, accepted.Header().Get("Verification-Next-Request-At"))
+	assert.Empty(t, accepted.Header().Get("Set-Cookie"))
+	assert.Empty(t, accepted.Body.String())
 
 	u, err := env.DB.User.Query().Where(entuser.Email("grace@example.com")).Only(t.Context())
 	require.NoError(t, err)
@@ -444,14 +455,17 @@ func TestPasswordResetOfAVerifiedUserCreatesNoWorkspaceAndSendsNoWelcome(t *test
 
 func resend(t *testing.T, env *testhelper.TestEnv, email string) error {
 	t.Helper()
-	return env.SiteAnonymous(t).SiteAuthResendVerification(t.Context(),
+	_, err := env.SiteAnonymous(t).SiteAuthResendVerification(t.Context(),
 		&siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)}, siteapi.SiteAuthResendVerificationParams{})
+	return err
 }
 
 func TestResendSendsAFreshLinkThatCompletesTheSignUp(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
+	clock.Advance(time.Minute)
 	err := resend(t, env, "grace@example.com")
 	require.NoError(t, err)
 
@@ -467,22 +481,11 @@ func TestResendSendsAFreshLinkThatCompletesTheSignUp(t *testing.T) {
 	assert.Equal(t, http.StatusOK, login)
 }
 
-func TestResendAnswersTheSameForUnknownAndVerifiedAddressesAndSendsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	signUpLink(t, env, "Grace Hopper", "grace@example.com")
-	for _, email := range []string{"nobody@example.com", fixtures.OwnerJohnEmail, "grace@example.com"} {
-		err := resend(t, env, email)
-		require.NoError(t, err, email)
-	}
-
-	msgs := env.SystemMail.Messages()
-	notices := noticeHeaders(msgs)
-	require.Equal(t, []noticeHeader{{"grace@example.com", "Verify your Sphericon email"}, {"grace@example.com", "Verify your Sphericon email"}}, notices)
-}
-
 func TestSettingThePasswordEndsEveryEarlierVerifyLinkAfterAResend(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	first := signUpLink(t, env, "Grace Hopper", "grace@example.com")
+	clock.Advance(time.Minute)
 	err := resend(t, env, "grace@example.com")
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
@@ -538,17 +541,6 @@ func signUpQuiet(t *testing.T, env *testhelper.TestEnv, name, email string) erro
 	return err
 }
 
-// ADR 0031: a Sign-up answers the same for a new, an Unverified and a Verified address.
-func TestSigningUpAnswersTheSameForEveryKindOfAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-	signUpLink(t, env, "Grace Hopper", "grace@example.com")
-
-	for _, email := range []string{"new@example.com", "grace@example.com", fixtures.OwnerJohnEmail} {
-		err := signUpQuiet(t, env, "Someone", email)
-		assert.NoError(t, err, email)
-	}
-}
-
 func TestSigningUpAVerifiedAddressMailsTheOwnerATokenlessNoticeAndChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	before, err := env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
@@ -572,9 +564,11 @@ func TestSigningUpAVerifiedAddressMailsTheOwnerATokenlessNoticeAndChangesNothing
 }
 
 func TestSigningUpAnUnverifiedAddressAgainMailsAFreshLinkAndKeepsTheName(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
+	clock.Advance(time.Minute)
 	err := signUpQuiet(t, env, "Mallory", "grace@example.com")
 	require.NoError(t, err, "an unverified address is accepted again")
 
@@ -587,53 +581,75 @@ func TestSigningUpAnUnverifiedAddressAgainMailsAFreshLinkAndKeepsTheName(t *test
 	assert.Equal(t, "Grace Hopper", u.Name)
 }
 
-func TestSigningUpStopsMailingAnAddressOnceItsBudgetIsSpent(t *testing.T) {
-	const limit = 3
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{ForgotAddress: limit}))
-
-	for range limit + 2 {
-		err := signUpQuiet(t, env, "Mallory", fixtures.OwnerJohnEmail)
-		require.NoError(t, err)
-	}
-
-	messages := env.SystemMail.Messages()
-	notices := noticeHeaders(messages)
-	require.Equal(t, []noticeHeader{{fixtures.OwnerJohnEmail, "Someone tried to use your email on Sphericon"}, {fixtures.OwnerJohnEmail, "Someone tried to use your email on Sphericon"}, {fixtures.OwnerJohnEmail, "Someone tried to use your email on Sphericon"}}, notices)
-}
-
-// A resend mails the Sign-up's link again, so it takes a slot of the same budget: a stranger who
-// knows an Unverified address cannot make the Instance mail it without limit.
-func TestResendingStopsMailingAnAddressOnceItsBudgetIsSpent(t *testing.T) {
-	const limit = 3
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{ForgotAddress: limit}))
-	signUpLink(t, env, "Grace Hopper", "grace@example.com")
-
-	for range limit + 2 {
-		err := resend(t, env, "grace@example.com")
-		require.NoError(t, err)
-	}
-
-	messages := env.SystemMail.Messages()
-	notices := noticeHeaders(messages)
-	require.Equal(t, []noticeHeader{{"grace@example.com", "Verify your Sphericon email"}, {"grace@example.com", "Verify your Sphericon email"}, {"grace@example.com", "Verify your Sphericon email"}}, notices)
-}
-
-// An unknown or a Verified address spends its budget as an Unverified one does, so the cost of a
-// resend does not tell them apart: the Sign-up that follows finds the budget spent.
-func TestResendingToAnyAddressSpendsItsBudget(t *testing.T) {
-	const limit = 3
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{ForgotAddress: limit}))
-
-	for _, email := range []string{"nobody@example.com", fixtures.OwnerJohnEmail} {
-		for range limit {
-			err := resend(t, env, email)
-			require.NoError(t, err, email)
-		}
-		err := signUpQuiet(t, env, "Mallory", email)
+func TestVerificationRequestsGiveTheSameScheduleForEveryKindOfAddress(t *testing.T) {
+	start := time.Date(2026, time.January, 1, 14, 0, 0, 0, time.UTC)
+	clock := testhelper.NewClock(start)
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	for _, email := range []string{"nobody@example.com", fixtures.FreshUnverifiedUserEmail, fixtures.OwnerJohnEmail} {
+		c := env.SiteBrowser(t)
+		res, err := c.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)}, siteapi.SiteAuthResendVerificationParams{})
 		require.NoError(t, err, email)
+		assert.Equal(t, "2026-01-01T14:01:00Z", res.VerificationNextRequestAt, email)
+
+		err = signUpQuiet(t, env, "Someone", email)
+		p := testhelper.SiteRefusal(t, err, http.StatusTooManyRequests)
+		assert.Equal(t, siteapi.NewOptDateTime(start.Add(time.Minute)), p.NextRequestAt)
+		assert.Equal(t, siteapi.NewOptInt32(60), p.RetryAfter)
 	}
 
-	assert.Empty(t, env.SystemMail.Messages(), "neither the verify link nor the notice to the owner")
+	assert.Equal(t, []noticeHeader{{fixtures.FreshUnverifiedUserEmail, "Verify your Sphericon email"}}, noticeHeaders(env.SystemMail.Messages()))
+	status := loginStatus(t, env, "nobody@example.com", formPassword)
+	assert.Equal(t, http.StatusUnauthorized, status)
+}
+
+func TestVerificationAndPasswordRecoveryKeepSeparateRequestBudgets(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{ForgotAddress: 1}))
+	const email = fixtures.OwnerJohnEmail
+	client := env.SiteBrowser(t)
+
+	err := signUpQuiet(t, env, "Someone", email)
+	require.NoError(t, err)
+	err = resend(t, env, email)
+	testhelper.SiteRefusal(t, err, http.StatusTooManyRequests)
+	err = client.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: email})
+	require.NoError(t, err)
+	err = client.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: email})
+	require.NoError(t, err)
+
+	assert.Equal(t, []noticeHeader{
+		{email, "Someone tried to use your email on Sphericon"},
+		{email, "Reset your Sphericon password"},
+	}, noticeHeaders(env.SystemMail.Messages()))
+}
+
+func TestSigningUpAndResendingAtTheSameTimeShareOneSlot(t *testing.T) {
+	start := time.Date(2026, time.January, 1, 14, 0, 0, 0, time.UTC)
+	clock := testhelper.NewClock(start)
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now))
+	const email = fixtures.FreshUnverifiedUserEmail
+	signUpBrowser := env.SiteBrowser(t)
+	resendBrowser := env.SiteBrowser(t)
+	begin := make(chan struct{})
+	signUpResult := make(chan error, 1)
+	resendResult := make(chan error, 1)
+	go func() {
+		<-begin
+		_, err := signUpBrowser.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+			Name: "Someone", Email: email, Password: siteapi.NewOptString(formPassword),
+		})
+		signUpResult <- err
+	}()
+	go func() {
+		<-begin
+		_, err := resendBrowser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthResendVerificationParams{})
+		resendResult <- err
+	}()
+	close(begin)
+	signUpErr, resendErr := <-signUpResult, <-resendResult
+	require.NotEqual(t, signUpErr == nil, resendErr == nil)
+	refused := testhelper.SiteRefusal(t, errors.Join(signUpErr, resendErr), http.StatusTooManyRequests)
+	assert.Equal(t, siteapi.NewOptDateTime(start.Add(time.Minute)), refused.NextRequestAt)
+	assert.Equal(t, []noticeHeader{{email, "Verify your Sphericon email"}}, noticeHeaders(env.SystemMail.Messages()))
 }
 
 func TestVerifyingAnEmailCreatesAWorkspaceNamedPersonalOwnedByTheUser(t *testing.T) {
@@ -708,6 +724,44 @@ func TestASignUpSetsAScopedStrictHttpOnlyCookieForTheLifeOfTheLink(t *testing.T)
 	assert.Equal(t, 24*60*60, cookie.MaxAge)
 }
 
+func TestAVerificationMailWaitIsSharedAcrossBrowsersAndPreservesTheOriginalSignUp(t *testing.T) {
+	clock := testhelper.NewClock(time.Date(2026, time.January, 1, 14, 0, 0, 0, time.UTC))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithRateLimits(config.RateLimits{ForgotAddress: 3}))
+	original := env.SiteBrowser(t)
+	second := env.SiteBrowser(t)
+	const email = "grace@example.com"
+	accepted, err := original.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+		Name: "Grace Hopper", Email: email, Password: siteapi.NewOptString(formPassword),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewOptString("2026-01-01T14:01:00Z"), accepted.VerificationNextRequestAt)
+	_, body := lastSystemEmail(t, env)
+	token := tokenFromEmail(t, body)
+
+	clock.Advance(20 * time.Second)
+	_, err = second.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: "GRACE@example.com"}, siteapi.SiteAuthResendVerificationParams{})
+	refused := testhelper.SiteRefusal(t, err, http.StatusTooManyRequests)
+	assert.Equal(t, siteapi.NewOptInt32(40), refused.RetryAfter)
+	assert.True(t, refused.NextRequestAt.Value.Equal(clock.Now().Add(40*time.Second)))
+
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(
+		`{"name":"Grace Hopper","email":"grace@example.com","password":"another-password-1"}`))
+	req.Header.Set("Content-Type", "application/json")
+	limited := env.Serve(req)
+	require.Equal(t, http.StatusTooManyRequests, limited.Code)
+	assert.Equal(t, "40", limited.Header().Get("Retry-After"))
+	assert.Empty(t, limited.Header().Get("Set-Cookie"))
+
+	landsInFirstWorkspace(t, env, sessionOf(t, verifyIn(t, original, token, "")))
+	status := loginStatus(t, env, email, formPassword)
+	assert.Equal(t, http.StatusOK, status)
+
+	clock.Advance(40 * time.Second)
+	resend, err := original.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthResendVerificationParams{})
+	require.NoError(t, err)
+	assert.Equal(t, "2026-01-01T14:02:00Z", resend.VerificationNextRequestAt)
+}
+
 func TestTheLinkOpenedInTheSignUpBrowserKeepsThePasswordAndSignsIn(t *testing.T) {
 	env := testhelper.Setup(t)
 	browser := env.SiteBrowser(t)
@@ -776,9 +830,11 @@ func TestAnAttackersPasswordNeverGoesLiveWhenTheVictimFollowsTheLink(t *testing.
 }
 
 func TestSigningUpTheSameUnverifiedAddressTwiceLeavesOnlyTheLatestMailAndPassword(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	browser := env.SiteBrowser(t)
 	first := signUpIn(t, env, browser, "Grace Hopper", "grace@example.com", "first-password-1")
+	clock.Advance(time.Minute)
 	latest := signUpIn(t, env, browser, "Grace Hopper", "grace@example.com", "latest-password-1")
 
 	testhelper.SiteRefusal(t, tryVerifyIn(t, browser, first, ""), http.StatusBadRequest, "the earlier mail is dead")
@@ -827,7 +883,7 @@ func TestSigningUpAVerifiedAddressSetsTheSameCookieAndStoresNothing(t *testing.T
 // resendIn asks for the link again from one browser and returns the token of the new mail.
 func resendIn(t *testing.T, env *testhelper.TestEnv, browser *siteapi.Client, email string) string {
 	t.Helper()
-	err := browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)},
+	_, err := browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)},
 		siteapi.SiteAuthResendVerificationParams{})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
@@ -835,9 +891,11 @@ func resendIn(t *testing.T, env *testhelper.TestEnv, browser *siteapi.Client, em
 }
 
 func TestResendFromTheSignUpBrowserGivesALinkThatKeepsThePasswordAndSignsIn(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	browser := env.SiteBrowser(t)
 	signUpIn(t, env, browser, "Grace Hopper", "grace@example.com", formPassword)
+	clock.Advance(time.Minute)
 	resent := resendIn(t, env, browser, "grace@example.com")
 
 	session := sessionOf(t, verifyIn(t, browser, resent, ""))
@@ -848,8 +906,10 @@ func TestResendFromTheSignUpBrowserGivesALinkThatKeepsThePasswordAndSignsIn(t *t
 }
 
 func TestResendFromABrowserWithoutTheCookieGivesALinkThatAsksForAPassword(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	signUpIn(t, env, env.SiteBrowser(t), "Grace Hopper", "grace@example.com", formPassword)
+	clock.Advance(time.Minute)
 	resent := resendIn(t, env, env.SiteBrowser(t), "grace@example.com")
 	browser := env.SiteBrowser(t)
 

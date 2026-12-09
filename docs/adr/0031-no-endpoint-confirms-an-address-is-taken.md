@@ -7,15 +7,13 @@ address. With verification gating access (ADR 0030) the proof of ownership is a 
 every endpoint that would answer "taken" answers the same whether or not it is, and the existing
 owner is told by mail instead.
 
-- **Registration** (gate on) answers 202 for a new, an Unverified and a Verified address. A new
+- **Registration** (gate on) answers 202 on acceptance for a new, an Unverified and a Verified address. A new
   address gets its User and the verify link; an Unverified one gets a fresh verify link on its
   existing row (name untouched); a Verified one gets a tokenless notice ("someone tried to register
   with this address", links to sign in and to reset the password). Every request does the same
-  work, as `forgot-password` does: it takes a slot of the address's budget (its own `Kind`), mints a
-  token and queues a mail job that delivers only when a slot was granted and the mail is due, so
-  neither the answer nor its timing says which case it was. The timing is the same class, not
-  identical: every path hashes the password and mints a token, and the new and Unverified paths
-  make one write that a Verified address skips.
+  work for each kind of address: it checks the shared address schedule before looking for a User
+  (ADR 0223). Every accepted Sign-up hashes the password and queues the notice or verification
+  mail.
 - **Email change** answers 202 on request. A taken target gets the same tokenless notice instead of
   a confirm link; the confirm step never says "in use" (the unique index remains only as a race
   guard and fails as an invalid link).

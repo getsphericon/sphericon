@@ -25698,6 +25698,71 @@ func (o OptCustomFieldType) Ptr() *CustomFieldType {
 	return &v
 }
 
+// NewOptDateTime returns new OptDateTime with value set to v.
+func NewOptDateTime(v time.Time) OptDateTime {
+	return OptDateTime{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDateTime is optional time.Time.
+type OptDateTime struct {
+	Value time.Time
+	Set   bool
+}
+
+// IsSet returns true if OptDateTime was set.
+func (o OptDateTime) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDateTime) Reset() {
+	var v time.Time
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDateTime) SetTo(v time.Time) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDateTime) Get() (v time.Time, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDateTime) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptDateTimeFromPtr returns new OptDateTime with value set to *v.
+//
+// A nil v is not set.
+func NewOptDateTimeFromPtr(v *time.Time) OptDateTime {
+	if v == nil {
+		return OptDateTime{}
+	}
+	return NewOptDateTime(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptDateTime) Ptr() *time.Time {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptDeferralCause returns new OptDeferralCause with value set to v.
 func NewOptDeferralCause(v DeferralCause) OptDeferralCause {
 	return OptDeferralCause{
@@ -32437,6 +32502,9 @@ type ProblemDetails struct {
 	Fields OptProblemDetailsFields `json:"fields"`
 	// Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait.
 	RetryAfter OptInt32 `json:"retryAfter"`
+	// The address's next available verification mail request time on a Sign-up or resend refusal (ADR
+	// 0223).
+	NextRequestAt OptDateTime `json:"nextRequestAt"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
 	Debug OptProblemDebug `json:"debug"`
 	// A removal refused because live work still uses the row (a 409, ADR 0049): the rows that use it,
@@ -32495,6 +32563,11 @@ func (s *ProblemDetails) GetFields() OptProblemDetailsFields {
 // GetRetryAfter returns the value of RetryAfter.
 func (s *ProblemDetails) GetRetryAfter() OptInt32 {
 	return s.RetryAfter
+}
+
+// GetNextRequestAt returns the value of NextRequestAt.
+func (s *ProblemDetails) GetNextRequestAt() OptDateTime {
+	return s.NextRequestAt
 }
 
 // GetDebug returns the value of Debug.
@@ -32560,6 +32633,11 @@ func (s *ProblemDetails) SetFields(val OptProblemDetailsFields) {
 // SetRetryAfter sets the value of RetryAfter.
 func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
+}
+
+// SetNextRequestAt sets the value of NextRequestAt.
+func (s *ProblemDetails) SetNextRequestAt(val OptDateTime) {
+	s.NextRequestAt = val
 }
 
 // SetDebug sets the value of Debug.
@@ -40510,14 +40588,27 @@ func (s *SiteAuthLogoutNoContent) SetSetCookie(val string) {
 }
 
 // SiteAuthResendVerificationAccepted is response for SiteAuthResendVerification operation.
-type SiteAuthResendVerificationAccepted struct{}
+type SiteAuthResendVerificationAccepted struct {
+	VerificationNextRequestAt string
+}
+
+// GetVerificationNextRequestAt returns the value of VerificationNextRequestAt.
+func (s *SiteAuthResendVerificationAccepted) GetVerificationNextRequestAt() string {
+	return s.VerificationNextRequestAt
+}
+
+// SetVerificationNextRequestAt sets the value of VerificationNextRequestAt.
+func (s *SiteAuthResendVerificationAccepted) SetVerificationNextRequestAt(val string) {
+	s.VerificationNextRequestAt = val
+}
 
 // SiteAuthResetPasswordOK is response for SiteAuthResetPassword operation.
 type SiteAuthResetPasswordOK struct{}
 
 // SiteAuthSignUpAccepted is response for SiteAuthSignUp operation.
 type SiteAuthSignUpAccepted struct {
-	SetCookie OptString
+	SetCookie                 OptString
+	VerificationNextRequestAt OptString
 }
 
 // GetSetCookie returns the value of SetCookie.
@@ -40525,9 +40616,19 @@ func (s *SiteAuthSignUpAccepted) GetSetCookie() OptString {
 	return s.SetCookie
 }
 
+// GetVerificationNextRequestAt returns the value of VerificationNextRequestAt.
+func (s *SiteAuthSignUpAccepted) GetVerificationNextRequestAt() OptString {
+	return s.VerificationNextRequestAt
+}
+
 // SetSetCookie sets the value of SetCookie.
 func (s *SiteAuthSignUpAccepted) SetSetCookie(val OptString) {
 	s.SetCookie = val
+}
+
+// SetVerificationNextRequestAt sets the value of VerificationNextRequestAt.
+func (s *SiteAuthSignUpAccepted) SetVerificationNextRequestAt(val OptString) {
+	s.VerificationNextRequestAt = val
 }
 
 // SiteAuthSigninCallbackFound is response for SiteAuthSigninCallback operation.
@@ -50580,7 +50681,7 @@ func (s *SiteRequireSecondFactorInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// Ask for the verification link again (always accepted; no account enumeration).
+// Ask for the verification link again (same address wait whatever the account state).
 // Ref: #/components/schemas/SiteResendVerificationInput
 type SiteResendVerificationInput struct {
 	Email EmailAddress `json:"email"`
@@ -54145,8 +54246,8 @@ func (s *SiteSetupSteps) SetSentEmail(val SiteSetupStepStatus) {
 type SiteSignUpInput struct {
 	Name  UserName     `json:"name"`
 	Email EmailAddress `json:"email"`
-	// Required whenever sign-up is open. Stored hashed on the Unverified User; a repeated Sign-up of the
-	// address replaces it.
+	// Required whenever sign-up is open. Stored hashed on the Unverified User; an accepted repeated
+	// Sign-up of the address replaces it.
 	Password OptString `json:"password"`
 	// The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be answered
 	// ticked at its current version: one answered unticked is refused on its box

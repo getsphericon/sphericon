@@ -3863,7 +3863,7 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
 });
 
 /**
- * Ask for the verification link again (always accepted; no account enumeration)
+ * Ask for the verification link again (same address wait whatever the account state)
  */
 export const zSiteResendVerificationInput = z.strictObject({
   email: zEmailAddress
@@ -7731,6 +7731,7 @@ export const zProblemDetails = z.object({
   form: z.string().exactOptional(),
   fields: z.record(z.string(), z.string()).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  nextRequestAt: z.iso.datetime().exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional()

@@ -20,6 +20,7 @@ import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { secondsFromNow } from '../../utils/datetime.ts'
 import { LoginPage } from './login.tsx'
 import { SecondFactorPage } from './second-factor.tsx'
 
@@ -141,7 +142,10 @@ test('the verify-required refusal offers to send the link again to the typed add
     handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
     handleSiteAuthResendVerification(async ({ request }) => {
       resendBodies.push(await request.json())
-      return new Response(null, { status: 202 })
+      return new Response(null, {
+        status: 202,
+        headers: { 'Verification-Next-Request-At': secondsFromNow(60) },
+      })
     }),
   )
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
@@ -149,13 +153,33 @@ test('the verify-required refusal offers to send the link again to the typed add
   await signInWithPassword(screen, 'user@example.com')
   await screen.getByRole('button', { name: 'Resend verification email' }).click()
 
-  await expect
-    .element(
-      screen.getByText('If this address is waiting for verification, we sent the link again'),
-    )
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('Verification email request accepted')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
   expect(resendBodies).toEqual([{ email: 'user@example.com' }])
+})
+
+test('shows the address deadline when another browser already requested verification mail', async () => {
+  worker.use(
+    handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
+    handleSiteAuthResendVerification(() =>
+      problem(429, { retryAfter: 40, nextRequestAt: '2026-03-01T14:01:00Z' }),
+    ),
+  )
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  vi.setSystemTime(new Date('2026-03-01T14:00:20Z'))
+  try {
+    const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+    await signInWithPassword(screen, 'another@example.com')
+    await screen.getByRole('button', { name: 'Resend verification email' }).click()
+
+    await expect.element(screen.getByRole('button', { name: 'Resend in 40s' })).toBeDisabled()
+    await vi.advanceTimersByTimeAsync(40_000)
+    await expect
+      .element(screen.getByRole('button', { name: 'Resend verification email' }))
+      .toBeEnabled()
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 test('shows how long to wait when login is rate limited', async () => {

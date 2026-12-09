@@ -380,6 +380,23 @@ func encodeSiteAuthLogoutResponse(response *SiteAuthLogoutNoContent, w http.Resp
 }
 
 func encodeSiteAuthResendVerificationResponse(response *SiteAuthResendVerificationAccepted, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Verification-Next-Request-At")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "Verification-Next-Request-At" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Verification-Next-Request-At",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				return e.EncodeValue(conv.StringToString(response.VerificationNextRequestAt))
+			}); err != nil {
+				return errors.Wrap(err, "encode Verification-Next-Request-At header")
+			}
+		}
+	}
 	w.WriteHeader(202)
 
 	return nil
@@ -425,7 +442,7 @@ func encodeSiteAuthSecondFactorResponse(response *SiteLoginResultHeaders, w http
 }
 
 func encodeSiteAuthSignUpResponse(response *SiteAuthSignUpAccepted, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
+	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie,Verification-Next-Request-At")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -442,6 +459,21 @@ func encodeSiteAuthSignUpResponse(response *SiteAuthSignUpAccepted, w http.Respo
 				return nil
 			}); err != nil {
 				return errors.Wrap(err, "encode Set-Cookie header")
+			}
+		}
+		// Encode "Verification-Next-Request-At" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Verification-Next-Request-At",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.VerificationNextRequestAt.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode Verification-Next-Request-At header")
 			}
 		}
 	}

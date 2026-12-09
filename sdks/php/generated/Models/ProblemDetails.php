@@ -2,6 +2,7 @@
 
 namespace Sphericon\Generated\Models;
 
+use DateTime;
 use Microsoft\Kiota\Abstractions\ApiException;
 use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
@@ -122,6 +123,7 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
             'fields' => fn(ParseNode $n) => $o->setFields($n->getObjectValue([ProblemDetails_fields::class, 'createFromDiscriminatorValue'])),
             'form' => fn(ParseNode $n) => $o->setForm($n->getStringValue()),
             'instance' => fn(ParseNode $n) => $o->setInstance($n->getStringValue()),
+            'nextRequestAt' => fn(ParseNode $n) => $o->setNextRequestAt($n->getDateTimeValue()),
             'retryAfter' => fn(ParseNode $n) => $o->setRetryAfter($n->getIntegerValue()),
             'status' => fn(ParseNode $n) => $o->setStatus($n->getIntegerValue()),
             'title' => fn(ParseNode $n) => $o->setTitle($n->getStringValue()),
@@ -165,6 +167,18 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'instance'");
+    }
+
+    /**
+     * Gets the nextRequestAt property value. The address's next available verification mail request time on a Sign-up or resend refusal (ADR 0223)
+     * @return DateTime|null
+    */
+    public function getNextRequestAt(): ?DateTime {
+        $val = $this->getBackingStore()->get('nextRequestAt');
+        if (is_null($val) || $val instanceof DateTime) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'nextRequestAt'");
     }
 
     /**
@@ -263,6 +277,7 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
         $writer->writeObjectValue('fields', $this->getFields());
         $writer->writeStringValue('form', $this->getForm());
         $writer->writeStringValue('instance', $this->getInstance());
+        $writer->writeDateTimeValue('nextRequestAt', $this->getNextRequestAt());
         $writer->writeIntegerValue('retryAfter', $this->getRetryAfter());
         $writer->writeIntegerValue('status', $this->getStatus());
         $writer->writeStringValue('title', $this->getTitle());
@@ -342,6 +357,14 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
     */
     public function setInstance(?string $value): void {
         $this->getBackingStore()->set('instance', $value);
+    }
+
+    /**
+     * Sets the nextRequestAt property value. The address's next available verification mail request time on a Sign-up or resend refusal (ADR 0223)
+     * @param DateTime|null $value Value to set for the nextRequestAt property.
+    */
+    public function setNextRequestAt(?DateTime $value): void {
+        $this->getBackingStore()->set('nextRequestAt', $value);
     }
 
     /**

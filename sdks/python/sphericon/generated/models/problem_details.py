@@ -1,4 +1,5 @@
 from __future__ import annotations
+import datetime
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.api_error import APIError
@@ -38,6 +39,8 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
     form: Optional[str] = None
     # A URI reference that identifies the specific occurrence
     instance: Optional[str] = None
+    # The address's next available verification mail request time on a Sign-up or resend refusal (ADR 0223)
+    next_request_at: Optional[datetime.datetime] = None
     # Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
     retry_after: Optional[int] = None
     # HTTP status code
@@ -89,6 +92,7 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
             "fields": lambda n : setattr(self, 'fields', n.get_object_value(ProblemDetails_fields)),
             "form": lambda n : setattr(self, 'form', n.get_str_value()),
             "instance": lambda n : setattr(self, 'instance', n.get_str_value()),
+            "nextRequestAt": lambda n : setattr(self, 'next_request_at', n.get_datetime_value()),
             "retryAfter": lambda n : setattr(self, 'retry_after', n.get_int_value()),
             "status": lambda n : setattr(self, 'status', n.get_int_value()),
             "title": lambda n : setattr(self, 'title', n.get_str_value()),
@@ -113,6 +117,7 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("fields", self.fields)
         writer.write_str_value("form", self.form)
         writer.write_str_value("instance", self.instance)
+        writer.write_datetime_value("nextRequestAt", self.next_request_at)
         writer.write_int_value("retryAfter", self.retry_after)
         writer.write_int_value("status", self.status)
         writer.write_str_value("title", self.title)
