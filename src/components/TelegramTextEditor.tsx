@@ -5,14 +5,13 @@ import { IconEyeOff, IconPhoto } from '@tabler/icons-react'
 import { useEditor, useEditorState } from '@tiptap/react'
 import type { Editor } from '@tiptap/react'
 import { useLatest } from 'ahooks'
-import type { ReactNode } from 'react'
-import { useState } from 'react'
+import type { ReactNode, Ref } from 'react'
+import { useImperativeHandle, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { mergeTag } from '../utils/mergeTags.ts'
 import { isPictureAddress, PICTURE_FILES } from '../utils/pictures.ts'
 import type { UploadImage } from '../utils/pictures.ts'
-import { MergeTagMenu } from './MergeTagMenu.tsx'
 import { TELEGRAM_PARSE_OPTIONS, telegramExtensions } from './telegram/telegramExtensions.ts'
 import { editorToTelegram, telegramToEditor } from './telegram/telegramHtml.ts'
 
@@ -25,14 +24,18 @@ const forMantine = (editor: Editor) =>
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same class, declared twice (above)
   editor as unknown as RichTextEditorProps['editor']
 
+// What the surface does to the text from outside the editor: its merge-tag picker inserts a tag at
+// the caret. The picker stands in the surface's row over its columns (TelegramContentEditor), so the
+// text's top lines up with what goes beside it.
+export interface TelegramTextEditorHandle {
+  insertTag: (tag: string) => void
+}
+
 interface Props {
+  ref?: Ref<TelegramTextEditorHandle>
   // The text as stored, read once when the editor mounts: the editor owns it from then on.
   initial: string
   onChange: (text: string) => void
-  tags: readonly string[]
-  sources: readonly string[]
-  // The surface's own actions in the row over the editor, after the merge-tag picker.
-  actions: ReactNode
   error?: ReactNode
   // What goes under the editor: its counter.
   footer: ReactNode
@@ -56,11 +59,9 @@ const pictureOf = (files: FileList | null | undefined) =>
 // so a new picture takes the place of the old. It is its own chunk, loaded when a Telegram message is
 // first edited (TelegramContentEditor).
 export function TelegramTextEditor({
+  ref,
   initial,
   onChange,
-  tags,
-  sources,
-  actions,
   error,
   footer,
   image,
@@ -115,6 +116,11 @@ export function TelegramTextEditor({
     },
     onUpdate: ({ editor: e }) => latestOnChange.current(editorToTelegram(e.getHTML())),
   })
+  useImperativeHandle(
+    ref,
+    () => ({ insertTag: (tag) => editor.chain().focus().insertContent(mergeTag(tag)).run() }),
+    [editor],
+  )
   const pick = (render: (props: { onClick: () => void }) => ReactNode) =>
     upload === null ? null : (
       <FileButton
@@ -164,17 +170,6 @@ export function TelegramTextEditor({
 
   return (
     <Stack gap="xs">
-      <Group justify="flex-end" gap="xs">
-        <MergeTagMenu
-          tags={tags}
-          sources={sources}
-          size="compact-sm"
-          onInsert={(tag) => {
-            editor.chain().focus().insertContent(mergeTag(tag)).run()
-          }}
-        />
-        {actions}
-      </Group>
       <Input.Wrapper error={error}>
         <RichTextEditor
           editor={forMantine(editor)}
