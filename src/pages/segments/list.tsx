@@ -1,4 +1,4 @@
-import { Menu, Stack } from '@mantine/core'
+import { Menu, Stack, Text, Tooltip } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconArchive, IconArchiveOff, IconEye, IconPencil } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink } from '../../components/PageHeader.tsx'
+import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
@@ -20,6 +21,7 @@ import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { authorName, authorSentence } from '../../utils/authors.ts'
 import { segmentsListQuery } from '../../utils/listQueries.ts'
 
 export function SegmentsListPage() {
@@ -79,6 +81,30 @@ export function SegmentsListPage() {
             cell: ({ row: { original: record } }) => (
               <RowLink link={segmentDetail(record)}>{record.name}</RowLink>
             ),
+          },
+          {
+            // Every author of the name and the Condition, earliest first, each with its full
+            // description on hover: the list's answer carries them, so they cost no request.
+            id: 'authors',
+            header: t(($) => $.review.authors),
+            cell: ({ row: { original: record } }) => (
+              <Text span inherit>
+                {record.authors.map((author, index) => (
+                  // oxlint-disable-next-line react/no-array-index-key -- the ids of a deleted User or a revoked token are gone; the list is the server's order
+                  <span key={`${author.kind}-${index}`}>
+                    {index > 0 && ', '}
+                    <Tooltip label={authorSentence(t, author)}>
+                      <span>{authorName(author)}</span>
+                    </Tooltip>
+                  </span>
+                ))}
+              </Text>
+            ),
+          },
+          {
+            accessorKey: 'updatedAt',
+            header: t(($) => $.table.updated),
+            cell: ({ row: { original: record } }) => <RelativeTime value={record.updatedAt} />,
           },
           {
             // Filters by, not shown: the grid's toggle chip lists the archived segments instead of

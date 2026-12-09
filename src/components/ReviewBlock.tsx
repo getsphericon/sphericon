@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Author, ReviewHost } from '../generated/site/types.gen.ts'
+import { authorSentence } from '../utils/authors.ts'
 
 // ReviewBlock shows the review of what a person is about to arm (ADR 0132): every author of the
 // changes since its last approval, who last changed the Segment it sends to, and every host its
@@ -80,43 +81,26 @@ function Section({ title, items }: { title: string; items: ReactNode[] }) {
 
 function AuthorLine({ author }: { author: Author }) {
   const { t } = useTranslation()
-  const user = author.user?.name ?? ''
-  const token = author.token?.name ?? ''
-  let line: ReactNode
-  switch (author.kind) {
-    case 'user':
-      line = <Text size="sm">{t(($) => $.review.user, { name: user })}</Text>
-      break
-    case 'api_token':
-      // A Personal token names its User; the Workspace's API token has none.
-      line = (
-        <Text size="sm">
-          {author.user === undefined
-            ? t(($) => $.review.apiToken, { token })
-            : t(($) => $.review.personalToken, { token, user })}
-        </Text>
-      )
-      break
-    case 'agent_connection':
-      line = (
-        <Stack gap={2}>
-          <Text size="sm">{t(($) => $.review.agentConnection, { user })}</Text>
-          <Group gap="xs" wrap="wrap">
-            <Text size="xs" c="dimmed">
-              {t(($) => $.review.client)}
-            </Text>
-            <Code>{author.client?.name ?? ''}</Code>
-            {author.client?.host ? (
-              <Code>{author.client.host}</Code>
-            ) : (
-              <Text size="xs">{t(($) => $.review.noHost)}</Text>
-            )}
-          </Group>
-        </Stack>
-      )
-      break
+  const line = <Text size="sm">{authorSentence(t, author)}</Text>
+  if (author.kind !== 'agent_connection') {
+    return line
   }
-  return line
+  return (
+    <Stack gap={2}>
+      {line}
+      <Group gap="xs" wrap="wrap">
+        <Text size="xs" c="dimmed">
+          {t(($) => $.review.client)}
+        </Text>
+        <Code>{author.client?.name ?? ''}</Code>
+        {author.client?.host ? (
+          <Code>{author.client.host}</Code>
+        ) : (
+          <Text size="xs">{t(($) => $.review.noHost)}</Text>
+        )}
+      </Group>
+    </Stack>
+  )
 }
 
 function HostLine({ host }: { host: ReviewHost }) {

@@ -8,7 +8,14 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  agentConnectionAuthor,
+  EMPTY_CONDITION,
+  inAppAuthor,
+  page,
+  testId,
+  TIMESTAMPS,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -50,6 +57,20 @@ test('lists the workspace segments', async () => {
 
   await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
   await expect.element(screen.getByText('Trial users')).toBeInTheDocument()
+})
+
+test('names each segment author, with who they are on hover', async () => {
+  const authored = { ...VIPS, authors: [inAppAuthor('Mia Chen'), agentConnectionAuthor(null)] }
+  worker.use(handleSiteSegmentsList({ body: page([authored]) }))
+
+  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
+
+  const row = screen.getByRole('row', { name: /VIP customers/ })
+  await expect.element(row.getByRole('cell', { name: 'Mia Chen, Lena Park' })).toBeVisible()
+  await row.getByText('Lena Park').hover()
+  await expect
+    .element(screen.getByText('Agent connection acting for Lena Park'))
+    .toBeInTheDocument()
 })
 
 test('archiving a segment calls archive and refreshes the list', async () => {
