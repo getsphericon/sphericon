@@ -69,6 +69,11 @@ func ForgotPassword() applink.Link {
 	return applink.NewEndpoint("/forgot-password").Link()
 }
 
+// ForgotPasswordCheckEmail is the link of the app's page /forgot-password/check-email.
+func ForgotPasswordCheckEmail() applink.Link {
+	return applink.NewEndpoint("/forgot-password/check-email").Link()
+}
+
 // Home is the link of the app's page /.
 func Home() applink.Link {
 	return applink.NewEndpoint("/").Link()

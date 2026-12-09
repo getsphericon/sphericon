@@ -15,8 +15,8 @@ import (
 // address's delay runs it answers 429 even for a correct password, else guessing until one
 // attempt succeeds would skip the delay. An unknown email, a wrong password and a User without a
 // password all answer the same 401, after the same password hash work, and all count as a failure
-// of the address. An Unverified User is refused by the gate (ADR 0030, unless the install turned
-// it off) with no session, no challenge and nothing counted. The refusals are the login module's
+// of the address. With the right password, an Unverified User is refused by the gate (ADR 0030)
+// with no session, no challenge and nothing counted. The refusals are the login module's
 // errors. A success resets the counter, is recorded as `user.login` in each of the User's
 // Workspaces (ADR 0022) and sets the session cookie.
 //

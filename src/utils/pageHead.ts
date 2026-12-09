@@ -28,6 +28,7 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/console/workspaces/$workspaceId': i18n.t(($) => $.pageTitles.workspace),
   '/delete-account': i18n.t(($) => $.pageTitles.deleteAccount),
   '/forgot-password': i18n.t(($) => $.forgotPassword.title),
+  '/forgot-password/check-email': i18n.t(($) => $.forgotPassword.successTitle),
   '/invitations/$token': i18n.t(($) => $.acceptInvitation.title),
   '/legal/$key': i18n.t(($) => $.pageTitles.legal),
   '/login': i18n.t(($) => $.login.title),

@@ -178,9 +178,8 @@ type Invoker interface {
 	// set here); a User with one gets outcome `challenge`, a short-lived single-use challenge for the
 	// second step and no cookie (ADR 0020). Unknown email and wrong password answer the same 401; failures
 	// feed the Login throttle, which answers 429 even for a correct password while its delay runs (ADR
-	// 0025). Only a started session resets the throttle's counter. An Unverified User (ADR 0030) answers
-	// 403 with code `email_verification_required` before any password check or second-factor challenge,
-	// and no session.
+	// 0025). Only a started session resets the throttle's counter. A correct password for an Unverified
+	// User (ADR 0030) gets 403 with code `email_verification_required`, with no challenge or session.
 	//
 	// POST /auth/login
 	SiteAuthLogin(ctx context.Context, request *SiteLoginInput) (*SiteLoginResultHeaders, error)
@@ -5554,9 +5553,8 @@ func (c *Client) sendSiteAuthForgotPassword(ctx context.Context, request *SiteFo
 // set here); a User with one gets outcome `challenge`, a short-lived single-use challenge for the
 // second step and no cookie (ADR 0020). Unknown email and wrong password answer the same 401; failures
 // feed the Login throttle, which answers 429 even for a correct password while its delay runs (ADR
-// 0025). Only a started session resets the throttle's counter. An Unverified User (ADR 0030) answers
-// 403 with code `email_verification_required` before any password check or second-factor challenge,
-// and no session.
+// 0025). Only a started session resets the throttle's counter. A correct password for an Unverified
+// User (ADR 0030) gets 403 with code `email_verification_required`, with no challenge or session.
 //
 // POST /auth/login
 func (c *Client) SiteAuthLogin(ctx context.Context, request *SiteLoginInput) (*SiteLoginResultHeaders, error) {

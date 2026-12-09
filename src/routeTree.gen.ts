@@ -30,6 +30,7 @@ import { Route as AccountIndexRouteImport } from './routes/account/index.tsx'
 import { Route as AccountSecurityRouteImport } from './routes/account/security.tsx'
 import { Route as ConsoleAuthedRouteRouteImport } from './routes/console/_authed/route.tsx'
 import { Route as ConsoleLoginRouteImport } from './routes/console/login.tsx'
+import { Route as ForgotPasswordCheckEmailRouteImport } from './routes/forgot-password_/check-email.tsx'
 import { Route as InvitationsTokenRouteImport } from './routes/invitations/$token.tsx'
 import { Route as LegalKeyRouteImport } from './routes/legal.$key.tsx'
 import { Route as LoginSecondFactorRouteImport } from './routes/login_/second-factor.tsx'
@@ -251,6 +252,16 @@ const ConsoleLoginRoute = ConsoleLoginRouteImport.update({
 } as any).lazy(() =>
   import('./routes/console/login.lazy.tsx').then((d) => d.Route),
 )
+const ForgotPasswordCheckEmailRoute =
+  ForgotPasswordCheckEmailRouteImport.update({
+    id: '/forgot-password_/check-email',
+    path: '/forgot-password/check-email',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/forgot-password_/check-email.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const InvitationsTokenRoute = InvitationsTokenRouteImport.update({
   id: '/invitations/$token',
   path: '/invitations/$token',
@@ -1071,6 +1082,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
   '/console/login': typeof ConsoleLoginRoute
+  '/forgot-password/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/legal/$key': typeof LegalKeyRoute
   '/login/second-factor': typeof LoginSecondFactorRoute
@@ -1173,6 +1185,7 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/account/security': typeof AccountSecurityRoute
   '/console/login': typeof ConsoleLoginRoute
+  '/forgot-password/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/legal/$key': typeof LegalKeyRoute
   '/login/second-factor': typeof LoginSecondFactorRoute
@@ -1276,6 +1289,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
   '/console/login': typeof ConsoleLoginRoute
+  '/forgot-password_/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/legal/$key': typeof LegalKeyRoute
   '/login_/second-factor': typeof LoginSecondFactorRoute
@@ -1384,6 +1398,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId'
     | '/account/security'
     | '/console/login'
+    | '/forgot-password/check-email'
     | '/invitations/$token'
     | '/legal/$key'
     | '/login/second-factor'
@@ -1486,6 +1501,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/account/security'
     | '/console/login'
+    | '/forgot-password/check-email'
     | '/invitations/$token'
     | '/legal/$key'
     | '/login/second-factor'
@@ -1588,6 +1604,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId'
     | '/account/security'
     | '/console/login'
+    | '/forgot-password_/check-email'
     | '/invitations/$token'
     | '/legal/$key'
     | '/login_/second-factor'
@@ -1693,6 +1710,7 @@ export interface RootRouteChildren {
   UnsubscribedRoute: typeof UnsubscribedRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   WorkspacesWorkspaceIdRouteRoute: typeof WorkspacesWorkspaceIdRouteRouteWithChildren
+  ForgotPasswordCheckEmailRoute: typeof ForgotPasswordCheckEmailRoute
   InvitationsTokenRoute: typeof InvitationsTokenRoute
   LegalKeyRoute: typeof LegalKeyRoute
   LoginSecondFactorRoute: typeof LoginSecondFactorRoute
@@ -1848,6 +1866,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/console/login'
       preLoaderRoute: typeof ConsoleLoginRouteImport
       parentRoute: typeof ConsoleRouteRoute
+    }
+    '/forgot-password_/check-email': {
+      id: '/forgot-password_/check-email'
+      path: '/forgot-password/check-email'
+      fullPath: '/forgot-password/check-email'
+      preLoaderRoute: typeof ForgotPasswordCheckEmailRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/invitations/$token': {
       id: '/invitations/$token'
@@ -2785,6 +2810,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribedRoute: UnsubscribedRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   WorkspacesWorkspaceIdRouteRoute: WorkspacesWorkspaceIdRouteRouteWithChildren,
+  ForgotPasswordCheckEmailRoute: ForgotPasswordCheckEmailRoute,
   InvitationsTokenRoute: InvitationsTokenRoute,
   LegalKeyRoute: LegalKeyRoute,
   LoginSecondFactorRoute: LoginSecondFactorRoute,

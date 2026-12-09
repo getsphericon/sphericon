@@ -179,7 +179,11 @@ func TestLoginRefusesAnUnverifiedUserWithATypedAnswerAndNoSession(t *testing.T) 
 	env := testhelper.Setup(t)
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
-	rec := postLogin(t, env, "grace@example.com", "any password at all")
+	wrongPassword := postLogin(t, env, "grace@example.com", "wrong password")
+	require.Equal(t, http.StatusUnauthorized, wrongPassword.Code, wrongPassword.Body.String())
+	assert.Nil(t, sessionCookie(wrongPassword.Result()))
+
+	rec := postLogin(t, env, "grace@example.com", formPassword)
 
 	require.Equal(t, http.StatusForbidden, rec.Code, rec.Body.String())
 	var body siteapi.ProblemDetails
@@ -189,8 +193,7 @@ func TestLoginRefusesAnUnverifiedUserWithATypedAnswerAndNoSession(t *testing.T) 
 }
 
 // The pre-hijacking shape: the User exists with a password the attacker knows. The
-// gate does not look at the password, so the right one gains nothing, and no
-// second-factor challenge is issued either.
+// gate refuses a session and a second-factor challenge even with the right password.
 func TestLoginRefusesAnUnverifiedUserEvenWithAPasswordAndASecondFactor(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.Feed(t, func(tx *ent.Client) error {
@@ -265,7 +268,7 @@ func TestTheVerifyLinkRefusesBadInput(t *testing.T) {
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
 	testhelper.SiteRefusal(t, tryVerify(t, env, "garbage", "grace-password-1"), http.StatusBadRequest)
-	login := loginStatus(t, env, "grace@example.com", "grace-password-1")
+	login := loginStatus(t, env, "grace@example.com", formPassword)
 	assert.Equal(t, http.StatusForbidden, login, "a refused link leaves the User unverified")
 }
 

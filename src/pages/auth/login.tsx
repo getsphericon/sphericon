@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Stack } from '@mantine/core'
 import {
   WebAuthnAbortService,
   browserSupportsWebAuthn,
@@ -8,12 +8,11 @@ import {
 import { IconFingerprint } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
 import { useLocation, useNavigate, useRouter } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { ResendVerificationButton } from '../../components/ResendVerificationButton.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -28,6 +27,7 @@ import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as secondFactorRoute } from '../../routes/login_/second-factor.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
+import { Route as checkEmailRoute } from '../../routes/sign-up/check-email.tsx'
 import { isEmailVerificationRequiredError } from '../../utils/apiErrors.ts'
 
 // Where a Passkey login started: the person pressed the button, or the page offered the Passkeys
@@ -82,9 +82,6 @@ export function LoginPage() {
     defaultValues: { email: signinEmail ?? '', password: '' },
     onSubmit: ({ value }) => signIn(value),
   })
-  // Set when the login was refused because the address is not proven yet (ADR 0030):
-  // the refusal offers to send the verification link again to this address.
-  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
 
   const showError = (error: unknown) =>
     notify({
@@ -129,17 +126,19 @@ export function LoginPage() {
       }
       return signedIn()
     },
-    onError: (error, variables) => {
+    onError: async (error, variables) => {
       if (leaving.current) {
         return
       }
       // Drop the rejected password so the user retypes a fresh one.
       form.setFieldValue('password', '')
       if (isEmailVerificationRequiredError(error)) {
-        setUnverifiedEmail(variables.body.email)
+        await navigate({
+          to: checkEmailRoute.to,
+          state: { loginVerification: { email: variables.body.email, redirect } },
+        })
         return
       }
-      setUnverifiedEmail(null)
       showError(error)
     },
   })
@@ -180,7 +179,6 @@ export function LoginPage() {
 
   // The form's submit and the login each name the other: a function declaration is hoisted.
   function signIn(value: SiteLoginInput) {
-    setUnverifiedEmail(null)
     loginMutation.mutate({ body: value })
   }
 
@@ -191,15 +189,6 @@ export function LoginPage() {
       {signinError ? (
         <Alert color="red" title={t(($) => $.signin.errorTitle)}>
           {t(($) => $.signin.errors[signinError])}
-        </Alert>
-      ) : null}
-
-      {unverifiedEmail ? (
-        <Alert color="yellow" title={t(($) => $.login.verifyRequiredTitle)}>
-          <Stack gap="xs" align="flex-start">
-            <Text size="sm">{t(($) => $.login.verifyRequiredMessage)}</Text>
-            <ResendVerificationButton email={unverifiedEmail} variant="light" />
-          </Stack>
         </Alert>
       ) : null}
 

@@ -263,15 +263,19 @@ func TestTheVerificationGatePrecedesTheChallengeAndCountsNothing(t *testing.T) {
 		}
 	}
 	r := newRig(t, gate)
-	// Whatever the password, a gated account gets neither a challenge nor a failure.
+	// A correct password on a gated account gets neither a challenge nor a failure.
 	for range 3 {
 		err := r.passwordErr(t, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
-		require.ErrorIs(t, err, users.ErrEmailNotVerified)
-		err = r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong")
 		require.ErrorIs(t, err, users.ErrEmailNotVerified)
 	}
 	delay := delayOf(t, r.login, fixtures.SecondFactorSamEmail)
 	assert.Zero(t, delay)
+
+	for range 2 {
+		err := r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong")
+		require.ErrorIs(t, err, login.ErrInvalidCredentials)
+	}
+	waitOf(t, r.passwordErr(t, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword))
 }
 
 func TestAnErrorFromRecordingAFailureRefusesTheAttempt(t *testing.T) {
