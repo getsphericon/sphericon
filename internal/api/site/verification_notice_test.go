@@ -61,7 +61,7 @@ func TestVerificationNoticeAlertsOperatorWhenSenderConfigurationBlocksDelivery(t
 	assert.Contains(t, output, "the relay rejected its credentials")
 	scrape := metricstest.ScrapeMetrics(t)
 	failures := scrape.Value(t, "verification_notice_sender_configuration_failures_total", nil)
-	assert.Equal(t, float64(1), failures)
+	assert.InDelta(t, 1, failures, 0)
 }
 
 func TestVerificationNoticeAlertsOperatorWhenSystemSenderIsMissing(t *testing.T) {

@@ -373,8 +373,8 @@ func TestSendDistinguishesSMTPSenderAndRecipientRefusals(t *testing.T) {
 			require.Error(t, err)
 			senderRefused := errors.Is(err, messaging.ErrRefused)
 			recipientRefused := errors.Is(err, messaging.ErrMessageRefused)
-			assert.Equal(t, tc.want == messaging.ErrRefused, senderRefused, "%v", err)
-			assert.Equal(t, tc.want == messaging.ErrMessageRefused, recipientRefused, "%v", err)
+			assert.Equal(t, errors.Is(tc.want, messaging.ErrRefused), senderRefused, "%v", err)
+			assert.Equal(t, errors.Is(tc.want, messaging.ErrMessageRefused), recipientRefused, "%v", err)
 		})
 	}
 }
