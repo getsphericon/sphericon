@@ -498,6 +498,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   request, sharded over three runners, with the coverage floor (`test:frontend:shard`, then
   `test:frontend:merge`). `mise run test:frontend` runs both locally, and
   `mise run test:frontend:logic` only the Node ones, in about a second.
+  For assertions that prescribe the interface, follow the
+  [cleanup plan](docs/agents/presentation-assertions.md).
 - **A test has no branching (rule 14, `no-branching-in-ts-tests`).** No `if`, `switch` or `?:`
   anywhere inside a `test(...)` or `it(...)` call, the MSW handlers it installs included. A fake
   that answers after a change reads a variable the change's handler sets; one that answers by a
