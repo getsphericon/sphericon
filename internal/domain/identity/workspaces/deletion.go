@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -174,6 +175,9 @@ func deleteStorage(c *ent.Client, id int64, now time.Time, deleted *bool) lifecy
 // ErrNameMismatch refuses deleting a Workspace whose typed name differs from the stored one.
 var ErrNameMismatch = validation.RefuseField(fieldname.Name, "workspaces: the typed name does not match the workspace name", i18n.ErrorsWorkspaceNameMismatch)
 
+// ErrActivityDestination asks the Owner to have Staff move or clear the selected destination.
+var ErrActivityDestination = validation.Conflict("workspaces: ask Staff to clear or change the Instance activity destination before deleting this Workspace", i18n.ErrorsWorkspaceActivityDestination)
+
 // Delete deletes the scoped Workspace (ADR 0043): it moves it from active to pending deletion,
 // setting discarded_at, which the send path reads as the pending-deletion Hold and the lookups
 // read as "not found". The typed name must equal the stored name (ErrNameMismatch otherwise).
@@ -184,12 +188,22 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	now := m.now()
 	var deleted *ent.Workspace
 	err := m.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		ws, err := tx.Workspace.Get(ctx, s.WorkspaceID())
+		// Lock the Workspace against selection as the activity destination. Non-key updates
+		// such as discard remain compatible with foreign-key checks for Event writes.
+		ws, err := tx.Workspace.Query().Where(workspace.ID(s.WorkspaceID())).
+			ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).Only(ctx)
 		if err != nil {
 			return err
 		}
 		if typedName != ws.Name {
 			return ErrNameMismatch
+		}
+		destination, err := m.bus.ActivityDestinationIn(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if destination != nil && *destination == ws.ID {
+			return ErrActivityDestination
 		}
 		moved := false
 		if err := DeletionCycle(ws, now, deleteStorage(tx, ws.ID, now, &moved)).FireCtx(ctx, TriggerDelete); err != nil {

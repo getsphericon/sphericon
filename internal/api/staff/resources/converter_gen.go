@@ -14,6 +14,22 @@ import (
 
 type ConverterImpl struct{}
 
+func (c *ConverterImpl) ActivityWorkspaceToResource(source *ent.Workspace) staff.StaffActivityWorkspace {
+	var staffapiStaffActivityWorkspace staff.StaffActivityWorkspace
+	if source != nil {
+		staffapiStaffActivityWorkspace.ID = staff.EntityId((*source).ID)
+		staffapiStaffActivityWorkspace.Name = (*source).Name
+	}
+	return staffapiStaffActivityWorkspace
+}
+func (c *ConverterImpl) ActivityWorkspacesToResources(source []*ent.Workspace) []staff.StaffActivityWorkspace {
+	var staffapiStaffActivityWorkspaceList []staff.StaffActivityWorkspace
+	staffapiStaffActivityWorkspaceList = make([]staff.StaffActivityWorkspace, len(source))
+	for i := 0; i < len(source); i++ {
+		staffapiStaffActivityWorkspaceList[i] = c.ActivityWorkspaceToResource(source[i])
+	}
+	return staffapiStaffActivityWorkspaceList
+}
 func (c *ConverterImpl) DefaultSendCapChangeToResource(source instancestates.DefaultSendCapChange) staff.StaffDefaultSendCapChange {
 	var staffapiStaffDefaultSendCapChange staff.StaffDefaultSendCapChange
 	staffapiStaffDefaultSendCapChange.Changed = source.Changed
@@ -52,6 +68,7 @@ func (c *ConverterImpl) InstanceStateToResource(source instancestates.State) sta
 	staffapiStaffInstanceState.LicenseExpiredAt = optLapse(source.LicenseExpiredAt)
 	staffapiStaffInstanceState.TelemetrySchemaUrl = source.TelemetrySchemaURL
 	staffapiStaffInstanceState.DefaultSendCap = optDefaultSendCap(c, source.DefaultSendCap)
+	staffapiStaffInstanceState.ActivityWorkspace = optActivityWorkspace(c, source.ActivityWorkspace)
 	return staffapiStaffInstanceState
 }
 func (c *ConverterImpl) InstanceTelemetryLockToResource(source instancestates.Lock) staff.StaffInstanceTelemetryLock {

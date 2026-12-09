@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/instancestate"
+	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // InstanceStateCreate is the builder for creating a InstanceState entity.
@@ -46,6 +47,20 @@ func (_c *InstanceStateCreate) SetUpdatedAt(v time.Time) *InstanceStateCreate {
 func (_c *InstanceStateCreate) SetNillableUpdatedAt(v *time.Time) *InstanceStateCreate {
 	if v != nil {
 		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetActivityWorkspaceID sets the "activity_workspace_id" field.
+func (_c *InstanceStateCreate) SetActivityWorkspaceID(v int64) *InstanceStateCreate {
+	_c.mutation.SetActivityWorkspaceID(v)
+	return _c
+}
+
+// SetNillableActivityWorkspaceID sets the "activity_workspace_id" field if the given value is not nil.
+func (_c *InstanceStateCreate) SetNillableActivityWorkspaceID(v *int64) *InstanceStateCreate {
+	if v != nil {
+		_c.SetActivityWorkspaceID(*v)
 	}
 	return _c
 }
@@ -138,6 +153,11 @@ func (_c *InstanceStateCreate) SetNillableLatestReleaseCheckedAt(v *time.Time) *
 func (_c *InstanceStateCreate) SetID(v int64) *InstanceStateCreate {
 	_c.mutation.SetID(v)
 	return _c
+}
+
+// SetActivityWorkspace sets the "activity_workspace" edge to the Workspace entity.
+func (_c *InstanceStateCreate) SetActivityWorkspace(v *Workspace) *InstanceStateCreate {
+	return _c.SetActivityWorkspaceID(v.ID)
 }
 
 // Mutation returns the InstanceStateMutation object of the builder.
@@ -272,6 +292,23 @@ func (_c *InstanceStateCreate) createSpec() (*InstanceState, *sqlgraph.CreateSpe
 		_spec.SetField(instancestate.FieldLatestReleaseCheckedAt, field.TypeTime, value)
 		_node.LatestReleaseCheckedAt = &value
 	}
+	if nodes := _c.mutation.ActivityWorkspaceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   instancestate.ActivityWorkspaceTable,
+			Columns: []string{instancestate.ActivityWorkspaceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.ActivityWorkspaceID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	return _node, _spec
 }
 
@@ -333,6 +370,24 @@ func (u *InstanceStateUpsert) SetUpdatedAt(v time.Time) *InstanceStateUpsert {
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
 func (u *InstanceStateUpsert) UpdateUpdatedAt() *InstanceStateUpsert {
 	u.SetExcluded(instancestate.FieldUpdatedAt)
+	return u
+}
+
+// SetActivityWorkspaceID sets the "activity_workspace_id" field.
+func (u *InstanceStateUpsert) SetActivityWorkspaceID(v int64) *InstanceStateUpsert {
+	u.Set(instancestate.FieldActivityWorkspaceID, v)
+	return u
+}
+
+// UpdateActivityWorkspaceID sets the "activity_workspace_id" field to the value that was provided on create.
+func (u *InstanceStateUpsert) UpdateActivityWorkspaceID() *InstanceStateUpsert {
+	u.SetExcluded(instancestate.FieldActivityWorkspaceID)
+	return u
+}
+
+// ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
+func (u *InstanceStateUpsert) ClearActivityWorkspaceID() *InstanceStateUpsert {
+	u.SetNull(instancestate.FieldActivityWorkspaceID)
 	return u
 }
 
@@ -485,6 +540,27 @@ func (u *InstanceStateUpsertOne) SetUpdatedAt(v time.Time) *InstanceStateUpsertO
 func (u *InstanceStateUpsertOne) UpdateUpdatedAt() *InstanceStateUpsertOne {
 	return u.Update(func(s *InstanceStateUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetActivityWorkspaceID sets the "activity_workspace_id" field.
+func (u *InstanceStateUpsertOne) SetActivityWorkspaceID(v int64) *InstanceStateUpsertOne {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.SetActivityWorkspaceID(v)
+	})
+}
+
+// UpdateActivityWorkspaceID sets the "activity_workspace_id" field to the value that was provided on create.
+func (u *InstanceStateUpsertOne) UpdateActivityWorkspaceID() *InstanceStateUpsertOne {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.UpdateActivityWorkspaceID()
+	})
+}
+
+// ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
+func (u *InstanceStateUpsertOne) ClearActivityWorkspaceID() *InstanceStateUpsertOne {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.ClearActivityWorkspaceID()
 	})
 }
 
@@ -817,6 +893,27 @@ func (u *InstanceStateUpsertBulk) SetUpdatedAt(v time.Time) *InstanceStateUpsert
 func (u *InstanceStateUpsertBulk) UpdateUpdatedAt() *InstanceStateUpsertBulk {
 	return u.Update(func(s *InstanceStateUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetActivityWorkspaceID sets the "activity_workspace_id" field.
+func (u *InstanceStateUpsertBulk) SetActivityWorkspaceID(v int64) *InstanceStateUpsertBulk {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.SetActivityWorkspaceID(v)
+	})
+}
+
+// UpdateActivityWorkspaceID sets the "activity_workspace_id" field to the value that was provided on create.
+func (u *InstanceStateUpsertBulk) UpdateActivityWorkspaceID() *InstanceStateUpsertBulk {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.UpdateActivityWorkspaceID()
+	})
+}
+
+// ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
+func (u *InstanceStateUpsertBulk) ClearActivityWorkspaceID() *InstanceStateUpsertBulk {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.ClearActivityWorkspaceID()
 	})
 }
 

@@ -117,6 +117,9 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    client to the same Workspace;
    `events.Bus.WithinHandOverTx` also scopes it to the Workspace a Join domain moves away from
    (acting as the system), after `joindomains` has read that Workspace off the holder's row;
+   Instance activity recording (`events.Bus.RecordActivityIn`, ADR 0225) scopes to the destination
+   Workspace read under the Instance setting lock to resolve the projected User's Contact. The bus
+   stores the Event in the source change's transaction;
    the domain-join step of the verification transaction (`applyDomainJoin` in
    `internal/domain/identity/users/join.go`, ADR 0051), which builds `tx.Scoped(...)` for the Workspace a
    verified Join domain names, right after `joindomains.Module.HolderIn` has loaded that row, to add

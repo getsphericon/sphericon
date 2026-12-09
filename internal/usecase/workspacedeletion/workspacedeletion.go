@@ -1,6 +1,6 @@
 // Package workspacedeletion is the use case of the Workspace deletion cycle's erase (ADR 0043,
-// ADR 0102): erasing a deleted Workspace once its window has passed. Deleting one checks only its
-// typed name, the Workspace's own rule, so it is the module's (workspaces.Module.Delete, ADR 0110),
+// ADR 0102): erasing a deleted Workspace once its window has passed. Deleting one checks its typed name
+// and the Instance activity destination, so it is the module's (workspaces.Module.Delete, ADR 0110),
 // and the Memberships answer it, as they list the deleted ones an Owner may restore, with whether
 // its Owner is its only one (memberships.Module.DeleteWorkspace, Deleted). Restoring one answers
 // the Workspace summary its Owner reads, so it is internal/usecase/workspaceview's. The cycle's

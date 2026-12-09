@@ -48,18 +48,20 @@ type EntityId int64
 type InstanceAuditAction string
 
 const (
-	InstanceAuditActionInstanceDefaultSendCapChange InstanceAuditAction = "instance.default_send_cap_change"
-	InstanceAuditActionInstanceSignupItemAdd        InstanceAuditAction = "instance.signup_item_add"
-	InstanceAuditActionInstanceSignupItemChange     InstanceAuditAction = "instance.signup_item_change"
-	InstanceAuditActionInstanceSignupItemDelete     InstanceAuditAction = "instance.signup_item_delete"
-	InstanceAuditActionInstanceSignupItemsReorder   InstanceAuditAction = "instance.signup_items_reorder"
-	InstanceAuditActionInstanceLegalDocumentPublish InstanceAuditAction = "instance.legal_document_publish"
+	InstanceAuditActionInstanceDefaultSendCapChange      InstanceAuditAction = "instance.default_send_cap_change"
+	InstanceAuditActionInstanceActivityDestinationChange InstanceAuditAction = "instance.activity_destination_change"
+	InstanceAuditActionInstanceSignupItemAdd             InstanceAuditAction = "instance.signup_item_add"
+	InstanceAuditActionInstanceSignupItemChange          InstanceAuditAction = "instance.signup_item_change"
+	InstanceAuditActionInstanceSignupItemDelete          InstanceAuditAction = "instance.signup_item_delete"
+	InstanceAuditActionInstanceSignupItemsReorder        InstanceAuditAction = "instance.signup_items_reorder"
+	InstanceAuditActionInstanceLegalDocumentPublish      InstanceAuditAction = "instance.legal_document_publish"
 )
 
 // AllValues returns all InstanceAuditAction values.
 func (InstanceAuditAction) AllValues() []InstanceAuditAction {
 	return []InstanceAuditAction{
 		InstanceAuditActionInstanceDefaultSendCapChange,
+		InstanceAuditActionInstanceActivityDestinationChange,
 		InstanceAuditActionInstanceSignupItemAdd,
 		InstanceAuditActionInstanceSignupItemChange,
 		InstanceAuditActionInstanceSignupItemDelete,
@@ -72,6 +74,8 @@ func (InstanceAuditAction) AllValues() []InstanceAuditAction {
 func (s InstanceAuditAction) MarshalText() ([]byte, error) {
 	switch s {
 	case InstanceAuditActionInstanceDefaultSendCapChange:
+		return []byte(s), nil
+	case InstanceAuditActionInstanceActivityDestinationChange:
 		return []byte(s), nil
 	case InstanceAuditActionInstanceSignupItemAdd:
 		return []byte(s), nil
@@ -93,6 +97,9 @@ func (s *InstanceAuditAction) UnmarshalText(data []byte) error {
 	switch InstanceAuditAction(data) {
 	case InstanceAuditActionInstanceDefaultSendCapChange:
 		*s = InstanceAuditActionInstanceDefaultSendCapChange
+		return nil
+	case InstanceAuditActionInstanceActivityDestinationChange:
+		*s = InstanceAuditActionInstanceActivityDestinationChange
 		return nil
 	case InstanceAuditActionInstanceSignupItemAdd:
 		*s = InstanceAuditActionInstanceSignupItemAdd
@@ -715,6 +722,71 @@ func NewOptSignupItemTitleFromPtr(v *SignupItemTitle) OptSignupItemTitle {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSignupItemTitle) Ptr() *SignupItemTitle {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptStaffActivityWorkspace returns new OptStaffActivityWorkspace with value set to v.
+func NewOptStaffActivityWorkspace(v StaffActivityWorkspace) OptStaffActivityWorkspace {
+	return OptStaffActivityWorkspace{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStaffActivityWorkspace is optional StaffActivityWorkspace.
+type OptStaffActivityWorkspace struct {
+	Value StaffActivityWorkspace
+	Set   bool
+}
+
+// IsSet returns true if OptStaffActivityWorkspace was set.
+func (o OptStaffActivityWorkspace) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStaffActivityWorkspace) Reset() {
+	var v StaffActivityWorkspace
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStaffActivityWorkspace) SetTo(v StaffActivityWorkspace) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStaffActivityWorkspace) Get() (v StaffActivityWorkspace, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStaffActivityWorkspace) Or(d StaffActivityWorkspace) StaffActivityWorkspace {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStaffActivityWorkspaceFromPtr returns new OptStaffActivityWorkspace with value set to *v.
+//
+// A nil v is not set.
+func NewOptStaffActivityWorkspaceFromPtr(v *StaffActivityWorkspace) OptStaffActivityWorkspace {
+	if v == nil {
+		return OptStaffActivityWorkspace{}
+	}
+	return NewOptStaffActivityWorkspace(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStaffActivityWorkspace) Ptr() *StaffActivityWorkspace {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -1561,6 +1633,65 @@ func (s *SoleOwnedWorkspace) SetName(val string) {
 	s.Name = val
 }
 
+// A Staff member's choice of Workspace.
+// Ref: #/components/schemas/StaffActivityDestinationInput
+type StaffActivityDestinationInput struct {
+	WorkspaceId EntityId `json:"workspaceId"`
+}
+
+// GetWorkspaceId returns the value of WorkspaceId.
+func (s *StaffActivityDestinationInput) GetWorkspaceId() EntityId {
+	return s.WorkspaceId
+}
+
+// SetWorkspaceId sets the value of WorkspaceId.
+func (s *StaffActivityDestinationInput) SetWorkspaceId(val EntityId) {
+	s.WorkspaceId = val
+}
+
+// A live Workspace that can receive Instance activity Events.
+// Ref: #/components/schemas/StaffActivityWorkspace
+type StaffActivityWorkspace struct {
+	ID   EntityId `json:"id"`
+	Name string   `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *StaffActivityWorkspace) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *StaffActivityWorkspace) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *StaffActivityWorkspace) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *StaffActivityWorkspace) SetName(val string) {
+	s.Name = val
+}
+
+// Live Workspaces matching a search.
+// Ref: #/components/schemas/StaffActivityWorkspaceList
+type StaffActivityWorkspaceList struct {
+	Items []StaffActivityWorkspace `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *StaffActivityWorkspaceList) GetItems() []StaffActivityWorkspace {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *StaffActivityWorkspaceList) SetItems(val []StaffActivityWorkspace) {
+	s.Items = val
+}
+
 // StaffAuthLogoutNoContent is response for StaffAuthLogout operation.
 type StaffAuthLogoutNoContent struct {
 	SetCookie string
@@ -1763,6 +1894,12 @@ func (s *StaffInstanceAuditEntryResource) SetDiff(val JsonObject) {
 	s.Diff = val
 }
 
+// StaffInstanceClearActivityDestinationNoContent is response for StaffInstanceClearActivityDestination operation.
+type StaffInstanceClearActivityDestinationNoContent struct{}
+
+// StaffInstanceSetActivityDestinationNoContent is response for StaffInstanceSetActivityDestination operation.
+type StaffInstanceSetActivityDestinationNoContent struct{}
+
 // The Instance's own settings and state, which belong to no Workspace (ADR 0063): what a Staff member
 // sees and decides about the Instance itself.
 // Ref: #/components/schemas/StaffInstanceState
@@ -1783,6 +1920,8 @@ type StaffInstanceState struct {
 	TelemetrySchemaUrl string `json:"telemetrySchemaUrl"`
 	// The Send cap every new Workspace starts with; absent on an Instance that has no Send caps.
 	DefaultSendCap OptStaffDefaultSendCap `json:"defaultSendCap"`
+	// The Workspace receiving Instance activity Events, absent while collection is off.
+	ActivityWorkspace OptStaffActivityWorkspace `json:"activityWorkspace"`
 }
 
 // GetTelemetry returns the value of Telemetry.
@@ -1815,6 +1954,11 @@ func (s *StaffInstanceState) GetDefaultSendCap() OptStaffDefaultSendCap {
 	return s.DefaultSendCap
 }
 
+// GetActivityWorkspace returns the value of ActivityWorkspace.
+func (s *StaffInstanceState) GetActivityWorkspace() OptStaffActivityWorkspace {
+	return s.ActivityWorkspace
+}
+
 // SetTelemetry sets the value of Telemetry.
 func (s *StaffInstanceState) SetTelemetry(val StaffInstanceTelemetry) {
 	s.Telemetry = val
@@ -1843,6 +1987,11 @@ func (s *StaffInstanceState) SetTelemetrySchemaUrl(val string) {
 // SetDefaultSendCap sets the value of DefaultSendCap.
 func (s *StaffInstanceState) SetDefaultSendCap(val OptStaffDefaultSendCap) {
 	s.DefaultSendCap = val
+}
+
+// SetActivityWorkspace sets the value of ActivityWorkspace.
+func (s *StaffInstanceState) SetActivityWorkspace(val OptStaffActivityWorkspace) {
+	s.ActivityWorkspace = val
 }
 
 // The Telemetry report setting as it applies right now (ADR 0032).

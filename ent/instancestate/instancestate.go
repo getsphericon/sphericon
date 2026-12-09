@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
 )
 
 const (
@@ -17,6 +18,8 @@ const (
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
+	// FieldActivityWorkspaceID holds the string denoting the activity_workspace_id field in the database.
+	FieldActivityWorkspaceID = "activity_workspace_id"
 	// FieldInstanceID holds the string denoting the instance_id field in the database.
 	FieldInstanceID = "instance_id"
 	// FieldTelemetryEnabled holds the string denoting the telemetry_enabled field in the database.
@@ -29,8 +32,17 @@ const (
 	FieldLatestRelease = "latest_release"
 	// FieldLatestReleaseCheckedAt holds the string denoting the latest_release_checked_at field in the database.
 	FieldLatestReleaseCheckedAt = "latest_release_checked_at"
+	// EdgeActivityWorkspace holds the string denoting the activity_workspace edge name in mutations.
+	EdgeActivityWorkspace = "activity_workspace"
 	// Table holds the table name of the instancestate in the database.
 	Table = "instance_state"
+	// ActivityWorkspaceTable is the table that holds the activity_workspace relation/edge.
+	ActivityWorkspaceTable = "instance_state"
+	// ActivityWorkspaceInverseTable is the table name for the Workspace entity.
+	// It exists in this package in order to avoid circular dependency with the "workspace" package.
+	ActivityWorkspaceInverseTable = "workspaces"
+	// ActivityWorkspaceColumn is the table column denoting the activity_workspace relation/edge.
+	ActivityWorkspaceColumn = "activity_workspace_id"
 )
 
 // Columns holds all SQL columns for instancestate fields.
@@ -38,6 +50,7 @@ var Columns = []string{
 	FieldID,
 	FieldCreatedAt,
 	FieldUpdatedAt,
+	FieldActivityWorkspaceID,
 	FieldInstanceID,
 	FieldTelemetryEnabled,
 	FieldNoticeAcknowledgedAt,
@@ -87,6 +100,11 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
+// ByActivityWorkspaceID orders the results by the activity_workspace_id field.
+func ByActivityWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldActivityWorkspaceID, opts...).ToFunc()
+}
+
 // ByInstanceID orders the results by the instance_id field.
 func ByInstanceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldInstanceID, opts...).ToFunc()
@@ -116,3 +134,25 @@ func ByLatestRelease(opts ...sql.OrderTermOption) OrderOption {
 func ByLatestReleaseCheckedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLatestReleaseCheckedAt, opts...).ToFunc()
 }
+
+// ByActivityWorkspaceField orders the results by activity_workspace field.
+func ByActivityWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newActivityWorkspaceStep(), sql.OrderByField(field, opts...))
+	}
+}
+func newActivityWorkspaceStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ActivityWorkspaceInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, ActivityWorkspaceTable, ActivityWorkspaceColumn),
+	)
+}
+
+// ReadsOf_<function> names the entities the edge helper reads besides its source.
+// Has on a source-owned foreign key checks its nullability in the source table alone.
+const (
+	ReadsOf_HasActivityWorkspace     = ""
+	ReadsOf_HasActivityWorkspaceWith = "Workspace"
+	ReadsOf_ByActivityWorkspaceField = "Workspace"
+)

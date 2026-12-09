@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
 
@@ -62,6 +63,11 @@ func CreatedAt(v time.Time) predicate.InstanceState {
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// ActivityWorkspaceID applies equality check predicate on the "activity_workspace_id" field. It's identical to ActivityWorkspaceIDEQ.
+func ActivityWorkspaceID(v int64) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldEQ(FieldActivityWorkspaceID, v))
 }
 
 // InstanceID applies equality check predicate on the "instance_id" field. It's identical to InstanceIDEQ.
@@ -172,6 +178,36 @@ func UpdatedAtLT(v time.Time) predicate.InstanceState {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldLTE(FieldUpdatedAt, v))
+}
+
+// ActivityWorkspaceIDEQ applies the EQ predicate on the "activity_workspace_id" field.
+func ActivityWorkspaceIDEQ(v int64) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldEQ(FieldActivityWorkspaceID, v))
+}
+
+// ActivityWorkspaceIDNEQ applies the NEQ predicate on the "activity_workspace_id" field.
+func ActivityWorkspaceIDNEQ(v int64) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldNEQ(FieldActivityWorkspaceID, v))
+}
+
+// ActivityWorkspaceIDIn applies the In predicate on the "activity_workspace_id" field.
+func ActivityWorkspaceIDIn(vs ...int64) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldIn(FieldActivityWorkspaceID, vs...))
+}
+
+// ActivityWorkspaceIDNotIn applies the NotIn predicate on the "activity_workspace_id" field.
+func ActivityWorkspaceIDNotIn(vs ...int64) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldNotIn(FieldActivityWorkspaceID, vs...))
+}
+
+// ActivityWorkspaceIDIsNil applies the IsNil predicate on the "activity_workspace_id" field.
+func ActivityWorkspaceIDIsNil() predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldIsNull(FieldActivityWorkspaceID))
+}
+
+// ActivityWorkspaceIDNotNil applies the NotNil predicate on the "activity_workspace_id" field.
+func ActivityWorkspaceIDNotNil() predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldNotNull(FieldActivityWorkspaceID))
 }
 
 // InstanceIDEQ applies the EQ predicate on the "instance_id" field.
@@ -472,6 +508,29 @@ func LatestReleaseCheckedAtIsNil() predicate.InstanceState {
 // LatestReleaseCheckedAtNotNil applies the NotNil predicate on the "latest_release_checked_at" field.
 func LatestReleaseCheckedAtNotNil() predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldNotNull(FieldLatestReleaseCheckedAt))
+}
+
+// HasActivityWorkspace applies the HasEdge predicate on the "activity_workspace" edge.
+func HasActivityWorkspace() predicate.InstanceState {
+	return predicate.InstanceState(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ActivityWorkspaceTable, ActivityWorkspaceColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasActivityWorkspaceWith applies the HasEdge predicate on the "activity_workspace" edge with a given conditions (other predicates).
+func HasActivityWorkspaceWith(preds ...predicate.Workspace) predicate.InstanceState {
+	return predicate.InstanceState(func(s *sql.Selector) {
+		step := newActivityWorkspaceStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
 }
 
 // And groups predicates with the AND operator between them.

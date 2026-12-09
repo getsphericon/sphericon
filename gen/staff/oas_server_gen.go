@@ -37,6 +37,12 @@ type Handler interface {
 	//
 	// POST /instance/notice/acknowledge
 	StaffInstanceAcknowledgeNotice(ctx context.Context) (*StaffInstanceState, error)
+	// StaffInstanceClearActivityDestination implements StaffInstance_clearActivityDestination operation.
+	//
+	// Stop recording Instance activity Events. Events already recorded stay in their Workspace.
+	//
+	// DELETE /instance/activity-destination
+	StaffInstanceClearActivityDestination(ctx context.Context) error
 	// StaffInstanceClearDefaultSendCap implements StaffInstance_clearDefaultSendCap operation.
 	//
 	// Remove the default Send cap: Workspaces created from now on get no Send cap; existing Workspaces
@@ -51,6 +57,12 @@ type Handler interface {
 	//
 	// GET /instance
 	StaffInstanceGetState(ctx context.Context) (*StaffInstanceState, error)
+	// StaffInstanceListActivityWorkspaces implements StaffInstance_listActivityWorkspaces operation.
+	//
+	// Find live Workspaces by name or identifier for the Instance activity setting.
+	//
+	// GET /instance/activity-workspaces
+	StaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams) (*StaffActivityWorkspaceList, error)
 	// StaffInstanceListAuditEntries implements StaffInstance_listAuditEntries operation.
 	//
 	// The Instance audit log (ADR 0070), newest first: the changes Staff members made to the Instance's
@@ -65,6 +77,12 @@ type Handler interface {
 	//
 	// GET /instance/telemetry/preview
 	StaffInstancePreviewTelemetryReport(ctx context.Context) (JsonObject, error)
+	// StaffInstanceSetActivityDestination implements StaffInstance_setActivityDestination operation.
+	//
+	// Record new Instance activity Events in the selected live Workspace.
+	//
+	// PUT /instance/activity-destination
+	StaffInstanceSetActivityDestination(ctx context.Context, req *StaffActivityDestinationInput) error
 	// StaffInstanceSetDefaultSendCap implements StaffInstance_setDefaultSendCap operation.
 	//
 	// Set the default Send cap (ADR 0067) as the signed-in Staff member: every Workspace created from now

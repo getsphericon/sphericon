@@ -4,8 +4,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.ts';
-import { type Options, staffAuthLogin, staffAuthLogout, staffAuthSecondFactor, staffInstanceAcknowledgeNotice, staffInstanceClearDefaultSendCap, staffInstanceGetState, staffInstanceListAuditEntries, staffInstancePreviewTelemetryReport, staffInstanceSetDefaultSendCap, staffInstanceSetTelemetry, staffMeGet, staffSignupItemsCreate, staffSignupItemsDelete, staffSignupItemsGet, staffSignupItemsList, staffSignupItemsListVersions, staffSignupItemsPublish, staffSignupItemsReorder, staffSignupItemsSaveDraft, staffSignupItemsUpdate } from '../sdk.gen.ts';
-import type { StaffAuthLoginData, StaffAuthLoginError, StaffAuthLoginResponse, StaffAuthLogoutData, StaffAuthLogoutError, StaffAuthLogoutResponse, StaffAuthSecondFactorData, StaffAuthSecondFactorError, StaffAuthSecondFactorResponse, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeError, StaffInstanceAcknowledgeNoticeResponse, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapError, StaffInstanceClearDefaultSendCapResponse, StaffInstanceGetStateData, StaffInstanceGetStateError, StaffInstanceGetStateResponse, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesError, StaffInstanceListAuditEntriesResponse, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportError, StaffInstancePreviewTelemetryReportResponse, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapError, StaffInstanceSetDefaultSendCapResponse, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryError, StaffInstanceSetTelemetryResponse, StaffMeGetData, StaffMeGetError, StaffMeGetResponse, StaffSignupItemsCreateData, StaffSignupItemsCreateError, StaffSignupItemsCreateResponse, StaffSignupItemsDeleteData, StaffSignupItemsDeleteError, StaffSignupItemsDeleteResponse, StaffSignupItemsGetData, StaffSignupItemsGetError, StaffSignupItemsGetResponse, StaffSignupItemsListData, StaffSignupItemsListError, StaffSignupItemsListResponse, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsError, StaffSignupItemsListVersionsResponse, StaffSignupItemsPublishData, StaffSignupItemsPublishError, StaffSignupItemsPublishResponse, StaffSignupItemsReorderData, StaffSignupItemsReorderError, StaffSignupItemsReorderResponse, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftError, StaffSignupItemsSaveDraftResponse, StaffSignupItemsUpdateData, StaffSignupItemsUpdateError, StaffSignupItemsUpdateResponse } from '../types.gen.ts';
+import { type Options, staffAuthLogin, staffAuthLogout, staffAuthSecondFactor, staffInstanceAcknowledgeNotice, staffInstanceClearActivityDestination, staffInstanceClearDefaultSendCap, staffInstanceGetState, staffInstanceListActivityWorkspaces, staffInstanceListAuditEntries, staffInstancePreviewTelemetryReport, staffInstanceSetActivityDestination, staffInstanceSetDefaultSendCap, staffInstanceSetTelemetry, staffMeGet, staffSignupItemsCreate, staffSignupItemsDelete, staffSignupItemsGet, staffSignupItemsList, staffSignupItemsListVersions, staffSignupItemsPublish, staffSignupItemsReorder, staffSignupItemsSaveDraft, staffSignupItemsUpdate } from '../sdk.gen.ts';
+import type { StaffAuthLoginData, StaffAuthLoginError, StaffAuthLoginResponse, StaffAuthLogoutData, StaffAuthLogoutError, StaffAuthLogoutResponse, StaffAuthSecondFactorData, StaffAuthSecondFactorError, StaffAuthSecondFactorResponse, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeError, StaffInstanceAcknowledgeNoticeResponse, StaffInstanceClearActivityDestinationData, StaffInstanceClearActivityDestinationError, StaffInstanceClearActivityDestinationResponse, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapError, StaffInstanceClearDefaultSendCapResponse, StaffInstanceGetStateData, StaffInstanceGetStateError, StaffInstanceGetStateResponse, StaffInstanceListActivityWorkspacesData, StaffInstanceListActivityWorkspacesError, StaffInstanceListActivityWorkspacesResponse, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesError, StaffInstanceListAuditEntriesResponse, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportError, StaffInstancePreviewTelemetryReportResponse, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationError, StaffInstanceSetActivityDestinationResponse, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapError, StaffInstanceSetDefaultSendCapResponse, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryError, StaffInstanceSetTelemetryResponse, StaffMeGetData, StaffMeGetError, StaffMeGetResponse, StaffSignupItemsCreateData, StaffSignupItemsCreateError, StaffSignupItemsCreateResponse, StaffSignupItemsDeleteData, StaffSignupItemsDeleteError, StaffSignupItemsDeleteResponse, StaffSignupItemsGetData, StaffSignupItemsGetError, StaffSignupItemsGetResponse, StaffSignupItemsListData, StaffSignupItemsListError, StaffSignupItemsListResponse, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsError, StaffSignupItemsListVersionsResponse, StaffSignupItemsPublishData, StaffSignupItemsPublishError, StaffSignupItemsPublishResponse, StaffSignupItemsReorderData, StaffSignupItemsReorderError, StaffSignupItemsReorderResponse, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftError, StaffSignupItemsSaveDraftResponse, StaffSignupItemsUpdateData, StaffSignupItemsUpdateError, StaffSignupItemsUpdateResponse } from '../types.gen.ts';
 
 export type MutationKey<TOptions extends Partial<Options>> = [
   Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -150,6 +150,64 @@ export const staffInstanceGetStateOptions = (options?: Options<StaffInstanceGetS
     return data;
   },
   queryKey: staffInstanceGetStateQueryKey(options)
+});
+
+export const staffInstanceClearActivityDestinationMutationKey = (options?: Partial<Options<StaffInstanceClearActivityDestinationData>>) => createMutationKey('staffInstanceClearActivityDestination', options, ['StaffMember Instance']);
+
+/**
+ * Stop recording Instance activity Events. Events already recorded stay in their Workspace.
+ */
+export const staffInstanceClearActivityDestinationMutation = (options?: Partial<Options<StaffInstanceClearActivityDestinationData>>): UseMutationOptions<StaffInstanceClearActivityDestinationResponse, StaffInstanceClearActivityDestinationError, Options<StaffInstanceClearActivityDestinationData>> => {
+  const mutationOptions: UseMutationOptions<StaffInstanceClearActivityDestinationResponse, StaffInstanceClearActivityDestinationError, Options<StaffInstanceClearActivityDestinationData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffInstanceClearActivityDestination({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffInstanceClearActivityDestinationMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffInstanceSetActivityDestinationMutationKey = (options?: Partial<Options<StaffInstanceSetActivityDestinationData>>) => createMutationKey('staffInstanceSetActivityDestination', options, ['StaffMember Instance']);
+
+/**
+ * Record new Instance activity Events in the selected live Workspace.
+ */
+export const staffInstanceSetActivityDestinationMutation = (options?: Partial<Options<StaffInstanceSetActivityDestinationData>>): UseMutationOptions<StaffInstanceSetActivityDestinationResponse, StaffInstanceSetActivityDestinationError, Options<StaffInstanceSetActivityDestinationData>> => {
+  const mutationOptions: UseMutationOptions<StaffInstanceSetActivityDestinationResponse, StaffInstanceSetActivityDestinationError, Options<StaffInstanceSetActivityDestinationData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffInstanceSetActivityDestination({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffInstanceSetActivityDestinationMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffInstanceListActivityWorkspacesQueryKey = (options?: Options<StaffInstanceListActivityWorkspacesData>) => createQueryKey('staffInstanceListActivityWorkspaces', options, false, ['StaffMember Instance']);
+
+/**
+ * Find live Workspaces by name or identifier for the Instance activity setting.
+ */
+export const staffInstanceListActivityWorkspacesOptions = (options?: Options<StaffInstanceListActivityWorkspacesData>) => queryOptions<StaffInstanceListActivityWorkspacesResponse, StaffInstanceListActivityWorkspacesError, StaffInstanceListActivityWorkspacesResponse, ReturnType<typeof staffInstanceListActivityWorkspacesQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await staffInstanceListActivityWorkspaces({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: staffInstanceListActivityWorkspacesQueryKey(options)
 });
 
 export const staffInstanceListAuditEntriesQueryKey = (options?: Options<StaffInstanceListAuditEntriesData>) => createQueryKey('staffInstanceListAuditEntries', options, false, ['StaffMember Instance']);

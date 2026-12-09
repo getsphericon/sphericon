@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 )
 
@@ -32,6 +33,8 @@ func (InstanceState) Mixin() []ent.Mixin {
 func (InstanceState) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
+		// ActivityWorkspaceID is Staff's choice of destination for Instance activity (ADR 0225).
+		field.Int64("activity_workspace_id").Optional().Nillable(),
 		// InstanceID is derived from nothing: random bytes, generated once.
 		field.String("instance_id").
 			Immutable().
@@ -60,5 +63,14 @@ func (InstanceState) Fields() []ent.Field {
 			Annotations(Attribute(reasonLatest)).
 			Optional().
 			Nillable(),
+	}
+}
+
+func (InstanceState) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.To("activity_workspace", Workspace.Type).
+			Field("activity_workspace_id").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 	}
 }

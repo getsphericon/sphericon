@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/instancestate"
+	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // InstanceState is the model entity for the InstanceState schema.
@@ -21,6 +22,8 @@ type InstanceState struct {
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// ActivityWorkspaceID holds the value of the "activity_workspace_id" field.
+	ActivityWorkspaceID *int64 `json:"activity_workspace_id,omitempty"`
 	// InstanceID holds the value of the "instance_id" field.
 	InstanceID string `json:"instance_id,omitempty"`
 	// TelemetryEnabled holds the value of the "telemetry_enabled" field.
@@ -33,7 +36,30 @@ type InstanceState struct {
 	LatestRelease *string `json:"latest_release,omitempty"`
 	// LatestReleaseCheckedAt holds the value of the "latest_release_checked_at" field.
 	LatestReleaseCheckedAt *time.Time `json:"latest_release_checked_at,omitempty"`
-	selectValues           sql.SelectValues
+	// Edges holds the relations/edges for other nodes in the graph.
+	// The values are being populated by the InstanceStateQuery when eager-loading is set.
+	Edges        InstanceStateEdges `json:"edges"`
+	selectValues sql.SelectValues
+}
+
+// InstanceStateEdges holds the relations/edges for other nodes in the graph.
+type InstanceStateEdges struct {
+	// ActivityWorkspace holds the value of the activity_workspace edge.
+	ActivityWorkspace *Workspace `json:"activity_workspace,omitempty"`
+	// loadedTypes holds the information for reporting if a
+	// type was loaded (or requested) in eager-loading or not.
+	loadedTypes [1]bool
+}
+
+// ActivityWorkspaceOrErr returns the ActivityWorkspace value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e InstanceStateEdges) ActivityWorkspaceOrErr() (*Workspace, error) {
+	if e.ActivityWorkspace != nil {
+		return e.ActivityWorkspace, nil
+	} else if e.loadedTypes[0] {
+		return nil, &NotFoundError{label: workspace.Label}
+	}
+	return nil, &NotLoadedError{edge: "activity_workspace"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -43,7 +69,7 @@ func (*InstanceState) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case instancestate.FieldTelemetryEnabled:
 			values[i] = new(sql.NullBool)
-		case instancestate.FieldID:
+		case instancestate.FieldID, instancestate.FieldActivityWorkspaceID:
 			values[i] = new(sql.NullInt64)
 		case instancestate.FieldInstanceID, instancestate.FieldLatestRelease:
 			values[i] = new(sql.NullString)
@@ -81,6 +107,13 @@ func (_m *InstanceState) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
+			}
+		case instancestate.FieldActivityWorkspaceID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field activity_workspace_id", values[i])
+			} else if value.Valid {
+				_m.ActivityWorkspaceID = new(int64)
+				*_m.ActivityWorkspaceID = value.Int64
 			}
 		case instancestate.FieldInstanceID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -135,6 +168,11 @@ func (_m *InstanceState) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
+// QueryActivityWorkspace queries the "activity_workspace" edge of the InstanceState entity.
+func (_m *InstanceState) QueryActivityWorkspace() *WorkspaceQuery {
+	return NewInstanceStateClient(_m.config).QueryActivityWorkspace(_m)
+}
+
 // Update returns a builder for updating this InstanceState.
 // Note that you need to call InstanceState.Unwrap() before calling this method if this InstanceState
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -163,6 +201,11 @@ func (_m *InstanceState) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	if v := _m.ActivityWorkspaceID; v != nil {
+		builder.WriteString("activity_workspace_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("instance_id=")
 	builder.WriteString(_m.InstanceID)

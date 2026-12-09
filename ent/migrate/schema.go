@@ -2382,12 +2382,21 @@ var (
 		{Name: "last_report_sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "latest_release", Type: field.TypeString, Nullable: true},
 		{Name: "latest_release_checked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "activity_workspace_id", Type: field.TypeInt64, Nullable: true},
 	}
 	// InstanceStateTable holds the schema information for the "instance_state" table.
 	InstanceStateTable = &schema.Table{
 		Name:       "instance_state",
 		Columns:    InstanceStateColumns,
 		PrimaryKey: []*schema.Column{InstanceStateColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "instance_state_workspaces_activity_workspace",
+				Columns:    []*schema.Column{InstanceStateColumns[9]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
 	}
 	// IntegrationsColumns holds the columns for the "integrations" table.
 	IntegrationsColumns = []*schema.Column{
@@ -5246,6 +5255,7 @@ func init() {
 	InstanceAuditEntriesTable.Annotation = &entsql.Annotation{
 		Table: "instance_audit_entries",
 	}
+	InstanceStateTable.ForeignKeys[0].RefTable = WorkspacesTable
 	InstanceStateTable.Annotation = &entsql.Annotation{
 		Table: "instance_state",
 	}

@@ -419,6 +419,7 @@ var infraPackage = do.Package(
 		clock := do.MustInvoke[Clock](i)
 		bus := events.New(database.DB, do.MustInvoke[entclient.Clients](i).NewTx, clock)
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
+		bus.UseActivityDestination(do.MustInvoke[*instancestates.Module](i))
 		unsubs := unsubscribes.New()
 		confs := confirmations.New(bus, unsubs, clock)
 		stops := channelstop.New(bus, confs, unsubs, clock)

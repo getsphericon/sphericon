@@ -3,7 +3,7 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ClientOptions, StaffAuthLoginData, StaffAuthLoginResponses, StaffAuthLogoutResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetStateResponses, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryResponses, StaffMeGetResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteResponses, StaffSignupItemsGetResponses, StaffSignupItemsListResponses, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateResponses } from './types.gen.ts';
+import type { ClientOptions, StaffAuthLoginData, StaffAuthLoginResponses, StaffAuthLogoutResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetStateResponses, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryResponses, StaffMeGetResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteResponses, StaffSignupItemsGetResponses, StaffSignupItemsListResponses, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateResponses } from './types.gen.ts';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
   baseUrl?: ClientOptions['baseUrl'];
@@ -101,6 +101,87 @@ export type HandleStaffInstanceGetStateResponse = {
  */
 export function handleStaffInstanceGetState(response?: HandleStaffInstanceGetStateResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.get<never, never>(`${options?.baseUrl ?? '*'}/instance`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInstanceClearActivityDestinationResponse = {
+  body: StaffInstanceClearActivityDestinationResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `DELETE /instance/activity-destination` operation.
+ */
+export function handleStaffInstanceClearActivityDestination(response?: HandleStaffInstanceClearActivityDestinationResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.delete<never, never>(`${options?.baseUrl ?? '*'}/instance/activity-destination`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInstanceSetActivityDestinationResponse = {
+  body: StaffInstanceSetActivityDestinationResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `PUT /instance/activity-destination` operation.
+ */
+export function handleStaffInstanceSetActivityDestination(response?: HandleStaffInstanceSetActivityDestinationResponse | HttpResponseResolver<never, StaffInstanceSetActivityDestinationData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.put<never, StaffInstanceSetActivityDestinationData['body']>(`${options?.baseUrl ?? '*'}/instance/activity-destination`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInstanceListActivityWorkspacesResponse = {
+  body: StaffInstanceListActivityWorkspacesResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /instance/activity-workspaces` operation.
+ */
+export function handleStaffInstanceListActivityWorkspaces(response?: HandleStaffInstanceListActivityWorkspacesResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/instance/activity-workspaces`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -592,6 +673,18 @@ export type MswHandlerFactories = {
    */
   staffInstanceGetState: typeof handleStaffInstanceGetState;
   /**
+   * Handler for the `DELETE /instance/activity-destination` operation.
+   */
+  staffInstanceClearActivityDestination: typeof handleStaffInstanceClearActivityDestination;
+  /**
+   * Handler for the `PUT /instance/activity-destination` operation.
+   */
+  staffInstanceSetActivityDestination: typeof handleStaffInstanceSetActivityDestination;
+  /**
+   * Handler for the `GET /instance/activity-workspaces` operation.
+   */
+  staffInstanceListActivityWorkspaces: typeof handleStaffInstanceListActivityWorkspaces;
+  /**
    * Handler for the `GET /instance/audit-entries` operation.
    */
   staffInstanceListAuditEntries: typeof handleStaffInstanceListAuditEntries;
@@ -676,6 +769,9 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     staffAuthLogout: wrap(handleStaffAuthLogout),
     staffAuthSecondFactor: wrap(handleStaffAuthSecondFactor),
     staffInstanceGetState: wrap(handleStaffInstanceGetState),
+    staffInstanceClearActivityDestination: wrap(handleStaffInstanceClearActivityDestination),
+    staffInstanceSetActivityDestination: wrap(handleStaffInstanceSetActivityDestination),
+    staffInstanceListActivityWorkspaces: wrap(handleStaffInstanceListActivityWorkspaces),
     staffInstanceListAuditEntries: wrap(handleStaffInstanceListAuditEntries),
     staffInstanceClearDefaultSendCap: wrap(handleStaffInstanceClearDefaultSendCap),
     staffInstanceSetDefaultSendCap: wrap(handleStaffInstanceSetDefaultSendCap),
@@ -711,6 +807,9 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
       invoke(pick.staffAuthLogin, overrides.staffAuthLogin),
       invoke(pick.staffAuthLogout, overrides.staffAuthLogout),
       invoke(pick.staffAuthSecondFactor, overrides.staffAuthSecondFactor),
+      invoke(pick.staffInstanceClearActivityDestination, overrides.staffInstanceClearActivityDestination),
+      invoke(pick.staffInstanceSetActivityDestination, overrides.staffInstanceSetActivityDestination),
+      invoke(pick.staffInstanceListActivityWorkspaces, overrides.staffInstanceListActivityWorkspaces),
       invoke(pick.staffInstanceListAuditEntries, overrides.staffInstanceListAuditEntries),
       invoke(pick.staffInstanceClearDefaultSendCap, overrides.staffInstanceClearDefaultSendCap),
       invoke(pick.staffInstanceSetDefaultSendCap, overrides.staffInstanceSetDefaultSendCap),

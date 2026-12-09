@@ -87,3 +87,23 @@ func (h *Handlers) StaffInstancePreviewTelemetryReport(ctx context.Context) (sta
 	}
 	return fields, nil
 }
+
+// StaffInstanceSetActivityDestination selects the Workspace receiving new Instance activity.
+func (h *Handlers) StaffInstanceSetActivityDestination(ctx context.Context, req *staffapi.StaffActivityDestinationInput) error {
+	id := int64(req.WorkspaceId)
+	return h.instance.SetActivityDestination(ctx, auth.StaffMember(ctx), &id)
+}
+
+// StaffInstanceClearActivityDestination stops collecting Instance activity.
+func (h *Handlers) StaffInstanceClearActivityDestination(ctx context.Context) error {
+	return h.instance.SetActivityDestination(ctx, auth.StaffMember(ctx), nil)
+}
+
+// StaffInstanceListActivityWorkspaces finds live Workspaces for the destination picker.
+func (h *Handlers) StaffInstanceListActivityWorkspaces(ctx context.Context, params staffapi.StaffInstanceListActivityWorkspacesParams) (*staffapi.StaffActivityWorkspaceList, error) {
+	rows, err := h.instance.ActivityWorkspaces(ctx, params.Search.Or(""))
+	if err != nil {
+		return nil, err
+	}
+	return &staffapi.StaffActivityWorkspaceList{Items: mapper.ActivityWorkspacesToResources(rows)}, nil
+}

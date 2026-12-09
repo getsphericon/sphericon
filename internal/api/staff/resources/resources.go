@@ -32,10 +32,15 @@ import (
 // goverter:extend optLapse
 // goverter:extend optLock
 // goverter:extend optDefaultSendCap
+// goverter:extend optActivityWorkspace
 // goverter:extend nilMaxPerDay
 // goverter:extend instanceAuditDiff
 type Converter interface {
 	StaffMemberToResource(source *ent.StaffMember) staffapi.StaffResource
+
+	ActivityWorkspaceToResource(source *ent.Workspace) staffapi.StaffActivityWorkspace
+	// goverter:useEmptyOnNil:slice
+	ActivityWorkspacesToResources(source []*ent.Workspace) []staffapi.StaffActivityWorkspace
 
 	InstanceStateToResource(source instancestates.State) staffapi.StaffInstanceState
 	DefaultSendCapToResource(source instancestates.DefaultSendCap) staffapi.StaffDefaultSendCap
@@ -104,4 +109,10 @@ func instanceAuditDiff(d map[string]any) staffapi.JsonObject {
 
 func optVersion(c Converter, v *signupitems.Version) staffapi.OptStaffLegalDocumentVersion {
 	return convert.OptVia[staffapi.OptStaffLegalDocumentVersion](v, c.VersionToResource)
+}
+
+func optActivityWorkspace(c Converter, w *ent.Workspace) staffapi.OptStaffActivityWorkspace {
+	return convert.OptVia[staffapi.OptStaffActivityWorkspace](w, func(w ent.Workspace) staffapi.StaffActivityWorkspace {
+		return c.ActivityWorkspaceToResource(&w)
+	})
 }
