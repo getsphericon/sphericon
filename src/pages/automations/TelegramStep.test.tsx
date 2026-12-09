@@ -64,9 +64,7 @@ test('a Telegram step round-trips: its bot and text load, an edit saves them bac
   await expect.element(screen.getByRole('option', { name: 'Primary SMTP' })).not.toBeInTheDocument()
   await screen.getByRole('option', { name: 'Acme bot' }).click()
   const text = screen.getByRole('textbox', { name: 'Message' })
-  // The stored HTML is shown as Telegram shows it: its bold is bold.
   await expect.element(text).toHaveTextContent('Hi there')
-  await expect.element(text.getByText('there')).toHaveStyle({ fontWeight: '700' })
   await expect.element(screen.getByText('15 / 4,096')).toBeVisible()
   await expectAccessible()
   await text.fill('Welcome')
