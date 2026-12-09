@@ -251,27 +251,25 @@ func assertDomainActivity(t *testing.T, entries []siteapi.SiteEventResource, at 
 		SubjectID  string
 		ContactID  siteapi.NilEntityId
 		Email      siteapi.NilString
-		Properties string
 	}
 	actual := make([]fact, 0, len(entries))
 	for i := range entries {
 		event := &entries[i]
-		props, err := json.Marshal(event.Properties.Value)
-		require.NoError(t, err)
 		actual = append(actual, fact{
 			OccurredAt: time.Time(event.OccurredAt).UTC(),
 			SubjectID:  event.SubjectId,
 			ContactID:  event.ContactId,
 			Email:      event.Email,
-			Properties: string(props),
 		})
 	}
 	require.Equal(t, []fact{{
 		OccurredAt: at.UTC(),
 		ContactID:  siteapi.NilEntityId{Null: true},
 		Email:      siteapi.NilString{Null: true},
-		Properties: `{"sendingDomainId":"300","sourceWorkspaceId":"3"}`,
 	}}, actual)
+	props, err := json.Marshal(entries[0].Properties.Value)
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"sendingDomainId":"300","sourceWorkspaceId":"3"}`, string(props))
 }
 
 type rollbackDomainVerification struct{}
