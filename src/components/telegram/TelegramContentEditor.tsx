@@ -2,6 +2,7 @@ import {
   ActionIcon,
   Box,
   Button,
+  Divider,
   Grid,
   Group,
   Input,
@@ -63,6 +64,10 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
   const over = value.text.length > limit
   const patch = (next: Partial<TelegramContentValue>) => onChange({ ...value, ...next })
   const { upload, ready } = useUploadImage()
+  // The image's address is asked for only where nothing is uploaded, and a photo's caption has no
+  // link preview: with an uploaded image the first section is empty, and so is its divider.
+  const askImage = ready && upload === null
+  const askPreview = value.imageUrl.trim() === ''
 
   const setButton = (index: number, next: Partial<TelegramContentValue['buttons'][number]>) =>
     patch({ buttons: value.buttons.map((b, i) => (i === index ? { ...b, ...next } : b)) })
@@ -79,8 +84,10 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
   return (
     // The text on the left, as wide as Telegram draws a message, and what goes with it on the right:
     // the image, the link preview and the buttons. The columns follow the editor's own width, not
-    // the window's: an Automation step's panel is narrow on any screen, and stacks them.
-    <Grid type="container" breakpoints={CONTAINER_BREAKPOINTS} gap="xl">
+    // the window's: an Automation step's panel is narrow on any screen, and stacks them. Side by
+    // side, the right column stands at the bottom of the text, as the buttons hang under the
+    // message in Telegram.
+    <Grid type="container" breakpoints={CONTAINER_BREAKPOINTS} gap="xl" align="flex-end">
       <Grid.Col span={{ base: 12, sm: 7 }}>
         {/* The editor takes how it uploads when it is made: it waits for the Workspace. */}
         <Suspense fallback={<BlockSkeleton />}>
@@ -114,26 +121,31 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
       </Grid.Col>
 
       <Grid.Col span={{ base: 12, sm: 5 }}>
-        <Stack gap="xl">
-          <Stack gap="xs">
-            {/* An instance with no storage for uploads takes the image by its address. */}
-            {ready && upload === null ? (
-              <TextInput
-                label={t(($) => $.telegramEditor.imageLabel)}
-                description={t(($) => $.telegramEditor.imageHint)}
-                placeholder="https://"
-                value={value.imageUrl}
-                onChange={(e) => patch({ imageUrl: e.currentTarget.value })}
-              />
-            ) : null}
-            {value.imageUrl.trim() === '' ? (
-              <Switch
-                label={t(($) => $.telegramEditor.linkPreview)}
-                checked={value.linkPreview}
-                onChange={(e) => patch({ linkPreview: e.currentTarget.checked })}
-              />
-            ) : null}
-          </Stack>
+        <Stack gap="lg">
+          {askImage || askPreview ? (
+            <>
+              <Stack gap="xs">
+                {/* An instance with no storage for uploads takes the image by its address. */}
+                {askImage ? (
+                  <TextInput
+                    label={t(($) => $.telegramEditor.imageLabel)}
+                    description={t(($) => $.telegramEditor.imageHint)}
+                    placeholder="https://"
+                    value={value.imageUrl}
+                    onChange={(e) => patch({ imageUrl: e.currentTarget.value })}
+                  />
+                ) : null}
+                {askPreview ? (
+                  <Switch
+                    label={t(($) => $.telegramEditor.linkPreview)}
+                    checked={value.linkPreview}
+                    onChange={(e) => patch({ linkPreview: e.currentTarget.checked })}
+                  />
+                ) : null}
+              </Stack>
+              <Divider />
+            </>
+          ) : null}
 
           {/* The link buttons are rows of one shape: a caption row over their columns, then each row's
           inputs, named by its number. The add action sits at the end of the caption's row, out of the
@@ -204,6 +216,8 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
               </Stack>
             )}
           </Stack>
+
+          <Divider />
 
           <TelegramUnsubscribeControl
             label={value.unsubscribeButton}
