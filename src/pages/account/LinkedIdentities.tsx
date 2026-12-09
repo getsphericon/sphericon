@@ -16,11 +16,13 @@ import type {
   SiteSigninError,
   SiteSigninProvider,
 } from '../../generated/site/types.gen.ts'
+import { zSiteIdentityLinkInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { FormActions } from './FormActions.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
+import { proofPassword } from './proofPassword.ts'
 import { SecuritySection } from './SecuritySection.tsx'
 
 // The account's Linked identities (ADR 0048): one row per Sign-in provider the Instance enabled,
@@ -150,6 +152,11 @@ function ConnectForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
+    validators: {
+      onChange: zSiteIdentityLinkInput.pick({ currentPassword: true }).extend({
+        currentPassword: proofPassword(zSiteIdentityLinkInput.shape.currentPassword, passwordless),
+      }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const start = useResourceMutation({

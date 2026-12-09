@@ -29,3 +29,24 @@ test('tells how many minutes to wait when the 429 carries a retry time', async (
 
   await expect.element(screen.getByText(/Try again in 60 minutes/)).toBeInTheDocument()
 })
+
+// The contract's address is checked by the form, under its field: the SDK would refuse the same
+// address before any request and leave only an error above the form.
+test('an address that is not one shows its error under the field and sends nothing', async () => {
+  let asked = false
+  worker.use(
+    handleSiteAuthForgotPassword(() => {
+      asked = true
+      return HttpResponse.json({}, { status: 202 })
+    }),
+  )
+  const { screen } = await renderWithRouter(<ForgotPasswordPage />)
+
+  await screen.getByLabelText(/^Email/).fill('broken-address')
+  await screen.getByRole('button', { name: 'Send reset link' }).click()
+
+  await expect
+    .element(screen.getByLabelText(/^Email/))
+    .toHaveAccessibleDescription('Invalid email address')
+  expect(asked).toBe(false)
+})

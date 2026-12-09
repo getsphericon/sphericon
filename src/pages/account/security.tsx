@@ -23,8 +23,10 @@ import type {
   SiteSecondFactorStatus,
 } from '../../generated/site/types.gen.ts'
 import {
+  zSiteRecoveryCodesInput,
   zSiteSecondFactorConfirmInput,
   zSiteSecondFactorDisableInput,
+  zSiteSecondFactorStartInput,
 } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -33,6 +35,7 @@ import { FormActions } from './FormActions.tsx'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
 import { Passkeys } from './Passkeys.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
+import { proofPassword } from './proofPassword.ts'
 
 // RecoveryCodes shows a fresh set once: the server never returns them again.
 function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
@@ -158,6 +161,14 @@ function SetUp({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
+    validators: {
+      onChange: zSiteSecondFactorStartInput.extend({
+        currentPassword: proofPassword(
+          zSiteSecondFactorStartInput.shape.currentPassword,
+          passwordless,
+        ),
+      }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const [started, setStarted] = useState<{
@@ -241,6 +252,11 @@ function Regenerate({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
+    validators: {
+      onChange: zSiteRecoveryCodesInput.extend({
+        currentPassword: proofPassword(zSiteRecoveryCodesInput.shape.currentPassword, passwordless),
+      }),
+    },
     onSubmit: ({ value }) => regenerate.mutate({ body: value }),
   })
 
@@ -267,7 +283,11 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '' },
     validators: {
-      onChange: zSiteSecondFactorDisableInput.required().extend({
+      onChange: zSiteSecondFactorDisableInput.extend({
+        currentPassword: proofPassword(
+          zSiteSecondFactorDisableInput.shape.currentPassword,
+          passwordless,
+        ),
         code: zSiteSecondFactorDisableInput.shape.code.min(1),
       }),
     },

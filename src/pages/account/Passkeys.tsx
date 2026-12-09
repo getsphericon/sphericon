@@ -16,12 +16,17 @@ import {
   sitePasskeysFinishRegistration,
 } from '../../generated/site/sdk.gen.ts'
 import type { SitePasskey, SitePasskeyList } from '../../generated/site/types.gen.ts'
-import { zName } from '../../generated/site/zod.gen.ts'
+import {
+  zName,
+  zSitePasskeyRegistrationInput,
+  zSitePasskeyRemoveInput,
+} from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { FormActions } from './FormActions.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
+import { proofPassword } from './proofPassword.ts'
 import { SecuritySection } from './SecuritySection.tsx'
 
 interface AddPasskey {
@@ -46,6 +51,14 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: '', currentPassword: '' },
+    validators: {
+      onChange: zSitePasskeyRegistrationInput.pick({ name: true, currentPassword: true }).extend({
+        currentPassword: proofPassword(
+          zSitePasskeyRegistrationInput.shape.currentPassword,
+          passwordless,
+        ),
+      }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const add = useResourceMutation({
@@ -188,6 +201,11 @@ function RemovePasskeyForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
+    validators: {
+      onChange: zSitePasskeyRemoveInput.extend({
+        currentPassword: proofPassword(zSitePasskeyRemoveInput.shape.currentPassword, passwordless),
+      }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const remove = useResourceMutation({

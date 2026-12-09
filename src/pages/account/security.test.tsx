@@ -277,6 +277,25 @@ test('disables the second factor with the password and a code', async () => {
     .toBeInTheDocument()
 })
 
+// A blank proof would reach the server as a wrong password, counted on the login throttle.
+test('a blank password does not turn off the second factor', async () => {
+  const calls: Call[] = []
+  serveSecurity(calls, on)
+  const { screen } = await renderPage()
+
+  await screen.getByRole('button', { name: 'Turn off two-factor authentication' }).click()
+  await screen.getByLabelText(/^Code from the app/).fill('654321')
+  await screen
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Turn off two-factor authentication' })
+    .click()
+
+  await expect
+    .element(screen.getByLabelText(/^Current password/))
+    .toHaveAccessibleDescription('This field is required')
+  expect(calls).toEqual([])
+})
+
 const passwordless = { passwordSet: false, identityProofFresh: true }
 
 test('a User with no password enrolls with a fresh provider login and no password field', async () => {

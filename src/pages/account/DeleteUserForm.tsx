@@ -2,7 +2,6 @@ import { Alert, Button, Divider, Group, Stack, Text } from '@mantine/core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -12,11 +11,12 @@ import {
   siteUserDeleteUserMutation,
   siteWorkspacesListDeletedOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteDeleteUserInput } from '../../generated/site/zod.gen.ts'
+import { zSiteDeleteUserInput, zSiteDeleteUserLinkInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { FormActions } from './FormActions.tsx'
+import { proofPassword } from './proofPassword.ts'
 
 // SoleOwnedWindowAlert warns that a Workspace in its deletion window, whose only Owner the
 // User is, can no longer be restored once the User is gone (User deletion, ADR 0050). Nothing
@@ -50,15 +50,20 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
   const form = useAppForm({
     defaultValues: { email: '', currentPassword: '', code: '' },
     // The fields the form holds, all of them always there: the server reads a blank one as not
-    // given. A blank code is refused here, not sent; the code shows only with a Second factor.
+    // given. A blank password or code is refused here, not sent: the password shows without a
+    // link's token, the code with a Second factor.
     validators: {
       onChange: zSiteDeleteUserInput
         .pick({ email: true, currentPassword: true, code: true })
         .required()
         .extend({
+          currentPassword: proofPassword(
+            zSiteDeleteUserInput.shape.currentPassword,
+            token !== undefined,
+          ),
           code: statusQuery.data?.enabled
             ? zSiteDeleteUserInput.shape.code.unwrap().min(1)
-            : z.string(),
+            : zSiteDeleteUserInput.shape.code.unwrap(),
         }),
     },
     onSubmit: ({ value }) => save(value),
@@ -133,6 +138,7 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { email: '' },
+    validators: { onChange: zSiteDeleteUserLinkInput },
     onSubmit: ({ value }) => save(value),
   })
 
