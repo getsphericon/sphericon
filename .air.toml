@@ -4,7 +4,8 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "go build -o ./tmp/server ./cmd/sphericon"
+# A checkout at a release tag still runs as a development build under Air.
+cmd = "go build -ldflags='-X github.com/getsphericon/sphericon/internal/kernel/buildinfo.Version=dev' -o ./tmp/server ./cmd/sphericon"
 entrypoint = "./tmp/server"
 include_ext = ["go"]
 exclude_dir = [
