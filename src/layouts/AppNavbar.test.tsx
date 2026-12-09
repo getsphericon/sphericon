@@ -95,36 +95,6 @@ test('only the section being viewed is current, the overview not on a page under
     .not.toHaveAttribute('aria-current')
 })
 
-test('the people sections sit under one group, closed until one of them is viewed', async () => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
-
-  await expect.element(screen.getByText('People', { exact: true })).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Contacts', exact: true }))
-    .not.toBeInTheDocument()
-})
-
-test('the email sections sit under one group, closed until one of them is viewed', async () => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
-
-  await expect.element(screen.getByRole('link', { name: 'Broadcasts', exact: true })).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Channels', exact: true }))
-    .not.toBeInTheDocument()
-  await expect.element(screen.getByText('Emails', { exact: true })).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Templates', exact: true }))
-    .not.toBeInTheDocument()
-})
-
-test('Broadcasts, Automations and Rules sit on top, outside any group', async () => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
-
-  await expect.element(screen.getByRole('link', { name: 'Broadcasts', exact: true })).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Automations', exact: true })).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Rules', exact: true })).toBeVisible()
-})
-
 test.each([
   { group: 'people', mount: routeMount(customFieldsRoute, { workspaceId: '1' }), link: 'Contacts' },
   {

@@ -514,8 +514,7 @@ Every string in the app, a message, a button, a hint:
 - Sentence case; proper nouns keep their capitals. No exclamation points.
 - A string of one sentence has no end period: a description, a hint, a toast, an alert, an error.
   A string of two or more sentences ends each with one. Headings, buttons and labels have no end
-  punctuation. A string shown in one paragraph with another sentence keeps its period;
-  `src/locales.test.ts` checks the catalog and lists those keys.
+  punctuation. A string shown in one paragraph with another sentence keeps its period.
 - Present tense, active voice, an action verb on a button ("Add contact", not "Contact creation").
 - No "please", "thank you", ellipses, ampersands, "e.g.", "i.e." or "etc.".
 - "Select" or "choose", not "click". "Previous" and "following", not "above" and "below".
