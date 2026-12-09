@@ -655,8 +655,15 @@ layers:
 # and import the generated ent client.
 common: [infra, kernel, ent]
 
-# Files that are not part of a component's own layer (tests drive whole programs).
-exclude: ['**/*_test.go', '**/*.test.ts', '**/*.test.tsx', 'src/test/**', '**/testdata/**']
+# Tests drive whole programs. The sdks directory contains independent consumer packages, each
+# compiled against the external HTTP contract by test:sdks, outside the app's component graph.
+exclude:
+  - '**/*_test.go'
+  - '**/*.test.ts'
+  - '**/*.test.tsx'
+  - 'src/test/**'
+  - '**/testdata/**'
+  - 'sdks/**'
 
 # Generated code stays in the graph as a target (a page may import a client, a handler its ogen
 # package, nothing may import the other way) but its own imports are not checked.
