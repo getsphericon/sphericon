@@ -1,0 +1,28 @@
+# frozen_string_literal: true
+
+module Sphericon
+  module Generated
+    module Models
+      # What a Needs attention item is about
+      AttentionKind = {
+        SendingDomainVerificationLost: "sendingDomainVerificationLost",
+        SendingDomainEnvelopeBroken: "sendingDomainEnvelopeBroken",
+        IntegrationProviderStopped: "integrationProviderStopped",
+        IntegrationProviderRefused: "integrationProviderRefused",
+        BroadcastHeld: "broadcastHeld",
+        AutomationCannotSend: "automationCannotSend",
+        DeliverabilityWarning: "deliverabilityWarning",
+        SendCapSpent: "sendCapSpent",
+        ProviderLimitSpent: "providerLimitSpent",
+        ScheduledBroadcastOverSendCap: "scheduledBroadcastOverSendCap",
+        IntegrationProviderProbation: "integrationProviderProbation",
+        IntegrationProviderSandbox: "integrationProviderSandbox",
+        EnrollmentsFailed: "enrollmentsFailed",
+        BroadcastFailed: "broadcastFailed",
+        WebhookDisabled: "webhookDisabled",
+        SendingDomainNotBulkReady: "sendingDomainNotBulkReady",
+        PostalAddressMissing: "postalAddressMissing"
+      }.freeze
+    end
+  end
+end

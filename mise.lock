@@ -1061,6 +1061,11 @@ checksum_source = "mise-versions"
 url = "https://github.com/coredns/coredns/releases/download/v1.15.0/coredns_1.15.0_windows_amd64.zip"
 url_api = "https://api.github.com/repos/coredns/coredns/releases/assets/661218355"
 
+[[tools.dotnet]]
+version = "10.0.404"
+backend = "core:dotnet"
+specifiers = ["10.0.404"]
+
 [[tools."github:daveshanley/vacuum"]]
 version = "0.43.0"
 backend = "github:daveshanley/vacuum"
@@ -1860,6 +1865,45 @@ url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.
 url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012788"
 provenance = "github-attestations"
 
+[[tools.kiota]]
+version = "1.39.0"
+backend = "aqua:microsoft/kiota"
+specifiers = ["1.39.0"]
+unsupported_platforms = [
+    "linux-arm64",
+    "linux-arm64-musl",
+]
+
+[tools.kiota."platforms.linux-x64"]
+checksum = "sha256:1b8fd9de072113772788328bff9f60a2b4a736e799b88dcda6f0b52fc9c5f07a"
+checksum_source = "mise-versions"
+url = "https://github.com/microsoft/kiota/releases/download/v1.39.0/linux-x64.zip"
+url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/770016146"
+
+[tools.kiota."platforms.linux-x64-musl"]
+checksum = "sha256:1b8fd9de072113772788328bff9f60a2b4a736e799b88dcda6f0b52fc9c5f07a"
+checksum_source = "mise-versions"
+url = "https://github.com/microsoft/kiota/releases/download/v1.39.0/linux-x64.zip"
+url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/770016146"
+
+[tools.kiota."platforms.macos-arm64"]
+checksum = "sha256:de03ca9107755bf101df6cac544a91b325ad9bda1e76389421ef767b1a4de4a8"
+checksum_source = "mise-versions"
+url = "https://github.com/microsoft/kiota/releases/download/v1.39.0/osx-arm64.zip"
+url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/770016255"
+
+[tools.kiota."platforms.macos-x64"]
+checksum = "sha256:2ee2670b7368414d8805e5acf364815726037d572352f4bb586cc517170efd44"
+checksum_source = "mise-versions"
+url = "https://github.com/microsoft/kiota/releases/download/v1.39.0/osx-x64.zip"
+url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/770016320"
+
+[tools.kiota."platforms.windows-x64"]
+checksum = "sha256:2793356d90dc66925975617440b8b1fb8672c1ba2fadf1086239438755bbd2c6"
+checksum_source = "mise-versions"
+url = "https://github.com/microsoft/kiota/releases/download/v1.39.0/win-x64.zip"
+url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/770016496"
+
 [[tools.kubeconform]]
 version = "0.8.0"
 backend = "aqua:yannh/kubeconform"
@@ -1985,6 +2029,39 @@ checksum = "sha256:6a562cb4d37d5806fa024e0614de7513e0b132934d47bd9b249bed1ff31ec
 checksum_source = "mise-versions"
 url = "https://github.com/axllent/mailpit/releases/download/v1.34.1/mailpit-windows-amd64.zip"
 url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/814467687"
+
+[[tools.maven]]
+version = "3.10.1"
+backend = "aqua:apache/maven"
+specifiers = ["3.10.1"]
+
+[tools.maven."platforms.linux-arm64"]
+checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+
+[tools.maven."platforms.linux-arm64-musl"]
+checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+
+[tools.maven."platforms.linux-x64"]
+checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+
+[tools.maven."platforms.linux-x64-musl"]
+checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+
+[tools.maven."platforms.macos-arm64"]
+checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+
+[tools.maven."platforms.macos-x64"]
+checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+
+[tools.maven."platforms.windows-x64"]
+checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
 
 [[tools.node]]
 version = "26.15.0"
@@ -2375,6 +2452,53 @@ conda_deps = [
     "liblzma-5.8.5-h6590445_0@ad2b2c719e3bc119b59a76c9f466fc27",
     "ca-certificates-2026.11.20-h4c7d964_0@18d15a582b33db35de5b9b2165de46b2",
 ]
+
+[[tools.ruby]]
+version = "4.0.10"
+backend = "core:ruby"
+specifiers = ["4.0.10"]
+
+[tools.ruby.options]
+compile = "false"
+precompiled_url = "jdx/ruby"
+ruby_build_repo = "https://github.com/rbenv/ruby-build.git"
+ruby_install = "false"
+
+[tools.ruby."platforms.linux-arm64"]
+checksum = "sha256:7fc0d41eeb2224105a9ec6d4376f6e3d0cf84889eb5e65916f3876ccb234e4f2"
+url = "https://github.com/jdx/ruby/releases/download/4.0.10-2/ruby-4.0.10.arm64_linux.tar.gz"
+provenance = "github-attestations"
+
+[tools.ruby."platforms.linux-arm64-musl"]
+checksum = "sha256:b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1"
+url = "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz"
+
+[tools.ruby."platforms.linux-x64"]
+checksum = "sha256:d3d209d2369105c59423c838e9c9942e65ebf491ba4a4f8da5dfaea6c2fce5c2"
+url = "https://github.com/jdx/ruby/releases/download/4.0.10-2/ruby-4.0.10.x86_64_linux.tar.gz"
+provenance = "github-attestations"
+
+[tools.ruby."platforms.linux-x64-musl"]
+checksum = "sha256:b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1"
+url = "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz"
+
+[tools.ruby."platforms.macos-arm64"]
+checksum = "sha256:e25646145e6502c64a6c95531e2e04ad0e75b0a1aa0efa444ba741a7601b0dab"
+url = "https://github.com/jdx/ruby/releases/download/4.0.10-2/ruby-4.0.10.macos.tar.gz"
+provenance = "github-attestations"
+
+[tools.ruby."platforms.macos-x64"]
+checksum = "sha256:b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1"
+url = "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz"
+
+[[tools.ruby]]
+version = "4.0.10"
+backend = "core:ruby"
+specifiers = ["4.0.10"]
+
+[tools.ruby."platforms.windows-x64"]
+checksum = "sha256:0d8f693bb4027378d2c92c285c0bb405f9825623bfbf2caad0d52acabbd4978c"
+url = "https://github.com/oneclick/rubyinstaller2/releases/download/RubyInstaller-4.0.10-1/rubyinstaller-4.0.10-1-x64.7z"
 
 [[tools.shellcheck]]
 version = "0.12.0"

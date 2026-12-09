@@ -1,0 +1,294 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use DateTime;
+use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+
+/**
+ * An Automation: an event-triggered, ordered sequence of steps. Edits write a draft beside thelive version, and only publishing (a send-class operation) changes what it does. Createdautomations are always inactive, with the definition as their draft.
+*/
+class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new AutomationResource and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setAdditionalData([]);
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return AutomationResource
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): AutomationResource {
+        return new AutomationResource();
+    }
+
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return array<string, mixed>|null
+    */
+    public function getAdditionalData(): ?array {
+        $val = $this->getBackingStore()->get('additionalData');
+        if (is_null($val) || is_array($val)) {
+            /** @var array<string, mixed>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
+    }
+
+    /**
+     * Gets the archivedAt property value. When the automation was archived; null while it is kept
+     * @return string|null
+    */
+    public function getArchivedAt(): ?string {
+        $val = $this->getBackingStore()->get('archivedAt');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'archivedAt'");
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * Gets the createdAt property value. Creation timestamp
+     * @return DateTime|null
+    */
+    public function getCreatedAt(): ?DateTime {
+        $val = $this->getBackingStore()->get('createdAt');
+        if (is_null($val) || $val instanceof DateTime) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'createdAt'");
+    }
+
+    /**
+     * Gets the draft property value. Unpublished changes, the one version above live; null when there are none
+     * @return AutomationResource_draft|null
+    */
+    public function getDraft(): ?AutomationResource_draft {
+        $val = $this->getBackingStore()->get('draft');
+        if (is_null($val) || $val instanceof AutomationResource_draft) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'draft'");
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        $o = $this;
+        return  [
+            'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getStringValue()),
+            'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
+            'draft' => fn(ParseNode $n) => $o->setDraft($n->getObjectValue([AutomationResource_draft::class, 'createFromDiscriminatorValue'])),
+            'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
+            'live' => fn(ParseNode $n) => $o->setLive($n->getObjectValue([AutomationResource_live::class, 'createFromDiscriminatorValue'])),
+            'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
+            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
+            'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(AutomationStatus::class)),
+            'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
+        ];
+    }
+
+    /**
+     * Gets the id property value. Unique identifier
+     * @return string|null
+    */
+    public function getId(): ?string {
+        $val = $this->getBackingStore()->get('id');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'id'");
+    }
+
+    /**
+     * Gets the live property value. What it does now: the version new enrollments begin on; null until first published
+     * @return AutomationResource_live|null
+    */
+    public function getLive(): ?AutomationResource_live {
+        $val = $this->getBackingStore()->get('live');
+        if (is_null($val) || $val instanceof AutomationResource_live) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'live'");
+    }
+
+    /**
+     * Gets the name property value. Automation name
+     * @return string|null
+    */
+    public function getName(): ?string {
+        $val = $this->getBackingStore()->get('name');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
+    }
+
+    /**
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+     * @return int|null
+    */
+    public function getRevision(): ?int {
+        $val = $this->getBackingStore()->get('revision');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
+    }
+
+    /**
+     * Gets the status property value. Lifecycle status
+     * @return AutomationStatus|null
+    */
+    public function getStatus(): ?AutomationStatus {
+        $val = $this->getBackingStore()->get('status');
+        if (is_null($val) || $val instanceof AutomationStatus) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'status'");
+    }
+
+    /**
+     * Gets the updatedAt property value. Last update timestamp
+     * @return DateTime|null
+    */
+    public function getUpdatedAt(): ?DateTime {
+        $val = $this->getBackingStore()->get('updatedAt');
+        if (is_null($val) || $val instanceof DateTime) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'updatedAt'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        $writer->writeStringValue('archivedAt', $this->getArchivedAt());
+        $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
+        $writer->writeObjectValue('draft', $this->getDraft());
+        $writer->writeStringValue('id', $this->getId());
+        $writer->writeObjectValue('live', $this->getLive());
+        $writer->writeStringValue('name', $this->getName());
+        $writer->writeIntegerValue('revision', $this->getRevision());
+        $writer->writeEnumValue('status', $this->getStatus());
+        $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
+        $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param array<string,mixed> $value Value to set for the AdditionalData property.
+    */
+    public function setAdditionalData(?array $value): void {
+        $this->getBackingStore()->set('additionalData', $value);
+    }
+
+    /**
+     * Sets the archivedAt property value. When the automation was archived; null while it is kept
+     * @param string|null $value Value to set for the archivedAt property.
+    */
+    public function setArchivedAt(?string $value): void {
+        $this->getBackingStore()->set('archivedAt', $value);
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the createdAt property value. Creation timestamp
+     * @param DateTime|null $value Value to set for the createdAt property.
+    */
+    public function setCreatedAt(?DateTime $value): void {
+        $this->getBackingStore()->set('createdAt', $value);
+    }
+
+    /**
+     * Sets the draft property value. Unpublished changes, the one version above live; null when there are none
+     * @param AutomationResource_draft|null $value Value to set for the draft property.
+    */
+    public function setDraft(?AutomationResource_draft $value): void {
+        $this->getBackingStore()->set('draft', $value);
+    }
+
+    /**
+     * Sets the id property value. Unique identifier
+     * @param string|null $value Value to set for the id property.
+    */
+    public function setId(?string $value): void {
+        $this->getBackingStore()->set('id', $value);
+    }
+
+    /**
+     * Sets the live property value. What it does now: the version new enrollments begin on; null until first published
+     * @param AutomationResource_live|null $value Value to set for the live property.
+    */
+    public function setLive(?AutomationResource_live $value): void {
+        $this->getBackingStore()->set('live', $value);
+    }
+
+    /**
+     * Sets the name property value. Automation name
+     * @param string|null $value Value to set for the name property.
+    */
+    public function setName(?string $value): void {
+        $this->getBackingStore()->set('name', $value);
+    }
+
+    /**
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+     * @param int|null $value Value to set for the revision property.
+    */
+    public function setRevision(?int $value): void {
+        $this->getBackingStore()->set('revision', $value);
+    }
+
+    /**
+     * Sets the status property value. Lifecycle status
+     * @param AutomationStatus|null $value Value to set for the status property.
+    */
+    public function setStatus(?AutomationStatus $value): void {
+        $this->getBackingStore()->set('status', $value);
+    }
+
+    /**
+     * Sets the updatedAt property value. Last update timestamp
+     * @param DateTime|null $value Value to set for the updatedAt property.
+    */
+    public function setUpdatedAt(?DateTime $value): void {
+        $this->getBackingStore()->set('updatedAt', $value);
+    }
+
+}

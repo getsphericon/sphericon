@@ -1,0 +1,267 @@
+package com.sphericon.generated.models;
+
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
+import com.microsoft.kiota.serialization.Parsable;
+import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.SerializationWriter;
+import com.microsoft.kiota.store.BackedModel;
+import com.microsoft.kiota.store.BackingStore;
+import com.microsoft.kiota.store.BackingStoreFactorySingleton;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+/**
+ * Composed type wrapper for classes {@link AttributeLeafInput}, {@link BirthdayLeafInput}, {@link ChannelStateLeafInput}, {@link CustomFieldLeafInput}, {@link EngagementTrackingLeafInput}, {@link EventLeafInput}, {@link RuleConditionInput}, {@link RulePropertyLeafInput}, {@link TagLeafInput}
+ */
+@jakarta.annotation.Generated("com.microsoft.kiota")
+public class RuleConditionNodeInput implements BackedModel, ComposedTypeWrapper, Parsable {
+    /**
+     * Stores model information.
+     */
+    @jakarta.annotation.Nonnull
+    protected BackingStore backingStore;
+    /**
+     * Instantiates a new {@link RuleConditionNodeInput} and sets the default values.
+     */
+    public RuleConditionNodeInput() {
+        this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+    }
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param parseNode The parse node to use to read the discriminator value and create the object
+     * @return a {@link RuleConditionNodeInput}
+     */
+    @jakarta.annotation.Nonnull
+    public static RuleConditionNodeInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+        Objects.requireNonNull(parseNode);
+        final RuleConditionNodeInput result = new RuleConditionNodeInput();
+        final ParseNode mappingValueNode = parseNode.getChildNode("kind");
+        if (mappingValueNode != null) {
+            final String mappingValue = mappingValueNode.getStringValue();
+            if ("attribute".equalsIgnoreCase(mappingValue)) {
+                result.setAttributeLeafInput(new AttributeLeafInput());
+            } else if ("birthday".equalsIgnoreCase(mappingValue)) {
+                result.setBirthdayLeafInput(new BirthdayLeafInput());
+            } else if ("channelState".equalsIgnoreCase(mappingValue)) {
+                result.setChannelStateLeafInput(new ChannelStateLeafInput());
+            } else if ("customField".equalsIgnoreCase(mappingValue)) {
+                result.setCustomFieldLeafInput(new CustomFieldLeafInput());
+            } else if ("engagementTracking".equalsIgnoreCase(mappingValue)) {
+                result.setEngagementTrackingLeafInput(new EngagementTrackingLeafInput());
+            } else if ("event".equalsIgnoreCase(mappingValue)) {
+                result.setEventLeafInput(new EventLeafInput());
+            } else if ("group".equalsIgnoreCase(mappingValue)) {
+                result.setRuleConditionInput(new RuleConditionInput());
+            } else if ("property".equalsIgnoreCase(mappingValue)) {
+                result.setRulePropertyLeafInput(new RulePropertyLeafInput());
+            } else if ("tag".equalsIgnoreCase(mappingValue)) {
+                result.setTagLeafInput(new TagLeafInput());
+            }
+        }
+        return result;
+    }
+    /**
+     * Gets the AttributeLeafInput property value. Composed type representation for type {@link AttributeLeafInput}
+     * @return a {@link AttributeLeafInput}
+     */
+    @jakarta.annotation.Nullable
+    public AttributeLeafInput getAttributeLeafInput() {
+        return this.backingStore.get("attributeLeafInput");
+    }
+    /**
+     * Gets the backingStore property value. Stores model information.
+     * @return a {@link BackingStore}
+     */
+    @jakarta.annotation.Nonnull
+    public BackingStore getBackingStore() {
+        return this.backingStore;
+    }
+    /**
+     * Gets the BirthdayLeafInput property value. Composed type representation for type {@link BirthdayLeafInput}
+     * @return a {@link BirthdayLeafInput}
+     */
+    @jakarta.annotation.Nullable
+    public BirthdayLeafInput getBirthdayLeafInput() {
+        return this.backingStore.get("birthdayLeafInput");
+    }
+    /**
+     * Gets the ChannelStateLeafInput property value. Composed type representation for type {@link ChannelStateLeafInput}
+     * @return a {@link ChannelStateLeafInput}
+     */
+    @jakarta.annotation.Nullable
+    public ChannelStateLeafInput getChannelStateLeafInput() {
+        return this.backingStore.get("channelStateLeafInput");
+    }
+    /**
+     * Gets the CustomFieldLeafInput property value. Composed type representation for type {@link CustomFieldLeafInput}
+     * @return a {@link CustomFieldLeafInput}
+     */
+    @jakarta.annotation.Nullable
+    public CustomFieldLeafInput getCustomFieldLeafInput() {
+        return this.backingStore.get("customFieldLeafInput");
+    }
+    /**
+     * Gets the EngagementTrackingLeafInput property value. Composed type representation for type {@link EngagementTrackingLeafInput}
+     * @return a {@link EngagementTrackingLeafInput}
+     */
+    @jakarta.annotation.Nullable
+    public EngagementTrackingLeafInput getEngagementTrackingLeafInput() {
+        return this.backingStore.get("engagementTrackingLeafInput");
+    }
+    /**
+     * Gets the EventLeafInput property value. Composed type representation for type {@link EventLeafInput}
+     * @return a {@link EventLeafInput}
+     */
+    @jakarta.annotation.Nullable
+    public EventLeafInput getEventLeafInput() {
+        return this.backingStore.get("eventLeafInput");
+    }
+    /**
+     * The deserialization information for the current model
+     * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+     */
+    @jakarta.annotation.Nonnull
+    public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+        if (this.getAttributeLeafInput() != null) {
+            return this.getAttributeLeafInput().getFieldDeserializers();
+        } else if (this.getBirthdayLeafInput() != null) {
+            return this.getBirthdayLeafInput().getFieldDeserializers();
+        } else if (this.getChannelStateLeafInput() != null) {
+            return this.getChannelStateLeafInput().getFieldDeserializers();
+        } else if (this.getCustomFieldLeafInput() != null) {
+            return this.getCustomFieldLeafInput().getFieldDeserializers();
+        } else if (this.getEngagementTrackingLeafInput() != null) {
+            return this.getEngagementTrackingLeafInput().getFieldDeserializers();
+        } else if (this.getEventLeafInput() != null) {
+            return this.getEventLeafInput().getFieldDeserializers();
+        } else if (this.getRuleConditionInput() != null) {
+            return this.getRuleConditionInput().getFieldDeserializers();
+        } else if (this.getRulePropertyLeafInput() != null) {
+            return this.getRulePropertyLeafInput().getFieldDeserializers();
+        } else if (this.getTagLeafInput() != null) {
+            return this.getTagLeafInput().getFieldDeserializers();
+        }
+        return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+    }
+    /**
+     * Gets the RuleConditionInput property value. Composed type representation for type {@link RuleConditionInput}
+     * @return a {@link RuleConditionInput}
+     */
+    @jakarta.annotation.Nullable
+    public RuleConditionInput getRuleConditionInput() {
+        return this.backingStore.get("ruleConditionInput");
+    }
+    /**
+     * Gets the RulePropertyLeafInput property value. Composed type representation for type {@link RulePropertyLeafInput}
+     * @return a {@link RulePropertyLeafInput}
+     */
+    @jakarta.annotation.Nullable
+    public RulePropertyLeafInput getRulePropertyLeafInput() {
+        return this.backingStore.get("rulePropertyLeafInput");
+    }
+    /**
+     * Gets the TagLeafInput property value. Composed type representation for type {@link TagLeafInput}
+     * @return a {@link TagLeafInput}
+     */
+    @jakarta.annotation.Nullable
+    public TagLeafInput getTagLeafInput() {
+        return this.backingStore.get("tagLeafInput");
+    }
+    /**
+     * Serializes information the current object
+     * @param writer Serialization writer to use to serialize this model
+     */
+    public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+        Objects.requireNonNull(writer);
+        if (this.getAttributeLeafInput() != null) {
+            writer.writeObjectValue(null, this.getAttributeLeafInput());
+        } else if (this.getBirthdayLeafInput() != null) {
+            writer.writeObjectValue(null, this.getBirthdayLeafInput());
+        } else if (this.getChannelStateLeafInput() != null) {
+            writer.writeObjectValue(null, this.getChannelStateLeafInput());
+        } else if (this.getCustomFieldLeafInput() != null) {
+            writer.writeObjectValue(null, this.getCustomFieldLeafInput());
+        } else if (this.getEngagementTrackingLeafInput() != null) {
+            writer.writeObjectValue(null, this.getEngagementTrackingLeafInput());
+        } else if (this.getEventLeafInput() != null) {
+            writer.writeObjectValue(null, this.getEventLeafInput());
+        } else if (this.getRuleConditionInput() != null) {
+            writer.writeObjectValue(null, this.getRuleConditionInput());
+        } else if (this.getRulePropertyLeafInput() != null) {
+            writer.writeObjectValue(null, this.getRulePropertyLeafInput());
+        } else if (this.getTagLeafInput() != null) {
+            writer.writeObjectValue(null, this.getTagLeafInput());
+        }
+    }
+    /**
+     * Sets the AttributeLeafInput property value. Composed type representation for type {@link AttributeLeafInput}
+     * @param value Value to set for the AttributeLeafInput property.
+     */
+    public void setAttributeLeafInput(@jakarta.annotation.Nullable final AttributeLeafInput value) {
+        this.backingStore.set("attributeLeafInput", value);
+    }
+    /**
+     * Sets the backingStore property value. Stores model information.
+     * @param value Value to set for the backingStore property.
+     */
+    public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+        Objects.requireNonNull(value);
+        this.backingStore = value;
+    }
+    /**
+     * Sets the BirthdayLeafInput property value. Composed type representation for type {@link BirthdayLeafInput}
+     * @param value Value to set for the BirthdayLeafInput property.
+     */
+    public void setBirthdayLeafInput(@jakarta.annotation.Nullable final BirthdayLeafInput value) {
+        this.backingStore.set("birthdayLeafInput", value);
+    }
+    /**
+     * Sets the ChannelStateLeafInput property value. Composed type representation for type {@link ChannelStateLeafInput}
+     * @param value Value to set for the ChannelStateLeafInput property.
+     */
+    public void setChannelStateLeafInput(@jakarta.annotation.Nullable final ChannelStateLeafInput value) {
+        this.backingStore.set("channelStateLeafInput", value);
+    }
+    /**
+     * Sets the CustomFieldLeafInput property value. Composed type representation for type {@link CustomFieldLeafInput}
+     * @param value Value to set for the CustomFieldLeafInput property.
+     */
+    public void setCustomFieldLeafInput(@jakarta.annotation.Nullable final CustomFieldLeafInput value) {
+        this.backingStore.set("customFieldLeafInput", value);
+    }
+    /**
+     * Sets the EngagementTrackingLeafInput property value. Composed type representation for type {@link EngagementTrackingLeafInput}
+     * @param value Value to set for the EngagementTrackingLeafInput property.
+     */
+    public void setEngagementTrackingLeafInput(@jakarta.annotation.Nullable final EngagementTrackingLeafInput value) {
+        this.backingStore.set("engagementTrackingLeafInput", value);
+    }
+    /**
+     * Sets the EventLeafInput property value. Composed type representation for type {@link EventLeafInput}
+     * @param value Value to set for the EventLeafInput property.
+     */
+    public void setEventLeafInput(@jakarta.annotation.Nullable final EventLeafInput value) {
+        this.backingStore.set("eventLeafInput", value);
+    }
+    /**
+     * Sets the RuleConditionInput property value. Composed type representation for type {@link RuleConditionInput}
+     * @param value Value to set for the RuleConditionInput property.
+     */
+    public void setRuleConditionInput(@jakarta.annotation.Nullable final RuleConditionInput value) {
+        this.backingStore.set("ruleConditionInput", value);
+    }
+    /**
+     * Sets the RulePropertyLeafInput property value. Composed type representation for type {@link RulePropertyLeafInput}
+     * @param value Value to set for the RulePropertyLeafInput property.
+     */
+    public void setRulePropertyLeafInput(@jakarta.annotation.Nullable final RulePropertyLeafInput value) {
+        this.backingStore.set("rulePropertyLeafInput", value);
+    }
+    /**
+     * Sets the TagLeafInput property value. Composed type representation for type {@link TagLeafInput}
+     * @param value Value to set for the TagLeafInput property.
+     */
+    public void setTagLeafInput(@jakarta.annotation.Nullable final TagLeafInput value) {
+        this.backingStore.set("tagLeafInput", value);
+    }
+}

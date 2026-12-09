@@ -1,0 +1,8 @@
+generator:
+  convenient_errors: 'on'
+  features:
+    enable:
+      - schema/optional_pointers
+    disable:
+      - paths/server
+      - webhooks/server

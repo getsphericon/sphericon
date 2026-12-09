@@ -13,6 +13,7 @@ export default defineConfig({
     'CHANGELOG.md',
     'docs/configuration.md',
     'src/generated',
+    'sdks/**/generated',
     'src/routeTree.gen.ts',
     'internal/contractcopy/testdata',
     'types/resources.d.ts',

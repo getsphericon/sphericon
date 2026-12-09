@@ -201,6 +201,9 @@ jobs:
       - name: Check generated code is up to date
         run: mise run generate:check
 
+      - name: Build and test the server SDKs
+        run: mise run test:sdks
+
       # The contract decorators refuse what generate:check cannot see: a malformed declaration.
       - name: Test the contract decorators
         run: mise run test:typespec

@@ -22,3 +22,4 @@ packages/node/src/generated/**       linguist-generated=true
 internal/server/assets/t.js          linguist-generated=true
 **/*_gen.go                          linguist-generated=true
 **/*_gen_test.go                     linguist-generated=true
+sdks/**/generated/**                 linguist-generated=true

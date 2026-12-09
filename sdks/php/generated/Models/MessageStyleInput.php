@@ -1,0 +1,225 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+
+/**
+ * The style of an email message as a request writes it: a model of its own beside MessageStyle,which a response gives (ADR 0148)
+*/
+class MessageStyleInput implements BackedModel, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new MessageStyleInput and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return MessageStyleInput
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): MessageStyleInput {
+        return new MessageStyleInput();
+    }
+
+    /**
+     * Gets the accentColor property value. Color of buttons and links, `#rrggbb`
+     * @return string|null
+    */
+    public function getAccentColor(): ?string {
+        $val = $this->getBackingStore()->get('accentColor');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'accentColor'");
+    }
+
+    /**
+     * Gets the backgroundColor property value. Color behind the message, `#rrggbb`
+     * @return string|null
+    */
+    public function getBackgroundColor(): ?string {
+        $val = $this->getBackingStore()->get('backgroundColor');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'backgroundColor'");
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * Gets the bodyFont property value. Font of body text: a CSS font-family list of web-safe families
+     * @return string|null
+    */
+    public function getBodyFont(): ?string {
+        $val = $this->getBackingStore()->get('bodyFont');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'bodyFont'");
+    }
+
+    /**
+     * Gets the buttonRadius property value. Corner radius of a button in pixels, 0 to 32
+     * @return int|null
+    */
+    public function getButtonRadius(): ?int {
+        $val = $this->getBackingStore()->get('buttonRadius');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'buttonRadius'");
+    }
+
+    /**
+     * Gets the buttonTextColor property value. Color of the text on a button, `#rrggbb`
+     * @return string|null
+    */
+    public function getButtonTextColor(): ?string {
+        $val = $this->getBackingStore()->get('buttonTextColor');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'buttonTextColor'");
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        $o = $this;
+        return  [
+            'accentColor' => fn(ParseNode $n) => $o->setAccentColor($n->getStringValue()),
+            'backgroundColor' => fn(ParseNode $n) => $o->setBackgroundColor($n->getStringValue()),
+            'bodyFont' => fn(ParseNode $n) => $o->setBodyFont($n->getStringValue()),
+            'buttonRadius' => fn(ParseNode $n) => $o->setButtonRadius($n->getIntegerValue()),
+            'buttonTextColor' => fn(ParseNode $n) => $o->setButtonTextColor($n->getStringValue()),
+            'headingFont' => fn(ParseNode $n) => $o->setHeadingFont($n->getStringValue()),
+            'textColor' => fn(ParseNode $n) => $o->setTextColor($n->getStringValue()),
+        ];
+    }
+
+    /**
+     * Gets the headingFont property value. Font of headings: a CSS font-family list of web-safe families
+     * @return string|null
+    */
+    public function getHeadingFont(): ?string {
+        $val = $this->getBackingStore()->get('headingFont');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'headingFont'");
+    }
+
+    /**
+     * Gets the textColor property value. Color of text, `#rrggbb`
+     * @return string|null
+    */
+    public function getTextColor(): ?string {
+        $val = $this->getBackingStore()->get('textColor');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'textColor'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        $writer->writeStringValue('accentColor', $this->getAccentColor());
+        $writer->writeStringValue('backgroundColor', $this->getBackgroundColor());
+        $writer->writeStringValue('bodyFont', $this->getBodyFont());
+        $writer->writeIntegerValue('buttonRadius', $this->getButtonRadius());
+        $writer->writeStringValue('buttonTextColor', $this->getButtonTextColor());
+        $writer->writeStringValue('headingFont', $this->getHeadingFont());
+        $writer->writeStringValue('textColor', $this->getTextColor());
+    }
+
+    /**
+     * Sets the accentColor property value. Color of buttons and links, `#rrggbb`
+     * @param string|null $value Value to set for the accentColor property.
+    */
+    public function setAccentColor(?string $value): void {
+        $this->getBackingStore()->set('accentColor', $value);
+    }
+
+    /**
+     * Sets the backgroundColor property value. Color behind the message, `#rrggbb`
+     * @param string|null $value Value to set for the backgroundColor property.
+    */
+    public function setBackgroundColor(?string $value): void {
+        $this->getBackingStore()->set('backgroundColor', $value);
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the bodyFont property value. Font of body text: a CSS font-family list of web-safe families
+     * @param string|null $value Value to set for the bodyFont property.
+    */
+    public function setBodyFont(?string $value): void {
+        $this->getBackingStore()->set('bodyFont', $value);
+    }
+
+    /**
+     * Sets the buttonRadius property value. Corner radius of a button in pixels, 0 to 32
+     * @param int|null $value Value to set for the buttonRadius property.
+    */
+    public function setButtonRadius(?int $value): void {
+        $this->getBackingStore()->set('buttonRadius', $value);
+    }
+
+    /**
+     * Sets the buttonTextColor property value. Color of the text on a button, `#rrggbb`
+     * @param string|null $value Value to set for the buttonTextColor property.
+    */
+    public function setButtonTextColor(?string $value): void {
+        $this->getBackingStore()->set('buttonTextColor', $value);
+    }
+
+    /**
+     * Sets the headingFont property value. Font of headings: a CSS font-family list of web-safe families
+     * @param string|null $value Value to set for the headingFont property.
+    */
+    public function setHeadingFont(?string $value): void {
+        $this->getBackingStore()->set('headingFont', $value);
+    }
+
+    /**
+     * Sets the textColor property value. Color of text, `#rrggbb`
+     * @param string|null $value Value to set for the textColor property.
+    */
+    public function setTextColor(?string $value): void {
+        $this->getBackingStore()->set('textColor', $value);
+    }
+
+}

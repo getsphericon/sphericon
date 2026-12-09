@@ -1,0 +1,107 @@
+# frozen_string_literal: true
+
+require "microsoft_kiota_abstractions"
+require_relative "../../models/models"
+require_relative "../broadcasts"
+require_relative "./archive/archive_request_builder"
+require_relative "./cancel/cancel_request_builder"
+require_relative "./report/report_request_builder"
+require_relative "./review/review_request_builder"
+require_relative "./schedule/schedule_request_builder"
+require_relative "./segment/segment_request_builder"
+require_relative "./unarchive/unarchive_request_builder"
+require_relative "./unschedule/unschedule_request_builder"
+
+module Sphericon
+  module Generated
+    module Broadcasts
+      module Item
+        # Builds and executes requests for operations under #broadcasts#{id}
+        class BroadcastsItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+          # The archive property
+          def archive
+            Sphericon::Generated::Broadcasts::Item::Archive::ArchiveRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The cancel property
+          def cancel
+            Sphericon::Generated::Broadcasts::Item::Cancel::CancelRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The report property
+          def report
+            Sphericon::Generated::Broadcasts::Item::Report::ReportRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The review property
+          def review
+            Sphericon::Generated::Broadcasts::Item::Review::ReviewRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The schedule property
+          def schedule
+            Sphericon::Generated::Broadcasts::Item::Schedule::ScheduleRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The segment property
+          def segment
+            Sphericon::Generated::Broadcasts::Item::Segment::SegmentRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The unarchive property
+          def unarchive
+            Sphericon::Generated::Broadcasts::Item::Unarchive::UnarchiveRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The unschedule property
+          def unschedule
+            Sphericon::Generated::Broadcasts::Item::Unschedule::UnscheduleRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # Instantiates a new BroadcastsItemRequestBuilder and sets the default values.
+          # @param path_parameters Path parameters for the request
+          # @param request_adapter The request adapter to use to execute the requests.
+          # @return a void
+          def initialize(path_parameters, request_adapter)
+            super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{id}")
+          end
+
+          # Read a broadcast of any Channel as its summary; its Channel's own read answers its content
+          # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
+          # @return a Fiber of broadcast_summary
+          def get(request_configuration = nil)
+            request_info = to_get_request_information(request_configuration)
+            error_mapping = {}
+            error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+            @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::BroadcastSummary.create_from_discriminator_value(pn) }, error_mapping)
+          end
+
+          # Read a broadcast of any Channel as its summary; its Channel's own read answers its content
+          # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
+          # @return a request_information
+          def to_get_request_information(request_configuration = nil)
+            request_info = MicrosoftKiotaAbstractions::RequestInformation.new
+            unless request_configuration.nil?
+              request_info.add_headers_from_raw_object(request_configuration.headers)
+              request_info.add_request_options(request_configuration.options)
+            end
+            request_info.url_template = @url_template
+            request_info.path_parameters = @path_parameters
+            request_info.http_method = :GET
+            request_info.headers.try_add("Accept", "application/json")
+            request_info
+          end
+
+          # Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
+          # @param raw_url The raw URL to use for the request builder.
+          # @return a broadcasts_item_request_builder
+          def with_url(raw_url)
+            raise StandardError, "raw_url cannot be null" if raw_url.nil?
+
+            BroadcastsItemRequestBuilder.new(raw_url, @request_adapter)
+          end
+        end
+      end
+    end
+  end
+end

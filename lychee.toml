@@ -19,6 +19,7 @@ accept_timeouts = true
 exclude_path = [
   "(^|/)CHANGELOG\\.md$",
   "(^|/)node_modules/",
+  "(^|/)sdks/php/vendor/",
   "(^|/)\\.worktrees/",
   "(^|/)\\.claude/",
 ]

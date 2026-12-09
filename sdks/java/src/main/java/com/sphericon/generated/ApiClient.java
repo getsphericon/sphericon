@@ -1,0 +1,279 @@
+package com.sphericon.generated;
+
+import com.microsoft.kiota.ApiClientBuilder;
+import com.microsoft.kiota.BaseRequestBuilder;
+import com.microsoft.kiota.RequestAdapter;
+import com.microsoft.kiota.serialization.FormParseNodeFactory;
+import com.microsoft.kiota.serialization.FormSerializationWriterFactory;
+import com.microsoft.kiota.serialization.JsonParseNodeFactory;
+import com.microsoft.kiota.serialization.JsonSerializationWriterFactory;
+import com.microsoft.kiota.serialization.MultipartSerializationWriterFactory;
+import com.microsoft.kiota.serialization.ParseNodeFactoryRegistry;
+import com.microsoft.kiota.serialization.SerializationWriterFactoryRegistry;
+import com.microsoft.kiota.serialization.TextParseNodeFactory;
+import com.microsoft.kiota.serialization.TextSerializationWriterFactory;
+import com.microsoft.kiota.store.BackingStoreFactory;
+import com.microsoft.kiota.store.BackingStoreFactorySingleton;
+import com.sphericon.generated.attention.AttentionRequestBuilder;
+import com.sphericon.generated.auditentries.AuditEntriesRequestBuilder;
+import com.sphericon.generated.auth.AuthRequestBuilder;
+import com.sphericon.generated.automations.AutomationsRequestBuilder;
+import com.sphericon.generated.brandkit.BrandKitRequestBuilder;
+import com.sphericon.generated.broadcasts.BroadcastsRequestBuilder;
+import com.sphericon.generated.capturedmessages.CapturedMessagesRequestBuilder;
+import com.sphericon.generated.confirmations.ConfirmationsRequestBuilder;
+import com.sphericon.generated.contacts.ContactsRequestBuilder;
+import com.sphericon.generated.customfields.CustomFieldsRequestBuilder;
+import com.sphericon.generated.emails.EmailsRequestBuilder;
+import com.sphericon.generated.engagementtrackingconsents.EngagementTrackingConsentsRequestBuilder;
+import com.sphericon.generated.events.EventsRequestBuilder;
+import com.sphericon.generated.export.ExportRequestBuilder;
+import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
+import com.sphericon.generated.presets.PresetsRequestBuilder;
+import com.sphericon.generated.rules.RulesRequestBuilder;
+import com.sphericon.generated.segments.SegmentsRequestBuilder;
+import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
+import com.sphericon.generated.suppressions.SuppressionsRequestBuilder;
+import com.sphericon.generated.tags.TagsRequestBuilder;
+import com.sphericon.generated.templates.TemplatesRequestBuilder;
+import com.sphericon.generated.trackingdomains.TrackingDomainsRequestBuilder;
+import com.sphericon.generated.unsubscribes.UnsubscribesRequestBuilder;
+import com.sphericon.generated.webhooks.WebhooksRequestBuilder;
+import com.sphericon.generated.workspace.WorkspaceRequestBuilder;
+import java.util.HashMap;
+import java.util.Objects;
+/**
+ * The main entry point of the SDK, exposes the configuration and the fluent API.
+ */
+@jakarta.annotation.Generated("com.microsoft.kiota")
+public class ApiClient extends BaseRequestBuilder {
+    /**
+     * The attention property
+     * @return a {@link AttentionRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public AttentionRequestBuilder attention() {
+        return new AttentionRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The auditEntries property
+     * @return a {@link AuditEntriesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public AuditEntriesRequestBuilder auditEntries() {
+        return new AuditEntriesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The auth property
+     * @return a {@link AuthRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public AuthRequestBuilder auth() {
+        return new AuthRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The automations property
+     * @return a {@link AutomationsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public AutomationsRequestBuilder automations() {
+        return new AutomationsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The brandKit property
+     * @return a {@link BrandKitRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public BrandKitRequestBuilder brandKit() {
+        return new BrandKitRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The broadcasts property
+     * @return a {@link BroadcastsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public BroadcastsRequestBuilder broadcasts() {
+        return new BroadcastsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The capturedMessages property
+     * @return a {@link CapturedMessagesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public CapturedMessagesRequestBuilder capturedMessages() {
+        return new CapturedMessagesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The confirmations property
+     * @return a {@link ConfirmationsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ConfirmationsRequestBuilder confirmations() {
+        return new ConfirmationsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The contacts property
+     * @return a {@link ContactsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ContactsRequestBuilder contacts() {
+        return new ContactsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The customFields property
+     * @return a {@link CustomFieldsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public CustomFieldsRequestBuilder customFields() {
+        return new CustomFieldsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The emails property
+     * @return a {@link EmailsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EmailsRequestBuilder emails() {
+        return new EmailsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The engagementTrackingConsents property
+     * @return a {@link EngagementTrackingConsentsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EngagementTrackingConsentsRequestBuilder engagementTrackingConsents() {
+        return new EngagementTrackingConsentsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The events property
+     * @return a {@link EventsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public EventsRequestBuilder events() {
+        return new EventsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The export property
+     * @return a {@link ExportRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ExportRequestBuilder export() {
+        return new ExportRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The integrations property
+     * @return a {@link IntegrationsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public IntegrationsRequestBuilder integrations() {
+        return new IntegrationsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The presets property
+     * @return a {@link PresetsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public PresetsRequestBuilder presets() {
+        return new PresetsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The rules property
+     * @return a {@link RulesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public RulesRequestBuilder rules() {
+        return new RulesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The segments property
+     * @return a {@link SegmentsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public SegmentsRequestBuilder segments() {
+        return new SegmentsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The sendingDomains property
+     * @return a {@link SendingDomainsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public SendingDomainsRequestBuilder sendingDomains() {
+        return new SendingDomainsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The suppressions property
+     * @return a {@link SuppressionsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public SuppressionsRequestBuilder suppressions() {
+        return new SuppressionsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The tags property
+     * @return a {@link TagsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public TagsRequestBuilder tags() {
+        return new TagsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The templates property
+     * @return a {@link TemplatesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public TemplatesRequestBuilder templates() {
+        return new TemplatesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The trackingDomains property
+     * @return a {@link TrackingDomainsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public TrackingDomainsRequestBuilder trackingDomains() {
+        return new TrackingDomainsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The unsubscribes property
+     * @return a {@link UnsubscribesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public UnsubscribesRequestBuilder unsubscribes() {
+        return new UnsubscribesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The webhooks property
+     * @return a {@link WebhooksRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public WebhooksRequestBuilder webhooks() {
+        return new WebhooksRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The workspace property
+     * @return a {@link WorkspaceRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public WorkspaceRequestBuilder workspace() {
+        return new WorkspaceRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * Instantiates a new {@link ApiClient} and sets the default values.
+     * @param backingStore The backing store to use for the models.
+     * @param requestAdapter The request adapter to use to execute the requests.
+     */
+    public ApiClient(@jakarta.annotation.Nonnull final RequestAdapter requestAdapter, @jakarta.annotation.Nullable final BackingStoreFactory backingStore) {
+        super(requestAdapter, "{+baseurl}");
+        this.pathParameters = new HashMap<>();
+        ApiClientBuilder.registerDefaultSerializer(() -> new JsonSerializationWriterFactory());
+        ApiClientBuilder.registerDefaultSerializer(() -> new TextSerializationWriterFactory());
+        ApiClientBuilder.registerDefaultSerializer(() -> new FormSerializationWriterFactory());
+        ApiClientBuilder.registerDefaultSerializer(() -> new MultipartSerializationWriterFactory());
+        ApiClientBuilder.registerDefaultDeserializer(() -> new JsonParseNodeFactory());
+        ApiClientBuilder.registerDefaultDeserializer(() -> new FormParseNodeFactory());
+        ApiClientBuilder.registerDefaultDeserializer(() -> new TextParseNodeFactory());
+        if (requestAdapter.getBaseUrl() == null || requestAdapter.getBaseUrl().isEmpty()) {
+            requestAdapter.setBaseUrl("http://localhost:3000/api");
+        }
+        pathParameters.put("baseurl", requestAdapter.getBaseUrl());
+        this.requestAdapter.enableBackingStore(backingStore);
+    }
+}

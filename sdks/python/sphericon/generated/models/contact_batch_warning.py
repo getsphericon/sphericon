@@ -1,0 +1,7 @@
+from enum import Enum
+
+class ContactBatchWarning(str, Enum):
+    Disposable_email = "disposable_email",
+    Role_email = "role_email",
+    Consent_time_in_future = "consent_time_in_future",
+

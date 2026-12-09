@@ -1,0 +1,208 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Serialization\ComposedTypeWrapper;
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+
+/**
+ * Composed type wrapper for classes InboxConfig, SesConfig, SmtpConfig, TelegramConfig, TwilioConfig
+*/
+class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new IntegrationConfig and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return IntegrationConfig
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): IntegrationConfig {
+        $result = new IntegrationConfig();
+        $mappingValueNode = $parseNode->getChildNode("kind");
+        if ($mappingValueNode !== null) {
+            $mappingValue = $mappingValueNode->getStringValue();
+            if ('inbox' === $mappingValue) {
+                $result->setInboxConfig(new InboxConfig());
+            } else if ('ses' === $mappingValue) {
+                $result->setSesConfig(new SesConfig());
+            } else if ('smtp' === $mappingValue) {
+                $result->setSmtpConfig(new SmtpConfig());
+            } else if ('telegram' === $mappingValue) {
+                $result->setTelegramConfig(new TelegramConfig());
+            } else if ('twilio' === $mappingValue) {
+                $result->setTwilioConfig(new TwilioConfig());
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        if ($this->getInboxConfig() !== null) {
+            return $this->getInboxConfig()->getFieldDeserializers();
+        } else if ($this->getSesConfig() !== null) {
+            return $this->getSesConfig()->getFieldDeserializers();
+        } else if ($this->getSmtpConfig() !== null) {
+            return $this->getSmtpConfig()->getFieldDeserializers();
+        } else if ($this->getTelegramConfig() !== null) {
+            return $this->getTelegramConfig()->getFieldDeserializers();
+        } else if ($this->getTwilioConfig() !== null) {
+            return $this->getTwilioConfig()->getFieldDeserializers();
+        }
+        return [];
+    }
+
+    /**
+     * Gets the InboxConfig property value. Composed type representation for type InboxConfig
+     * @return InboxConfig|null
+    */
+    public function getInboxConfig(): ?InboxConfig {
+        $val = $this->getBackingStore()->get('inboxConfig');
+        if (is_null($val) || $val instanceof InboxConfig) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'inboxConfig'");
+    }
+
+    /**
+     * Gets the SesConfig property value. Composed type representation for type SesConfig
+     * @return SesConfig|null
+    */
+    public function getSesConfig(): ?SesConfig {
+        $val = $this->getBackingStore()->get('sesConfig');
+        if (is_null($val) || $val instanceof SesConfig) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'sesConfig'");
+    }
+
+    /**
+     * Gets the SmtpConfig property value. Composed type representation for type SmtpConfig
+     * @return SmtpConfig|null
+    */
+    public function getSmtpConfig(): ?SmtpConfig {
+        $val = $this->getBackingStore()->get('smtpConfig');
+        if (is_null($val) || $val instanceof SmtpConfig) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'smtpConfig'");
+    }
+
+    /**
+     * Gets the TelegramConfig property value. Composed type representation for type TelegramConfig
+     * @return TelegramConfig|null
+    */
+    public function getTelegramConfig(): ?TelegramConfig {
+        $val = $this->getBackingStore()->get('telegramConfig');
+        if (is_null($val) || $val instanceof TelegramConfig) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'telegramConfig'");
+    }
+
+    /**
+     * Gets the TwilioConfig property value. Composed type representation for type TwilioConfig
+     * @return TwilioConfig|null
+    */
+    public function getTwilioConfig(): ?TwilioConfig {
+        $val = $this->getBackingStore()->get('twilioConfig');
+        if (is_null($val) || $val instanceof TwilioConfig) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'twilioConfig'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        if ($this->getInboxConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getInboxConfig());
+        } else if ($this->getSesConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getSesConfig());
+        } else if ($this->getSmtpConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getSmtpConfig());
+        } else if ($this->getTelegramConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getTelegramConfig());
+        } else if ($this->getTwilioConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getTwilioConfig());
+        }
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the InboxConfig property value. Composed type representation for type InboxConfig
+     * @param InboxConfig|null $value Value to set for the InboxConfig property.
+    */
+    public function setInboxConfig(?InboxConfig $value): void {
+        $this->getBackingStore()->set('inboxConfig', $value);
+    }
+
+    /**
+     * Sets the SesConfig property value. Composed type representation for type SesConfig
+     * @param SesConfig|null $value Value to set for the SesConfig property.
+    */
+    public function setSesConfig(?SesConfig $value): void {
+        $this->getBackingStore()->set('sesConfig', $value);
+    }
+
+    /**
+     * Sets the SmtpConfig property value. Composed type representation for type SmtpConfig
+     * @param SmtpConfig|null $value Value to set for the SmtpConfig property.
+    */
+    public function setSmtpConfig(?SmtpConfig $value): void {
+        $this->getBackingStore()->set('smtpConfig', $value);
+    }
+
+    /**
+     * Sets the TelegramConfig property value. Composed type representation for type TelegramConfig
+     * @param TelegramConfig|null $value Value to set for the TelegramConfig property.
+    */
+    public function setTelegramConfig(?TelegramConfig $value): void {
+        $this->getBackingStore()->set('telegramConfig', $value);
+    }
+
+    /**
+     * Sets the TwilioConfig property value. Composed type representation for type TwilioConfig
+     * @param TwilioConfig|null $value Value to set for the TwilioConfig property.
+    */
+    public function setTwilioConfig(?TwilioConfig $value): void {
+        $this->getBackingStore()->set('twilioConfig', $value);
+    }
+
+}

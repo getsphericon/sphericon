@@ -120,3 +120,13 @@ mise.local.toml
 
 # TypeScript incremental build state
 *.tsbuildinfo
+
+# Local SDK builds and dependencies.
+/sdks/php/vendor/
+/sdks/php/composer.lock
+/sdks/java/target/
+/sdks/csharp/obj/
+/sdks/python/build/
+/sdks/python/*.egg-info/
+/sdks/python/**/__pycache__/
+/sdks/ruby/Gemfile.lock

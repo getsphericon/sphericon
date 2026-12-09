@@ -1,0 +1,130 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Serialization\ComposedTypeWrapper;
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+
+/**
+ * Composed type wrapper for classes PresenceTest, TextTest
+*/
+class AttributeTest implements BackedModel, ComposedTypeWrapper, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new AttributeTest and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return AttributeTest
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): AttributeTest {
+        $result = new AttributeTest();
+        $mappingValueNode = $parseNode->getChildNode("kind");
+        if ($mappingValueNode !== null) {
+            $mappingValue = $mappingValueNode->getStringValue();
+            if ('presence' === $mappingValue) {
+                $result->setPresenceTest(new PresenceTest());
+            } else if ('text' === $mappingValue) {
+                $result->setTextTest(new TextTest());
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        if ($this->getPresenceTest() !== null) {
+            return $this->getPresenceTest()->getFieldDeserializers();
+        } else if ($this->getTextTest() !== null) {
+            return $this->getTextTest()->getFieldDeserializers();
+        }
+        return [];
+    }
+
+    /**
+     * Gets the PresenceTest property value. Composed type representation for type PresenceTest
+     * @return PresenceTest|null
+    */
+    public function getPresenceTest(): ?PresenceTest {
+        $val = $this->getBackingStore()->get('presenceTest');
+        if (is_null($val) || $val instanceof PresenceTest) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'presenceTest'");
+    }
+
+    /**
+     * Gets the TextTest property value. Composed type representation for type TextTest
+     * @return TextTest|null
+    */
+    public function getTextTest(): ?TextTest {
+        $val = $this->getBackingStore()->get('textTest');
+        if (is_null($val) || $val instanceof TextTest) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'textTest'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        if ($this->getPresenceTest() !== null) {
+            $writer->writeObjectValue(null, $this->getPresenceTest());
+        } else if ($this->getTextTest() !== null) {
+            $writer->writeObjectValue(null, $this->getTextTest());
+        }
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the PresenceTest property value. Composed type representation for type PresenceTest
+     * @param PresenceTest|null $value Value to set for the PresenceTest property.
+    */
+    public function setPresenceTest(?PresenceTest $value): void {
+        $this->getBackingStore()->set('presenceTest', $value);
+    }
+
+    /**
+     * Sets the TextTest property value. Composed type representation for type TextTest
+     * @param TextTest|null $value Value to set for the TextTest property.
+    */
+    public function setTextTest(?TextTest $value): void {
+        $this->getBackingStore()->set('textTest', $value);
+    }
+
+}

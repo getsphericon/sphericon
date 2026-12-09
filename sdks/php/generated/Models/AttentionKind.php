@@ -1,0 +1,25 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Enum;
+
+class AttentionKind extends Enum {
+    public const SENDING_DOMAIN_VERIFICATION_LOST = "sendingDomainVerificationLost";
+    public const SENDING_DOMAIN_ENVELOPE_BROKEN = "sendingDomainEnvelopeBroken";
+    public const INTEGRATION_PROVIDER_STOPPED = "integrationProviderStopped";
+    public const INTEGRATION_PROVIDER_REFUSED = "integrationProviderRefused";
+    public const BROADCAST_HELD = "broadcastHeld";
+    public const AUTOMATION_CANNOT_SEND = "automationCannotSend";
+    public const DELIVERABILITY_WARNING = "deliverabilityWarning";
+    public const SEND_CAP_SPENT = "sendCapSpent";
+    public const PROVIDER_LIMIT_SPENT = "providerLimitSpent";
+    public const SCHEDULED_BROADCAST_OVER_SEND_CAP = "scheduledBroadcastOverSendCap";
+    public const INTEGRATION_PROVIDER_PROBATION = "integrationProviderProbation";
+    public const INTEGRATION_PROVIDER_SANDBOX = "integrationProviderSandbox";
+    public const ENROLLMENTS_FAILED = "enrollmentsFailed";
+    public const BROADCAST_FAILED = "broadcastFailed";
+    public const WEBHOOK_DISABLED = "webhookDisabled";
+    public const SENDING_DOMAIN_NOT_BULK_READY = "sendingDomainNotBulkReady";
+    public const POSTAL_ADDRESS_MISSING = "postalAddressMissing";
+}

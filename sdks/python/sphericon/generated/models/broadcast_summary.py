@@ -1,0 +1,130 @@
+from __future__ import annotations
+import datetime
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
+from typing import Any, Optional, TYPE_CHECKING, Union
+
+if TYPE_CHECKING:
+    from .broadcast_channel import BroadcastChannel
+    from .broadcast_figures import BroadcastFigures
+    from .broadcast_status import BroadcastStatus
+    from .hold_reason import HoldReason
+
+@dataclass
+class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
+    """
+    A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+    """
+    # Stores model information.
+    backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
+
+    # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+    additional_data: dict[str, Any] = field(default_factory=dict)
+    # When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
+    archived_at: Optional[str] = None
+    # The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel's
+    channel: Optional[BroadcastChannel] = None
+    # Creation timestamp
+    created_at: Optional[datetime.datetime] = None
+    # When the broadcast failed
+    failed_at: Optional[str] = None
+    # Why sending is currently held, when it is
+    hold_reason: Optional[HoldReason] = None
+    # Unique identifier
+    id: Optional[str] = None
+    # Internal broadcast name
+    name: Optional[str] = None
+    # The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
+    recipients: Optional[int] = None
+    # The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it
+    revision: Optional[int] = None
+    # When the broadcast is scheduled to send
+    scheduled_at: Optional[str] = None
+    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
+    segment_id: Optional[str] = None
+    # When the broadcast finished sending
+    sent_at: Optional[str] = None
+    # The delivery figures every Channel reports; the report adds the rest
+    stats: Optional[BroadcastFigures] = None
+    # Lifecycle status. Broadcasts created here are always drafts.
+    status: Optional[BroadcastStatus] = None
+    # The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
+    unsent: Optional[int] = None
+    # Last update timestamp
+    updated_at: Optional[datetime.datetime] = None
+    
+    @staticmethod
+    def create_from_discriminator_value(parse_node: ParseNode) -> BroadcastSummary:
+        """
+        Creates a new instance of the appropriate class based on discriminator value
+        param parse_node: The parse node to use to read the discriminator value and create the object
+        Returns: BroadcastSummary
+        """
+        if parse_node is None:
+            raise TypeError("parse_node cannot be null.")
+        return BroadcastSummary()
+    
+    def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
+        """
+        The deserialization information for the current model
+        Returns: dict[str, Callable[[ParseNode], None]]
+        """
+        from .broadcast_channel import BroadcastChannel
+        from .broadcast_figures import BroadcastFigures
+        from .broadcast_status import BroadcastStatus
+        from .hold_reason import HoldReason
+
+        from .broadcast_channel import BroadcastChannel
+        from .broadcast_figures import BroadcastFigures
+        from .broadcast_status import BroadcastStatus
+        from .hold_reason import HoldReason
+
+        fields: dict[str, Callable[[Any], None]] = {
+            "archivedAt": lambda n : setattr(self, 'archived_at', n.get_str_value()),
+            "channel": lambda n : setattr(self, 'channel', n.get_enum_value(BroadcastChannel)),
+            "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
+            "failedAt": lambda n : setattr(self, 'failed_at', n.get_str_value()),
+            "holdReason": lambda n : setattr(self, 'hold_reason', n.get_enum_value(HoldReason)),
+            "id": lambda n : setattr(self, 'id', n.get_str_value()),
+            "name": lambda n : setattr(self, 'name', n.get_str_value()),
+            "recipients": lambda n : setattr(self, 'recipients', n.get_int_value()),
+            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
+            "scheduledAt": lambda n : setattr(self, 'scheduled_at', n.get_str_value()),
+            "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
+            "sentAt": lambda n : setattr(self, 'sent_at', n.get_str_value()),
+            "stats": lambda n : setattr(self, 'stats', n.get_object_value(BroadcastFigures)),
+            "status": lambda n : setattr(self, 'status', n.get_enum_value(BroadcastStatus)),
+            "unsent": lambda n : setattr(self, 'unsent', n.get_int_value()),
+            "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
+        }
+        return fields
+    
+    def serialize(self,writer: SerializationWriter) -> None:
+        """
+        Serializes information the current object
+        param writer: Serialization writer to use to serialize this model
+        Returns: None
+        """
+        if writer is None:
+            raise TypeError("writer cannot be null.")
+        writer.write_str_value("archivedAt", self.archived_at)
+        writer.write_enum_value("channel", self.channel)
+        writer.write_datetime_value("createdAt", self.created_at)
+        writer.write_str_value("failedAt", self.failed_at)
+        writer.write_enum_value("holdReason", self.hold_reason)
+        writer.write_str_value("id", self.id)
+        writer.write_str_value("name", self.name)
+        writer.write_int_value("recipients", self.recipients)
+        writer.write_int_value("revision", self.revision)
+        writer.write_str_value("scheduledAt", self.scheduled_at)
+        writer.write_str_value("segmentId", self.segment_id)
+        writer.write_str_value("sentAt", self.sent_at)
+        writer.write_object_value("stats", self.stats)
+        writer.write_enum_value("status", self.status)
+        writer.write_int_value("unsent", self.unsent)
+        writer.write_datetime_value("updatedAt", self.updated_at)
+        writer.write_additional_data_value(self.additional_data)
+    
+

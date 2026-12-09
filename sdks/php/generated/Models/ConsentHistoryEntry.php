@@ -1,0 +1,360 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use DateTime;
+use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+
+/**
+ * One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest
+*/
+class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new ConsentHistoryEntry and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setAdditionalData([]);
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return ConsentHistoryEntry
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): ConsentHistoryEntry {
+        return new ConsentHistoryEntry();
+    }
+
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return array<string, mixed>|null
+    */
+    public function getAdditionalData(): ?array {
+        $val = $this->getBackingStore()->get('additionalData');
+        if (is_null($val) || is_array($val)) {
+            /** @var array<string, mixed>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * Gets the brand property value. The brand a Confirmation's evidence names, as an import or the API brought it; null without one
+     * @return string|null
+    */
+    public function getBrand(): ?string {
+        $val = $this->getBackingStore()->get('brand');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'brand'");
+    }
+
+    /**
+     * Gets the changedNothing property value. An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect
+     * @return bool|null
+    */
+    public function getChangedNothing(): ?bool {
+        $val = $this->getBackingStore()->get('changedNothing');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'changedNothing'");
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        $o = $this;
+        return  [
+            'brand' => fn(ParseNode $n) => $o->setBrand($n->getStringValue()),
+            'changedNothing' => fn(ParseNode $n) => $o->setChangedNothing($n->getBooleanValue()),
+            'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(ConsentHistoryKind::class)),
+            'message' => fn(ParseNode $n) => $o->setMessage($n->getObjectValue([ConsentHistoryEntry_message::class, 'createFromDiscriminatorValue'])),
+            'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getDateTimeValue()),
+            'provenance' => fn(ParseNode $n) => $o->setProvenance($n->getEnumValue(ConfirmationProvenance::class)),
+            'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([ConsentHistoryEntry_sendingSource::class, 'createFromDiscriminatorValue'])),
+            'source' => fn(ParseNode $n) => $o->setSource($n->getStringValue()),
+            'suppressionReason' => fn(ParseNode $n) => $o->setSuppressionReason($n->getEnumValue(SuppressionReason::class)),
+            'trackingProvenance' => fn(ParseNode $n) => $o->setTrackingProvenance($n->getEnumValue(EngagementTrackingProvenance::class)),
+            'via' => fn(ParseNode $n) => $o->setVia($n->getEnumValue(OptOutVia::class)),
+            'wording' => fn(ParseNode $n) => $o->setWording($n->getStringValue()),
+        ];
+    }
+
+    /**
+     * Gets the kind property value. What the fact is
+     * @return ConsentHistoryKind|null
+    */
+    public function getKind(): ?ConsentHistoryKind {
+        $val = $this->getBackingStore()->get('kind');
+        if (is_null($val) || $val instanceof ConsentHistoryKind) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
+    }
+
+    /**
+     * Gets the message property value. The message whose link or button an opt-out used; null when it names none
+     * @return ConsentHistoryEntry_message|null
+    */
+    public function getMessage(): ?ConsentHistoryEntry_message {
+        $val = $this->getBackingStore()->get('message');
+        if (is_null($val) || $val instanceof ConsentHistoryEntry_message) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'message'");
+    }
+
+    /**
+     * Gets the occurredAt property value. When it occurred
+     * @return DateTime|null
+    */
+    public function getOccurredAt(): ?DateTime {
+        $val = $this->getBackingStore()->get('occurredAt');
+        if (is_null($val) || $val instanceof DateTime) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'occurredAt'");
+    }
+
+    /**
+     * Gets the provenance property value. How a Confirmation was obtained; null on every other kind
+     * @return ConfirmationProvenance|null
+    */
+    public function getProvenance(): ?ConfirmationProvenance {
+        $val = $this->getBackingStore()->get('provenance');
+        if (is_null($val) || $val instanceof ConfirmationProvenance) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'provenance'");
+    }
+
+    /**
+     * Gets the sendingSource property value. The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
+     * @return ConsentHistoryEntry_sendingSource|null
+    */
+    public function getSendingSource(): ?ConsentHistoryEntry_sendingSource {
+        $val = $this->getBackingStore()->get('sendingSource');
+        if (is_null($val) || $val instanceof ConsentHistoryEntry_sendingSource) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'sendingSource'");
+    }
+
+    /**
+     * Gets the source property value. Where a Confirmation's consent was collected, as an import or the API brought it; null without one
+     * @return string|null
+    */
+    public function getSource(): ?string {
+        $val = $this->getBackingStore()->get('source');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'source'");
+    }
+
+    /**
+     * Gets the suppressionReason property value. Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind
+     * @return SuppressionReason|null
+    */
+    public function getSuppressionReason(): ?SuppressionReason {
+        $val = $this->getBackingStore()->get('suppressionReason');
+        if (is_null($val) || $val instanceof SuppressionReason) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'suppressionReason'");
+    }
+
+    /**
+     * Gets the trackingProvenance property value. Who recorded an Engagement tracking consent; null on every other kind
+     * @return EngagementTrackingProvenance|null
+    */
+    public function getTrackingProvenance(): ?EngagementTrackingProvenance {
+        $val = $this->getBackingStore()->get('trackingProvenance');
+        if (is_null($val) || $val instanceof EngagementTrackingProvenance) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'trackingProvenance'");
+    }
+
+    /**
+     * Gets the via property value. How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+     * @return OptOutVia|null
+    */
+    public function getVia(): ?OptOutVia {
+        $val = $this->getBackingStore()->get('via');
+        if (is_null($val) || $val instanceof OptOutVia) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'via'");
+    }
+
+    /**
+     * Gets the wording property value. The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one
+     * @return string|null
+    */
+    public function getWording(): ?string {
+        $val = $this->getBackingStore()->get('wording');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'wording'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        $writer->writeStringValue('brand', $this->getBrand());
+        $writer->writeBooleanValue('changedNothing', $this->getChangedNothing());
+        $writer->writeEnumValue('kind', $this->getKind());
+        $writer->writeObjectValue('message', $this->getMessage());
+        $writer->writeDateTimeValue('occurredAt', $this->getOccurredAt());
+        $writer->writeEnumValue('provenance', $this->getProvenance());
+        $writer->writeObjectValue('sendingSource', $this->getSendingSource());
+        $writer->writeStringValue('source', $this->getSource());
+        $writer->writeEnumValue('suppressionReason', $this->getSuppressionReason());
+        $writer->writeEnumValue('trackingProvenance', $this->getTrackingProvenance());
+        $writer->writeEnumValue('via', $this->getVia());
+        $writer->writeStringValue('wording', $this->getWording());
+        $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param array<string,mixed> $value Value to set for the AdditionalData property.
+    */
+    public function setAdditionalData(?array $value): void {
+        $this->getBackingStore()->set('additionalData', $value);
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the brand property value. The brand a Confirmation's evidence names, as an import or the API brought it; null without one
+     * @param string|null $value Value to set for the brand property.
+    */
+    public function setBrand(?string $value): void {
+        $this->getBackingStore()->set('brand', $value);
+    }
+
+    /**
+     * Sets the changedNothing property value. An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect
+     * @param bool|null $value Value to set for the changedNothing property.
+    */
+    public function setChangedNothing(?bool $value): void {
+        $this->getBackingStore()->set('changedNothing', $value);
+    }
+
+    /**
+     * Sets the kind property value. What the fact is
+     * @param ConsentHistoryKind|null $value Value to set for the kind property.
+    */
+    public function setKind(?ConsentHistoryKind $value): void {
+        $this->getBackingStore()->set('kind', $value);
+    }
+
+    /**
+     * Sets the message property value. The message whose link or button an opt-out used; null when it names none
+     * @param ConsentHistoryEntry_message|null $value Value to set for the message property.
+    */
+    public function setMessage(?ConsentHistoryEntry_message $value): void {
+        $this->getBackingStore()->set('message', $value);
+    }
+
+    /**
+     * Sets the occurredAt property value. When it occurred
+     * @param DateTime|null $value Value to set for the occurredAt property.
+    */
+    public function setOccurredAt(?DateTime $value): void {
+        $this->getBackingStore()->set('occurredAt', $value);
+    }
+
+    /**
+     * Sets the provenance property value. How a Confirmation was obtained; null on every other kind
+     * @param ConfirmationProvenance|null $value Value to set for the provenance property.
+    */
+    public function setProvenance(?ConfirmationProvenance $value): void {
+        $this->getBackingStore()->set('provenance', $value);
+    }
+
+    /**
+     * Sets the sendingSource property value. The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
+     * @param ConsentHistoryEntry_sendingSource|null $value Value to set for the sendingSource property.
+    */
+    public function setSendingSource(?ConsentHistoryEntry_sendingSource $value): void {
+        $this->getBackingStore()->set('sendingSource', $value);
+    }
+
+    /**
+     * Sets the source property value. Where a Confirmation's consent was collected, as an import or the API brought it; null without one
+     * @param string|null $value Value to set for the source property.
+    */
+    public function setSource(?string $value): void {
+        $this->getBackingStore()->set('source', $value);
+    }
+
+    /**
+     * Sets the suppressionReason property value. Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind
+     * @param SuppressionReason|null $value Value to set for the suppressionReason property.
+    */
+    public function setSuppressionReason(?SuppressionReason $value): void {
+        $this->getBackingStore()->set('suppressionReason', $value);
+    }
+
+    /**
+     * Sets the trackingProvenance property value. Who recorded an Engagement tracking consent; null on every other kind
+     * @param EngagementTrackingProvenance|null $value Value to set for the trackingProvenance property.
+    */
+    public function setTrackingProvenance(?EngagementTrackingProvenance $value): void {
+        $this->getBackingStore()->set('trackingProvenance', $value);
+    }
+
+    /**
+     * Sets the via property value. How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+     * @param OptOutVia|null $value Value to set for the via property.
+    */
+    public function setVia(?OptOutVia $value): void {
+        $this->getBackingStore()->set('via', $value);
+    }
+
+    /**
+     * Sets the wording property value. The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one
+     * @param string|null $value Value to set for the wording property.
+    */
+    public function setWording(?string $value): void {
+        $this->getBackingStore()->set('wording', $value);
+    }
+
+}

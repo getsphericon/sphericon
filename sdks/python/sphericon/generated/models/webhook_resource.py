@@ -1,0 +1,100 @@
+from __future__ import annotations
+import datetime
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
+from typing import Any, Optional, TYPE_CHECKING, Union
+
+if TYPE_CHECKING:
+    from .webhook_disabled_reason import WebhookDisabledReason
+    from .webhook_failure import WebhookFailure
+
+@dataclass
+class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
+    """
+    Outbound webhook endpoint. The HMAC signing secret is deliberately absent:it is never returned through the external API (view it in the app).
+    """
+    # Stores model information.
+    backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
+
+    # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+    additional_data: dict[str, Any] = field(default_factory=dict)
+    # Creation timestamp
+    created_at: Optional[datetime.datetime] = None
+    # When the endpoint was turned off; absent while it is enabled
+    disabled_at: Optional[datetime.datetime] = None
+    # Why the endpoint is off; present exactly when `disabledAt` is
+    disabled_reason: Optional[WebhookDisabledReason] = None
+    # Whether the endpoint receives deliveries: true while it has no `disabledAt`
+    enabled: Optional[bool] = None
+    # Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
+    event_types: Optional[list[str]] = None
+    # Present while deliveries are failing; cleared by the next 2xx
+    failure: Optional[WebhookFailure] = None
+    # Unique identifier
+    id: Optional[str] = None
+    # The revision of the state this answer shows (ADR 0119): an update names it
+    revision: Optional[int] = None
+    # Last update timestamp
+    updated_at: Optional[datetime.datetime] = None
+    # Destination URL events are POSTed to
+    url: Optional[str] = None
+    
+    @staticmethod
+    def create_from_discriminator_value(parse_node: ParseNode) -> WebhookResource:
+        """
+        Creates a new instance of the appropriate class based on discriminator value
+        param parse_node: The parse node to use to read the discriminator value and create the object
+        Returns: WebhookResource
+        """
+        if parse_node is None:
+            raise TypeError("parse_node cannot be null.")
+        return WebhookResource()
+    
+    def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
+        """
+        The deserialization information for the current model
+        Returns: dict[str, Callable[[ParseNode], None]]
+        """
+        from .webhook_disabled_reason import WebhookDisabledReason
+        from .webhook_failure import WebhookFailure
+
+        from .webhook_disabled_reason import WebhookDisabledReason
+        from .webhook_failure import WebhookFailure
+
+        fields: dict[str, Callable[[Any], None]] = {
+            "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
+            "disabledAt": lambda n : setattr(self, 'disabled_at', n.get_datetime_value()),
+            "disabledReason": lambda n : setattr(self, 'disabled_reason', n.get_enum_value(WebhookDisabledReason)),
+            "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
+            "eventTypes": lambda n : setattr(self, 'event_types', n.get_collection_of_primitive_values(str)),
+            "failure": lambda n : setattr(self, 'failure', n.get_object_value(WebhookFailure)),
+            "id": lambda n : setattr(self, 'id', n.get_str_value()),
+            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
+            "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
+            "url": lambda n : setattr(self, 'url', n.get_str_value()),
+        }
+        return fields
+    
+    def serialize(self,writer: SerializationWriter) -> None:
+        """
+        Serializes information the current object
+        param writer: Serialization writer to use to serialize this model
+        Returns: None
+        """
+        if writer is None:
+            raise TypeError("writer cannot be null.")
+        writer.write_datetime_value("createdAt", self.created_at)
+        writer.write_datetime_value("disabledAt", self.disabled_at)
+        writer.write_enum_value("disabledReason", self.disabled_reason)
+        writer.write_bool_value("enabled", self.enabled)
+        writer.write_collection_of_primitive_values("eventTypes", self.event_types)
+        writer.write_object_value("failure", self.failure)
+        writer.write_str_value("id", self.id)
+        writer.write_int_value("revision", self.revision)
+        writer.write_datetime_value("updatedAt", self.updated_at)
+        writer.write_str_value("url", self.url)
+        writer.write_additional_data_value(self.additional_data)
+    
+
