@@ -1102,3 +1102,14 @@
   workspace_id: 56
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Brightpath kept the spring workshop follow-up draft when it archived the Automation.
+- id: 25001
+  revision: 1
+  name: Spring workshop follow-up
+  status: inactive
+  draft_version_id: 25001
+  archived_at: '{{daysAgo 4}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 4}}'

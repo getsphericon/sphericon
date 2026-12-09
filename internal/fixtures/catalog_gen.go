@@ -1829,6 +1829,8 @@ const (
 	DataNoticeID = 3
 	// DataNoticeKey is from fixtures/signup_items.
 	DataNoticeKey = "data-notice"
+	// DeletedUserTombstoneID is from fixtures/user_tombstones.
+	DeletedUserTombstoneID = 1
 	// DeletedWorkspaceOwnerDanEmail is from fixtures/users.
 	DeletedWorkspaceOwnerDanEmail = "dan@bluth.test"
 	// DeletedWorkspaceOwnerDanID is from fixtures/users.

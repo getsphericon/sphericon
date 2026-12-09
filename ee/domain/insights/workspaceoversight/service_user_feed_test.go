@@ -89,14 +89,21 @@ func decide(t *testing.T, h *harness, userID int64, decision consentrecord.Decis
 	require.NoError(t, err)
 }
 
-func TestTheUserFeedFromAnEmptyCursorListsEveryUser(t *testing.T) {
+func TestTheUserFeedFromAnEmptyCursorListsCurrentAndDeletedUsers(t *testing.T) {
 	h := newHarness(t)
 
 	entries, _ := usersFrom(t, controlPlane(t, h), "")
 
 	want, err := h.env.DB.User.Query().IDs(t.Context())
 	require.NoError(t, err)
-	assert.ElementsMatch(t, want, userIDs(entries), "every User is in the feed once")
+	tombstone := h.env.DB.UserTombstone.GetX(t.Context(), fixtures.DeletedUserTombstoneID)
+	want = append(want, tombstone.UserID)
+	got := userIDs(entries)
+	assert.ElementsMatch(t, want, got)
+	deleted := userEntry(t, entries, tombstone.UserID)
+	deletedAt, ok := deleted.DeletedAt.Get()
+	require.True(t, ok)
+	assert.WithinDuration(t, tombstone.CreatedAt, time.Time(deletedAt), 0)
 	john := userEntry(t, entries, fixtures.OwnerJohnID)
 	assert.Equal(t, fixtures.OwnerJohnEmail, string(john.Email.Value))
 	assert.NotEmpty(t, john.Name.Value)

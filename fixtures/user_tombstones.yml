@@ -1,4 +1,6 @@
-# No User tombstones. The file exists so a load empties the table: it replaces the Users and moves
-# their sequence back to 100000, and a tombstone kept from before would hold the id of the next
-# User created, whose deletion then fails on user_tombstones_user_id_key.
-[]
+# The service feed retains the deletion. The former User's id is below the range used after seed.
+- id: 1 # fixture: DeletedUserTombstone
+  user_id: 25001
+  feed_position: 1
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'

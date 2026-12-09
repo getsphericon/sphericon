@@ -669,3 +669,18 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# The relay Maya removed in Brightpath's audit entry 21006.
+- id: 20009
+  revision: 1
+  ingest_key: omik_test_brightpath_20009
+  name: Old SMTP relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay.brightpath.localhost\",\"port\":587,\"from\":\"hello@webinars.brightpath.localhost\"}" }}'
+  enabled: false
+  is_default: false
+  discarded_at: '{{hoursAgo 260}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 80}}'
+  updated_at: '{{hoursAgo 260}}'

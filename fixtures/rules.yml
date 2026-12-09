@@ -290,3 +290,15 @@
   workspace_id: 58
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
+
+# Brightpath deleted its old newsletter signup rule after it had fired.
+- id: 25001
+  revision: 1
+  name: Tag newsletter readers at signup
+  status: inactive
+  live_version_id: 25001
+  activated_at: '{{daysAgo 105}}'
+  discarded_at: '{{daysAgo 90}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 106}}'
+  updated_at: '{{daysAgo 90}}'

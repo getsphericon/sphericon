@@ -202,3 +202,10 @@
   workspace_id: 58
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
+
+- id: 25001
+  version_id: 25001
+  action: signup
+  workspace_id: 20
+  created_at: '{{daysAgo 106}}'
+  updated_at: '{{daysAgo 106}}'

@@ -319,3 +319,13 @@
   workspace_id: 20
   created_at: '{{hoursAgo 240}}'
   updated_at: '{{hoursAgo 240}}'
+
+# Brightpath's spring webinar audience, kept with the invitation that went to it.
+- id: 25001
+  revision: 1
+  name: Spring webinar attendees
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"webinar-attendee","operator":"has"}]}'
+  archived_at: '{{daysAgo 14}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 14}}'

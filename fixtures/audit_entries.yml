@@ -206,7 +206,7 @@
   actor_kind: user
   actor_id: '20000'
   actor_name: Maya
-  action: integration.delete
+  action: integration.discard
   target_type: integration
   target_id: '20009'
   target_name: 'Old SMTP relay'

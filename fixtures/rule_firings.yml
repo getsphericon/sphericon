@@ -261,3 +261,16 @@
   workspace_id: 84
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+
+# Aiko's signup, before Brightpath deleted the newsletter rule.
+- id: 25001
+  rule_id: 25001
+  version_id: 25001
+  contact_id: 20031
+  action: signup
+  source_id: 'bp:newsletter-signup-aiko'
+  results: '[{"type":"apply_tag","status":"succeeded"}]'
+  completed_at: '{{daysAgo 102}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 102}}'
+  updated_at: '{{daysAgo 102}}'

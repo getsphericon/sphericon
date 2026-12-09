@@ -1407,3 +1407,51 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+
+# Brightpath's archived email still names its original audience and relay.
+- id: 25001
+  channel: email
+  revision: 1
+  name: Spring webinar replay
+  subject: Your spring webinar replay
+  from_name: Brightpath
+  from_email: hello@webinars.brightpath.localhost
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">The spring webinar replay is ready in your course library.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"The spring webinar replay is ready in your course library.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  status: sent
+  sending_started_at: '{{daysAgo 40}}'
+  sent_at: '{{daysAgo 40}}'
+  archived_at: '{{daysAgo 14}}'
+  integration_id: 20009
+  segment_id: 25001
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"webinar-attendee","operator":"has"}]}'
+  workspace_id: 20
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 25002
+  revision: 1
+  name: Spring workshop reminder
+  channel: sms
+  text: 'The spring workshop starts tomorrow at noon. Reply STOP to opt out.'
+  integration_id: 22001
+  segment_id: 22001
+  status: draft
+  archived_at: '{{daysAgo 4}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 25003
+  revision: 1
+  name: Study club kickoff poll
+  channel: telegram
+  text: 'Which topic should we cover at the kickoff? Reply with your pick.'
+  buttons: '[]'
+  unsubscribe_button: Stop study club updates
+  integration_id: 22002
+  segment_id: 22002
+  status: draft
+  archived_at: '{{daysAgo 4}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 4}}'

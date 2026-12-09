@@ -260,3 +260,11 @@
   workspace_id: 58
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
+
+- id: 25001
+  rule_id: 25001
+  version: 1
+  actions: '[{"type":"apply_tag","tag":"newsletter"}]'
+  workspace_id: 20
+  created_at: '{{daysAgo 106}}'
+  updated_at: '{{daysAgo 106}}'
