@@ -17,3 +17,102 @@
   user_name: Jane
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
+
+# Brightpath (workspace 20), the demo workspace: who wrote each of its Segments, so its list names them.
+# A token without a User is the Workspace's API token an MCP client holds. All contacts has none.
+- id: 20001
+  workspace_id: 20
+  segment_id: 20001
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  created_at: '{{hoursAgo 1080}}'
+  updated_at: '{{hoursAgo 1080}}'
+- id: 20002
+  workspace_id: 20
+  segment_id: 20001
+  kind: api_token
+  token_id: 20001
+  token_name: 'Claude (MCP)'
+  created_at: '{{hoursAgo 360}}'
+  updated_at: '{{hoursAgo 360}}'
+- id: 20003
+  workspace_id: 20
+  segment_id: 20002
+  kind: user
+  user_id: 20001
+  user_name: Ana
+  created_at: '{{hoursAgo 1680}}'
+  updated_at: '{{hoursAgo 552}}'
+- id: 20004
+  workspace_id: 20
+  segment_id: 20003
+  kind: user
+  user_id: 20001
+  user_name: Ana
+  created_at: '{{hoursAgo 1440}}'
+  updated_at: '{{hoursAgo 1440}}'
+- id: 20005
+  workspace_id: 20
+  segment_id: 20003
+  kind: user
+  user_id: 20002
+  user_name: Milo
+  created_at: '{{hoursAgo 480}}'
+  updated_at: '{{hoursAgo 480}}'
+- id: 20006
+  workspace_id: 20
+  segment_id: 20004
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  created_at: '{{hoursAgo 144}}'
+  updated_at: '{{hoursAgo 48}}'
+- id: 20007
+  workspace_id: 20
+  segment_id: 20005
+  kind: user
+  user_id: 20002
+  user_name: Milo
+  created_at: '{{hoursAgo 600}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 20008
+  workspace_id: 20
+  segment_id: 20006
+  kind: api_token
+  token_id: 20001
+  token_name: 'Claude (MCP)'
+  created_at: '{{hoursAgo 288}}'
+  updated_at: '{{hoursAgo 288}}'
+- id: 20009
+  workspace_id: 20
+  segment_id: 20006
+  kind: user
+  user_id: 20001
+  user_name: Ana
+  created_at: '{{hoursAgo 96}}'
+  updated_at: '{{hoursAgo 96}}'
+- id: 20010
+  workspace_id: 20
+  segment_id: 22001
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  created_at: '{{hoursAgo 240}}'
+  updated_at: '{{hoursAgo 240}}'
+- id: 20011
+  workspace_id: 20
+  segment_id: 22002
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  created_at: '{{hoursAgo 240}}'
+  updated_at: '{{hoursAgo 240}}'
+- id: 20012
+  workspace_id: 20
+  segment_id: 25001
+  kind: user
+  user_id: 20002
+  user_name: Milo
+  created_at: '{{hoursAgo 1440}}'
+  updated_at: '{{hoursAgo 1440}}'
