@@ -4,7 +4,6 @@ import {
   Menu,
   Modal,
   Stack,
-  Text,
   ThemeIcon,
   Tooltip,
   VisuallyHidden,
@@ -17,13 +16,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ContactCell } from '../../components/ContactCell.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
-import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddSplitButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
@@ -47,7 +45,7 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { withPage } from '../../searchSchemas.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
-import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
+import { contactIdentifier } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
 import { contactsFilterQuery, contactsListQuery } from '../../utils/listQueries.ts'
@@ -238,31 +236,11 @@ export function ContactsListPage() {
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         columns={[
           {
-            // Who the Contact is in one cell: the name, with the email under it; a Contact
-            // without a name shows its first identifier alone.
             accessorKey: 'email',
             header: t(($) => $.table.contact),
-            cell: ({ row: { original: record } }) => {
-              const fullName = contactFullName(record)
-              const identifier = contactIdentifier(record)
-              return (
-                <Group gap="sm" wrap="nowrap">
-                  <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
-                  <Stack gap={0}>
-                    <Text size="sm" fw={500}>
-                      <ContactProfileLink workspaceId={workspaceId} contactId={record.id}>
-                        {fullName || identifier || record.id}
-                      </ContactProfileLink>
-                    </Text>
-                    {fullName && identifier ? (
-                      <Text size="xs" c="dimmed">
-                        {identifier}
-                      </Text>
-                    ) : null}
-                  </Stack>
-                </Group>
-              )
-            },
+            cell: ({ row: { original: record } }) => (
+              <ContactCell workspaceId={workspaceId} contact={record} />
+            ),
           },
           {
             accessorKey: 'tags',

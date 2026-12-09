@@ -66,6 +66,23 @@ test('shows the segment name and the contacts it matches', async () => {
     .not.toBeInTheDocument()
 })
 
+test('names a matching contact as the contacts list does: the name, with the email under it', async () => {
+  worker.use(
+    SEGMENT,
+    handleSiteSegmentContactsList({
+      body: {
+        nextCursor: null,
+        items: [{ ...contact(7, 'ada@example.com'), firstName: 'Ada', lastName: 'Lovelace' }],
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  await expect.element(screen.getByRole('link', { name: 'Ada Lovelace' })).toBeVisible()
+  await expect.element(screen.getByText('ada@example.com')).toBeVisible()
+})
+
 const PHOTO = 'https://pixel.test/vip.gif'
 
 test("asks for a member's photo only after its click, which leaves the row closed", async () => {

@@ -1,17 +1,18 @@
-import { Button, EmptyState, Group, Menu, Stack, Text } from '@mantine/core'
+import { Button, EmptyState, Menu, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff, IconDownload } from '@tabler/icons-react'
 import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { ContactCell } from '../../components/ContactCell.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
-import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
+import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
@@ -28,7 +29,6 @@ import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
-import { contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { can } from '../../utils/permissions.ts'
 import { suspenseInfinite } from '../../utils/suspenseInfinite.ts'
@@ -172,25 +172,23 @@ function SegmentContacts({
         columns={[
           {
             accessorKey: 'email',
-            header: t(($) => $.table.email),
+            header: t(($) => $.table.contact),
             cell: ({ row: { original: record } }) => (
-              <Group gap="sm" wrap="nowrap">
-                <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
-                <Text size="sm">
-                  <ContactProfileLink workspaceId={workspaceId} contactId={record.id}>
-                    {contactIdentifier(record) ?? record.id}
-                  </ContactProfileLink>
-                </Text>
-              </Group>
+              <ContactCell workspaceId={workspaceId} contact={record} />
             ),
           },
           {
-            accessorKey: 'firstName',
-            header: t(($) => $.table.firstName),
+            accessorKey: 'country',
+            header: t(($) => $.table.country),
+            // A flag: the header's width, not the grid's default.
+            size: 100,
+            cell: ({ row: { original: record } }) =>
+              record.country ? <CountryFlag code={record.country} /> : '-',
           },
           {
-            accessorKey: 'lastName',
-            header: t(($) => $.table.lastName),
+            accessorKey: 'createdAt',
+            header: t(($) => $.table.added),
+            cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
           },
         ]}
       >
