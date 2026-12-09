@@ -114,7 +114,7 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
       </Grid.Col>
 
       <Grid.Col span={{ base: 12, sm: 5 }}>
-        <Stack gap="lg">
+        <Stack gap="xl">
           <Stack gap="xs">
             {/* An instance with no storage for uploads takes the image by its address. */}
             {ready && upload === null ? (
@@ -136,11 +136,23 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
           </Stack>
 
           {/* The link buttons are rows of one shape: a caption row over their columns, then each row's
-          inputs, named by its number. */}
+          inputs, named by its number. The add action sits at the end of the caption's row, out of the
+          inputs' way. */}
           <Stack gap="xs">
-            <Text size="sm" fw={500}>
-              {t(($) => $.telegramEditor.buttonsLabel)}
-            </Text>
+            <Group justify="space-between">
+              <Text size="sm" fw={500}>
+                {t(($) => $.telegramEditor.buttonsLabel)}
+              </Text>
+              <Button
+                variant="light"
+                size="compact-sm"
+                leftSection={<IconPlus size={14} />}
+                disabled={value.buttons.length >= TELEGRAM_MAX_BUTTONS}
+                onClick={() => patch({ buttons: [...value.buttons, { label: '', url: '' }] })}
+              >
+                {t(($) => $.telegramEditor.addButton)}
+              </Button>
+            </Group>
             {value.buttons.length === 0 ? null : (
               <Stack gap={4}>
                 <Grid gap="xs">
@@ -191,21 +203,12 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
                 ))}
               </Stack>
             )}
-            <Group>
-              <Button
-                variant="default"
-                leftSection={<IconPlus size={14} />}
-                disabled={value.buttons.length >= TELEGRAM_MAX_BUTTONS}
-                onClick={() => patch({ buttons: [...value.buttons, { label: '', url: '' }] })}
-              >
-                {t(($) => $.telegramEditor.addButton)}
-              </Button>
-            </Group>
-            <TelegramUnsubscribeControl
-              label={value.unsubscribeButton}
-              onChange={(unsubscribeButton) => patch({ unsubscribeButton })}
-            />
           </Stack>
+
+          <TelegramUnsubscribeControl
+            label={value.unsubscribeButton}
+            onChange={(unsubscribeButton) => patch({ unsubscribeButton })}
+          />
         </Stack>
       </Grid.Col>
     </Grid>
