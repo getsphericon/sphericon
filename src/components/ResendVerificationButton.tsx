@@ -7,7 +7,8 @@ import { siteAuthResendVerification } from '../generated/site/sdk.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import {
   useVerificationMailWait,
-  verificationNextRequestAt,
+  verificationMailWait,
+  VerificationMailWaitRefusal,
 } from '../hooks/useVerificationMailWait.ts'
 
 interface ResendVerificationButtonProps {
@@ -23,27 +24,31 @@ export function ResendVerificationButton({ email, variant }: ResendVerificationB
   const mutation = useResourceMutation({
     mutation: {
       ...siteAuthResendVerificationMutation(),
-      mutationFn: async (options) => {
-        const { response } = await siteAuthResendVerification({ ...options, throwOnError: true })
-        return verificationNextRequestAt(response)
-      },
+      mutationFn: async (options) =>
+        verificationMailWait(await siteAuthResendVerification(options)),
     },
     successMessage: t(($) => $.login.resendSuccess),
     errorTitle: t(($) => $.login.resendErrorTitle),
-    onDone: (nextRequestAt) => {
-      if (nextRequestAt) {
-        wait.remember(nextRequestAt)
+    onDone: (nextWait, variables) => {
+      if (nextWait) {
+        wait.remember(variables.body.email, nextWait)
       }
     },
-    handleError: (error) => {
-      if (!error.nextRequestAt) {
+    handleError: (error, variables) => {
+      if (!(error instanceof VerificationMailWaitRefusal)) {
         return false
       }
-      wait.remember(error.nextRequestAt)
+      wait.remember(variables.body.email, error.wait)
       return true
     },
   })
 
+  let label = t(($) => $.login.resendVerification)
+  if (wait.localDeadline) {
+    label = t(($) => $.login.resendAt, { time: wait.localDeadline })
+  } else if (wait.seconds > 0) {
+    label = t(($) => $.login.resendIn, { seconds: wait.seconds })
+  }
   return (
     <Button
       variant={variant}
@@ -51,9 +56,7 @@ export function ResendVerificationButton({ email, variant }: ResendVerificationB
       disabled={mutation.isPending || wait.seconds > 0}
       onClick={() => mutation.mutate({ body: { email } })}
     >
-      {wait.seconds > 0
-        ? t(($) => $.login.resendIn, { seconds: wait.seconds })
-        : t(($) => $.login.resendVerification)}
+      {label}
     </Button>
   )
 }

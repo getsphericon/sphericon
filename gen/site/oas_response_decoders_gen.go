@@ -2463,6 +2463,43 @@ func decodeSiteAuthResendVerificationResponse(resp *http.Response) (res *SiteAut
 				return res, errors.Wrap(err, "parse Verification-Next-Request-At header")
 			}
 		}
+		// Parse "Verification-Wait" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "Verification-Wait",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotVerificationWaitVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotVerificationWaitVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.VerificationWait.SetTo(wrapperDotVerificationWaitVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse Verification-Wait header")
+			}
+		}
 		return &wrapper, nil
 	}
 	// Convenient error response.
@@ -2798,6 +2835,43 @@ func decodeSiteAuthSignUpResponse(resp *http.Response) (res *SiteAuthSignUpAccep
 				return nil
 			}(); err != nil {
 				return res, errors.Wrap(err, "parse Verification-Next-Request-At header")
+			}
+		}
+		// Parse "Verification-Wait" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "Verification-Wait",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotVerificationWaitVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotVerificationWaitVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.VerificationWait.SetTo(wrapperDotVerificationWaitVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse Verification-Wait header")
 			}
 		}
 		return &wrapper, nil

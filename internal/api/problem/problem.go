@@ -20,6 +20,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/ogen-go/ogen/ogenerrors"
 
@@ -41,6 +42,9 @@ import (
 // CollectRetryAfter is the Retry-After (seconds) of a /collect 503: long enough for a restarting
 // database to come back, short enough that a client's events stay fresh.
 const CollectRetryAfter = "5"
+
+// VerificationWaitBudget is the Verification-Wait header value for the exhausted address budget.
+const VerificationWaitBudget = "budget"
 
 // Error is a handler's answer that no refusal kind gives (the 410 of an expired confirmation
 // link): its status and its detail. A refusal a
@@ -120,8 +124,11 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 				p.RetryAfter = siteapi.NewOptInt32(narrow.Int32(secs))
 			}
 		}
-		if timedRefusal && wait.ReportDeadline {
-			p.NextRequestAt = siteapi.NewOptDateTime(wait.At.Add(wait.Wait))
+		if ex != nil && timedRefusal && wait.Policy == ratelimit.PolicyVerificationAddress {
+			ex.w.Header().Set("Verification-Next-Request-At", wait.At.Add(wait.Wait).Format(time.RFC3339Nano))
+			if wait.BudgetExhausted {
+				ex.w.Header().Set("Verification-Wait", VerificationWaitBudget)
+			}
 		}
 		return http.StatusTooManyRequests, p
 	}

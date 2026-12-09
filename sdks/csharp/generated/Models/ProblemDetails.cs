@@ -127,12 +127,6 @@ namespace Sphericon.Generated.Models
 #endif
         /// <summary>The primary error message.</summary>
         public override string Message { get => base.Message; }
-        /// <summary>The address&apos;s next available verification mail request time on a Sign-up or resend refusal (ADR 0223)</summary>
-        public DateTimeOffset? NextRequestAt
-        {
-            get { return BackingStore?.Get<DateTimeOffset?>("nextRequestAt"); }
-            set { BackingStore?.Set("nextRequestAt", value); }
-        }
         /// <summary>Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait</summary>
         public int? RetryAfter
         {
@@ -242,7 +236,6 @@ namespace Sphericon.Generated.Models
                 { "fields", n => { Fields = n.GetObjectValue<global::Sphericon.Generated.Models.ProblemDetails_fields>(global::Sphericon.Generated.Models.ProblemDetails_fields.CreateFromDiscriminatorValue); } },
                 { "form", n => { Form = n.GetStringValue(); } },
                 { "instance", n => { Instance = n.GetStringValue(); } },
-                { "nextRequestAt", n => { NextRequestAt = n.GetDateTimeOffsetValue(); } },
                 { "retryAfter", n => { RetryAfter = n.GetIntValue(); } },
                 { "status", n => { Status = n.GetIntValue(); } },
                 { "title", n => { Title = n.GetStringValue(); } },
@@ -265,7 +258,6 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProblemDetails_fields>("fields", Fields);
             writer.WriteStringValue("form", Form);
             writer.WriteStringValue("instance", Instance);
-            writer.WriteDateTimeOffsetValue("nextRequestAt", NextRequestAt);
             writer.WriteIntValue("retryAfter", RetryAfter);
             writer.WriteIntValue("status", Status);
             writer.WriteStringValue("title", Title);

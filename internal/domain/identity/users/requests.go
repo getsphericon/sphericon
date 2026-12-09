@@ -4,7 +4,6 @@ import (
 	"context"
 	"log/slog"
 	"strings"
-	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -63,22 +62,22 @@ func (r *Requests) PasswordReset(ctx context.Context, typed string) error {
 // Sign-up browser whose cookie value is browser ("" for none; then the link asks for a password).
 // Every address takes a slot of the Sign-up's budget (ADR 0223). A refused request
 // queues no mail. Of accepted requests, only those for an Unverified User deliver mail.
-func (r *Requests) Verification(ctx context.Context, typed, browser string) (time.Time, error) {
+func (r *Requests) Verification(ctx context.Context, typed, browser string) (throttle.VerificationSchedule, error) {
 	email := strings.TrimSpace(typed)
-	nextRequestAt, err := r.attempts.TakeVerification(ctx, email)
+	schedule, err := r.attempts.TakeVerification(ctx, email)
 	if err != nil {
-		return time.Time{}, err
+		return throttle.VerificationSchedule{}, err
 	}
 	u, found, err := r.holder(ctx, email)
 	if err != nil {
-		return time.Time{}, err
+		return throttle.VerificationSchedule{}, err
 	}
 	request := &events.LinkRequested{Action: events.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(browser)}
 	if found {
 		request.UserID, request.Email, request.Deliver = u.ID, u.Email, u.EmailVerifiedAt == nil
 	}
 	r.publish(ctx, request)
-	return nextRequestAt, nil
+	return schedule, nil
 }
 
 // EmailChangeInput is a User's ask to change their login address: the new address as typed and

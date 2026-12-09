@@ -25,7 +25,8 @@ import { zSiteSignUpInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import {
   useVerificationMailWait,
-  verificationNextRequestAt,
+  verificationMailWait,
+  VerificationMailWaitRefusal,
 } from '../../hooks/useVerificationMailWait.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
@@ -107,6 +108,7 @@ export function SignUpPage() {
       <QueryBoundary fallback={<Loader />} errorTitle={t(($) => $.signUp.errorTitle)}>
         <SignUpForm
           email={editedAddress}
+          verificationRequired={!usableAtOnce}
           onSignedUp={(email) => {
             if (usableAtOnce) {
               setCreated(true)
@@ -123,7 +125,15 @@ export function SignUpPage() {
 }
 
 // The form, with a box for each Sign-up item in effect (ADR 0062): its answers start unticked.
-function SignUpForm({ email, onSignedUp }: { email: string; onSignedUp: (email: string) => void }) {
+function SignUpForm({
+  email,
+  verificationRequired,
+  onSignedUp,
+}: {
+  email: string
+  verificationRequired: boolean
+  onSignedUp: (email: string) => void
+}) {
   const { t } = useTranslation()
   const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
   // The confirmation must repeat the password. It is checked with the form, so a change of the
@@ -151,30 +161,35 @@ function SignUpForm({ email, onSignedUp }: { email: string; onSignedUp: (email: 
   const mutation = useResourceMutation({
     mutation: {
       ...siteAuthSignUpMutation(),
-      mutationFn: async (options) => {
-        const { response } = await siteAuthSignUp({ ...options, throwOnError: true })
-        return verificationNextRequestAt(response)
-      },
+      mutationFn: async (options) => verificationMailWait(await siteAuthSignUp(options)),
     },
     errorTitle: t(($) => $.signUp.errorTitle),
     form,
-    onDone: (nextRequestAt, variables) => {
-      if (nextRequestAt) {
-        wait.remember(nextRequestAt)
+    onDone: (nextWait, variables) => {
+      if (nextWait) {
+        wait.remember(variables.body.email, nextWait)
       }
       onSignedUp(variables.body.email)
     },
-    handleError: (error) => {
-      if (!error.nextRequestAt) {
+    handleError: (error, variables) => {
+      if (!(error instanceof VerificationMailWaitRefusal)) {
         return false
       }
-      wait.remember(error.nextRequestAt)
+      wait.remember(variables.body.email, error.wait)
       return true
     },
   })
+  const waiting = verificationRequired && wait.seconds > 0
+  let label = t(($) => $.signUp.submitButton)
+  if (waiting) {
+    label = wait.localDeadline
+      ? t(($) => $.signUp.signUpAt, { time: wait.localDeadline })
+      : t(($) => $.signUp.signUpIn, { seconds: wait.seconds })
+  }
+
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: SignUpValues) {
-    if (wait.seconds > 0) {
+    if (waiting) {
       return
     }
     try {
@@ -220,10 +235,8 @@ function SignUpForm({ email, onSignedUp }: { email: string; onSignedUp: (email: 
           <AnchorLink to={loginRoute.to} size="sm">
             {t(($) => $.signUp.loginLink)}
           </AnchorLink>
-          <Button type="submit" disabled={wait.seconds > 0} loading={mutation.isPending}>
-            {wait.seconds > 0
-              ? t(($) => $.signUp.signUpIn, { seconds: wait.seconds })
-              : t(($) => $.signUp.submitButton)}
+          <Button type="submit" disabled={waiting} loading={mutation.isPending}>
+            {label}
           </Button>
         </Group>
       </Stack>

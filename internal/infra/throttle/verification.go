@@ -15,9 +15,15 @@ import (
 
 const verificationInterval = time.Minute
 
+// VerificationSchedule describes when the address can ask for another verification email.
+type VerificationSchedule struct {
+	NextRequestAt   time.Time
+	BudgetExhausted bool
+}
+
 // TakeVerification grants a Sign-up or resend request and returns when the address can request
 // verification mail again (ADR 0223). A zero configured budget disables the hour wait only.
-func (a *Attempts) TakeVerification(ctx context.Context, address string) (time.Time, error) {
+func (a *Attempts) TakeVerification(ctx context.Context, address string) (VerificationSchedule, error) {
 	rule := a.rules[KindSignUp]
 	key := emailcase.Of(address)
 	now := a.now().UTC().Truncate(time.Microsecond)
@@ -35,7 +41,7 @@ func (a *Attempts) TakeVerification(ctx context.Context, address string) (time.T
 
 	tx, err := a.ent.Tx(ctx)
 	if err != nil {
-		return time.Time{}, err
+		return VerificationSchedule{}, err
 	}
 	defer func() { _ = tx.Rollback() }()
 
@@ -61,28 +67,29 @@ func (a *Attempts) TakeVerification(ctx context.Context, address string) (time.T
 		).ID(ctx)
 	refused := errors.Is(err, stdsql.ErrNoRows)
 	if err != nil && !refused {
-		return time.Time{}, err
+		return VerificationSchedule{}, err
 	}
 	current, err := tx.AuthAttempt.Query().
 		Where(authattempt.Email(key), authattempt.KindEQ(KindSignUp)).
 		Only(ctx)
 	if err != nil {
-		return time.Time{}, err
+		return VerificationSchedule{}, err
 	}
 	if err := tx.Commit(); err != nil {
-		return time.Time{}, err
+		return VerificationSchedule{}, err
 	}
 
 	wait, limit := verificationInterval, 1
-	if rule.Threshold > 0 && current.Failures >= rule.Threshold {
+	exhausted := rule.Threshold > 0 && current.Failures >= rule.Threshold
+	if exhausted {
 		wait, limit = rule.Window, rule.Threshold
 	}
 	next := current.LastAttemptAt.UTC().Add(wait)
 	if refused {
-		return time.Time{}, &ratelimit.WaitError{
-			Policy: ratelimit.PolicyVerificationAddress, At: now, ReportDeadline: true,
+		return VerificationSchedule{}, &ratelimit.WaitError{
+			Policy: ratelimit.PolicyVerificationAddress, At: now, BudgetExhausted: exhausted,
 			Wait: next.Sub(now), Limit: limit,
 		}
 	}
-	return next, nil
+	return VerificationSchedule{NextRequestAt: next, BudgetExhausted: exhausted}, nil
 }

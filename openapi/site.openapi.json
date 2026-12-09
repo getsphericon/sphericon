@@ -427,7 +427,7 @@
     "/auth/resend-verification": {
       "post": {
         "operationId": "SiteAuth_resendVerification",
-        "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Uses Sign-up's address wait\n(ADR 0223) and its own per-IP limit.",
+        "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Uses Sign-up's address wait\n(ADR 0223) and its own per-IP limit. An address wait returns 429, Retry-After,\nand the same Verification-Next-Request-At and optional Verification-Wait headers\nas the accepted response.",
         "parameters": [
           {
             "name": "SIGN_UP_BROWSER",
@@ -447,6 +447,13 @@
               "Verification-Next-Request-At": {
                 "required": true,
                 "description": "The next verification mail request time in RFC 3339",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Verification-Wait": {
+                "required": false,
+                "description": "Set to \"budget\" when the address has an hour wait",
                 "schema": {
                   "type": "string"
                 }
@@ -567,7 +574,7 @@
     "/auth/sign-up": {
       "post": {
         "operationId": "SiteAuth_signUp",
-        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(422 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. Sign-up is open on every Instance (ADR 0063).",
+        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). An address wait refuses the request with 429, Retry-After, and the\nsame Verification-Next-Request-At and optional Verification-Wait headers as the\naccepted response. The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(422 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. Sign-up is open on every Instance (ADR 0063).",
         "parameters": [],
         "responses": {
           "202": {
@@ -583,6 +590,13 @@
               "Verification-Next-Request-At": {
                 "required": false,
                 "description": "The next verification mail request time in RFC 3339, absent when verification is off",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Verification-Wait": {
+                "required": false,
+                "description": "Set to \"budget\" when the address has an hour wait",
                 "schema": {
                   "type": "string"
                 }
@@ -22244,11 +22258,6 @@
             "type": "integer",
             "format": "int32",
             "description": "Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait"
-          },
-          "nextRequestAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "The address's next available verification mail request time on a Sign-up or resend refusal (ADR 0223)"
           },
           "debug": {
             "allOf": [

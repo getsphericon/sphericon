@@ -808,11 +808,6 @@
             "format": "int32",
             "description": "Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait"
           },
-          "nextRequestAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "The address's next available verification mail request time on a Sign-up or resend refusal (ADR 0223)"
-          },
           "debug": {
             "allOf": [
               {

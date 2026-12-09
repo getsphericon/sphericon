@@ -125,8 +125,8 @@ func WithRateLimits(limits config.RateLimits) AttemptsOption {
 		a.rules[KindLogin] = LoginRule(limits.LoginFailures)
 		a.rules[KindStaffLogin] = LoginRule(limits.LoginFailures)
 		a.rules[KindPasswordReset] = ResetRule(limits.ForgotAddress)
-		// The notice to the owner of a Taken address (ADR 0031) shares the reset budget:
-		// one limit for every mail a stranger can make us send to an address.
+		// These separate address budgets have the same configured size. Sign-up and verification
+		// resend share KindSignUp, including the notice to the owner of a Verified address.
 		a.rules[KindSignUp] = ResetRule(limits.ForgotAddress)
 		a.rules[KindEmailChange] = ResetRule(limits.ForgotAddress)
 	}

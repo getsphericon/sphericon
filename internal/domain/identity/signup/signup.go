@@ -6,13 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -31,13 +31,13 @@ type SignUpInput struct {
 type SignUpResult struct {
 	// Browser is the random value of the Sign-up browser's cookie, for a Sign-up that a
 	// verification link follows; empty otherwise. Its hash is what the link carries.
-	Browser       string
-	NextRequestAt time.Time
+	Browser      string
+	Verification throttle.VerificationSchedule
 }
 
 // Budget schedules verification mail by address (ADR 0223).
 type Budget interface {
-	TakeVerification(ctx context.Context, address string) (nextRequestAt time.Time, err error)
+	TakeVerification(ctx context.Context, address string) (throttle.VerificationSchedule, error)
 }
 
 // SignUpConfig is what a Sign-up needs besides the modules and the password hasher.
@@ -84,7 +84,7 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 		return m.signUpVerified(ctx, users.NewUser{Name: name, Email: email, SurveyDue: m.surveyDue(), Consents: consents}, in.Password)
 	}
 
-	nextRequestAt, err := cfg.Budget.TakeVerification(ctx, email)
+	schedule, err := cfg.Budget.TakeVerification(ctx, email)
 	if err != nil {
 		return SignUpResult{}, err
 	}
@@ -113,7 +113,7 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	if err := m.bus.Publish(ctx, request); err != nil {
 		slog.WarnContext(ctx, "signup: request not published", "event", request.EventName(), "error", err)
 	}
-	return SignUpResult{Browser: browser, NextRequestAt: nextRequestAt}, nil
+	return SignUpResult{Browser: browser, Verification: schedule}, nil
 }
 
 // surveyDue reports whether a new User owes the Sign-up survey (SignUpConfig.SurveyDue); a

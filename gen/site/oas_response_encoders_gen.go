@@ -380,7 +380,7 @@ func encodeSiteAuthLogoutResponse(response *SiteAuthLogoutNoContent, w http.Resp
 }
 
 func encodeSiteAuthResendVerificationResponse(response *SiteAuthResendVerificationAccepted, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Verification-Next-Request-At")
+	w.Header().Set("Access-Control-Expose-Headers", "Verification-Next-Request-At,Verification-Wait")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -394,6 +394,21 @@ func encodeSiteAuthResendVerificationResponse(response *SiteAuthResendVerificati
 				return e.EncodeValue(conv.StringToString(response.VerificationNextRequestAt))
 			}); err != nil {
 				return errors.Wrap(err, "encode Verification-Next-Request-At header")
+			}
+		}
+		// Encode "Verification-Wait" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Verification-Wait",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.VerificationWait.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode Verification-Wait header")
 			}
 		}
 	}
@@ -442,7 +457,7 @@ func encodeSiteAuthSecondFactorResponse(response *SiteLoginResultHeaders, w http
 }
 
 func encodeSiteAuthSignUpResponse(response *SiteAuthSignUpAccepted, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie,Verification-Next-Request-At")
+	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie,Verification-Next-Request-At,Verification-Wait")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -474,6 +489,21 @@ func encodeSiteAuthSignUpResponse(response *SiteAuthSignUpAccepted, w http.Respo
 				return nil
 			}); err != nil {
 				return errors.Wrap(err, "encode Verification-Next-Request-At header")
+			}
+		}
+		// Encode "Verification-Wait" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Verification-Wait",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.VerificationWait.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode Verification-Wait header")
 			}
 		}
 	}

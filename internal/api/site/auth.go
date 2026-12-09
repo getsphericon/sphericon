@@ -5,6 +5,7 @@ import (
 	"time"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 )
 
@@ -19,7 +20,10 @@ func (h *Handlers) SiteAuthSignUp(ctx context.Context, req *siteapi.SiteSignUpIn
 	}
 	accepted := &siteapi.SiteAuthSignUpAccepted{}
 	if res.Browser != "" {
-		accepted.VerificationNextRequestAt = siteapi.NewOptString(res.NextRequestAt.Format(time.RFC3339Nano))
+		accepted.VerificationNextRequestAt = siteapi.NewOptString(res.Verification.NextRequestAt.Format(time.RFC3339Nano))
+		if res.Verification.BudgetExhausted {
+			accepted.VerificationWait = siteapi.NewOptString(problem.VerificationWaitBudget)
+		}
 		accepted.SetCookie = siteapi.NewOptString(h.sessions.SignUpBrowser(res.Browser, users.VerificationLinkTTL).String())
 	}
 	return accepted, nil
@@ -32,9 +36,13 @@ func (h *Handlers) SiteAuthSignUp(ctx context.Context, req *siteapi.SiteSignUpIn
 // browser cookie is SameSite=Strict: the browser withholds it on the cross-site click from the
 // mail, but sends it on the page's own request that follows (same site), which carries the token.
 func (h *Handlers) SiteAuthResendVerification(ctx context.Context, req *siteapi.SiteResendVerificationInput, params siteapi.SiteAuthResendVerificationParams) (*siteapi.SiteAuthResendVerificationAccepted, error) {
-	nextRequestAt, err := h.requests.Verification(ctx, string(req.Email), params.SIGNUPBROWSER.Or(""))
+	schedule, err := h.requests.Verification(ctx, string(req.Email), params.SIGNUPBROWSER.Or(""))
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteAuthResendVerificationAccepted{VerificationNextRequestAt: nextRequestAt.Format(time.RFC3339Nano)}, nil
+	accepted := &siteapi.SiteAuthResendVerificationAccepted{VerificationNextRequestAt: schedule.NextRequestAt.Format(time.RFC3339Nano)}
+	if schedule.BudgetExhausted {
+		accepted.VerificationWait = siteapi.NewOptString(problem.VerificationWaitBudget)
+	}
+	return accepted, nil
 }

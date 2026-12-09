@@ -2085,6 +2085,7 @@ export default interface Resources {
       "forgotPasswordLink": "Forgot password?",
       "passkeyButton": "Use a passkey",
       "passwordLabel": "Password",
+      "resendAt": "Resend at {{time}}",
       "resendErrorTitle": "Could not send verification email",
       "resendIn": "Resend in {{seconds, number}}s",
       "resendSuccess": "Verification email request accepted",
@@ -3420,6 +3421,7 @@ export default interface Resources {
       "passwordLabel": "Password",
       "readItem": "Read the {{title}}",
       "signInLink": "Sign in",
+      "signUpAt": "Sign up at {{time}}",
       "signUpIn": "Sign up in {{seconds}}s",
       "submitButton": "Sign up",
       "title": "Sign up"

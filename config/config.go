@@ -375,9 +375,9 @@ type RateLimits struct {
 	CollectIP int `env:"SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE" envDefault:"300"`
 	// Requests per minute per Service credential on the internal listener's service endpoints.
 	ServicePerMinute int `env:"SPHERICON_RATE_LIMIT_SERVICE_PER_MINUTE" envDefault:"600"`
-	// Mails one address may be sent per hour by each of forgot-password, registration and an
-	// email-change request (ADR 0031). Over it the request is still answered `202` and nothing is
-	// sent, so the answer never tells whether the address has an account.
+	// Verification, password recovery and email change each have a separate hourly address budget
+	// of this size. An exhausted Sign-up and verification resend budget answers 429 with the next
+	// available time (ADR 0223). Password recovery and email change keep the silent 202 (ADR 0031).
 	ForgotAddress int `env:"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR" envDefault:"3"`
 	// Forgot-password requests per client IP per hour; over it `429`.
 	ForgotIP int `env:"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR" envDefault:"10"`

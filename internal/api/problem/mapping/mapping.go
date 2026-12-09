@@ -33,15 +33,10 @@ type Converter interface {
 	// goverter:enum:transform value
 	Code(source validation.Code) siteapi.ProblemCode
 
-	// goverter:ignore NextRequestAt
 	External(source *siteapi.ProblemDetails) externalapi.ProblemDetails
-	// goverter:ignore NextRequestAt
 	Collect(source *siteapi.ProblemDetails) collectapi.ProblemDetails
-	// goverter:ignore NextRequestAt
 	Staff(source *siteapi.ProblemDetails) staffapi.ProblemDetails
-	// goverter:ignore NextRequestAt
 	Staffee(source *siteapi.ProblemDetails) staffeeapi.ProblemDetails
-	// goverter:ignore NextRequestAt
 	Service(source *siteapi.ProblemDetails) serviceapi.ProblemDetails
 
 	// goverter:enum:transform value

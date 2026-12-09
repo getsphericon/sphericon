@@ -321,8 +321,8 @@ type WaitError struct {
 
 	Policy string
 	At     time.Time
-	// ReportDeadline includes the exact deadline in a response that displays it.
-	ReportDeadline bool
+	// BudgetExhausted distinguishes the verification address budget from its minute interval.
+	BudgetExhausted bool
 }
 
 func (e *WaitError) Error() string {
