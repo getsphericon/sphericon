@@ -95,7 +95,7 @@ export function LinkIdentitySection({ workspace }: { workspace: SiteWorkspaceRes
       <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.linkIdentity.description)}
       </Text>
-      <DataList>
+      <DataList labelWidth="max-content">
         <Setting
           label={t(($) => $.settings.linkIdentity.label)}
           value={
