@@ -4,7 +4,7 @@ import { IconEye } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { PHONE_WIDTH } from '../utils/previewWidth.ts'
+import { PHONE_WIDTH } from '../utils/messageWidth.ts'
 
 // The Preview of a message an SMS or a Telegram editor holds, unsaved, as the sample Contact would
 // read it on a phone: a button of the editor's row of actions, as email's Preview is

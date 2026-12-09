@@ -7,6 +7,7 @@ import type { SiteSmsBroadcastContent } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { channelTags, insertTag, NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
+import { MESSAGE_WIDTH } from '../../utils/messageWidth.ts'
 import { measureSms, smsLimitOf, tooLongForSms } from '../../utils/smsParts.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
@@ -46,7 +47,8 @@ export function SmsContentEditor({ value, onChange, bound = NOTHING_BOUND }: Pro
   }
 
   return (
-    <Stack gap="xs">
+    // As narrow as a message is drawn (MESSAGE_WIDTH), however wide the page around it.
+    <Stack gap="xs" maw={MESSAGE_WIDTH}>
       <Textarea
         ref={field}
         label={t(($) => $.smsEditor.textLabel)}
@@ -70,7 +72,7 @@ export function SmsContentEditor({ value, onChange, bound = NOTHING_BOUND }: Pro
         )}
         // The field grows with the text, so the whole message stays in sight, as Telegram's does.
         autosize
-        minRows={4}
+        minRows={6}
         value={value.text}
         onChange={(e) => onChange({ ...value, text: e.currentTarget.value })}
       />

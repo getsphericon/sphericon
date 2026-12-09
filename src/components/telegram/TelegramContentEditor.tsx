@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 
 import { channelTags, insertTag, NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
+import { MESSAGE_WIDTH } from '../../utils/messageWidth.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { TELEGRAM_MAX_BUTTONS, telegramLimit } from '../../utils/telegramContent.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
@@ -56,7 +57,8 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
     patch({ buttons: value.buttons.map((b, i) => (i === index ? { ...b, ...next } : b)) })
 
   return (
-    <Stack gap="sm">
+    // As narrow as Telegram draws a message (MESSAGE_WIDTH), however wide the page around it.
+    <Stack gap="sm" maw={MESSAGE_WIDTH}>
       <Stack gap="xs">
         <Textarea
           ref={field}
@@ -79,10 +81,10 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
               {input}
             </Stack>
           )}
-          // A message of up to 4,096 characters is written here: the field starts tall and grows with
-          // the text, so the whole message stays in sight, as email's sheet does.
+          // A message of up to 4,096 characters is written here, in a column as narrow as Telegram's:
+          // the field starts tall and grows with the text, so the whole message stays in sight.
           autosize
-          minRows={10}
+          minRows={16}
           value={value.text}
           error={
             over
