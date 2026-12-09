@@ -1,4 +1,4 @@
-import { useCountdown, useSessionStorage } from '@mantine/hooks'
+import { useCountdown, useLocalStorage } from '@mantine/hooks'
 
 import { parseDeadlineMillis } from '../utils/datetime.ts'
 import { useFormat } from './useFormat.ts'
@@ -48,10 +48,10 @@ function addressKey(email: string) {
   return `email:${email.trim().toLowerCase()}`
 }
 
-// Remember the server's deadlines by normalized address for this tab, including after a reload.
+// Remember the server's deadlines by normalized address when a notice is opened again or in another tab.
 export function useVerificationMailWait(email: string) {
   const { formatDateTime } = useFormat()
-  const [deadlines, setDeadlines] = useSessionStorage({
+  const [deadlines, setDeadlines] = useLocalStorage({
     key: 'verification-mail-deadlines',
     defaultValue: EMPTY,
     getInitialValueInEffect: false,

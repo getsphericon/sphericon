@@ -6,7 +6,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import type { AnyRoute } from '@tanstack/react-router'
+import type { AnyRoute, RouterHistory } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 
 import {
@@ -124,11 +124,13 @@ export async function renderWithRouter(
   return { screen, router }
 }
 
-// renderApp mounts the whole app at `path`: the real route tree with its guards and layouts, its
-// loaders and its pages on one tracked QueryClient, as src/main.tsx does.
-export async function renderApp(path: string) {
+// renderApp mounts the real route tree, guards and pages on a fresh QueryClient. Passing an
+// existing history starts a fresh app at the current entry, as a browser refresh does.
+export async function renderApp(entry: string | RouterHistory) {
   const queryClient = makeQueryClient()
-  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }))
+  const history =
+    typeof entry === 'string' ? createMemoryHistory({ initialEntries: [entry] }) : entry
+  const router = createAppRouter(queryClient, history)
   const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
   return { screen, router }
 }

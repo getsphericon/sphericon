@@ -8,6 +8,7 @@ import {
   handleSiteAuthSecondFactor,
   handleSitePasskeyLoginBegin,
   handleSitePasskeyLoginFinish,
+  handleSiteUserGetMe,
 } from '../../generated/site/msw.gen.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
@@ -17,7 +18,7 @@ import { problem } from '../../test/problem.ts'
 import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { secondsFromNow } from '../../utils/datetime.ts'
@@ -122,23 +123,10 @@ test('shows an error notification when login fails', async () => {
   expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 
-test('tells an unverified user to verify their email', async () => {
-  worker.use(
-    handleSiteAuthLogin(() =>
-      problem(403, { code: 'email_verification_required', detail: 'server detail' }),
-    ),
-  )
-  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await signInWithPassword(screen, 'user@example.com')
-
-  await expect.element(screen.getByText('Verify your email first')).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LOGIN.initialPath)
-})
-
-test('the verify-required refusal offers to send the link again to the typed address, then waits a minute', async () => {
+test('sign-in on a new device directs an unverified user to email verification', async () => {
   const resendBodies: unknown[] = []
   worker.use(
+    handleSiteUserGetMe(() => problem(401)),
     handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
     handleSiteAuthResendVerification(async ({ request }) => {
       resendBodies.push(await request.json())
@@ -148,13 +136,21 @@ test('the verify-required refusal offers to send the link again to the typed add
       })
     }),
   )
-  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen, router } = await renderApp(`/login?redirect=${encodeURIComponent(NEXT)}`)
 
   await signInWithPassword(screen, 'user@example.com')
-  await screen.getByRole('button', { name: 'Resend verification email' }).click()
+  await expect.poll(() => router.state.location.pathname).toBe('/sign-up/check-email')
+  await expect
+    .element(screen.getByRole('link', { name: 'Sign in', exact: true }))
+    .toHaveAttribute('href', '/login?redirect=%2Foauth%2Fconsent')
 
-  await expect.element(screen.getByText('Verification email request accepted')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
+  await screen.unmount()
+  const reopened = await renderApp(router.history)
+  await expect.element(reopened.screen.getByText(/user@example\.com/)).toBeVisible()
+  await expectAccessible()
+  expect(resendBodies).toEqual([])
+  await reopened.screen.getByRole('button', { name: 'Resend verification email' }).click()
+  await expect.element(reopened.screen.getByRole('button', { name: /^Resend in/ })).toBeDisabled()
   expect(resendBodies).toEqual([{ email: 'user@example.com' }])
 })
 
@@ -162,13 +158,14 @@ test('shows local time in the last minute of an exhausted budget from another br
   const deadline = '2026-03-01T15:02:00Z'
   const answer = Promise.withResolvers<Response>()
   worker.use(
+    handleSiteUserGetMe(() => problem(401)),
     handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
     handleSiteAuthResendVerification(async () => answer.promise),
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date('2026-03-01T15:01:20Z'))
   try {
-    const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+    const { screen } = await renderApp('/login')
     await signInWithPassword(screen, 'another@example.com')
     const resend = screen.getByRole('button', { name: 'Resend verification email' })
     await resend.click()
@@ -208,10 +205,11 @@ test('shows how long to wait when login is rate limited', async () => {
 
 test('shows a generic retry message when verification resend is rate limited by IP', async () => {
   worker.use(
+    handleSiteUserGetMe(() => problem(401)),
     handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
     handleSiteAuthResendVerification(() => problem(429, { retryAfter: 90 })),
   )
-  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+  const { screen } = await renderApp('/login')
 
   await signInWithPassword(screen, 'rate-limited@example.com')
   const resend = screen.getByRole('button', { name: 'Resend verification email' })

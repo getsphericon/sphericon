@@ -1,8 +1,8 @@
 // Package login is the Login, the first step of signing in (GLOSSARY "Login", ADR 0020), shared
 // by every surface that signs a person in with an address and a password: it consults the
 // throttle (ADR 0025), looks the account up and checks the password
-// against a decoy hash when there is none, applies the verification gate (ADR 0030),
-// counts a failure and mints the second-factor challenge. It returns one Result, or the
+// against a decoy hash when there is none, counts an invalid password, and applies the
+// verification gate (ADR 0030) before minting the second-factor challenge. It returns one Result, or the
 // refusal as its error (a validation sentinel every surface answers alike, review rule 15, and
 // a running delay as a *ratelimit.WaitError, which every surface answers 429),
 // and holds no database client: an adapter supplies the Store, the throttle's counter, the
@@ -14,9 +14,10 @@
 //     address's delay runs (else guessing until one attempt succeeds would skip it);
 //  2. the password is always hashed, against a decoy for an unknown address, so the
 //     answer's time does not say which addresses exist;
-//  3. the gate precedes the failure count and the challenge, and counts nothing;
-//  4. an error from counting a failure refuses the attempt (a broken counter never lets
-//     guessing through);
+//  3. invalid credentials are refused and count as a failure. An error from counting the
+//     failure refuses the attempt (a broken counter never lets guessing through);
+//  4. a correct password reaches the verification gate before a challenge can be minted.
+//     The gate's refusal does not count as a failed login;
 //  5. the password step resets the counter only when no second factor follows: the
 //     second step resets it, else knowing the password would buy a fresh round of code
 //     guesses on every sign-in;
@@ -160,9 +161,8 @@ type Config[P any] struct {
 	// hasher the stored passwords were made with, so the check costs the same.
 	Passwords *credentials.Hasher
 	// Gate, when set, is the refusal of an account that may not sign in yet (an Unverified
-	// User, ADR 0030), in its owner's words, and nil for one that may. It is consulted for every
-	// known account, before the password result is acted on: the password step returns its
-	// refusal, counting nothing and minting no challenge.
+	// User, ADR 0030), in its owner's words, and nil for one that may. The password step
+	// consults it after the password is proven and before minting a challenge or authenticating.
 	Gate func(P) error
 	// Challenge mints the second step's token for an account with a second factor.
 	Challenge func(ctx context.Context, principal P) (string, error)
@@ -237,8 +237,8 @@ func (m *Module[P]) throttle(ctx context.Context, address string) error {
 }
 
 // Password runs the first step for an address and a password as typed. A refusal is its
-// error: the running delay (*ratelimit.WaitError), users.ErrEmailNotVerified for a gated
-// account, ErrInvalidCredentials otherwise.
+// error: the running delay (*ratelimit.WaitError), ErrInvalidCredentials for an unknown
+// account or wrong password, or users.ErrEmailNotVerified for a proven password on a gated account.
 func (m *Module[P]) Password(ctx context.Context, address, password string) (Result[P], error) {
 	if err := m.throttle(ctx, address); err != nil {
 		return Result[P]{}, err
@@ -250,16 +250,16 @@ func (m *Module[P]) Password(ctx context.Context, address, password string) (Res
 	}
 	ok := m.verify(acc.PasswordHash, password)
 
-	if found && m.cfg.Gate != nil {
-		if err := m.cfg.Gate(acc.Principal); err != nil {
-			return Result[P]{}, err
-		}
-	}
 	if !found || !ok {
 		if err := m.cfg.Throttle.RecordFailure(ctx, address); err != nil {
 			return Result[P]{}, err
 		}
 		return Result[P]{}, ErrInvalidCredentials
+	}
+	if m.cfg.Gate != nil {
+		if err := m.cfg.Gate(acc.Principal); err != nil {
+			return Result[P]{}, err
+		}
 	}
 	if acc.SecondFactor {
 		challenge, err := m.cfg.Challenge(ctx, acc.Principal)

@@ -69,9 +69,9 @@ export const siteAuthForgotPassword = <ThrowOnError extends boolean = false>(opt
  * a short-lived single-use challenge for the second step and no cookie (ADR
  * 0020). Unknown email and wrong password answer the same 401; failures feed the
  * Login throttle, which answers 429 even for a correct password while its delay
- * runs (ADR 0025). Only a started session resets the throttle's counter. An
- * Unverified User (ADR 0030) answers 403 with code `email_verification_required`
- * before any password check or second-factor challenge, and no session.
+ * runs (ADR 0025). Only a started session resets the throttle's counter. A correct
+ * password for an Unverified User (ADR 0030) gets 403 with code
+ * `email_verification_required`, with no challenge or session.
  */
 export const siteAuthLogin = <ThrowOnError extends boolean = false>(options: Options<SiteAuthLoginData, ThrowOnError>): RequestResult<SiteAuthLoginResponses, SiteAuthLoginErrors, ThrowOnError> => (options.client ?? client).post<SiteAuthLoginResponses, SiteAuthLoginErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

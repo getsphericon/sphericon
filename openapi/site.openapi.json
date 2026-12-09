@@ -241,7 +241,7 @@
     "/auth/login": {
       "post": {
         "operationId": "SiteAuth_login",
-        "description": "Check the password. A User without a Second factor gets a session (outcome\n`session`, the JWT cookie set here); a User with one gets outcome `challenge`,\na short-lived single-use challenge for the second step and no cookie (ADR\n0020). Unknown email and wrong password answer the same 401; failures feed the\nLogin throttle, which answers 429 even for a correct password while its delay\nruns (ADR 0025). Only a started session resets the throttle's counter. An\nUnverified User (ADR 0030) answers 403 with code `email_verification_required`\nbefore any password check or second-factor challenge, and no session.",
+        "description": "Check the password. A User without a Second factor gets a session (outcome\n`session`, the JWT cookie set here); a User with one gets outcome `challenge`,\na short-lived single-use challenge for the second step and no cookie (ADR\n0020). Unknown email and wrong password answer the same 401; failures feed the\nLogin throttle, which answers 429 even for a correct password while its delay\nruns (ADR 0025). Only a started session resets the throttle's counter. A correct\npassword for an Unverified User (ADR 0030) gets 403 with code\n`email_verification_required`, with no challenge or session.",
         "parameters": [],
         "responses": {
           "200": {

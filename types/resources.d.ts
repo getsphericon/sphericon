@@ -1972,8 +1972,9 @@ export default interface Resources {
       "backToLogin": "Back to sign in",
       "description": "Enter your email and we'll send you a reset link",
       "emailLabel": "Email",
+      "enterAnotherAddress": "Enter another email address",
       "submitButton": "Send reset link",
-      "successBody": "If an account exists for that address, we've sent a password reset link",
+      "successBody": "Check your inbox for a password reset link if you have an account at the address you entered",
       "successTitle": "Check your email",
       "title": "Reset your password"
     },
@@ -2097,7 +2098,7 @@ export default interface Resources {
       "submitButton": "Sign in",
       "title": "Sign in",
       "verifyButton": "Verify",
-      "verifyRequiredMessage": "Follow the link we emailed you to confirm your address and set your password, then sign in",
+      "verifyRequiredMessage": "Open the verification link for {{email}} to finish signing in",
       "verifyRequiredTitle": "Verify your email first"
     },
     "mailboxProviders": {
