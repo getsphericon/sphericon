@@ -64,9 +64,9 @@ type HTTPSource struct {
 	client *http.Client
 }
 
-// NewHTTPSource is the source of the composition root: Apple's published URL.
-func NewHTTPSource() *HTTPSource {
-	return &HTTPSource{url: RangesURL, client: &http.Client{Transport: otelhttp.NewTransport(nil), Timeout: 2 * time.Minute}}
+// NewHTTPSource builds an HTTP source for the published Private Relay ranges.
+func NewHTTPSource(url string) *HTTPSource {
+	return &HTTPSource{url: url, client: &http.Client{Transport: otelhttp.NewTransport(nil), Timeout: 2 * time.Minute}}
 }
 
 // Fetch implements Source.

@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/XSAM/otelsql"
-	"github.com/exaring/otelpgx"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
@@ -40,8 +39,7 @@ func openTracedSQLDB(url string) (*sql.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	// The default tracer records statement text. Recording query arguments requires opting in.
-	cfg.Tracer = otelpgx.NewTracer()
+	cfg.Tracer = newQueryTracer()
 	return stdlib.OpenDB(*cfg), nil
 }
 
@@ -67,7 +65,7 @@ func OpenRiverListener(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	if err != nil {
 		return nil, err
 	}
-	cfg.ConnConfig.Tracer = otelpgx.NewTracer()
+	cfg.ConnConfig.Tracer = newQueryTracer()
 	cfg.MaxConns = 1
 	return pgxpool.NewWithConfig(ctx, cfg)
 }

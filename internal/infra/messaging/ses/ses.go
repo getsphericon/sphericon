@@ -20,8 +20,10 @@ import (
 	"time"
 
 	"github.com/aws/smithy-go"
+	"github.com/aws/smithy-go/metrics/smithyotelmetrics"
 	"github.com/samber/lo"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws"
+	"go.opentelemetry.io/otel"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/retry"
@@ -343,10 +345,11 @@ func (s *sender) client() *sesv2.Client {
 		o.Retryables = slices.Insert(o.Retryables, 0, retry.IsErrorRetryable(retry.IsErrorRetryableFunc(noRetryOnThrottle)))
 	})
 	opts := sesv2.Options{
-		Region:      s.cfg.Region,
-		Credentials: credentials.NewStaticCredentialsProvider(s.cfg.AccessKeyID, s.cfg.SecretAccessKey, ""),
-		HTTPClient:  s.http,
-		Retryer:     retryer,
+		Region:        s.cfg.Region,
+		Credentials:   credentials.NewStaticCredentialsProvider(s.cfg.AccessKeyID, s.cfg.SecretAccessKey, ""),
+		HTTPClient:    s.http,
+		Retryer:       retryer,
+		MeterProvider: smithyotelmetrics.Adapt(otel.GetMeterProvider()),
 	}
 	if s.cfg.Endpoint != "" {
 		opts.BaseEndpoint = aws.String(s.cfg.Endpoint)

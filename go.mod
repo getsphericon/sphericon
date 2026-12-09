@@ -12,6 +12,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.9
 	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.80.4
 	github.com/aws/smithy-go v1.29.0
+	github.com/aws/smithy-go/metrics/smithyotelmetrics v1.0.43
 	github.com/bojanz/address v1.4.2
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/coreos/go-oidc/v3 v3.22.0

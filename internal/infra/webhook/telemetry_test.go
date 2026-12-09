@@ -34,9 +34,10 @@ func TestAllowlistedWebhookTracesDeliveryWithoutRecordingItsURL(t *testing.T) {
 	ctx, parent := tp.Tracer("test").Start(t.Context(), "deliver webhook")
 	t.Cleanup(func() { parent.End() })
 
-	var header, query string
+	type request struct{ header, query string }
+	received := make(chan request, 1)
 	srv, allow := receiver(t, func(w http.ResponseWriter, r *http.Request) {
-		header, query = r.Header.Get("Traceparent"), r.URL.RawQuery
+		received <- request{header: r.Header.Get("Traceparent"), query: r.URL.RawQuery}
 		w.WriteHeader(http.StatusAccepted)
 	})
 	client := webhook.NewClientAllowing(2*time.Second, allow)
@@ -44,15 +45,17 @@ func TestAllowlistedWebhookTracesDeliveryWithoutRecordingItsURL(t *testing.T) {
 	err := webhook.Post(ctx, client, webhook.Call{URL: srv.URL + "/hook?" + queryOnWire, Body: []byte("{}")})
 	require.NoError(t, err)
 
-	remote := trace.SpanContextFromContext(propagation.TraceContext{}.Extract(ctx, propagation.MapCarrier{"traceparent": header}))
+	hit := testhelper.Receive(t, received, "the webhook receiver received the delivery")
+	remote := trace.SpanContextFromContext(propagation.TraceContext{}.Extract(ctx, propagation.MapCarrier{"traceparent": hit.header}))
 	clientSpan, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
 		return span.SpanContext().WithRemote(true).Equal(remote)
 	})
 	require.True(t, ok, "the received traceparent identifies a completed client span")
 	assert.Equal(t, trace.SpanKindClient, clientSpan.SpanKind())
 	assert.Equal(t, parent.SpanContext(), clientSpan.Parent())
-	assert.Equal(t, queryOnWire, query)
-	assert.False(t, lo.ContainsBy(clientSpan.Attributes(), func(a attribute.KeyValue) bool { return a.Key == "url.full" }))
+	assert.Equal(t, queryOnWire, hit.query)
+	hasURL := lo.ContainsBy(clientSpan.Attributes(), func(a attribute.KeyValue) bool { return a.Key == "url.full" })
+	assert.False(t, hasURL)
 
 	var metrics metricdata.ResourceMetrics
 	require.NoError(t, reader.Collect(ctx, &metrics))
@@ -60,9 +63,10 @@ func TestAllowlistedWebhookTracesDeliveryWithoutRecordingItsURL(t *testing.T) {
 		return scope.Scope.Name == otelhttp.ScopeName
 	})
 	require.True(t, ok, "the HTTP client records metrics under the otelhttp scope")
-	assert.True(t, lo.ContainsBy(httpMetrics.Metrics, func(m metricdata.Metrics) bool {
+	hasDuration := lo.ContainsBy(httpMetrics.Metrics, func(m metricdata.Metrics) bool {
 		return m.Name == "http.client.request.duration"
-	}))
+	})
+	assert.True(t, hasDuration)
 }
 
 func TestGuardedWebhookTracesRefusedDialWithoutRecordingItsURL(t *testing.T) {
@@ -82,5 +86,6 @@ func TestGuardedWebhookTracesRefusedDialWithoutRecordingItsURL(t *testing.T) {
 	require.True(t, ok, "the guarded dial produced a client span")
 	assert.Equal(t, codes.Error, span.Status().Code)
 	assert.Empty(t, span.Status().Description)
-	assert.False(t, lo.ContainsBy(span.Attributes(), func(a attribute.KeyValue) bool { return a.Key == "url.full" }))
+	hasURL := lo.ContainsBy(span.Attributes(), func(a attribute.KeyValue) bool { return a.Key == "url.full" })
+	assert.False(t, hasURL)
 }

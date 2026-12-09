@@ -56,11 +56,14 @@ func TestGetMeTracesTheBotRequestWithoutItsToken(t *testing.T) {
 	ctx, parent := tp.Tracer("test").Start(t.Context(), "read bot identity")
 	t.Cleanup(func() { parent.End() })
 
-	var remote trace.SpanContext
-	var path string
+	type request struct {
+		path   string
+		remote trace.SpanContext
+	}
+	received := make(chan request, 1)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		remote = trace.SpanContextFromContext(propagator.Extract(r.Context(), propagation.HeaderCarrier(r.Header)))
-		path = r.URL.Path
+		remote := trace.SpanContextFromContext(propagator.Extract(r.Context(), propagation.HeaderCarrier(r.Header)))
+		received <- request{path: r.URL.Path, remote: remote}
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"ok":true,"result":{"id":123456789,"is_bot":true,"first_name":"Test","username":"test_bot"}}`))
 	}))
@@ -70,12 +73,14 @@ func TestGetMeTracesTheBotRequestWithoutItsToken(t *testing.T) {
 	_, err = bot.GetMe(ctx)
 	require.NoError(t, err)
 
-	assert.Equal(t, "/bot"+token+"/getMe", path)
+	hit := testhelper.Receive(t, received, "Telegram received the bot lookup")
+	assert.Equal(t, "/bot"+token+"/getMe", hit.path)
 	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
-		return span.SpanContext().WithRemote(true).Equal(remote)
+		return span.SpanContext().WithRemote(true).Equal(hit.remote)
 	})
 	require.True(t, ok, "the received traceparent identifies a completed client span")
 	assert.Equal(t, trace.SpanKindClient, span.SpanKind())
 	assert.Equal(t, parent.SpanContext(), span.Parent())
-	assert.False(t, lo.ContainsBy(span.Attributes(), func(a attribute.KeyValue) bool { return a.Key == "url.full" }))
+	hasURL := lo.ContainsBy(span.Attributes(), func(a attribute.KeyValue) bool { return a.Key == "url.full" })
+	assert.False(t, hasURL)
 }

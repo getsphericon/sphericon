@@ -38,7 +38,8 @@ func TestRequestTracesItsTokenLookupWithoutArguments(t *testing.T) {
 	attrs := attribute.NewSet(query.Attributes()...)
 	_, hasArguments := attrs.Value("pgx.query.parameters")
 	assert.False(t, hasArguments)
-	assert.NotContains(t, attrs.Encoded(attribute.DefaultEncoder()), fixtures.ContractTokenPrefix)
+	encoded := attrs.Encoded(attribute.DefaultEncoder())
+	assert.NotContains(t, encoded, fixtures.ContractTokenPrefix)
 }
 
 type queryJobArgs struct{}

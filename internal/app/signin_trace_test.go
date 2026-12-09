@@ -45,14 +45,17 @@ func TestTheSignInClientTracesTheProviderExchange(t *testing.T) {
 		Subject: "583231", Login: "octo", Email: email, EmailVerified: true,
 	}))
 	require.NoError(t, err)
-	profile, err := providers.Complete(ctx, flow, callback.Query().Get("code"))
+	code := callback.Query().Get("code")
+	profile, err := providers.Complete(ctx, flow, code)
 	require.NoError(t, err)
 	assert.Equal(t, email, profile.Email)
 
 	spans := recorder.Ended()
-	for _, path := range []string{"/token", "/user", "/user/emails"} {
+	wantPaths := []string{"/token", "/user", "/user/emails"}
+	paths := make([]string, 0, len(wantPaths))
+	for range wantPaths {
 		hit := testhelper.Receive(t, received, "the sign-in provider received a request")
-		assert.Equal(t, path, hit.path)
+		paths = append(paths, hit.path)
 		span, ok := lo.Find(spans, func(span sdktrace.ReadOnlySpan) bool {
 			return span.SpanContext().WithRemote(true).Equal(hit.remote)
 		})
@@ -60,4 +63,44 @@ func TestTheSignInClientTracesTheProviderExchange(t *testing.T) {
 		assert.Equal(t, trace.SpanKindClient, span.SpanKind())
 		assert.Equal(t, parent.SpanContext(), span.Parent())
 	}
+	assert.ElementsMatch(t, wantPaths, paths)
+}
+
+func TestSharedGoogleSigningKeysAreFetchedOutsideTheCallbackTrace(t *testing.T) {
+	testhelper.IsolateOtel(t)
+	recorder := tracetest.NewSpanRecorder()
+	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+	propagator := propagation.TraceContext{}
+	otel.SetTracerProvider(tp)
+	otel.SetTextMapPropagator(propagator)
+	ctx, parent := tp.Tracer("test").Start(t.Context(), "Google callback")
+	t.Cleanup(func() { parent.End() })
+
+	keys := make(chan trace.SpanContext, 1)
+	fake := testhelper.NewFakeSignin(t, func(r *http.Request) {
+		if r.URL.Path == "/keys" {
+			keys <- trace.SpanContextFromContext(propagator.Extract(r.Context(), propagation.HeaderCarrier(r.Header)))
+		}
+	})
+	env := testhelper.Setup(t, testhelper.WithSignin(fake))
+	providers := testhelper.Module[*signinprovider.Providers](env)
+	redirect, flow, err := providers.Start("google", "/")
+	require.NoError(t, err)
+	const email = "alice@gmail.com"
+	callback, err := url.Parse(fake.Authorize(t, redirect, testhelper.SigninIdentity{
+		Subject: "583231", Email: email, EmailVerified: true,
+	}))
+	require.NoError(t, err)
+	code := callback.Query().Get("code")
+	profile, err := providers.Complete(ctx, flow, code)
+	require.NoError(t, err)
+	assert.Equal(t, email, profile.Email)
+
+	remote := testhelper.Receive(t, keys, "Google received the shared keys request")
+	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
+		return span.SpanContext().WithRemote(true).Equal(remote)
+	})
+	require.True(t, ok, "the received traceparent identifies a completed client span")
+	hasParent := span.Parent().IsValid()
+	assert.False(t, hasParent, "the shared fetch cannot belong to an individual callback")
 }

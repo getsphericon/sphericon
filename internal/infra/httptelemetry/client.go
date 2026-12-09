@@ -23,6 +23,15 @@ func NewPrivateURLTransport(base http.RoundTripper) http.RoundTripper {
 	return otelhttp.NewTransport(base, otelhttp.WithTracerProvider(privateURLProvider{}))
 }
 
+// NewPrivateDestinationTransport also omits the host and port from metrics for
+// a destination that can be set per Workspace.
+func NewPrivateDestinationTransport(base http.RoundTripper) http.RoundTripper {
+	return otelhttp.NewTransport(base,
+		otelhttp.WithTracerProvider(privateURLProvider{}),
+		otelhttp.WithMeterProvider(privateURLMeterProvider{otel.GetMeterProvider()}),
+	)
+}
+
 type privateURLProvider struct {
 	embedded.TracerProvider
 }

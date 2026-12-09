@@ -17,6 +17,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/propagation"
+	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
@@ -32,14 +34,13 @@ import (
 // sesAPI is an httptest stand-in for the SES v2 REST API; the provider's
 // Config.Endpoint override points the real aws-sdk client at it.
 type sesAPI struct {
-	srv         *httptest.Server
-	path        string
-	body        map[string]any
-	auth        string
-	host        string
-	token       string
-	traceparent string
-	hits        int
+	srv   *httptest.Server
+	path  string
+	body  map[string]any
+	auth  string
+	host  string
+	token string
+	hits  int
 }
 
 func newSESAPI(t *testing.T, status int, body string) *sesAPI {
@@ -64,7 +65,6 @@ func newSESAPIWithErrorType(t *testing.T, status int, errorType, body string) *s
 		api.auth = r.Header.Get("Authorization")
 		api.host = r.Host
 		api.token = r.Header.Get("X-Amz-Security-Token")
-		api.traceparent = r.Header.Get("Traceparent")
 		w.Header().Set("Content-Type", "application/json")
 		if errorType != "" {
 			w.Header().Set("X-Amzn-Errortype", errorType)
@@ -626,12 +626,21 @@ func TestSendTracesAndPropagatesTheSDKCall(t *testing.T) {
 	recorder := tracetest.NewSpanRecorder()
 	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
 	otel.SetTracerProvider(tp)
+	reader := sdkmetric.NewManualReader()
+	mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
+	otel.SetMeterProvider(mp)
 	otel.SetTextMapPropagator(propagation.TraceContext{})
 	ctx, parent := tp.Tracer("test").Start(t.Context(), "send system email")
 	t.Cleanup(func() { parent.End() })
 
-	api := newSESAPI(t, http.StatusOK, okBody)
-	_, err := build(t, api.srv.URL).Send(ctx, messaging.EmailMessage{
+	received := make(chan string, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		received <- r.Header.Get("Traceparent")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = fmt.Fprint(w, okBody)
+	}))
+	t.Cleanup(srv.Close)
+	_, err := build(t, srv.URL).Send(ctx, messaging.EmailMessage{
 		Unsigned: true,
 		To:       "rcpt@example.com",
 		Subject:  "Hello",
@@ -639,7 +648,8 @@ func TestSendTracesAndPropagatesTheSDKCall(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	remote := trace.SpanContextFromContext(propagation.TraceContext{}.Extract(ctx, propagation.MapCarrier{"traceparent": api.traceparent}))
+	header := testhelper.Receive(t, received, "SES received the send")
+	remote := trace.SpanContextFromContext(propagation.TraceContext{}.Extract(ctx, propagation.MapCarrier{"traceparent": header}))
 	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
 		return span.SpanContext().WithRemote(true).Equal(remote)
 	})
@@ -647,4 +657,14 @@ func TestSendTracesAndPropagatesTheSDKCall(t *testing.T) {
 	assert.Contains(t, span.Name(), "SendEmail")
 	assert.Equal(t, trace.SpanKindClient, span.SpanKind())
 	assert.Equal(t, parent.SpanContext(), span.Parent())
+
+	var metrics metricdata.ResourceMetrics
+	err = reader.Collect(ctx, &metrics)
+	require.NoError(t, err)
+	sdk, ok := lo.Find(metrics.ScopeMetrics, func(scope metricdata.ScopeMetrics) bool {
+		return scope.Scope.Name == "github.com/aws/aws-sdk-go-v2/service/sesv2"
+	})
+	require.True(t, ok, "SES records SDK metrics")
+	hasDuration := lo.ContainsBy(sdk.Metrics, func(metric metricdata.Metrics) bool { return metric.Name == "client.call.duration" })
+	assert.True(t, hasDuration)
 }

@@ -10,8 +10,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/propagation"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
@@ -32,10 +38,13 @@ type receiver struct {
 	at     []time.Time
 }
 
-func newReceiver(t *testing.T, status int) *receiver {
+func newReceiver(t *testing.T, status int, observe ...func(*http.Request)) *receiver {
 	t.Helper()
 	r := &receiver{}
 	r.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		for _, callback := range observe {
+			callback(req)
+		}
 		body, err := io.ReadAll(req.Body)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -80,10 +89,10 @@ type rig struct {
 // noPrep is the preparation of a case that needs none.
 func noPrep(*testing.T, *rig) {}
 
-func newRig(t *testing.T, version string, edit func(*config.Config)) *rig {
+func newRig(t *testing.T, version string, edit func(*config.Config), observe ...func(*http.Request)) *rig {
 	t.Helper()
 	env := testhelper.Setup(t)
-	recv := newReceiver(t, http.StatusNoContent)
+	recv := newReceiver(t, http.StatusNoContent, observe...)
 	cfg := &config.Config{}
 	if edit != nil {
 		edit(cfg)
@@ -92,7 +101,7 @@ func newRig(t *testing.T, version string, edit func(*config.Config)) *rig {
 	recv.now = clk.Now
 	host := testHost
 	host.AppVersion = version
-	client, err := telemetryapi.NewClient(recv.URL)
+	client, err := instancestates.NewTelemetryReceiver(recv.URL)
 	require.NoError(t, err)
 	mod := instancestates.New(env.DB, instancestates.EnvironmentOf(cfg, version, time.Time{}), clk.Now,
 		nil, nil, nil, host, client, slog.Default())
@@ -123,14 +132,26 @@ func (r *rig) firstSend(t *testing.T) {
 }
 
 func TestSenderPostsTheReportThePreviewShowsAndRecordsWhenItWasSent(t *testing.T) {
-	r := newRig(t, "1.4.2", nil)
+	testhelper.IsolateOtel(t)
+	recorder := tracetest.NewSpanRecorder()
+	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+	propagator := propagation.TraceContext{}
+	otel.SetTracerProvider(tp)
+	otel.SetTextMapPropagator(propagator)
+	ctx, parent := tp.Tracer("test").Start(t.Context(), "submit Telemetry report")
+	t.Cleanup(func() { parent.End() })
+	received := make(chan trace.SpanContext, 1)
+	r := newRig(t, "1.4.2", nil, func(req *http.Request) {
+		received <- trace.SpanContextFromContext(propagator.Extract(req.Context(), propagation.HeaderCarrier(req.Header)))
+	})
 	r.firstSend(t)
 	preview, err := r.mod.TelemetryReport(t.Context())
 	require.NoError(t, err)
 	want, err := json.Marshal(preview)
 	require.NoError(t, err)
 
-	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
+	err = r.mod.SendTelemetryReport(ctx)
+	require.NoError(t, err)
 
 	sentAt := r.recv.sentAt()
 	require.Equal(t, []time.Time{r.clock.Now()}, sentAt)
@@ -140,6 +161,20 @@ func TestSenderPostsTheReportThePreviewShowsAndRecordsWhenItWasSent(t *testing.T
 	sent := r.lastSent(t)
 	require.NotNil(t, sent)
 	assert.True(t, sent.Equal(r.clock.Now()))
+
+	remote := testhelper.Receive(t, received, "the Telemetry receiver received the report")
+	spans := recorder.Ended()
+	transport, ok := lo.Find(spans, func(span sdktrace.ReadOnlySpan) bool {
+		return span.SpanContext().WithRemote(true).Equal(remote)
+	})
+	require.True(t, ok, "the received traceparent identifies the outgoing request span")
+	assert.Equal(t, trace.SpanKindClient, transport.SpanKind())
+	operation, ok := lo.Find(spans, func(span sdktrace.ReadOnlySpan) bool {
+		return span.SpanContext().Equal(transport.Parent())
+	})
+	require.True(t, ok, "the outgoing request span belongs to the generated operation")
+	assert.Equal(t, telemetryapi.TelemetryReportsSubmitOperation, operation.Name())
+	assert.Equal(t, parent.SpanContext(), operation.Parent())
 }
 
 func TestSenderSendsOncePerDay(t *testing.T) {
@@ -246,7 +281,7 @@ func TestSenderLeavesThingsHealthyWhenTheReceiverIsUnreachableOrRefuses(t *testi
 	assert.Nil(t, sent)
 
 	failing := newReceiver(t, http.StatusInternalServerError)
-	client, err := telemetryapi.NewClient(failing.URL)
+	client, err := instancestates.NewTelemetryReceiver(failing.URL)
 	require.NoError(t, err)
 	sender := instancestates.New(r.db, r.mod.Environment(), r.clock.Now, nil, nil, nil, r.host, client, slog.Default())
 

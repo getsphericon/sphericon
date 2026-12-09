@@ -30,7 +30,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ee/usecase/auditlogretention"
 	"github.com/getsphericon/sphericon/ent"
-	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	apicollect "github.com/getsphericon/sphericon/internal/api/collect"
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
@@ -961,7 +960,7 @@ var sendingPackage = do.Package(
 	}),
 	// Apple's published Private Relay list, which the refresh job reads.
 	do.Lazy(func(do.Injector) (privaterelayranges.Source, error) {
-		return privaterelayranges.NewHTTPSource(), nil
+		return privaterelayranges.NewHTTPSource(privaterelayranges.RangesURL), nil
 	}),
 	// Machine engagement (ADR 0053): the detector tracking judges hits by and the refresh job
 	// keeps current.
@@ -1137,7 +1136,7 @@ var instancePackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL, telemetryapi.WithClient(&http.Client{Transport: otelhttp.NewTransport(nil)}))
+		receiver, err := instancestates.NewTelemetryReceiver(config.TelemetryReceiverURL)
 		if err != nil {
 			return nil, err
 		}
