@@ -1026,7 +1026,6 @@ export default interface Resources {
       "deleteTitle": "Delete this captured message?",
       "deleted": "Captured message deleted",
       "deletedAll": "Captured messages deleted",
-      "description": "Showing images can record an open. Following a tracked link can record a click.",
       "envelope": "From {{from}} to {{recipient}}, captured {{at}}",
       "fromUnverified": "From not verified",
       "loadError": "Failed to load captured messages",
@@ -1051,7 +1050,8 @@ export default interface Resources {
         "rendered": "Rendered",
         "text": "Text"
       },
-      "title": "Captured messages"
+      "title": "Captured messages",
+      "trackedLinkHint": "Following a tracked link can record a click."
     },
     "channelStates": {
       "may_receive": "Can receive",
@@ -2409,7 +2409,7 @@ export default interface Resources {
       "title": "Recent activity"
     },
     "remoteImages": {
-      "hidden": "Images are hidden, so that opening this message tells no server it was read",
+      "hidden": "Loading external images can record an open.",
       "show": "Show images",
       "showPhoto": "Show the photo from {{host}}"
     },

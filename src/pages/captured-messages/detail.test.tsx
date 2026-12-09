@@ -76,7 +76,23 @@ test('keeps the images of the message from loading until they are shown', async 
 
   await screen.getByRole('button', { name: 'Show images' }).click()
 
-  await expect.element(frame).toHaveAttribute('srcdoc', HTML)
+  const shown = frameDocument(frame.element())
+  expect(shown.querySelector('meta[http-equiv="Content-Security-Policy"]')).toBeNull()
+  expect(shown.body.innerHTML).toBe(
+    new DOMParser().parseFromString(HTML, 'text/html').body.innerHTML,
+  )
+  await expect.element(screen.getByRole('button', { name: 'Show images' })).not.toBeInTheDocument()
+})
+
+test('shows a link-only receipt without an image notice', async () => {
+  worker.use(
+    handleSiteCapturedMessagesGet({
+      body: { ...MESSAGE, html: '<p>Receipt: <a href="https://t.test/">open</a></p>' },
+    }),
+  )
+  const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
+
+  await expect.element(screen.getByTitle('Rendered message')).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Show images' })).not.toBeInTheDocument()
 })
 

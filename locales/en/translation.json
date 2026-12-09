@@ -1067,7 +1067,6 @@
     "deleteDescription": "The message is removed from the Test inbox. This cannot be undone.",
     "deleteError": "Failed to delete captured messages",
     "deleteTitle": "Delete this captured message?",
-    "description": "Showing images can record an open. Following a tracked link can record a click.",
     "envelope": "From {{from}} to {{recipient}}, captured {{at}}",
     "fromUnverified": "From not verified",
     "loadError": "Failed to load captured messages",
@@ -1092,7 +1091,8 @@
       "rendered": "Rendered",
       "text": "Text"
     },
-    "title": "Captured messages"
+    "title": "Captured messages",
+    "trackedLinkHint": "Following a tracked link can record a click."
   },
   "channelStates": {
     "may_receive": "Can receive",
@@ -2461,7 +2461,7 @@
     "title": "Recent activity"
   },
   "remoteImages": {
-    "hidden": "Images are hidden, so that opening this message tells no server it was read",
+    "hidden": "Loading external images can record an open.",
     "show": "Show images",
     "showPhoto": "Show the photo from {{host}}"
   },

@@ -72,7 +72,7 @@ function CapturedMessage() {
           </Menu.Item>
         </ResourceActionsMenu>
       </PageHeader>
-      <Text c="dimmed" size="sm">
+      <Text size="sm">
         {t(($) => $.capturedMessages.envelope, {
           from: message.fromName ? `${message.fromName} <${message.from}>` : message.from,
           recipient: message.recipient,
@@ -90,12 +90,11 @@ function CapturedMessage() {
         </Tabs.List>
 
         <Tabs.Panel value="rendered" pt="md">
-          <Stack gap="xs">
-            <Text c="dimmed" size="sm">
-              {t(($) => $.capturedMessages.description)}
-            </Text>
-            <MessageFrame html={message.html} title={t(($) => $.capturedMessages.renderedTitle)} />
-          </Stack>
+          <MessageFrame
+            key={message.id}
+            html={message.html}
+            title={t(($) => $.capturedMessages.renderedTitle)}
+          />
         </Tabs.Panel>
         <Tabs.Panel value="html" pt="md">
           <CodeBlock>{message.html}</CodeBlock>
@@ -119,7 +118,10 @@ function CapturedMessage() {
         <Tabs.Panel value="links" pt="md">
           <Stack gap="xs">
             {message.links.length === 0 ? (
-              <Text c="dimmed">{t(($) => $.capturedMessages.noLinks)}</Text>
+              <Text size="sm">{t(($) => $.capturedMessages.noLinks)}</Text>
+            ) : null}
+            {message.links.length > 0 ? (
+              <Text size="sm">{t(($) => $.capturedMessages.trackedLinkHint)}</Text>
             ) : null}
             {message.links.map((link, index) => (
               <Anchor
