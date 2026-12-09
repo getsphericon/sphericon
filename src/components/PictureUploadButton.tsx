@@ -1,28 +1,29 @@
 import { Button, FileButton } from '@mantine/core'
 import { IconUpload } from '@tabler/icons-react'
 import { useRef } from 'react'
-import { useTranslation } from 'react-i18next'
 
-import { siteImagesUploadMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { PICTURE_FILES } from '../../utils/pictures.ts'
+import { siteImagesUploadMutation } from '../generated/site/@tanstack/react-query.gen.ts'
+import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { PICTURE_FILES } from '../utils/pictures.ts'
 
-// LogoUpload puts a picture from the Member's computer into the Workspace's image library (ADR
-// 0078) and hands its public address to the logo's field, which stays an address. A refused file
-// says why in a toast and hands nothing over.
-export function LogoUpload({
-  workspaceId,
-  onUploaded,
-}: {
+interface Props {
   workspaceId: string
+  label: string
+  // The toast's title when the library refuses the file.
+  errorTitle: string
   onUploaded: (url: string) => void
-}) {
-  const { t } = useTranslation()
+}
+
+// PictureUploadButton puts a picture from the Member's computer into the Workspace's image library
+// (ADR 0078) and hands its public address to the field it fills, which stays an address: the
+// Brand kit's logo. A refused file says why in a toast and hands nothing over. (A message's picture
+// goes in through its editor, useUploadImage.)
+export function PictureUploadButton({ workspaceId, label, errorTitle, onUploaded }: Props) {
   // The picker forgets the file once it is sent, so the same file can be picked again.
   const resetRef = useRef<() => void>(null)
   const upload = useResourceMutation({
     mutation: siteImagesUploadMutation(),
-    errorTitle: t(($) => $.brandKit.logoUploadErrorTitle),
+    errorTitle,
     onDone: (image) => onUploaded(image.url),
   })
 
@@ -44,7 +45,7 @@ export function LogoUpload({
           leftSection={<IconUpload size={16} />}
           loading={upload.isPending}
         >
-          {t(($) => $.brandKit.logoUpload)}
+          {label}
         </Button>
       )}
     </FileButton>

@@ -12,6 +12,7 @@ import {
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, stepId, testId } from '../../test/payloads.ts'
+import { pickPicture, servePictureUploads, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
 
 const STEP: AutomationStep = {
   id: stepId(11),
@@ -63,7 +64,9 @@ test('a Telegram step round-trips: its bot and text load, an edit saves them bac
   await expect.element(screen.getByRole('option', { name: 'Primary SMTP' })).not.toBeInTheDocument()
   await screen.getByRole('option', { name: 'Acme bot' }).click()
   const text = screen.getByRole('textbox', { name: 'Message' })
-  await expect.element(text).toHaveValue('Hi <b>there</b>')
+  // The stored HTML is shown as Telegram shows it: its bold is bold.
+  await expect.element(text).toHaveTextContent('Hi there')
+  await expect.element(text.getByText('there')).toHaveStyle({ fontWeight: '700' })
   await expect.element(screen.getByText('15 / 4,096')).toBeVisible()
   await expectAccessible()
   await text.fill('Welcome')
@@ -93,13 +96,15 @@ test('a Telegram text over the limit is flagged by the counter', async () => {
 })
 
 test('an image, buttons and the preview switch round-trip', async () => {
+  servePictureUploads()
   const { screen, saved } = await editing([{ ...STEP, text: 'Hello {{ first_name }}' }])
 
   await nodeButton(screen, 'Send Telegram message').click()
   const previewSwitch = screen.getByRole('switch', { name: 'Show a preview of links in the text' })
   await previewSwitch.click()
   await expect.element(previewSwitch).not.toBeChecked()
-  await screen.getByRole('textbox', { name: 'Image URL' }).fill('https://cdn.example.com/a.png')
+  await pickPicture(screen, 'Add an image')
+  await expect.element(screen.getByRole('button', { name: 'Replace image' })).toBeVisible()
   await screen.getByRole('button', { name: 'Add a button' }).click()
   await screen.getByRole('textbox', { name: 'Button 1 label' }).fill('Open')
   await screen.getByRole('textbox', { name: 'Button 1 URL' }).fill('https://example.com/a')
@@ -115,7 +120,7 @@ test('an image, buttons and the preview switch round-trip', async () => {
       {
         ...SENT,
         text: 'Hello {{ first_name }}',
-        imageUrl: 'https://cdn.example.com/a.png',
+        imageUrl: UPLOADED_PICTURE,
         buttons: [{ label: 'Open', url: 'https://example.com/a' }],
         linkPreview: false,
       },
@@ -152,4 +157,26 @@ test('a Telegram step with an unsubscribe button loads its label, and switching 
   await save(screen)
 
   await expect.poll(saved).toEqual([[SENT]])
+})
+
+// The text editor reads its text once: opening another Telegram step straight from this one shows
+// that step's text, and an edit there is that step's alone.
+test('switching from one Telegram step to another shows and edits the other text', async () => {
+  const second: AutomationStep = { ...STEP, id: stepId(12), text: 'Second' }
+  const { screen, saved } = await editing([{ ...STEP, text: 'First' }, second])
+
+  await nodeButton(screen, 'Send Telegram message', 'First').click()
+  await expect.element(screen.getByRole('textbox', { name: 'Message' })).toHaveTextContent('First')
+  await nodeButton(screen, 'Send Telegram message', 'Second').click()
+  const text = screen.getByRole('textbox', { name: 'Message' })
+  await expect.element(text).toHaveTextContent('Second')
+  await text.fill('Edited')
+  await save(screen)
+
+  await expect.poll(saved).toEqual([
+    [
+      { ...SENT, text: 'First' },
+      { ...SENT, id: stepId(12), text: 'Edited' },
+    ],
+  ])
 })

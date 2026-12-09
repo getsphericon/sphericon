@@ -16,14 +16,14 @@ export const CONTACT_TAGS = Object.values(contactTag)
 
 // The Telegram start link of the message's Contact, on the Workspace's default Telegram bot: it
 // renders empty when the Workspace has none. A token is issued only for a message that uses it.
-export const TELEGRAM_START_TAG = 'telegram_start_url'
+const TELEGRAM_START_TAG = 'telegram_start_url'
 
 // The source-scoped unsubscribe link a Telegram message or an SMS may carry (ADR 0078): it opts the
 // Destination out of the message's source on its Channel only. Email keeps its footer.
-export const UNSUBSCRIBE_URL_TAG = 'unsubscribe_url'
+const UNSUBSCRIBE_URL_TAG = 'unsubscribe_url'
 
 // A merge tag a message binds on its Channel, whoever sends it.
-export type ChannelTag =
+type ChannelTag =
   | (typeof CONTACT_TAGS)[number]
   | typeof TELEGRAM_START_TAG
   | typeof UNSUBSCRIBE_URL_TAG
@@ -31,7 +31,7 @@ export type ChannelTag =
 // The action of the Event an Automation's Enrollment began on (#752). An Automation's messages bind
 // that Event as `event`, the shape a Rule's HTTP action binds: `event.action` and `event.properties`.
 export const EVENT = 'event'
-export const EVENT_ACTION_TAG = `${EVENT}.action`
+const EVENT_ACTION_TAG = `${EVENT}.action`
 
 // The Event a Wait for event of the name arrived on, which an Enrollment keeps for its later Steps
 // (ADR 0136): they bind it as `awaited.<name>`, the shape of `event`. It renders nothing where the

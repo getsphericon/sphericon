@@ -1,4 +1,4 @@
-import { Accordion, Alert, Stack } from '@mantine/core'
+import { Accordion, Alert, Box, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { noop } from 'es-toolkit'
@@ -184,7 +184,9 @@ export const BroadcastShell = withFieldGroup({
             </Accordion.Item>
           ))}
         </Accordion>
-        {children}
+        {/* The message is a section of its own under the checklist, set apart from it as sections
+            are, not as close as the checklist's own rows. */}
+        <Box mt="md">{children}</Box>
       </Stack>
     )
   },

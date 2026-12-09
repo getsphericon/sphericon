@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browserPage } from 'vitest/browser'
+import { page as browserPage, userEvent } from 'vitest/browser'
 
 import {
   handleSiteBroadcastsOutsideWindow,
@@ -26,6 +26,7 @@ import {
   TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
+import { pickPicture, servePictureUploads, UPLOADED_PICTURE } from '../../../test/pictureUpload.ts'
 import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
@@ -105,8 +106,11 @@ test('a Telegram broadcast is written as a text and saved through its own endpoi
   await openRow(screen, 'From')
   await screen.getByRole('combobox', { name: 'Send through' }).click()
   await screen.getByRole('option', { name: 'News bot' }).click()
-  await screen.getByLabelText('Message').fill('Hello <b>{{ first_name }}</b>')
-  await expect.element(screen.getByText('29 / 4,096')).toBeInTheDocument()
+  // Written as Telegram shows it, the bold made by the toolbar, and stored as Telegram's HTML.
+  await screen.getByRole('textbox', { name: 'Message' }).fill('Hello ')
+  await screen.getByRole('button', { name: 'Bold' }).click()
+  await userEvent.keyboard('there')
+  await expect.element(screen.getByText('18 / 4,096')).toBeInTheDocument()
   await expectAccessible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -118,7 +122,7 @@ test('a Telegram broadcast is written as a text and saved through its own endpoi
         integrationId: testId(2),
         content: {
           channel: 'telegram',
-          text: 'Hello <b>{{ first_name }}</b>',
+          text: 'Hello <b>there</b>',
           buttons: [],
           linkPreview: true,
         },
@@ -131,7 +135,7 @@ test('a text past the Telegram limit is flagged while it is written', async () =
   serve()
   const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
 
-  await screen.getByLabelText('Message').fill('a'.repeat(4097))
+  await screen.getByRole('textbox', { name: 'Message' }).fill('a'.repeat(4097))
 
   await expect.element(screen.getByText('4,097 / 4,096')).toBeInTheDocument()
   await expect.element(screen.getByText(/cannot go out until it is shorter/)).toBeInTheDocument()
@@ -141,12 +145,17 @@ test('a text past the Telegram limit is flagged while it is written', async () =
 // smaller limit), link buttons, the link preview and an unsubscribe button.
 test('a Telegram broadcast carries an image, buttons, no preview and an unsubscribe button', async () => {
   const saved = serve()
+  servePictureUploads()
   const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
 
-  await screen.getByLabelText('Message').fill('Hello')
+  await screen.getByRole('textbox', { name: 'Message' }).fill('Hello')
   // A photo's caption has no link preview: its switch is there only while there is no image.
   await screen.getByRole('switch', { name: 'Show a preview of links in the text' }).click()
-  await screen.getByLabelText('Image URL').fill('https://example.com/a.png')
+  // The image is uploaded to the image library, and the message holds its address.
+  await pickPicture(screen, 'Add an image')
+  await expect
+    .element(screen.getByRole('img', { name: "The message's image" }))
+    .toHaveAttribute('src', UPLOADED_PICTURE)
   await expect.element(screen.getByText('5 / 1,024')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('switch', { name: 'Show a preview of links in the text' }))
@@ -165,7 +174,7 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
         content: {
           channel: 'telegram',
           text: 'Hello',
-          imageUrl: 'https://example.com/a.png',
+          imageUrl: UPLOADED_PICTURE,
           buttons: [{ label: 'Open', url: 'https://example.com/b' }],
           linkPreview: false,
           unsubscribeButton: 'Unsubscribe',
@@ -188,11 +197,13 @@ test('editing a Telegram draft loads its message content and clears what is empt
   const saved = serve(read)
   const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
 
-  await expect.element(screen.getByLabelText('Image URL')).toHaveValue('https://example.com/a.png')
+  await expect
+    .element(screen.getByRole('img', { name: "The message's image" }))
+    .toHaveAttribute('src', 'https://example.com/a.png')
   await expect.element(screen.getByRole('textbox', { name: 'Button 1 label' })).toHaveValue('Open')
   await expect.element(screen.getByLabelText('Unsubscribe button label')).toHaveValue('Stop')
 
-  await screen.getByLabelText('Image URL').fill('')
+  await screen.getByRole('button', { name: 'Remove image' }).click()
   await expect
     .element(screen.getByRole('switch', { name: 'Show a preview of links in the text' }))
     .not.toBeChecked()

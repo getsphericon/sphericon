@@ -1,0 +1,19 @@
+/* Tiptap's view takes no Mantine props, so the text area is laid out here (CODING_STANDARDS.md
+   names this exception), as RichTextEditor's guide says: the text at the size of the inputs around
+   it, and a tall area to write in, as a message on a phone is. */
+.editor :global(.ProseMirror) {
+  min-height: 360px;
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* A paragraph is a line of the message (telegramHtml.ts): lines stand as close as Telegram sets
+   them, with no margin between. */
+.editor :global(.ProseMirror p) {
+  margin: 0;
+}
+
+/* Telegram's spoiler: shaded, as Telegram shows hidden text before it is tapped. */
+.editor :global(tg-spoiler) {
+  background-color: var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xs);
+}

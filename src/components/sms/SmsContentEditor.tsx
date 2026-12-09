@@ -51,9 +51,9 @@ export function SmsContentEditor({ value, onChange, bound = NOTHING_BOUND }: Pro
     <Stack gap="xs" maw={MESSAGE_WIDTH}>
       <Textarea
         ref={field}
-        label={t(($) => $.smsEditor.textLabel)}
-        description={t(($) => $.smsEditor.textHint)}
-        // The row of actions sits between the hint and the text, right over what it acts on.
+        // No label over the text, as email's editor has none: the row of actions stands over it,
+        // and the field is named for assistive technology alone.
+        aria-label={t(($) => $.messageEditor.label)}
         inputContainer={(input) => (
           <Stack gap="xs">
             <Group justify="flex-end" gap="xs">

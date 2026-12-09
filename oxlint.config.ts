@@ -133,7 +133,7 @@ export default defineConfig({
     'react/forbid-dom-props': ['error', { forbid: ['style', 'className'] }],
     // A component is styled through Mantine props. A third-party component that takes none gets a
     // class from a CSS module next to the one component that renders it (CODING_STANDARDS.md):
-    // the message editor's BlockNote view.
+    // the message editor's BlockNote view, and the Telegram text editor's Tiptap view.
     'react/forbid-component-props': [
       'error',
       {
@@ -141,7 +141,7 @@ export default defineConfig({
           'style',
           {
             propName: 'className',
-            allowedFor: ['BlockNoteView'],
+            allowedFor: ['BlockNoteView', 'RichTextEditor'],
           },
         ],
       },

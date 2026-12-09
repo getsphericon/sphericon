@@ -9,6 +9,7 @@ import type * as z from 'zod'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { MessageStyleFields } from '../../components/MessageStyleFields.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { PictureUploadButton } from '../../components/PictureUploadButton.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -25,7 +26,6 @@ import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/bra
 import { can } from '../../utils/permissions.ts'
 import { isPictureAddress } from '../../utils/pictures.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
-import { LogoUpload } from './LogoUpload.tsx'
 
 // The contract's bound (TypeSpec -> zod) is the single source for the footer's length.
 const FOOTER = zSiteSaveBrandKitInput.shape.footerText
@@ -185,8 +185,10 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
                 )}
                 <Group>
                   {canChange && workspace.imageUploadAvailable && (
-                    <LogoUpload
+                    <PictureUploadButton
                       workspaceId={workspaceId}
+                      label={t(($) => $.brandKit.logoUpload)}
+                      errorTitle={t(($) => $.brandKit.logoUploadErrorTitle)}
                       onUploaded={(url) => form.setFieldValue('logoUrl', url)}
                     />
                   )}
