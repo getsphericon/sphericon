@@ -122,9 +122,27 @@ test('still tells a refusal it cannot show at a field, next to the refused field
 
 afterEach(() => {
   Reflect.deleteProperty(window, '__REQUIRE_EMAIL_VERIFICATION__')
+  sessionStorage.clear()
 })
 
 test('with the gate off it asks for a password, sends it and points to sign in', async () => {
+  worker.use(
+    handleSiteAuthSignUp(
+      () =>
+        new HttpResponse(null, {
+          status: 202,
+          headers: {
+            'Verification-Next-Request-At': new Date(Date.now() + 3_600_000).toISOString(),
+            'Verification-Wait': 'budget',
+          },
+        }),
+    ),
+  )
+  const previous = await renderWithRouter(<SignUpPage />)
+  await fillAndSubmit(previous.screen)
+  await expect.element(previous.screen.getByRole('button', { name: /Resend at/ })).toBeDisabled()
+  await previous.screen.unmount()
+
   Reflect.set(window, '__REQUIRE_EMAIL_VERIFICATION__', false)
   const bodies: unknown[] = []
   worker.use(
@@ -174,33 +192,138 @@ test('sends nothing when the confirmation differs, and marks the confirmation', 
   expect(bodies).toEqual([])
 })
 
-// The link has just gone out, so the button waits a minute before it offers to send it again.
-test('resends the verification link to the address that signed up once a minute has passed', async () => {
+test('keeps the server countdown and confirmation on refresh, then allows another request', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUp(() => new HttpResponse(null, { status: 202 })),
+    handleSiteAuthSignUp(
+      () =>
+        new HttpResponse(null, {
+          status: 202,
+          headers: { 'Verification-Next-Request-At': '2026-03-01T14:01:00Z' },
+        }),
+    ),
     handleSiteAuthResendVerification(async ({ request }) => {
       bodies.push(await request.json())
-      return new HttpResponse(null, { status: 202 })
+      return new HttpResponse(null, {
+        status: 202,
+        headers: { 'Verification-Next-Request-At': '2026-03-01T14:02:00Z' },
+      })
     }),
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  vi.setSystemTime(new Date('2026-03-01T14:00:20Z'))
   try {
-    const { screen } = await renderWithRouter(<SignUpPage />)
-
-    await fillAndSubmit(screen)
-    await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
-
-    await vi.advanceTimersByTimeAsync(60_000)
-    await screen.getByRole('button', { name: 'Resend verification email' }).click()
+    const first = await renderWithRouter(<SignUpPage />)
+    await fillAndSubmit(first.screen)
 
     await expect
       .element(
-        screen.getByText('If this address is waiting for verification, we sent the link again'),
+        first.screen.getByText(
+          'Request accepted for ada@example.com. When the email arrives, open the link in this browser.',
+        ),
       )
       .toBeInTheDocument()
+    await expect
+      .element(first.screen.getByRole('button', { name: 'Edit email address' }))
+      .toBeVisible()
+    await expect.element(first.screen.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    await expect.element(first.screen.getByRole('button', { name: 'Resend in 40s' })).toBeDisabled()
+    await first.screen.unmount()
+
+    const { screen } = await renderWithRouter(<SignUpPage />)
+    await expect.element(screen.getByRole('button', { name: 'Resend in 40s' })).toBeDisabled()
+    await vi.advanceTimersByTimeAsync(40_000)
+    await screen.getByRole('button', { name: 'Resend verification email' }).click()
+
     await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
     expect(bodies).toEqual([{ email: 'ada@example.com' }])
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('blocks an in-flight Sign-up and shows the address deadline of a refusal on the form', async () => {
+  const answer = Promise.withResolvers<Response>()
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteAuthSignUp(async ({ request }) => {
+      bodies.push(await request.json())
+      return answer.promise
+    }),
+  )
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  vi.setSystemTime(new Date('2026-03-01T14:00:20Z'))
+  try {
+    const { screen } = await renderWithRouter(<SignUpPage />)
+    await fillAndSubmit(screen)
+    await expect.element(screen.getByLabelText(/^Email/)).toBeDisabled()
+    const submit = screen.getByRole('button', { name: 'Sign up' })
+    await expect.element(submit).toBeDisabled()
+    const form = submit.element().closest('form')
+    form?.requestSubmit()
+    answer.resolve(
+      HttpResponse.json(
+        { status: 429, retryAfter: 40 },
+        {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/problem+json',
+            'Verification-Next-Request-At': '2026-03-01T14:01:00Z',
+          },
+        },
+      ),
+    )
+
+    await expect.element(screen.getByRole('button', { name: 'Sign up in 40s' })).toBeDisabled()
+    await expect.element(screen.getByLabelText(/^Email/)).toBeEnabled()
+    await vi.advanceTimersByTimeAsync(40_000)
+    await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeEnabled()
+    expect(bodies).toEqual([
+      {
+        name: '  Ada Lovelace ',
+        email: 'ada@example.com',
+        password: 'correct horse battery',
+        signupItems: [],
+      },
+    ])
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('shows the local time when Sign-up spends the last request and keeps it on refresh', async () => {
+  const deadline = '2026-03-01T15:02:00.123456Z'
+  worker.use(
+    handleSiteAuthSignUp(
+      () =>
+        new HttpResponse(null, {
+          status: 202,
+          headers: {
+            'Verification-Next-Request-At': deadline,
+            'Verification-Wait': 'budget',
+          },
+        }),
+    ),
+  )
+  const localTime = new Date(deadline).toLocaleTimeString('en', { timeStyle: 'medium' })
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  vi.setSystemTime(new Date('2026-03-01T14:02:00Z'))
+  try {
+    const first = await renderWithRouter(<SignUpPage />)
+    await fillAndSubmit(first.screen)
+    const name = new RegExp(`Resend at .*${localTime}`)
+    await expect.element(first.screen.getByRole('button', { name })).toBeDisabled()
+    await first.screen.unmount()
+
+    vi.setSystemTime(new Date('2026-03-01T15:01:59.123Z'))
+    const { screen } = await renderWithRouter(<SignUpPage />)
+    await expect.element(screen.getByRole('button', { name })).toBeDisabled()
+    await vi.advanceTimersByTimeAsync(1_000)
+    await expect.element(screen.getByRole('button', { name })).toBeDisabled()
+    await vi.advanceTimersByTimeAsync(1)
+    await expect
+      .element(screen.getByRole('button', { name: 'Resend verification email' }))
+      .toBeEnabled()
   } finally {
     vi.useRealTimers()
   }

@@ -91,7 +91,8 @@ type Deps struct {
 	// with no outbound mail).
 	SystemSender messaging.EmailSender
 	// Notices issues the Notices of the domain events (ADR 0105).
-	Notices *noticedelivery.Module
+	Notices              *noticedelivery.Module
+	VerificationRecovery *noticedelivery.VerificationRecovery
 	// Callbacks reads again a Delivery notice that came before its message (the late notice job).
 	Callbacks *callbackinterpretation.Module
 	Rules     *rules.Module
@@ -170,7 +171,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunHTTPStepWorker(entClient, stepper, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(entClient, deps.Endpoints, rand.Float64))
 	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender))
-	river.AddWorker(workers, NewSendNoticeWorker(systemSender))
+	river.AddWorker(workers, NewSendNoticeWorker(systemSender, deps.VerificationRecovery))
 	river.AddWorker(workers, NewVerifySendingDomainWorker(entClient, deps.SendingDomains))
 	river.AddWorker(workers, NewRunContactImportWorker(entClient, deps.ContactImports, now))
 	river.AddWorker(workers, NewRecoverContactImportWorker(deps.ContactImports, entClient))

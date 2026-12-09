@@ -21,7 +21,7 @@ func requests(env *testhelper.TestEnv) *users.Requests {
 	attempts := throttle.NewAttempts(env.DB, time.Now,
 		throttle.WithRule(throttle.KindPasswordReset, throttle.ResetRule(1)),
 		throttle.WithRule(throttle.KindEmailChange, throttle.ResetRule(1)))
-	return users.NewRequests(testhelper.Module[*users.Module](env), attempts)
+	return users.NewRequests(testhelper.Module[*users.Module](env), attempts, true)
 }
 
 // published are the account's events the test's requests published, oldest first.
@@ -57,8 +57,10 @@ func TestAVerificationIsDeliveredOnlyToAnUnverifiedUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	r := requests(env)
 
-	require.NoError(t, r.Verification(t.Context(), fixtures.FreshUnverifiedUserEmail, "browser-1"))
-	require.NoError(t, r.Verification(t.Context(), fixtures.OwnerJohnEmail, ""))
+	_, err := r.Verification(t.Context(), fixtures.FreshUnverifiedUserEmail, "browser-1")
+	require.NoError(t, err)
+	_, err = r.Verification(t.Context(), fixtures.OwnerJohnEmail, "")
+	require.NoError(t, err)
 
 	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{

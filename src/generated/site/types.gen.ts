@@ -12415,7 +12415,7 @@ export type SiteRequireSecondFactorInput = {
 };
 
 /**
- * Ask for the verification link again (always accepted; no account enumeration)
+ * Ask for the verification link again (same address wait whatever the account state)
  */
 export type SiteResendVerificationInput = {
   email: EmailAddress;
@@ -13717,7 +13717,7 @@ export type SiteSignUpInput = {
   name: UserName;
   email: EmailAddress;
   /**
-   * Required whenever sign-up is open. Stored hashed on the Unverified User; a repeated
+   * Required whenever sign-up is open. Stored hashed on the Unverified User; an accepted repeated
    * Sign-up of the address replaces it.
    */
   password?: string;
@@ -15704,6 +15704,13 @@ export type SiteUserResource = {
    * Creation timestamp
    */
   createdAt: Timestamp;
+};
+
+/**
+ * The address schedule for a Sign-up verification request when verification is required.
+ */
+export type SiteVerificationRequestSchedule = {
+  [key: string]: unknown;
 };
 
 /**
@@ -18741,6 +18748,10 @@ export type SiteAuthResendVerificationData = {
 
 export type SiteAuthResendVerificationErrors = {
   /**
+   * An address or IP wait. Only an address wait includes the next verification request time.
+   */
+  429: ProblemDetails;
+  /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
@@ -18826,6 +18837,10 @@ export type SiteAuthSignUpData = {
 };
 
 export type SiteAuthSignUpErrors = {
+  /**
+   * An address or IP wait. Only an address wait includes the next verification request time.
+   */
+  429: ProblemDetails;
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client

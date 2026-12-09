@@ -51,7 +51,8 @@ type LinkRequested struct {
 	// BrowserHash is the hash of the Sign-up browser a verification link trusts (ADR 0030), ""
 	// for none and for the other links.
 	BrowserHash string `json:"browserHash,omitempty"`
-	// SessionEpoch is the generation at which the password authorized an email change.
+	// SessionEpoch is the generation at which a verification request was made or the
+	// password authorized an email change.
 	SessionEpoch int64 `json:"sessionEpoch,omitempty"`
 	Deliver      bool  `json:"deliver"`
 }

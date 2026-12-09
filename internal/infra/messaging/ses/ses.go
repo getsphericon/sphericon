@@ -168,6 +168,9 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 		if refusal := refusalOf(err); refusal != nil {
 			return messaging.Receipt{}, fmt.Errorf("ses: send: %w: %w", refusal, err)
 		}
+		if invalidCredentials(err) {
+			return messaging.Receipt{}, fmt.Errorf("ses: send: %w: %w", messaging.ErrSenderConfiguration, err)
+		}
 		return messaging.Receipt{}, fmt.Errorf("ses: send: %w", err)
 	}
 	return messaging.Receipt{MessageID: aws.ToString(out.MessageId)}, nil
@@ -194,6 +197,22 @@ func refusalOf(err error) error {
 		return nil
 	}
 	return refusals[api.ErrorCode()]
+}
+
+// invalidCredentials recognizes the API errors for invalid static credentials without changing
+// how the Workspace Integration classifies account standing.
+func invalidCredentials(err error) bool {
+	api, ok := errors.AsType[smithy.APIError](err)
+	if !ok {
+		return false
+	}
+	switch api.ErrorCode() {
+	case "UnrecognizedClientException", "InvalidClientTokenId", "InvalidAccessKeyId",
+		"InvalidSignatureException", "SignatureDoesNotMatch", "ExpiredTokenException":
+		return true
+	default:
+		return false
+	}
 }
 
 // SendQuota reads the account's send quota and standing (GetAccount): MaxSendRate messages

@@ -20,6 +20,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/ogen-go/ogen/ogenerrors"
 
@@ -41,6 +42,9 @@ import (
 // CollectRetryAfter is the Retry-After (seconds) of a /collect 503: long enough for a restarting
 // database to come back, short enough that a client's events stay fresh.
 const CollectRetryAfter = "5"
+
+// VerificationWaitBudget is the Verification-Wait header value for the exhausted address budget.
+const VerificationWaitBudget = "budget"
 
 // Error is a handler's answer that no refusal kind gives (the 410 of an expired confirmation
 // link): its status and its detail. A refusal a
@@ -107,7 +111,8 @@ func Of(ctx context.Context, err error) (int, *siteapi.ProblemDetails) {
 func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.ProblemDetails) {
 	// A budget a module keeps refused with a wait: answered like every rate limit, its headers set,
 	// counted and logged here, where the request's writer is.
-	if wait, ok := errors.AsType[*ratelimit.WaitError](err); ok {
+	wait, timedRefusal := errors.AsType[*ratelimit.WaitError](err)
+	if timedRefusal {
 		err = ratelimit.FromContext(ctx).Delay(ctx, wait.Policy, wait.Limit, wait.Wait, wait.At)
 	}
 	// A rate limit rejection already set its headers on the shared writer and was counted and
@@ -117,6 +122,12 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 		if ex != nil {
 			if secs, err := strconv.Atoi(ex.w.Header().Get("Retry-After")); err == nil {
 				p.RetryAfter = siteapi.NewOptInt32(narrow.Int32(secs))
+			}
+		}
+		if ex != nil && timedRefusal && wait.Policy == ratelimit.PolicyVerificationAddress {
+			ex.w.Header().Set("Verification-Next-Request-At", wait.At.Add(wait.Wait).Format(time.RFC3339Nano))
+			if wait.BudgetExhausted {
+				ex.w.Header().Set("Verification-Wait", VerificationWaitBudget)
 			}
 		}
 		return http.StatusTooManyRequests, p

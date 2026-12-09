@@ -24,10 +24,10 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 
 	if msg.FromName != "" {
 		if err := m.FromFormat(msg.FromName, msg.From); err != nil {
-			return nil, fmt.Errorf("messaging: invalid from address: %w", err)
+			return nil, fmt.Errorf("messaging: invalid from address: %w: %w", ErrSenderConfiguration, err)
 		}
 	} else if err := m.From(msg.From); err != nil {
-		return nil, fmt.Errorf("messaging: invalid from address: %w", err)
+		return nil, fmt.Errorf("messaging: invalid from address: %w: %w", ErrSenderConfiguration, err)
 	}
 
 	if err := m.To(msg.To); err != nil {
@@ -35,7 +35,7 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 	}
 	if msg.ReplyTo != "" {
 		if err := m.ReplyTo(msg.ReplyTo); err != nil {
-			return nil, fmt.Errorf("messaging: invalid reply-to address: %w", err)
+			return nil, fmt.Errorf("messaging: invalid reply-to address: %w: %w", ErrSenderConfiguration, err)
 		}
 	}
 	m.Subject(msg.Subject)

@@ -4934,7 +4934,9 @@ func (s *Server) handleSiteAuthLogoutRequest(args [0]string, argsEscaped bool, w
 //
 // Send the verification link again to an Unverified User. Answers 202 the same way whether the address
 // is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
-// a mail. Rate limited per IP like Sign-up.
+// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
+// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
+// schedule.
 //
 // POST /auth/resend-verification
 func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5041,7 +5043,7 @@ func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEsc
 		}
 	}()
 
-	var response *SiteAuthResendVerificationAccepted
+	var response SiteAuthResendVerificationRes
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5063,7 +5065,7 @@ func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEsc
 		type (
 			Request  = *SiteResendVerificationInput
 			Params   = SiteAuthResendVerificationParams
-			Response = *SiteAuthResendVerificationAccepted
+			Response = SiteAuthResendVerificationRes
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5074,12 +5076,12 @@ func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEsc
 			mreq,
 			unpackSiteAuthResendVerificationParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteAuthResendVerification(ctx, request, params)
+				response, err = s.h.SiteAuthResendVerification(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteAuthResendVerification(ctx, request, params)
+		response, err = s.h.SiteAuthResendVerification(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
@@ -5431,15 +5433,17 @@ func (s *Server) handleSiteAuthSecondFactorRequest(args [0]string, argsEscaped b
 
 // handleSiteAuthSignUpRequest handles SiteAuth_signUp operation.
 //
-// Create an Unverified User (ADR 0030): no session, no Workspace. A verification email with the link
-// is on its way (202), and 202 is the answer for every address, taken or not (ADR 0031): the owner of
-// a taken address gets a notice by mail instead. The answer always sets the Sign-up browser cookie
-// (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify and resend), which binds the
-// link to this browser, so the header does not say whether the address is taken either. The password
-// is required (422 otherwise). On an Instance that does not require email verification (the selfhosted
-// Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
-// its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
-// address answers 409. Sign-up is open on every Instance (ADR 0063).
+// Create an Unverified User (ADR 0030): no session, no Workspace. A verification mail request is
+// accepted (202) subject to the same address wait as verification resend (ADR 0223). An address wait
+// refuses the request with 429, Retry-After, and the same Verification-Next-Request-At and optional
+// Verification-Wait headers as the accepted response. The answer is the same for taken and untaken
+// addresses (ADR 0031): the owner of a taken address gets a notice by mail instead. Acceptance sets
+// the Sign-up browser cookie (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify
+// and resend), which binds the link to this browser, so the header does not say whether the address is
+// taken either. The password is required (422 otherwise). On an Instance that does not require email
+// verification (the selfhosted Mode) there is no mail to carry that notice and no link: the request
+// creates a Verified User with its first Workspace at once (202, no session and no cookie: the User
+// signs in next), and a taken address answers 409. Sign-up is open on every Instance (ADR 0063).
 //
 // POST /auth/sign-up
 func (s *Server) handleSiteAuthSignUpRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5535,7 +5539,7 @@ func (s *Server) handleSiteAuthSignUpRequest(args [0]string, argsEscaped bool, w
 		}
 	}()
 
-	var response *SiteAuthSignUpAccepted
+	var response SiteAuthSignUpRes
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5552,7 +5556,7 @@ func (s *Server) handleSiteAuthSignUpRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = *SiteSignUpInput
 			Params   = struct{}
-			Response = *SiteAuthSignUpAccepted
+			Response = SiteAuthSignUpRes
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

@@ -19,6 +19,13 @@ dayjs.extend(localizedFormat)
 dayjs.extend(utc)
 dayjs.extend(timezone)
 
+// Browser timers have millisecond precision. Round a fractional deadline up so a request
+// cannot be enabled before the server's microsecond deadline.
+export function parseDeadlineMillis(deadline: string) {
+  const millisecond = Date.parse(deadline)
+  return millisecond + Number(/\.\d{3}0*[1-9]\d*Z$/.test(deadline))
+}
+
 type DateInput = string | number | Date
 
 function inZone(value: DateInput, timeZone: string | undefined) {

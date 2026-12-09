@@ -3863,7 +3863,7 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
 });
 
 /**
- * Ask for the verification link again (always accepted; no account enumeration)
+ * Ask for the verification link again (same address wait whatever the account state)
  */
 export const zSiteResendVerificationInput = z.strictObject({
   email: zEmailAddress
@@ -4716,6 +4716,11 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
+
+/**
+ * The address schedule for a Sign-up verification request when verification is required.
+ */
+export const zSiteVerificationRequestSchedule = z.record(z.string(), z.unknown());
 
 /**
  * Prove an email address with the token sent to it

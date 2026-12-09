@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -30,14 +31,13 @@ type SignUpInput struct {
 type SignUpResult struct {
 	// Browser is the random value of the Sign-up browser's cookie, for a Sign-up that a
 	// verification link follows; empty otherwise. Its hash is what the link carries.
-	Browser string
+	Browser      string
+	Verification throttle.VerificationSchedule
 }
 
-// Budget is the mail budget of an address (ADR 0031): Take grants one slot and reports
-// whether it was granted. A request whose slot is refused still does all the work; its mail
-// job is queued but delivers nothing.
+// Budget schedules verification mail by address (ADR 0223).
 type Budget interface {
-	Take(ctx context.Context, address string) (granted bool, err error)
+	TakeVerification(ctx context.Context, address string) (throttle.VerificationSchedule, error)
 }
 
 // SignUpConfig is what a Sign-up needs besides the modules and the password hasher.
@@ -61,7 +61,7 @@ type SignUpConfig struct {
 //  1. the form is checked before any work, so a refused one costs no hash;
 //  2. with verification required, every address costs the same: a slot of its mail budget, a
 //     password hash, a lookup, a write (the create, or the replace that a Verified User's row
-//     ignores) and exactly one published event, delivered only when the budget granted it. Only
+//     ignores) and exactly one published event. A refusal stops before changing the User. Only
 //     the event differs: the request of a verification link for a new or Unverified User (the
 //     link is minted when it is mailed), the claim of the address for a Verified one, whose owner
 //     is told without a token;
@@ -84,7 +84,7 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 		return m.signUpVerified(ctx, users.NewUser{Name: name, Email: email, SurveyDue: m.surveyDue(), Consents: consents}, in.Password)
 	}
 
-	granted, err := cfg.Budget.Take(ctx, email)
+	schedule, err := cfg.Budget.TakeVerification(ctx, email)
 	if err != nil {
 		return SignUpResult{}, err
 	}
@@ -104,16 +104,17 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	// User draws the same browser, and the notice to its owner carries no token.
 	browser, browserHash := newBrowser()
 	var request events.DomainEvent = &events.LinkRequested{
-		Action: events.NameUserVerificationRequested, UserID: usr.ID, Email: usr.Email, BrowserHash: browserHash, Deliver: granted,
+		Action: events.NameUserVerificationRequested, UserID: usr.ID, Email: usr.Email,
+		BrowserHash: browserHash, SessionEpoch: usr.SessionEpoch, Deliver: true,
 	}
 	if usr.EmailVerifiedAt != nil {
-		request = &events.AddressClaimed{Email: usr.Email, Deliver: granted}
+		request = &events.AddressClaimed{Email: usr.Email, Deliver: true}
 	}
 	// Best-effort: a lost request is asked for again.
 	if err := m.bus.Publish(ctx, request); err != nil {
 		slog.WarnContext(ctx, "signup: request not published", "event", request.EventName(), "error", err)
 	}
-	return SignUpResult{Browser: browser}, nil
+	return SignUpResult{Browser: browser, Verification: schedule}, nil
 }
 
 // surveyDue reports whether a new User owes the Sign-up survey (SignUpConfig.SurveyDue); a

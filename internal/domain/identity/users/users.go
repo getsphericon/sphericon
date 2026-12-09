@@ -219,26 +219,29 @@ func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, er
 }
 
 // ReplaceUnverifiedPassword is a repeated Sign-up of an address (ADR 0030): it
-// stores the new password hash on the User while it is still Unverified, which ends
-// every verification link minted over the earlier hash, and adds the Consent records of the
-// repeated Sign-up's answers in the same transaction. A Verified User is left
-// untouched, records included: whoever signed up has not proven the address. It returns the User
-// as it stands afterwards.
+// stores the new password hash while the User is Unverified, invalidating previous links,
+// and advances the session epoch to invalidate queued verification requests. It writes the
+// Consent records of the repeated Sign-up in the same transaction. It returns the User as
+// it stands afterwards, leaving a Verified User untouched.
 func (a *Module) ReplaceUnverifiedPassword(ctx context.Context, in ReplaceUnverifiedPasswordInput) (*ent.User, error) {
+	var saved *ent.User
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		n, err := tx.User.Update().
-			Where(user.ID(in.UserID), user.EmailVerifiedAtIsNil()).
+		var err error
+		saved, err = tx.User.UpdateOneID(in.UserID).
+			Where(user.EmailVerifiedAtIsNil()).
 			SetPasswordHash(in.PasswordHash).
+			AddSessionEpoch(1).
 			Save(ctx)
-		if err != nil || n == 0 {
+		if ent.IsNotFound(err) {
+			saved, err = tx.User.Get(ctx, in.UserID)
+			return err
+		}
+		if err != nil {
 			return err
 		}
 		return a.consents.Write(ctx, tx, in.UserID, in.Consents)
 	})
-	if err != nil {
-		return nil, err
-	}
-	return a.ent.User.Get(ctx, in.UserID)
+	return saved, err
 }
 
 // ReplaceUnverifiedPasswordInput is a repeated Sign-up of the Unverified User UserID: the hash of

@@ -20,6 +20,7 @@ import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { secondsFromNow } from '../../utils/datetime.ts'
 import { LoginPage } from './login.tsx'
 import { SecondFactorPage } from './second-factor.tsx'
 
@@ -141,7 +142,10 @@ test('the verify-required refusal offers to send the link again to the typed add
     handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
     handleSiteAuthResendVerification(async ({ request }) => {
       resendBodies.push(await request.json())
-      return new Response(null, { status: 202 })
+      return new Response(null, {
+        status: 202,
+        headers: { 'Verification-Next-Request-At': secondsFromNow(60) },
+      })
     }),
   )
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
@@ -149,13 +153,48 @@ test('the verify-required refusal offers to send the link again to the typed add
   await signInWithPassword(screen, 'user@example.com')
   await screen.getByRole('button', { name: 'Resend verification email' }).click()
 
-  await expect
-    .element(
-      screen.getByText('If this address is waiting for verification, we sent the link again'),
-    )
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('Verification email request accepted')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
   expect(resendBodies).toEqual([{ email: 'user@example.com' }])
+})
+
+test('shows local time in the last minute of an exhausted budget from another browser', async () => {
+  const deadline = '2026-03-01T15:02:00Z'
+  const answer = Promise.withResolvers<Response>()
+  worker.use(
+    handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
+    handleSiteAuthResendVerification(async () => answer.promise),
+  )
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  vi.setSystemTime(new Date('2026-03-01T15:01:20Z'))
+  try {
+    const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+    await signInWithPassword(screen, 'another@example.com')
+    const resend = screen.getByRole('button', { name: 'Resend verification email' })
+    await resend.click()
+    await expect.element(resend).toBeDisabled()
+    answer.resolve(
+      HttpResponse.json(
+        { status: 429, retryAfter: 40 },
+        {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/problem+json',
+            'Verification-Next-Request-At': deadline,
+            'Verification-Wait': 'budget',
+          },
+        },
+      ),
+    )
+
+    const localTime = new Date(deadline).toLocaleTimeString('en', { timeStyle: 'medium' })
+    const name = new RegExp(`Resend at .*${localTime}`)
+    await expect.element(screen.getByRole('button', { name })).toBeDisabled()
+    await vi.advanceTimersByTimeAsync(40_000)
+    await expect.element(resend).toBeEnabled()
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 test('shows how long to wait when login is rate limited', async () => {
@@ -165,6 +204,21 @@ test('shows how long to wait when login is rate limited', async () => {
   await signInWithPassword(screen, 'user@example.com')
 
   await expect.element(screen.getByText(/Try again in 2 minutes/)).toBeInTheDocument()
+})
+
+test('shows a generic retry message when verification resend is rate limited by IP', async () => {
+  worker.use(
+    handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
+    handleSiteAuthResendVerification(() => problem(429, { retryAfter: 90 })),
+  )
+  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+
+  await signInWithPassword(screen, 'rate-limited@example.com')
+  const resend = screen.getByRole('button', { name: 'Resend verification email' })
+  await resend.click()
+
+  await expect.element(screen.getByText(/Try again in 2 minutes/)).toBeInTheDocument()
+  await expect.element(resend).toBeEnabled()
 })
 
 test('asks for the second step only when the login answers with a challenge', async () => {

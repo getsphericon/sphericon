@@ -147,9 +147,9 @@ exponentially growing delay, even for a correct password (no lockout).
 `/mcp`.
    - `SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE` (default: `300`) - Requests per minute per client IP on `/collect`.
    - `SPHERICON_RATE_LIMIT_SERVICE_PER_MINUTE` (default: `600`) - Requests per minute per Service credential on the internal listener's service endpoints.
-   - `SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR` (default: `3`) - Mails one address may be sent per hour by each of forgot-password, registration and an
-email-change request (ADR 0031). Over it the request is still answered `202` and nothing is
-sent, so the answer never tells whether the address has an account.
+   - `SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR` (default: `3`) - Verification, password recovery and email change each have a separate hourly address budget
+of this size. An exhausted Sign-up and verification resend budget answers 429 with the next
+available time (ADR 0223). Password recovery and email change keep the silent 202 (ADR 0031).
    - `SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR` (default: `10`) - Forgot-password requests per client IP per hour; over it `429`.
  - `SPHERICON_UNVERIFIED_USER_RETENTION` (default: `168h`) - The age past which an Unverified User with no Membership is deleted by a daily job, freeing
 the address, a Go duration; `0` disables it (ADR 0030).

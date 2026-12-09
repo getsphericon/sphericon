@@ -1,6 +1,5 @@
 # Example Prometheus alerting rules for sphericon. This file is the single source: the Helm chart
 # renders it into a PrometheusRule, and the monitoring page of the documentation site shows it.
-# Every alert's runbook_url points at the section of the runbook page with the same name.
 # Thresholds are starting points; tune them to your traffic.
 #
 # The three API surfaces share one set of HTTP metrics and are told apart by operation_id:
@@ -114,6 +113,22 @@ groups:
 
   - name: sphericon.deliverability
     rules:
+      - alert: SphericonVerificationMailSenderConfiguration
+        expr: |
+          increase(verification_notice_sender_configuration_failures_total[15m]) > 0
+          or (
+            verification_notice_sender_configuration_failures_total > 0
+            unless verification_notice_sender_configuration_failures_total offset 15m
+          )
+        labels:
+          severity: warning
+        annotations:
+          summary: System sender configuration blocked Sign-up verification mail
+          description: >-
+            Find affected sends by job_id in "verification mail blocked by System sender configuration"
+            log entries. Check the provider's error and repair the System sender before recovering mail.
+          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonverificationmailsenderconfiguration
+
       - alert: SphericonEmailSendErrorsHigh
         expr: |
           sum by (provider) (rate(email_send_outcomes_total{status="error"}[15m]))

@@ -31,7 +31,7 @@ export interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
   // generic fallback when the API gives none — never a copy of the title.
   errorTitle: string
   // Takes over a failure before the toast: true when it dealt with the error itself (no toast).
-  handleError?: (error: TError) => boolean | Promise<boolean>
+  handleError?: (error: TError, variables: TVars) => boolean | Promise<boolean>
   // The form whose fields a refusal names (src/forms/showFieldErrors.ts): each message shows under
   // its field, and only what no field shows is the toast (docs/standards/ui.md, "Forms and
   // validation").
@@ -74,8 +74,11 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
       }
       await onDone?.(data, variables)
     },
-    onError: async (error) => {
-      if ((await handleError?.(error)) || (form && showFieldErrors(form, error) === undefined)) {
+    onError: async (error, variables) => {
+      if (
+        (await handleError?.(error, variables)) ||
+        (form && showFieldErrors(form, error) === undefined)
+      ) {
         return
       }
       // The API's detail says why, a refused Permission included (it names the Permission).

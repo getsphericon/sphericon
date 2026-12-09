@@ -42,9 +42,11 @@ const (
 	PolicyTestSend = "test-send"
 	// PolicyConfirmation is the cap on the confirmation emails of a Destination (ADR 0013).
 	PolicyConfirmation = "confirmation"
-	PolicyAPIBurst     = "api-burst"
-	PolicyAPI          = "api"
-	PolicyFailedAuth   = "failed-auth"
+	// PolicyVerificationAddress is the shared Sign-up and resend schedule (ADR 0223).
+	PolicyVerificationAddress = "verification-address"
+	PolicyAPIBurst            = "api-burst"
+	PolicyAPI                 = "api"
+	PolicyFailedAuth          = "failed-auth"
 	// PolicyTracking is the recording guard of opens and clicks. It never refuses.
 	PolicyTracking = "tracking"
 	// PolicyLoginAccount is the per-account login delay, PolicyLoginIP the per-IP cap
@@ -319,6 +321,8 @@ type WaitError struct {
 
 	Policy string
 	At     time.Time
+	// BudgetExhausted distinguishes the verification address budget from its minute interval.
+	BudgetExhausted bool
 }
 
 func (e *WaitError) Error() string {

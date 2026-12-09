@@ -138,6 +138,9 @@ func (s *Signer) Parse(token string, purpose Purpose, bindingFor func(userID int
 	return c.UserID, c.Extra, nil
 }
 
+// Expired reports that a signed token passed signature verification and its deadline has passed.
+func Expired(err error) bool { return errors.Is(err, jwt.ErrTokenExpired) }
+
 // deriveKey binds the signing key to (purpose, userID, binding) so the token is
 // scoped to one flow and one user, and stops verifying once the binding changes. It is
 // HKDF-SHA256 of the secret with the three as its info: a purpose holds no "|" and a user id

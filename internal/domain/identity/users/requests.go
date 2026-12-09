@@ -23,13 +23,14 @@ import (
 // never answered (it would differ from the answer the other addresses get), and a lost request is
 // asked for again.
 type Requests struct {
-	users    *Module
-	attempts *throttle.Attempts
+	users               *Module
+	attempts            *throttle.Attempts
+	requireVerification bool
 }
 
 // NewRequests builds the requests over the Users and the mail budgets of the addresses.
-func NewRequests(a *Module, attempts *throttle.Attempts) *Requests {
-	return &Requests{users: a, attempts: attempts}
+func NewRequests(a *Module, attempts *throttle.Attempts, requireVerification bool) *Requests {
+	return &Requests{users: a, attempts: attempts, requireVerification: requireVerification}
 }
 
 // PasswordReset asks for a reset link to the address typed. Every address takes a slot of its
@@ -60,29 +61,37 @@ func (r *Requests) PasswordReset(ctx context.Context, typed string) error {
 // Verification asks for the verification link of the address typed again, the same link as at
 // Sign-up: it works until the password is replaced or the address verified, and it trusts the
 // Sign-up browser whose cookie value is browser ("" for none; then the link asks for a password).
-// Every address takes a slot of the Sign-up's budget, since it is mailed the same link, is looked
-// up and hashes the cookie the same way; only an Unverified User granted the slot is mailed. A
-// blank address asks for nothing.
-func (r *Requests) Verification(ctx context.Context, typed, browser string) error {
+// Every address takes a slot of the Sign-up's budget (ADR 0223). With the verification gate off,
+// the budget stays silent. Of accepted requests, only those for an Unverified User deliver mail.
+func (r *Requests) Verification(ctx context.Context, typed, browser string) (throttle.VerificationSchedule, error) {
 	email := strings.TrimSpace(typed)
 	if email == "" {
-		return nil
+		return throttle.VerificationSchedule{}, nil
 	}
-	// Unknown and Verified addresses spend their budget exactly like Unverified ones.
-	granted, err := r.attempts.Take(ctx, throttle.KindSignUp, email)
+	var schedule throttle.VerificationSchedule
+	var err error
+	granted := true
+	if r.requireVerification {
+		schedule, err = r.attempts.TakeVerification(ctx, email)
+	} else {
+		granted, err = r.attempts.Take(ctx, throttle.KindSignUp, email)
+	}
 	if err != nil {
-		return err
+		return throttle.VerificationSchedule{}, err
 	}
 	u, found, err := r.holder(ctx, email)
 	if err != nil {
-		return err
+		return throttle.VerificationSchedule{}, err
 	}
 	request := &events.LinkRequested{Action: events.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(browser)}
 	if found {
 		request.UserID, request.Email, request.Deliver = u.ID, u.Email, granted && u.EmailVerifiedAt == nil
+		if request.Deliver {
+			request.SessionEpoch = u.SessionEpoch
+		}
 	}
 	r.publish(ctx, request)
-	return nil
+	return schedule, nil
 }
 
 // EmailChangeInput is a User's ask to change their login address: the new address as typed and

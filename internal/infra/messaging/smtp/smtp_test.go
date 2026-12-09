@@ -45,6 +45,10 @@ type testServer struct {
 	rejectData bool
 	// dataReply, when set, is the full reply line the server gives to DATA.
 	dataReply string
+	mailReply string
+	rcptReply string
+	authReply string
+	noAuth    bool
 }
 
 func newTestServer(ctx context.Context, t *testing.T, rejectData bool) *testServer {
@@ -103,21 +107,35 @@ type session struct {
 	cur capture
 }
 
-func (s *session) AuthMechanisms() []string { return []string{sasl.Plain} }
+func (s *session) AuthMechanisms() []string {
+	if s.srv.noAuth {
+		return nil
+	}
+	return []string{sasl.Plain}
+}
 
 func (s *session) Auth(string) (sasl.Server, error) {
 	return sasl.NewPlainServer(func(_, username, password string) error {
+		if reply := s.srv.authReply; reply != "" {
+			return parseReply(reply)
+		}
 		s.cur.username, s.cur.password = username, password
 		return nil
 	}), nil
 }
 
 func (s *session) Mail(from string, _ *gosmtp.MailOptions) error {
+	if reply := s.srv.mailReply; reply != "" {
+		return parseReply(reply)
+	}
 	s.cur.from = from
 	return nil
 }
 
 func (s *session) Rcpt(to string, _ *gosmtp.RcptOptions) error {
+	if reply := s.srv.rcptReply; reply != "" {
+		return parseReply(reply)
+	}
 	s.cur.rcpt = to
 	return nil
 }
@@ -336,6 +354,57 @@ func TestSendErrors(t *testing.T) {
 		_, err := sender.Send(ctx, msg)
 		assert.ErrorContains(t, err, "smtp: client")
 	})
+}
+
+func TestSendDistinguishesSMTPSenderAndRecipientRefusals(t *testing.T) {
+	for name, tc := range map[string]struct {
+		auth, from, to string
+		want           error
+	}{
+		"bad account credentials":     {auth: "535 5.7.8 Authentication credentials invalid", want: messaging.ErrSenderConfiguration},
+		"sender address rejected":     {from: "550 5.7.1 Sender address rejected", want: messaging.ErrSenderConfiguration},
+		"authentication required":     {to: "530 5.7.0 Authentication required", want: messaging.ErrSenderConfiguration},
+		"recipient does not exist":    {to: "550 5.1.1 No such mailbox", want: messaging.ErrRecipientRejected},
+		"temporary recipient failure": {to: "450 4.2.0 Mailbox temporarily unavailable"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			srv := newTestServer(t.Context(), t, false)
+			srv.authReply, srv.mailReply, srv.rcptReply = tc.auth, tc.from, tc.to
+			sender := build(t, smtp.Config{
+				Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com", Username: "user", Password: "secret",
+			})
+
+			_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+
+			require.Error(t, err)
+			senderRefused := errors.Is(err, messaging.ErrSenderConfiguration)
+			recipientRefused := errors.Is(err, messaging.ErrRecipientRejected)
+			assert.Equal(t, errors.Is(tc.want, messaging.ErrSenderConfiguration), senderRefused, "%v", err)
+			assert.Equal(t, errors.Is(tc.want, messaging.ErrRecipientRejected), recipientRefused, "%v", err)
+			require.NotErrorIs(t, err, messaging.ErrRefused)
+			assert.NotErrorIs(t, err, messaging.ErrMessageRefused)
+		})
+	}
+}
+
+func TestSMTPWithCredentialsRequiresRelayAuthentication(t *testing.T) {
+	srv := newTestServer(t.Context(), t, false)
+	srv.noAuth = true
+	sender := build(t, smtp.Config{
+		Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com", Username: "user", Password: "secret",
+	})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Text: "x"})
+	require.ErrorContains(t, err, "server does not support SMTP AUTH")
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+	assert.NotErrorIs(t, err, messaging.ErrRefused)
+}
+
+func TestSMTPIdentifiesMalformedFromAsSenderConfiguration(t *testing.T) {
+	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: 25, From: "not an address"})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Text: "x"})
+	require.ErrorContains(t, err, "invalid from address")
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+	assert.NotErrorIs(t, err, messaging.ErrRefused)
 }
 
 func TestDefaultFrom(t *testing.T) {

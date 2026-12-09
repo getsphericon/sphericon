@@ -119,6 +119,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
+	"github.com/getsphericon/sphericon/internal/infra/noticequeue"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
@@ -488,6 +489,7 @@ var infraPackage = do.Package(
 			ConfirmationRequests: do.MustInvoke[*confirmationrequests.Module](i),
 			SystemSender:         do.MustInvoke[SystemSender](i).EmailSender,
 			Notices:              do.MustInvoke[*noticedelivery.Module](i),
+			VerificationRecovery: do.MustInvoke[*noticedelivery.VerificationRecovery](i),
 			Callbacks:            do.MustInvoke[*callbackinterpretation.Module](i),
 			Rules:                do.MustInvoke[*rules.Module](i),
 			Users:                do.MustInvoke[*users.Module](i),
@@ -688,7 +690,7 @@ var identityPackage = do.Package(
 			do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*suspension.DefaultSendCap](i),
 			do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*secondfactors.Module](i),
 			signup.SignUpConfig{
-				Budget:              do.MustInvoke[*throttle.Attempts](i).For(throttle.KindSignUp),
+				Budget:              do.MustInvoke[*throttle.Attempts](i),
 				RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 				SurveyDue:           do.MustInvoke[*signupsurveyresponses.Module](i).Enabled,
 			},
@@ -710,6 +712,10 @@ var identityPackage = do.Package(
 				Support:        cfg.SupportEmail,
 				TrackingTarget: do.MustInvoke[*trackingdomains.Module](i).Target(),
 			}), nil
+	}),
+	do.Lazy(func(i do.Injector) (*noticedelivery.VerificationRecovery, error) {
+		queue := noticequeue.New(do.MustInvoke[Database](i).DB, do.MustInvoke[*river.Client[*sql.Tx]](i))
+		return noticedelivery.NewVerificationRecovery(queue, do.MustInvoke[*noticedelivery.Module](i)), nil
 	}),
 	// The Sign-up survey is on only with an explicit switch and the `staff` license; the warning for
 	// a switch without the license is logged here, once, at start.
@@ -1467,7 +1473,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Users:           do.MustInvoke[*users.Module](i),
 		Invitations:     do.MustInvoke[*invitations.Module](i),
 		Memberships:     do.MustInvoke[*memberships.Module](i),
-		Attempts:        do.MustInvoke[*throttle.Attempts](i),
+		Requests:        users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*throttle.Attempts](i), cfg.RequireEmailVerification),
 		OAuth:           do.MustInvoke[*oauthclients.Module](i),
 		APITokens:       do.MustInvoke[*apitokens.Module](i),
 		IdentityTokens:  do.MustInvoke[*identitytokens.Module](i),

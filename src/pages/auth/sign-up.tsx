@@ -1,4 +1,6 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
+import { useSessionStorage } from '@mantine/hooks'
+import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { omit } from 'es-toolkit'
 import { useState } from 'react'
@@ -18,8 +20,14 @@ import {
   siteAuthSignUpMutation,
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAuthSignUp } from '../../generated/site/sdk.gen.ts'
 import { zSiteSignUpInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import {
+  useVerificationMailWait,
+  verificationMailWait,
+  VerificationMailWaitRefusal,
+} from '../../hooks/useVerificationMailWait.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { blankAnswers } from '../../utils/signupItems.ts'
@@ -37,8 +45,11 @@ export function SignUpPage() {
   // With the gate off (ADR 0030) the account is usable at once; with it on, the link
   // to the address proves it, and signs in when followed in this browser.
   const usableAtOnce = !requiresEmailVerification()
-  // The address the verification link went to; set once the Sign-up is accepted.
-  const [sentTo, setSentTo] = useState<string | null>(null)
+  const [acceptedAddress, setAcceptedAddress, clearAcceptedAddress] = useSessionStorage({
+    key: 'sign-up-accepted-address',
+    getInitialValueInEffect: false,
+  })
+  const [editedAddress, setEditedAddress] = useState('')
   const [created, setCreated] = useState(false)
 
   if (created) {
@@ -59,22 +70,31 @@ export function SignUpPage() {
     )
   }
 
-  if (sentTo) {
+  if (!usableAtOnce && acceptedAddress) {
     return (
       <AuthLayout maw={460}>
         <Card withBorder padding="xl">
           <Stack align="center" gap="sm">
             <PageHeader title={t(($) => $.signUp.checkEmailTitle)} />
             <Text c="dimmed" ta="center">
-              {t(($) => $.signUp.checkEmailBody, { email: sentTo })}
+              {t(($) => $.signUp.checkEmailBody, { email: acceptedAddress })}
             </Text>
-            <Text size="sm" mt="md">
-              {t(($) => $.signUp.didntReceive)}
-            </Text>
-            <ResendVerificationButton email={sentTo} variant="default" justSent />
-            <AnchorLink to={loginRoute.to} size="sm" mt="md">
-              {t(($) => $.signUp.loginLink)}
-            </AnchorLink>
+            <ResendVerificationButton email={acceptedAddress} variant="default" />
+            <Group gap="md">
+              <Button
+                variant="subtle"
+                size="sm"
+                onClick={() => {
+                  setEditedAddress(acceptedAddress)
+                  clearAcceptedAddress()
+                }}
+              >
+                {t(($) => $.signUp.editEmail)}
+              </Button>
+              <AnchorLink to={loginRoute.to} size="sm">
+                {t(($) => $.signUp.signInLink)}
+              </AnchorLink>
+            </Group>
           </Stack>
         </Card>
       </AuthLayout>
@@ -87,11 +107,13 @@ export function SignUpPage() {
 
       <QueryBoundary fallback={<Loader />} errorTitle={t(($) => $.signUp.errorTitle)}>
         <SignUpForm
+          email={editedAddress}
+          verificationRequired={!usableAtOnce}
           onSignedUp={(email) => {
             if (usableAtOnce) {
               setCreated(true)
             } else {
-              setSentTo(email)
+              setAcceptedAddress(email)
             }
           }}
         />
@@ -103,7 +125,15 @@ export function SignUpPage() {
 }
 
 // The form, with a box for each Sign-up item in effect (ADR 0062): its answers start unticked.
-function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void }) {
+function SignUpForm({
+  email,
+  verificationRequired,
+  onSignedUp,
+}: {
+  email: string
+  verificationRequired: boolean
+  onSignedUp: (email: string) => void
+}) {
   const { t } = useTranslation()
   const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
   // The confirmation must repeat the password. It is checked with the form, so a change of the
@@ -116,7 +146,7 @@ function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void }) {
   })
   const blank: SignUpValues = {
     name: '',
-    email: '',
+    email,
     password: '',
     confirm: '',
     signupItems: blankAnswers(items),
@@ -126,15 +156,42 @@ function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void }) {
     validators: { onBlur: schema },
     onSubmit: ({ value }) => save(value),
   })
+  const address = useSelector(form.store, (state) => state.values.email)
+  const wait = useVerificationMailWait(address)
   const mutation = useResourceMutation({
-    mutation: siteAuthSignUpMutation(),
+    mutation: {
+      ...siteAuthSignUpMutation(),
+      mutationFn: async (options) => verificationMailWait(await siteAuthSignUp(options)),
+    },
     errorTitle: t(($) => $.signUp.errorTitle),
     form,
-    onDone: (_data, variables) => onSignedUp(variables.body.email),
+    onDone: (nextWait, variables) => {
+      if (nextWait) {
+        wait.remember(variables.body.email, nextWait)
+      }
+      onSignedUp(variables.body.email)
+    },
+    handleError: (error, variables) => {
+      if (!(error instanceof VerificationMailWaitRefusal)) {
+        return false
+      }
+      wait.remember(variables.body.email, error.wait)
+      return true
+    },
   })
+  const waiting = verificationRequired && wait.seconds > 0
+  let label: string = t(($) => $.signUp.submitButton)
+  if (waiting) {
+    label = wait.localDeadline
+      ? t(($) => $.signUp.signUpAt, { time: wait.localDeadline })
+      : t(($) => $.signUp.signUpIn, { seconds: wait.seconds })
+  }
+
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   function save(value: SignUpValues) {
-    mutation.mutate({ body: omit(value, ['confirm']) })
+    if (!waiting && !mutation.isPending) {
+      mutation.mutate({ body: omit(value, ['confirm']) })
+    }
   }
 
   return (
@@ -173,8 +230,8 @@ function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void }) {
           <AnchorLink to={loginRoute.to} size="sm">
             {t(($) => $.signUp.loginLink)}
           </AnchorLink>
-          <Button type="submit" loading={mutation.isPending}>
-            {t(($) => $.signUp.submitButton)}
+          <Button type="submit" disabled={waiting} loading={mutation.isPending}>
+            {label}
           </Button>
         </Group>
       </Stack>

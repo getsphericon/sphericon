@@ -49,9 +49,17 @@ import (
 // Notice is one message to one person: the address it goes to, its subject and its plain-text
 // body, worded in the Instance's locale.
 type Notice struct {
-	To      string
-	Subject string
-	Text    string
+	To           string
+	Subject      string
+	Text         string
+	Verification *Verification
+}
+
+// Verification carries the original Sign-up credential and its intended User. The queue retains
+// both for the operator to revalidate before recovery.
+type Verification struct {
+	UserID int64
+	Token  string
 }
 
 // Config is what the copy of the Notices needs from the Instance's configuration.
@@ -218,7 +226,10 @@ var linkCopies = map[string]linkCopy{
 		mint: func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error) {
 			return l.VerificationLink(usr, e.BrowserHash)
 		},
-		stale: addressMoved,
+		stale: func(usr *ent.User, e *events.LinkRequested) bool {
+			// A replacement Sign-up must not issue a credential bound to an earlier browser.
+			return usr.EmailVerifiedAt != nil || addressMoved(usr, e) || sessionEnded(usr, e)
+		},
 	},
 	events.NameUserEmailChangeRequested: {
 		subject: i18n.EmailEmailChangeSubject, page: pagelinks.ConfirmEmailChange, intro: i18n.EmailEmailChangeIntro,
@@ -258,7 +269,11 @@ func (u *Module) link(ctx context.Context, e *events.LinkRequested) ([]Notice, e
 		return nil, err
 	}
 	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page().With(url.Values{"token": {token}}).On(u.cfg.AppURL), accountFooter())
-	return []Notice{{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body}}, nil
+	notice := Notice{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body}
+	if e.Action == events.NameUserVerificationRequested {
+		notice.Verification = &Verification{UserID: usr.ID, Token: token}
+	}
+	return []Notice{notice}, nil
 }
 
 // workspace is the Workspace id, which a Notice of one names.

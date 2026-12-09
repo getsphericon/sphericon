@@ -121,11 +121,15 @@ func TestTheGeneratedClientTypesTheRateLimitResponse(t *testing.T) {
 
 	_, err := client.SiteAuthSignUp(t.Context(), input)
 	require.NoError(t, err)
-	_, err = client.SiteAuthSignUp(t.Context(), input)
-
-	limited := testhelper.SiteRefusal(t, err, http.StatusTooManyRequests)
-	assert.Equal(t, int32(60), limited.RetryAfter.Value)
-	assert.Equal(t, int32(http.StatusTooManyRequests), limited.Status.Value)
+	response, err := client.SiteAuthSignUp(t.Context(), input)
+	require.NoError(t, err)
+	limited, ok := response.(*siteapi.ProblemDetailsHeaders)
+	require.True(t, ok, "expected the IP wait, got %T", response)
+	assert.Equal(t, siteapi.NewOptInt32(60), limited.RetryAfter)
+	assert.Equal(t, siteapi.NewOptInt32(60), limited.Response.RetryAfter)
+	assert.Equal(t, siteapi.NewOptInt32(http.StatusTooManyRequests), limited.Response.Status)
+	assert.Equal(t, siteapi.OptString{}, limited.VerificationNextRequestAt)
+	assert.Equal(t, siteapi.OptString{}, limited.VerificationWait)
 }
 
 func TestARejectionIsCountedByPolicyAndLoggedWithoutTheEmail(t *testing.T) {

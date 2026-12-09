@@ -2425,11 +2425,245 @@ func decodeSiteAuthLogoutResponse(resp *http.Response) (res *SiteAuthLogoutNoCon
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteAuthResendVerificationResponse(resp *http.Response) (res *SiteAuthResendVerificationAccepted, _ error) {
+func decodeSiteAuthResendVerificationResponse(resp *http.Response) (res SiteAuthResendVerificationRes, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
-		return &SiteAuthResendVerificationAccepted{}, nil
+		var wrapper SiteAuthResendVerificationAccepted
+		h := uri.NewHeaderDecoder(resp.Header)
+		// Parse "Verification-Next-Request-At" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "Verification-Next-Request-At",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotVerificationNextRequestAtVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotVerificationNextRequestAtVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.VerificationNextRequestAt.SetTo(wrapperDotVerificationNextRequestAtVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse Verification-Next-Request-At header")
+			}
+		}
+		// Parse "Verification-Wait" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "Verification-Wait",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotVerificationWaitVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotVerificationWaitVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.VerificationWait.SetTo(wrapperDotVerificationWaitVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse Verification-Wait header")
+			}
+		}
+		return &wrapper, nil
+	case 429:
+		// Code 429.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/problem+json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response ProblemDetails
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper ProblemDetailsHeaders
+			wrapper.Response = response
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "Retry-After" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Retry-After",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRetryAfterVal int32
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToInt32(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRetryAfterVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Retry-After header")
+				}
+			}
+			// Parse "Verification-Next-Request-At" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Verification-Next-Request-At",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotVerificationNextRequestAtVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotVerificationNextRequestAtVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.VerificationNextRequestAt.SetTo(wrapperDotVerificationNextRequestAtVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Verification-Next-Request-At header")
+				}
+			}
+			// Parse "Verification-Wait" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Verification-Wait",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotVerificationWaitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotVerificationWaitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.VerificationWait.SetTo(wrapperDotVerificationWaitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Verification-Wait header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ProblemDetailsStatusCode, err error) {
@@ -2686,7 +2920,7 @@ func decodeSiteAuthSecondFactorResponse(resp *http.Response) (res *SiteLoginResu
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteAuthSignUpResponse(resp *http.Response) (res *SiteAuthSignUpAccepted, _ error) {
+func decodeSiteAuthSignUpResponse(resp *http.Response) (res SiteAuthSignUpRes, _ error) {
 	switch resp.StatusCode {
 	case 202:
 		// Code 202.
@@ -2729,7 +2963,239 @@ func decodeSiteAuthSignUpResponse(resp *http.Response) (res *SiteAuthSignUpAccep
 				return res, errors.Wrap(err, "parse Set-Cookie header")
 			}
 		}
+		// Parse "Verification-Next-Request-At" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "Verification-Next-Request-At",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotVerificationNextRequestAtVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotVerificationNextRequestAtVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.VerificationNextRequestAt.SetTo(wrapperDotVerificationNextRequestAtVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse Verification-Next-Request-At header")
+			}
+		}
+		// Parse "Verification-Wait" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "Verification-Wait",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotVerificationWaitVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotVerificationWaitVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.VerificationWait.SetTo(wrapperDotVerificationWaitVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse Verification-Wait header")
+			}
+		}
 		return &wrapper, nil
+	case 429:
+		// Code 429.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/problem+json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response ProblemDetails
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper ProblemDetailsHeaders
+			wrapper.Response = response
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "Retry-After" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Retry-After",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRetryAfterVal int32
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToInt32(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRetryAfterVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Retry-After header")
+				}
+			}
+			// Parse "Verification-Next-Request-At" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Verification-Next-Request-At",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotVerificationNextRequestAtVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotVerificationNextRequestAtVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.VerificationNextRequestAt.SetTo(wrapperDotVerificationNextRequestAtVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Verification-Next-Request-At header")
+				}
+			}
+			// Parse "Verification-Wait" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Verification-Wait",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotVerificationWaitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotVerificationWaitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.VerificationWait.SetTo(wrapperDotVerificationWaitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Verification-Wait header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ProblemDetailsStatusCode, err error) {

@@ -50,15 +50,16 @@ func (q requests) published(t *testing.T) []events.DomainEvent {
 }
 
 // verificationRequested is the request of a verification link for the User id at email that
-// trusts the Sign-up browser of the answer res, delivered when the budget granted it.
-func verificationRequested(id int64, email string, res signup.SignUpResult, deliver bool) *events.LinkRequested {
+// trusts the Sign-up browser of the answer res at the registration's session epoch.
+func verificationRequested(id int64, email string, res signup.SignUpResult, epoch int64) *events.LinkRequested {
 	return &events.LinkRequested{
 		Action: events.NameUserVerificationRequested, UserID: id, Email: email,
-		BrowserHash: users.BrowserHash(res.Browser), Deliver: deliver,
+		BrowserHash: users.BrowserHash(res.Browser), SessionEpoch: epoch, Deliver: true,
 	}
 }
 
 type rig struct {
+	clock    *testhelper.Clock
 	env      *testhelper.TestEnv
 	db       *ent.Client
 	queue    requests
@@ -111,10 +112,11 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 	client, bus := env.DB, env.Bus
 	consents := testhelper.ConsentRecords(client, bus)
 	acc := users.New(client, bus, testhelper.Passwords(), consents, nil, testhelper.UsersModules(env), time.Now)
-	attempts := throttle.NewAttempts(client, time.Now, throttle.WithRule(throttle.KindSignUp, throttle.ResetRule(budget)))
+	clock := testhelper.NewClock(time.Now())
+	attempts := throttle.NewAttempts(client, clock.Now, throttle.WithRule(throttle.KindSignUp, throttle.ResetRule(budget)))
 	q := requests{env: env}
 	cfg := signup.SignUpConfig{
-		Budget: attempts.For(throttle.KindSignUp), RequireVerification: true, SurveyDue: func() bool { return false },
+		Budget: attempts, RequireVerification: true, SurveyDue: func() bool { return false },
 	}
 	for _, o := range opts {
 		o(&cfg)
@@ -122,7 +124,7 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 	links := users.NewLinks(acc, authtoken.New("secret", time.Now))
 	module := signup.New(bus, acc, consents, links, testhelper.Passwords(), memberships.New(client, bus, workspaces.New(client, bus, time.Now), time.Now),
 		suspension.NewDefaultSendCap(client, false), testhelper.Module[*apitokens.Module](env), testhelper.Module[*secondfactors.Module](env), cfg, signup.SignInConfig{}, time.Now)
-	return rig{env: env, db: client, queue: q, module: module, users: acc, consents: consents, links: links}
+	return rig{clock: clock, env: env, db: client, queue: q, module: module, users: acc, consents: consents, links: links}
 }
 
 func (r rig) signUp(t *testing.T, name, email, password string) signup.SignUpResult {
@@ -172,8 +174,8 @@ func TestEverySignUpDoesTheSameWorkWhateverTheAddress(t *testing.T) {
 	grace := r.user(t, "grace@example.com")
 	published := r.queue.published(t)
 	assert.Equal(t, []events.DomainEvent{
-		verificationRequested(grace.ID, "grace@example.com", fresh, true),
-		verificationRequested(fixtures.FreshUnverifiedUserID, fixtures.FreshUnverifiedUserEmail, unverified, true),
+		verificationRequested(grace.ID, "grace@example.com", fresh, 0),
+		verificationRequested(fixtures.FreshUnverifiedUserID, fixtures.FreshUnverifiedUserEmail, unverified, 1),
 		&events.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: true},
 	}, published, "one event each, and the taken address's asks for no link")
 	after := r.user(t, fixtures.OwnerJohnEmail)
@@ -191,7 +193,7 @@ func TestASignUpOfANewAddressCreatesAnUnverifiedUserAndMailsItsLink(t *testing.T
 	assert.Nil(t, u.EmailVerifiedAt)
 	assert.True(t, credentials.VerifyPassword(u.PasswordHash, password))
 	published := r.queue.published(t)
-	assert.Equal(t, []events.DomainEvent{verificationRequested(u.ID, "grace@example.com", res, true)}, published,
+	assert.Equal(t, []events.DomainEvent{verificationRequested(u.ID, "grace@example.com", res, 0)}, published,
 		"the link is the User's and trusts the Sign-up browser of the answer")
 }
 
@@ -220,22 +222,7 @@ func TestASignUpThatLosesARaceEndsAsARepeatedSignUpOfTheWinner(t *testing.T) {
 	winner := r.user(t, fixtures.FreshUnverifiedUserEmail)
 	assert.True(t, credentials.VerifyPassword(winner.PasswordHash, password), "the loser replaced the winner's password")
 	published := r.queue.published(t)
-	assert.Equal(t, []events.DomainEvent{verificationRequested(winner.ID, fixtures.FreshUnverifiedUserEmail, res, true)}, published)
-}
-
-// ADR 0031: once the address's mail budget is spent a Sign-up still does all the work, and
-// its event is published but not delivered.
-func TestASignUpPastTheMailBudgetPublishesAnUndeliveredEvent(t *testing.T) {
-	r := newRig(t, 1)
-
-	r.signUp(t, "Mallory", fixtures.OwnerJohnEmail, password)
-	r.signUp(t, "Mallory", fixtures.OwnerJohnEmail, password)
-
-	published := r.queue.published(t)
-	assert.Equal(t, []events.DomainEvent{
-		&events.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: true},
-		&events.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: false},
-	}, published)
+	assert.Equal(t, []events.DomainEvent{verificationRequested(winner.ID, fixtures.FreshUnverifiedUserEmail, res, 1)}, published)
 }
 
 func TestARefusedFormNamesEveryFieldAndCostsNothing(t *testing.T) {

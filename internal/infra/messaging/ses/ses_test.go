@@ -220,6 +220,14 @@ func TestSendErrors(t *testing.T) {
 	}
 }
 
+func TestSendRecognizesInvalidStaticCredentialsAsConfigurationFailure(t *testing.T) {
+	api := newSESAPIWithErrorType(t, http.StatusForbidden, "UnrecognizedClientException", rejectedBody)
+	sender := build(t, api.srv.URL)
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Text: "x"})
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+	assert.NotErrorIs(t, err, messaging.ErrRefused)
+}
+
 func TestSendIgnoresHostAWSConfiguration(t *testing.T) {
 	configPath := filepath.Join(t.TempDir(), "invalid-config")
 	err := os.WriteFile(configPath, []byte("[invalid\n"), 0o600)
