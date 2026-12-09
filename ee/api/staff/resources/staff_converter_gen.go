@@ -182,8 +182,10 @@ func (c *StaffConverterImpl) SignupGoalToResource(source signupsurveyresponse.Ma
 		staffeeapiSignupGoal = staffee.SignupGoalAutomations
 	case signupsurveyresponse.MainGoalBroadcasts:
 		staffeeapiSignupGoal = staffee.SignupGoalBroadcasts
-	case signupsurveyresponse.MainGoalMigrating:
-		staffeeapiSignupGoal = staffee.SignupGoalMigrating
+	case signupsurveyresponse.MainGoalContacts:
+		staffeeapiSignupGoal = staffee.SignupGoalContacts
+	case signupsurveyresponse.MainGoalExploring:
+		staffeeapiSignupGoal = staffee.SignupGoalExploring
 	case signupsurveyresponse.MainGoalOther:
 		staffeeapiSignupGoal = staffee.SignupGoalOther
 	case signupsurveyresponse.MainGoalTracking:

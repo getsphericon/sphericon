@@ -54,7 +54,7 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		field.Enum("main_goal").
-			Values("broadcasts", "automations", "tracking", "migrating", "other").
+			Values("broadcasts", "automations", "tracking", "contacts", "exploring", "other").
 			Immutable(),
 		field.String("main_goal_other_text").
 			MaxLen(bounds.SignupSurveyOtherMaxLength).

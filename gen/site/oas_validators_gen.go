@@ -14507,7 +14507,9 @@ func (s SignupGoal) Validate() error {
 		return nil
 	case "tracking":
 		return nil
-	case "migrating":
+	case "contacts":
+		return nil
+	case "exploring":
 		return nil
 	case "other":
 		return nil

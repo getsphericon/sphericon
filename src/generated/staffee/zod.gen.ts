@@ -244,7 +244,7 @@ export const zRevisionInput = z.object({
 });
 
 /**
- * How many people work at the User's company (second question)
+ * How many people work at the User's organization (second question)
  */
 export const zSignupCompanySize = z.enum([
   '1',
@@ -257,13 +257,14 @@ export const zSignupCompanySize = z.enum([
 ]);
 
 /**
- * What the User mainly wants to do with the product (third question)
+ * What the User wants to do first with the product (third question)
  */
 export const zSignupGoal = z.enum([
   'broadcasts',
   'automations',
   'tracking',
-  'migrating',
+  'contacts',
+  'exploring',
   'other'
 ]);
 
@@ -279,7 +280,7 @@ export const zSignupRole = z.enum([
 ]);
 
 /**
- * Where the User heard about the product (fourth question, optional)
+ * How the User first heard about the product (fourth question, optional)
  */
 export const zSignupSource = z.enum([
   'search',

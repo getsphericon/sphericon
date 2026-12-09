@@ -2,7 +2,7 @@ import { Box, Button, Center, Divider, Flex, Group, Menu, Text, Title } from '@m
 import type { TitleOrder } from '@mantine/core'
 import { IconChevronDown, IconPlus } from '@tabler/icons-react'
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
-import type { ReactElement, ReactNode } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 
 import { headerControl } from './headerControl.ts'
 import { ButtonLink } from './RouterLink.tsx'
@@ -22,6 +22,7 @@ export interface PageKind {
 // baseline.
 export function PageHeader({
   title,
+  headingProps,
   order = 1,
   kind,
   leftSection,
@@ -29,6 +30,7 @@ export function PageHeader({
   children,
 }: {
   title: ReactNode
+  headingProps?: Pick<ComponentProps<typeof Title>, 'ref' | 'tabIndex'>
   order?: TitleOrder
   kind?: PageKind
   leftSection?: ReactNode
@@ -44,7 +46,9 @@ export function PageHeader({
     >
       <Group gap="sm" wrap="nowrap" align={kind ? 'baseline' : 'center'}>
         {leftSection}
-        <Title order={order}>{title}</Title>
+        <Title {...headingProps} order={order}>
+          {title}
+        </Title>
         {kind ? <Kind order={order} {...kind} /> : null}
         {rightSection}
       </Group>

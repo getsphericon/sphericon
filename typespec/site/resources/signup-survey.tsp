@@ -16,24 +16,24 @@ model SiteSignupSurveyInput {
   @maxLength(100)
   roleOther?: string;
 
-  /** How many people work at the User's company */
+  /** How many people work at the User's organization */
   companySize: SignupCompanySize;
 
   /** The company size, when `companySize` is `other` */
   @maxLength(100)
   companySizeOther?: string;
 
-  /** What the User mainly wants to do with the product */
+  /** What the User wants to do first with the product */
   mainGoal: SignupGoal;
 
   /** The main goal, when `mainGoal` is `other` */
   @maxLength(100)
   mainGoalOther?: string;
 
-  /** Where the User heard about the product, `null` when the question was skipped */
+  /** How the User first heard about the product, `null` when the question was skipped */
   heardFrom?: SignupSource | null;
 
-  /** Where the User heard about the product, when `heardFrom` is `other` */
+  /** How the User first heard about the product, when `heardFrom` is `other` */
   @maxLength(100)
   heardFromOther?: string;
 }

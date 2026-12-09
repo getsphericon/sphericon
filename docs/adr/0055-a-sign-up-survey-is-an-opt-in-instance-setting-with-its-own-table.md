@@ -33,7 +33,10 @@ a new User's first sign-in, and keeps the answers on the Instance for a Staff me
   no scoped wrapper. User deletion (ADR 0050) needs no extra step: the cascade removes the row.
 - **Fixed questions, enums in the contract.** Role, company size and main goal are required; where
   the User heard of the product is optional. Each is single choice and ends with "Other" and a short
-  text. The options are TypeSpec enums, so generated types and zod stay the one source. English only.
+  text. The main goal asks what the User wants to do first: send campaigns, build automations, track
+  website activity, manage contacts and segments, or explore. Earlier answers about moving from
+  another tool are kept as "Other" responses. The options are TypeSpec enums, so generated types
+  and zod stay the one source. English only.
 - **One submit, nothing partial.** One `/site` operation, sent after the last screen, creates the row
   and clears the marker in one transaction; a second submit is an error. A User who closes the tab
   starts again at the next sign-in.

@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { handleSiteSignupSurveySubmit } from '../../generated/site/msw.gen.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
@@ -28,14 +28,13 @@ async function renderSurvey() {
   return await renderWithRouter(<SignupSurveyPage />, routeMount(Route))
 }
 
-// Answers the three required questions (Founder, Just me, Tracking visitors) and lands on the
-// optional last screen.
-async function answerRequired(screen: Screen) {
-  await screen.getByLabelText('Founder').click()
+// Answers the three required questions and lands on the optional last screen.
+async function answerRequired(screen: Screen, goal = 'Track website activity') {
+  await screen.getByRole('radio', { name: 'Founder or business owner' }).click()
   await screen.getByRole('button', { name: 'Next' }).click()
-  await screen.getByLabelText('Just me').click()
+  await screen.getByRole('radio', { name: 'Just me' }).click()
   await screen.getByRole('button', { name: 'Next' }).click()
-  await screen.getByLabelText('Tracking visitors').click()
+  await screen.getByRole('radio', { name: goal }).click()
   await screen.getByRole('button', { name: 'Next' }).click()
 }
 
@@ -45,19 +44,49 @@ test('a required question does not let the User on without an answer', async () 
   await screen.getByRole('button', { name: 'Next' }).click()
   await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
   await expectAccessible()
-  await expect.element(screen.getByText('What do you do?')).toBeVisible()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Which best describes your role?' }))
+    .toBeVisible()
 
-  await screen.getByLabelText('Founder').click()
+  await screen.getByRole('radio', { name: 'Founder or business owner' }).click()
   await userEvent.tab()
   await expect.element(screen.getByText('This field is required')).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Next' }).click()
-  await expect.element(screen.getByText('How many people work at your company?')).toBeVisible()
+  await expect
+    .element(screen.getByRole('heading', { name: 'How many people work at your organization?' }))
+    .toBeVisible()
+})
+
+test('radio cards work with the keyboard and Back restores the previous choice on a phone', async () => {
+  await page.viewport(390, 844)
+  const { screen } = await renderSurvey()
+
+  await expect.element(screen.getByText('Question 1 of 4')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Back' })).not.toBeInTheDocument()
+  const roles = screen.getByRole('radiogroup', { name: 'Which best describes your role?' })
+  const founder = roles.getByRole('radio', { name: 'Founder or business owner' })
+  const marketing = roles.getByRole('radio', { name: 'Marketing', exact: true })
+  await userEvent.tab()
+  await expect.element(founder).toHaveFocus()
+  await userEvent.keyboard('{ArrowDown}')
+  await expect.element(marketing).toBeChecked()
+
+  await userEvent.tab()
+  await userEvent.keyboard('{Enter}')
+  await expect
+    .element(screen.getByRole('heading', { name: 'How many people work at your organization?' }))
+    .toHaveFocus()
+  await screen.getByRole('button', { name: 'Back' }).click()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Which best describes your role?' }))
+    .toHaveFocus()
+  await expect.element(marketing).toBeChecked()
 })
 
 test('the Other choice needs its text before the User can go on', async () => {
   const { screen } = await renderSurvey()
 
-  await screen.getByLabelText('Other').click()
+  await screen.getByRole('radio', { name: 'Other' }).click()
   await screen.getByLabelText('Tell us more').fill('   ')
   await screen.getByRole('button', { name: 'Next' }).click()
   await expect
@@ -66,17 +95,23 @@ test('the Other choice needs its text before the User can go on', async () => {
 
   await screen.getByLabelText('Tell us more').fill('Designer')
   await screen.getByRole('button', { name: 'Next' }).click()
-  await expect.element(screen.getByText('How many people work at your company?')).toBeVisible()
+  await expect
+    .element(screen.getByRole('heading', { name: 'How many people work at your organization?' }))
+    .toBeVisible()
 })
 
 test('no screen has a Skip button', async () => {
   const { screen } = await renderSurvey()
 
-  await expect.element(screen.getByText('What do you do?')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Which best describes your role?' }))
+    .toBeInTheDocument()
   const skipButton = screen.getByRole('button', { name: /skip/i }).elements()
   expect(skipButton).toEqual([])
   await answerRequired(screen)
-  await expect.element(screen.getByText('Where did you hear about us?')).toBeVisible()
+  await expect
+    .element(screen.getByRole('heading', { name: 'How did you first hear about Sphericon?' }))
+    .toBeVisible()
   await expect.element(screen.getByRole('button', { name: /skip/i })).not.toBeInTheDocument()
 })
 
@@ -86,6 +121,7 @@ test('the last question is optional and nothing is sent before it', async () => 
 
   await answerRequired(screen)
 
+  await expect.element(screen.getByText('Optional')).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Finish' })).toBeEnabled()
   expect(bodies).toEqual([])
 })
@@ -100,16 +136,19 @@ const UNANSWERED = {
   heardFromOther: '',
 }
 
-test('finishing without the optional answer sends the three required ones and leaves', async () => {
+test.each([
+  ['Manage contacts and segments', 'contacts'],
+  ["I'm just exploring", 'exploring'],
+])('sends %s without an optional answer and leaves', async (goal, mainGoal) => {
   const bodies = captureSubmissions()
   const { screen, router } = await renderSurvey()
-  await answerRequired(screen)
+  await answerRequired(screen, goal)
 
   await screen.getByRole('button', { name: 'Finish' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ ...UNANSWERED, role: 'founder', companySize: '1', mainGoal: 'tracking' }])
+    .toEqual([{ ...UNANSWERED, role: 'founder', companySize: '1', mainGoal }])
   await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
 })
 
@@ -118,7 +157,7 @@ test('sends the optional answer with its other text', async () => {
   const { screen } = await renderSurvey()
   await answerRequired(screen)
 
-  await screen.getByLabelText('Other').click()
+  await screen.getByRole('radio', { name: 'Other' }).click()
   await screen.getByLabelText('Tell us more').fill('  A podcast ')
   await screen.getByRole('button', { name: 'Finish' }).click()
 

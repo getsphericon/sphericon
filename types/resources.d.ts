@@ -3478,40 +3478,41 @@ export default interface Resources {
       "back": "Back",
       "companySize": {
         "size1": "Just me",
-        "size1000plus": "More than 1000",
-        "size11to50": "11 to 50",
-        "size201to1000": "201 to 1000",
-        "size2to10": "2 to 10",
-        "size51to200": "51 to 200",
-        "title": "How many people work at your company?"
+        "size1000plus": "More than 1,000",
+        "size11to50": "11–50",
+        "size201to1000": "201–1,000",
+        "size2to10": "2–10",
+        "size51to200": "51–200",
+        "title": "How many people work at your organization?"
       },
       "errorTitle": "We couldn't save your answers",
       "finish": "Finish",
       "heardFrom": {
         "github": "GitHub",
-        "recommendation": "A recommendation",
-        "search": "Search",
+        "recommendation": "Word of mouth",
+        "search": "Search engine",
         "social": "Social media",
-        "title": "Where did you hear about us?"
+        "title": "How did you first hear about Sphericon?"
       },
       "mainGoal": {
-        "automations": "Automations",
-        "broadcasts": "Broadcasts",
-        "migrating": "Moving from another tool",
-        "title": "What do you mainly want to do?",
-        "tracking": "Tracking visitors"
+        "automations": "Build automations",
+        "broadcasts": "Send campaigns",
+        "contacts": "Manage contacts and segments",
+        "exploring": "I'm just exploring",
+        "title": "What would you like to do first in Sphericon?",
+        "tracking": "Track website activity"
       },
       "next": "Next",
-      "optional": "This question is optional. Continue without choosing if you prefer.",
+      "optional": "Optional",
       "other": "Other",
       "otherLabel": "Tell us more",
       "progress": "Question {{current, number}} of {{total, number}}",
       "role": {
-        "developer": "Developer",
-        "founder": "Founder",
-        "marketer": "Marketer",
-        "product": "Product",
-        "title": "What do you do?"
+        "developer": "Engineering",
+        "founder": "Founder or business owner",
+        "marketer": "Marketing",
+        "product": "Product management",
+        "title": "Which best describes your role?"
       }
     },
     "smsEditor": {

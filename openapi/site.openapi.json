@@ -24201,12 +24201,12 @@
       "SignupCompanySize": {
         "type": "string",
         "enum": ["1", "2_10", "11_50", "51_200", "201_1000", "1000_plus", "other"],
-        "description": "How many people work at the User's company (second question)"
+        "description": "How many people work at the User's organization (second question)"
       },
       "SignupGoal": {
         "type": "string",
-        "enum": ["broadcasts", "automations", "tracking", "migrating", "other"],
-        "description": "What the User mainly wants to do with the product (third question)"
+        "enum": ["broadcasts", "automations", "tracking", "contacts", "exploring", "other"],
+        "description": "What the User wants to do first with the product (third question)"
       },
       "SignupItemKey": {
         "type": "string",
@@ -24234,7 +24234,7 @@
       "SignupSource": {
         "type": "string",
         "enum": ["search", "github", "social", "recommendation", "other"],
-        "description": "Where the User heard about the product (fourth question, optional)"
+        "description": "How the User first heard about the product (fourth question, optional)"
       },
       "SiteAcceptInvitationInput": {
         "type": "object",
@@ -33295,7 +33295,7 @@
                 "$ref": "#/components/schemas/SignupCompanySize"
               }
             ],
-            "description": "How many people work at the User's company"
+            "description": "How many people work at the User's organization"
           },
           "companySizeOther": {
             "type": "string",
@@ -33308,7 +33308,7 @@
                 "$ref": "#/components/schemas/SignupGoal"
               }
             ],
-            "description": "What the User mainly wants to do with the product"
+            "description": "What the User wants to do first with the product"
           },
           "mainGoalOther": {
             "type": "string",
@@ -33322,12 +33322,12 @@
               }
             ],
             "nullable": true,
-            "description": "Where the User heard about the product, `null` when the question was skipped"
+            "description": "How the User first heard about the product, `null` when the question was skipped"
           },
           "heardFromOther": {
             "type": "string",
             "maxLength": 100,
-            "description": "Where the User heard about the product, when `heardFrom` is `other`"
+            "description": "How the User first heard about the product, when `heardFrom` is `other`"
           }
         },
         "description": "The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each\n`…Other` text is kept only with its question's `other` choice and ignored otherwise; it is\ntrimmed, and a blank one is none (ADR 0206).",
