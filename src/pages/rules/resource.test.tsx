@@ -381,18 +381,22 @@ test('the editor edits the draft of a live rule, and Publish waits for unsaved c
   await expect.element(screen.getByRole('button', { name: 'Try on an event' })).toBeDisabled()
 })
 
-// The editor's actions are one row at its end, Publish the one filled button
-// (docs/standards/ui.md, "An edit page").
-test("the editor's Save sits beside Publish, which is the one filled button", async () => {
+// Publish is in the header, as on the Rule's page, and the page's one filled button; the form's
+// Save is not filled (docs/standards/ui.md, "A resource with a draft").
+test("the editor's Publish is in its header and Save is not filled", async () => {
   serveCatalogue()
   worker.use(handleSiteRulesGet({ body: EDITED }))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeVisible()
   await expect
     .element(screen.getByRole('button', { name: 'Save' }))
     .toHaveAttribute('data-variant', 'default')
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeVisible()
+  // The header comes before the form: Publish precedes the form's first field.
+  const publish = screen.getByRole('button', { name: 'Publish' }).element()
+  const name = screen.getByLabelText('Name', { exact: false }).element()
+  expect(publish.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 test('after a revert the editor shows the live version', async () => {

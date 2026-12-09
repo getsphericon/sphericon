@@ -134,20 +134,37 @@ function RuleEdit() {
   return (
     <Stack>
       {publishReview.modal}
-      {/* The header names the Rule and what it is, as on its page (docs/standards/ui.md, "Page
-          header"). */}
+      {/* The header names the Rule and what it is, and holds the draft's Publish and Revert, as on
+          its page (docs/standards/ui.md, "Page header"), with View in the place of Edit. Publish
+          acts on the saved draft, so it waits while the form holds changes or a write is pending.
+          A draft is pending above a live version; Publish makes it live, or resumes an inactive
+          live version (ADR 0065). */}
       <PageHeader title={data.name} kind={kind}>
-        <ViewLink target={{ to: rulesDetailRoute.to, params: { workspaceId, ruleId } }} />
+        <DraftActions
+          pending={hasLive && data.draft !== null}
+          publishable={data.draft !== null || (hasLive && data.status !== 'active')}
+          publishing={publish.isPending || publishReview.reading}
+          reverting={revert.isPending}
+          disabled={changed || writing}
+          onPublish={() => {
+            publishReview.review({
+              ruleId,
+              publish: (revision) => publish.mutate({ path, body: { revision } }),
+            })
+          }}
+          onRevert={() => revert.mutate({ path })}
+        >
+          <ViewLink target={{ to: rulesDetailRoute.to, params: { workspaceId, ruleId } }} />
+        </DraftActions>
       </PageHeader>
       <SaveForm form={form} pending={writing}>
         <Stack>
           <RuleFields form={form} />
           <Divider mt="md" />
-          {/* Every action of the editor is in this one row (docs/standards/ui.md, "An edit page"):
-              the try on an event at the left; Cancel, Save and the draft's Publish and Revert at
-              the right, Publish the one filled button. The try and Publish act on the saved Rule,
-              so they wait while the form holds changes. A draft is pending above a live version;
-              Publish makes it live, or resumes an inactive live version (ADR 0065). */}
+          {/* The form's own actions are one row at its end (docs/standards/ui.md, "An edit page"):
+              the try on an event at the left, Cancel and Save at the right. Save is not filled:
+              Publish, in the header, is the page's one filled button. The try runs the saved Rule,
+              so it waits while the form holds changes. */}
           <Group justify="space-between">
             <RuleDryRun workspaceId={workspaceId} ruleId={ruleId} disabled={changed} />
             <Group gap="xs" wrap="nowrap">
@@ -155,20 +172,6 @@ function RuleEdit() {
               <Button type="submit" variant="default" loading={update.isPending}>
                 {t(($) => $.actions.save)}
               </Button>
-              <DraftActions
-                pending={hasLive && data.draft !== null}
-                publishable={data.draft !== null || (hasLive && data.status !== 'active')}
-                publishing={publish.isPending || publishReview.reading}
-                reverting={revert.isPending}
-                disabled={changed || writing}
-                onPublish={() => {
-                  publishReview.review({
-                    ruleId,
-                    publish: (revision) => publish.mutate({ path, body: { revision } }),
-                  })
-                }}
-                onRevert={() => revert.mutate({ path })}
-              />
             </Group>
           </Group>
         </Stack>

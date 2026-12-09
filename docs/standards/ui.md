@@ -128,12 +128,18 @@ tables and controls use the width their layout provides.
 - **An edit page**, and a create page, keep the header for navigation: the resource's own page at
   the right of its title (`ViewLink`, an eye) when the resource has one, and no action. Every action of the editor is in one row at the end of the
   page, under the form, where the person arrives once the form is read: what tries the content out
-  (a test send) at the left; Cancel, Save and the operation that delivers the saved content
-  (Schedule, Send now) at the right, the last one filled. A header control moves the person
-  elsewhere; what changes or delivers the resource is done where its form ends.
-- A page has at most one filled button, the action of its state: Publish on a resource's page; at
-  the end of an editor the operation that delivers the content, or Save when it has none. Every
-  other header control is `quiet`. A list page has none.
+  (a test send, a Rule's try on an event) at the left; Cancel, Save and the operation that delivers
+  the saved content (Schedule, Send now) at the right, the last one filled. A header control moves
+  the person elsewhere; what changes or delivers the resource is done where its form ends.
+- **A resource with a draft** (ADR 0065) keeps Publish and Revert in the header on its edit page
+  too, where its own page has them: Publish, then one `Button.Group` of Revert and `ViewLink` in the
+  place of Edit, so Publish is in one place wherever the resource is open. Cancel and Save stay at
+  the end of the form. Not from Cloudscape, which has no drafts: its Page edit puts the form's
+  buttons under the form, and the editors that publish a draft (WordPress, Contentful, Webflow)
+  keep Publish at the top right.
+- A page has at most one filled button, the action of its state: Publish on a resource's page and
+  on its edit page; at the end of an editor the operation that delivers the content, or Save when
+  it has none. Every other header control is `quiet`. A list page has none.
 - No Back button or link in a page header: the navigation shows where the page belongs, and the
   browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
   keeps its way out.
@@ -236,7 +242,7 @@ prerequisite the person can meet on the same page stays enabled and shows what i
 `src/pages/broadcasts/resource.tsx`, Send now of a draft with no Segment chosen is refused by its
 review, whose error marks the checklist row of the audience, and Schedule with no time marks the
 Send row. An operation on the stored content (Publish, Revert, Send now, Schedule) is disabled
-while the form holds an edit, and the Save beside it is the next step ("Editors").
+while the form holds an edit, and the form's Save is the next step ("Editors").
 An action with nothing to act on yet stays in view and says when it is available: Publish with no
 changes looks disabled and its tooltip reads "Available when there are changes to publish"
 (`DraftActions`, `data-disabled` rather than `disabled`, so the tooltip shows on hover and focus).

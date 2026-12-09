@@ -123,7 +123,7 @@ export function DraftActions({
         </Badge>
       )}
       {/* Publish is the page's one filled button: the action of its state, first. While an
-          editor holds an edit it is disabled, and the Save beside it is the next step. With
+          editor holds an edit it is disabled, and the editor's Save is the next step. With
           nothing to publish it stays in view, looks disabled and says when it is available
           (docs/standards/ui.md, "Disabled actions"): `data-disabled` rather than `disabled`, so
           the Tooltip shows on hover and focus (Mantine's "Disabled button with Tooltip"). */}
