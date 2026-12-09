@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2373, 2374, 2375, 2376]
 ---
 
 # Staff choose a Workspace for Instance activity Events
