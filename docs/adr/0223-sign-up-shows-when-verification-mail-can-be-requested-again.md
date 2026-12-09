@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2358, 2359, 2360, 2361, 2362]
 ---
 
 # Sign-up shows when verification mail can be requested again
