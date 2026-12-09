@@ -8,7 +8,6 @@ import {
   IconMailFast,
   IconMailOff,
   IconPalette,
-  IconRoute,
   IconTag,
   IconUsers,
 } from '@tabler/icons-react'
@@ -110,17 +109,6 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
     },
   ]
 
-  // What a workspace does on its own: Automations walk a contact through steps, Rules react to
-  // a single Event.
-  const workflows = [
-    {
-      route: automationsRoute,
-      label: t(($) => $.nav.automations),
-      icon: <resourceIcons.automation size={18} />,
-    },
-    { route: rulesRoute, label: t(($) => $.nav.rules), icon: <resourceIcons.rule size={18} /> },
-  ]
-
   // The reports, grouped by what they measure; every link carries the chosen window. A Channel's
   // report is current on its pages too (email's Opens by hour and Deliverability), which it links.
   // The Channels' reports come from their table, in the contract's order, so a Channel the contract
@@ -146,7 +134,8 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
         exact: true,
       },
     },
-    { group: { label: t(($) => $.nav.people), icon: <IconUsers size={18} />, pages: people } },
+    // What a workspace sends and does on its own sits on top, a click away: Broadcasts go out once,
+    // Automations walk a contact through steps, Rules react to a single Event. The groups follow.
     {
       page: {
         route: broadcastsRoute,
@@ -154,10 +143,22 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
         icon: <IconMailbox size={18} />,
       },
     },
-    { group: { label: t(($) => $.nav.emails), icon: <IconMail size={18} />, pages: emails } },
     {
-      group: { label: t(($) => $.nav.workflows), icon: <IconRoute size={18} />, pages: workflows },
+      page: {
+        route: automationsRoute,
+        label: t(($) => $.nav.automations),
+        icon: <resourceIcons.automation size={18} />,
+      },
     },
+    {
+      page: {
+        route: rulesRoute,
+        label: t(($) => $.nav.rules),
+        icon: <resourceIcons.rule size={18} />,
+      },
+    },
+    { group: { label: t(($) => $.nav.people), icon: <IconUsers size={18} />, pages: people } },
+    { group: { label: t(($) => $.nav.emails), icon: <IconMail size={18} />, pages: emails } },
     {
       group: {
         label: t(($) => $.nav.analytics),

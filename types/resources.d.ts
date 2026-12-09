@@ -2156,8 +2156,7 @@ export default interface Resources {
       "suppressions": "Suppression list",
       "tags": "Tags",
       "templates": "Templates",
-      "transactionalEmails": "Transactional emails",
-      "workflows": "Workflows"
+      "transactionalEmails": "Transactional emails"
     },
     "notFound": {
       "description": "The page you are looking for does not exist or has moved",

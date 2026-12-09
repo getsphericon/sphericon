@@ -10,7 +10,6 @@ import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contac
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
-import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -118,6 +117,14 @@ test('the email sections sit under one group, closed until one of them is viewed
     .not.toBeInTheDocument()
 })
 
+test('Broadcasts, Automations and Rules sit on top, outside any group', async () => {
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+
+  await expect.element(screen.getByRole('link', { name: 'Broadcasts', exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Automations', exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Rules', exact: true })).toBeVisible()
+})
+
 test.each([
   { group: 'people', mount: routeMount(customFieldsRoute, { workspaceId: '1' }), link: 'Contacts' },
   {
@@ -125,7 +132,6 @@ test.each([
     mount: routeMount(transactionalEmailsRoute, { workspaceId: '1' }),
     link: 'Templates',
   },
-  { group: 'workflow', mount: routeMount(rulesRoute, { workspaceId: '1' }), link: 'Automations' },
 ])('the $group group is open on one of its pages', async ({ mount, link }) => {
   const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />, mount)
 
@@ -133,7 +139,7 @@ test.each([
 })
 
 // The navigation stays mounted from page to page, as under the workspace layout: a page of a closed
-// group reached by a link outside the navigation (the overview's "All automations") opens it.
+// group reached by a link outside the navigation (one on another page) opens it.
 test('a closed group opens when one of its pages is reached from outside the navigation', async () => {
   const { screen, router } = await renderWithRouter(
     <>
@@ -145,17 +151,17 @@ test('a closed group opens when one of its pages is reached from outside the nav
       initialPath: routeMount(overviewRoute, { workspaceId: '1' }).initialPath,
       destinations: [
         { route: overviewRoute, ui: <span /> },
-        { route: rulesRoute, ui: <span /> },
+        { route: customFieldsRoute, ui: <span /> },
       ],
     },
   )
   await expect
-    .element(screen.getByRole('link', { name: 'Rules', exact: true }))
+    .element(screen.getByRole('link', { name: 'Custom fields', exact: true }))
     .not.toBeInTheDocument()
 
-  await router.navigate({ to: rulesRoute.to, params: { workspaceId: '1' } })
+  await router.navigate({ to: customFieldsRoute.to, params: { workspaceId: '1' } })
 
   await expect
-    .element(screen.getByRole('link', { name: 'Rules', exact: true }))
+    .element(screen.getByRole('link', { name: 'Custom fields', exact: true }))
     .toHaveAttribute('aria-current', 'page')
 })
