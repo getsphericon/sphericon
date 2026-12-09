@@ -1,22 +1,20 @@
 import { Button } from '@mantine/core'
 import type { ButtonProps } from '@mantine/core'
-import { useCountdown } from '@mantine/hooks'
-import { useState } from 'react'
+import { useCountdown, useUncontrolled } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
 import { siteAuthResendVerificationMutation } from '../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { secondsFromNow } from '../utils/datetime.ts'
 
-// Seconds the button waits after a link is sent; the server's per-IP limit stays the real gate.
-const COOLDOWN_SECONDS = 60
+// Time the button waits after a link is sent; the server's per-IP limit stays the real gate.
+const COOLDOWN_MS = 60_000
 
 interface ResendVerificationButtonProps {
   // The address the verification link goes to.
   email: string
   variant: NonNullable<ButtonProps['variant']>
-  // Set where the link has just been sent (the Sign-up), so the first wait starts at once.
-  justSent?: boolean
+  // The Sign-up notice shares the last send across tabs. Login keeps its own.
+  lastSend?: { value: number; onChange: (sentAt: number) => void }
 }
 
 // The button that sends the verification link (ADR 0030) to the address again, then waits a minute
@@ -24,20 +22,17 @@ interface ResendVerificationButtonProps {
 export function ResendVerificationButton({
   email,
   variant,
-  justSent,
+  lastSend,
 }: ResendVerificationButtonProps) {
   const { t } = useTranslation()
-  // The moment the button is offered again; none while it is offered.
-  const [resendAt, setResendAt] = useState(() =>
-    justSent ? secondsFromNow(COOLDOWN_SECONDS) : undefined,
-  )
-  const { count } = useCountdown(resendAt ? { targetDate: resendAt } : {})
+  const [sentAt, setSentAt] = useUncontrolled<number>(lastSend ?? {})
+  const { count } = useCountdown(sentAt ? { targetDate: sentAt + COOLDOWN_MS } : {})
   const cooldown = Math.ceil(count / 1000)
   const mutation = useResourceMutation({
     mutation: siteAuthResendVerificationMutation(),
     successMessage: t(($) => $.login.resendSuccess),
     errorTitle: t(($) => $.login.resendErrorTitle),
-    onDone: () => setResendAt(secondsFromNow(COOLDOWN_SECONDS)),
+    onDone: () => setSentAt(Date.now()),
   })
 
   return (

@@ -3406,6 +3406,7 @@ export default interface Resources {
       "waitingForDns": "Waiting for DNS"
     },
     "signUp": {
+      "changeAddress": "Change email address",
       "checkEmailBody": "If {{email}} can sign up, we sent it a link. Follow it in this browser to confirm your address and sign in. If you already have an account, sign in instead.",
       "checkEmailTitle": "Check your email",
       "confirmPasswordLabel": "Confirm password",

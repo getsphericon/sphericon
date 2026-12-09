@@ -1,12 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
-import {
-  daysBefore,
-  formatLocalTime,
-  minutesUntil,
-  secondsFromNow,
-  weekdayName,
-} from './datetime.ts'
+import { daysBefore, formatLocalTime, minutesUntil, weekdayName } from './datetime.ts'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -27,11 +21,6 @@ test('minutes until an instant count down to it and below zero past it', () => {
   vi.useFakeTimers({ now: new Date('2026-03-01T12:00:00Z') })
   expect(minutesUntil('2026-03-01T13:30:00Z')).toBe(90)
   expect(minutesUntil('2026-03-01T11:59:30Z')).toBe(-0.5)
-})
-
-test('seconds from now is the instant that many seconds on', () => {
-  vi.useFakeTimers({ now: new Date('2026-03-01T12:00:00Z') })
-  expect(secondsFromNow(60)).toBe('2026-03-01T12:01:00.000Z')
 })
 
 test('a local time reads in the locale, and an end of the day as 24:00 on a 24-hour clock', () => {

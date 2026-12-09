@@ -137,11 +137,6 @@ export function daysBefore(day: string, count: number): string {
   return dayjs.utc(day).subtract(count, 'day').format('YYYY-MM-DD')
 }
 
-// The instant count seconds from now, as an ISO timestamp.
-export function secondsFromNow(count: number): string {
-  return dayjs().add(count, 'second').toISOString()
-}
-
 // How many minutes are left until the instant, negative once it has passed.
 export function minutesUntil(value: DateInput): number {
   return dayjs(value).diff(dayjs(), 'minute', true)

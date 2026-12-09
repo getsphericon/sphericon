@@ -57,6 +57,13 @@ function serveWorkspaces(ids: string[] | 'unauthorized') {
   worker.use(handleSiteWorkspacesList({ body: ids.map((workspaceId) => workspace(workspaceId)) }))
 }
 
+test('the check-email route sends a signed-in user to their workspace', async () => {
+  const router = newRouter()
+  serveWorkspaces(['1'])
+  await router.navigate({ to: '/sign-up/check-email' })
+  expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
+})
+
 test('the index route sends a signed-in user to their first workspace', async () => {
   const router = newRouter()
   serveWorkspaces(['1', '103'])

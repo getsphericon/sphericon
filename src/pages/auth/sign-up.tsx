@@ -1,5 +1,6 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { omit } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +9,6 @@ import * as z from 'zod'
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { ResendVerificationButton } from '../../components/ResendVerificationButton.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
@@ -20,8 +20,10 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteSignUpInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as checkEmailRoute } from '../../routes/sign-up/check-email.tsx'
 import { blankAnswers } from '../../utils/signupItems.ts'
 
 // The Sign-up as the form holds it: the request, with the answers it always holds (none with no
@@ -37,8 +39,8 @@ export function SignUpPage() {
   // With the gate off (ADR 0030) the account is usable at once; with it on, the link
   // to the address proves it, and signs in when followed in this browser.
   const usableAtOnce = !requiresEmailVerification()
-  // The address the verification link went to; set once the Sign-up is accepted.
-  const [sentTo, setSentTo] = useState<string | null>(null)
+  const navigate = useNavigate()
+  const [, setNotice] = useSignUpNotice()
   const [created, setCreated] = useState(false)
 
   if (created) {
@@ -59,39 +61,18 @@ export function SignUpPage() {
     )
   }
 
-  if (sentTo) {
-    return (
-      <AuthLayout maw={460}>
-        <Card withBorder padding="xl">
-          <Stack align="center" gap="sm">
-            <PageHeader title={t(($) => $.signUp.checkEmailTitle)} />
-            <Text c="dimmed" ta="center">
-              {t(($) => $.signUp.checkEmailBody, { email: sentTo })}
-            </Text>
-            <Text size="sm" mt="md">
-              {t(($) => $.signUp.didntReceive)}
-            </Text>
-            <ResendVerificationButton email={sentTo} variant="default" justSent />
-            <AnchorLink to={loginRoute.to} size="sm" mt="md">
-              {t(($) => $.signUp.loginLink)}
-            </AnchorLink>
-          </Stack>
-        </Card>
-      </AuthLayout>
-    )
-  }
-
   return (
     <AuthLayout>
       <PageHeader title={t(($) => $.signUp.title)} />
 
       <QueryBoundary fallback={<Loader />} errorTitle={t(($) => $.signUp.errorTitle)}>
         <SignUpForm
-          onSignedUp={(email) => {
+          onSignedUp={async (email) => {
             if (usableAtOnce) {
               setCreated(true)
             } else {
-              setSentTo(email)
+              setNotice({ email, sentAt: Date.now() })
+              await navigate({ to: checkEmailRoute.to })
             }
           }}
         />
@@ -103,7 +84,7 @@ export function SignUpPage() {
 }
 
 // The form, with a box for each Sign-up item in effect (ADR 0062): its answers start unticked.
-function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void }) {
+function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => Promise<void> }) {
   const { t } = useTranslation()
   const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
   // The confirmation must repeat the password. It is checked with the form, so a change of the
@@ -130,7 +111,7 @@ function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void }) {
     mutation: siteAuthSignUpMutation(),
     errorTitle: t(($) => $.signUp.errorTitle),
     form,
-    onDone: (_data, variables) => onSignedUp(variables.body.email),
+    onDone: async (_data, variables) => onSignedUp(variables.body.email),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   function save(value: SignUpValues) {

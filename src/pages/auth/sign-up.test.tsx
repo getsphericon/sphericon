@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
+  handleSiteUserGetMe,
   handleSiteAuthSignUp,
   handleSiteAuthResendVerification,
   handleSiteLegalDocumentsSignupItems,
@@ -11,9 +12,13 @@ import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { renderApp } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
-import { SignUpPage } from './sign-up.tsx'
+
+async function openSignUp() {
+  worker.use(handleSiteUserGetMe(() => problem(401)))
+  return renderApp('/sign-up')
+}
 
 async function fillAndSubmit(screen: Screen) {
   await screen.getByLabelText(/^Name/).fill('  Ada Lovelace ')
@@ -22,6 +27,37 @@ async function fillAndSubmit(screen: Screen) {
   await screen.getByLabelText(/^Confirm password/).fill('correct horse battery')
   await screen.getByRole('button', { name: 'Sign up' }).click()
 }
+
+test('keeps the check-email page and address when the browser opens its URL again', async () => {
+  const resends: unknown[] = []
+  worker.use(
+    handleSiteUserGetMe(() => problem(401)),
+    handleSiteAuthSignUp(() => new HttpResponse(null, { status: 202 })),
+    handleSiteAuthResendVerification(async ({ request }) => {
+      resends.push(await request.json())
+      return new HttpResponse(null, { status: 202 })
+    }),
+  )
+  const { screen, router } = await renderApp('/sign-up')
+  await fillAndSubmit(screen)
+  await expect.poll(() => router.state.location.pathname).toBe('/sign-up/check-email')
+  await screen.unmount()
+
+  const reopened = await renderApp('/sign-up/check-email')
+  await expect.element(reopened.screen.getByText(/ada@example\.com/)).toBeVisible()
+  await expectAccessible()
+  expect(resends).toEqual([])
+  await expect.element(reopened.screen.getByRole('button', { name: /^Resend in/ })).toBeDisabled()
+  await reopened.screen.getByRole('link', { name: 'Change email address' }).click()
+  await expect.element(reopened.screen.getByLabelText(/^Email/)).toBeVisible()
+})
+
+test('opening the check-email URL without having signed up returns to the form', async () => {
+  worker.use(handleSiteUserGetMe(() => problem(401)))
+  const { screen, router } = await renderApp('/sign-up/check-email')
+  await expect.element(screen.getByLabelText(/^Email/)).toBeVisible()
+  expect(router.state.location.pathname).toBe('/sign-up')
+})
 
 // The form sends the name as typed, and the server trims it (ADR 0206); an email input hands
 // over its address without the spaces around it.
@@ -33,7 +69,7 @@ test('signs up with the name, email and password typed, then asks to check the e
       return new HttpResponse(null, { status: 202 })
     }),
   )
-  const { screen } = await renderWithRouter(<SignUpPage />)
+  const { screen } = await openSignUp()
 
   await expect.element(screen.getByLabelText(/^Confirm password/)).toBeVisible()
   await expectAccessible()
@@ -53,7 +89,7 @@ test('signs up with the name, email and password typed, then asks to check the e
 
 test('shows the API error and stays on the form when the Sign-up fails', async () => {
   worker.use(handleSiteAuthSignUp(() => problem(422, { detail: 'Name is required' })))
-  const { screen } = await renderWithRouter(<SignUpPage />)
+  const { screen } = await openSignUp()
 
   await fillAndSubmit(screen)
 
@@ -73,7 +109,7 @@ test('shows a refused field under that field, and signs up once it is corrected'
     () => new HttpResponse(null, { status: 202 }),
   )
   worker.use(handleSiteAuthSignUp(answers))
-  const { screen } = await renderWithRouter(<SignUpPage />)
+  const { screen } = await openSignUp()
 
   await fillAndSubmit(screen)
 
@@ -107,7 +143,7 @@ test('still tells a refusal it cannot show at a field, next to the refused field
       }),
     ),
   )
-  const { screen } = await renderWithRouter(<SignUpPage />)
+  const { screen } = await openSignUp()
 
   await fillAndSubmit(screen)
 
@@ -133,7 +169,7 @@ test('with the gate off it asks for a password, sends it and points to sign in',
       return new HttpResponse(null, { status: 202 })
     }),
   )
-  const { screen } = await renderWithRouter(<SignUpPage />)
+  const { screen } = await openSignUp()
 
   await screen.getByLabelText(/^Name/).fill('Ada Lovelace')
   await screen.getByLabelText(/^Email/).fill('ada@example.com')
@@ -160,7 +196,7 @@ test('sends nothing when the confirmation differs, and marks the confirmation', 
       return new HttpResponse(null, { status: 202 })
     }),
   )
-  const { screen } = await renderWithRouter(<SignUpPage />)
+  const { screen } = await openSignUp()
 
   await screen.getByLabelText(/^Name/).fill('Ada Lovelace')
   await screen.getByLabelText(/^Email/).fill('ada@example.com')
@@ -186,20 +222,22 @@ test('resends the verification link to the address that signed up once a minute 
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   try {
-    const { screen } = await renderWithRouter(<SignUpPage />)
+    const { screen } = await openSignUp()
 
     await fillAndSubmit(screen)
     await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
 
     await vi.advanceTimersByTimeAsync(60_000)
-    await screen.getByRole('button', { name: 'Resend verification email' }).click()
+    await screen.unmount()
+    const { screen: reopened } = await renderApp('/sign-up/check-email')
+    await reopened.getByRole('button', { name: 'Resend verification email' }).click()
 
     await expect
       .element(
-        screen.getByText('If this address is waiting for verification, we sent the link again'),
+        reopened.getByText('If this address is waiting for verification, we sent the link again'),
       )
       .toBeInTheDocument()
-    await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
+    await expect.element(reopened.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
     expect(bodies).toEqual([{ email: 'ada@example.com' }])
   } finally {
     vi.useRealTimers()
@@ -232,7 +270,7 @@ test('asks each Sign-up item unticked, links each to its page, and sends the ans
       return new HttpResponse(null, { status: 202 })
     }),
   )
-  const { screen } = await renderWithRouter(<SignUpPage />)
+  const { screen } = await openSignUp()
 
   const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
   await expect.element(terms).not.toBeChecked()
@@ -271,7 +309,7 @@ test('shows the refusal of a required acceptance under its box', async () => {
       }),
     ),
   )
-  const { screen } = await renderWithRouter(<SignUpPage />)
+  const { screen } = await openSignUp()
 
   await expect.element(screen.getByRole('checkbox', { name: 'Terms of service' })).toBeVisible()
   await fillAndSubmit(screen)

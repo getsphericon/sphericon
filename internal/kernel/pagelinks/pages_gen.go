@@ -109,6 +109,11 @@ func SignUp() applink.Link {
 	return applink.NewEndpoint("/sign-up").Link()
 }
 
+// SignUpCheckEmail is the link of the app's page /sign-up/check-email.
+func SignUpCheckEmail() applink.Link {
+	return applink.NewEndpoint("/sign-up/check-email").Link()
+}
+
 // SigninNotMe is the link of the app's page /signin-not-me.
 func SigninNotMe() applink.Link {
 	return applink.NewEndpoint("/signin-not-me").Link()
