@@ -2086,6 +2086,7 @@ export default interface Resources {
       "passkeyButton": "Use a passkey",
       "passwordLabel": "Password",
       "resendErrorTitle": "Could not send verification email",
+      "resendIn": "Resend in {{seconds, number}}s",
       "resendSuccess": "If this address is waiting for verification, we sent the link again",
       "resendVerification": "Resend verification email",
       "secondStepDescription": "Enter the code from your authenticator app, or one of your recovery codes",
@@ -3418,7 +3419,6 @@ export default interface Resources {
       "nameLabel": "Name",
       "passwordLabel": "Password",
       "readItem": "Read the {{title}}",
-      "resendIn": "Resend in {{seconds, number}}s",
       "signInLink": "Sign in",
       "submitButton": "Sign up",
       "title": "Sign up"

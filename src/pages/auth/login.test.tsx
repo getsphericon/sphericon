@@ -135,7 +135,7 @@ test('tells an unverified user to verify their email', async () => {
   expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 
-test('the verify-required refusal offers to send the link again to the typed address', async () => {
+test('the verify-required refusal offers to send the link again to the typed address, then waits a minute', async () => {
   const resendBodies: unknown[] = []
   worker.use(
     handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
@@ -154,6 +154,7 @@ test('the verify-required refusal offers to send the link again to the typed add
       screen.getByText('If this address is waiting for verification, we sent the link again'),
     )
     .toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
   expect(resendBodies).toEqual([{ email: 'user@example.com' }])
 })
 

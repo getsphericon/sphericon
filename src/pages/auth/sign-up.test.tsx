@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import {
   handleSiteAuthSignUp,
@@ -174,7 +174,8 @@ test('sends nothing when the confirmation differs, and marks the confirmation', 
   expect(bodies).toEqual([])
 })
 
-test('resends the verification link to the address that signed up from the check-email screen', async () => {
+// The link has just gone out, so the button waits a minute before it offers to send it again.
+test('resends the verification link to the address that signed up once a minute has passed', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleSiteAuthSignUp(() => new HttpResponse(null, { status: 202 })),
@@ -183,18 +184,26 @@ test('resends the verification link to the address that signed up from the check
       return new HttpResponse(null, { status: 202 })
     }),
   )
-  const { screen } = await renderWithRouter(<SignUpPage />)
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  try {
+    const { screen } = await renderWithRouter(<SignUpPage />)
 
-  await fillAndSubmit(screen)
-  await screen.getByRole('button', { name: 'Resend verification email' }).click()
+    await fillAndSubmit(screen)
+    await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
 
-  await expect
-    .element(
-      screen.getByText('If this address is waiting for verification, we sent the link again'),
-    )
-    .toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: /^Resend in \d+s$/ })).toBeDisabled()
-  expect(bodies).toEqual([{ email: 'ada@example.com' }])
+    await vi.advanceTimersByTimeAsync(60_000)
+    await screen.getByRole('button', { name: 'Resend verification email' }).click()
+
+    await expect
+      .element(
+        screen.getByText('If this address is waiting for verification, we sent the link again'),
+      )
+      .toBeInTheDocument()
+    await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
+    expect(bodies).toEqual([{ email: 'ada@example.com' }])
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 // The Sign-up items of an Instance that has them (ADR 0062): one of each kind.

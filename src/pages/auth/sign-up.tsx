@@ -1,6 +1,5 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useCountDown } from 'ahooks'
 import { omit } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +8,7 @@ import * as z from 'zod'
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ResendVerificationButton } from '../../components/ResendVerificationButton.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
@@ -16,18 +16,13 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthSignUpMutation,
-  siteAuthResendVerificationMutation,
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteSignUpInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
-import { secondsFromNow } from '../../utils/datetime.ts'
 import { blankAnswers } from '../../utils/signupItems.ts'
-
-// Seconds the resend button waits after a send; the server's per-IP limit stays the real gate.
-const RESEND_COOLDOWN_SECONDS = 60
 
 // The Sign-up as the form holds it: the request, with the answers it always holds (none with no
 // items in effect), and the confirmation the form keeps to itself.
@@ -45,17 +40,6 @@ export function SignUpPage() {
   // The address the verification link went to; set once the Sign-up is accepted.
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [created, setCreated] = useState(false)
-
-  // The moment the resend button is offered again; none until a link is resent.
-  const [resendAt, setResendAt] = useState<string>()
-  const [cooldownLeft] = useCountDown({ targetDate: resendAt })
-  const cooldown = Math.ceil(cooldownLeft / 1000)
-  const resendMutation = useResourceMutation({
-    mutation: siteAuthResendVerificationMutation(),
-    successMessage: t(($) => $.login.resendSuccess),
-    errorTitle: t(($) => $.login.resendErrorTitle),
-    onDone: () => setResendAt(secondsFromNow(RESEND_COOLDOWN_SECONDS)),
-  })
 
   if (created) {
     return (
@@ -87,16 +71,7 @@ export function SignUpPage() {
             <Text size="sm" mt="md">
               {t(($) => $.signUp.didntReceive)}
             </Text>
-            <Button
-              variant="default"
-              loading={resendMutation.isPending}
-              disabled={cooldown > 0}
-              onClick={() => resendMutation.mutate({ body: { email: sentTo } })}
-            >
-              {cooldown > 0
-                ? t(($) => $.signUp.resendIn, { seconds: cooldown })
-                : t(($) => $.login.resendVerification)}
-            </Button>
+            <ResendVerificationButton email={sentTo} variant="default" justSent />
             <AnchorLink to={loginRoute.to} size="sm" mt="md">
               {t(($) => $.signUp.loginLink)}
             </AnchorLink>
