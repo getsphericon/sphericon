@@ -2397,6 +2397,13 @@ var (
 				OnDelete:   schema.SetNull,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "instancestate_activity_workspace_id",
+				Unique:  false,
+				Columns: []*schema.Column{InstanceStateColumns[9]},
+			},
+		},
 	}
 	// IntegrationsColumns holds the columns for the "integrations" table.
 	IntegrationsColumns = []*schema.Column{

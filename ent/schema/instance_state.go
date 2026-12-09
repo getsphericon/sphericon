@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // InstanceState is the one row an Instance keeps about itself (ADR 0032): its random
@@ -73,4 +74,8 @@ func (InstanceState) Edges() []ent.Edge {
 			Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull)),
 	}
+}
+
+func (InstanceState) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("activity_workspace_id")}
 }
