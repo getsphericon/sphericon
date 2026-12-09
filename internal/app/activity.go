@@ -9,9 +9,9 @@ import (
 )
 
 func resolveActivityContact(ctx context.Context, tx *ent.Client, s *ent.Scoped, userID int64) (int64, error) {
-	live, err := users.HoldActivityIdentityIn(ctx, tx, userID)
+	live, err := users.NewActivityIdentity().HoldIn(ctx, tx, userID)
 	if err != nil || !live {
 		return 0, err
 	}
-	return contacts.ActivityContactIn(ctx, s, userID)
+	return contacts.NewActivityContacts().ResolveIn(ctx, s, userID)
 }

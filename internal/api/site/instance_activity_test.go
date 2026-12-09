@@ -63,10 +63,10 @@ func soleActivityEvent(t *testing.T, reader *siteapi.Client, workspaceID int64, 
 	return list[0]
 }
 
-func activitySourceWorkspace(t *testing.T, event *siteapi.SiteEventResource) string {
+func activitySourceWorkspace(t *testing.T, recorded *siteapi.SiteEventResource) string {
 	t.Helper()
 	var id string
-	err := json.Unmarshal(event.Properties.Value["sourceWorkspaceId"], &id)
+	err := json.Unmarshal(recorded.Properties.Value["sourceWorkspaceId"], &id)
 	require.NoError(t, err)
 	return id
 }
