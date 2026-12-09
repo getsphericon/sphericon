@@ -6,8 +6,15 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -16,6 +23,32 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
+
+func TestTheEdgeRecordsARecoveredPanic(t *testing.T) {
+	testhelper.IsolateOtel(t)
+	spans := tracetest.NewSpanRecorder()
+	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
+	h := internalServer(t, http.HandlerFunc(panickingHandler))
+
+	rec := serveRequest(t, h, http.MethodGet, "/service/explode", nil)
+
+	require.Equal(t, http.StatusInternalServerError, rec.Code)
+	span, found := lo.Find(spans.Ended(), func(s sdktrace.ReadOnlySpan) bool {
+		return !s.Parent().IsValid() && s.SpanKind() == trace.SpanKindServer
+	})
+	require.True(t, found, "edge server span")
+	status := span.Status()
+	assert.Equal(t, codes.Error, status.Code)
+	exception, found := lo.Find(span.Events(), func(event sdktrace.Event) bool { return event.Name == "exception" })
+	require.True(t, found, "exception event on edge server span")
+	attrs := lo.Associate(exception.Attributes, func(attr attribute.KeyValue) (string, string) {
+		return string(attr.Key), attr.Value.AsString()
+	})
+	assert.Equal(t, "boom", attrs["exception.message"])
+	assert.Contains(t, attrs["exception.stacktrace"], "server_test.panickingHandler")
+}
+
+func panickingHandler(http.ResponseWriter, *http.Request) { panic("boom") }
 
 // A request refused before any API (the body limit's 413) is measured at the edge with the status
 // the client got, under the Instance's own address and port whatever Host it was sent to; a probe is

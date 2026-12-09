@@ -18,6 +18,9 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/cors"
+	"go.opentelemetry.io/otel/codes"
+	semconv "go.opentelemetry.io/otel/semconv/v1.41.0"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
@@ -363,8 +366,15 @@ func recoverer(next http.Handler) http.Handler {
 					"path", logging.RedactedPath(r.URL.Path),
 					"stack", stack,
 				)
+				message := fmt.Sprint(rec)
+				span := trace.SpanFromContext(ctx)
+				span.SetStatus(codes.Error, "")
+				span.AddEvent(semconv.ExceptionEventName, trace.WithAttributes(
+					semconv.ExceptionMessage(message),
+					semconv.ExceptionStacktrace(stack),
+				))
 				body := problem.Body(http.StatusInternalServerError, "internal server error")
-				if dbg := problem.Debug(r, w, fmt.Sprint(rec), stack); dbg != nil {
+				if dbg := problem.Debug(r, w, message, stack); dbg != nil {
 					body.Debug = siteapi.NewOptProblemDebug(*dbg)
 				}
 				problem.Write(ctx, w, http.StatusInternalServerError, body)
