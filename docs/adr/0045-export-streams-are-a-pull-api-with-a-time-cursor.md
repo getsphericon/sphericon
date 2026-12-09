@@ -4,6 +4,8 @@ status: accepted
 
 # Export streams: a pull API with a time cursor, in Enterprise
 
+> **Amended by [[0222-the-external-api-follows-http-standards-then-stripes-practice]]:** a row's properties are camelCase.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** the Erasures stream keeps its rows: none is deleted by age.
 
 A Workspace that keeps its own copy of its data in a warehouse such as ClickHouse reads it

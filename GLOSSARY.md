@@ -29,7 +29,7 @@ that background work writes is kept beside the row, not in it. An edit names the
 has moved past it: someone wrote it since it was read. A console write may name none, and then the
 last write wins (ADR 0205); `/api`, MCP and an operation a review approved always name one. A version
 of a Versioned definition is not a revision.
-_Avoid_: version, ETag
+_Avoid_: version
 
 **Workspace summary**:
 The read of a Workspace as its members and agents see it, built once for every surface: the

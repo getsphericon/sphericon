@@ -1,0 +1,103 @@
+---
+status: accepted
+build: none
+---
+
+# The external API follows HTTP's standards, then Stripe's practice
+
+> Amends [[0119-an-edit-names-the-revision-it-was-made-on]] (the revision travels as `ETag` and
+> `If-Match`), [[0103-every-error-is-the-default-problem-response]] (every problem carries a code;
+> field errors are a list) and [[0045-export-streams-are-a-pull-api-with-a-time-cursor]] (rows are
+> camelCase). `/site`, `/staff` and the other surfaces keep their design; only their documents move
+> to OpenAPI 3.2.
+
+The external `/api` grew one operation at a time, each shaped by the decision of its day, and graded
+against an outside baseline it falls short in ways an integrator meets on the first call: no version
+anywhere; an update is a `PUT` that keeps absent fields, which is not what `PUT` means; the revision
+an edit names rides in the body; lists page by number and count every row on every request, while the
+Export streams use a cursor; seven problems in eight carry no `code`; an erasure and a Contact export
+put the email address in the query string, where proxies and traces log it; only `POST /emails`
+accepts an `Idempotency-Key`; and the OpenAPI document is 3.0, which cannot state a type that is
+nullable without `nullable`, nor describe webhook payloads.
+
+The app has no production users and keeps no compatibility (AGENTS.md), so the API is rewritten to
+the baseline at once, not adapted.
+
+## Decisions
+
+- **Order of authority.** Where they speak, the IETF documents decide: RFC 9110 (HTTP semantics),
+  RFC 9457 (problem details), RFC 7396 (JSON Merge Patch), RFC 6585 (`428`), RFC 9745 and RFC 8594
+  (`Deprecation`, `Sunset`), the httpapi drafts for `Idempotency-Key` and `RateLimit`. Where they
+  are silent, Stripe's API is the practice we follow; where Stripe is silent too, Zalando's RESTful
+  API Guidelines. Google's AIPs and Microsoft's guidelines are read, not followed: where they
+  disagree with the order above, the order wins.
+- **OpenAPI 3.2** for every document of the contract. TypeSpec emits it, and ogen, kin-openapi,
+  openapi-ts and vacuum read it. The switch lands first and alone, changing no behavior.
+- **`/api/v1`.** Within `v1` the API only adds; a removal is marked `deprecated` in the contract and
+  answered with `Deprecation` and `Sunset` headers before a `v2` drops it.
+- **Updates are `PATCH` with `application/merge-patch+json`**: an absent field keeps its value,
+  `null` clears it. The external API has no `PUT`.
+- **The revision is the `ETag`.** A read and every write that answers a resource carry it. Every
+  operation that names a revision today (each update, and Publish, Revert, Schedule and the
+  Broadcast's segment) requires `If-Match`: `428` without it, `412` when the resource has moved.
+  The rule holds for every client, MCP included; a `DELETE` names none.
+- **A create answers `201` with `Location`** and the resource.
+- **An action is `POST /{id}/<verb>`** (`publish`, `archive`, `cancel`); `status` is read-only.
+- **Every list pages by cursor**: `limit` and an opaque `cursor` in, `items` and `nextCursor` (null on
+  the last page) out, newest first with the id as the tiebreaker, no total. A list filters by named
+  parameters of its own (`status`, `channel`, `createdAfter`); there is no filter language, no
+  `sort`, no `expand` and no field selection.
+- **Every problem carries a `code`** from one catalog, and its field errors are a list of
+  `{ pointer, code, detail }`, the pointer a JSON Pointer (RFC 6901) into the request. The `default`
+  response stays the only error response an operation declares (ADR 0103).
+- **Statuses**: `400` for any input refused, `409` for a state that refuses the action, `412` for a
+  stale `If-Match`, `404` for a resource of another Workspace; `422` only for an `Idempotency-Key`
+  reused with another body, as the draft says.
+- **Every `POST` that creates or acts takes an optional `Idempotency-Key`**, scoped to the API token
+  and kept 24 hours: a repeat answers the stored response, the same key with another body `422`, a
+  key whose first request is still running `409`. An Event's `clientEventId` stays its own,
+  longer-lived dedupe.
+- **Rate limits answer `429` with `Retry-After`** and the `RateLimit` and `RateLimit-Policy`
+  headers; `X-RateLimit-*` goes.
+- **No personal data in a URL.** An erasure is `POST /contacts/erasures`, an export
+  `POST /contacts/exports`, each naming the Contact in the body. The state of a Destination (its
+  Suppression, Confirmations, Unsubscribes and engagement-tracking consent) is read by
+  `POST /destinations/lookup` with the address in the body; the records themselves have `GET /{id}`
+  and a list without an address filter.
+- **One resource per thing.** One `/broadcasts` with a `channel` and a body that is a `oneOf` by it;
+  one `POST /events` taking a list and answering a result per item (`POST /contacts/batch` stays for
+  the upsert); `POST /emails` answers `202` with the Message, readable at `GET /messages/{id}`; a
+  Contact's Tag is applied by name in the body and removed by id; clearing the captured messages is
+  `DELETE /captured-messages`; a Tracking domain is created like any resource.
+- **A batch answers `200`** with a result per item, its error shaped like a problem's; not `207`,
+  which HTTP does not define.
+- **Wire shapes.** Ids are opaque strings a client must not parse. Every response field is present,
+  `null` when empty. An enum in a response is open (a client accepts a value it does not know); an
+  enum in a request is closed. Property names are camelCase everywhere, the Export stream rows
+  included.
+- **Webhooks** keep the Standard Webhooks signature. The event's type is the payload's `type`, and
+  the `X-sphericon-Event` header goes. Every event type has a schema in the contract, gathered in one
+  `oneOf` by `type`; the OpenAPI `webhooks` object waits until TypeSpec emits it.
+- **The document is checked for its prose**: `check:openapi` fails an operation or a parameter
+  without a description, and a request body or a resource without an example.
+- **MCP follows.** Its tools are still projected from these operations (ADR 0016): an update takes
+  partial arguments, and `ifMatch` is a required argument wherever the operation requires it.
+
+## Considered options
+
+- **Google's AIPs as the one rulebook.** Complete and consistent, but shaped by gRPC: field masks,
+  `:verb` custom methods, a `409` for a stale etag. RFC 9110 already settles the HTTP questions.
+- **A date-named version in a header**, as Stripe does. It spares clients most upgrades, but each
+  version needs a translation layer kept forever; nobody depends on `/api` yet.
+- **An optional `If-Match`.** Easier for a script, but a write without it silently undoes an edit
+  made since the read, which ADR 0119 exists to stop, and MCP would need an exception.
+- **A `GET` list filtered by address** for a Destination's state. It puts the address in the query
+  string; the lookup is a `POST` that only reads, like `POST /segments/preview`.
+
+## Consequences
+
+Every caller of the external API changes: the handlers, the Node SDK under `packages/node`, the MCP
+projection, the end-to-end suite and the Schemathesis run. The readers of the contract that walk
+schemas themselves (`boundgen`, `scopegen`, `contractcopy`, `kernel/untrusted`, the MCP projection,
+`upgradecheck`, `kernel/convert`, the contract decorators) learn 3.2's `anyOf` with `null`, which
+replaces `nullable`, and drop `allOf`. The documentation site describes the new API in full.

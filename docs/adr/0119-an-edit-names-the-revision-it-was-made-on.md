@@ -7,6 +7,9 @@ status: accepted
 > [[0169-definition-documents-are-typed-jsonb-values]]: secret rotation is a compare-and-swap on the
 > revision. And by [[0205-a-console-form-is-a-tanstack-form-and-its-save-blocks]]: a `/site`
 > write names no revision, and the last write wins; `/api` and MCP keep this ADR.
+>
+> And by [[0222-the-external-api-follows-http-standards-then-stripes-practice]]: on `/api` and MCP the revision is the `ETag`,
+> and every write that names one requires `If-Match` (`428` without it, `412` when stale).
 
 # An edit names the revision it was made on
 
