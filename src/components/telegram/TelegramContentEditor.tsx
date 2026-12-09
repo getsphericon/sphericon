@@ -1,16 +1,17 @@
 import {
   ActionIcon,
+  Box,
   Button,
+  Grid,
   Group,
-  Modal,
+  Input,
   Stack,
   Switch,
   Text,
   Textarea,
   TextInput,
 } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
-import { IconEye, IconTrash } from '@tabler/icons-react'
+import { IconPlus, IconTrash } from '@tabler/icons-react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -19,8 +20,13 @@ import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { TELEGRAM_MAX_BUTTONS, telegramLimit } from '../../utils/telegramContent.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
+import { MessagePreview } from '../MessagePreview.tsx'
 import { TelegramPreview } from './TelegramPreview.tsx'
 import { TelegramUnsubscribeControl } from './TelegramUnsubscribeControl.tsx'
+
+// The width of a row's remove action (ActionIcon's default size), kept by the caption row so its
+// columns stand over the inputs'.
+const REMOVE_WIDTH = 28
 
 interface Props {
   value: TelegramContentValue
@@ -29,11 +35,13 @@ interface Props {
   bound?: BoundTags
 }
 
-// TelegramContentEditor edits a Telegram message (ADR 0078): the text with its actions in a row over
-// it, as an email's editor has them (EmailMessageEditor): the merge-tag picker and the Preview for a
-// sample Contact. Then a counter that knows which limit applies, an image URL, the link buttons, the
-// link-preview toggle and the unsubscribe button. The Automation step and the Broadcast use it; it
-// holds no state of its own.
+// TelegramContentEditor edits a Telegram message (ADR 0078), as an SMS's editor does its text
+// (SmsContentEditor): the text with its actions in a row over it, as an email's editor has them
+// (EmailMessageEditor), the merge-tag picker and the Preview for a sample Contact, and under it a
+// counter that knows which limit applies. Then the image, with the link-preview switch while there
+// is none (a photo's caption has no preview), and the buttons under the message: the link buttons,
+// one row each, and the unsubscribe button, last as the bot sends it. The Automation step and the
+// Broadcast use it; it holds no state of its own.
 export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }: Props) {
   const { t } = useTranslation()
   const field = useRef<HTMLTextAreaElement>(null)
@@ -64,14 +72,17 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
                   size="compact-sm"
                   onInsert={insert}
                 />
-                <TelegramPreviewButton content={value} />
+                <MessagePreview>
+                  <TelegramPreview content={value} />
+                </MessagePreview>
               </Group>
               {input}
             </Stack>
           )}
+          // A message of up to 4,096 characters is written here: the field starts tall and grows with
+          // the text, so the whole message stays in sight, as email's sheet does.
           autosize
-          minRows={4}
-          maxRows={10}
+          minRows={10}
           value={value.text}
           error={
             over
@@ -101,76 +112,85 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
         value={value.imageUrl}
         onChange={(e) => patch({ imageUrl: e.currentTarget.value })}
       />
+      {value.imageUrl.trim() === '' ? (
+        <Switch
+          label={t(($) => $.telegramEditor.linkPreview)}
+          checked={value.linkPreview}
+          onChange={(e) => patch({ linkPreview: e.currentTarget.checked })}
+        />
+      ) : null}
 
+      {/* The link buttons are rows of one shape: a caption row over their columns, then each row's
+          inputs, named by its number. */}
       <Stack gap="xs">
         <Text size="sm" fw={500}>
           {t(($) => $.telegramEditor.buttonsLabel)}
         </Text>
-        {value.buttons.map((button, i) => (
-          // oxlint-disable-next-line react/no-array-index-key -- a button holds only controlled fields, and the content's buttons carry no id
-          <Group key={i} gap="xs" align="flex-end" wrap="nowrap">
-            <TextInput
-              aria-label={t(($) => $.telegramEditor.buttonLabel, { n: i + 1 })}
-              placeholder={t(($) => $.telegramEditor.buttonLabelPlaceholder)}
-              value={button.label}
-              onChange={(e) => setButton(i, { label: e.currentTarget.value })}
-            />
-            <TextInput
-              aria-label={t(($) => $.telegramEditor.buttonUrl, { n: i + 1 })}
-              placeholder="https://"
-              value={button.url}
-              onChange={(e) => setButton(i, { url: e.currentTarget.value })}
-            />
-            <ActionIcon
-              variant="subtle"
-              color="red"
-              aria-label={t(($) => $.telegramEditor.removeButton, { n: i + 1 })}
-              onClick={() => patch({ buttons: value.buttons.filter((_, j) => j !== i) })}
-            >
-              <IconTrash size={16} />
-            </ActionIcon>
-          </Group>
-        ))}
-        <Button
-          variant="default"
-          disabled={value.buttons.length >= TELEGRAM_MAX_BUTTONS}
-          onClick={() => patch({ buttons: [...value.buttons, { label: '', url: '' }] })}
-        >
-          {t(($) => $.telegramEditor.addButton)}
-        </Button>
+        {value.buttons.length === 0 ? null : (
+          <Stack gap={4}>
+            <Grid gap="xs">
+              <Grid.Col span={{ base: 5, sm: 4 }}>
+                <Input.Label labelElement="div">
+                  {t(($) => $.telegramEditor.buttonLabelColumn)}
+                </Input.Label>
+              </Grid.Col>
+              <Grid.Col span="auto">
+                <Input.Label labelElement="div">
+                  {t(($) => $.telegramEditor.buttonUrlColumn)}
+                </Input.Label>
+              </Grid.Col>
+              <Grid.Col span="content">
+                <Box w={REMOVE_WIDTH} />
+              </Grid.Col>
+            </Grid>
+            {value.buttons.map((button, i) => (
+              // oxlint-disable-next-line react/no-array-index-key -- a button holds only controlled fields, and the content's buttons carry no id
+              <Grid key={i} gap="xs" align="center">
+                <Grid.Col span={{ base: 5, sm: 4 }}>
+                  <TextInput
+                    aria-label={t(($) => $.telegramEditor.buttonLabel, { n: i + 1 })}
+                    placeholder={t(($) => $.telegramEditor.buttonLabelPlaceholder)}
+                    value={button.label}
+                    onChange={(e) => setButton(i, { label: e.currentTarget.value })}
+                  />
+                </Grid.Col>
+                <Grid.Col span="auto">
+                  <TextInput
+                    aria-label={t(($) => $.telegramEditor.buttonUrl, { n: i + 1 })}
+                    placeholder="https://"
+                    value={button.url}
+                    onChange={(e) => setButton(i, { url: e.currentTarget.value })}
+                  />
+                </Grid.Col>
+                <Grid.Col span="content">
+                  <ActionIcon
+                    variant="subtle"
+                    color="red"
+                    aria-label={t(($) => $.telegramEditor.removeButton, { n: i + 1 })}
+                    onClick={() => patch({ buttons: value.buttons.filter((_, j) => j !== i) })}
+                  >
+                    <IconTrash size={16} />
+                  </ActionIcon>
+                </Grid.Col>
+              </Grid>
+            ))}
+          </Stack>
+        )}
+        <Group>
+          <Button
+            variant="default"
+            leftSection={<IconPlus size={14} />}
+            disabled={value.buttons.length >= TELEGRAM_MAX_BUTTONS}
+            onClick={() => patch({ buttons: [...value.buttons, { label: '', url: '' }] })}
+          >
+            {t(($) => $.telegramEditor.addButton)}
+          </Button>
+        </Group>
+        <TelegramUnsubscribeControl
+          label={value.unsubscribeButton}
+          onChange={(unsubscribeButton) => patch({ unsubscribeButton })}
+        />
       </Stack>
-
-      <Switch
-        label={t(($) => $.telegramEditor.linkPreview)}
-        checked={value.linkPreview}
-        onChange={(e) => patch({ linkPreview: e.currentTarget.checked })}
-      />
-      <TelegramUnsubscribeControl
-        label={value.unsubscribeButton}
-        onChange={(unsubscribeButton) => patch({ unsubscribeButton })}
-      />
     </Stack>
-  )
-}
-
-// The Preview of the message as it is written, for a sample Contact, in a modal as email's is
-// (EmailPreview): the editor above it stays as long as what it edits.
-function TelegramPreviewButton({ content }: { content: TelegramContentValue }) {
-  const { t } = useTranslation()
-  const [opened, { open, close }] = useDisclosure(false)
-  return (
-    <>
-      <Button
-        size="compact-sm"
-        variant="default"
-        leftSection={<IconEye size={14} />}
-        onClick={open}
-      >
-        {t(($) => $.telegramEditor.previewButton)}
-      </Button>
-      <Modal opened={opened} onClose={close} title={t(($) => $.telegramEditor.previewTitle)}>
-        <TelegramPreview content={content} />
-      </Modal>
-    </>
   )
 }

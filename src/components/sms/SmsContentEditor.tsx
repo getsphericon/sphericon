@@ -10,6 +10,8 @@ import type { BoundTags } from '../../utils/mergeTags.ts'
 import { measureSms, smsLimitOf, tooLongForSms } from '../../utils/smsParts.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
+import { MessagePreview } from '../MessagePreview.tsx'
+import { SmsPreview } from './SmsPreview.tsx'
 
 // SmsContent is an SMS's Message content: the text, and whether its links go out as short tracked
 // links (ADR 0083).
@@ -23,7 +25,7 @@ interface Props {
 }
 
 // SmsContentEditor edits an SMS (ADR 0078): one plain text with its actions in a row over it, as an
-// email's editor has them (EmailMessageEditor): the merge-tag picker. Then the switch
+// email's editor has them (EmailMessageEditor): the merge-tag picker and the Preview. Then the switch
 // that keeps its links as written. Nothing is appended to it, so an opt-out line is the author's to
 // write, with `unsubscribe_url` if they want a link. A counter shows the text's characters,
 // encoding and segments as it goes out: each link of a tracked text counted as the Workspace's
@@ -59,13 +61,16 @@ export function SmsContentEditor({ value, onChange, bound = NOTHING_BOUND }: Pro
                 size="compact-sm"
                 onInsert={insert}
               />
+              <MessagePreview>
+                <SmsPreview text={value.text} />
+              </MessagePreview>
             </Group>
             {input}
           </Stack>
         )}
+        // The field grows with the text, so the whole message stays in sight, as Telegram's does.
         autosize
         minRows={4}
-        maxRows={10}
         value={value.text}
         onChange={(e) => onChange({ ...value, text: e.currentTarget.value })}
       />

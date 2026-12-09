@@ -62,7 +62,7 @@ test('the unsubscribe button is part of the content and shows last in the previe
   )
 
   await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
-  await screen.getByLabelText('Button label').fill('Stop')
+  await screen.getByLabelText('Unsubscribe button label').fill('Stop')
   await screen.getByRole('button', { name: 'Preview' }).click()
 
   const preview = screen.getByRole('figure', { name: 'Preview for a sample contact' })

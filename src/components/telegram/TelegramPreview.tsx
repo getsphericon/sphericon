@@ -76,17 +76,33 @@ function toNodes(parent: Node, prefix: string): ReactNode[] {
   return out
 }
 
+// The host of the text's first link, a link tag's or one written out, as Telegram previews it; null
+// for a text with none.
+function firstLinkHost(body: HTMLElement): string | null {
+  const tagged = body.querySelector('a[href]')
+  const href = tagged
+    ? tagged.getAttribute('href')
+    : /https?:\/\/[^\s<>"]+/.exec(body.textContent)?.[0]
+  if (href === undefined || href === null || !URL.canParse(href)) {
+    return null
+  }
+  return new URL(href).host
+}
+
 // TelegramPreview approximates the message's bubble for a sample Contact: the merge tags resolved,
-// the allowed formatting applied, the image above and the buttons below, one per row, the unsubscribe
-// button last as the bot sends it. It is a figure named as the editor heads it.
+// the allowed formatting applied, the image above, the first link's preview under the text while it
+// is on (where Telegram draws the page's card), and the buttons below, one per row, the unsubscribe
+// button last as the bot sends it. It is a figure named as the Preview is titled (MessagePreview).
 export function TelegramPreview({ content }: { content: TelegramContentValue }) {
   const { t } = useTranslation()
   const resolved = useMemo(() => resolveTags(content.text), [content.text])
-  const nodes = useMemo(() => {
+  const { nodes, link } = useMemo(() => {
     const doc = new DOMParser().parseFromString(`<body>${resolved}</body>`, 'text/html')
-    return toNodes(doc.body, 'p')
+    return { nodes: toNodes(doc.body, 'p'), link: firstLinkHost(doc.body) }
   }, [resolved])
   const buttons = completeButtons(content.buttons)
+  // Telegram previews the first link of a text message; a photo's caption has no preview.
+  const linkPreview = content.linkPreview && content.imageUrl.trim() === '' ? link : null
 
   return (
     <Stack
@@ -94,13 +110,21 @@ export function TelegramPreview({ content }: { content: TelegramContentValue }) 
       m={0}
       gap={4}
       maw={360}
-      aria-label={t(($) => $.telegramEditor.previewTitle)}
+      aria-label={t(($) => $.messageEditor.previewTitle)}
     >
       <Paper withBorder radius="md" p="sm" bg="var(--mantine-color-blue-light)">
         {content.imageUrl.trim() === '' ? null : (
           <Image src={content.imageUrl} alt="" radius="sm" mb="xs" />
         )}
         <Text size="sm">{nodes}</Text>
+        {linkPreview === null ? null : (
+          <Paper withBorder radius="sm" p="xs" mt="xs">
+            <Text size="xs" fw={700}>
+              {linkPreview}
+            </Text>
+            <Text size="xs">{t(($) => $.telegramEditor.linkPreviewCard)}</Text>
+          </Paper>
+        )}
       </Paper>
       {[...buttons.map((b) => b.label), content.unsubscribeButton]
         .filter((label) => label !== '')

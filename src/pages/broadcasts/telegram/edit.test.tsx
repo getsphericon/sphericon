@@ -144,12 +144,16 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
   const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByLabelText('Message').fill('Hello')
+  // A photo's caption has no link preview: its switch is there only while there is no image.
+  await screen.getByRole('switch', { name: 'Show a preview of links in the text' }).click()
   await screen.getByLabelText('Image URL').fill('https://example.com/a.png')
   await expect.element(screen.getByText('5 / 1,024')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('switch', { name: 'Show a preview of links in the text' }))
+    .not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Add a button' }).click()
   await screen.getByRole('textbox', { name: 'Button 1 label' }).fill('Open')
   await screen.getByRole('textbox', { name: 'Button 1 URL' }).fill('https://example.com/b')
-  await screen.getByRole('switch', { name: 'Show a preview of links in the text' }).click()
   await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -186,12 +190,12 @@ test('editing a Telegram draft loads its message content and clears what is empt
 
   await expect.element(screen.getByLabelText('Image URL')).toHaveValue('https://example.com/a.png')
   await expect.element(screen.getByRole('textbox', { name: 'Button 1 label' })).toHaveValue('Open')
+  await expect.element(screen.getByLabelText('Unsubscribe button label')).toHaveValue('Stop')
+
+  await screen.getByLabelText('Image URL').fill('')
   await expect
     .element(screen.getByRole('switch', { name: 'Show a preview of links in the text' }))
     .not.toBeChecked()
-  await expect.element(screen.getByLabelText('Button label')).toHaveValue('Stop')
-
-  await screen.getByLabelText('Image URL').fill('')
   await screen.getByRole('button', { name: 'Remove button 1' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 

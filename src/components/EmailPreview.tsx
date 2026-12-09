@@ -8,17 +8,15 @@ import type { SitePreviewEmailInput } from '../generated/site/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { getProblemFieldErrors } from '../utils/apiErrors.ts'
+import { PHONE_WIDTH } from '../utils/previewWidth.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { MessageFrame } from './MessageFrame.tsx'
 import { BlockSkeleton } from './Skeletons.tsx'
 
-// The width of a phone's screen the email is shown at; the desktop frame takes the modal's width,
-// wider than the email's 600 px.
-const PHONE_WIDTH = 375
-
 // The Preview of a message's content on email (ADR 0218): the content as its editor holds it,
 // unsaved, rendered by the server as a save renders it, in the message frame at desktop and phone
-// width. `content` reads what the editor holds when the Preview opens.
+// width (PHONE_WIDTH; the desktop frame takes the modal's width, wider than the email's 600 px).
+// `content` reads what the editor holds when the Preview opens.
 export function EmailPreview({ content }: { content: () => SitePreviewEmailInput }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()

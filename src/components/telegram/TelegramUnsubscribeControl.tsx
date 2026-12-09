@@ -29,6 +29,7 @@ export function TelegramUnsubscribeControl({
       {on && (
         <TextInput
           label={t(($) => $.telegramEditor.unsubscribeLabel)}
+          placeholder={t(($) => $.telegramEditor.unsubscribeDefault)}
           maxLength={TELEGRAM_UNSUBSCRIBE_LIMIT}
           value={label}
           onChange={(e) => onChange(e.currentTarget.value)}

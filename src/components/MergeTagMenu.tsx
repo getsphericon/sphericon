@@ -1,5 +1,6 @@
 import { Button, Group, Menu } from '@mantine/core'
 import type { ButtonProps } from '@mantine/core'
+import { IconBraces } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { PropertyTagInsert } from './PropertyTagInsert.tsx'
@@ -27,7 +28,12 @@ export function MergeTagMenu({
     <Group gap="xs">
       <Menu>
         <Menu.Target>
-          <Button variant="default" size={size} disabled={disabled}>
+          <Button
+            variant="default"
+            size={size}
+            leftSection={<IconBraces size={14} />}
+            disabled={disabled}
+          >
             {t(($) => $.mergeTagMenu.insert)}
           </Button>
         </Menu.Target>

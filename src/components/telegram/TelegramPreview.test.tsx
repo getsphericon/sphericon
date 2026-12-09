@@ -10,6 +10,8 @@ test('the allowed formatting is applied and a merge tag shows the sample Contact
     <TelegramPreview
       content={{
         ...BASE,
+        // The link's preview has its own test.
+        linkPreview: false,
         text:
           '<b>Hi</b> <i>{{ first_name }}</i> <u>u</u> <s>s</s> <a href="https://x.test">link</a>\n' +
           '<code>c</code><pre>p</pre><blockquote>q</blockquote><tg-spoiler>sp</tg-spoiler>' +
@@ -42,4 +44,23 @@ test('the image sits above the text and complete buttons below, one per row', as
     'https://cdn.example.com/a.png',
   )
   await expect.element(bubble).toHaveTextContent('HelloOpen')
+})
+
+test("the first link's preview shows under a text message while it is on, and never under a caption", async () => {
+  const text = 'Read <a href="https://blog.example.com/post">this</a>, then https://other.example'
+
+  const on = await renderWithProviders(<TelegramPreview content={{ ...BASE, text }} />)
+  await expect.element(on.getByText('blog.example.com')).toBeVisible()
+  await on.unmount()
+
+  const off = await renderWithProviders(
+    <TelegramPreview content={{ ...BASE, text, linkPreview: false }} />,
+  )
+  await expect.element(off.getByText('blog.example.com')).not.toBeInTheDocument()
+  await off.unmount()
+
+  const caption = await renderWithProviders(
+    <TelegramPreview content={{ ...BASE, text, imageUrl: 'https://cdn.example.com/a.png' }} />,
+  )
+  await expect.element(caption.getByText('blog.example.com')).not.toBeInTheDocument()
 })

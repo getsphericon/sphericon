@@ -63,3 +63,13 @@ test('a text longer than the provider sends in its encoding is flagged, as the s
     )
     .toBeVisible()
 })
+
+test('the Preview shows the text for the sample Contact, its merge tags filled in as they are', async () => {
+  const { screen } = await render('Hi {{ first_name }} & co, {{ nope }}bye')
+
+  await screen.getByRole('button', { name: 'Preview' }).click()
+
+  await expect
+    .element(screen.getByRole('figure', { name: 'Preview for a sample contact' }))
+    .toHaveTextContent('Hi Alex & co, bye')
+})

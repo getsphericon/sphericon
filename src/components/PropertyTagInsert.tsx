@@ -1,6 +1,7 @@
 import { Button, Group, Popover, Select, Stack, TextInput } from '@mantine/core'
 import type { ButtonProps } from '@mantine/core'
 import { getHotkeyHandler } from '@mantine/hooks'
+import { IconBolt } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -47,6 +48,7 @@ export function PropertyTagInsert({
         <Button
           variant="default"
           size={size}
+          leftSection={<IconBolt size={14} />}
           disabled={disabled}
           onClick={() => setOpened((open) => !open)}
         >

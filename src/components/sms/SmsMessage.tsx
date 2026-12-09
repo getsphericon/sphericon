@@ -1,6 +1,7 @@
 import { Paper, Text } from '@mantine/core'
 
-// What an SMS Broadcast says: a bubble of its text, its lines kept. Merge tags stay as written.
+// What an SMS says: a bubble of its text, its lines kept, as given: a report shows the merge tags
+// as written, a Preview filled in for the sample Contact (SmsPreview).
 export function SmsMessage({ text }: { text: string }) {
   return (
     <Paper withBorder radius="md" p="sm" maw={360}>
