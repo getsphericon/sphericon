@@ -127,14 +127,16 @@ export const EmailContentFields = withFieldGroup({
                         >
                           {t(($) => $.emailEditor.styleButton)}
                         </Button>
-                        <EmailPreview
-                          content={() => ({
-                            previewText,
-                            style: style.state.value,
-                            doc: doc.state.value ?? [],
-                          })}
-                        />
                       </>
+                    }
+                    preview={
+                      <EmailPreview
+                        content={() => ({
+                          previewText,
+                          style: style.state.value,
+                          doc: doc.state.value ?? [],
+                        })}
+                      />
                     }
                   />
                   <doc.ErrorText />

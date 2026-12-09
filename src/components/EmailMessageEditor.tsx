@@ -1,4 +1,4 @@
-import { Box, Button, Group } from '@mantine/core'
+import { ActionIcon, Box, Group, Tooltip } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconMaximize } from '@tabler/icons-react'
 import { lazy, Suspense, useState } from 'react'
@@ -27,6 +27,8 @@ interface EmailMessageEditorProps {
   bound?: BoundTags
   // The surface's own controls beside the editor.
   actions?: ReactNode
+  // The surface's Preview, last in the row, as every message editor ends its row of actions.
+  preview?: ReactNode
 }
 
 // The editor of a message on email, written in Email blocks (ADR 0218), for every place that holds
@@ -37,6 +39,7 @@ export function EmailMessageEditor({
   messageStyle,
   bound = NOTHING_BOUND,
   actions,
+  preview,
 }: EmailMessageEditorProps) {
   const { t } = useTranslation()
   const [expanded, { open, close }] = useDisclosure(false)
@@ -55,14 +58,18 @@ export function EmailMessageEditor({
         mb="xs"
       >
         {actions}
-        <Button
-          size="compact-sm"
-          variant="default"
-          leftSection={<IconMaximize size={14} />}
-          onClick={open}
-        >
-          {t(($) => $.emailEditor.expand)}
-        </Button>
+        {/* As high as the row's compact-sm buttons (26px): ActionIcon has no compact size. */}
+        <Tooltip label={t(($) => $.emailEditor.expand)}>
+          <ActionIcon
+            variant="default"
+            size={26}
+            aria-label={t(($) => $.emailEditor.expand)}
+            onClick={open}
+          >
+            <IconMaximize size={14} />
+          </ActionIcon>
+        </Tooltip>
+        {preview}
       </Group>
       {/* The editor takes how it uploads when it is made: it waits for the Workspace. */}
       {!ready ? (
