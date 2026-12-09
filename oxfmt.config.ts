@@ -18,6 +18,8 @@ export default defineConfig({
     'types/resources.d.ts',
     'packages/*/src/generated',
     'packages/*/dist',
+    // Written by TypeDoc (mise run generate:sdkdoc).
+    'packages/analytics/api.typedoc.json',
     'internal/server/assets',
     // Written by the golden test of the render (go test -update), byte for byte.
     'internal/kernel/emailblocks/testdata/golden.html',

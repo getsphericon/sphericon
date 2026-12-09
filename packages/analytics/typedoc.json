@@ -1,0 +1,16 @@
+{
+  // The reference of the module's public functions, which the documentation site renders
+  // (getsphericon.github.io, starlight-typedoc). TypeDoc reads code through TypeScript's JS API,
+  // which TypeScript 7 has no longer: the package pins TypeScript 6 for it alone.
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/index.ts"],
+  "tsconfig": "tsconfig.json",
+  "name": "@sphericon/analytics",
+  "readme": "none",
+  "disableSources": true,
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "skipErrorChecking": true,
+  "json": "api.typedoc.json",
+  "treatWarningsAsErrors": true
+}
