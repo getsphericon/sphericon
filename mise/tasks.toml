@@ -687,6 +687,30 @@ run = "go run ./tools/scopegen"
 description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (internal/kernel/bounds) and the tracker's bounds.gen.ts"
 run = "go run ./tools/boundgen"
 
+["generate:sdks"]
+description = "External OpenAPI -> Go, PHP, Java, C# and Python SDKs"
+tools = { kiota = "1.39.0" }
+env = { KIOTA_CLI_TELEMETRY_OPTOUT = "true", KIOTA_OFFLINE_ENABLED = "true" }
+run = [
+  "heavy -- go tool ogen --config sdks/go/ogen.yml --target sdks/go/generated --package generated --clean openapi/external.openapi.json",
+  "kiota generate -d openapi/external.openapi.json -l PHP -n 'Sphericon\\Generated' -c ApiClient -o sdks/php/generated --backing-store --clean-output",
+  "kiota generate -d openapi/external.openapi.json -l Java -n com.sphericon.generated -c ApiClient -o sdks/java/src/main/java/com/sphericon/generated --backing-store --clean-output",
+  "kiota generate -d openapi/external.openapi.json -l CSharp -n Sphericon.Generated -c ApiClient -o sdks/csharp/generated --backing-store --clean-output",
+  "kiota generate -d openapi/external.openapi.json -l Python -n sphericon.generated -c ApiClient -o sdks/python/sphericon/generated --backing-store --clean-output",
+]
+
+["test:sdks"]
+description = "Build the server SDKs and exercise contact pagination and null updates in PHP (requires PHP and Composer)"
+tools = { maven = "3.10.1", dotnet = "10.0.404" }
+run = [
+  "cd sdks/go && heavy -- go build ./...",
+  "heavy -- mvn -q -f sdks/java/pom.xml package",
+  "heavy -- dotnet build sdks/csharp/Sphericon.csproj",
+  "uv run --isolated --no-project --with ./sdks/python python -c 'from sphericon import connect'",
+  "composer install --working-dir sdks/php --no-interaction --no-dev",
+  "php sdks/php/tests/contacts.php",
+]
+
 ["generate:sdkdoc"]
 description = "packages/analytics/src/index.ts (its doc comments) -> packages/analytics/api.typedoc.json, the TypeDoc reference of the browser SDK that the documentation site renders"
 dir = "packages/analytics"
@@ -697,7 +721,7 @@ description = "github.com/AfterShip/email-verifier at the version go.mod pins (i
 run = "go run ./tools/addresslistgen"
 
 [generate]
-description = "Full cycle: backend i18n ids -> typespec -> openapi -> route tree -> page links -> scope tables and bounds -> backend -> test mocks -> fixture catalog -> address lists -> configuration reference -> browser SDK reference -> frontend (clients, route tree) -> i18n types -> format"
+description = "Full cycle: backend i18n ids -> typespec -> openapi -> route tree -> page links -> scope tables and bounds -> backend -> test mocks -> fixture catalog -> address lists -> configuration reference -> server SDKs and browser SDK reference -> frontend (clients, route tree) -> i18n types -> format"
 run = [
   # First: it reads only en.json, and every later step that loads Go packages (goverter, moq) needs
   # the message ids (`i18n.Errors…`) the code already names.
@@ -716,6 +740,7 @@ run = [
   { task = "generate:addresslists" },
   { task = "generate:configdoc" },
   { task = "generate:sdkdoc" },
+  { task = "generate:sdks" },
   { task = "fix" },
 ]
 

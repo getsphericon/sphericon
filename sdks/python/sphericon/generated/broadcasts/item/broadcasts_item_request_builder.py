@@ -1,0 +1,161 @@
+from __future__ import annotations
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.base_request_builder import BaseRequestBuilder
+from kiota_abstractions.base_request_configuration import RequestConfiguration
+from kiota_abstractions.default_query_parameters import QueryParameters
+from kiota_abstractions.get_path_parameters import get_path_parameters
+from kiota_abstractions.method import Method
+from kiota_abstractions.request_adapter import RequestAdapter
+from kiota_abstractions.request_information import RequestInformation
+from kiota_abstractions.request_option import RequestOption
+from kiota_abstractions.serialization import Parsable, ParsableFactory
+from typing import Any, Optional, TYPE_CHECKING, Union
+from warnings import warn
+
+if TYPE_CHECKING:
+    from ...models.broadcast_summary import BroadcastSummary
+    from ...models.problem_details import ProblemDetails
+    from .archive.archive_request_builder import ArchiveRequestBuilder
+    from .cancel.cancel_request_builder import CancelRequestBuilder
+    from .report.report_request_builder import ReportRequestBuilder
+    from .review.review_request_builder import ReviewRequestBuilder
+    from .schedule.schedule_request_builder import ScheduleRequestBuilder
+    from .segment.segment_request_builder import SegmentRequestBuilder
+    from .unarchive.unarchive_request_builder import UnarchiveRequestBuilder
+    from .unschedule.unschedule_request_builder import UnscheduleRequestBuilder
+
+class BroadcastsItemRequestBuilder(BaseRequestBuilder):
+    """
+    Builds and executes requests for operations under /broadcasts/{id}
+    """
+    def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
+        """
+        Instantiates a new BroadcastsItemRequestBuilder and sets the default values.
+        param path_parameters: The raw url or the url-template parameters for the request.
+        param request_adapter: The request adapter to use to execute the requests.
+        Returns: None
+        """
+        super().__init__(request_adapter, "{+baseurl}/broadcasts/{id}", path_parameters)
+    
+    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastSummary]:
+        """
+        Read a broadcast of any Channel as its summary; its Channel's own read answers its content
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: Optional[BroadcastSummary]
+        """
+        request_info = self.to_get_request_information(
+            request_configuration
+        )
+        from ...models.problem_details import ProblemDetails
+
+        error_mapping: dict[str, type[ParsableFactory]] = {
+            "XXX": ProblemDetails,
+        }
+        if not self.request_adapter:
+            raise Exception("Http core is null") 
+        from ...models.broadcast_summary import BroadcastSummary
+
+        return await self.request_adapter.send_async(request_info, BroadcastSummary, error_mapping)
+    
+    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+        """
+        Read a broadcast of any Channel as its summary; its Channel's own read answers its content
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: RequestInformation
+        """
+        request_info = RequestInformation(Method.GET, self.url_template, self.path_parameters)
+        request_info.configure(request_configuration)
+        request_info.headers.try_add("Accept", "application/json")
+        return request_info
+    
+    def with_url(self,raw_url: str) -> BroadcastsItemRequestBuilder:
+        """
+        Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
+        param raw_url: The raw URL to use for the request builder.
+        Returns: BroadcastsItemRequestBuilder
+        """
+        if raw_url is None:
+            raise TypeError("raw_url cannot be null.")
+        return BroadcastsItemRequestBuilder(self.request_adapter, raw_url)
+    
+    @property
+    def archive(self) -> ArchiveRequestBuilder:
+        """
+        The archive property
+        """
+        from .archive.archive_request_builder import ArchiveRequestBuilder
+
+        return ArchiveRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def cancel(self) -> CancelRequestBuilder:
+        """
+        The cancel property
+        """
+        from .cancel.cancel_request_builder import CancelRequestBuilder
+
+        return CancelRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def report(self) -> ReportRequestBuilder:
+        """
+        The report property
+        """
+        from .report.report_request_builder import ReportRequestBuilder
+
+        return ReportRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def review(self) -> ReviewRequestBuilder:
+        """
+        The review property
+        """
+        from .review.review_request_builder import ReviewRequestBuilder
+
+        return ReviewRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def schedule(self) -> ScheduleRequestBuilder:
+        """
+        The schedule property
+        """
+        from .schedule.schedule_request_builder import ScheduleRequestBuilder
+
+        return ScheduleRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def segment(self) -> SegmentRequestBuilder:
+        """
+        The segment property
+        """
+        from .segment.segment_request_builder import SegmentRequestBuilder
+
+        return SegmentRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def unarchive(self) -> UnarchiveRequestBuilder:
+        """
+        The unarchive property
+        """
+        from .unarchive.unarchive_request_builder import UnarchiveRequestBuilder
+
+        return UnarchiveRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def unschedule(self) -> UnscheduleRequestBuilder:
+        """
+        The unschedule property
+        """
+        from .unschedule.unschedule_request_builder import UnscheduleRequestBuilder
+
+        return UnscheduleRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @dataclass
+    class BroadcastsItemRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
+        """
+        Configuration for the request such as headers, query parameters, and middleware options.
+        """
+        warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
+    
+

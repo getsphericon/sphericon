@@ -1,0 +1,274 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+use Microsoft\Kiota\Abstractions\Types\TypeUtils;
+
+/**
+ * The envelope one email Integration of the Workspace sends the Sending domain's mail with(ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES bythe person, never by the app.
+*/
+class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new SendingDomainEnvelope and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setAdditionalData([]);
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return SendingDomainEnvelope
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): SendingDomainEnvelope {
+        return new SendingDomainEnvelope();
+    }
+
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return array<string, mixed>|null
+    */
+    public function getAdditionalData(): ?array {
+        $val = $this->getBackingStore()->get('additionalData');
+        if (is_null($val) || is_array($val)) {
+            /** @var array<string, mixed>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * Gets the checkedAt property value. When the envelope was last read; null for an SMTP relay and before the first read
+     * @return string|null
+    */
+    public function getCheckedAt(): ?string {
+        $val = $this->getBackingStore()->get('checkedAt');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'checkedAt'");
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        $o = $this;
+        return  [
+            'checkedAt' => fn(ParseNode $n) => $o->setCheckedAt($n->getStringValue()),
+            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getStringValue()),
+            'integrationName' => fn(ParseNode $n) => $o->setIntegrationName($n->getStringValue()),
+            'mailFrom' => fn(ParseNode $n) => $o->setMailFrom($n->getObjectValue([SendingDomainEnvelope_mailFrom::class, 'createFromDiscriminatorValue'])),
+            'permissionNeeded' => fn(ParseNode $n) => $o->setPermissionNeeded($n->getStringValue()),
+            'provider' => fn(ParseNode $n) => $o->setProvider($n->getEnumValue(IntegrationProvider::class)),
+            'records' => fn(ParseNode $n) => $o->setRecords($n->getCollectionOfObjectValues([MailFromRecord::class, 'createFromDiscriminatorValue'])),
+            'state' => fn(ParseNode $n) => $o->setState($n->getEnumValue(SendingDomainEnvelopeState::class)),
+        ];
+    }
+
+    /**
+     * Gets the integrationId property value. The email Integration
+     * @return string|null
+    */
+    public function getIntegrationId(): ?string {
+        $val = $this->getBackingStore()->get('integrationId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'integrationId'");
+    }
+
+    /**
+     * Gets the integrationName property value. The Integration's name
+     * @return string|null
+    */
+    public function getIntegrationName(): ?string {
+        $val = $this->getBackingStore()->get('integrationName');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'integrationName'");
+    }
+
+    /**
+     * Gets the mailFrom property value. The custom MAIL FROM; null unless `state` is `custom`
+     * @return SendingDomainEnvelope_mailFrom|null
+    */
+    public function getMailFrom(): ?SendingDomainEnvelope_mailFrom {
+        $val = $this->getBackingStore()->get('mailFrom');
+        if (is_null($val) || $val instanceof SendingDomainEnvelope_mailFrom) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'mailFrom'");
+    }
+
+    /**
+     * Gets the permissionNeeded property value. The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown`
+     * @return string|null
+    */
+    public function getPermissionNeeded(): ?string {
+        $val = $this->getBackingStore()->get('permissionNeeded');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'permissionNeeded'");
+    }
+
+    /**
+     * Gets the provider property value. Its provider
+     * @return IntegrationProvider|null
+    */
+    public function getProvider(): ?IntegrationProvider {
+        $val = $this->getBackingStore()->get('provider');
+        if (is_null($val) || $val instanceof IntegrationProvider) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'provider'");
+    }
+
+    /**
+     * Gets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider
+     * @return array<MailFromRecord>|null
+    */
+    public function getRecords(): ?array {
+        $val = $this->getBackingStore()->get('records');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, MailFromRecord::class);
+            /** @var array<MailFromRecord>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'records'");
+    }
+
+    /**
+     * Gets the state property value. Where the envelope is set
+     * @return SendingDomainEnvelopeState|null
+    */
+    public function getState(): ?SendingDomainEnvelopeState {
+        $val = $this->getBackingStore()->get('state');
+        if (is_null($val) || $val instanceof SendingDomainEnvelopeState) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'state'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        $writer->writeStringValue('checkedAt', $this->getCheckedAt());
+        $writer->writeStringValue('integrationId', $this->getIntegrationId());
+        $writer->writeStringValue('integrationName', $this->getIntegrationName());
+        $writer->writeObjectValue('mailFrom', $this->getMailFrom());
+        $writer->writeStringValue('permissionNeeded', $this->getPermissionNeeded());
+        $writer->writeEnumValue('provider', $this->getProvider());
+        $writer->writeCollectionOfObjectValues('records', $this->getRecords());
+        $writer->writeEnumValue('state', $this->getState());
+        $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param array<string,mixed> $value Value to set for the AdditionalData property.
+    */
+    public function setAdditionalData(?array $value): void {
+        $this->getBackingStore()->set('additionalData', $value);
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the checkedAt property value. When the envelope was last read; null for an SMTP relay and before the first read
+     * @param string|null $value Value to set for the checkedAt property.
+    */
+    public function setCheckedAt(?string $value): void {
+        $this->getBackingStore()->set('checkedAt', $value);
+    }
+
+    /**
+     * Sets the integrationId property value. The email Integration
+     * @param string|null $value Value to set for the integrationId property.
+    */
+    public function setIntegrationId(?string $value): void {
+        $this->getBackingStore()->set('integrationId', $value);
+    }
+
+    /**
+     * Sets the integrationName property value. The Integration's name
+     * @param string|null $value Value to set for the integrationName property.
+    */
+    public function setIntegrationName(?string $value): void {
+        $this->getBackingStore()->set('integrationName', $value);
+    }
+
+    /**
+     * Sets the mailFrom property value. The custom MAIL FROM; null unless `state` is `custom`
+     * @param SendingDomainEnvelope_mailFrom|null $value Value to set for the mailFrom property.
+    */
+    public function setMailFrom(?SendingDomainEnvelope_mailFrom $value): void {
+        $this->getBackingStore()->set('mailFrom', $value);
+    }
+
+    /**
+     * Sets the permissionNeeded property value. The permission the Integration's credentials need to read the identity at SES; null unless `state` is `unknown`
+     * @param string|null $value Value to set for the permissionNeeded property.
+    */
+    public function setPermissionNeeded(?string $value): void {
+        $this->getBackingStore()->set('permissionNeeded', $value);
+    }
+
+    /**
+     * Sets the provider property value. Its provider
+     * @param IntegrationProvider|null $value Value to set for the provider property.
+    */
+    public function setProvider(?IntegrationProvider $value): void {
+        $this->getBackingStore()->set('provider', $value);
+    }
+
+    /**
+     * Sets the records property value. Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or set at an SMTP provider
+     * @param array<MailFromRecord>|null $value Value to set for the records property.
+    */
+    public function setRecords(?array $value): void {
+        $this->getBackingStore()->set('records', $value);
+    }
+
+    /**
+     * Sets the state property value. Where the envelope is set
+     * @param SendingDomainEnvelopeState|null $value Value to set for the state property.
+    */
+    public function setState(?SendingDomainEnvelopeState $value): void {
+        $this->getBackingStore()->set('state', $value);
+    }
+
+}

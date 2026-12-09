@@ -1,0 +1,358 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+use Microsoft\Kiota\Abstractions\Types\Date;
+
+/**
+ * Request body for updating a contact
+*/
+class UpdateContactInput implements BackedModel, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new UpdateContactInput and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return UpdateContactInput
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): UpdateContactInput {
+        return new UpdateContactInput();
+    }
+
+    /**
+     * Gets the avatar property value. https URL of the contact's photo
+     * @return string|null
+    */
+    public function getAvatar(): ?string {
+        $val = $this->getBackingStore()->get('avatar');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'avatar'");
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * Gets the birthday property value. Date of birth
+     * @return Date|null
+    */
+    public function getBirthday(): ?Date {
+        $val = $this->getBackingStore()->get('birthday');
+        if (is_null($val) || $val instanceof Date) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'birthday'");
+    }
+
+    /**
+     * Gets the city property value. City
+     * @return string|null
+    */
+    public function getCity(): ?string {
+        $val = $this->getBackingStore()->get('city');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'city'");
+    }
+
+    /**
+     * Gets the country property value. ISO 3166-1 alpha-2 country code
+     * @return string|null
+    */
+    public function getCountry(): ?string {
+        $val = $this->getBackingStore()->get('country');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'country'");
+    }
+
+    /**
+     * Gets the customFields property value. Typed custom field values keyed by the field's machine key. A new key's first value sets thefield's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,`2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializesas UTC and lands on the previous day east of UTC
+     * @return UpdateContactInput_customFields|null
+    */
+    public function getCustomFields(): ?UpdateContactInput_customFields {
+        $val = $this->getBackingStore()->get('customFields');
+        if (is_null($val) || $val instanceof UpdateContactInput_customFields) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'customFields'");
+    }
+
+    /**
+     * Gets the email property value. Email address — an alias key
+     * @return string|null
+    */
+    public function getEmail(): ?string {
+        $val = $this->getBackingStore()->get('email');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'email'");
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        $o = $this;
+        return  [
+            'avatar' => fn(ParseNode $n) => $o->setAvatar($n->getStringValue()),
+            'birthday' => fn(ParseNode $n) => $o->setBirthday($n->getDateValue()),
+            'city' => fn(ParseNode $n) => $o->setCity($n->getStringValue()),
+            'country' => fn(ParseNode $n) => $o->setCountry($n->getStringValue()),
+            'customFields' => fn(ParseNode $n) => $o->setCustomFields($n->getObjectValue([UpdateContactInput_customFields::class, 'createFromDiscriminatorValue'])),
+            'email' => fn(ParseNode $n) => $o->setEmail($n->getStringValue()),
+            'firstName' => fn(ParseNode $n) => $o->setFirstName($n->getStringValue()),
+            'lastName' => fn(ParseNode $n) => $o->setLastName($n->getStringValue()),
+            'locale' => fn(ParseNode $n) => $o->setLocale($n->getStringValue()),
+            'phone' => fn(ParseNode $n) => $o->setPhone($n->getStringValue()),
+            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
+            'subjectId' => fn(ParseNode $n) => $o->setSubjectId($n->getStringValue()),
+            'timeZone' => fn(ParseNode $n) => $o->setTimeZone($n->getStringValue()),
+        ];
+    }
+
+    /**
+     * Gets the firstName property value. First name
+     * @return string|null
+    */
+    public function getFirstName(): ?string {
+        $val = $this->getBackingStore()->get('firstName');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'firstName'");
+    }
+
+    /**
+     * Gets the lastName property value. Last name
+     * @return string|null
+    */
+    public function getLastName(): ?string {
+        $val = $this->getBackingStore()->get('lastName');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'lastName'");
+    }
+
+    /**
+     * Gets the locale property value. BCP 47 language tag of the language the contact reads in
+     * @return string|null
+    */
+    public function getLocale(): ?string {
+        $val = $this->getBackingStore()->get('locale');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'locale'");
+    }
+
+    /**
+     * Gets the phone property value. Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country codeis read with the contact's `country`; one that does not parse is refused on `phone`
+     * @return string|null
+    */
+    public function getPhone(): ?string {
+        $val = $this->getBackingStore()->get('phone');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'phone'");
+    }
+
+    /**
+     * Gets the revision property value. The contact's `revision` the edit was made on (ADR 0119): the one it was read with
+     * @return int|null
+    */
+    public function getRevision(): ?int {
+        $val = $this->getBackingStore()->get('revision');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
+    }
+
+    /**
+     * Gets the subjectId property value. The customer's own user id — an alias key
+     * @return string|null
+    */
+    public function getSubjectId(): ?string {
+        $val = $this->getBackingStore()->get('subjectId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'subjectId'");
+    }
+
+    /**
+     * Gets the timeZone property value. IANA time zone identifier
+     * @return string|null
+    */
+    public function getTimeZone(): ?string {
+        $val = $this->getBackingStore()->get('timeZone');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'timeZone'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        $writer->writeStringValue('avatar', $this->getAvatar());
+        $writer->writeDateValue('birthday', $this->getBirthday());
+        $writer->writeStringValue('city', $this->getCity());
+        $writer->writeStringValue('country', $this->getCountry());
+        $writer->writeObjectValue('customFields', $this->getCustomFields());
+        $writer->writeStringValue('email', $this->getEmail());
+        $writer->writeStringValue('firstName', $this->getFirstName());
+        $writer->writeStringValue('lastName', $this->getLastName());
+        $writer->writeStringValue('locale', $this->getLocale());
+        $writer->writeStringValue('phone', $this->getPhone());
+        $writer->writeIntegerValue('revision', $this->getRevision());
+        $writer->writeStringValue('subjectId', $this->getSubjectId());
+        $writer->writeStringValue('timeZone', $this->getTimeZone());
+    }
+
+    /**
+     * Sets the avatar property value. https URL of the contact's photo
+     * @param string|null $value Value to set for the avatar property.
+    */
+    public function setAvatar(?string $value): void {
+        $this->getBackingStore()->set('avatar', $value);
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the birthday property value. Date of birth
+     * @param Date|null $value Value to set for the birthday property.
+    */
+    public function setBirthday(?Date $value): void {
+        $this->getBackingStore()->set('birthday', $value);
+    }
+
+    /**
+     * Sets the city property value. City
+     * @param string|null $value Value to set for the city property.
+    */
+    public function setCity(?string $value): void {
+        $this->getBackingStore()->set('city', $value);
+    }
+
+    /**
+     * Sets the country property value. ISO 3166-1 alpha-2 country code
+     * @param string|null $value Value to set for the country property.
+    */
+    public function setCountry(?string $value): void {
+        $this->getBackingStore()->set('country', $value);
+    }
+
+    /**
+     * Sets the customFields property value. Typed custom field values keyed by the field's machine key. A new key's first value sets thefield's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,`2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializesas UTC and lands on the previous day east of UTC
+     * @param UpdateContactInput_customFields|null $value Value to set for the customFields property.
+    */
+    public function setCustomFields(?UpdateContactInput_customFields $value): void {
+        $this->getBackingStore()->set('customFields', $value);
+    }
+
+    /**
+     * Sets the email property value. Email address — an alias key
+     * @param string|null $value Value to set for the email property.
+    */
+    public function setEmail(?string $value): void {
+        $this->getBackingStore()->set('email', $value);
+    }
+
+    /**
+     * Sets the firstName property value. First name
+     * @param string|null $value Value to set for the firstName property.
+    */
+    public function setFirstName(?string $value): void {
+        $this->getBackingStore()->set('firstName', $value);
+    }
+
+    /**
+     * Sets the lastName property value. Last name
+     * @param string|null $value Value to set for the lastName property.
+    */
+    public function setLastName(?string $value): void {
+        $this->getBackingStore()->set('lastName', $value);
+    }
+
+    /**
+     * Sets the locale property value. BCP 47 language tag of the language the contact reads in
+     * @param string|null $value Value to set for the locale property.
+    */
+    public function setLocale(?string $value): void {
+        $this->getBackingStore()->set('locale', $value);
+    }
+
+    /**
+     * Sets the phone property value. Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country codeis read with the contact's `country`; one that does not parse is refused on `phone`
+     * @param string|null $value Value to set for the phone property.
+    */
+    public function setPhone(?string $value): void {
+        $this->getBackingStore()->set('phone', $value);
+    }
+
+    /**
+     * Sets the revision property value. The contact's `revision` the edit was made on (ADR 0119): the one it was read with
+     * @param int|null $value Value to set for the revision property.
+    */
+    public function setRevision(?int $value): void {
+        $this->getBackingStore()->set('revision', $value);
+    }
+
+    /**
+     * Sets the subjectId property value. The customer's own user id — an alias key
+     * @param string|null $value Value to set for the subjectId property.
+    */
+    public function setSubjectId(?string $value): void {
+        $this->getBackingStore()->set('subjectId', $value);
+    }
+
+    /**
+     * Sets the timeZone property value. IANA time zone identifier
+     * @param string|null $value Value to set for the timeZone property.
+    */
+    public function setTimeZone(?string $value): void {
+        $this->getBackingStore()->set('timeZone', $value);
+    }
+
+}

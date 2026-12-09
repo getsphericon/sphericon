@@ -1,0 +1,338 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use DateTime;
+use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+
+/**
+ * An event tracked for the contact or its visitors
+*/
+class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new ContactExportEvent and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setAdditionalData([]);
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return ContactExportEvent
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): ContactExportEvent {
+        return new ContactExportEvent();
+    }
+
+    /**
+     * Gets the action property value. Event action
+     * @return string|null
+    */
+    public function getAction(): ?string {
+        $val = $this->getBackingStore()->get('action');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'action'");
+    }
+
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return array<string, mixed>|null
+    */
+    public function getAdditionalData(): ?array {
+        $val = $this->getBackingStore()->get('additionalData');
+        if (is_null($val) || is_array($val)) {
+            /** @var array<string, mixed>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
+    }
+
+    /**
+     * Gets the backfill property value. Whether the event was loaded as history rather than tracked live
+     * @return bool|null
+    */
+    public function getBackfill(): ?bool {
+        $val = $this->getBackingStore()->get('backfill');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'backfill'");
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * Gets the createdAt property value. Creation timestamp
+     * @return DateTime|null
+    */
+    public function getCreatedAt(): ?DateTime {
+        $val = $this->getBackingStore()->get('createdAt');
+        if (is_null($val) || $val instanceof DateTime) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'createdAt'");
+    }
+
+    /**
+     * Gets the email property value. Email address associated with the event
+     * @return string|null
+    */
+    public function getEmail(): ?string {
+        $val = $this->getBackingStore()->get('email');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'email'");
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        $o = $this;
+        return  [
+            'action' => fn(ParseNode $n) => $o->setAction($n->getStringValue()),
+            'backfill' => fn(ParseNode $n) => $o->setBackfill($n->getBooleanValue()),
+            'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
+            'email' => fn(ParseNode $n) => $o->setEmail($n->getStringValue()),
+            'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
+            'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getDateTimeValue()),
+            'phone' => fn(ParseNode $n) => $o->setPhone($n->getStringValue()),
+            'properties' => fn(ParseNode $n) => $o->setProperties($n->getObjectValue([ContactExportEvent_properties::class, 'createFromDiscriminatorValue'])),
+            'sourceId' => fn(ParseNode $n) => $o->setSourceId($n->getStringValue()),
+            'subjectId' => fn(ParseNode $n) => $o->setSubjectId($n->getStringValue()),
+            'visitorId' => fn(ParseNode $n) => $o->setVisitorId($n->getStringValue()),
+        ];
+    }
+
+    /**
+     * Gets the id property value. Unique identifier
+     * @return string|null
+    */
+    public function getId(): ?string {
+        $val = $this->getBackingStore()->get('id');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'id'");
+    }
+
+    /**
+     * Gets the occurredAt property value. When the event happened: the time the source gave, or when it was published if it gave none
+     * @return DateTime|null
+    */
+    public function getOccurredAt(): ?DateTime {
+        $val = $this->getBackingStore()->get('occurredAt');
+        if (is_null($val) || $val instanceof DateTime) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'occurredAt'");
+    }
+
+    /**
+     * Gets the phone property value. Phone number associated with the event
+     * @return string|null
+    */
+    public function getPhone(): ?string {
+        $val = $this->getBackingStore()->get('phone');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'phone'");
+    }
+
+    /**
+     * Gets the properties property value. Event properties
+     * @return ContactExportEvent_properties|null
+    */
+    public function getProperties(): ?ContactExportEvent_properties {
+        $val = $this->getBackingStore()->get('properties');
+        if (is_null($val) || $val instanceof ContactExportEvent_properties) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'properties'");
+    }
+
+    /**
+     * Gets the sourceId property value. Source identifier
+     * @return string|null
+    */
+    public function getSourceId(): ?string {
+        $val = $this->getBackingStore()->get('sourceId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'sourceId'");
+    }
+
+    /**
+     * Gets the subjectId property value. Canonical subject identifier
+     * @return string|null
+    */
+    public function getSubjectId(): ?string {
+        $val = $this->getBackingStore()->get('subjectId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'subjectId'");
+    }
+
+    /**
+     * Gets the visitorId property value. Visitor id the event was tracked under
+     * @return string|null
+    */
+    public function getVisitorId(): ?string {
+        $val = $this->getBackingStore()->get('visitorId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'visitorId'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        $writer->writeStringValue('action', $this->getAction());
+        $writer->writeBooleanValue('backfill', $this->getBackfill());
+        $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
+        $writer->writeStringValue('email', $this->getEmail());
+        $writer->writeStringValue('id', $this->getId());
+        $writer->writeDateTimeValue('occurredAt', $this->getOccurredAt());
+        $writer->writeStringValue('phone', $this->getPhone());
+        $writer->writeObjectValue('properties', $this->getProperties());
+        $writer->writeStringValue('sourceId', $this->getSourceId());
+        $writer->writeStringValue('subjectId', $this->getSubjectId());
+        $writer->writeStringValue('visitorId', $this->getVisitorId());
+        $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the action property value. Event action
+     * @param string|null $value Value to set for the action property.
+    */
+    public function setAction(?string $value): void {
+        $this->getBackingStore()->set('action', $value);
+    }
+
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param array<string,mixed> $value Value to set for the AdditionalData property.
+    */
+    public function setAdditionalData(?array $value): void {
+        $this->getBackingStore()->set('additionalData', $value);
+    }
+
+    /**
+     * Sets the backfill property value. Whether the event was loaded as history rather than tracked live
+     * @param bool|null $value Value to set for the backfill property.
+    */
+    public function setBackfill(?bool $value): void {
+        $this->getBackingStore()->set('backfill', $value);
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the createdAt property value. Creation timestamp
+     * @param DateTime|null $value Value to set for the createdAt property.
+    */
+    public function setCreatedAt(?DateTime $value): void {
+        $this->getBackingStore()->set('createdAt', $value);
+    }
+
+    /**
+     * Sets the email property value. Email address associated with the event
+     * @param string|null $value Value to set for the email property.
+    */
+    public function setEmail(?string $value): void {
+        $this->getBackingStore()->set('email', $value);
+    }
+
+    /**
+     * Sets the id property value. Unique identifier
+     * @param string|null $value Value to set for the id property.
+    */
+    public function setId(?string $value): void {
+        $this->getBackingStore()->set('id', $value);
+    }
+
+    /**
+     * Sets the occurredAt property value. When the event happened: the time the source gave, or when it was published if it gave none
+     * @param DateTime|null $value Value to set for the occurredAt property.
+    */
+    public function setOccurredAt(?DateTime $value): void {
+        $this->getBackingStore()->set('occurredAt', $value);
+    }
+
+    /**
+     * Sets the phone property value. Phone number associated with the event
+     * @param string|null $value Value to set for the phone property.
+    */
+    public function setPhone(?string $value): void {
+        $this->getBackingStore()->set('phone', $value);
+    }
+
+    /**
+     * Sets the properties property value. Event properties
+     * @param ContactExportEvent_properties|null $value Value to set for the properties property.
+    */
+    public function setProperties(?ContactExportEvent_properties $value): void {
+        $this->getBackingStore()->set('properties', $value);
+    }
+
+    /**
+     * Sets the sourceId property value. Source identifier
+     * @param string|null $value Value to set for the sourceId property.
+    */
+    public function setSourceId(?string $value): void {
+        $this->getBackingStore()->set('sourceId', $value);
+    }
+
+    /**
+     * Sets the subjectId property value. Canonical subject identifier
+     * @param string|null $value Value to set for the subjectId property.
+    */
+    public function setSubjectId(?string $value): void {
+        $this->getBackingStore()->set('subjectId', $value);
+    }
+
+    /**
+     * Sets the visitorId property value. Visitor id the event was tracked under
+     * @param string|null $value Value to set for the visitorId property.
+    */
+    public function setVisitorId(?string $value): void {
+        $this->getBackingStore()->set('visitorId', $value);
+    }
+
+}

@@ -1,0 +1,252 @@
+<?php
+
+namespace Sphericon\Generated;
+
+use Microsoft\Kiota\Abstractions\ApiClientBuilder;
+use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
+use Microsoft\Kiota\Abstractions\RequestAdapter;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactory;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+use Microsoft\Kiota\Serialization\Form\FormParseNodeFactory;
+use Microsoft\Kiota\Serialization\Form\FormSerializationWriterFactory;
+use Microsoft\Kiota\Serialization\Json\JsonParseNodeFactory;
+use Microsoft\Kiota\Serialization\Json\JsonSerializationWriterFactory;
+use Microsoft\Kiota\Serialization\Multipart\MultipartSerializationWriterFactory;
+use Microsoft\Kiota\Serialization\Text\TextParseNodeFactory;
+use Microsoft\Kiota\Serialization\Text\TextSerializationWriterFactory;
+use Sphericon\Generated\Attention\AttentionRequestBuilder;
+use Sphericon\Generated\AuditEntries\AuditEntriesRequestBuilder;
+use Sphericon\Generated\Auth\AuthRequestBuilder;
+use Sphericon\Generated\Automations\AutomationsRequestBuilder;
+use Sphericon\Generated\BrandKit\BrandKitRequestBuilder;
+use Sphericon\Generated\Broadcasts\BroadcastsRequestBuilder;
+use Sphericon\Generated\CapturedMessages\CapturedMessagesRequestBuilder;
+use Sphericon\Generated\Confirmations\ConfirmationsRequestBuilder;
+use Sphericon\Generated\Contacts\ContactsRequestBuilder;
+use Sphericon\Generated\CustomFields\CustomFieldsRequestBuilder;
+use Sphericon\Generated\Emails\EmailsRequestBuilder;
+use Sphericon\Generated\EngagementTrackingConsents\EngagementTrackingConsentsRequestBuilder;
+use Sphericon\Generated\Events\EventsRequestBuilder;
+use Sphericon\Generated\Export\ExportRequestBuilder;
+use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
+use Sphericon\Generated\Presets\PresetsRequestBuilder;
+use Sphericon\Generated\Rules\RulesRequestBuilder;
+use Sphericon\Generated\Segments\SegmentsRequestBuilder;
+use Sphericon\Generated\SendingDomains\SendingDomainsRequestBuilder;
+use Sphericon\Generated\Suppressions\SuppressionsRequestBuilder;
+use Sphericon\Generated\Tags\TagsRequestBuilder;
+use Sphericon\Generated\Templates\TemplatesRequestBuilder;
+use Sphericon\Generated\TrackingDomains\TrackingDomainsRequestBuilder;
+use Sphericon\Generated\Unsubscribes\UnsubscribesRequestBuilder;
+use Sphericon\Generated\Webhooks\WebhooksRequestBuilder;
+use Sphericon\Generated\Workspace\WorkspaceRequestBuilder;
+
+/**
+ * The main entry point of the SDK, exposes the configuration and the fluent API.
+*/
+class ApiClient extends BaseRequestBuilder 
+{
+    /**
+     * The attention property
+    */
+    public function attention(): AttentionRequestBuilder {
+        return new AttentionRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The auditEntries property
+    */
+    public function auditEntries(): AuditEntriesRequestBuilder {
+        return new AuditEntriesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The auth property
+    */
+    public function auth(): AuthRequestBuilder {
+        return new AuthRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The automations property
+    */
+    public function automations(): AutomationsRequestBuilder {
+        return new AutomationsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The brandKit property
+    */
+    public function brandKit(): BrandKitRequestBuilder {
+        return new BrandKitRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The broadcasts property
+    */
+    public function broadcasts(): BroadcastsRequestBuilder {
+        return new BroadcastsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The capturedMessages property
+    */
+    public function capturedMessages(): CapturedMessagesRequestBuilder {
+        return new CapturedMessagesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The confirmations property
+    */
+    public function confirmations(): ConfirmationsRequestBuilder {
+        return new ConfirmationsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The contacts property
+    */
+    public function contacts(): ContactsRequestBuilder {
+        return new ContactsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The customFields property
+    */
+    public function customFields(): CustomFieldsRequestBuilder {
+        return new CustomFieldsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The emails property
+    */
+    public function emails(): EmailsRequestBuilder {
+        return new EmailsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The engagementTrackingConsents property
+    */
+    public function engagementTrackingConsents(): EngagementTrackingConsentsRequestBuilder {
+        return new EngagementTrackingConsentsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The events property
+    */
+    public function events(): EventsRequestBuilder {
+        return new EventsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The export property
+    */
+    public function export(): ExportRequestBuilder {
+        return new ExportRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The integrations property
+    */
+    public function integrations(): IntegrationsRequestBuilder {
+        return new IntegrationsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The presets property
+    */
+    public function presets(): PresetsRequestBuilder {
+        return new PresetsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The rules property
+    */
+    public function rules(): RulesRequestBuilder {
+        return new RulesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The segments property
+    */
+    public function segments(): SegmentsRequestBuilder {
+        return new SegmentsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The sendingDomains property
+    */
+    public function sendingDomains(): SendingDomainsRequestBuilder {
+        return new SendingDomainsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The suppressions property
+    */
+    public function suppressions(): SuppressionsRequestBuilder {
+        return new SuppressionsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The tags property
+    */
+    public function tags(): TagsRequestBuilder {
+        return new TagsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The templates property
+    */
+    public function templates(): TemplatesRequestBuilder {
+        return new TemplatesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The trackingDomains property
+    */
+    public function trackingDomains(): TrackingDomainsRequestBuilder {
+        return new TrackingDomainsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The unsubscribes property
+    */
+    public function unsubscribes(): UnsubscribesRequestBuilder {
+        return new UnsubscribesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The webhooks property
+    */
+    public function webhooks(): WebhooksRequestBuilder {
+        return new WebhooksRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The workspace property
+    */
+    public function workspace(): WorkspaceRequestBuilder {
+        return new WorkspaceRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * Instantiates a new ApiClient and sets the default values.
+     * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
+     * @param BackingStoreFactory|null $backingStore The backing store to use for the models.
+    */
+    public function __construct(RequestAdapter $requestAdapter, ?BackingStoreFactory $backingStore = null) {
+        parent::__construct($requestAdapter, [], '{+baseurl}');
+        ApiClientBuilder::registerDefaultSerializer(JsonSerializationWriterFactory::class);
+        ApiClientBuilder::registerDefaultSerializer(TextSerializationWriterFactory::class);
+        ApiClientBuilder::registerDefaultSerializer(FormSerializationWriterFactory::class);
+        ApiClientBuilder::registerDefaultSerializer(MultipartSerializationWriterFactory::class);
+        ApiClientBuilder::registerDefaultDeserializer(JsonParseNodeFactory::class);
+        ApiClientBuilder::registerDefaultDeserializer(TextParseNodeFactory::class);
+        ApiClientBuilder::registerDefaultDeserializer(FormParseNodeFactory::class);
+        if (empty($this->requestAdapter->getBaseUrl())) {
+            $this->requestAdapter->setBaseUrl('http://localhost:3000/api');
+        }
+        $this->pathParameters['baseurl'] = $this->requestAdapter->getBaseUrl();
+        $this->requestAdapter->enableBackingStore($backingStore ?? BackingStoreFactorySingleton::getInstance());
+    }
+
+}

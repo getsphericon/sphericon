@@ -1,0 +1,23 @@
+package com.sphericon.generated.models;
+
+import com.microsoft.kiota.serialization.ValuedEnum;
+import java.util.Objects;
+
+@jakarta.annotation.Generated("com.microsoft.kiota")
+public enum TelegramStepInputType implements ValuedEnum {
+    Telegram("telegram");
+    public final String value;
+    TelegramStepInputType(final String value) {
+        this.value = value;
+    }
+    @jakarta.annotation.Nonnull
+    public String getValue() { return this.value; }
+    @jakarta.annotation.Nullable
+    public static TelegramStepInputType forValue(@jakarta.annotation.Nonnull final String searchValue) {
+        Objects.requireNonNull(searchValue);
+        switch(searchValue) {
+            case "telegram": return Telegram;
+            default: return null;
+        }
+    }
+}

@@ -1,0 +1,183 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+
+/**
+ * One current item in the Workspace's Needs attention report.
+*/
+class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new AttentionItem and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setAdditionalData([]);
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return AttentionItem
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): AttentionItem {
+        return new AttentionItem();
+    }
+
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return array<string, mixed>|null
+    */
+    public function getAdditionalData(): ?array {
+        $val = $this->getBackingStore()->get('additionalData');
+        if (is_null($val) || is_array($val)) {
+            /** @var array<string, mixed>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * Gets the object property value. The affected object, null when the console's item has no individual object.
+     * @return AttentionObject|null
+    */
+    public function getEscapedObject(): ?AttentionObject {
+        $val = $this->getBackingStore()->get('escapedObject');
+        if (is_null($val) || $val instanceof AttentionObject) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'escapedObject'");
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        $o = $this;
+        return  [
+            'object' => fn(ParseNode $n) => $o->setEscapedObject($n->getObjectValue([AttentionObject::class, 'createFromDiscriminatorValue'])),
+            'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AttentionKind::class)),
+            'severity' => fn(ParseNode $n) => $o->setSeverity($n->getEnumValue(AttentionSeverity::class)),
+            'since' => fn(ParseNode $n) => $o->setSince($n->getStringValue()),
+        ];
+    }
+
+    /**
+     * Gets the kind property value. What a Needs attention item is about
+     * @return AttentionKind|null
+    */
+    public function getKind(): ?AttentionKind {
+        $val = $this->getBackingStore()->get('kind');
+        if (is_null($val) || $val instanceof AttentionKind) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
+    }
+
+    /**
+     * Gets the severity property value. What happens to sending now; the list orders items by it, most urgent first. A closed set:`blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or atrisk) and `notice` (sending is not hurt now: something failed or switched itself off).
+     * @return AttentionSeverity|null
+    */
+    public function getSeverity(): ?AttentionSeverity {
+        $val = $this->getBackingStore()->get('severity');
+        if (is_null($val) || $val instanceof AttentionSeverity) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'severity'");
+    }
+
+    /**
+     * Gets the since property value. When the problem began, when known.
+     * @return string|null
+    */
+    public function getSince(): ?string {
+        $val = $this->getBackingStore()->get('since');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'since'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        $writer->writeObjectValue('object', $this->getEscapedObject());
+        $writer->writeEnumValue('kind', $this->getKind());
+        $writer->writeEnumValue('severity', $this->getSeverity());
+        $writer->writeStringValue('since', $this->getSince());
+        $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param array<string,mixed> $value Value to set for the AdditionalData property.
+    */
+    public function setAdditionalData(?array $value): void {
+        $this->getBackingStore()->set('additionalData', $value);
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the object property value. The affected object, null when the console's item has no individual object.
+     * @param AttentionObject|null $value Value to set for the object property.
+    */
+    public function setEscapedObject(?AttentionObject $value): void {
+        $this->getBackingStore()->set('escapedObject', $value);
+    }
+
+    /**
+     * Sets the kind property value. What a Needs attention item is about
+     * @param AttentionKind|null $value Value to set for the kind property.
+    */
+    public function setKind(?AttentionKind $value): void {
+        $this->getBackingStore()->set('kind', $value);
+    }
+
+    /**
+     * Sets the severity property value. What happens to sending now; the list orders items by it, most urgent first. A closed set:`blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or atrisk) and `notice` (sending is not hurt now: something failed or switched itself off).
+     * @param AttentionSeverity|null $value Value to set for the severity property.
+    */
+    public function setSeverity(?AttentionSeverity $value): void {
+        $this->getBackingStore()->set('severity', $value);
+    }
+
+    /**
+     * Sets the since property value. When the problem began, when known.
+     * @param string|null $value Value to set for the since property.
+    */
+    public function setSince(?string $value): void {
+        $this->getBackingStore()->set('since', $value);
+    }
+
+}

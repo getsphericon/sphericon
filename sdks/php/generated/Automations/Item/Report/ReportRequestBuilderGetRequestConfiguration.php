@@ -1,0 +1,39 @@
+<?php
+
+namespace Sphericon\Generated\Automations\Item\Report;
+
+use Microsoft\Kiota\Abstractions\BaseRequestConfiguration;
+use Microsoft\Kiota\Abstractions\RequestOption;
+use Sphericon\Generated\Models\AutomationReportPeriod;
+
+/**
+ * Configuration for the request such as headers, query parameters, and middleware options.
+*/
+class ReportRequestBuilderGetRequestConfiguration extends BaseRequestConfiguration 
+{
+    /**
+     * @var ReportRequestBuilderGetQueryParameters|null $queryParameters Request query parameters
+    */
+    public ?ReportRequestBuilderGetQueryParameters $queryParameters = null;
+    
+    /**
+     * Instantiates a new ReportRequestBuilderGetRequestConfiguration and sets the default values.
+     * @param array<string, array<string>|string>|null $headers Request headers
+     * @param array<RequestOption>|null $options Request options
+     * @param ReportRequestBuilderGetQueryParameters|null $queryParameters Request query parameters
+    */
+    public function __construct(?array $headers = null, ?array $options = null, ?ReportRequestBuilderGetQueryParameters $queryParameters = null) {
+        parent::__construct($headers ?? [], $options ?? []);
+        $this->queryParameters = $queryParameters;
+    }
+
+    /**
+     * Instantiates a new ReportRequestBuilderGetQueryParameters.
+     * @param AutomationReportPeriod|null $period The period the results are read over (defaults to 30d)
+     * @return ReportRequestBuilderGetQueryParameters
+    */
+    public static function createQueryParameters(?AutomationReportPeriod $period = null): ReportRequestBuilderGetQueryParameters {
+        return new ReportRequestBuilderGetQueryParameters($period);
+    }
+
+}

@@ -1,0 +1,172 @@
+package com.sphericon.generated.models;
+
+import com.microsoft.kiota.serialization.Parsable;
+import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.SerializationWriter;
+import com.microsoft.kiota.store.BackedModel;
+import com.microsoft.kiota.store.BackingStore;
+import com.microsoft.kiota.store.BackingStoreFactorySingleton;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+/**
+ * Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.
+ */
+@jakarta.annotation.Generated("com.microsoft.kiota")
+public class UpdateAutomationInput implements BackedModel, Parsable {
+    /**
+     * Stores model information.
+     */
+    @jakarta.annotation.Nonnull
+    protected BackingStore backingStore;
+    /**
+     * Instantiates a new {@link UpdateAutomationInput} and sets the default values.
+     */
+    public UpdateAutomationInput() {
+        this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+    }
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param parseNode The parse node to use to read the discriminator value and create the object
+     * @return a {@link UpdateAutomationInput}
+     */
+    @jakarta.annotation.Nonnull
+    public static UpdateAutomationInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+        Objects.requireNonNull(parseNode);
+        return new UpdateAutomationInput();
+    }
+    /**
+     * Gets the backingStore property value. Stores model information.
+     * @return a {@link BackingStore}
+     */
+    @jakarta.annotation.Nonnull
+    public BackingStore getBackingStore() {
+        return this.backingStore;
+    }
+    /**
+     * Gets the exitEvents property value. The Event matchers that end an active enrollment early; replaces the list, omitted keeps it
+     * @return a {@link java.util.List<EventMatcherInput>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<EventMatcherInput> getExitEvents() {
+        return this.backingStore.get("exitEvents");
+    }
+    /**
+     * The deserialization information for the current model
+     * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+     */
+    @jakarta.annotation.Nonnull
+    public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(EventMatcherInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(UpdateAutomationInputGoalEvent::createFromDiscriminatorValue)); });
+        deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
+        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
+        deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPathInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("trigger", (n) -> { this.setTrigger(n.getObjectValue(AutomationTriggerInput::createFromDiscriminatorValue)); });
+        return deserializerMap;
+    }
+    /**
+     * Gets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; null removes it, omittedkeeps it
+     * @return a {@link UpdateAutomationInputGoalEvent}
+     */
+    @jakarta.annotation.Nullable
+    public UpdateAutomationInputGoalEvent getGoalEvent() {
+        return this.backingStore.get("goalEvent");
+    }
+    /**
+     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getName() {
+        return this.backingStore.get("name");
+    }
+    /**
+     * Gets the revision property value. The automation&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getRevision() {
+        return this.backingStore.get("revision");
+    }
+    /**
+     * Gets the steps property value. The version&apos;s Steps: its root path
+     * @return a {@link AutomationPathInput}
+     */
+    @jakarta.annotation.Nullable
+    public AutomationPathInput getSteps() {
+        return this.backingStore.get("steps");
+    }
+    /**
+     * Gets the trigger property value. What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown andEnrollment key with it, and omitted keeps it
+     * @return a {@link AutomationTriggerInput}
+     */
+    @jakarta.annotation.Nullable
+    public AutomationTriggerInput getTrigger() {
+        return this.backingStore.get("trigger");
+    }
+    /**
+     * Serializes information the current object
+     * @param writer Serialization writer to use to serialize this model
+     */
+    public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+        Objects.requireNonNull(writer);
+        writer.writeCollectionOfObjectValues("exitEvents", this.getExitEvents());
+        writer.writeObjectValue("goalEvent", this.getGoalEvent());
+        writer.writeStringValue("name", this.getName());
+        writer.writeIntegerValue("revision", this.getRevision());
+        writer.writeObjectValue("steps", this.getSteps());
+        writer.writeObjectValue("trigger", this.getTrigger());
+    }
+    /**
+     * Sets the backingStore property value. Stores model information.
+     * @param value Value to set for the backingStore property.
+     */
+    public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+        Objects.requireNonNull(value);
+        this.backingStore = value;
+    }
+    /**
+     * Sets the exitEvents property value. The Event matchers that end an active enrollment early; replaces the list, omitted keeps it
+     * @param value Value to set for the exitEvents property.
+     */
+    public void setExitEvents(@jakarta.annotation.Nullable final java.util.List<EventMatcherInput> value) {
+        this.backingStore.set("exitEvents", value);
+    }
+    /**
+     * Sets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; null removes it, omittedkeeps it
+     * @param value Value to set for the goalEvent property.
+     */
+    public void setGoalEvent(@jakarta.annotation.Nullable final UpdateAutomationInputGoalEvent value) {
+        this.backingStore.set("goalEvent", value);
+    }
+    /**
+     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * @param value Value to set for the name property.
+     */
+    public void setName(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("name", value);
+    }
+    /**
+     * Sets the revision property value. The automation&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
+     * @param value Value to set for the revision property.
+     */
+    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("revision", value);
+    }
+    /**
+     * Sets the steps property value. The version&apos;s Steps: its root path
+     * @param value Value to set for the steps property.
+     */
+    public void setSteps(@jakarta.annotation.Nullable final AutomationPathInput value) {
+        this.backingStore.set("steps", value);
+    }
+    /**
+     * Sets the trigger property value. What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown andEnrollment key with it, and omitted keeps it
+     * @param value Value to set for the trigger property.
+     */
+    public void setTrigger(@jakarta.annotation.Nullable final AutomationTriggerInput value) {
+        this.backingStore.set("trigger", value);
+    }
+}

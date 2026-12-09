@@ -1,0 +1,14 @@
+from enum import Enum
+
+class LintCode(str, Enum):
+    Invalid_content = "invalid_content",
+    Missing_alt = "missing_alt",
+    Low_contrast = "low_contrast",
+    No_reply_sender = "no_reply_sender",
+    Reserved_host = "reserved_host",
+    Hidden_text = "hidden_text",
+    Hidden_characters = "hidden_characters",
+    Images_only = "images_only",
+    Insecure_url = "insecure_url",
+    Url_shortener = "url_shortener",
+

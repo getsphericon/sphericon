@@ -1,0 +1,184 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+use Microsoft\Kiota\Abstractions\Types\TypeUtils;
+
+/**
+ * Request body for creating an automation (always created inactive)
+*/
+class CreateAutomationInput implements BackedModel, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new CreateAutomationInput and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return CreateAutomationInput
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): CreateAutomationInput {
+        return new CreateAutomationInput();
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * Gets the exitEvents property value. The Event matchers that end an active enrollment early. They may share an action with thetrigger, with each other and with the goal.
+     * @return array<EventMatcherInput>|null
+    */
+    public function getExitEvents(): ?array {
+        $val = $this->getBackingStore()->get('exitEvents');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, EventMatcherInput::class);
+            /** @var array<EventMatcherInput>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'exitEvents'");
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        $o = $this;
+        return  [
+            'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
+            'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([CreateAutomationInput_goalEvent::class, 'createFromDiscriminatorValue'])),
+            'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
+            'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPathInput::class, 'createFromDiscriminatorValue'])),
+            'trigger' => fn(ParseNode $n) => $o->setTrigger($n->getObjectValue([AutomationTriggerInput::class, 'createFromDiscriminatorValue'])),
+        ];
+    }
+
+    /**
+     * Gets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
+     * @return CreateAutomationInput_goalEvent|null
+    */
+    public function getGoalEvent(): ?CreateAutomationInput_goalEvent {
+        $val = $this->getBackingStore()->get('goalEvent');
+        if (is_null($val) || $val instanceof CreateAutomationInput_goalEvent) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'goalEvent'");
+    }
+
+    /**
+     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * @return string|null
+    */
+    public function getName(): ?string {
+        $val = $this->getBackingStore()->get('name');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
+    }
+
+    /**
+     * Gets the steps property value. The version's Steps: its root path
+     * @return AutomationPathInput|null
+    */
+    public function getSteps(): ?AutomationPathInput {
+        $val = $this->getBackingStore()->get('steps');
+        if (is_null($val) || $val instanceof AutomationPathInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'steps'");
+    }
+
+    /**
+     * Gets the trigger property value. What enrolls a contact
+     * @return AutomationTriggerInput|null
+    */
+    public function getTrigger(): ?AutomationTriggerInput {
+        $val = $this->getBackingStore()->get('trigger');
+        if (is_null($val) || $val instanceof AutomationTriggerInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'trigger'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        $writer->writeCollectionOfObjectValues('exitEvents', $this->getExitEvents());
+        $writer->writeObjectValue('goalEvent', $this->getGoalEvent());
+        $writer->writeStringValue('name', $this->getName());
+        $writer->writeObjectValue('steps', $this->getSteps());
+        $writer->writeObjectValue('trigger', $this->getTrigger());
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the exitEvents property value. The Event matchers that end an active enrollment early. They may share an action with thetrigger, with each other and with the goal.
+     * @param array<EventMatcherInput>|null $value Value to set for the exitEvents property.
+    */
+    public function setExitEvents(?array $value): void {
+        $this->getBackingStore()->set('exitEvents', $value);
+    }
+
+    /**
+     * Sets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
+     * @param CreateAutomationInput_goalEvent|null $value Value to set for the goalEvent property.
+    */
+    public function setGoalEvent(?CreateAutomationInput_goalEvent $value): void {
+        $this->getBackingStore()->set('goalEvent', $value);
+    }
+
+    /**
+     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * @param string|null $value Value to set for the name property.
+    */
+    public function setName(?string $value): void {
+        $this->getBackingStore()->set('name', $value);
+    }
+
+    /**
+     * Sets the steps property value. The version's Steps: its root path
+     * @param AutomationPathInput|null $value Value to set for the steps property.
+    */
+    public function setSteps(?AutomationPathInput $value): void {
+        $this->getBackingStore()->set('steps', $value);
+    }
+
+    /**
+     * Sets the trigger property value. What enrolls a contact
+     * @param AutomationTriggerInput|null $value Value to set for the trigger property.
+    */
+    public function setTrigger(?AutomationTriggerInput $value): void {
+        $this->getBackingStore()->set('trigger', $value);
+    }
+
+}

@@ -1,0 +1,12 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Enum;
+
+class ContactExportSource extends Enum {
+    public const MANUAL = "manual";
+    public const API = "api";
+    public const TRACKER = "tracker";
+    public const IMPORT = "import";
+}
