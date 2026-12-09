@@ -134,7 +134,7 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
   const values: BrandKitValues = kit
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: zSiteSaveBrandKitInput },
+    validators: { onBlur: zSiteSaveBrandKitInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

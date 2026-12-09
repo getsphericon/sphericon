@@ -64,9 +64,10 @@ const blankEmail: EmailBroadcastValues = {
 // marked, so the reason for a hold can be seen.
 const FromAddress = withForm({
   defaultValues: blankEmail,
-  validators: { onChange: emailBroadcastUpdate },
+  validators: { onBlur: emailBroadcastUpdate },
   props: { verifiedDomains: [] as string[] },
   render: function Render({ form, verifiedDomains }) {
+    const attempts = useSelector(form.store, (state) => state.submissionAttempts)
     const { t } = useTranslation()
     // The domain picked while no local part is typed, which the address cannot hold yet.
     const [chosenDomain, setChosenDomain] = useState('')
@@ -101,7 +102,7 @@ const FromAddress = withForm({
                 value={local}
                 onChange={(event) => setFrom(event.currentTarget.value, domain)}
                 onBlur={blurOf(field)}
-                error={shownError(field.state.meta)}
+                error={shownError(field.state.meta, attempts)}
               />
               <Select
                 label={t(($) => $.broadcasts.fromDomainLabel)}
@@ -123,7 +124,7 @@ const FromAddress = withForm({
 // reaches every Contact of the Segment with an address, so the Send cap counts the Segment's match.
 export const EmailBroadcastForm = withForm({
   defaultValues: blankEmail,
-  validators: { onChange: emailBroadcastUpdate },
+  validators: { onBlur: emailBroadcastUpdate },
   props: { ...checklistProps, warnings: [] as LintFinding[] },
   render: function Render({ form, warnings, ...props }) {
     const { t } = useTranslation()

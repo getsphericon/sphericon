@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteAutomationReportsGet,
@@ -86,11 +87,12 @@ test('a wait and a tag step are edited in the side panel and saved', async () =>
   ])
 })
 
-test("a Step's field shows its error once edited, and the Save stops on it", async () => {
+test("a Step's field shows its error on blur, and the Save stops on it", async () => {
   const { screen, saved } = await editing([TAG])
 
   await nodeButton(screen, 'Apply tag').click()
   await screen.getByRole('textbox', { name: 'Tag' }).fill('')
+  await userEvent.tab()
   await expect.element(screen.getByText('This field is required')).toBeVisible()
   await save(screen)
 

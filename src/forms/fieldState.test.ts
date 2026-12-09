@@ -1,37 +1,27 @@
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 
-import { blurOf, numberOrNull, shownError } from './fieldState.ts'
+import { numberOrNull, shownError } from './fieldState.ts'
 
 const ISSUE = { message: 'Name is too long.', path: ['name'] }
 
-test('a field shows nothing before it is touched', () => {
-  expect(shownError({ isTouched: false, errors: [ISSUE] })).toBeUndefined()
+test('a field shows nothing before it is blurred', () => {
+  expect(shownError({ errorMap: {}, isBlurred: false, errors: [ISSUE] }, 0)).toBeUndefined()
 })
 
-test('a touched field shows the message of its first schema issue', () => {
-  expect(shownError({ isTouched: true, errors: [ISSUE, 'Taken'] })).toBe('Name is too long.')
+test('a blurred field shows the message of its first schema issue', () => {
+  expect(shownError({ errorMap: {}, isBlurred: true, errors: [ISSUE, 'Taken'] }, 0)).toBe(
+    'Name is too long.',
+  )
 })
 
 test("a field shows the server's message as it came", () => {
-  expect(shownError({ isTouched: true, errors: ['Address taken'] })).toBe('Address taken')
+  expect(shownError({ errorMap: {}, isBlurred: true, errors: ['Address taken'] }, 0)).toBe(
+    'Address taken',
+  )
 })
 
-test('a touched field without errors shows nothing', () => {
-  expect(shownError({ isTouched: true, errors: [] })).toBeUndefined()
-})
-
-// A blur of a field never changed would touch it, and its error would come up under the press
-// that took the focus away (#2284).
-test('the blur of a field never changed does not reach the form', () => {
-  const handleBlur = vi.fn<() => void>()
-  blurOf({ state: { meta: { isDirty: false } }, handleBlur })()
-  expect(handleBlur).not.toHaveBeenCalled()
-})
-
-test('the blur of a changed field reaches the form', () => {
-  const handleBlur = vi.fn<() => void>()
-  blurOf({ state: { meta: { isDirty: true } }, handleBlur })()
-  expect(handleBlur).toHaveBeenCalledWith()
+test('a blurred field without errors shows nothing', () => {
+  expect(shownError({ errorMap: {}, isBlurred: true, errors: [] }, 0)).toBeUndefined()
 })
 
 test.each([

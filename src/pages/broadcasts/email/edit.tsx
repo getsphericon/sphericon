@@ -61,7 +61,7 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
   const values: EmailBroadcastValues = broadcast
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: emailBroadcastUpdate },
+    validators: { onBlur: emailBroadcastUpdate },
     onSubmit: ({ value }) => save(value),
   })
   const update = useResourceMutation({

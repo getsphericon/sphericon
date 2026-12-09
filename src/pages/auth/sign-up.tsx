@@ -148,7 +148,7 @@ function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void }) {
   }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onChange: schema },
+    validators: { onBlur: schema },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

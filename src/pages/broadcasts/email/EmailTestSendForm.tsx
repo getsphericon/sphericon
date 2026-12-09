@@ -24,7 +24,7 @@ export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: s
   const start: EmailTestSendValues = { email: me.email }
   const form = useAppForm({
     defaultValues: start,
-    validators: { onChange: zSiteTestSendEmailBroadcastInput },
+    validators: { onBlur: zSiteTestSendEmailBroadcastInput },
     onSubmit: ({ value }) => send(value),
   })
   const mutation = useResourceMutation({

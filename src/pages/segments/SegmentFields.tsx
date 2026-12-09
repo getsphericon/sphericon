@@ -13,7 +13,7 @@ import { blankSegment, segmentSchema } from './segmentSchema.ts'
 // and the form's schema refuses it until it is complete.
 export const SegmentFields = withForm({
   defaultValues: blankSegment,
-  validators: { onChange: segmentSchema },
+  validators: { onBlur: segmentSchema },
   render: function Render({ form }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()

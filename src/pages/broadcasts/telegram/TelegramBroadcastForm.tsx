@@ -40,7 +40,7 @@ const blankTelegram: TelegramBroadcastValues = {
 // counts that reach.
 export const TelegramBroadcastForm = withForm({
   defaultValues: blankTelegram,
-  validators: { onChange: zSiteUpdateTelegramBroadcastInput },
+  validators: { onBlur: zSiteUpdateTelegramBroadcastInput },
   props: checklistProps,
   render: function Render({ form, ...checklist }) {
     const { t } = useTranslation()

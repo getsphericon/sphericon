@@ -40,7 +40,7 @@ function CredentialsForm({
   const values: CredentialsValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: zSiteSaveIntegrationCredentialsInput },
+    validators: { onBlur: zSiteSaveIntegrationCredentialsInput },
     onSubmit: ({ value }) => save(value),
   })
   const gone = useIntegrationGone(onClose)

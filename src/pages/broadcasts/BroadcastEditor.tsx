@@ -88,7 +88,7 @@ export function BroadcastEditor({
   const [mode, setMode] = useState<SendMode>('now')
   const scheduleForm = useAppForm({
     defaultValues: NO_TIME,
-    validators: { onChange: scheduleSchema },
+    validators: { onBlur: scheduleSchema },
     onSubmit: ({ value }) => scheduleAt(value.scheduledAt),
   })
   const scheduledAt = useSelector(scheduleForm.store, (state) => state.values.scheduledAt)

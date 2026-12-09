@@ -37,7 +37,7 @@ export function SendCapForm({
   })
   const form = useAppForm({
     defaultValues: { perDay },
-    validators: { onChange: schema },
+    validators: { onBlur: schema },
     // The schema refused a blank before the submit gets here: the check only narrows the type.
     onSubmit: ({ value }) => {
       if (value.perDay !== null) {

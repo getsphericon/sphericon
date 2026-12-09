@@ -130,7 +130,7 @@ function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankEvidence,
-    validators: { onChange: zConsentEvidence },
+    validators: { onBlur: zConsentEvidence },
     onSubmit: ({ value }) => save(value),
   })
   const confirm = useResourceMutation({

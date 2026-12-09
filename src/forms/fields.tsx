@@ -111,11 +111,12 @@ export function PasswordField(props: Bound<PasswordInputProps>) {
 }
 
 // An authenticator app's code, one box per digit (src/components/OneTimeCodeInput.tsx); its
-// boxes take no blur of their own.
+// boxes share a blur when focus leaves the code.
 export function OneTimeCodeField(props: Bound<ComponentProps<typeof OneTimeCodeInput>>) {
   const { field, error } = useBoundField<string>()
   return (
     <OneTimeCodeInput
+      onBlur={blurOf(field)}
       {...props}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
@@ -333,13 +334,14 @@ export function RadioGroupField(props: Bound<RadioGroupProps>) {
 }
 
 // One of the segments it is given (`data`), which the field always holds: a segmented control
-// has no blank. It takes no blur, and Mantine's control has no error of its own: the field's error
+// has no blank. Mantine's control has no error of its own: the field's error
 // shows under it, as an input's does. No wrapper around the control, which a Stack stretches.
 export function SegmentedControlField(props: Bound<SegmentedControlProps>) {
   const { field } = useBoundField<string>()
   return (
     <>
       <SegmentedControl
+        onBlur={blurOf(field)}
         {...props}
         name={field.name}
         value={field.state.value}

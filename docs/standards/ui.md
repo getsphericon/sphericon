@@ -192,12 +192,11 @@ A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantin
 `src/forms`, its schema the contract's write as generated, and its values that write's as they are
 (ADR 0206). The validation timing is the library's, and the page writes nothing for it.
 
-- A field is not validated when the page opens. The form's schema runs on every change, and a field
-  shows its error once it is touched (the bound fields of `src/forms/fields.tsx` do it); a submit
-  touches every field on screen, and validates everything again. Leaving a field that never changed
-  does not touch it (`blurOf`, `src/forms/fieldState.ts`): the error its blur would show comes up
-  while the press that took the focus is still down, and can push the submit button from under it,
-  so that no click fires ([#2284](https://github.com/getsphericon/sphericon/issues/2284)).
+- A field first shows a schema error when the person leaves it after editing. The next blur
+  checks the correction. An Automation panel uses TanStack Form's default revalidation on
+  change after Save so a correction clears before the next canvas control is pressed. Submit checks every field and shows all errors, including those in
+  untouched fields. When a pointer press moves focus to Submit, that click runs validation
+  so an error cannot move the button before the press ends.
 - An error about one field, from the schema or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.
@@ -210,7 +209,7 @@ A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantin
 
 How it is written (the Contact's create modal and edit page, `src/pages/contacts/resource.tsx`):
 
-- **The form.** `useAppForm` with the schema as its `onChange` validator, and a field as
+- **The form.** `useAppForm` with the schema as its `onBlur` validator, and a field as
   `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`. A part of
   the form that two pages share takes the form through `withForm`. A component reads the form's
   values through `useSelector` or `form.Subscribe`, never `form.state`, which does not re-render it.
@@ -503,7 +502,7 @@ open at a time. A closed row shows the setting's value as its summary, or what i
 text, and its state as a `light` `ThemeIcon`: a check when it is set, a warning when it is set but
 weak (a From without a verified domain), empty when nothing is set. Only an error is `filled` and
 red, and the row shows the error in place of its summary, by the rule of a bound field (once a
-field is touched): a checklist that is filled in does not draw the eye from
+field shows an error): a checklist that is filled in does not draw the eye from
 the content, and a field in a closed row is out of sight. A closed row is hidden, not unmounted
 (`keepMounted`), so its fields take the server's refusals; a refused submit opens no row.
 

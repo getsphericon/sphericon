@@ -58,6 +58,7 @@ const CountryFields = withForm({
   defaultValues: noWorkspace,
   props: { country: '', saved: undefined as SiteWorkspaceUpdateResult | undefined },
   render: function Render({ form, country, saved }) {
+    const attempts = useSelector(form.store, (state) => state.submissionAttempts)
     const { t } = useTranslation()
     const { data } = useSuspenseQuery(sitePostalAddressFormatsGetOptions({ path: { country } }))
 
@@ -85,7 +86,7 @@ const CountryFields = withForm({
                 // The address holds a region not chosen as '', as a read gives it.
                 onChange={(region) => field.handleChange(region ?? '')}
                 onBlur={blurOf(field)}
-                error={shownError(field.state.meta)}
+                error={shownError(field.state.meta, attempts)}
               />
             )}
           </form.Field>
@@ -122,6 +123,7 @@ export const PostalAddressFields = withForm({
   defaultValues: noWorkspace,
   props: { saved: undefined as SiteWorkspaceUpdateResult | undefined },
   render: function Render({ form, saved }) {
+    const attempts = useSelector(form.store, (state) => state.submissionAttempts)
     const { t } = useTranslation()
     const { data } = useSuspenseQuery(sitePostalAddressFormatsListCountriesOptions())
     const country = useSelector(form.store, (state) => state.values.postalAddress?.country)
@@ -148,7 +150,7 @@ export const PostalAddressFields = withForm({
                 form.setFieldValue('postalAddress', value ? blankAddress(value) : null)
               }}
               onBlur={blurOf(field)}
-              error={shownError(field.state.meta)}
+              error={shownError(field.state.meta, attempts)}
             />
           )}
         </form.Field>

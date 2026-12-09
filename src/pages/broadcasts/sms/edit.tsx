@@ -57,7 +57,7 @@ function SmsBroadcastEditForm({ broadcast }: { broadcast: SiteSmsBroadcastResour
   const values: SmsBroadcastValues = broadcast
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: zSiteUpdateSmsBroadcastInput },
+    validators: { onBlur: zSiteUpdateSmsBroadcastInput },
     onSubmit: ({ value }) => save(value),
   })
   const update = useResourceMutation({
