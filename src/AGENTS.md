@@ -11,8 +11,8 @@
   `src/pages/`, and `src/router.ts` builds the router with the `QueryClient` in its context. A page
   reaches its route (`to`, `useParams`, `useSearch`) through the route file's `Route` export; never
   rebuild the tree by hand. Route guards read the workspaces list through `requireWorkspaces`
-  (`src/guards.ts`, the shared query cache) and redirect to `/login` on 401.
-  Frontend tests follow [review rule 12](../docs/standards/review-rules.md#tests).
+  (`src/guards.ts`, the shared query cache) and redirect to `/login` on 401. Tests mount a page with
+  `renderWithRouter(ui, routeMount(Route, params))`, which mirrors the route's ancestry.
 - Layers are checked by easement (`easement.yml`, `mise run check:arch`): `src/components`, `forms`,
   `hooks`, `layouts` and `utils` never import a page; a page never imports a `*.lazy.tsx`;
   only `*.lazy.tsx` route files import a page; a feature directory under `src/pages` never imports

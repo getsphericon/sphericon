@@ -146,13 +146,15 @@ or `AGENTS.md`.
     firing on the wall clock, a runtime limit, or the machine and the process around the code. A
     test with only a library or component as its subject is deleted and none is added. No load,
     stress or soak test is written: no test repeats an action to provoke a race or a leak, or
-    measures throughput. Frontend tests exercise application decisions directly in `*.test.ts`.
-    Assert a value, state transition, validation result or outcome of an operation. Reject new UI
-    tests and UI assertions, including additions to existing tests and coverage of critical paths.
-    Rendering a page to click through a decision, checking visible text or control state, and
-    taking a DOM or screenshot snapshot all fall under this rule. A test may use a browser API
-    when the decision depends on it, such as retrying a queued analytics event.
-    A migration that touches rows is our logic and is tested over rows (ADR 0047).
+    measures throughput. A UI test (a page rendered and clicked in a browser) is written only for a
+    critical path; the logic behind a page is tested as logic, in a `*.test.ts` file. A migration
+    that touches rows is our logic and is tested over rows (ADR 0047).
+    In a browser test, name the behavior that a failure would break for the user. For example,
+    exercise a deletion through the confirmation dialog and check that cancelling preserves the
+    record. Assertions about button color, layout, icons, component choice, markup or incidental
+    wording prescribe the interface and are prohibited. Using a control's accessible name to
+    perform an action is fine. A rendered result can prove a decision, such as a filter returning
+    the matching contact. Page and dialog tests also check accessibility under rule 17.
 
 ## Process
 

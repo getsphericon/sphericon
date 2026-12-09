@@ -353,7 +353,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   (`internal/contractcopy`, `CheckImages`): every field the site, staff or staffee contract marks
   `x-untrusted` that is an `ImageUrl` or named as an image is in the rule's names, or in its
   `metadata.memberWritten` when only a Member writes it (a Telegram image, the Brand kit's logo).
-- **Rule 17, `page-test-checks-accessibility` (ast-grep).** During UI test removal, an existing test file that mounts a route
+- **Rule 17, `page-test-checks-accessibility` (ast-grep).** A frontend test file that mounts a route
   (`routeMount`, or `renderEditor` for the automation editor) or finds a dialog by its role, and never
   calls `expectAccessible()` (`src/test/expectAccessible.ts`), is a finding. The helper runs axe-core
   over the document against WCAG 2.x A and AA in the light scheme, then its color rule again in the
@@ -491,13 +491,15 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 - **A menu or popover opened from a control at an edge aligns to that edge** (`position="bottom-end"`
   for one at the right, `bottom-start` at the left): it reads as the control's own and stays on
   screen. One in the open takes Mantine's centered default.
-- **Frontend tests cover application logic ([rule 12](docs/standards/review-rules.md#tests)).**
-  Write logic tests in `*.test.ts`. They run in Node by default. Browser-dependent logic tests in
-  `BROWSER_LOGIC` and the existing `*.test.tsx` suite run in Chromium during the
-  [UI test removal](docs/agents/ui-test-removal.md). Both run on every pull
+- **A pull request runs the whole frontend suite (rule 12).** `*.test.ts` files are logic and run
+  in Node (the `logic` project of `vite.config.ts`); `*.test.tsx` files render pages in Chromium
+  and are written only for a critical path. A logic test that needs a page (the MSW worker, the DOM,
+  `src/i18n.ts`) is listed in `BROWSER_LOGIC` and runs with the UI tests. Both run on every pull
   request, sharded over three runners, with the coverage floor (`test:frontend:shard`, then
   `test:frontend:merge`). `mise run test:frontend` runs both locally, and
   `mise run test:frontend:logic` only the Node ones, in about a second.
+  For assertions that prescribe the interface, follow the
+  [cleanup plan](docs/agents/presentation-assertions.md).
 - **A test has no branching (rule 14, `no-branching-in-ts-tests`).** No `if`, `switch` or `?:`
   anywhere inside a `test(...)` or `it(...)` call, the MSW handlers it installs included. A fake
   that answers after a change reads a variable the change's handler sets; one that answers by a
@@ -505,6 +507,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `inTurn(...)` (`src/test/answers.ts`): a request with no planned answer fails the test, never
   gets an empty fallback (`?? []`, `?.()`). A fake with rules of its own (a revision check) is
   `revisioned()` (`src/test/revisioned.ts`). A table whose rows need different steps is split.
+- **A page or modal test checks accessibility (rule 17).** The test of each page and each modal calls
+  `expectAccessible()` once the page or the dialog shows its data; the check and its rule are under
+  "Project checks".
 - **A setting shows its value; its form opens on demand.** A value people set once and rarely
   change (a retention window, a cap, a default) shows on the page as text with a pencil beside it
   that opens its form in a `Modal` (`docs/standards/ui.md`, "Settings"), never as an input and a

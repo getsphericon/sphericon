@@ -18,8 +18,8 @@ Use a path parameter when the same page displays different records, as in `conta
 Use search parameters for filters and pagination within a page. A search parameter at its default
 stays out of the URL: a page opened from a link or by hand keeps a bare URL, a URL that names the
 default drops it, and a parameter in the URL is always something the person picked. When reviewing
-a new destination, open its URL directly and check that it renders the intended screen.
-Test routing decisions such as redirects against the router's resulting location.
+a new destination, check that opening its URL directly renders the intended screen. Cover each
+channel settings URL with a router test that starts at that path.
 
 ## Accessibility
 
@@ -38,9 +38,10 @@ Every control has a name and every input a label, through Mantine props and mark
 CSS. The colors are Mantine's defaults, untuned: its secondary text (dimmed, an input's description
 and placeholder) falls under WCAG AA's 4.5:1 on white, and the check leaves contrast out. A link is
 underlined. A region that scrolls is reachable by keyboard: a block of code is a `CodeBlock`, which
-takes the focus, and a table's rows take it in the data grid. When reviewing a changed screen, check
-its accessible names and keyboard navigation in the browser. Existing page tests run axe while
-they await [removal](../agents/ui-test-removal.md).
+takes the focus, and a table's rows take it in the data grid. The test of a page or a modal
+calls `expectAccessible()` once it shows its data: axe-core checks it against the WCAG 2.x A and AA
+rules it automates in the light scheme, but color contrast, and its link rule again in the dark one (rule 17,
+`page-test-checks-accessibility` in `CODING_STANDARDS.md`).
 
 ## Description width
 
