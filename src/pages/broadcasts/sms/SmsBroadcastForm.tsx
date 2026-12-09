@@ -33,7 +33,7 @@ const blankSms: SmsBroadcastValues = {
 // no opt-out, so the Send cap counts that reach.
 export const SmsBroadcastForm = withForm({
   defaultValues: blankSms,
-  validators: { onChange: zSiteUpdateSmsBroadcastInput },
+  validators: { onBlur: zSiteUpdateSmsBroadcastInput },
   props: checklistProps,
   render: function Render({ form, ...checklist }) {
     const { t } = useTranslation()

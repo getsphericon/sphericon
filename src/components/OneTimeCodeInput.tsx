@@ -1,5 +1,5 @@
 import { Anchor, Input, PinInput, TextInput } from '@mantine/core'
-import type { ReactNode } from 'react'
+import type { FocusEventHandler, ReactNode } from 'react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -18,6 +18,7 @@ interface Props {
   label: string
   value?: string
   onChange: (value: string) => void
+  onBlur?: FocusEventHandler
   error?: ReactNode
   // data-autofocus marks the first box for the focus of the page or modal, as on any field.
   'data-autofocus'?: boolean
@@ -31,6 +32,7 @@ export function OneTimeCodeInput({
   label,
   value = '',
   onChange,
+  onBlur,
   error,
   'data-autofocus': dataAutofocus,
   recovery,
@@ -58,6 +60,7 @@ export function OneTimeCodeInput({
   if (byRecoveryCode) {
     return (
       <TextInput
+        onBlur={onBlur}
         label={t(($) => $.oneTimeCode.recoveryLabel)}
         description={toggle}
         inputWrapperOrder={order}
@@ -73,6 +76,7 @@ export function OneTimeCodeInput({
 
   return (
     <Input.Wrapper
+      onBlur={onBlur}
       label={label}
       id={`${id}-1`}
       description={toggle}

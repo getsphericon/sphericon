@@ -9,6 +9,7 @@ import { IconAlertTriangle, IconPlus, IconX } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { isEqual } from 'es-toolkit'
 import type { TFunction } from 'i18next'
+import type { FocusEventHandler } from 'react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QueryBuilder, RuleComponents, useRule, useStopEventPropagation } from 'react-querybuilder'
@@ -185,6 +186,7 @@ function testsContact(place: ConditionPlace): boolean {
 }
 
 interface ConditionBuilderProps {
+  onBlur?: FocusEventHandler
   workspaceId: string
   // The builder's name to assistive technology, the label its form shows above it: a panel can
   // hold several builders (a Wait for event's awaited Events' filters and its Condition).
@@ -320,6 +322,7 @@ export function ConditionBuilder({
   propertyValues,
   propertyKeys,
   extraFields,
+  onBlur,
 }: ConditionBuilderProps) {
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
@@ -387,7 +390,7 @@ export function ConditionBuilder({
   const operators = useMemo(() => attributeOperators(t), [t])
 
   return (
-    <Fieldset variant="unstyled" m={0} aria-label={label}>
+    <Fieldset variant="unstyled" m={0} aria-label={label} onBlur={onBlur}>
       <Stack gap="xs">
         <QueryBuilderMantine>
           <QueryBuilder

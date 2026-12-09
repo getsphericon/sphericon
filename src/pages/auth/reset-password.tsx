@@ -20,11 +20,11 @@ export function ResetPasswordPage() {
   const { token = '' } = resetPasswordRoute.useSearch()
 
   // The confirmation is the form's own: the request takes the password once. It is checked with
-  // the form, so a change of the password checks it again and leaves the password's own error.
+  // the form, so leaving the edited password checks it again and leaves the password's own error.
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
     validators: {
-      onChange: ({ value }) =>
+      onBlur: ({ value }) =>
         value.confirm === value.password
           ? undefined
           : { fields: { confirm: t(($) => $.resetPassword.mismatch) } },

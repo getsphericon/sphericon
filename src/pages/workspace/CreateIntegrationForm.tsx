@@ -85,7 +85,7 @@ export function CreateIntegrationForm({
   }
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: zSiteCreateIntegrationInput },
+    validators: { onBlur: zSiteCreateIntegrationInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

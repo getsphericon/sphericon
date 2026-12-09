@@ -27,7 +27,7 @@ function Probe({
 }) {
   const form = useAppForm({
     defaultValues: READ,
-    validators: { onChange: schema },
+    validators: { onBlur: schema },
     onSubmit: ({ value }) => {
       sent.push(value)
     },
@@ -191,12 +191,12 @@ test('a refusal of a part of a list no field renders shows under the list', asyn
   expect(unplaced).toEqual([undefined])
 })
 
-test("a schema error shows once its field is touched, or on a Save, and the Save doesn't send", async () => {
+test('Save shows a schema error in a field never edited and does not send', async () => {
   const sent: unknown[] = []
   function TooLong() {
     const form = useAppForm({
       defaultValues: { firstName: 'Ada', locale: 'x'.repeat(36) },
-      validators: { onChange: schema },
+      validators: { onBlur: schema },
       onSubmit: ({ value }) => {
         sent.push(value)
       },
@@ -217,7 +217,7 @@ test("a schema error shows once its field is touched, or on a Save, and the Save
     )
   }
   const screen = await renderWithProviders(<TooLong />)
-  // A change of another field runs the schema; the untouched locale stays quiet.
+  // Editing another field leaves the untouched locale quiet.
   await screen.getByLabelText('First name').fill('Grace')
   await expect.element(screen.getByLabelText('Locale')).not.toHaveAttribute('aria-invalid')
 
@@ -260,7 +260,7 @@ function topEdgeOf(element: Element) {
 function Evidence({ submitters }: { submitters: unknown[] }) {
   const form = useAppForm({
     defaultValues: { wording: '', source: '', brand: '' },
-    validators: { onChange: zConsentEvidence },
+    validators: { onBlur: zConsentEvidence },
   })
   return (
     <form
@@ -278,13 +278,51 @@ function Evidence({ submitters }: { submitters: unknown[] }) {
   )
 }
 
+test('an invalid value stays quiet during first input, even after another field was checked', async () => {
+  const screen = await renderWithProviders(<Evidence submitters={[]} />)
+  await screen.getByLabelText('Wording').fill('Consent')
+  const source = screen.getByLabelText('Source')
+  await source.click()
+  await userEvent.keyboard('x{Backspace}')
+  await expect.element(source).not.toHaveAttribute('aria-invalid')
+  await userEvent.keyboard('{Tab}')
+  await expect.element(source).toHaveAttribute('aria-invalid', 'true')
+  await source.fill('signup')
+  await userEvent.keyboard('{Tab}')
+  await expect.element(source).not.toHaveAttribute('aria-invalid')
+})
+
+test('Enter saves a correction before the field blurs again', async () => {
+  const sent: unknown[] = []
+  const screen = await renderWithProviders(<Probe sent={sent} refusal={{}} unplaced={[]} />)
+  const locale = screen.getByLabelText('Locale')
+  await locale.fill('x'.repeat(36))
+  await userEvent.tab()
+  await expect.element(locale).toHaveAttribute('aria-invalid', 'true')
+  await locale.fill('en')
+  await userEvent.keyboard('{Enter}')
+  await expect.poll(() => sent).toEqual([{ ...READ, locale: 'en' }])
+})
+
+test('the first press on Save submits from a changed invalid field', async () => {
+  const submitters: unknown[] = []
+  const screen = await renderWithProviders(<Evidence submitters={submitters} />)
+  await screen.getByLabelText('Brand').click()
+  await userEvent.keyboard('x{Backspace}')
+  const { x, y } = topEdgeOf(screen.getByRole('button', { name: SAVE }).element())
+  await press(x, y)
+  await expect.poll(() => submitters).toEqual([SAVE])
+  await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
+})
+
 // The press on Save takes the focus from Brand, which was never changed. An error shown on that
 // blur would push Save down under the held button, and the press would end beside it: no click,
 // no submit (#2284).
 test('a press on Save submits when it takes the focus from an empty field that was never changed', async () => {
   const submitters: unknown[] = []
   const screen = await renderWithProviders(<Evidence submitters={submitters} />)
-  // A change runs the schema, which then holds a verdict on the fields not reached yet.
+  // Leaving Wording runs the schema, including the fields not reached yet.
   await screen.getByLabelText('Wording').fill('I agree')
   await screen.getByLabelText('Brand').click()
   const { x, y } = topEdgeOf(screen.getByRole('button', { name: SAVE }).element())

@@ -56,7 +56,7 @@ function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroad
   const values: TelegramBroadcastValues = broadcast
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: zSiteUpdateTelegramBroadcastInput },
+    validators: { onBlur: zSiteUpdateTelegramBroadcastInput },
     onSubmit: ({ value }) => save(value),
   })
   const update = useResourceMutation({

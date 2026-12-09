@@ -120,7 +120,7 @@ export function SignupSurveyPage() {
 
   const form = useAppForm({
     defaultValues: blankSurvey,
-    validators: { onChange: signupSurveySchema },
+    validators: { onBlur: signupSurveySchema },
     // The values go as they are; the parse, which changes none, gives them the request's type
     // (a question is no longer null once the schema let the submit through).
     onSubmit: ({ value }) => submit.mutate({ body: signupSurveySchema.parse(value) }),
@@ -137,11 +137,16 @@ export function SignupSurveyPage() {
 
   // Next checks the screen's fields, which shows their errors, before the following screen shows;
   // Finish checks them all and sends the answers. A field's errors are read from its meta: the
-  // form's schema puts them there, and validateField answers only a field's own validators.
+  // form's schema puts them there, when the current fields receive their blur.
   const next = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     const shown = choice === OTHER ? [step.question, otherField] : [step.question]
-    await Promise.all(shown.map(async (name) => form.validateField(name, 'change')))
+    await Promise.all(
+      shown.map(async (name) => {
+        form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }))
+        await form.validateField(name, 'blur')
+      }),
+    )
     if (shown.every((name) => form.getFieldMeta(name)?.errors.length === 0)) {
       increment()
     }

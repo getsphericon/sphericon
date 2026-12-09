@@ -32,7 +32,7 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
   const values: LinkIdentityValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: zSiteSetLinkIdentityInput },
+    validators: { onBlur: zSiteSetLinkIdentityInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

@@ -108,6 +108,7 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
     onEdit: onChange,
   })
   const birthday = useSelector(form.store, (state) => state.values.field?.kind === 'birthday')
+  const attempts = useSelector(form.store, (state) => state.submissionAttempts)
   const localTimeHint = useLocalTimeHint()
   const recurrences: Record<DateRecurrence, string> = {
     yearly: t(($) => $.automations.date.recurrence.yearly),
@@ -140,15 +141,16 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
             value={field.state.value === null ? null : pickerValue(field.state.value)}
             onChange={(picked) => field.handleChange(pickedField(picked))}
             onBlur={blurOf(field)}
-            error={shownError(field.state.meta)}
+            error={shownError(field.state.meta, attempts)}
           />
         )}
       </form.Field>
       <form.Field name="recurrence">
         {(field) => (
           <Input.Wrapper
+            onBlur={blurOf(field)}
             label={t(($) => $.automations.date.recurrenceLabel)}
-            error={shownError(field.state.meta)}
+            error={shownError(field.state.meta, attempts)}
           >
             <SegmentedControl
               display="flex"
@@ -197,7 +199,7 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
               value={String(field.state.value)}
               onChange={(picked) => field.handleChange(Number(picked) < 0 ? -1 : 1)}
               onBlur={blurOf(field)}
-              error={shownError(field.state.meta)}
+              error={shownError(field.state.meta, attempts)}
             />
           )}
         </form.Field>
@@ -223,6 +225,7 @@ export function TimeOfDayForm({ value, onChange }: MomentFormProps<TimeOfDayDraf
     schema: timeOfDaySchema,
     onEdit: onChange,
   })
+  const attempts = useSelector(form.store, (state) => state.submissionAttempts)
   const localTimeHint = useLocalTimeHint()
 
   return (
@@ -238,9 +241,10 @@ export function TimeOfDayForm({ value, onChange }: MomentFormProps<TimeOfDayDraf
       <form.Field name="weekdays">
         {(field) => (
           <Input.Wrapper
+            onBlur={blurOf(field)}
             label={t(($) => $.automations.weekdaysLabel)}
             description={t(($) => $.automations.weekdaysHint)}
-            error={shownError(field.state.meta)}
+            error={shownError(field.state.meta, attempts)}
           >
             <Chip.Group
               multiple

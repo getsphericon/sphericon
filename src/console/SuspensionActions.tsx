@@ -20,7 +20,7 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { reason: '' },
-    validators: { onChange: zStaffSuspendInput },
+    validators: { onBlur: zStaffSuspendInput },
     onSubmit: ({ value }) => save(value),
   })
   const notifyUnchanged = useChangeNotice(

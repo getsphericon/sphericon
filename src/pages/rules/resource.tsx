@@ -40,7 +40,7 @@ export function RuleCreatePage() {
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
     defaultValues: blankRule,
-    validators: { onChange: zSiteUpdateRuleInput },
+    validators: { onBlur: zSiteUpdateRuleInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -97,7 +97,7 @@ function RuleEdit() {
   const rule: RuleValues = data
   const form = useAppForm({
     defaultValues: rule,
-    validators: { onChange: zSiteUpdateRuleInput },
+    validators: { onBlur: zSiteUpdateRuleInput },
     onSubmit: ({ value }) => save(value),
   })
   const update = useResourceMutation({

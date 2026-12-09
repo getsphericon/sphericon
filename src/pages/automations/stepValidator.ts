@@ -1,7 +1,9 @@
+import { revalidateLogic } from '@tanstack/react-form'
 import type { StandardSchemaV1 } from '@tanstack/react-form'
 import { createContext, createRef, useContext, useEffect } from 'react'
 import type { RefObject } from 'react'
 
+import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 
 // The node whose panel is open, as its form sees it (AutomationBuilder.tsx provides it): whether
@@ -23,7 +25,7 @@ export const PanelNode = createContext<{
 })
 
 // usePanelForm is the form of a node's panel (ADR 0205), with the library's validation timing: its
-// schema runs on every change, and a field shows its error once touched or submitted. Each change
+// schema runs on blur and submit. Each change
 // (TanStack Form's own listener) touches the node and goes back to the flow as the form's values,
 // the draft the canvas draws and a Save sends. The editor's Save submits it through PanelNode's
 // `validatorRef` while it is open.
@@ -43,11 +45,14 @@ export function usePanelForm<TDraft>({
   const { shown, touch, validatorRef } = useContext(PanelNode)
   const form = useAppForm({
     defaultValues: draft,
-    validators: { onChange: schema },
+    // After Save, revalidate corrections on change so a disappearing message
+    // cannot move a canvas control during the click that leaves the field.
+    validationLogic: revalidateLogic({ mode: 'blur' }),
+    validators: { onDynamic: schema },
     listeners: {
       onMount: ({ formApi }) => {
         if (shown) {
-          void formApi.handleSubmit()
+          void submitForm(formApi)
         }
       },
       onChange: ({ formApi }) => {
@@ -58,7 +63,7 @@ export function usePanelForm<TDraft>({
   })
   useEffect(() => {
     validatorRef.current = () => {
-      void form.handleSubmit()
+      void submitForm(form)
     }
     return () => {
       validatorRef.current = null

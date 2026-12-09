@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import { handleSiteSignupSurveySubmit } from '../../generated/site/msw.gen.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
@@ -47,6 +48,7 @@ test('a required question does not let the User on without an answer', async () 
   await expect.element(screen.getByText('What do you do?')).toBeVisible()
 
   await screen.getByLabelText('Founder').click()
+  await userEvent.tab()
   await expect.element(screen.getByText('This field is required')).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Next' }).click()
   await expect.element(screen.getByText('How many people work at your company?')).toBeVisible()

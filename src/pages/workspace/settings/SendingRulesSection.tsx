@@ -145,7 +145,7 @@ function SendingRulesForm({
   const values: SendingRulesValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: zSiteReplaceSendingRulesInput },
+    validators: { onBlur: zSiteReplaceSendingRulesInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

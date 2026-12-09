@@ -10,7 +10,7 @@ import {
 } from '@mantine/core'
 import { IconPlus, IconTrash } from '@tabler/icons-react'
 import { useState } from 'react'
-import type { ReactNode } from 'react'
+import type { FocusEventHandler, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
@@ -86,6 +86,7 @@ export function MatcherListControl({
   description,
   addLabel,
   error,
+  onBlur,
   value: drafts,
   onChange: write,
 }: {
@@ -95,6 +96,7 @@ export function MatcherListControl({
   description: string
   addLabel: string
   error?: ReactNode
+  onBlur?: FocusEventHandler
   value: EndingDraft[]
   onChange: (drafts: EndingDraft[]) => void
 }) {
@@ -103,7 +105,7 @@ export function MatcherListControl({
   const [keys, setKeys] = useState(() => drafts.map(() => crypto.randomUUID()))
 
   return (
-    <Input.Wrapper label={label} description={description} error={error}>
+    <Input.Wrapper label={label} description={description} error={error} onBlur={onBlur}>
       <Stack gap="xs" mt="xs">
         {drafts.map((draft, i) => (
           <EndingEditor

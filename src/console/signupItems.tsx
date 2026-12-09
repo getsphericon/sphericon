@@ -46,7 +46,7 @@ function AddItemForm() {
       kind: null as SignupItemKind | null,
       mailingsConsent: false,
     },
-    validators: { onChange: addItemSchema },
+    validators: { onBlur: addItemSchema },
     // The schema refused an unchosen kind before the submit gets here: the check only narrows it.
     onSubmit: ({ value }) => {
       const { kind } = value

@@ -10,6 +10,7 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
+import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAutomationReportsGetOptions,
@@ -89,7 +90,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
   // The node whose panel is open.
   const [selected, setSelected] = useState<string | null>(null)
   // A node shows its error once its panel's form changed or a Save was tried, as a field of a
-  // TanStack form shows its own once touched or submitted (ADR 0205). The canvas keeps the two
+  // TanStack form shows its own on blur or submit (ADR 0205). The canvas keeps the two
   // itself, because only the open node has a form, which unmounts with its panel: the form touches
   // its node through PanelNode (stepValidator.ts). A Save or a Revert that answers resets them, as
   // form.reset does a form's.
@@ -128,7 +129,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
   // The bar's name is a form of its own, whose submit is the canvas's Save.
   const form = useAppForm({
     defaultValues: { name: automation.name },
-    validators: { onChange: automationName },
+    validators: { onBlur: automationName },
     onSubmit: ({ value }) => send(value.name),
   })
 
@@ -211,7 +212,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
   const onSave = () => {
     setRefused(new Map())
     if (checkBeforeSending()) {
-      void form.handleSubmit()
+      void submitForm(form)
     }
   }
 

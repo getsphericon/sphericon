@@ -10,6 +10,7 @@ import {
   Textarea,
 } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
+import { useSelector } from '@tanstack/react-form'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -142,6 +143,7 @@ export function HttpForm({
     schema: stepSchemas.http,
     onEdit: (draft) => onEdit({ ...step, draft }),
   })
+  const attempts = useSelector(form.store, (state) => state.submissionAttempts)
   const body = useRef<HTMLTextAreaElement>(null)
   const { stored } = step.draft
 
@@ -248,7 +250,7 @@ export function HttpForm({
                 value={field.state.value}
                 onChange={(event) => field.handleChange(event.currentTarget.value)}
                 onBlur={blurOf(field)}
-                error={shownError(field.state.meta)}
+                error={shownError(field.state.meta, attempts)}
               />
               <MergeTagMenu
                 tags={[...CONTACT_TAGS, ...bound.tags]}

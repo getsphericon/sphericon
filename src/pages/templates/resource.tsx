@@ -50,7 +50,7 @@ function TemplateCreate() {
   const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
   const form = useAppForm({
     defaultValues: blankTemplate(kit),
-    validators: { onChange: templateUpdate },
+    validators: { onBlur: templateUpdate },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -107,7 +107,7 @@ function TemplateEdit() {
   const template: TemplateValues = data
   const form = useAppForm({
     defaultValues: template,
-    validators: { onChange: templateUpdate },
+    validators: { onBlur: templateUpdate },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

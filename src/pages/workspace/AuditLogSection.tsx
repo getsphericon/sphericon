@@ -453,7 +453,7 @@ function RetentionForm({
   const values: RetentionValues = retention
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: zSiteAuditRetentionInput },
+    validators: { onBlur: zSiteAuditRetentionInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

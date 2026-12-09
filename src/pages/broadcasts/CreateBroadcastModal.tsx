@@ -1,4 +1,5 @@
 import { Button, Group, Input, Modal, SegmentedControl, Stack, Text } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Fragment } from 'react'
@@ -8,7 +9,7 @@ import type * as z from 'zod'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { shownError } from '../../forms/fieldState.ts'
+import { blurOf, shownError } from '../../forms/fieldState.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -75,9 +76,10 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onChange: createSchema },
+    validators: { onBlur: createSchema },
     onSubmit: ({ value }) => create(value),
   })
+  const attempts = useSelector(form.store, (state) => state.submissionAttempts)
   // Each opens the new draft's editor, its Channel's (broadcastRoutes); the write stays pending
   // until it opens.
   const created = {
@@ -136,10 +138,11 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
         <form.Field name="channel">
           {(field) => (
             <Input.Wrapper
+              onBlur={blurOf(field)}
               label={t(($) => $.broadcasts.channelLabel)}
               description={t(($) => $.broadcasts.createDescription)}
               withAsterisk
-              error={shownError(field.state.meta)}
+              error={shownError(field.state.meta, attempts)}
             >
               <Stack gap={4} mt={4}>
                 <SegmentedControl

@@ -20,7 +20,7 @@ export function SmsTestSendForm({ path }: { path: { workspaceId: string; id: str
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: NO_PHONE,
-    validators: { onChange: zSiteTestSendSmsBroadcastInput },
+    validators: { onBlur: zSiteTestSendSmsBroadcastInput },
     onSubmit: ({ value }) => send(value),
   })
   const mutation = useResourceMutation({

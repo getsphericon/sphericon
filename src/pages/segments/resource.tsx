@@ -35,7 +35,7 @@ export function SegmentCreatePage() {
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
     defaultValues: blankSegment,
-    validators: { onChange: segmentSchema },
+    validators: { onBlur: segmentSchema },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -106,7 +106,7 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
   const values: SegmentValues = segment
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: segmentSchema },
+    validators: { onBlur: segmentSchema },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

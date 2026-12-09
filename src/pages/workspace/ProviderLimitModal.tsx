@@ -40,7 +40,7 @@ function ProviderLimitForm({
   const values: IntegrationValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: zSiteUpdateIntegrationInput },
+    validators: { onBlur: zSiteUpdateIntegrationInput },
     onSubmit: ({ value }) => save(value),
   })
   const gone = useIntegrationGone(onClose)

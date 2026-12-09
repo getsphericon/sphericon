@@ -1,4 +1,5 @@
 import { Box, Input, SegmentedControl, Select, Stack } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -46,6 +47,7 @@ export function WaitForEventForm({
   const schemaOf = useWaitForEventSchema()
   const schema = useMemo(() => schemaOf(messageSteps), [schemaOf, messageSteps])
   const form = usePanelForm({ draft: step.draft, schema, onEdit })
+  const attempts = useSelector(form.store, (state) => state.submissionAttempts)
   const forms: Record<AwaitedForm, string> = {
     event: t(($) => $.automations.waitForEvent.forms.event),
     message: t(($) => $.automations.waitForEvent.forms.message),
@@ -135,7 +137,7 @@ export function WaitForEventForm({
                 }
                 onChange={(id) => field.handleChange(id ?? '')}
                 onBlur={blurOf(field)}
-                error={shownError(field.state.meta)}
+                error={shownError(field.state.meta, attempts)}
               />
             )}
           </form.Field>
@@ -147,8 +149,9 @@ export function WaitForEventForm({
                   {(field) => (
                     <>
                       <Input.Wrapper
+                        onBlur={blurOf(field)}
                         label={t(($) => $.automations.waitForEvent.engagementLabel)}
-                        error={shownError(field.state.meta)}
+                        error={shownError(field.state.meta, attempts)}
                       >
                         <SegmentedControl
                           display="flex"
@@ -183,13 +186,14 @@ export function WaitForEventForm({
           <form.Field name="matchers">
             {(field) => (
               <MatcherListControl
+                onBlur={blurOf(field)}
                 label={t(($) => $.automations.waitForEvent.matchersLabel)}
                 itemLabel={(number) =>
                   t(($) => $.automations.waitForEvent.matcherNumbered, { number })
                 }
                 description={t(($) => $.automations.waitForEvent.matchersHint)}
                 addLabel={t(($) => $.automations.waitForEvent.matcherAdd)}
-                error={shownError(field.state.meta)}
+                error={shownError(field.state.meta, attempts)}
                 value={field.state.value}
                 onChange={field.handleChange}
               />
