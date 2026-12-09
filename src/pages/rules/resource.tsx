@@ -1,4 +1,4 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Button, Divider, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -142,44 +142,63 @@ function RuleEdit() {
       <SaveForm form={form} pending={writing}>
         <Stack>
           <RuleFields form={form} />
-          <SaveButtons pending={update.isPending} />
+          <Divider mt="md" />
+          {/* Every action of the editor is in this one row (docs/standards/ui.md, "An edit page"):
+              the try on an event at the left; Cancel, Save and the draft's Publish and Revert at
+              the right, Publish the one filled button. The try and Publish act on the saved Rule,
+              so they wait while the form holds changes. A draft is pending above a live version;
+              Publish makes it live, or resumes an inactive live version (ADR 0065). */}
+          <Group justify="space-between">
+            <RuleDryRun workspaceId={workspaceId} ruleId={ruleId} disabled={changed} />
+            <Group gap="xs" wrap="nowrap">
+              <CancelButton />
+              <Button type="submit" variant="default" loading={update.isPending}>
+                {t(($) => $.actions.save)}
+              </Button>
+              <DraftActions
+                pending={hasLive && data.draft !== null}
+                publishable={data.draft !== null || (hasLive && data.status !== 'active')}
+                publishing={publish.isPending || publishReview.reading}
+                reverting={revert.isPending}
+                disabled={changed || writing}
+                onPublish={() => {
+                  publishReview.review({
+                    ruleId,
+                    publish: (revision) => publish.mutate({ path, body: { revision } }),
+                  })
+                }}
+                onRevert={() => revert.mutate({ path })}
+              />
+            </Group>
+          </Group>
         </Stack>
       </SaveForm>
-      {/* A draft is pending above a live version; Publish makes it live, or resumes an inactive
-          live version (ADR 0065). */}
-      <DraftActions
-        pending={hasLive && data.draft !== null}
-        publishable={data.draft !== null || (hasLive && data.status !== 'active')}
-        publishing={publish.isPending || publishReview.reading}
-        reverting={revert.isPending}
-        disabled={changed || writing}
-        onPublish={() => {
-          publishReview.review({
-            ruleId,
-            publish: (revision) => publish.mutate({ path, body: { revision } }),
-          })
-        }}
-        onRevert={() => revert.mutate({ path })}
-      />
-      <RuleDryRun workspaceId={workspaceId} ruleId={ruleId} />
       {/* A pending Save carries the changes: leaving then loses nothing. */}
       <LeaveDialog dirty={changed && !update.isPending} message={t(($) => $.leave.message)} />
     </Stack>
   )
 }
 
-// The Save and Cancel of a Rule's form; Cancel goes back to the Rules.
+// The Save and Cancel of a new Rule's form, Save filled: it has no Publish yet.
 function SaveButtons({ pending }: { pending: boolean }) {
   const { t } = useTranslation()
-  const { workspaceId } = workspaceRoute.useParams()
   return (
     <Group justify="flex-end">
-      <ButtonLink variant="default" to={rulesRoute.to} params={{ workspaceId }}>
-        {t(($) => $.actions.cancel)}
-      </ButtonLink>
+      <CancelButton />
       <Button type="submit" loading={pending}>
         {t(($) => $.actions.save)}
       </Button>
     </Group>
+  )
+}
+
+// Cancel of a Rule's form goes back to the Rules.
+function CancelButton() {
+  const { t } = useTranslation()
+  const { workspaceId } = workspaceRoute.useParams()
+  return (
+    <ButtonLink variant="default" to={rulesRoute.to} params={{ workspaceId }}>
+      {t(($) => $.actions.cancel)}
+    </ButtonLink>
   )
 }

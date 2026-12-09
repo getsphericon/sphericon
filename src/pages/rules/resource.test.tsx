@@ -356,6 +356,7 @@ test('trying the rule on a recorded event shows whether it would fire and which 
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('button', { name: 'Try on an event' }).click()
   await screen.getByRole('combobox', { name: 'Event' }).click()
   await screen.getByRole('option', { name: /signed_up/ }).click()
   await screen.getByRole('button', { name: 'Try the rule' }).click()
@@ -374,8 +375,24 @@ test('the editor edits the draft of a live rule, and Publish waits for unsaved c
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('drafted')
   await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Try on an event' })).toBeEnabled()
   await screen.getByLabelText('Tag').fill('edited')
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+  await expect.element(screen.getByRole('button', { name: 'Try on an event' })).toBeDisabled()
+})
+
+// The editor's actions are one row at its end, Publish the one filled button
+// (docs/standards/ui.md, "An edit page").
+test("the editor's Save sits beside Publish, which is the one filled button", async () => {
+  serveCatalogue()
+  worker.use(handleSiteRulesGet({ body: EDITED }))
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+
+  await expect
+    .element(screen.getByRole('button', { name: 'Save' }))
+    .toHaveAttribute('data-variant', 'default')
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeVisible()
 })
 
 test('after a revert the editor shows the live version', async () => {

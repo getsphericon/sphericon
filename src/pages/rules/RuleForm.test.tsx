@@ -81,6 +81,7 @@ test('a dry run that would not fire says why and lists no actions', async () => 
   worker.use(handleSiteRulesDryRun({ body: { outcome: 'not_triggered', actions: [] } }))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('button', { name: 'Try on an event' }).click()
   await screen.getByRole('combobox', { name: 'Event' }).click()
   await screen.getByRole('option', { name: /signed_up/ }).click()
   await screen.getByRole('button', { name: 'Try the rule' }).click()
@@ -97,6 +98,7 @@ test('a failed dry run shows the problem', async () => {
   worker.use(handleSiteRulesDryRun(() => problem(404, { detail: 'event not found' })))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('button', { name: 'Try on an event' }).click()
   await screen.getByRole('combobox', { name: 'Event' }).click()
   await screen.getByRole('option', { name: /signed_up/ }).click()
   await screen.getByRole('button', { name: 'Try the rule' }).click()
