@@ -244,7 +244,7 @@ func TestBackgroundSendingDomainVerificationRecordsOneEventInTheSelectedWorkspac
 	assert.Equal(t, first, previous)
 }
 
-func assertDomainActivity(t *testing.T, events []siteapi.SiteEventResource, at time.Time) {
+func assertDomainActivity(t *testing.T, entries []siteapi.SiteEventResource, at time.Time) {
 	t.Helper()
 	type fact struct {
 		OccurredAt time.Time
@@ -253,8 +253,9 @@ func assertDomainActivity(t *testing.T, events []siteapi.SiteEventResource, at t
 		Email      siteapi.NilString
 		Properties string
 	}
-	actual := make([]fact, 0, len(events))
-	for _, event := range events {
+	actual := make([]fact, 0, len(entries))
+	for i := range entries {
+		event := &entries[i]
 		props, err := json.Marshal(event.Properties.Value)
 		require.NoError(t, err)
 		actual = append(actual, fact{

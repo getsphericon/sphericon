@@ -50,8 +50,8 @@ func (a Activity) WithActor(actor Actor) Activity {
 
 // ActivityDestination supplies the Instance setting to the source transaction.
 type ActivityDestination interface {
-	ReadActivityDestinationIn(context.Context, *ent.Client) (*int64, error)
-	HoldActivityDestinationIn(context.Context, *ent.Client) (*int64, error)
+	ReadActivityDestinationIn(ctx context.Context, tx *ent.Client) (*int64, error)
+	HoldActivityDestinationIn(ctx context.Context, tx *ent.Client) (*int64, error)
 }
 
 // UseActivityDestination installs the Instance setting reader. Register during composition.

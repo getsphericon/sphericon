@@ -52,7 +52,7 @@ export function ActivityDestinationCard({
     ? t(($) => $.console.instance.activity.current, { workspace: label(current) })
     : t(($) => $.console.instance.activity.disabled)
 
-  let noOptions = t(($) => $.table.noSearchResults)
+  let noOptions: string = t(($) => $.table.noSearchResults)
   if (workspaces.isError) {
     noOptions = t(($) => $.console.instance.activity.loadError)
   } else if (workspaces.isFetching) {
