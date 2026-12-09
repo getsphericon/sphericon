@@ -10,6 +10,7 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthVerifyEmailMutation,
@@ -98,6 +99,10 @@ function PasswordForm({ token }: { token: string }) {
         replace: true,
       }),
     onError: (error) => {
+      // A refusal of the password itself (too short) shows under it, and keeps what was typed.
+      if (showFieldErrors(form, error) === undefined) {
+        return
+      }
       form.reset()
       if (hasErrorStatus(error, [400])) {
         return

@@ -203,8 +203,10 @@ A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantin
   (a blank name) is the server's, whose refusal shows under the field. A form whose contract holds
   an address takes that schema: the generated SDK checks the request against it anyway, and its
   refusal has no field. The page adds a check of its own only where a blank send costs something:
-  a login's password and a proof password (`proofPassword`), both counted on the login throttle,
-  and a code.
+  a login's password and a proof password (`proofPassword`), which the server counts on the login
+  throttle, and a code; a value the server reads as no change (the password change's new
+  password), or reads only after a ceremony (a Passkey's name, once the authenticator made the
+  key).
 - An error about one field, from the schema or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.

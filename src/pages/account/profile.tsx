@@ -113,13 +113,14 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '' },
+    // A blank new password is refused here: the update reads it as no change, and the form would
+    // say the password changed. A blank current one is the server's to refuse before any proof,
+    // so it costs nothing.
     validators: {
       onChange: zSiteUpdateMeInput
         .pick({ currentPassword: true, newPassword: true })
         .required()
-        .extend({
-          currentPassword: proofPassword(zSiteUpdateMeInput.shape.currentPassword, false),
-        }),
+        .extend({ newPassword: zSiteUpdateMeInput.shape.newPassword.unwrap().min(1) }),
     },
     onSubmit: ({ value }) => save(value),
   })
