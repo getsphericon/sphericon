@@ -224,7 +224,7 @@ func TestSendRecognizesInvalidStaticCredentialsAsConfigurationFailure(t *testing
 	api := newSESAPIWithErrorType(t, http.StatusForbidden, "UnrecognizedClientException", rejectedBody)
 	sender := build(t, api.srv.URL)
 	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Text: "x"})
-	assert.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
 	assert.NotErrorIs(t, err, messaging.ErrRefused)
 }
 

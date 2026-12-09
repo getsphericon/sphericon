@@ -338,13 +338,13 @@ func verificationRefusal(t *testing.T, response any) *siteapi.ProblemDetailsHead
 }
 
 // signUpWithPassword drives the Sign-up of an install with the gate off.
-func signUpWithPassword(t *testing.T, env *testhelper.TestEnv, name, email, password string) *siteapi.SiteAuthSignUpAccepted {
+func signUpWithPassword(t *testing.T, env *testhelper.TestEnv, name, email, password string) {
 	t.Helper()
 	res, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(password),
 	})
 	require.NoError(t, err)
-	return acceptedSignUp(t, res)
+	acceptedSignUp(t, res)
 }
 
 // trySignUpWithPassword is signUpWithPassword for a test that expects the refusal.

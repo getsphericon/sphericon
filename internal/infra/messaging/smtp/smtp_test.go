@@ -381,7 +381,7 @@ func TestSendDistinguishesSMTPSenderAndRecipientRefusals(t *testing.T) {
 			recipientRefused := errors.Is(err, messaging.ErrRecipientRejected)
 			assert.Equal(t, errors.Is(tc.want, messaging.ErrSenderConfiguration), senderRefused, "%v", err)
 			assert.Equal(t, errors.Is(tc.want, messaging.ErrRecipientRejected), recipientRefused, "%v", err)
-			assert.NotErrorIs(t, err, messaging.ErrRefused)
+			require.NotErrorIs(t, err, messaging.ErrRefused)
 			assert.NotErrorIs(t, err, messaging.ErrMessageRefused)
 		})
 	}
@@ -395,7 +395,7 @@ func TestSMTPWithCredentialsRequiresRelayAuthentication(t *testing.T) {
 	})
 	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Text: "x"})
 	require.ErrorContains(t, err, "server does not support SMTP AUTH")
-	assert.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
 	assert.NotErrorIs(t, err, messaging.ErrRefused)
 }
 
@@ -403,7 +403,7 @@ func TestSMTPIdentifiesMalformedFromAsSenderConfiguration(t *testing.T) {
 	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: 25, From: "not an address"})
 	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Text: "x"})
 	require.ErrorContains(t, err, "invalid from address")
-	assert.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
 	assert.NotErrorIs(t, err, messaging.ErrRefused)
 }
 

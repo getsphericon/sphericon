@@ -278,9 +278,9 @@ func (l *Links) Verification(ctx context.Context, in VerificationInput) (Verific
 }
 
 // verificationClaims validates the signed credential against the User and email it names.
-func (l *Links) verificationClaims(token string, holder func(int64) (*ent.User, error)) (int64, map[string]string, error) {
+func (l *Links) verificationClaims(token string, holder func(int64) (*ent.User, error)) (userID int64, claims map[string]string, err error) {
 	var u *ent.User
-	id, extra, err := l.tokens.Parse(token, authtoken.PurposeEmailVerify, func(id int64) (string, error) {
+	userID, claims, err = l.tokens.Parse(token, authtoken.PurposeEmailVerify, func(id int64) (string, error) {
 		var err error
 		u, err = holder(id)
 		if err != nil {
@@ -297,10 +297,10 @@ func (l *Links) verificationClaims(token string, holder func(int64) (*ent.User, 
 		return 0, nil, ErrVerifyLinkInvalid
 	case u.EmailVerifiedAt != nil:
 		return 0, nil, ErrVerifyLinkUsed
-	case extra[claimEmail] != u.Email:
+	case claims[claimEmail] != u.Email:
 		return 0, nil, ErrVerifyLinkStale
 	}
-	return id, extra, nil
+	return userID, claims, nil
 }
 
 // emailChange is what an email change link asks: the User and the address to change to.
