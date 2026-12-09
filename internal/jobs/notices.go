@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/riverqueue/river"
 
@@ -34,8 +35,8 @@ func callsForNotices(p events.Published) bool {
 	return noticedelivery.CallsForNotices(p.Event)
 }
 
-// NoticeEventWorker turns an event into its Notices' send jobs. On an Instance with no System
-// sender there is nothing to send them with, and it queues none.
+// NoticeEventWorker turns an event into its Notices' send jobs. With no System sender, only
+// Sign-up verification is queued so the operator can recover it after configuring the sender.
 type NoticeEventWorker struct {
 	river.WorkerDefaults[NoticeEventArgs]
 
@@ -51,7 +52,7 @@ func NewNoticeEventWorker(notices *noticedelivery.Module, sender messaging.Email
 
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
 	env := job.Args.Envelope
-	if w.sender == nil {
+	if w.sender == nil && env.Name != events.NameUserVerificationRequested {
 		slog.InfoContext(ctx, "notice: no system sender, the event's notices are not sent", "event", env.Name, "event_id", env.ID)
 		return nil
 	}
@@ -64,7 +65,13 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		return err
 	}
 	err = jobextension.QueueEach(ctx, notices, func(n noticedelivery.Notice) river.JobArgs {
-		return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text}
+		args := SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text}
+		if n.Verification != nil {
+			args.Verification = &VerificationNotice{
+				Token: n.Verification.Token, UserID: n.Verification.UserID, RequestedAt: env.RecordedAt,
+			}
+		}
+		return args
 	})
 	if err != nil {
 		return fmt.Errorf("queue the notices of %q: %w", env.Name, err)
@@ -75,10 +82,19 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 // SendNoticeArgs is one Notice to send through the System sender. It is unique on the event and
 // the address, so the Notices a retried event job queues again are the ones already queued.
 type SendNoticeArgs struct {
-	EventID string `json:"event_id" river:"unique"`
-	To      string `json:"to" river:"unique"`
-	Subject string `json:"subject"`
-	Text    string `json:"text"`
+	EventID      string              `json:"event_id" river:"unique"`
+	To           string              `json:"to" river:"unique"`
+	Subject      string              `json:"subject"`
+	Text         string              `json:"text"`
+	Verification *VerificationNotice `json:"verification,omitempty"`
+}
+
+// VerificationNotice identifies the User, the original credential in Text and when the request
+// was recorded, independently of when a worker issued the Notice.
+type VerificationNotice struct {
+	Token       string    `json:"token"`
+	UserID      int64     `json:"user_id"`
+	RequestedAt time.Time `json:"requested_at"`
 }
 
 func (SendNoticeArgs) Kind() string { return "send_notice" }
@@ -103,13 +119,36 @@ func NewSendNoticeWorker(sender messaging.EmailSender) *SendNoticeWorker {
 	return &SendNoticeWorker{sender: sender}
 }
 
+// VerificationNoticeFailureMetadata is the River job metadata key for verification Notices that
+// stopped before delivery. Recovery selects these cancelled jobs without matching provider wording.
+const VerificationNoticeFailureMetadata = "verification_notice_failure"
+
+const (
+	VerificationNoticeSenderConfiguration = "sender_configuration"
+	VerificationNoticeRecipientRefused    = "recipient_refused"
+)
+
 func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeArgs]) error {
+	var err error
 	if w.sender == nil {
-		return errors.New("send notice: no system email sender configured")
+		err = errors.New("send notice: no system email sender configured")
+	} else {
+		_, err = w.sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text})
 	}
-	_, err := w.sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text})
-	if errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrMessageRefused) {
-		// river logs a cancel only at debug level.
+	senderRefused := errors.Is(err, messaging.ErrRefused)
+	messageRefused := errors.Is(err, messaging.ErrMessageRefused)
+	if job.Args.Verification != nil {
+		switch {
+		case w.sender == nil || senderRefused:
+			return stopVerificationNotice(ctx, job, err, VerificationNoticeSenderConfiguration, slog.LevelError,
+				"verification mail blocked by System sender configuration")
+		case messageRefused:
+			return stopVerificationNotice(ctx, job, err, VerificationNoticeRecipientRefused, slog.LevelWarn,
+				"verification mail permanently refused for recipient")
+		}
+	}
+	if senderRefused || messageRefused {
+		// River logs a cancel only at debug level.
 		slog.ErrorContext(ctx, "notice refused by the system sender's provider, cancelled",
 			slog.Int64("job_id", job.ID),
 			slog.Int("attempt", job.Attempt),
@@ -118,4 +157,21 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 		return river.JobCancel(err)
 	}
 	return err
+}
+
+func stopVerificationNotice(ctx context.Context, job *river.Job[SendNoticeArgs], sendErr error, reason string, level slog.Level, summary string) error {
+	if err := river.MetadataSet(ctx, VerificationNoticeFailureMetadata, reason); err != nil {
+		return fmt.Errorf("record verification Notice failure: %w", errors.Join(err, sendErr))
+	}
+	if reason == VerificationNoticeSenderConfiguration {
+		recordVerificationSenderConfigurationFailure(ctx)
+	}
+	// The job and event IDs identify the original send without logging its credential.
+	slog.LogAttrs(ctx, level, summary,
+		slog.Int64("job_id", job.ID),
+		slog.String("event_id", job.Args.EventID),
+		slog.String("reason", reason),
+		slog.Any("error", sendErr),
+	)
+	return river.JobCancel(sendErr)
 }
