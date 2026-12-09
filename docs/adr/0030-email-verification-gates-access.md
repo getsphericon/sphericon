@@ -1,5 +1,7 @@
 # Email verification gates access
 
+> [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]] sets when a repeated Sign-up can replace the pending registration and how its verification mail is recovered.
+
 > **Amended by [[0158-an-invitation-link-verifies-an-address-but-proves-nothing]]:** the inviter
 > holds the Invitation link too, so accepting it stamps the Verified email but proves no address.
 

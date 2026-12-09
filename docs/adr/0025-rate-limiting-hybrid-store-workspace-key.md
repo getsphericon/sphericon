@@ -4,6 +4,8 @@ status: accepted
 
 # Rate limiting: in-binary, in-memory flood limits, Postgres per-account counters
 
+> [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]] specifies the per-address wait for Sign-up and verification resends. The password recovery budget below still applies.
+
 Public endpoints (login, password recovery, signup, invitation accept, consent, `/e/`,
 `/collect/*`) and the authenticated `/api` and `/mcp` had no abuse protection. The limiter lives
 in the Go binary, not only at the edge, because an open-core self-host may run without our

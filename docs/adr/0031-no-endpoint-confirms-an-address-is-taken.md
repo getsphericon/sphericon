@@ -1,5 +1,7 @@
 # No endpoint confirms that an address is taken
 
+> [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]] amends the Sign-up and resend responses when the address limit is reached.
+
 Whether an email address has a User must not be learnable by someone who does not own the
 address. With verification gating access (ADR 0030) the proof of ownership is a mailed link, so
 every endpoint that would answer "taken" answers the same whether or not it is, and the existing
