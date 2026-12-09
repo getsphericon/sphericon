@@ -34,6 +34,13 @@ func (Contact) Fields() []ent.Field {
 		field.String("subject_id").
 			Optional().
 			Nillable(),
+		// The User whose activity created this Contact (ADR 0225). A
+		// workspace alias can change independently of projection ownership.
+		field.Int64("activity_user_id").
+			Optional().
+			Nillable().
+			Immutable().
+			Annotations(ScopedRef{Unchecked: true, Reason: "User ID snapshot that identifies the projection-owned Contact for cleanup after User deletion (ADR 0225)"}),
 		field.String("email").
 			Optional().
 			Nillable(),
@@ -116,6 +123,9 @@ func (Contact) Indexes() []ent.Index {
 		index.Fields("email", "workspace_id").Unique().StorageKey("contacts_email_workspace_id"),
 		index.Fields("subject_id", "workspace_id").Unique().StorageKey("contacts_subject_id_workspace_id"),
 		index.Fields("phone", "workspace_id").Unique().StorageKey("contacts_phone_workspace_id"),
+		index.Fields("activity_user_id", "workspace_id").Unique().
+			StorageKey("contacts_activity_user_id_workspace_id").
+			Annotations(entsql.IndexWhere("activity_user_id IS NOT NULL")),
 		// The identified Contacts of a Workspace: the usage peak counts them on every
 		// mutation that can move the count, and this keeps that an index-only scan of the
 		// Workspace's own rows instead of a scan of the whole table.

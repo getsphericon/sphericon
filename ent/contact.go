@@ -29,6 +29,8 @@ type Contact struct {
 	Revision int64 `json:"revision,omitempty"`
 	// SubjectID holds the value of the "subject_id" field.
 	SubjectID *string `json:"subject_id,omitempty"`
+	// ActivityUserID holds the value of the "activity_user_id" field.
+	ActivityUserID *int64 `json:"activity_user_id,omitempty"`
 	// Email holds the value of the "email" field.
 	Email *string `json:"email,omitempty"`
 	// Phone holds the value of the "phone" field.
@@ -174,7 +176,7 @@ func (*Contact) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case contact.FieldCustomFields:
 			values[i] = new([]byte)
-		case contact.FieldID, contact.FieldWorkspaceID, contact.FieldRevision:
+		case contact.FieldID, contact.FieldWorkspaceID, contact.FieldRevision, contact.FieldActivityUserID:
 			values[i] = new(sql.NullInt64)
 		case contact.FieldSubjectID, contact.FieldEmail, contact.FieldPhone, contact.FieldFirstName, contact.FieldLastName, contact.FieldTimeZone, contact.FieldCountry, contact.FieldLocale, contact.FieldCity, contact.FieldAvatar, contact.FieldSource:
 			values[i] = new(sql.NullString)
@@ -231,6 +233,13 @@ func (_m *Contact) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SubjectID = new(string)
 				*_m.SubjectID = value.String
+			}
+		case contact.FieldActivityUserID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field activity_user_id", values[i])
+			} else if value.Valid {
+				_m.ActivityUserID = new(int64)
+				*_m.ActivityUserID = value.Int64
 			}
 		case contact.FieldEmail:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -412,6 +421,11 @@ func (_m *Contact) String() string {
 	if v := _m.SubjectID; v != nil {
 		builder.WriteString("subject_id=")
 		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ActivityUserID; v != nil {
+		builder.WriteString("activity_user_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.Email; v != nil {

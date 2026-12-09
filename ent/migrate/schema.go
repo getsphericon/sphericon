@@ -1244,6 +1244,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "subject_id", Type: field.TypeString, Nullable: true},
+		{Name: "activity_user_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "email", Type: field.TypeString, Nullable: true},
 		{Name: "phone", Type: field.TypeString, Nullable: true},
 		{Name: "first_name", Type: field.TypeString, Nullable: true},
@@ -1266,7 +1267,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "contacts_workspaces_contacts",
-				Columns:    []*schema.Column{ContactsColumns[17]},
+				Columns:    []*schema.Column{ContactsColumns[18]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1275,27 +1276,35 @@ var (
 			{
 				Name:    "contacts_email_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[17]},
+				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[18]},
 			},
 			{
 				Name:    "contacts_subject_id_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[4], ContactsColumns[17]},
+				Columns: []*schema.Column{ContactsColumns[4], ContactsColumns[18]},
 			},
 			{
 				Name:    "contacts_phone_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[17]},
+				Columns: []*schema.Column{ContactsColumns[7], ContactsColumns[18]},
+			},
+			{
+				Name:    "contacts_activity_user_id_workspace_id",
+				Unique:  true,
+				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[18]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "activity_user_id IS NOT NULL",
+				},
 			},
 			{
 				Name:    "contact_workspace_id_updated_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[17], ContactsColumns[2], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[2], ContactsColumns[0]},
 			},
 			{
 				Name:    "contacts_workspace_id_identified",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[17]},
+				Columns: []*schema.Column{ContactsColumns[18]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email IS NOT NULL AND email <> ''",
 				},
@@ -1994,6 +2003,14 @@ var (
 				Name:    "event_workspace_id_action_occurred_at",
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[22], EventsColumns[8], EventsColumns[10]},
+			},
+			{
+				Name:    "events_instance_activity_subject_id",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "starts_with(action, 'instance_activity.')",
+				},
 			},
 			{
 				Name:    "event_workspace_id_email_action_email_run_at",

@@ -52,6 +52,7 @@ forbid_symbol:
       ]
     allow_in:
       - internal/domain/contacts/bindings/*.go
+      - internal/domain/contacts/contacts/activity.go
       - internal/domain/contacts/contactimports/*.go
       - internal/domain/identity/apitokens/*.go
       - internal/domain/identity/consentrecords/*.go

@@ -37,7 +37,7 @@ type recordedLog struct{ hook, guard ent.Hook }
 // coreLogs are the core's recorded logs: the Workspace and User feeds and the Tracking host log.
 var coreLogs = []recordedLog{
 	{workspacefeed.Hook, workspacefeed.Guard},
-	{usertombstones.Hook, usertombstones.Guard},
+	{usertombstones.Hook(scrubActivityIdentity), usertombstones.Guard},
 	{trackinghostchanges.Hook, trackinghostchanges.Guard},
 }
 

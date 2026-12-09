@@ -44,7 +44,7 @@ type Bus struct {
 	now func() time.Time
 
 	activityDestination ActivityDestination
-	activityContact     func(context.Context, *ent.Scoped, int64) (int64, error)
+	activityContact     func(context.Context, *ent.Client, *ent.Scoped, int64) (int64, error)
 }
 
 // New builds a Bus over the application's database pool. newTxClient builds the ent client of

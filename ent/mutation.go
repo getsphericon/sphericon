@@ -26849,6 +26849,8 @@ type ContactMutation struct {
 	revision            *int64
 	addrevision         *int64
 	subject_id          *string
+	activity_user_id    *int64
+	addactivity_user_id *int64
 	email               *string
 	phone               *string
 	first_name          *string
@@ -27205,6 +27207,76 @@ func (m *ContactMutation) SubjectIDCleared() bool {
 func (m *ContactMutation) ResetSubjectID() {
 	m.subject_id = nil
 	delete(m.clearedFields, contact.FieldSubjectID)
+}
+
+// SetActivityUserID sets the "activity_user_id" field.
+func (m *ContactMutation) SetActivityUserID(i int64) {
+	m.activity_user_id = &i
+	m.addactivity_user_id = nil
+}
+
+// ActivityUserID returns the value of the "activity_user_id" field in the mutation.
+func (m *ContactMutation) ActivityUserID() (r int64, exists bool) {
+	v := m.activity_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityUserID returns the old "activity_user_id" field's value of the Contact entity.
+// If the Contact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactMutation) OldActivityUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityUserID: %w", err)
+	}
+	return oldValue.ActivityUserID, nil
+}
+
+// AddActivityUserID adds i to the "activity_user_id" field.
+func (m *ContactMutation) AddActivityUserID(i int64) {
+	if m.addactivity_user_id != nil {
+		*m.addactivity_user_id += i
+	} else {
+		m.addactivity_user_id = &i
+	}
+}
+
+// AddedActivityUserID returns the value that was added to the "activity_user_id" field in this mutation.
+func (m *ContactMutation) AddedActivityUserID() (r int64, exists bool) {
+	v := m.addactivity_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearActivityUserID clears the value of the "activity_user_id" field.
+func (m *ContactMutation) ClearActivityUserID() {
+	m.activity_user_id = nil
+	m.addactivity_user_id = nil
+	m.clearedFields[contact.FieldActivityUserID] = struct{}{}
+}
+
+// ActivityUserIDCleared returns if the "activity_user_id" field was cleared in this mutation.
+func (m *ContactMutation) ActivityUserIDCleared() bool {
+	_, ok := m.clearedFields[contact.FieldActivityUserID]
+	return ok
+}
+
+// ResetActivityUserID resets all changes to the "activity_user_id" field.
+func (m *ContactMutation) ResetActivityUserID() {
+	m.activity_user_id = nil
+	m.addactivity_user_id = nil
+	delete(m.clearedFields, contact.FieldActivityUserID)
 }
 
 // SetEmail sets the "email" field.
@@ -28221,7 +28293,7 @@ func (m *ContactMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ContactMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 18)
 	if m.created_at != nil {
 		fields = append(fields, contact.FieldCreatedAt)
 	}
@@ -28236,6 +28308,9 @@ func (m *ContactMutation) Fields() []string {
 	}
 	if m.subject_id != nil {
 		fields = append(fields, contact.FieldSubjectID)
+	}
+	if m.activity_user_id != nil {
+		fields = append(fields, contact.FieldActivityUserID)
 	}
 	if m.email != nil {
 		fields = append(fields, contact.FieldEmail)
@@ -28291,6 +28366,8 @@ func (m *ContactMutation) Field(name string) (ent.Value, bool) {
 		return m.Revision()
 	case contact.FieldSubjectID:
 		return m.SubjectID()
+	case contact.FieldActivityUserID:
+		return m.ActivityUserID()
 	case contact.FieldEmail:
 		return m.Email()
 	case contact.FieldPhone:
@@ -28334,6 +28411,8 @@ func (m *ContactMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldRevision(ctx)
 	case contact.FieldSubjectID:
 		return m.OldSubjectID(ctx)
+	case contact.FieldActivityUserID:
+		return m.OldActivityUserID(ctx)
 	case contact.FieldEmail:
 		return m.OldEmail(ctx)
 	case contact.FieldPhone:
@@ -28401,6 +28480,13 @@ func (m *ContactMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSubjectID(v)
+		return nil
+	case contact.FieldActivityUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityUserID(v)
 		return nil
 	case contact.FieldEmail:
 		v, ok := value.(string)
@@ -28497,6 +28583,9 @@ func (m *ContactMutation) AddedFields() []string {
 	if m.addrevision != nil {
 		fields = append(fields, contact.FieldRevision)
 	}
+	if m.addactivity_user_id != nil {
+		fields = append(fields, contact.FieldActivityUserID)
+	}
 	return fields
 }
 
@@ -28507,6 +28596,8 @@ func (m *ContactMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case contact.FieldRevision:
 		return m.AddedRevision()
+	case contact.FieldActivityUserID:
+		return m.AddedActivityUserID()
 	}
 	return nil, false
 }
@@ -28523,6 +28614,13 @@ func (m *ContactMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddRevision(v)
 		return nil
+	case contact.FieldActivityUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActivityUserID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Contact numeric field %s", name)
 }
@@ -28533,6 +28631,9 @@ func (m *ContactMutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(contact.FieldSubjectID) {
 		fields = append(fields, contact.FieldSubjectID)
+	}
+	if m.FieldCleared(contact.FieldActivityUserID) {
+		fields = append(fields, contact.FieldActivityUserID)
 	}
 	if m.FieldCleared(contact.FieldEmail) {
 		fields = append(fields, contact.FieldEmail)
@@ -28583,6 +28684,9 @@ func (m *ContactMutation) ClearField(name string) error {
 	switch name {
 	case contact.FieldSubjectID:
 		m.ClearSubjectID()
+		return nil
+	case contact.FieldActivityUserID:
+		m.ClearActivityUserID()
 		return nil
 	case contact.FieldEmail:
 		m.ClearEmail()
@@ -28639,6 +28743,9 @@ func (m *ContactMutation) ResetField(name string) error {
 		return nil
 	case contact.FieldSubjectID:
 		m.ResetSubjectID()
+		return nil
+	case contact.FieldActivityUserID:
+		m.ResetActivityUserID()
 		return nil
 	case contact.FieldEmail:
 		m.ResetEmail()

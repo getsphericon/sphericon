@@ -42,4 +42,6 @@ var keptOnErasureActions = func() map[string]bool {
 
 // KeptOnErasure reports whether a Contact's Erasure keeps an Event of action as an anonymous row
 // (keptOnErasure) rather than deleting it; a customer's own action is never kept.
-func KeptOnErasure(action string) bool { return keptOnErasureActions[action] }
+func KeptOnErasure(action string) bool {
+	return IsInstanceActivity(action) || keptOnErasureActions[action]
+}

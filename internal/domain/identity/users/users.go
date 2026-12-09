@@ -23,6 +23,7 @@ import (
 	"strings"
 	"time"
 
+	entsql "entgo.io/ent/dialect/sql"
 	"golang.org/x/text/language"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -122,7 +123,10 @@ func RequireVerified(u *ent.User) error {
 // VerifiedIn loads the User id in the caller's transaction, refused with ErrEmailNotVerified while
 // it is Unverified: a Verified User's later Workspace is created on the transaction that loads it.
 func (a *Module) VerifiedIn(ctx context.Context, tx *ent.Client, id int64) (*ent.User, error) {
-	u, err := tx.User.Get(ctx, id)
+	// Take the Owner Membership's User key lock before Workspace creation takes the feed lock.
+	// User deletion locks the User before it moves the feed.
+	u, err := tx.User.Query().Where(user.ID(id)).
+		ForShare(func(options *entsql.LockOptions) { options.Strength = entsql.LockKeyShare }).Only(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -213,7 +217,12 @@ func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, er
 		if err != nil {
 			return err
 		}
-		return a.consents.Write(ctx, tx, created.ID, n.Consents)
+		if err := a.consents.Write(ctx, tx, created.ID, n.Consents); err != nil {
+			return err
+		}
+		return a.bus.RecordActivityIn(ctx, tx, events.Activity{
+			Kind: events.ActivitySignupStarted, OccurredAt: created.CreatedAt, UserID: created.ID,
+		})
 	})
 	return created, err
 }

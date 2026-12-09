@@ -11,6 +11,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
+// InstanceActivityPrefix is reserved for the Events recorded by the Instance activity projection.
+const InstanceActivityPrefix = "instance_activity."
+
 // BounceKindProperty is the property of an email.bounced Event that says which kind of bounce it
 // was, one of the two below. The Suppressions module interprets hard bounces and runs of recipient-side soft bounces.
 const (
