@@ -3587,6 +3587,7 @@ export default interface Resources {
       "imageHint": "An https URL. The text becomes the image's caption.",
       "imageLabel": "Image URL",
       "linkPreview": "Show a preview of links in the text",
+      "previewButton": "Preview",
       "previewTitle": "Preview for a sample contact",
       "removeButton": "Remove button {{n, number}}",
       "textHint": "Telegram's HTML: b, i, u, s, a href, code, pre, tg-spoiler, blockquote. Merge tags are escaped.",

@@ -1,4 +1,5 @@
 import { Button, Group, Menu } from '@mantine/core'
+import type { ButtonProps } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { PropertyTagInsert } from './PropertyTagInsert.tsx'
@@ -6,16 +7,19 @@ import { PropertyTagInsert } from './PropertyTagInsert.tsx'
 // MergeTagMenu offers the merge tags a text binds and inserts the one picked: those it binds by
 // name in a menu, and a property of an Event or a response it binds by the property's name
 // (PropertyTagInsert, shown only when it binds one). Both are buttons of one look, disabled while
-// there is nothing to insert into yet.
+// there is nothing to insert into yet, and of the size of the row they sit in (compact in a message
+// editor's row of actions, as email's).
 export function MergeTagMenu({
   tags,
   sources,
   disabled = false,
+  size = 'sm',
   onInsert,
 }: {
   tags: readonly string[]
   sources: readonly string[]
   disabled?: boolean
+  size?: ButtonProps['size']
   onInsert: (tag: string) => void
 }) {
   const { t } = useTranslation()
@@ -23,7 +27,7 @@ export function MergeTagMenu({
     <Group gap="xs">
       <Menu>
         <Menu.Target>
-          <Button variant="default" disabled={disabled}>
+          <Button variant="default" size={size} disabled={disabled}>
             {t(($) => $.mergeTagMenu.insert)}
           </Button>
         </Menu.Target>
@@ -35,7 +39,7 @@ export function MergeTagMenu({
           ))}
         </Menu.Dropdown>
       </Menu>
-      <PropertyTagInsert sources={sources} disabled={disabled} onInsert={onInsert} />
+      <PropertyTagInsert sources={sources} disabled={disabled} size={size} onInsert={onInsert} />
     </Group>
   )
 }

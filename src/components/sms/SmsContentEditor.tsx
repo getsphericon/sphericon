@@ -22,7 +22,8 @@ interface Props {
   bound?: BoundTags
 }
 
-// SmsContentEditor edits an SMS (ADR 0078): one plain text with a merge-tag picker, and the switch
+// SmsContentEditor edits an SMS (ADR 0078): one plain text with its actions in a row over it, as an
+// email's editor has them (EmailMessageEditor): the merge-tag picker. Then the switch
 // that keeps its links as written. Nothing is appended to it, so an opt-out line is the author's to
 // write, with `unsubscribe_url` if they want a link. A counter shows the text's characters,
 // encoding and segments as it goes out: each link of a tracked text counted as the Workspace's
@@ -48,14 +49,27 @@ export function SmsContentEditor({ value, onChange, bound = NOTHING_BOUND }: Pro
         ref={field}
         label={t(($) => $.smsEditor.textLabel)}
         description={t(($) => $.smsEditor.textHint)}
+        // The row of actions sits between the hint and the text, right over what it acts on.
+        inputContainer={(input) => (
+          <Stack gap="xs">
+            <Group justify="flex-end" gap="xs">
+              <MergeTagMenu
+                tags={channelTags('sms', bound)}
+                sources={bound.sources}
+                size="compact-sm"
+                onInsert={insert}
+              />
+            </Group>
+            {input}
+          </Stack>
+        )}
         autosize
         minRows={4}
         maxRows={10}
         value={value.text}
         onChange={(e) => onChange({ ...value, text: e.currentTarget.value })}
       />
-      <Group justify="space-between">
-        <MergeTagMenu tags={channelTags('sms', bound)} sources={bound.sources} onInsert={insert} />
+      <Group justify="flex-end">
         <Text size="sm" c={tooLong ? 'red' : 'dimmed'}>
           {t(($) => $.smsEditor.counter, {
             characters: t(($) => $.smsEditor.characters, { count: size.characters }),

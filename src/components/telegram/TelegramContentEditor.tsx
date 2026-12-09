@@ -1,5 +1,16 @@
-import { ActionIcon, Button, Group, Stack, Switch, Text, Textarea, TextInput } from '@mantine/core'
-import { IconTrash } from '@tabler/icons-react'
+import {
+  ActionIcon,
+  Button,
+  Group,
+  Modal,
+  Stack,
+  Switch,
+  Text,
+  Textarea,
+  TextInput,
+} from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { IconEye, IconTrash } from '@tabler/icons-react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -18,10 +29,11 @@ interface Props {
   bound?: BoundTags
 }
 
-// TelegramContentEditor edits a Telegram message (ADR 0078): the text with a merge-tag picker, an
-// image URL, the link buttons, the link-preview toggle, the unsubscribe button, a counter that knows
-// which limit applies and a preview for a sample Contact. The Automation step and the Broadcast use it; it holds no
-// state of its own.
+// TelegramContentEditor edits a Telegram message (ADR 0078): the text with its actions in a row over
+// it, as an email's editor has them (EmailMessageEditor): the merge-tag picker and the Preview for a
+// sample Contact. Then a counter that knows which limit applies, an image URL, the link buttons, the
+// link-preview toggle and the unsubscribe button. The Automation step and the Broadcast use it; it
+// holds no state of its own.
 export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }: Props) {
   const { t } = useTranslation()
   const field = useRef<HTMLTextAreaElement>(null)
@@ -42,6 +54,21 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
           ref={field}
           label={t(($) => $.telegramEditor.textLabel)}
           description={t(($) => $.telegramEditor.textHint)}
+          // The row of actions sits between the hint and the text, right over what it acts on.
+          inputContainer={(input) => (
+            <Stack gap="xs">
+              <Group justify="flex-end" gap="xs">
+                <MergeTagMenu
+                  tags={channelTags('telegram', bound)}
+                  sources={bound.sources}
+                  size="compact-sm"
+                  onInsert={insert}
+                />
+                <TelegramPreviewButton content={value} />
+              </Group>
+              {input}
+            </Stack>
+          )}
           autosize
           minRows={4}
           maxRows={10}
@@ -60,12 +87,7 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
           }
           onChange={(e) => patch({ text: e.currentTarget.value })}
         />
-        <Group justify="space-between">
-          <MergeTagMenu
-            tags={channelTags('telegram', bound)}
-            sources={bound.sources}
-            onInsert={insert}
-          />
+        <Group justify="flex-end">
           <Text size="sm" c={over ? 'red' : 'dimmed'}>
             {t(($) => $.telegramEditor.counter, { length: value.text.length, limit })}
           </Text>
@@ -127,13 +149,28 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
         label={value.unsubscribeButton}
         onChange={(unsubscribeButton) => patch({ unsubscribeButton })}
       />
-
-      <Stack gap="xs">
-        <Text size="sm" fw={500}>
-          {t(($) => $.telegramEditor.previewTitle)}
-        </Text>
-        <TelegramPreview content={value} />
-      </Stack>
     </Stack>
+  )
+}
+
+// The Preview of the message as it is written, for a sample Contact, in a modal as email's is
+// (EmailPreview): the editor above it stays as long as what it edits.
+function TelegramPreviewButton({ content }: { content: TelegramContentValue }) {
+  const { t } = useTranslation()
+  const [opened, { open, close }] = useDisclosure(false)
+  return (
+    <>
+      <Button
+        size="compact-sm"
+        variant="default"
+        leftSection={<IconEye size={14} />}
+        onClick={open}
+      >
+        {t(($) => $.telegramEditor.previewButton)}
+      </Button>
+      <Modal opened={opened} onClose={close} title={t(($) => $.telegramEditor.previewTitle)}>
+        <TelegramPreview content={content} />
+      </Modal>
+    </>
   )
 }

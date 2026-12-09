@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import { handleSiteIntegrationsList } from '../../generated/site/msw.gen.ts'
 import type { AutomationStep, AutomationStepInput } from '../../generated/site/types.gen.ts'
@@ -102,9 +103,11 @@ test('an image, buttons and the preview switch round-trip', async () => {
   await screen.getByRole('button', { name: 'Add a button' }).click()
   await screen.getByRole('textbox', { name: 'Button 1 label' }).fill('Open')
   await screen.getByRole('textbox', { name: 'Button 1 URL' }).fill('https://example.com/a')
+  await screen.getByRole('button', { name: 'Preview' }).click()
   await expect
     .element(screen.getByRole('figure', { name: 'Preview for a sample contact' }))
     .toHaveTextContent('Hello AlexOpen')
+  await userEvent.keyboard('{Escape}')
   await save(screen)
 
   await expect.poll(saved).toEqual([

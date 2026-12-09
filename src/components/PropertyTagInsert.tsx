@@ -1,4 +1,5 @@
 import { Button, Group, Popover, Select, Stack, TextInput } from '@mantine/core'
+import type { ButtonProps } from '@mantine/core'
 import { getHotkeyHandler } from '@mantine/hooks'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,11 +13,13 @@ import { propertyTag } from '../utils/mergeTags.ts'
 export function PropertyTagInsert({
   sources,
   disabled = false,
+  size = 'sm',
   onInsert,
 }: {
   // The Events the message binds, as their merge tags name them, the first picked at first.
   sources: readonly string[]
   disabled?: boolean
+  size?: ButtonProps['size']
   onInsert: (tag: string) => void
 }) {
   const { t } = useTranslation()
@@ -41,7 +44,12 @@ export function PropertyTagInsert({
   return (
     <Popover opened={opened} onChange={setOpened}>
       <Popover.Target>
-        <Button variant="default" disabled={disabled} onClick={() => setOpened((open) => !open)}>
+        <Button
+          variant="default"
+          size={size}
+          disabled={disabled}
+          onClick={() => setOpened((open) => !open)}
+        >
           {t(($) => $.propertyTag.open)}
         </Button>
       </Popover.Target>
