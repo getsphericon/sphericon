@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -29,11 +30,17 @@ const (
 // update is the extra columns a move writes together with the status.
 type update func(*ent.BroadcastScopedUpdate)
 
-// change is one move of a Broadcast: its trigger and, for a claim (Send, Schedule), the revision
-// the caller read; nil names none.
+// change is one move of a Broadcast. A claim carries the caller's revision, and a delayed job
+// carries the schedule that queued it.
 type change struct {
-	trigger  trigger
-	revision *int64
+	trigger     trigger
+	revision    *int64
+	scheduledAt *time.Time
+}
+
+// matchesSchedule binds a delayed job to the schedule it was enqueued for.
+func (c change) matchesSchedule(b *ent.Broadcast) bool {
+	return c.scheduledAt == nil || b.ScheduledAt != nil && b.ScheduledAt.Equal(*c.scheduledAt)
 }
 
 // table is the Broadcast transition table over b, the row its move reads, written through
@@ -120,8 +127,9 @@ func copyCondition(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, from, t
 // fire makes one move of the Broadcast id, read here, writing set with the status: a
 // compare-and-swap on the status it read. A refusal the table names is it (wrapped with
 // lifecycle.ErrInvalidTransition); any other unpermitted move, or one that lost the race, is a bare
-// lifecycle.ErrInvalidTransition; an unknown Broadcast is ErrNotFound.
-func fire(ctx context.Context, s *ent.Scoped, id int64, c change, at time.Time, set update) error {
+// lifecycle.ErrInvalidTransition; an unknown Broadcast is ErrNotFound. Entering sending records
+// the activity in the transaction that won the move.
+func fire(ctx context.Context, s *ent.Scoped, bus *events.Bus, id int64, c change, at time.Time, set update) error {
 	q := s.Broadcast().QueryWithArchived().Where(broadcast.ID(id))
 	if c.revision != nil {
 		// A claim holds the row from its read to its write: an edit waits for it, so the revision
@@ -133,13 +141,21 @@ func fire(ctx context.Context, s *ent.Scoped, id int64, c change, at time.Time, 
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
 	}
+	if !c.matchesSchedule(b) {
+		return lifecycle.ErrInvalidTransition
+	}
 	return table(b, c, lifecycle.Storage[broadcast.Status]{
 		Write: func(ctx context.Context, from, to broadcast.Status) (bool, error) {
 			u := s.Broadcast().Update().
 				Where(broadcast.ID(id), broadcast.StatusEQ(from)).
 				SetStatus(to)
-			if to == broadcast.StatusSending && from != to {
+			startsSending := to == broadcast.StatusSending && from != to
+			if startsSending {
 				u.SetSendingStartedAt(at)
+			}
+			if c.scheduledAt != nil {
+				// A reschedule keeps the same status, so the status check alone cannot fence it.
+				u.Where(broadcast.ScheduledAtEQ(*c.scheduledAt))
 			}
 			if set != nil {
 				set(u)
@@ -148,7 +164,13 @@ func fire(ctx context.Context, s *ent.Scoped, id int64, c change, at time.Time, 
 				return false, err
 			}
 			n, err := u.Save(ctx)
-			return n > 0, err
+			if err != nil || n == 0 || !startsSending {
+				return n > 0, err
+			}
+			return true, bus.RecordActivityIn(ctx, s, events.Activity{
+				Kind: events.ActivityBroadcastSendingStarted, OccurredAt: at,
+				WorkspaceID: b.WorkspaceID, ObjectID: b.ID,
+			}.WithActor(s.Actor()))
 		},
 	}).FireCtx(ctx, c.trigger)
 }
@@ -159,30 +181,31 @@ func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) 
 	return b, db.NotFoundAs(err, ErrNotFound)
 }
 
-// begin moves a Broadcast to sending for its plan, by trigger t (triggerPlan for a direct
+// begin moves a Broadcast to sending for its plan (triggerPlan for a direct
 // caller, triggerResume for a queued job). A claimable Broadcast is claimed; one already
 // sending stays (a re-plan converges on the same recipient rows). A sent or failed one, and a
 // draft for triggerResume, is lifecycle.ErrInvalidTransition and keeps its status.
-func begin(ctx context.Context, s *ent.Scoped, id int64, t trigger, at time.Time) error {
-	return fire(ctx, s, id, change{trigger: t}, at, nil)
+func (d *Delivery) begin(ctx context.Context, s *ent.Scoped, id int64, c change) error {
+	at := d.out.Now()
+	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		return fire(ctx, ts, d.bus, id, c, at, nil)
+	})
 }
 
-// canBegin is begin's verdict without a write (ADR 0208): nil, ErrNotFound, or
-// lifecycle.ErrInvalidTransition.
-func canBegin(ctx context.Context, s *ent.Scoped, id int64, t trigger) error {
-	b, err := load(ctx, s, id)
-	if err != nil {
-		return err
+// canBegin is begin's verdict on the Broadcast read by the plan, without a write (ADR 0208).
+func canBegin(ctx context.Context, b *ent.Broadcast, c change) error {
+	if !c.matchesSchedule(b) {
+		return lifecycle.ErrInvalidTransition
 	}
-	_, err = lifecycle.Decide(ctx, func(write lifecycle.Write[broadcast.Status]) *stateless.StateMachine {
-		return table(b, change{trigger: t}, lifecycle.Storage[broadcast.Status]{Write: write})
-	}, t)
+	_, err := lifecycle.Decide(ctx, func(write lifecycle.Write[broadcast.Status]) *stateless.StateMachine {
+		return table(b, c, lifecycle.Storage[broadcast.Status]{Write: write})
+	}, c.trigger)
 	return err
 }
 
-// fail moves a sending Broadcast to failed, stamping when it failed.
-func fail(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
-	return fire(ctx, s, id, change{trigger: triggerFail}, at, func(u *ent.BroadcastScopedUpdate) {
+// failBroadcast moves a sending Broadcast to failed, stamping when it failed.
+func (d *Delivery) failBroadcast(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
+	return fire(ctx, s, d.bus, id, change{trigger: triggerFail}, at, func(u *ent.BroadcastScopedUpdate) {
 		u.SetFailedAt(at)
 	})
 }

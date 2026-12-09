@@ -68,13 +68,13 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 
-	ids, err := planAudience(ctx, env.DB, mod, id)
+	ids, err := planAudience(ctx, env, mod, id)
 	require.NoError(t, err)
 	env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).ClearPhone().ExecX(ctx)
 	env.DB.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaParkedID).SetDestination(fixtures.ContactLacunaBeaPhone).ExecX(ctx)
 	env.DB.Suppression.UpdateOneID(fixtures.SuppressionLacunaCydLiftedID).ClearLiftedAt().ExecX(ctx)
 	for _, rid := range ids {
-		require.NoError(t, deliverRecipient(ctx, env.DB, mod, rid))
+		require.NoError(t, deliverRecipient(ctx, env, mod, rid))
 	}
 
 	frozen := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.IDIn(ids...)).AllX(ctx)

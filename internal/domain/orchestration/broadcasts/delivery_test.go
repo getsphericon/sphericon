@@ -83,7 +83,7 @@ func newDelivery(t *testing.T, now func() time.Time) *delivery {
 	sched := &recordingScheduler{}
 	return &delivery{
 		t: t, env: env, box: box, res: res,
-		out: out, sched: sched, del: broadcasts.NewDelivery(out, sched),
+		out: out, sched: sched, del: broadcasts.NewDelivery(env.Bus, out, sched),
 		s: env.DB.Scoped(fixtures.AcmeID),
 	}
 }

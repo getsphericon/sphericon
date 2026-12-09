@@ -160,10 +160,10 @@ func TestSuspensionMidBroadcastPausesRecipientsAndResumes(t *testing.T) {
 		env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID),
 		env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactCarolID),
 	}
-	require.NoError(t, deliverRecipient(ctx, env.DB, mod, ids[0]))
+	require.NoError(t, deliverRecipient(ctx, env, mod, ids[0]))
 
 	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
-	err := deliverRecipient(ctx, env.DB, mod, ids[1])
+	err := deliverRecipient(ctx, env, mod, ids[1])
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.WorkspaceSuspended, held.Reason)
@@ -172,7 +172,7 @@ func TestSuspensionMidBroadcastPausesRecipientsAndResumes(t *testing.T) {
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, fs.recipients())
 
 	env.UnsuspendWorkspace(ctx, fixtures.AcmeID)
-	require.NoError(t, deliverRecipient(ctx, env.DB, mod, ids[1]))
+	require.NoError(t, deliverRecipient(ctx, env, mod, ids[1]))
 	assert.False(t, env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[1]), broadcasts.Pending()).ExistX(ctx))
 	assert.Nil(t, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastSendingID).HoldReason, "the hold clears when a send goes through")
 }
@@ -190,7 +190,7 @@ func TestUnsubscribeBetweenPlanAndSendSkipsTheRecipient(t *testing.T) {
 	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
 	env.UnsubscribeFromBroadcasts(ctx, emailcase.Of(*c.Email))
 
-	require.NoError(t, deliverRecipient(ctx, env.DB, mod, id))
+	require.NoError(t, deliverRecipient(ctx, env, mod, id))
 	assert.Equal(t, outboundmessage.StatusSkipped, env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(ctx).Status)
 	for _, m := range fs.sent {
 		assert.NotEqual(t, *c.Email, m.To, "an unsubscribed destination is never sent to")
