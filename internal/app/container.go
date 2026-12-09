@@ -17,6 +17,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/samber/do/v2"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"gocloud.dev/blob"
 
 	sphericon "github.com/getsphericon/sphericon"
@@ -779,7 +780,7 @@ var identityPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		return signinprovider.New(
 			signinprovider.Config{Credentials: cfg.Signin, AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
-			&http.Client{Timeout: signinprovider.ProviderTimeout},
+			&http.Client{Transport: otelhttp.NewTransport(nil), Timeout: signinprovider.ProviderTimeout},
 			signinprovider.NewFlowCodec(cfg.JWTSecret, do.MustInvoke[Clock](i)),
 		), nil
 	}),
@@ -1140,7 +1141,7 @@ var instancePackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL)
+		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL, telemetryapi.WithClient(&http.Client{Transport: otelhttp.NewTransport(nil)}))
 		if err != nil {
 			return nil, err
 		}

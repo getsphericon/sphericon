@@ -12,8 +12,14 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/propagation"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/dkimtest"
@@ -26,13 +32,14 @@ import (
 // sesAPI is an httptest stand-in for the SES v2 REST API; the provider's
 // Config.Endpoint override points the real aws-sdk client at it.
 type sesAPI struct {
-	srv   *httptest.Server
-	path  string
-	body  map[string]any
-	auth  string
-	host  string
-	token string
-	hits  int
+	srv         *httptest.Server
+	path        string
+	body        map[string]any
+	auth        string
+	host        string
+	token       string
+	traceparent string
+	hits        int
 }
 
 func newSESAPI(t *testing.T, status int, body string) *sesAPI {
@@ -57,6 +64,7 @@ func newSESAPIWithErrorType(t *testing.T, status int, errorType, body string) *s
 		api.auth = r.Header.Get("Authorization")
 		api.host = r.Host
 		api.token = r.Header.Get("X-Amz-Security-Token")
+		api.traceparent = r.Header.Get("Traceparent")
 		w.Header().Set("Content-Type", "application/json")
 		if errorType != "" {
 			w.Header().Set("X-Amzn-Errortype", errorType)
@@ -611,4 +619,32 @@ func TestMailFrom(t *testing.T) {
 
 		assert.Error(t, err)
 	})
+}
+
+func TestSendTracesAndPropagatesTheSDKCall(t *testing.T) {
+	testhelper.IsolateOtel(t)
+	recorder := tracetest.NewSpanRecorder()
+	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+	otel.SetTracerProvider(tp)
+	otel.SetTextMapPropagator(propagation.TraceContext{})
+	ctx, parent := tp.Tracer("test").Start(t.Context(), "send system email")
+	t.Cleanup(func() { parent.End() })
+
+	api := newSESAPI(t, http.StatusOK, okBody)
+	_, err := build(t, api.srv.URL).Send(ctx, messaging.EmailMessage{
+		Unsigned: true,
+		To:       "rcpt@example.com",
+		Subject:  "Hello",
+		Text:     "plain body",
+	})
+	require.NoError(t, err)
+
+	remote := trace.SpanContextFromContext(propagation.TraceContext{}.Extract(ctx, propagation.MapCarrier{"traceparent": api.traceparent}))
+	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
+		return span.SpanContext().WithRemote(true).Equal(remote)
+	})
+	require.True(t, ok, "the received traceparent identifies a completed client span")
+	assert.Contains(t, span.Name(), "SendEmail")
+	assert.Equal(t, trace.SpanKindClient, span.SpanKind())
+	assert.Equal(t, parent.SpanContext(), span.Parent())
 }

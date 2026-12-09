@@ -21,6 +21,7 @@ import (
 
 	"github.com/aws/smithy-go"
 	"github.com/samber/lo"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/retry"
@@ -350,5 +351,6 @@ func (s *sender) client() *sesv2.Client {
 	if s.cfg.Endpoint != "" {
 		opts.BaseEndpoint = aws.String(s.cfg.Endpoint)
 	}
+	otelaws.AppendMiddlewares(&opts.APIOptions)
 	return sesv2.New(opts)
 }

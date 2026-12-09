@@ -36,8 +36,10 @@ collector does the rest.
   river's). The span carries the statement text, never its arguments.
 - **Outbound calls have spans and client metrics**: every outbound `http.Client` goes through
   `otelhttp`'s transport, and the AWS SDK client of the system email provider through the SDK's
-  OpenTelemetry middleware. Sensitive URL parameters are redacted by the instrumentation's own
-  default, not by a redactor of ours.
+  OpenTelemetry middleware. The instrumentation redacts its known sensitive query keys by default.
+  For clients whose URLs can carry credentials in paths or other query parameters (webhooks,
+  Telegram and signed release downloads), client spans omit the full URL and free-form error
+  descriptions.
 - **A recovered panic is recorded on its span**: status Error and an `exception` event with the
   stack, besides the log line it already has.
 - **What stays out**: process metrics (CPU, memory, descriptors) are the orchestrator's to report;
