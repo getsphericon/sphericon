@@ -99,7 +99,7 @@ test('adding a Passkey passes the options to the authenticator and finishes with
 
 // The server reads the name only once the authenticator has made the key: a blank one would cost
 // the ceremony for a key it never stores.
-test('a blank name starts no registration', async () => {
+test('a blank name, or one of spaces, starts no registration', async () => {
   serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
   let begun = false
   worker.use(
@@ -113,7 +113,13 @@ test('a blank name starts no registration', async () => {
   await screen.getByRole('button', { name: 'Add passkey' }).click()
   await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Continue' }).click()
+  await expect
+    .element(screen.getByLabelText(/^Name this passkey/))
+    .toHaveAccessibleDescription('This field is required')
 
+  // The server trims the name: spaces alone are no name either.
+  await screen.getByLabelText(/^Name this passkey/).fill('   ')
+  await screen.getByRole('button', { name: 'Continue' }).click()
   await expect
     .element(screen.getByLabelText(/^Name this passkey/))
     .toHaveAccessibleDescription('This field is required')

@@ -51,11 +51,11 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: '', currentPassword: '' },
-    // A blank name is refused here: the server reads it only once the authenticator has made the
-    // key, which it would then not store.
+    // A blank name (spaces too, which the server trims) is refused here: the server reads it only
+    // once the authenticator has made the key, which it would then not store.
     validators: {
       onChange: zSitePasskeyRegistrationInput.pick({ name: true, currentPassword: true }).extend({
-        name: zSitePasskeyRegistrationInput.shape.name.min(1),
+        name: zSitePasskeyRegistrationInput.shape.name.trim().min(1),
         currentPassword: proofPassword(
           zSitePasskeyRegistrationInput.shape.currentPassword,
           passwordless,

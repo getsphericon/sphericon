@@ -70,9 +70,11 @@ test("the server's refusal of the new password shows under it", async () => {
   )
   const { screen } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
-  await fill(screen, '', '')
+  await fill(screen, '1', '1')
 
   await expect
     .element(screen.getByLabelText(/^New password/))
     .toHaveAccessibleDescription('Use at least 8 characters.')
+  await expect.element(screen.getByLabelText(/^New password/)).toHaveValue('1')
+  await expect.element(screen.getByLabelText(/^Confirm new password/)).toHaveValue('1')
 })

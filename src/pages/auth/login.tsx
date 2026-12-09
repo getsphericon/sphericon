@@ -84,9 +84,13 @@ export function LoginPage() {
   const signinEmail = useLocation({ select: (location) => location.state.signinEmail })
   const form = useAppForm({
     defaultValues: { email: signinEmail ?? '', password: '' },
-    // A blank password is refused here, not sent: a refused login counts against the throttle.
+    // A blank address or password is refused here, not sent: a refused login counts against the
+    // throttle, which keeps no attempt without an address.
     validators: {
-      onChange: zSiteLoginInput.extend({ password: zSiteLoginInput.shape.password.min(1) }),
+      onChange: zSiteLoginInput.extend({
+        email: zSiteLoginInput.shape.email.min(1),
+        password: zSiteLoginInput.shape.password.min(1),
+      }),
     },
     onSubmit: ({ value }) => signIn(value),
   })

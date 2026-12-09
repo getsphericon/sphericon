@@ -85,6 +85,25 @@ test('does not send a password when the confirmation differs', async () => {
   expect(bodies).toEqual([{ token: 'tok-v' }])
 })
 
+// The password is asked for on this screen: sent blank, the server would only ask for it again.
+test('does not send a blank password once one is asked for', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteAuthVerifyEmail(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(428, { detail: 'set a password' })
+    }),
+  )
+  const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
+
+  await screen.getByRole('button', { name: 'Set password' }).click()
+
+  await expect
+    .element(screen.getByLabelText(/^Password/))
+    .toHaveAccessibleDescription('This field is required')
+  expect(bodies).toEqual([{ token: 'tok-v' }])
+})
+
 test('shows the invalid-link message with a sign-in link when the link is rejected', async () => {
   worker.use(
     handleSiteAuthVerifyEmail(() =>

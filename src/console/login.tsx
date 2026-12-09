@@ -38,9 +38,13 @@ export function ConsoleLoginPage() {
 
   const form = useAppForm({
     defaultValues: { email: '', password: '' },
-    // A blank password is refused here, not sent: a refused login counts against the throttle.
+    // A blank address or password is refused here, not sent: a refused login counts against the
+    // throttle, which keeps no attempt without an address.
     validators: {
-      onChange: zStaffLoginInput.extend({ password: zStaffLoginInput.shape.password.min(1) }),
+      onChange: zStaffLoginInput.extend({
+        email: zStaffLoginInput.shape.email.min(1),
+        password: zStaffLoginInput.shape.password.min(1),
+      }),
     },
     onSubmit: ({ value }) => logIn(value),
   })

@@ -4,6 +4,7 @@ import { Navigate, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -17,6 +18,7 @@ import {
   siteAuthVerifyEmailMutationKey,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { siteAuthVerifyEmail } from '../../generated/site/sdk.gen.ts'
+import { zSiteVerifyEmailInput } from '../../generated/site/zod.gen.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
@@ -78,13 +80,21 @@ function PasswordForm({ token }: { token: string }) {
 
   // The confirmation is the form's own: the request takes the password once. It is checked with
   // the form, so a change of the password checks it again and leaves the password's own error.
+  // The password is asked for here, so a blank one is refused: the server would answer that it
+  // needs one, which no field shows.
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
     validators: {
-      onChange: ({ value }) =>
-        value.confirm === value.password
-          ? undefined
-          : { fields: { confirm: t(($) => $.verifyEmail.mismatch) } },
+      onChange: z
+        .object({
+          password: zSiteVerifyEmailInput.shape.password.unwrap().min(1),
+          confirm: z.string(),
+        })
+        .refine((values) => values.confirm === values.password, {
+          path: ['confirm'],
+          message: t(($) => $.verifyEmail.mismatch),
+          when: () => true,
+        }),
     },
     onSubmit: ({ value }) => save(value.password),
   })

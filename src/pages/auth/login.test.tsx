@@ -181,6 +181,21 @@ test('a login with an empty password shows it as required and sends nothing', as
   expect(bodies).toEqual([])
 })
 
+// The throttle keeps no attempt without an address: an empty one stops the login on the page too.
+test('a login with an empty address shows it as required and sends nothing', async () => {
+  const bodies: unknown[] = []
+  worker.use(handleSiteAuthLogin(recording(bodies, { outcome: 'session' })))
+  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+
+  await screen.getByLabelText(/^Password/).fill('secret')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+
+  await expect
+    .element(screen.getByLabelText(/^Email/))
+    .toHaveAccessibleDescription('This field is required')
+  expect(bodies).toEqual([])
+})
+
 test('an empty code shows as required on the second step and sends nothing', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(
