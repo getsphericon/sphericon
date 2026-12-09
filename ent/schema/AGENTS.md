@@ -88,7 +88,7 @@
   `providers.Provider.Channel`). A schema declares no `entsql.Check` or `Checks`, and a migration
   adds no CHECK; river's tables keep their own.
 - `mise run db:reset` / `db:reset-test` to rebuild local DBs. A database made before the history
-  collapse (`20261122015507_init.sql` holds the whole app schema, river's tables stay their own
+  collapse (the `*_init.sql` file holds the whole app schema, river's tables stay their own
   migrations) needs a `db:reset`: the guard refuses it, since its Major is older than the first of
   `db.Majors` (ADR 0033). The project is greenfield, so the next collapse is the same: one
   `History-Collapse:` line, the init diffed again by `mise run db:generate init` from the river

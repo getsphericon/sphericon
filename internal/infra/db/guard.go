@@ -33,9 +33,8 @@ type Major struct {
 // the Floor of Major N+1. The first is where this binary's migrations begin: a database of an
 // older Major has no migration to it, and the guard refuses it.
 var Majors = []Major{
-	// The migration history collapsed into one init (ADR 0047): no database of Majors 1 to 3 is
-	// migrated. The floor is the last release before the collapse.
-	{Major: 4, Floor: "v0.7.0"},
+	// The floor is the last release before the history collapse (ADR 0047).
+	{Major: 5, Floor: "v0.9.0"},
 }
 
 // SchemaState is the state row: the database's Major and the oldest release that still runs

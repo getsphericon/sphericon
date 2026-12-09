@@ -175,16 +175,15 @@ func TestGuardRefusesADatabaseOfAMajorBeforeTheTableAndNamesANewDatabase(t *test
 	assert.Equal(t, db.SchemaState{Major: 2, Floor: "v0.4.7"}, held)
 }
 
-// A database a release before the collapse left (Major 3, the typed Conditions on main before it)
-// is refused by this binary's own table, even one Major behind with auto-migrate on.
+// The binary refuses the previous baseline even with auto-migrate on.
 func TestGuardRefusesADatabaseFromBeforeTheCollapse(t *testing.T) {
-	sqlDB := migratedAt(t, 3, "v0.7.0")
+	sqlDB := migratedAt(t, 4, "v0.7.0")
 
-	err := db.Guard{Build: guard("v0.8.0", true).Build, AutoMigrate: true}.Check(t.Context(), sqlDB)
+	err := db.Guard{Build: buildinfo.Info{Version: "dev"}, AutoMigrate: true}.Check(t.Context(), sqlDB)
 
 	var refusal *db.RefusalError
 	require.ErrorAs(t, err, &refusal)
-	assert.Contains(t, err.Error(), "it is at Major 3")
+	assert.Contains(t, err.Error(), "it is at Major 4, and this binary's migrations begin at Major 5")
 }
 
 // A database from before the state table (the releases before it, v0.1.x) holds the app's tables
