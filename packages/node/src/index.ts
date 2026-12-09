@@ -3,7 +3,7 @@ import { client } from './generated/external/client.gen.ts'
 export * from './generated/external/index.ts'
 
 export interface SphericonConfig {
-  /** Origin of the external API, e.g. `https://api.sphericon.localhost` (no trailing path). */
+  /** Base URL of the external API, e.g. `https://sphericon.example.com/api`. */
   baseUrl: string
   /** An API token of the Workspace, sent as `Authorization: Bearer <token>`. */
   token: string

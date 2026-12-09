@@ -1,0 +1,71 @@
+# @sphericon/node
+
+A typed client of Sphericon's external API (`/api`) for your server: upsert contacts, record
+events, send transactional email and everything else the API offers. Every function is generated
+from the OpenAPI document of the API, so its names and types follow the contract.
+
+The package is not published to npm yet; take it from this repository. It ships TypeScript source,
+so run it through a bundler or a runtime that runs TypeScript from dependencies (tsx, Bun, Deno).
+Node's own type stripping skips files under `node_modules`.
+
+## Set it up
+
+Create an API token in the workspace's **Settings → Developers** with the scopes your server needs,
+such as `contacts:write` and `events:write`. Keep it on the server. Then point the client at your
+instance once, at startup:
+
+```ts
+import { configure } from '@sphericon/node'
+
+configure({
+  baseUrl: 'https://sphericon.example.com/api',
+  token: process.env.SPHERICON_TOKEN!,
+})
+```
+
+## Call the API
+
+Each operation of the API is one function named after it: `contactsBatchUpsert`, `eventsCreate`,
+`emailsSend`, `segmentsList` and so on. A call returns `{ data, error, response }`; pass
+`throwOnError: true` to get an exception instead of `error`.
+
+```ts
+import { contactsBatchUpsert, contactsList, eventsCreate } from '@sphericon/node'
+
+await contactsBatchUpsert({
+  body: { contacts: [{ email: 'ada@example.com', subjectId: 'user_42', firstName: 'Ada' }] },
+  throwOnError: true,
+})
+
+await eventsCreate({
+  body: {
+    events: [
+      {
+        action: 'Order Completed',
+        subjectId: 'user_42',
+        properties: { order_id: '1001', total: 27.5, currency: 'USD' },
+      },
+    ],
+  },
+  throwOnError: true,
+})
+
+const { data, error } = await contactsList({ query: { page: 1, pageSize: 50 } })
+```
+
+An error is an RFC 7807 problem (`status`, `title`, `detail`). The request and response types of
+every operation are exported too, such as `ContactsBatchUpsertData` and `EventsCreateResponses`.
+
+## Reference
+
+- [API guide](https://getsphericon.com/docs/guide/api): tokens and scopes, ids, pagination,
+  batches, errors.
+- [API reference](https://getsphericon.com/docs/api/): every operation, its parameters and its
+  answers. The function of an operation is named after its `operationId`.
+- [Tracking guide](https://getsphericon.com/docs/guide/tracking): server-side events, backfill, orders
+  and revenue.
+
+## Working on the package
+
+`src/generated/` is generated from `openapi/external.openapi.json` by `mise run generate`; never
+edit it by hand. `src/index.ts`, with `configure`, is the only hand-written file.

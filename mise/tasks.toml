@@ -687,12 +687,17 @@ run = "go run ./tools/scopegen"
 description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (internal/kernel/bounds) and the tracker's bounds.gen.ts"
 run = "go run ./tools/boundgen"
 
+["generate:sdkdoc"]
+description = "packages/analytics/src/index.ts (its doc comments) -> packages/analytics/api.typedoc.json, the TypeDoc reference of the browser SDK that the documentation site renders"
+dir = "packages/analytics"
+run = "pnpm exec typedoc"
+
 ["generate:addresslists"]
 description = "github.com/AfterShip/email-verifier at the version go.mod pins (its disposable domains and role accounts) -> Go (internal/kernel/addresscheck/lists_gen.go, so the binary does not link the library's init)"
 run = "go run ./tools/addresslistgen"
 
 [generate]
-description = "Full cycle: backend i18n ids -> typespec -> openapi -> route tree -> page links -> scope tables and bounds -> backend -> test mocks -> fixture catalog -> address lists -> configuration reference -> frontend (clients, route tree) -> i18n types -> format"
+description = "Full cycle: backend i18n ids -> typespec -> openapi -> route tree -> page links -> scope tables and bounds -> backend -> test mocks -> fixture catalog -> address lists -> configuration reference -> browser SDK reference -> frontend (clients, route tree) -> i18n types -> format"
 run = [
   # First: it reads only en.json, and every later step that loads Go packages (goverter, moq) needs
   # the message ids (`i18n.Errors…`) the code already names.
@@ -710,6 +715,7 @@ run = [
   { task = "generate:fixtures" },
   { task = "generate:addresslists" },
   { task = "generate:configdoc" },
+  { task = "generate:sdkdoc" },
   { task = "fix" },
 ]
 

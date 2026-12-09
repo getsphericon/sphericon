@@ -12,7 +12,12 @@ import {
   collectLinkIdentitiesCreate,
   collectTelegramStartLinksCreate,
 } from './generated/collect/sdk.gen.ts'
-import type { CollectEventInput, CollectIdentifyInput } from './generated/collect/types.gen.ts'
+import type {
+  CollectEventInput,
+  CollectIdentifyInput,
+  EmailAddress,
+  JsonObject,
+} from './generated/collect/types.gen.ts'
 
 const VISITOR_COOKIE_NAME = 'om_vid'
 const FLUSH_DELAY_MS = 200
@@ -27,15 +32,27 @@ const RETRY_MAX_MS = 60_000
 // and every exported entry point below short-circuits to a no-op on the server.
 const isBrowser = typeof window !== 'undefined'
 
+/** Where the tracker sends: the Workspace's collect key and the host that serves its tracking. */
 export interface TrackerConfig {
+  /** The Workspace's collect key, from **Settings → Tracking**. It is public: it sits in the page. */
   collectKey: string
+  /**
+   * The origin the tracker sends to, without `/collect`: the Workspace's Tracking domain while it
+   * serves, the instance's origin otherwise, e.g. `https://sphericon.example.com`.
+   */
   baseUrl: string
 }
 
 // Public payload shapes are derived from the generated collect contract;
 // visitorId and the browser's context are supplied internally, so consumers never pass them.
-type IdentifyInput = Omit<CollectIdentifyInput, 'visitorId' | 'context'>
-type EventProperties = CollectEventInput['properties']
+
+/** Who the visitor is: the alias keys, the traits and an optional Identity token. */
+// An interface rather than an alias of the Omit, so the reference lists its fields and their
+// descriptions, which come from the collect contract.
+export interface IdentifyInput extends Omit<CollectIdentifyInput, 'visitorId' | 'context'> {}
+/** The properties of a tracked event: any JSON object, kept as sent. */
+export type EventProperties = JsonObject | null
+export type { EmailAddress, JsonObject }
 
 type QueueCommand =
   | ['init', Partial<TrackerConfig>]
@@ -298,6 +315,14 @@ function createQueueApi(initial: QueueCommand[]): QueueApi {
   return Object.assign(initial, { push })
 }
 
+/**
+ * Starts the tracker in this page: gives the browser a visitor id, sends the events queued on
+ * `window._omq` and those an earlier page could not send. A later call does nothing, and so does a
+ * call on the server.
+ *
+ * @param config Where to send. Without it the tracker takes the `init` command queued on
+ * `window._omq`, and without that it does not start.
+ */
 export function initTracking(config?: TrackerConfig): void {
   const current = delivery.getSnapshot().context.runtime
   if (!isBrowser || current) {
@@ -394,6 +419,13 @@ function presentLinkIdentityOnInteraction(): void {
 // has none.
 let identityToken: string | null = null
 
+/**
+ * Tells Sphericon who the visitor is: binds the visitor to the contact its keys name and writes its
+ * traits. Without an Identity token it is a claim, which fills only what the contact lacks; with
+ * one your server signed it is proven. Called before {@link initTracking}, it waits in the queue.
+ *
+ * A failed identify is dropped, not retried: the returned promise always resolves.
+ */
 export async function identify(payload: IdentifyInput): Promise<void> {
   identityToken = payload.identityToken ?? identityToken
   const runtime = delivery.getSnapshot().context.runtime
@@ -422,11 +454,12 @@ export async function identify(payload: IdentifyInput): Promise<void> {
   }).catch(() => undefined)
 }
 
-// reset is what a site calls when the person signs out: the browser forgets the Identity token of
-// the page's latest identify, so a chat started next is not theirs (ADR 0171), and the Link identity
-// token of the page not yet presented (ADR 0160), and starts a visitor
-// of its own, so what the next person does here is not stitched onto them. Events queued before it
-// keep the visitor they were made for.
+/**
+ * Call it when the person signs out. The browser forgets the Identity token of the page's latest
+ * identify, so a chat started next is not theirs, and the Link identity token of the page not yet
+ * presented, and starts a visitor of its own, so what the next person does here is not stitched
+ * onto them. Events queued before it keep the visitor they were made for.
+ */
 export function reset(): void {
   identityToken = null
   linkIdentityToken = null
@@ -442,11 +475,14 @@ export function reset(): void {
   delivery.send({ type: 'reset', visitorId: newVisitorId() })
 }
 
-// A Telegram start link for the current visitor, for a "Get updates in Telegram" button the site
-// draws: whoever presses Start in the bot with it binds their chat to this browser, which reaches no
-// contact until a proven identify hands it over, or, after a proven identify on this page, to the
-// person the Identity token proves (ADR 0171). null when there is nothing to link to: the
-// tracker is not started, the workspace has no enabled default Telegram bot, or the call failed.
+/**
+ * A Telegram start link for the current visitor, for a "Get updates in Telegram" button the site
+ * draws. Whoever presses Start in the bot with it binds their chat to this browser; after a proven
+ * {@link identify} on this page, to the person its Identity token proves.
+ *
+ * @returns The link, or `null` when there is nothing to link to: the tracker is not started, the
+ * Workspace has no enabled default Telegram bot, or the call failed.
+ */
 export async function telegramStartLink(): Promise<string | null> {
   const runtime = delivery.getSnapshot().context.runtime
   if (!runtime) {
@@ -474,6 +510,15 @@ function browserContext(): NonNullable<CollectIdentifyInput['context']> {
   }
 }
 
+/**
+ * Records something the visitor did. The event is queued and sent in a batch shortly after, and
+ * when the page is hidden; an event the instance could not take is kept and sent again later.
+ * Called before {@link initTracking}, it waits in the queue.
+ *
+ * @param action The event's name, e.g. `viewed_pricing`. Names starting with `email.`,
+ * `marketing.` or `contact.` belong to Sphericon and are refused.
+ * @param properties Any JSON object, kept as sent.
+ */
 export function track(action: string, properties?: EventProperties): void {
   const runtime = delivery.getSnapshot().context.runtime
   if (!runtime) {
@@ -497,6 +542,9 @@ export function track(action: string, properties?: EventProperties): void {
   })
 }
 
+/**
+ * Records a `page.view`. Call it when the page loads and on every navigation of a single-page app.
+ */
 export function trackPageView(input: {
   path: string
   url: string
