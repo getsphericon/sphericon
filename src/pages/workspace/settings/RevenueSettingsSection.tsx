@@ -73,7 +73,7 @@ function RevenueForm({
             <form.AppField name="reportingCurrency">
               {(field) => (
                 <field.SelectField
-                  label={t(($) => $.settings.revenue.currencyLabel)}
+                  aria-label={t(($) => $.settings.revenue.currencyLabel)}
                   description={t(($) => $.settings.revenue.currencyDescription)}
                   placeholder={t(($) => $.settings.revenue.currencyPlaceholder)}
                   data={CURRENCIES}
@@ -86,7 +86,7 @@ function RevenueForm({
             <form.AppField name="attributionWindowDays">
               {(field) => (
                 <field.NumberField
-                  label={t(($) => $.settings.revenue.windowLabel)}
+                  aria-label={t(($) => $.settings.revenue.windowLabel)}
                   description={t(($) => $.settings.revenue.windowDescription)}
                   min={WINDOW_DAYS.min}
                   max={WINDOW_DAYS.max}

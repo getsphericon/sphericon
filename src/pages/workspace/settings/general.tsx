@@ -94,8 +94,8 @@ function WorkspaceForm({
             <form.AppField name="name">
               {(field) => (
                 <field.TextField
-                  label={t(($) => $.settings.nameLabel)}
-                  withAsterisk
+                  aria-label={t(($) => $.settings.nameLabel)}
+                  aria-required
                   data-autofocus
                 />
               )}
@@ -143,7 +143,7 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
           <form.AppField name="timezone">
             {(field) => (
               <field.SelectField
-                label={t(($) => $.settings.timezoneLabel)}
+                aria-label={t(($) => $.settings.timezoneLabel)}
                 description={t(($) => $.settings.timezoneDescription)}
                 data={TIME_ZONES}
                 searchable
