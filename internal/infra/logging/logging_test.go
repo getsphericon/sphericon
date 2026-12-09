@@ -55,7 +55,7 @@ func TestALineLoggedWithAContextCarriesItsRequestAndCorrelationIDs(t *testing.T)
 	require.Equal(t, map[string]any{"attempt": float64(2)}, got[1]["job"])
 }
 
-// A line logged outside any request or chain of domain events carries neither id.
+// A line logged outside a request, event chain or span carries no context IDs.
 func TestALineLoggedWithoutIDsCarriesNone(t *testing.T) {
 	buf := installed(t)
 
@@ -68,5 +68,7 @@ func TestALineLoggedWithoutIDsCarriesNone(t *testing.T) {
 	for _, rec := range got {
 		require.NotContains(t, rec, "request_id")
 		require.NotContains(t, rec, "correlation_id")
+		require.NotContains(t, rec, "trace_id")
+		require.NotContains(t, rec, "span_id")
 	}
 }
