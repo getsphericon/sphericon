@@ -2602,16 +2602,16 @@ export default interface Resources {
       "conditionLabel": "Condition",
       "conditionText": {
         "and": "and",
-        "atLeast": "{{event}} at least once" | "{{event}} at least {{count}} times",
-        "atMost": "{{event}} at most once" | "{{event}} at most {{count}} times",
+        "atLeast": "{{event}} at least once" | "{{event}} at least {{count, number}} times",
+        "atMost": "{{event}} at most once" | "{{event}} at most {{count, number}} times",
         "doesNotHaveTag": "Does not have tag \"{{name}}\"",
         "hasTag": "Has tag \"{{name}}\"",
-        "inLastDays": "{{test}} in the last day" | "{{test}} in the last {{count}} days",
+        "inLastDays": "{{test}} in the last day" | "{{test}} in the last {{count, number}} days",
         "never": "{{event}} never",
         "not": "not ({{condition}})",
         "or": "or",
         "where": "{{test}}, where {{filter}}",
-        "withinLast": "{{subject}} within the last day" | "{{subject}} within the last {{count}} days"
+        "withinLast": "{{subject}} within the last day" | "{{subject}} within the last {{count, number}} days"
       },
       "createTitle": "New segment",
       "didEvent": "Did \"{{action}}\"",
