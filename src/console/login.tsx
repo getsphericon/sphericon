@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
@@ -17,6 +18,7 @@ import type {
   StaffLoginInput,
   StaffLoginResult,
 } from '../generated/staff/types.gen.ts'
+import { zStaffLoginInput, zStaffSecondFactorInput } from '../generated/staff/zod.gen.ts'
 import { useApiErrorMessage } from '../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../hooks/useNotify.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
@@ -36,11 +38,20 @@ export function ConsoleLoginPage() {
 
   const form = useAppForm({
     defaultValues: { email: '', password: '' },
+    // A blank address or password is refused here, not sent: a refused login counts against the
+    // throttle, which keeps no attempt without an address.
+    validators: {
+      onChange: zStaffLoginInput.extend({
+        email: zStaffLoginInput.shape.email.min(1),
+        password: zStaffLoginInput.shape.password.min(1),
+      }),
+    },
     onSubmit: ({ value }) => logIn(value),
   })
   const [step, setStep] = useState<CodeStep | null>(null)
   const codeForm = useAppForm({
     defaultValues: { code: '' },
+    validators: { onChange: z.object({ code: zStaffSecondFactorInput.shape.code.min(1) }) },
     onSubmit: ({ value }) => verify(value.code),
   })
 

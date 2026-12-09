@@ -23,6 +23,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { sitePasskeyLoginBegin, sitePasskeyLoginFinish } from '../../generated/site/sdk.gen.ts'
 import type { SiteLoginInput, SiteLoginResult } from '../../generated/site/types.gen.ts'
+import { zSiteLoginInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -83,6 +84,14 @@ export function LoginPage() {
   const signinEmail = useLocation({ select: (location) => location.state.signinEmail })
   const form = useAppForm({
     defaultValues: { email: signinEmail ?? '', password: '' },
+    // A blank address or password is refused here, not sent: a refused login counts against the
+    // throttle, which keeps no attempt without an address.
+    validators: {
+      onChange: zSiteLoginInput.extend({
+        email: zSiteLoginInput.shape.email.min(1),
+        password: zSiteLoginInput.shape.password.min(1),
+      }),
+    },
     onSubmit: ({ value }) => signIn(value),
   })
   // Set when the login was refused because the address is not proven yet (ADR 0030):

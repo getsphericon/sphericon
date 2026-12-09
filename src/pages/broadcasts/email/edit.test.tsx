@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browserPage } from 'vitest/browser'
+import { page as browserPage, userEvent } from 'vitest/browser'
 
 import {
   handleSiteBroadcastsList,
@@ -1012,4 +1012,27 @@ test('an SMS broadcast at the email edit path shows the not-found page', async (
 
   await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   await expectAccessible()
+})
+
+// The contract's address is checked by the browser email input's rule (noValidate leaves it to the
+// form's schema).
+test('a test send to an address the browser refuses shows its error and sends nothing', async () => {
+  const bodies: unknown[] = []
+  serveDraft()
+  worker.use(
+    handleSiteEmailBroadcastsTestSend(
+      recording(bodies, { from: 'noreply@sphericon.test', captured: false }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await openTestSend(screen)
+  await screen.getByLabelText('Send a test to').fill('user@foo-.example')
+  // Enter submits from the field: the error under it grows the dropdown, which moves its button.
+  await userEvent.keyboard('{Enter}')
+
+  await expect
+    .element(screen.getByLabelText('Send a test to'))
+    .toHaveAccessibleDescription('Invalid email address')
+  expect(bodies).toEqual([])
 })

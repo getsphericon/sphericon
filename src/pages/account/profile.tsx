@@ -16,6 +16,7 @@ import {
   siteUserUpdateMeMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
+import { zSiteEmailChangeInput, zSiteUpdateMeInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { resolveLocale } from '../../i18n.ts'
@@ -25,6 +26,7 @@ import { regionalFormatOptions } from '../../utils/regionalFormats.ts'
 import { DeleteUserSection } from './DeleteUserForm.tsx'
 import { FormActions } from './FormActions.tsx'
 import { OptionalConsentsSection } from './OptionalConsentsSection.tsx'
+import { proofPassword } from './proofPassword.ts'
 
 // The part of the User the profile form edits, as it is read and as the update takes it. An empty
 // time zone follows the browser (ADR 0068), and an empty Regional format follows the Instance's
@@ -111,6 +113,15 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '' },
+    // A blank new password is refused here: the update reads it as no change, and the form would
+    // say the password changed. A blank current one is the server's to refuse before any proof,
+    // so it costs nothing.
+    validators: {
+      onChange: zSiteUpdateMeInput
+        .pick({ currentPassword: true, newPassword: true })
+        .required()
+        .extend({ newPassword: zSiteUpdateMeInput.shape.newPassword.unwrap().min(1) }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const updateMutation = useResourceMutation({
@@ -154,6 +165,11 @@ function EmailForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { newEmail: '', currentPassword: '' },
+    validators: {
+      onChange: zSiteEmailChangeInput.extend({
+        currentPassword: proofPassword(zSiteEmailChangeInput.shape.currentPassword, false),
+      }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const changeMutation = useResourceMutation({

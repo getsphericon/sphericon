@@ -270,3 +270,44 @@ test('shows the refusal of a required acceptance under its box', async () => {
   const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
   await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
 })
+
+// The contract's address is checked by the browser email input's rule (openapi-ts.config.ts): a
+// label may not end in a hyphen, and a punycode domain passes, as the server takes it.
+test('an address the browser refuses shows its error and signs nobody up', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteAuthSignUp(async ({ request }) => {
+      bodies.push(await request.json())
+      return new HttpResponse(null, { status: 202 })
+    }),
+  )
+  const { screen } = await renderWithRouter(<SignUpPage />)
+  await screen.getByLabelText(/^Name/).fill('Ada Lovelace')
+  await screen.getByLabelText(/^Email/).fill('user@foo-.example')
+  await screen.getByLabelText(/^Password/).fill('correct horse battery')
+  await screen.getByLabelText(/^Confirm password/).fill('correct horse battery')
+  await screen.getByRole('button', { name: 'Sign up' }).click()
+
+  await expect
+    .element(screen.getByLabelText(/^Email/))
+    .toHaveAccessibleDescription('Invalid email address')
+  expect(bodies).toEqual([])
+})
+
+test('an address with a punycode domain signs up', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteAuthSignUp(async ({ request }) => {
+      bodies.push(await request.json())
+      return new HttpResponse(null, { status: 202 })
+    }),
+  )
+  const { screen } = await renderWithRouter(<SignUpPage />)
+  await screen.getByLabelText(/^Name/).fill('Ada Lovelace')
+  await screen.getByLabelText(/^Email/).fill('user@xn--e1afmkfd.xn--p1ai')
+  await screen.getByLabelText(/^Password/).fill('correct horse battery')
+  await screen.getByLabelText(/^Confirm password/).fill('correct horse battery')
+  await screen.getByRole('button', { name: 'Sign up' }).click()
+
+  await expect.poll(() => bodies).toMatchObject([{ email: 'user@xn--e1afmkfd.xn--p1ai' }])
+})

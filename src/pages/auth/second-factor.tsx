@@ -2,12 +2,14 @@ import { Anchor, Button, Group, Stack, Text } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useLocation, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthSecondFactorMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { zSiteLoginSecondFactorInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
@@ -27,6 +29,7 @@ export function SecondFactorPage() {
   const challenge = providerChallenge ?? secondFactorChallenge
   const codeForm = useAppForm({
     defaultValues: { code: '' },
+    validators: { onChange: z.object({ code: zSiteLoginSecondFactorInput.shape.code.min(1) }) },
     onSubmit: ({ value }) => submitCode(value.code),
   })
   const signedIn = async () =>

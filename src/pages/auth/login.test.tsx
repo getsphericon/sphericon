@@ -166,6 +166,51 @@ test('shows how long to wait when login is rate limited', async () => {
   await expect.element(screen.getByText(/Try again in 2 minutes/)).toBeInTheDocument()
 })
 
+// An empty password stops the login on the page: a refused login counts against the throttle.
+test('a login with an empty password shows it as required and sends nothing', async () => {
+  const bodies: unknown[] = []
+  worker.use(handleSiteAuthLogin(recording(bodies, { outcome: 'session' })))
+  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+
+  await screen.getByLabelText(/^Email/).fill('user@example.com')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+
+  await expect
+    .element(screen.getByLabelText(/^Password/))
+    .toHaveAccessibleDescription('This field is required')
+  expect(bodies).toEqual([])
+})
+
+// The throttle keeps no attempt without an address: an empty one stops the login on the page too.
+test('a login with an empty address shows it as required and sends nothing', async () => {
+  const bodies: unknown[] = []
+  worker.use(handleSiteAuthLogin(recording(bodies, { outcome: 'session' })))
+  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+
+  await screen.getByLabelText(/^Password/).fill('secret')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+
+  await expect
+    .element(screen.getByLabelText(/^Email/))
+    .toHaveAccessibleDescription('This field is required')
+  expect(bodies).toEqual([])
+})
+
+test('an empty code shows as required on the second step and sends nothing', async () => {
+  const secondStepBodies: unknown[] = []
+  worker.use(
+    handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
+    handleSiteAuthSecondFactor(recording(secondStepBodies, { outcome: 'session' })),
+  )
+  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+  await signInWithPassword(screen)
+
+  await screen.getByRole('button', { name: 'Verify' }).click()
+
+  await expect.element(screen.getByText('This field is required')).toBeVisible()
+  expect(secondStepBodies).toEqual([])
+})
+
 test('asks for the second step only when the login answers with a challenge', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(

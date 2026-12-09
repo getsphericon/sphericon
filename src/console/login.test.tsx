@@ -76,6 +76,27 @@ test('a wrong password shows the error and stays on the password step', async ()
   expect(router.state.location.pathname).toBe(START)
 })
 
+// A refused login counts against the throttle, which keeps no attempt without an address.
+test('a login with an empty address or password shows it as required and sends nothing', async () => {
+  const bodies: unknown[] = []
+  worker.use(handleStaffAuthLogin(recording(bodies, { outcome: 'challenge', challenge: 'signed' })))
+  const { screen } = await renderWithRouter(<ConsoleLoginPage />)
+
+  await screen.getByLabelText(/^Password/).fill('secret')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+  await expect
+    .element(screen.getByLabelText(/^Email/))
+    .toHaveAccessibleDescription('This field is required')
+
+  await screen.getByLabelText(/^Email/).fill('ops@example.com')
+  await screen.getByLabelText(/^Password/).fill('')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+  await expect
+    .element(screen.getByLabelText(/^Password/))
+    .toHaveAccessibleDescription('This field is required')
+  expect(bodies).toEqual([])
+})
+
 test('a rate-limited attempt says how long to wait', async () => {
   worker.use(handleStaffAuthLogin(() => problem(429, { retryAfter: 90 })))
   const { screen } = await renderWithRouter(<ConsoleLoginPage />)

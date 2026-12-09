@@ -59,3 +59,22 @@ test('shows the API error and clears both fields on failure', async () => {
   await expect.element(screen.getByLabelText(/^Confirm new password/)).toHaveValue('')
   expect(router.state.location.pathname).toBe(mount.initialPath)
 })
+
+// The server checks the new password before the link: its refusal shows under the field, and what
+// was typed stays.
+test("the server's refusal of the new password shows under it", async () => {
+  worker.use(
+    handleSiteAuthResetPassword(() =>
+      problem(422, { errors: { password: ['Use at least 8 characters.'] } }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
+
+  await fill(screen, '1', '1')
+
+  await expect
+    .element(screen.getByLabelText(/^New password/))
+    .toHaveAccessibleDescription('Use at least 8 characters.')
+  await expect.element(screen.getByLabelText(/^New password/)).toHaveValue('1')
+  await expect.element(screen.getByLabelText(/^Confirm new password/)).toHaveValue('1')
+})

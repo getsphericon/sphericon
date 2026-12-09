@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthResetPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
@@ -43,6 +44,10 @@ export function ResetPasswordPage() {
       void navigate({ to: loginRoute.to })
     },
     onError: (error) => {
+      // A refusal of the password itself (too short) shows under it, and keeps what was typed.
+      if (showFieldErrors(form, error) === undefined) {
+        return
+      }
       form.reset()
       notify({
         outcome: 'error',

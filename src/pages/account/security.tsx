@@ -2,6 +2,7 @@ import { Alert, Badge, Button, Code, Group, QRCode, SimpleGrid, Stack, Text } fr
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -21,6 +22,12 @@ import type {
   SiteSecondFactorStartInput,
   SiteSecondFactorStatus,
 } from '../../generated/site/types.gen.ts'
+import {
+  zSiteRecoveryCodesInput,
+  zSiteSecondFactorConfirmInput,
+  zSiteSecondFactorDisableInput,
+  zSiteSecondFactorStartInput,
+} from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
@@ -28,6 +35,7 @@ import { FormActions } from './FormActions.tsx'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
 import { Passkeys } from './Passkeys.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
+import { proofPassword } from './proofPassword.ts'
 
 // RecoveryCodes shows a fresh set once: the server never returns them again.
 function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
@@ -101,6 +109,7 @@ function Enrollment({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { code: '' },
+    validators: { onChange: z.object({ code: zSiteSecondFactorConfirmInput.shape.code.min(1) }) },
     onSubmit: ({ value }) =>
       confirm.mutate({ body: { ...proof, ...value, enrollmentId: enrollment.enrollmentId } }),
   })
@@ -152,6 +161,14 @@ function SetUp({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
+    validators: {
+      onChange: zSiteSecondFactorStartInput.extend({
+        currentPassword: proofPassword(
+          zSiteSecondFactorStartInput.shape.currentPassword,
+          passwordless,
+        ),
+      }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const [started, setStarted] = useState<{
@@ -235,6 +252,11 @@ function Regenerate({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
+    validators: {
+      onChange: zSiteRecoveryCodesInput.extend({
+        currentPassword: proofPassword(zSiteRecoveryCodesInput.shape.currentPassword, passwordless),
+      }),
+    },
     onSubmit: ({ value }) => regenerate.mutate({ body: value }),
   })
 
@@ -260,6 +282,15 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '' },
+    validators: {
+      onChange: zSiteSecondFactorDisableInput.extend({
+        currentPassword: proofPassword(
+          zSiteSecondFactorDisableInput.shape.currentPassword,
+          passwordless,
+        ),
+        code: zSiteSecondFactorDisableInput.shape.code.min(1),
+      }),
+    },
     onSubmit: ({ value }) => save(value),
   })
   const disable = useResourceMutation({

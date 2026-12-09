@@ -21,6 +21,7 @@ import type {
 import { Route as teamRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -151,6 +152,34 @@ test('invites a member and reveals the invite link', async () => {
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this invite link/ }))
     .not.toBeInTheDocument()
+})
+
+// The contract takes any text as the address, and the server refuses one that is not an address:
+// the browser's bubble does not stop the Invite (noValidate), and the refusal shows under the field.
+test('an address that is not one goes to the server, whose refusal shows under it', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    ...members(),
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteInvitationsCreate(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(422, { errors: { email: ['Enter a valid email address.'] } })
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    routeMount(teamRoute, { workspaceId: workspace.id }),
+  )
+
+  await screen.getByRole('button', { name: 'Invite member' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Email/).fill('broken-address')
+  await dialog.getByRole('button', { name: 'Invite' }).click()
+
+  await expect
+    .element(dialog.getByLabelText(/^Email/))
+    .toHaveAccessibleDescription('Enter a valid email address.')
+  expect(bodies).toEqual([{ email: 'broken-address', role: 'member' }])
 })
 
 test('revokes an invitation after confirmation', async () => {

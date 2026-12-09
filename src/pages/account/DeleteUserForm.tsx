@@ -11,10 +11,12 @@ import {
   siteUserDeleteUserMutation,
   siteWorkspacesListDeletedOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { zSiteDeleteUserInput, zSiteDeleteUserLinkInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { FormActions } from './FormActions.tsx'
+import { proofPassword } from './proofPassword.ts'
 
 // SoleOwnedWindowAlert warns that a Workspace in its deletion window, whose only Owner the
 // User is, can no longer be restored once the User is gone (User deletion, ADR 0050). Nothing
@@ -47,6 +49,23 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
   const statusQuery = useQuery(siteSecondFactorGetStatusOptions())
   const form = useAppForm({
     defaultValues: { email: '', currentPassword: '', code: '' },
+    // The fields the form holds, all of them always there: the server reads a blank one as not
+    // given. A blank password or code is refused here, not sent: the password shows without a
+    // link's token, the code with a Second factor.
+    validators: {
+      onChange: zSiteDeleteUserInput
+        .pick({ email: true, currentPassword: true, code: true })
+        .required()
+        .extend({
+          currentPassword: proofPassword(
+            zSiteDeleteUserInput.shape.currentPassword,
+            token !== undefined,
+          ),
+          code: statusQuery.data?.enabled
+            ? zSiteDeleteUserInput.shape.code.unwrap().min(1)
+            : zSiteDeleteUserInput.shape.code.unwrap(),
+        }),
+    },
     onSubmit: ({ value }) => save(value),
   })
 
@@ -119,6 +138,7 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { email: '' },
+    validators: { onChange: zSiteDeleteUserLinkInput },
     onSubmit: ({ value }) => save(value),
   })
 
