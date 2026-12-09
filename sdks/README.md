@@ -94,9 +94,30 @@ $change->setFirstName(null);
 $updated = $client->updateContact($id, $change);
 ```
 
+## Ruby
+
+Use Ruby 3.3 or later. In your application's Gemfile, add the checkout as a path dependency and
+run `bundle install`.
+
+```ruby
+gem "sphericon", path: "/absolute/path/to/sdks/ruby"
+```
+
+Call `resume` to execute the request and read the typed response.
+
+```ruby
+require "sphericon"
+
+client = Sphericon.connect("https://example.com/api", ENV.fetch("SPHERICON_API_TOKEN"))
+token = client.auth.me.get.resume
+puts token.name
+```
+
+Build the gem with `gem build sphericon.gemspec` in `sdks/ruby`.
+
 ## Regeneration
 
 Run `mise run generate:sdks` from the repository root after updating the external OpenAPI
 document. The full `mise run generate` includes this step. Go uses ogen in client-only mode.
-Kiota generates Java, C#, Python and PHP. Its backing store preserves the distinction between
+Kiota generates Java, C#, Python, PHP and Ruby. Its backing store preserves the distinction between
 an omitted property and one explicitly set to null. Run `mise run test:sdks` to check the packages.

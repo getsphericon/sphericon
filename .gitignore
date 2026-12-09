@@ -129,3 +129,4 @@ mise.local.toml
 /sdks/python/build/
 /sdks/python/*.egg-info/
 /sdks/python/**/__pycache__/
+/sdks/ruby/Gemfile.lock

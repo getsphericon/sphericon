@@ -688,7 +688,7 @@ description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; f
 run = "go run ./tools/boundgen"
 
 ["generate:sdks"]
-description = "External OpenAPI -> Go, PHP, Java, C# and Python SDKs"
+description = "External OpenAPI -> Go, PHP, Java, C#, Python and Ruby SDKs"
 tools = { kiota = "1.39.0" }
 env = { KIOTA_CLI_TELEMETRY_OPTOUT = "true", KIOTA_OFFLINE_ENABLED = "true" }
 run = [
@@ -696,6 +696,7 @@ run = [
   "kiota generate -d openapi/external.openapi.json -l PHP -n 'Sphericon\\Generated' -c ApiClient -o sdks/php/generated --backing-store --clean-output",
   "kiota generate -d openapi/external.openapi.json -l Java -n com.sphericon.generated -c ApiClient -o sdks/java/src/main/java/com/sphericon/generated --backing-store --clean-output",
   "kiota generate -d openapi/external.openapi.json -l CSharp -n Sphericon.Generated -c ApiClient -o sdks/csharp/generated --backing-store --clean-output",
+  "kiota generate -d openapi/external.openapi.json -l Ruby -n Sphericon::Generated -c ApiClient -o sdks/ruby/lib/sphericon/generated --backing-store --clean-output",
   "kiota generate -d openapi/external.openapi.json -l Python -n sphericon.generated -c ApiClient -o sdks/python/sphericon/generated --backing-store --clean-output",
 ]
 
@@ -709,7 +710,22 @@ run = [
   "uv run --isolated --no-project --with ./sdks/python python -c 'from sphericon import connect'",
   "composer install --working-dir sdks/php --no-interaction --no-dev",
   "php sdks/php/tests/contacts.php",
+  { task = "test:ruby-sdk" },
 ]
+
+["test:ruby-sdk"]
+description = "Load the generated Ruby client and build its gem"
+dir = "sdks/ruby"
+tools = { ruby = "4.0.10" }
+env = { BUNDLE_PATH = "../../.cache/sdk-gems" }
+run = '''
+set -eu
+# Bundler and RubyGems must run with this Ruby even when the host has a system Ruby.
+export PATH="{{ tools.ruby.path }}/bin:$PATH"
+bundle install
+bundle exec ruby -Ilib -rsphericon -e 'Sphericon.connect("https://example.test/api", "example").auth.me'
+gem build sphericon.gemspec --output ../../.cache/sphericon.gem
+'''
 
 ["generate:sdkdoc"]
 description = "packages/analytics/src/index.ts (its doc comments) -> packages/analytics/api.typedoc.json, the TypeDoc reference of the browser SDK that the documentation site renders"

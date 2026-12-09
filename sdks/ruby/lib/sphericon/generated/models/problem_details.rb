@@ -1,0 +1,205 @@
+# frozen_string_literal: true
+
+require "microsoft_kiota_abstractions"
+
+module Sphericon
+  module Generated
+    module Models
+      # RFC 7807 Problem Details
+      class ProblemDetails < MicrosoftKiotaAbstractions::ApiError
+        include MicrosoftKiotaAbstractions::Parsable
+        include MicrosoftKiotaAbstractions::BackedModel
+        include MicrosoftKiotaAbstractions::AdditionalDataHolder
+
+        # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+        def additional_data
+          @backing_store.get("AdditionalData")
+        end
+
+        def additional_data=(value)
+          @backing_store.set("AdditionalData", value)
+        end
+
+        # Stores model information.
+        attr_accessor :backing_store
+
+        # Why the request was refused, when the client should act on it
+        def code
+          @backing_store.get("code")
+        end
+
+        def code=(value)
+          @backing_store.set("code", value)
+        end
+
+        # Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
+        def debug
+          @backing_store.get("debug")
+        end
+
+        def debug=(value)
+          @backing_store.set("debug", value)
+        end
+
+        # A human-readable explanation specific to this occurrence
+        def detail
+          @backing_store.get("detail")
+        end
+
+        def detail=(value)
+          @backing_store.set("detail", value)
+        end
+
+        # Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)
+        def errors
+          @backing_store.get("errors")
+        end
+
+        def errors=(value)
+          @backing_store.set("errors", value)
+        end
+
+        # Field validation errors
+        def fields
+          @backing_store.get("fields")
+        end
+
+        def fields=(value)
+          @backing_store.set("fields", value)
+        end
+
+        # Form-level validation error
+        def form
+          @backing_store.get("form")
+        end
+
+        def form=(value)
+          @backing_store.set("form", value)
+        end
+
+        # A URI reference that identifies the specific occurrence
+        def instance
+          @backing_store.get("instance")
+        end
+
+        def instance=(value)
+          @backing_store.set("instance", value)
+        end
+
+        # Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
+        def retry_after
+          @backing_store.get("retryAfter")
+        end
+
+        def retry_after=(value)
+          @backing_store.set("retryAfter", value)
+        end
+
+        # HTTP status code
+        def status
+          @backing_store.get("status")
+        end
+
+        def status=(value)
+          @backing_store.set("status", value)
+        end
+
+        # A short, human-readable summary of the problem type
+        def title
+          @backing_store.get("title")
+        end
+
+        def title=(value)
+          @backing_store.set("title", value)
+        end
+
+        # A URI reference that identifies the problem type
+        def type
+          @backing_store.get("type")
+        end
+
+        def type=(value)
+          @backing_store.set("type", value)
+        end
+
+        # A removal refused because live work still uses the row (a 409, ADR 0049): the rows thatuse it, never empty
+        def used_by
+          @backing_store.get("usedBy")
+        end
+
+        def used_by=(value)
+          @backing_store.set("usedBy", value)
+        end
+
+        # A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, eachhanded over or deleted first; empty when the refusal is another rule's
+        def workspaces
+          @backing_store.get("workspaces")
+        end
+
+        def workspaces=(value)
+          @backing_store.set("workspaces", value)
+        end
+
+        # Instantiates a new ProblemDetails and sets the default values.
+        # @return a void
+        def initialize
+          super
+          @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
+          @backing_store.set("AdditionalData", {})
+        end
+
+        # Creates a new instance of the appropriate class based on discriminator value
+        # @param parse_node The parse node to use to read the discriminator value and create the object
+        # @return a problem_details
+        def self.create_from_discriminator_value(parse_node)
+          raise StandardError, "parse_node cannot be null" if parse_node.nil?
+
+          ProblemDetails.new
+        end
+
+        # The deserialization information for the current model
+        # @return a i_dictionary
+        def get_field_deserializers
+          super.merge(
+            "code" => ->(n) { @backing_store.set("code", n.get_enum_value(Sphericon::Generated::Models::ProblemCode)) },
+            "debug" => ->(n) { @backing_store.set("debug", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProblemDebug.create_from_discriminator_value(pn) })) },
+            "detail" => ->(n) { @backing_store.set("detail", n.get_string_value) },
+            "errors" => ->(n) { @backing_store.set("errors", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProblemDetailsErrors.create_from_discriminator_value(pn) })) },
+            "fields" => ->(n) { @backing_store.set("fields", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProblemDetailsFields.create_from_discriminator_value(pn) })) },
+            "form" => ->(n) { @backing_store.set("form", n.get_string_value) },
+            "instance" => ->(n) { @backing_store.set("instance", n.get_string_value) },
+            "retryAfter" => ->(n) { @backing_store.set("retryAfter", n.get_number_value) },
+            "status" => ->(n) { @backing_store.set("status", n.get_number_value) },
+            "title" => ->(n) { @backing_store.set("title", n.get_string_value) },
+            "type" => ->(n) { @backing_store.set("type", n.get_string_value) },
+            "usedBy" => ->(n) { @backing_store.set("usedBy", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::UsedBy.create_from_discriminator_value(pn) })) },
+            "workspaces" => ->(n) { @backing_store.set("workspaces", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SoleOwnedWorkspace.create_from_discriminator_value(pn) })) }
+          )
+        end
+
+        # Serializes information the current object
+        # @param writer Serialization writer to use to serialize this model
+        # @return a void
+        def serialize(writer)
+          raise StandardError, "writer cannot be null" if writer.nil?
+
+          super
+          writer.write_enum_value("code", @backing_store.get("code"))
+          writer.write_object_value("debug", @backing_store.get("debug"))
+          writer.write_string_value("detail", @backing_store.get("detail"))
+          writer.write_object_value("errors", @backing_store.get("errors"))
+          writer.write_object_value("fields", @backing_store.get("fields"))
+          writer.write_string_value("form", @backing_store.get("form"))
+          writer.write_string_value("instance", @backing_store.get("instance"))
+          writer.write_number_value("retryAfter", @backing_store.get("retryAfter"))
+          writer.write_number_value("status", @backing_store.get("status"))
+          writer.write_string_value("title", @backing_store.get("title"))
+          writer.write_string_value("type", @backing_store.get("type"))
+          writer.write_collection_of_object_values("usedBy", @backing_store.get("usedBy"))
+          writer.write_collection_of_object_values("workspaces", @backing_store.get("workspaces"))
+          writer.write_additional_data(@backing_store.get("AdditionalData"))
+        end
+      end
+    end
+  end
+end

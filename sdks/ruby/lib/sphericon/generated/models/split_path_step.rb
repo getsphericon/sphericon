@@ -1,0 +1,199 @@
+# frozen_string_literal: true
+
+require "microsoft_kiota_abstractions"
+
+module Sphericon
+  module Generated
+    module Models
+      # Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, HttpStep, RemoveTagStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
+      class SplitPathStep
+        include MicrosoftKiotaAbstractions::Parsable
+        include MicrosoftKiotaAbstractions::BackedModel
+
+        # Composed type representation for type ApplyTagStep
+        def apply_tag_step
+          @backing_store.get("ApplyTagStep")
+        end
+
+        def apply_tag_step=(value)
+          @backing_store.set("ApplyTagStep", value)
+        end
+
+        # Stores model information.
+        attr_accessor :backing_store
+
+        # Composed type representation for type BranchStep
+        def branch_step
+          @backing_store.get("BranchStep")
+        end
+
+        def branch_step=(value)
+          @backing_store.set("BranchStep", value)
+        end
+
+        # Composed type representation for type EmailStep
+        def email_step
+          @backing_store.get("EmailStep")
+        end
+
+        def email_step=(value)
+          @backing_store.set("EmailStep", value)
+        end
+
+        # Composed type representation for type EndStep
+        def end_step
+          @backing_store.get("EndStep")
+        end
+
+        def end_step=(value)
+          @backing_store.set("EndStep", value)
+        end
+
+        # Composed type representation for type HttpStep
+        def http_step
+          @backing_store.get("HttpStep")
+        end
+
+        def http_step=(value)
+          @backing_store.set("HttpStep", value)
+        end
+
+        # Composed type representation for type RemoveTagStep
+        def remove_tag_step
+          @backing_store.get("RemoveTagStep")
+        end
+
+        def remove_tag_step=(value)
+          @backing_store.set("RemoveTagStep", value)
+        end
+
+        # Composed type representation for type SmsStep
+        def sms_step
+          @backing_store.get("SmsStep")
+        end
+
+        def sms_step=(value)
+          @backing_store.set("SmsStep", value)
+        end
+
+        # Composed type representation for type SplitStep
+        def split_step
+          @backing_store.get("SplitStep")
+        end
+
+        def split_step=(value)
+          @backing_store.set("SplitStep", value)
+        end
+
+        # Composed type representation for type TelegramStep
+        def telegram_step
+          @backing_store.get("TelegramStep")
+        end
+
+        def telegram_step=(value)
+          @backing_store.set("TelegramStep", value)
+        end
+
+        # Composed type representation for type WaitForEventStep
+        def wait_for_event_step
+          @backing_store.get("WaitForEventStep")
+        end
+
+        def wait_for_event_step=(value)
+          @backing_store.set("WaitForEventStep", value)
+        end
+
+        # Composed type representation for type WaitStep
+        def wait_step
+          @backing_store.get("WaitStep")
+        end
+
+        def wait_step=(value)
+          @backing_store.set("WaitStep", value)
+        end
+
+        # Composed type representation for type WaitUntilStep
+        def wait_until_step
+          @backing_store.get("WaitUntilStep")
+        end
+
+        def wait_until_step=(value)
+          @backing_store.set("WaitUntilStep", value)
+        end
+
+        # Instantiates a new SplitPathStep and sets the default values.
+        # @return a void
+        def initialize
+          @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
+        end
+
+        # Creates a new instance of the appropriate class based on discriminator value
+        # @param parse_node The parse node to use to read the discriminator value and create the object
+        # @return a split_path_step
+        def self.create_from_discriminator_value(parse_node)
+          raise StandardError, "parse_node cannot be null" if parse_node.nil?
+
+          result = SplitPathStep.new
+          mapping_value = parse_node.get_child_node("type")&.get_string_value
+          if mapping_value&.downcase == "apply_tag".downcase
+            result.apply_tag_step = Sphericon::Generated::Models::ApplyTagStep.new
+          elsif mapping_value&.downcase == "branch".downcase
+            result.branch_step = Sphericon::Generated::Models::BranchStep.new
+          elsif mapping_value&.downcase == "email".downcase
+            result.email_step = Sphericon::Generated::Models::EmailStep.new
+          elsif mapping_value&.downcase == "end".downcase
+            result.end_step = Sphericon::Generated::Models::EndStep.new
+          elsif mapping_value&.downcase == "http".downcase
+            result.http_step = Sphericon::Generated::Models::HttpStep.new
+          elsif mapping_value&.downcase == "remove_tag".downcase
+            result.remove_tag_step = Sphericon::Generated::Models::RemoveTagStep.new
+          elsif mapping_value&.downcase == "sms".downcase
+            result.sms_step = Sphericon::Generated::Models::SmsStep.new
+          elsif mapping_value&.downcase == "split".downcase
+            result.split_step = Sphericon::Generated::Models::SplitStep.new
+          elsif mapping_value&.downcase == "telegram".downcase
+            result.telegram_step = Sphericon::Generated::Models::TelegramStep.new
+          elsif mapping_value&.downcase == "wait_for_event".downcase
+            result.wait_for_event_step = Sphericon::Generated::Models::WaitForEventStep.new
+          elsif mapping_value&.downcase == "wait".downcase
+            result.wait_step = Sphericon::Generated::Models::WaitStep.new
+          elsif mapping_value&.downcase == "wait_until".downcase
+            result.wait_until_step = Sphericon::Generated::Models::WaitUntilStep.new
+          else
+            result.apply_tag_step = Sphericon::Generated::Models::ApplyTagStep.new
+            result.branch_step = Sphericon::Generated::Models::BranchStep.new
+            result.email_step = Sphericon::Generated::Models::EmailStep.new
+            result.end_step = Sphericon::Generated::Models::EndStep.new
+            result.http_step = Sphericon::Generated::Models::HttpStep.new
+            result.remove_tag_step = Sphericon::Generated::Models::RemoveTagStep.new
+            result.sms_step = Sphericon::Generated::Models::SmsStep.new
+            result.split_step = Sphericon::Generated::Models::SplitStep.new
+            result.telegram_step = Sphericon::Generated::Models::TelegramStep.new
+            result.wait_for_event_step = Sphericon::Generated::Models::WaitForEventStep.new
+            result.wait_step = Sphericon::Generated::Models::WaitStep.new
+            result.wait_until_step = Sphericon::Generated::Models::WaitUntilStep.new
+          end
+          result
+        end
+
+        # The deserialization information for the current model
+        # @return a i_dictionary
+        def get_field_deserializers
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ApplyTagStep"), @backing_store.get("BranchStep"), @backing_store.get("EmailStep"), @backing_store.get("EndStep"), @backing_store.get("HttpStep"), @backing_store.get("RemoveTagStep"), @backing_store.get("SmsStep"), @backing_store.get("SplitStep"), @backing_store.get("TelegramStep"), @backing_store.get("WaitForEventStep"), @backing_store.get("WaitStep"), @backing_store.get("WaitUntilStep")) if @backing_store.get("ApplyTagStep") || @backing_store.get("BranchStep") || @backing_store.get("EmailStep") || @backing_store.get("EndStep") || @backing_store.get("HttpStep") || @backing_store.get("RemoveTagStep") || @backing_store.get("SmsStep") || @backing_store.get("SplitStep") || @backing_store.get("TelegramStep") || @backing_store.get("WaitForEventStep") || @backing_store.get("WaitStep") || @backing_store.get("WaitUntilStep")
+
+          {}
+        end
+
+        # Serializes information the current object
+        # @param writer Serialization writer to use to serialize this model
+        # @return a void
+        def serialize(writer)
+          raise StandardError, "writer cannot be null" if writer.nil?
+
+          composed_values = [@backing_store.get("ApplyTagStep"), @backing_store.get("BranchStep"), @backing_store.get("EmailStep"), @backing_store.get("EndStep"), @backing_store.get("HttpStep"), @backing_store.get("RemoveTagStep"), @backing_store.get("SmsStep"), @backing_store.get("SplitStep"), @backing_store.get("TelegramStep"), @backing_store.get("WaitForEventStep"), @backing_store.get("WaitStep"), @backing_store.get("WaitUntilStep")].compact
+          writer.write_object_value(nil, *composed_values) unless composed_values.empty?
+        end
+      end
+    end
+  end
+end
