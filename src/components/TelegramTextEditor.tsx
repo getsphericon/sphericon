@@ -144,6 +144,7 @@ export function TelegramTextEditor({
           alt={t(($) => $.telegramEditor.imageAlt)}
           radius="sm"
           mah={240}
+          maw="100%"
           w="auto"
           fit="contain"
         />
