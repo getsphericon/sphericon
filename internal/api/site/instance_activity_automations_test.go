@@ -1,0 +1,134 @@
+package site_test
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"strconv"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/hook"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	setActivityDestination(t, activityStaff(t, env, time.Now()), fixtures.GlobexID)
+	author := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	reader := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	const action = "instance_activity.automation_created"
+
+	input := &siteapi.CreateAutomationInput{Name: "First draft", Trigger: testhelper.SiteTrigger("order.placed")}
+	params := siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID}
+	failDraft := true
+	env.Bus.Use(hook.If(hook.FixedError(errors.New("failed to write the initial draft")), func(_ context.Context, m ent.Mutation) bool {
+		return failDraft && m.Type() == ent.TypeAutomationVersion && m.Op().Is(ent.OpCreate)
+	}))
+	_, err := author.SiteAutomationsCreate(t.Context(), input, params)
+	testhelper.SiteRefusal(t, err, http.StatusInternalServerError)
+	afterRollback := activityEvents(t, reader, fixtures.GlobexID, action)
+	assert.Empty(t, afterRollback)
+
+	failDraft = false
+	draft, err := author.SiteAutomationsCreate(t.Context(), input, params)
+	require.NoError(t, err)
+	require.True(t, draft.Live.IsNull())
+
+	record := soleActivityEvent(t, reader, fixtures.GlobexID, action)
+	assert.Equal(t, strconv.FormatInt(fixtures.OwnerJohnID, 10), record.SubjectId)
+	assert.True(t, record.Email.IsNull())
+	assert.Equal(t, draft.CreatedAt, record.OccurredAt)
+	assert.Equal(t, strconv.Quote(strconv.FormatInt(int64(draft.ID), 10)), string(record.Properties.Value["automationId"]))
+	source := activitySourceWorkspace(t, &record)
+	assert.Equal(t, strconv.FormatInt(fixtures.AcmeID, 10), source)
+
+	id, linked := record.ContactId.Get()
+	require.True(t, linked)
+	projected, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: fixtures.GlobexID, ID: id})
+	require.NoError(t, err)
+	assert.Equal(t, record.SubjectId, projected.SubjectId.Or(""))
+	assert.Empty(t, projected.Email)
+	inSource := activityEvents(t, author, fixtures.AcmeID, action)
+	assert.Empty(t, inSource)
+}
+
+func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
+	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	setActivityDestination(t, activityStaff(t, env, clock.Now()), fixtures.GlobexID)
+	author := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	reader := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	const action = "instance_activity.automation_published"
+
+	draft, err := author.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
+		Name: "Order workflow", Trigger: testhelper.SiteTrigger("order.placed"),
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	publish := func(revision siteapi.Revision) *siteapi.SiteAutomationResource {
+		t.Helper()
+		res, err := author.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: revision},
+			siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: draft.ID})
+		require.NoError(t, err)
+		return res
+	}
+
+	firstAt := clock.Now()
+	first := publish(draft.Revision)
+	require.Equal(t, draft.Draft.Value, first.Live.Value)
+	off, err := author.SiteAutomationsDeactivate(t.Context(), siteapi.SiteAutomationsDeactivateParams{
+		WorkspaceId: fixtures.AcmeID, ID: draft.ID,
+	})
+	require.NoError(t, err)
+	clock.Advance(time.Minute)
+	resumedAt := clock.Now()
+	resumed := publish(off.Revision)
+	assert.Equal(t, siteapi.AutomationStatusActive, resumed.Status)
+	assert.Equal(t, first.Live.Value, resumed.Live.Value)
+
+	clock.Advance(time.Minute)
+	unchanged := publish(resumed.Revision)
+	assert.Equal(t, resumed.Revision, unchanged.Revision)
+
+	edited, err := author.SiteAutomationsUpdate(t.Context(), &siteapi.SiteUpdateAutomationInput{
+		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed")),
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: draft.ID})
+	require.NoError(t, err)
+	clock.Advance(time.Minute)
+	newestAt := clock.Now()
+	newest := publish(edited.Revision)
+	assert.Equal(t, edited.Draft.Value, newest.Live.Value)
+
+	type occurrence struct {
+		at        time.Time
+		wasActive bool
+	}
+	records := activityEvents(t, reader, fixtures.GlobexID, action)
+	occurrences := make([]occurrence, 0, len(records))
+	automationID := strconv.Quote(strconv.FormatInt(int64(draft.ID), 10))
+	workspaceID := strconv.FormatInt(fixtures.AcmeID, 10)
+	userID := strconv.FormatInt(fixtures.OwnerJohnID, 10)
+	for _, record := range records {
+		var wasActive *bool
+		err := json.Unmarshal(record.Properties.Value["wasActive"], &wasActive)
+		require.NoError(t, err)
+		require.NotNil(t, wasActive)
+		source := activitySourceWorkspace(t, &record)
+		assert.Equal(t, workspaceID, source)
+		assert.Equal(t, automationID, string(record.Properties.Value["automationId"]))
+		assert.Equal(t, userID, record.SubjectId)
+		occurrences = append(occurrences, occurrence{time.Time(record.OccurredAt), *wasActive})
+	}
+	assert.ElementsMatch(t, []occurrence{
+		{firstAt, false},
+		{resumedAt, false},
+		{newestAt, true},
+	}, occurrences)
+}

@@ -1065,7 +1065,11 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		if err != nil {
 			return 0, err
 		}
-		return a.ID, nil
+		err = m.bus.RecordActivityIn(ctx, ts, events.Activity{
+			Kind: events.ActivityAutomationCreated, OccurredAt: a.CreatedAt,
+			WorkspaceID: ts.WorkspaceID(), ObjectID: a.ID,
+		}.WithActor(ts.Actor()))
+		return a.ID, err
 	}
 	e := edit{trigger: in.Trigger, entry: &in.Entry, exits: &in.ExitEvents, goal: patch.FromPtr(in.GoalEvent)}
 	if in.Steps != nil {
@@ -1471,15 +1475,20 @@ func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, au
 	return ErrDateTriggerEnrolledInto.With("enrolled into by the active rules " + strings.Join(names, ", "))
 }
 
-// Published resets the date scheduler's cursor of the Automation when the version made live has a
-// date Trigger (ADR 0126, decision 1 of #1613): its active span starts at this Publish, the later
-// of the activation and the Publish, and its watermark stands there, so no occurrence before the
-// Publish enrolls anyone or counts as missed.
-func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version *ent.AutomationVersion) error {
-	if _, ok := TriggerOf(version).(DateTrigger); !ok {
-		return nil
+// Published records the successful Publish as Instance activity (ADR 0225). For a date Trigger,
+// the scheduler's active span and watermark start at this Publish (ADR 0126, decision 1 of #1613).
+func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version *ent.AutomationVersion, wasActive bool) error {
+	s := l.Scope()
+	now := v.m.now()
+	if _, date := TriggerOf(version).(DateTrigger); date {
+		if err := resetCursor(ctx, s, version.AutomationID, now); err != nil {
+			return err
+		}
 	}
-	return resetCursor(ctx, l.Scope(), version.AutomationID, v.m.now())
+	return v.m.bus.RecordActivityIn(ctx, s, events.Activity{
+		Kind: events.ActivityAutomationPublished, OccurredAt: now,
+		WorkspaceID: s.WorkspaceID(), ObjectID: version.AutomationID, WasActive: wasActive,
+	}.WithActor(s.Actor()))
 }
 
 // activeSenders returns the Workspace's active, kept Automations whose live version has a send
