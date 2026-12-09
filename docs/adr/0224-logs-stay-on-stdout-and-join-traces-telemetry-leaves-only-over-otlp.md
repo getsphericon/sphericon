@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2364, 2365, 2366, 2367, 2368]
 ---
 
 # Logs stay on stdout and join traces by id; telemetry leaves only over OTLP
