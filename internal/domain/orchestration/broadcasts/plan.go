@@ -47,8 +47,8 @@ var ErrPlanFailed = errors.New("broadcasts: the plan failed the broadcast")
 
 // failPlan moves the Broadcast to failed and reports cause as ErrPlanFailed. If the move
 // itself fails the error carries no ErrPlanFailed, so the caller retries until it is recorded.
-func failPlan(ctx context.Context, s *ent.Scoped, id int64, cause error, at time.Time) error {
-	if err := fail(ctx, s, id, at); err != nil {
+func (d *Delivery) failPlan(ctx context.Context, s *ent.Scoped, id int64, cause error, at time.Time) error {
+	if err := d.failBroadcast(ctx, s, id, at); err != nil {
 		// The cause is kept as text: a refusal in it (content that cannot render) would end the job,
 		// and the Broadcast is not failed yet, so the job has to run again.
 		return fmt.Errorf("fail broadcast %d (%s): %w", id, cause.Error(), err)
@@ -65,11 +65,11 @@ func failPlan(ctx context.Context, s *ent.Scoped, id int64, cause error, at time
 // send time, so an unsubscribe or Suppression that lands after planning is honoured. The pace
 // starts at Outbound send's clock, the one its Deferrals of the same recipients read.
 func (d *Delivery) Run(ctx context.Context, s *ent.Scoped, id int64) error {
-	return d.run(ctx, s, id, triggerPlan)
+	return d.run(ctx, s, id, change{trigger: triggerPlan})
 }
 
-func (d *Delivery) run(ctx context.Context, s *ent.Scoped, id int64, t trigger) error {
-	ids, err := d.plan(ctx, s, id, t)
+func (d *Delivery) run(ctx context.Context, s *ent.Scoped, id int64, c change) error {
+	ids, err := d.plan(ctx, s, id, c)
 	if errors.Is(err, ErrPlanFailed) {
 		return nil // the Broadcast failed once, recorded as such: a retry would only fail again
 	}
@@ -103,18 +103,18 @@ var _ = db.Declare(
 // any row exists; a template that cannot render, or a broken segment, fails the Broadcast
 // once, before any recipient row exists. An empty audience settles the Broadcast.
 func (d *Delivery) Plan(ctx context.Context, s *ent.Scoped, id int64) ([]int64, error) {
-	return d.plan(ctx, s, id, triggerPlan)
+	return d.plan(ctx, s, id, change{trigger: triggerPlan})
 }
 
-func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, t trigger) ([]int64, error) {
-	// A sent or failed Broadcast is past its plan: a late or retried job is refused here,
-	// before a Hold reason is recorded on it.
-	if err := canBegin(ctx, s, id, t); err != nil {
+func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) ([]int64, error) {
+	b, err := load(ctx, s, id)
+	if err != nil {
 		return nil, err
 	}
-	b, err := s.Broadcast().Get(ctx, id)
-	if err != nil {
-		return nil, fmt.Errorf("load broadcast %d: %w", id, err)
+	// A sent or failed Broadcast is past its plan: a late or retried job is refused here,
+	// before a Hold reason is recorded on it.
+	if err := canBegin(ctx, b, c); err != nil {
+		return nil, err
 	}
 
 	// Ask Outbound send whether this workspace can send now, before any recipient row
@@ -138,7 +138,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, t trigger)
 
 	// The move wins the compare-and-swap before the hold is cleared, so a stale plan never
 	// touches a Broadcast it lost.
-	if err := begin(ctx, s, b.ID, t, d.out.Now()); err != nil {
+	if err := d.begin(ctx, s, b.ID, c); err != nil {
 		return nil, err
 	}
 	if err := clearHold(ctx, s, b.ID); err != nil {
@@ -153,7 +153,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, t trigger)
 	}
 	// The content's own check on what is written, the one its save made (Content.Check).
 	if verr := content.Check(linkLength); verr != nil {
-		return nil, failPlan(ctx, s, b.ID, fmt.Errorf("broadcast %d: content does not render: %w", b.ID, verr), d.out.Now())
+		return nil, d.failPlan(ctx, s, b.ID, fmt.Errorf("broadcast %d: content does not render: %w", b.ID, verr), d.out.Now())
 	}
 
 	// The Broadcast is read again: begin has taken the copy of a draft's Condition. An audience
@@ -164,7 +164,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, t trigger)
 	}
 	audience, err := d.audiences.of(ctx, s, armed)
 	if errors.Is(err, ErrNoAudience) {
-		return nil, failPlan(ctx, s, b.ID, err, d.out.Now())
+		return nil, d.failPlan(ctx, s, b.ID, err, d.out.Now())
 	}
 	if err != nil {
 		return nil, err
@@ -210,7 +210,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, t trigger)
 	}
 
 	if len(ids) == 0 {
-		if err := finalize(ctx, s, b.ID, d.out.Now()); err != nil {
+		if err := finalize(ctx, s, d.bus, b.ID, d.out.Now()); err != nil {
 			return nil, err
 		}
 	}
