@@ -211,9 +211,7 @@ test('clicking a domain row opens its DNS records in a modal', async () => {
   await screen.getByText('mail.acme.com').click()
 
   await expect.element(screen.getByText('om1._domainkey.mail.acme.com')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('textbox', { name: 'DMARC (recommended): Value' }))
-    .toHaveValue('v=DMARC1; p=none')
+  await expect.element(screen.getByText('v=DMARC1; p=none', { exact: true })).toBeInTheDocument()
   // A pending domain says nothing of bulk-readiness yet.
   await expect.element(screen.getByText(/bulk-ready/i)).not.toBeInTheDocument()
 })
@@ -279,8 +277,8 @@ test('verifies a domain from its records modal and offers the agent prompt', asy
   await screen.getByText('mail.acme.com').click()
   await screen.getByRole('tab', { name: 'Prompt for agent' }).click()
   await expect
-    .element(screen.getByRole('textbox', { name: 'Copy prompt for agent' }))
-    .toHaveValue(expect.stringContaining('Set up the Sending domain mail.acme.com'))
+    .element(screen.getByRole('tabpanel', { name: 'Prompt for agent' }))
+    .toMatchTextContent('Set up the Sending domain mail.acme.com')
   await expect
     .element(screen.getByRole('button', { name: 'Copy prompt for agent' }))
     .toBeInTheDocument()
@@ -368,30 +366,22 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
   await expect.element(screen.getByText('Found in DNS')).toBeInTheDocument()
   await expect.element(screen.getByText('Missing from DNS')).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('textbox', { name: 'MX: Value' }))
-    .toHaveValue('10 feedback-smtp.eu-west-1.amazonses.com')
+    .element(screen.getByText('10 feedback-smtp.eu-west-1.amazonses.com', { exact: true }))
+    .toBeInTheDocument()
   await expect
-    .element(screen.getByRole('textbox', { name: 'TXT: Value' }))
-    .toHaveValue('v=spf1 include:amazonses.com ~all')
+    .element(screen.getByText('v=spf1 include:amazonses.com ~all', { exact: true }))
+    .toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Prompt for agent' }).click()
-  const prompt = screen.getByRole('textbox', { name: 'Copy prompt for agent' })
+  const prompt = screen.getByRole('tabpanel', { name: 'Prompt for agent' })
   await expect
     .element(prompt)
-    .toHaveValue(
-      expect.stringContaining('ask them to set mailfrom.mail.acme.com on this identity in SES'),
-    )
+    .toMatchTextContent('ask them to set mailfrom.mail.acme.com on this identity in SES')
   await expect
     .element(prompt)
-    .toHaveValue(
-      expect.stringContaining(
-        'MX mailfrom.mail.acme.com -> 10 feedback-smtp.eu-west-1.amazonses.com',
-      ),
-    )
+    .toMatchTextContent('MX mailfrom.mail.acme.com -> 10 feedback-smtp.eu-west-1.amazonses.com')
   await expect
     .element(prompt)
-    .toHaveValue(
-      expect.stringContaining('TXT mailfrom.mail.acme.com -> v=spf1 include:amazonses.com ~all'),
-    )
+    .toMatchTextContent('TXT mailfrom.mail.acme.com -> v=spf1 include:amazonses.com ~all')
 })
 
 test("says no email integration sends the domain's mail when there is none", async () => {

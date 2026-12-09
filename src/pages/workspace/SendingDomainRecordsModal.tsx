@@ -1,8 +1,8 @@
-import { Badge, Button, Code, Group, Modal, Stack, Tabs, Text, Textarea } from '@mantine/core'
+import { CodeHighlight } from '@mantine/code-highlight'
+import { Badge, Button, Code, Group, Modal, Stack, Tabs, Text } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import type {
   MailFromStatus,
   MxFailureBehavior,
@@ -12,38 +12,17 @@ import type {
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
-// ReadOnlyValue is a value to copy, in a read-only box that wraps its lines (a DKIM key has no
-// spaces to break at, so a plain block would scroll sideways), selectable, with a copy button at
-// its top right.
-function ReadOnlyValue({
-  value,
-  ariaLabel,
-  maxRows,
-}: {
-  value: string
-  ariaLabel: string
-  maxRows?: number
-}) {
+// ReadOnlyValue is a value to copy, in Mantine's CodeHighlight: selectable, with its copy button
+// inside the block, named apart from the buttons of the other blocks. CodeHighlight keeps each
+// line on one line and scrolls sideways, but a DKIM key has no spaces and the agent prompt is
+// prose, so its code wraps instead, anywhere if it must: the one style it takes no prop for.
+function ReadOnlyValue({ value, copyLabel }: { value: string; copyLabel: string }) {
   return (
-    <Group gap="xs" wrap="nowrap" align="flex-start">
-      <Textarea
-        readOnly
-        autosize
-        minRows={1}
-        {...(maxRows === undefined ? {} : { maxRows })}
-        flex={1}
-        miw={0}
-        value={value}
-        aria-label={ariaLabel}
-      />
-      <CopyTextButton
-        value={value}
-        size="compact-xs"
-        aria-label={ariaLabel}
-        label="⧉"
-        copiedLabel="✓"
-      />
-    </Group>
+    <CodeHighlight
+      code={value}
+      copyLabel={copyLabel}
+      styles={{ code: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }}
+    />
   )
 }
 
@@ -88,7 +67,9 @@ function DnsRecord({
       </Group>
       <ReadOnlyValue
         value={record.value}
-        ariaLabel={`${label}: ${t(($) => $.settings.sendingDomains.recordValue)}`}
+        copyLabel={t(($) => $.settings.copyValue, {
+          value: `${label}: ${t(($) => $.settings.sendingDomains.recordValue)}`,
+        })}
       />
     </Stack>
   )
@@ -330,8 +311,7 @@ export function SendingDomainRecordsModal({
                 </Text>
                 <ReadOnlyValue
                   value={agentPrompt(record)}
-                  ariaLabel={t(($) => $.settings.sendingDomains.copyAgentPrompt)}
-                  maxRows={16}
+                  copyLabel={t(($) => $.settings.sendingDomains.copyAgentPrompt)}
                 />
               </Stack>
             </Tabs.Panel>
