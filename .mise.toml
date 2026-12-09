@@ -233,7 +233,8 @@ proxy = false
 # track.<domain> CNAME to that target verifies against the zone.
 [daemons.dns]
 run = "DNS_PORT=$DNS_PORT exec coredns -conf dev/Corefile"
-port = { auto = true, base = 15353 }
+# Keep the DNS base above the shared Postgres port so no worktree offset can reach it.
+port = { auto = true, base = 16353 }
 ready_cmd = "nc -z 127.0.0.1 $DNS_PORT"
 proxy = false
 

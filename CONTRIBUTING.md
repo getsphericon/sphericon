@@ -215,7 +215,7 @@ Daemons:
 | demo     | `:5373` (Vite)               | Brightpath site on https://brightpath.localhost, sends events                   |
 | db       | `127.0.0.1:15432`            | one mise `postgres` preset server for all checkouts (`mise run db:up`)          |
 | mailpit  | https://mailpit.localhost    | captured outbound email (UI `:8025` behind Caddy, SMTP `:1025`)                 |
-| dns      | `127.0.0.1:15353` (UDP, TCP) | CoreDNS, the proof records of Sending domains and Join domains (`dev/Corefile`) |
+| dns      | `127.0.0.1:16353` (UDP, TCP) | CoreDNS, the proof records of Sending domains and Join domains (`dev/Corefile`) |
 
 > These are the primary checkout's ports. A linked git worktree gets offset ports and its own origin
 > (`https://<dir>.sphericon.localhost:<port>`, printed by `mise env`), so stacks never collide; there
