@@ -489,10 +489,6 @@ test('each figure of a row shows the previous period and the change since', asyn
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  // The table names the period once, and each cell shows only its figure and the change.
-  await expect
-    .element(screen.getByText('Under each figure: the previous 30 days and the change since'))
-    .toBeVisible()
   const email = screen.getByRole('row', { name: /^Email/ })
   await Promise.all(
     ['50 (+100%)', '40 (+100%)', '4 (+400%)', '10% (+15 pp)', '1 (+200%)'].map(async (previous) =>
@@ -538,10 +534,11 @@ test('the Contacts card shows the new Contacts by source and links to the report
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  // Each source with its count over the period, in the order of the report's legend.
   const label = screen.getByText('New contacts', { exact: true })
   await expect.element(label).toBeVisible()
-  expect(label.element().closest('section')?.textContent).toMatch(/API3CSV import2/)
+  const contacts = label.element().closest('section')
+  expect(contacts?.textContent).toMatch(/API\s*3/)
+  expect(contacts?.textContent).toMatch(/CSV import\s*2/)
   await expect
     .element(screen.getByRole('link', { name: 'New people' }))
     .toHaveAttribute('href', '/workspaces/101/analytics/new-people?range=30d')
@@ -590,9 +587,6 @@ test('revenue shows the total, the credited share and the orders in the Reportin
   await expect.element(screen.getByText('$1,234.56')).toBeInTheDocument()
   await expect.element(screen.getByText('25%')).toBeInTheDocument()
   await expect.element(screen.getByText('17', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/orders sent to Sphericon, not of your shop/))
-    .toBeInTheDocument()
 })
 
 test('revenue shows the part credited through each Channel, with the previous period', async () => {

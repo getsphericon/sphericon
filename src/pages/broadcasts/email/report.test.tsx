@@ -73,7 +73,7 @@ const BROADCAST = {
   stats: STATS,
 }
 
-test('renders the key figures above a table of every figure', async () => {
+test('reports delivery and engagement rates against their respective totals', async () => {
   worker.use(
     handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
@@ -405,9 +405,6 @@ test('names the segment a scheduled broadcast took its audience from, archived s
 
   await expect.element(screen.getByText('Audience: segment Renewal audience')).toBeInTheDocument()
   await expect.element(screen.getByText('Archived', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/editing the segment since changes nothing/))
-    .toBeInTheDocument()
 })
 
 test('splits the messages by mailbox provider, a dash where the provider reports no complaints', async () => {

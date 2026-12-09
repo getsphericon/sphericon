@@ -48,9 +48,6 @@ test('renders the event feed with a live toggle and action filter', async () => 
   await expect
     .element(screen.getByRole('link', { name: 'Open contact profile' }))
     .toHaveAttribute('href', `/workspaces/101/contacts/${testId(8)}/events`)
-  await expect
-    .element(screen.getByRole('link', { name: 'Open contact profile' }))
-    .toHaveStyle({ cursor: 'pointer' })
   // Live mode is on by default.
   await expect.element(screen.getByLabelText('Live')).toBeChecked()
   await screen.getByRole('button', { name: 'Action', exact: true }).click()

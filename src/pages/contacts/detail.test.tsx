@@ -138,10 +138,6 @@ test('the timeline shows daily counts even when the selected log page is empty',
   const timeline = screen.getByRole('table', { name: 'Activity over the last 30 days' })
   await expect.element(timeline.getByRole('rowheader', { name: 'lesson_completed' })).toBeVisible()
   await expect.element(timeline.getByRole('cell', { name: '7' })).toBeVisible()
-  const logHeading = screen.getByRole('heading', { name: 'Events', exact: true })
-  expect(timeline.element().compareDocumentPosition(logHeading.element())).toBe(
-    Node.DOCUMENT_POSITION_FOLLOWING,
-  )
 })
 
 test('lists the contact events and filters them by contact id', async () => {

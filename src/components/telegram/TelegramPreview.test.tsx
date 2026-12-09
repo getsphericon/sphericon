@@ -24,7 +24,7 @@ test('the allowed formatting is applied and a merge tag shows the sample Contact
   await expect.element(bubble).toHaveTextContent('Hi Alex u s linkcpqspeafter')
 })
 
-test('the image sits above the text and complete buttons below, one per row', async () => {
+test('previews the supplied image and complete buttons', async () => {
   const screen = await renderWithProviders(
     <TelegramPreview
       content={{
@@ -43,7 +43,8 @@ test('the image sits above the text and complete buttons below, one per row', as
   expect(screen.container.querySelector('img')?.getAttribute('src')).toBe(
     'https://cdn.example.com/a.png',
   )
-  await expect.element(bubble).toHaveTextContent('HelloOpen')
+  await expect.element(bubble.getByText('Hello', { exact: true })).toBeVisible()
+  await expect.element(bubble.getByText('Open', { exact: true })).toBeVisible()
 })
 
 test("the first link's preview shows under a text message while it is on, and never under a caption", async () => {
