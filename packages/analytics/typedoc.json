@@ -1,7 +1,7 @@
 {
   // The reference of the module's public functions, which the documentation site renders
   // (getsphericon.github.io, starlight-typedoc). TypeDoc reads code through TypeScript's JS API,
-  // which TypeScript 7 has no longer: the package pins TypeScript 6 for it alone.
+  // which TypeScript 7 has no longer: pnpm isolates TypeDoc's compiler dependency.
   "$schema": "https://typedoc.org/schema.json",
   "entryPoints": ["src/index.ts"],
   "tsconfig": "tsconfig.json",
