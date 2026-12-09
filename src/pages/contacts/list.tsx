@@ -1,4 +1,14 @@
-import { Badge, Button, Group, Menu, Modal, Stack, Text } from '@mantine/core'
+import {
+  Button,
+  Group,
+  Menu,
+  Modal,
+  Stack,
+  Text,
+  ThemeIcon,
+  Tooltip,
+  VisuallyHidden,
+} from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import type { DataGridColumnDef } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
@@ -36,6 +46,7 @@ import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
+import { channelIcons } from '../../utils/channelIcons.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
@@ -77,26 +88,48 @@ function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: stri
   )
 }
 
-// The column of a Contact's Channel state on one Channel (ADR 0213), filtered by any of the states
-// picked.
+// The column of a Contact's Channel state on one Channel (ADR 0213): hidden, it holds the filter
+// of the state's chip, named by its header, by any of the states picked.
 function channelStateColumn(
   channel: ChannelStateChannel,
   header: string,
-  label: (state: ChannelState) => string,
 ): DataGridColumnDef<SiteContactListItem> {
-  return {
-    accessorKey: `${channel}State`,
-    header,
-    filterFn: selectFilterFn,
-    cell: ({ row: { original: record } }) => {
-      const state = record[`${channel}State`]
-      return (
-        <Badge variant="dot" color={channelStateColors[state]}>
-          {label(state)}
-        </Badge>
-      )
-    },
-  }
+  return { accessorKey: `${channel}State`, header, filterFn: selectFilterFn }
+}
+
+// ChannelStates is a Contact's state on every Channel as a row of the Channels' icons, each in its
+// place and in its state's color, a Channel without a destination dimmed. The Channel and the state
+// name the icon, in its tooltip and, hidden, in the text: a color alone says no state.
+function ChannelStates({
+  record,
+  label,
+}: {
+  record: SiteContactListItem
+  label: (channel: ChannelStateChannel, state: ChannelState) => string
+}) {
+  return (
+    <Group gap={4} wrap="nowrap">
+      {zChannelStateChannel.options.map((channel) => {
+        const state = record[`${channel}State`]
+        const Icon = channelIcons[channel]
+        const name = label(channel, state)
+        return (
+          <Tooltip key={channel} label={name}>
+            <ThemeIcon
+              variant="transparent"
+              size="sm"
+              {...(state === 'none'
+                ? { c: 'dimmed', opacity: 0.4 }
+                : { color: channelStateColors[state] })}
+            >
+              <Icon size={16} stroke={1.5} aria-hidden />
+              <VisuallyHidden>{name}</VisuallyHidden>
+            </ThemeIcon>
+          </Tooltip>
+        )
+      })}
+    </Group>
+  )
 }
 
 export function ContactsListPage() {
@@ -199,8 +232,9 @@ export function ContactsListPage() {
             </Button>
           ),
         }}
-        // The Tags are filtered by, not shown: a row stays one line.
-        columnVisibility={{ tags: false }}
+        // The Tags and each Channel's state are filtered by, not shown as columns: a row stays one
+        // line, and the Channels column shows every state.
+        columnVisibility={{ tags: false, emailState: false, smsState: false, telegramState: false }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         columns={[
           {
@@ -248,9 +282,20 @@ export function ContactsListPage() {
             channelStateColumn(
               channel,
               t(($) => $.contacts.channelStateFilters[channel]),
-              stateLabel,
             ),
           ),
+          {
+            id: 'channels',
+            header: t(($) => $.contacts.channelsTitle),
+            cell: ({ row: { original: record } }) => (
+              <ChannelStates
+                record={record}
+                label={(channel, state) =>
+                  `${t(($) => $.broadcasts.channels[channel])}: ${stateLabel(state)}`
+                }
+              />
+            ),
+          },
           {
             accessorKey: 'createdAt',
             header: t(($) => $.table.added),

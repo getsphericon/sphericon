@@ -520,7 +520,7 @@ test('Clear filters shows while a chip is set and clears every chip, the text se
     .not.toBeInTheDocument()
 })
 
-test("a row shows the Contact's state on each Channel", async () => {
+test("a row shows the Contact's state on each Channel in one Channels column", async () => {
   worker.use(
     handleSiteContactsList({
       body: page([{ ...ALICE, emailState: 'may_receive', smsState: 'opted_out' }]),
@@ -528,10 +528,17 @@ test("a row shows the Contact's state on each Channel", async () => {
   )
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
+  await expect.element(screen.getByText('Channels', { exact: true })).toBeVisible()
   const row = screen.getByRole('row', { name: /Alice Smith/ })
-  await expect.element(row.getByText('Can receive', { exact: true })).toBeVisible()
-  await expect.element(row.getByText('Opted out', { exact: true })).toBeVisible()
-  await expect.element(row.getByText('No destination', { exact: true })).toBeVisible()
+  await expect.element(row.getByText('Email: Can receive', { exact: true })).toBeInTheDocument()
+  await expect.element(row.getByText('SMS: Opted out', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(row.getByText('Telegram: No destination', { exact: true }))
+    .toBeInTheDocument()
+  // The name is hidden text inside the icon: the pointer rests on the icon.
+  const icon = row.getByText('Email: Can receive', { exact: true }).element().parentElement
+  await userEvent.hover(icon ?? document.body)
+  await expect.element(screen.getByRole('tooltip', { name: 'Email: Can receive' })).toBeVisible()
 })
 
 test('a Channel state chip takes any of several states, the URL and the request holding them as a list', async () => {
