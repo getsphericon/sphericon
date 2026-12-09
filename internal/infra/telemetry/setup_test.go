@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/propagation"
 	metricspb "go.opentelemetry.io/proto/otlp/collector/metrics/v1"
 	tracepb "go.opentelemetry.io/proto/otlp/collector/trace/v1"
 	"google.golang.org/protobuf/proto"
@@ -131,8 +132,16 @@ func TestDocumentedOTelConfigExportsTracesAndMetrics(t *testing.T) {
 	stop, err := setup(telemetry.BuildInfo{})(ctx)
 	require.NoError(t, err)
 
-	_, span := otel.Tracer("test").Start(ctx, "work")
+	tracer := otel.Tracer("test")
+	_, span := tracer.Start(ctx, "work")
 	span.End()
+	parent := otel.GetTextMapPropagator().Extract(ctx, propagation.MapCarrier{
+		"traceparent": "00-1234567890abcdef1234567890abcdef-1234567890abcdef-00",
+	})
+	_, child := tracer.Start(parent, "unsampled child")
+	child.End()
+	childSampled := child.SpanContext().IsSampled()
+	assert.False(t, childSampled, "the sampler follows an unsampled remote parent")
 
 	t.Run("Prometheus scrape", func(t *testing.T) {
 		base := serveMetrics(t)
@@ -145,6 +154,7 @@ func TestDocumentedOTelConfigExportsTracesAndMetrics(t *testing.T) {
 	traceID := span.SpanContext().TraceID()
 	spans := exportedTraces(receivedTraces.Load())
 	assert.Equal(t, traceID[:], spans["work"])
+	assert.NotContains(t, spans, "unsampled child")
 	gauges := exportedGauges(receivedMetrics.Load())
 	assert.Equal(t, int64(1), gauges["sphericon_build_info"])
 }
