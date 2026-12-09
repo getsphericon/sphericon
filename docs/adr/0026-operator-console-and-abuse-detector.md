@@ -12,6 +12,10 @@ status: accepted
 > settings. What this ADR builds across Workspaces (metadata, suspension, the detector, Staff holds,
 > Service credentials) stays under the `staff` feature.
 
+> **Amended by [[0226-staff-access-is-granted-by-resource-and-action]]:** Staff invite colleagues
+> from the Staff console and grant permissions by resource and action. The CLI bootstraps the
+> first Staff member and provides password and TOTP recovery.
+
 [[0007-workspace-suspension-in-core]] left the Staff console and the automated detector as
 closed EE, and [[0008-operator-separate-identity]] fixed the Staff member as a separate identity. This
 ADR settles how both are built. It adds no new freeze path: both only set and clear the core

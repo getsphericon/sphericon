@@ -1570,12 +1570,16 @@ Membership: a distinct identity with its own store and its own auth surface, hol
 Membership, so the "every query is scoped by a Workspace" invariant has no exception —
 workspace-scoped code has no path that can return a Staff member. A person who is both staff and
 a customer holds two separate identities (a Staff member _and_ a User), by design, for
-least-privilege and clean audit. Created only by the `sphericon staff create` command (no
-signup), it logs in with a password and a mandatory TOTP enrolled at first login, on a short
-session of its own. Failed logins are rate limited, and a lost TOTP is reset only by
-`sphericon staff reset-totp` (re-enrolment at next login), never through the web. Customers see its actions only as "sphericon staff". Every
-Instance has one, self-hosted or not.
+least-privilege and clean audit. A Staff member acts under their Staff permissions and signs in
+with a password and mandatory TOTP. Customers see their actions only as "sphericon staff".
+See [ADR 0226](docs/adr/0226-staff-access-is-granted-by-resource-and-action.md) for enrollment and recovery.
 _Avoid_: Operator (the former name), Admin (that is a workspace Role), superuser, staff user, root
+
+**Staff permission**:
+An authorization granted to a Staff member to perform an action on a resource type through the Staff surface.
+
+**Staff invitation**:
+An offer of Staff access to a specific email address with a set of initial Staff permissions.
 
 **Workspace deletion**:
 An Owner's removal of a Workspace, confirmed by typing its name. It is **soft**: for 30 days the
@@ -1604,6 +1608,7 @@ The Staff member's own web surface (a fourth API surface beside `/site`, `/api`,
 every Instance it holds the Instance's own settings: its Sign-up items, the Telemetry report and its
 notice, the expiry of the License key, the default Send cap where the Instance has Send caps, and
 the Instance audit log.
+Staff also manage invitations and Staff permissions there.
 With the Enterprise feature it also acts across Workspaces: it shows Workspace **metadata only**
 (identity, suspension state, deliverability rates, send volume, Audit log) — never Contacts,
 content, or Events — and offers suspend and unsuspend. Impersonation is out of scope.
@@ -1963,7 +1968,7 @@ _Avoid_: Event (that is a Contact/data-plane fact), activity, history, changelog
 
 **Instance audit log**:
 The Instance's own append-only record of the changes a Staff member makes to the Instance's
-settings, such as the default Send cap: which Staff member, what changed from what to what, and
+settings and Staff access: which Staff member, what changed from what to what, and
 when. It belongs to the Instance, not to any Workspace, so it outlives every Workspace, and no
 customer sees it. Every Instance keeps one, with or without a License key. Distinct from a
 Workspace's Audit log, which records changes to one Workspace.
