@@ -12,7 +12,7 @@ import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
-import { DOCS_URL, SDK_SOURCE_URL } from '../../../utils/docs.ts'
+import { DOCS_URL, REPOSITORY_DOCS_URL } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
 import { DomainsNote } from './DomainsNote.tsx'
 import { IdentitySecretSection } from './IdentitySecretSection.tsx'
@@ -120,13 +120,22 @@ function TrackingSection({
   )
 }
 
-// SendEvents points to the ways of sending events beyond the snippet: the guide and the SDK sources.
 function SendEvents() {
   const { t } = useTranslation()
+  const serverGuide = `${REPOSITORY_DOCS_URL}/sdks/README.md`
   const links = [
     { href: `${DOCS_URL}/guide/tracking`, label: t(($) => $.settings.sendEventsGuideLink) },
-    { href: `${SDK_SOURCE_URL}/analytics`, label: t(($) => $.settings.browserSdkLink) },
-    { href: `${SDK_SOURCE_URL}/node`, label: t(($) => $.settings.nodeSdkLink) },
+    { href: `${DOCS_URL}/sdk/analytics/`, label: t(($) => $.settings.browserSdkLink) },
+    {
+      href: `${REPOSITORY_DOCS_URL}/packages/node/README.md`,
+      label: t(($) => $.settings.nodeSdkLink),
+    },
+    { href: `${serverGuide}#go`, label: 'Go' },
+    { href: `${serverGuide}#java`, label: 'Java' },
+    { href: `${serverGuide}#c`, label: 'C#' },
+    { href: `${serverGuide}#python`, label: 'Python' },
+    { href: `${serverGuide}#php`, label: 'PHP' },
+    { href: `${serverGuide}#ruby`, label: 'Ruby' },
   ]
 
   return (
