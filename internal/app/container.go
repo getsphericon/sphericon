@@ -158,9 +158,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
-
-	// The pgx driver behind database/sql.
-	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
 // Container is the dependency container of an Instance over cfg: every singleton registered,
@@ -355,11 +352,10 @@ func (u *JobsUI) Shutdown() {
 var infraPackage = do.Package(
 	do.Lazy(func(i do.Injector) (Database, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		database, err := sql.Open("pgx", cfg.DatabaseURL)
+		database, err := db.OpenSQLDB(cfg.DatabaseURL, cfg.DBPool)
 		if err != nil {
 			return Database{}, err
 		}
-		db.ConfigurePool(database, cfg.DBPool)
 		return Database{DB: database}, nil
 	}),
 	// The one builder of the Instance's ent clients, with the core's hooks and the Edition's
