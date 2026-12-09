@@ -31,6 +31,7 @@ import type { ContactValues } from './contactSchema.ts'
 
 // The create form in a modal over the list: a success closes it, and the list reads the new
 // Contact again (src/queryClient.ts). The body mounts with the modal, so every opening starts blank.
+// It asks for who the Contact is (the keys, the name, the tags); the profile is edited on its page.
 export function ContactCreateModal({ opened, onClose }: { opened: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   return (
@@ -63,7 +64,7 @@ function ContactCreate({ onClose }: { onClose: () => void }) {
   return (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
-        <ContactFields form={form} />
+        <ContactFields form={form} profile={false} />
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>
             {t(($) => $.actions.cancel)}
@@ -131,7 +132,7 @@ function ContactEdit() {
       </PageHeader>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <ContactFields form={form} />
+          <ContactFields form={form} profile />
           <Group justify="flex-end">
             <ButtonLink variant="default" to={contactsRoute.to} params={{ workspaceId }}>
               {t(($) => $.actions.cancel)}

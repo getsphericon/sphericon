@@ -16,11 +16,13 @@ import { blankContact } from './contactSchema.ts'
 // own. Identity is multi-key: subject_id / email / phone are alias keys, any of which may be absent
 // (ADR 0002). A text it has none of is '', an unchosen zone, country or birthday null (ADR 0203).
 // The subject id and the custom fields come from the tracker and the API, so they are not edited
-// here.
+// here. The profile (zone, country, city, locale, birthday, photo) usually comes from the tracker
+// too: the create modal leaves it out (`profile={false}`), and the edit page shows it.
 export const ContactFields = withForm({
   defaultValues: blankContact,
   validators: { onChange: zSiteUpdateContactInput },
-  render: function Render({ form }) {
+  props: { profile: true },
+  render: function Render({ form, profile }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
     const timeZone = useSelector(form.store, (state) => state.values.timeZone)
@@ -52,46 +54,50 @@ export const ContactFields = withForm({
         <form.AppField name="lastName">
           {(field) => <field.TextField label={t(($) => $.table.lastName)} />}
         </form.AppField>
-        <form.AppField name="timeZone">
-          {(field) => (
-            <field.SelectField
-              label={t(($) => $.table.timeZone)}
-              data={zones}
-              searchable
-              clearable
-            />
-          )}
-        </form.AppField>
-        <form.AppField name="country">
-          {(field) => (
-            <field.SelectField
-              label={t(($) => $.table.country)}
-              data={countryOptions}
-              leftSection={country ? <CountryFlag code={country} /> : null}
-              searchable
-              clearable
-            />
-          )}
-        </form.AppField>
-        <form.AppField name="city">
-          {(field) => <field.TextField label={t(($) => $.table.city)} />}
-        </form.AppField>
-        <form.AppField name="locale">
-          {(field) => (
-            <field.TextField
-              label={t(($) => $.table.locale)}
-              description={t(($) => $.table.localeHint)}
-            />
-          )}
-        </form.AppField>
-        <form.AppField name="birthday">
-          {(field) => (
-            <field.DateField label={t(($) => $.table.birthday)} valueFormat="LL" clearable />
-          )}
-        </form.AppField>
-        <form.AppField name="avatar">
-          {(field) => <field.TextField label={t(($) => $.table.avatar)} />}
-        </form.AppField>
+        {profile && (
+          <>
+            <form.AppField name="timeZone">
+              {(field) => (
+                <field.SelectField
+                  label={t(($) => $.table.timeZone)}
+                  data={zones}
+                  searchable
+                  clearable
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="country">
+              {(field) => (
+                <field.SelectField
+                  label={t(($) => $.table.country)}
+                  data={countryOptions}
+                  leftSection={country ? <CountryFlag code={country} /> : null}
+                  searchable
+                  clearable
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="city">
+              {(field) => <field.TextField label={t(($) => $.table.city)} />}
+            </form.AppField>
+            <form.AppField name="locale">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.table.locale)}
+                  description={t(($) => $.table.localeHint)}
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="birthday">
+              {(field) => (
+                <field.DateField label={t(($) => $.table.birthday)} valueFormat="LL" clearable />
+              )}
+            </form.AppField>
+            <form.AppField name="avatar">
+              {(field) => <field.TextField label={t(($) => $.table.avatar)} />}
+            </form.AppField>
+          </>
+        )}
         <form.AppField name="tags">
           {(field) => <field.TagsField label={t(($) => $.table.tags)} data={knownTags} />}
         </form.AppField>

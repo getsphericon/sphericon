@@ -85,6 +85,10 @@ test('creating a contact sends the form with its tags, refreshes the list and cl
     CREATE_ROUTE,
   )
   await expect.poll(() => requests).toEqual([LIST_REQUEST])
+  // The profile is edited on the Contact's page, not asked for here.
+  await expect.element(screen.getByLabelText('First name')).toBeVisible()
+  expect(screen.getByLabelText('City').elements()).toEqual([])
+  expect(screen.getByRole('combobox', { name: 'Country' }).elements()).toEqual([])
 
   await screen.getByLabelText('Email').fill('ada@example.com')
   await screen.getByLabelText('First name').fill('Ada')
@@ -98,57 +102,6 @@ test('creating a contact sends the form with its tags, refreshes the list and cl
   await expect.element(screen.getByText('Contact created')).toBeInTheDocument()
   await expect.poll(() => requests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-})
-
-test('picking a country sends its code', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    handleSiteContactsCreate(recording(bodies, { id: testId(42), email: 'ada@example.com' }, 201)),
-  )
-
-  const { screen } = await renderWithRouter(
-    <ContactCreateModal opened onClose={vi.fn<() => void>()} />,
-    CREATE_ROUTE,
-  )
-
-  await screen.getByLabelText('Email').fill('ada@example.com')
-  await screen.getByRole('combobox', { name: 'Country' }).fill('Germ')
-  await screen.getByRole('option', { name: 'Germany' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ ...BLANK_BODY, email: 'ada@example.com', country: 'DE' }])
-})
-
-test('the city, the locale and the photo are sent as typed', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    handleSiteContactsCreate(recording(bodies, { id: testId(42), email: 'ada@example.com' }, 201)),
-  )
-
-  const { screen } = await renderWithRouter(
-    <ContactCreateModal opened onClose={vi.fn<() => void>()} />,
-    CREATE_ROUTE,
-  )
-
-  await screen.getByLabelText('Email').fill('ada@example.com')
-  await screen.getByLabelText('City').fill('London')
-  await screen.getByLabelText('Locale').fill('en-GB')
-  await screen.getByLabelText('Photo URL').fill('https://example.com/ada.png')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...BLANK_BODY,
-        email: 'ada@example.com',
-        city: 'London',
-        locale: 'en-GB',
-        avatar: 'https://example.com/ada.png',
-      },
-    ])
 })
 
 test('a refused email address shows under its field and the modal stays open', async () => {
@@ -275,6 +228,42 @@ test('a second Save sends the saved Contact with the new change, at its new revi
     .toEqual([
       { ...LOADED_BODY, firstName: 'Grace' },
       { ...LOADED_BODY, firstName: 'Grace', city: 'London', revision: 2 },
+    ])
+})
+
+test('picking a country sends its code', async () => {
+  const bodies: unknown[] = []
+  const server = contactServer(bodies)
+  worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
+  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('combobox', { name: 'Country' }).fill('Germ')
+  await screen.getByRole('option', { name: 'Germany' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ ...LOADED_BODY, country: 'DE' }])
+})
+
+test('the city, the locale and the photo are sent as typed', async () => {
+  const bodies: unknown[] = []
+  const server = contactServer(bodies)
+  worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
+  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+
+  await screen.getByLabelText('City').fill('London')
+  await screen.getByLabelText('Locale').fill('en-GB')
+  await screen.getByLabelText('Photo URL').fill('https://example.com/ada.png')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      {
+        ...LOADED_BODY,
+        city: 'London',
+        locale: 'en-GB',
+        avatar: 'https://example.com/ada.png',
+      },
     ])
 })
 
