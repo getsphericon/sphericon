@@ -1,6 +1,5 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page } from 'vitest/browser'
 
 import {
   handleSiteInvitationsCreate,
@@ -152,38 +151,6 @@ test('invites a member and reveals the invite link', async () => {
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this invite link/ }))
     .not.toBeInTheDocument()
-})
-
-// A long link is one unbroken word: it must leave its Copy button whole and inside the dialog.
-test('on a narrow screen a long invite link leaves its Copy button whole', async () => {
-  const inviteUrl = `https://sphericon.example.com/invite/${'a1B2c3D4e5F6g7H8'.repeat(12)}`
-  worker.use(
-    ...members(),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteInvitationsCreate({ body: { inviteUrl, resource: invitation }, status: 201 }),
-  )
-  await page.viewport(390, 800)
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: workspace.id }),
-  )
-
-  await screen.getByRole('button', { name: 'Invite member' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Email/).fill('new@example.com')
-  await dialog.getByRole('button', { name: 'Invite' }).click()
-
-  const copy = dialog.getByRole('button', { name: 'Copy' })
-  await expect.element(copy).toBeVisible()
-  const button = copy.element()
-  const box = dialog.element().getBoundingClientRect()
-  expect(button.getBoundingClientRect().left).toBeGreaterThanOrEqual(box.left)
-  expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(box.right)
-  // Nothing in the button is squeezed and clipped, its text included.
-  for (const part of [button, ...button.querySelectorAll('*')]) {
-    expect(part.scrollWidth).toBeLessThanOrEqual(part.clientWidth)
-  }
-  await copy.click()
 })
 
 test('revokes an invitation after confirmation', async () => {

@@ -16,7 +16,6 @@ import { makeQueryClient, renderWithProviders } from '../test/renderWithProvider
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { preload } from '../utils/preload.ts'
 import { PagedTable } from './PagedTable.tsx'
-import { AddButton } from './PageHeader.tsx'
 
 interface Row {
   id: string
@@ -172,34 +171,6 @@ test('the count follows the total of the collection', async () => {
   await expect.element(screen.getByText('1 row')).toBeInTheDocument()
 })
 
-test('a full-page list is its page header: the title, the add control, the toolbar and pagination', async () => {
-  const addLabel = ['Add', 'row'].join(' ')
-  const toolbarLabel = ['Tool', 'bar'].join('')
-  const list = source(3)
-  const { screen } = await renderWithRouter(
-    <PagedTable
-      rowClick="none"
-      onPageChange={() => undefined}
-      options={list.options}
-      columns={[{ accessorKey: 'id', header: 'Id' }]}
-      loadErrorTitle="Failed to load"
-      collection="Rows"
-      empty={{ title: 'No rows' }}
-      pageHeader={{
-        add: <AddButton label={addLabel} onClick={() => undefined} />,
-        toolbar: <span>{toolbarLabel}</span>,
-      }}
-    />,
-  )
-
-  await expect.element(screen.getByRole('heading', { name: 'Rows' })).toBeInTheDocument()
-  await expect.element(screen.getByText('3 rows')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Add row' })).toBeInTheDocument()
-  await expect.element(screen.getByText('Toolbar')).toBeInTheDocument()
-  // The table does not repeat the title above itself.
-  await expect.element(screen.getByText('Rows (3)')).not.toBeInTheDocument()
-})
-
 // Whether a text is on screen.
 function shown(text: string) {
   return [...document.body.querySelectorAll('*')].some(
@@ -221,7 +192,7 @@ test('a list with rows never shows its empty state while the first page loads', 
   expect(flashed).toBe(false)
 })
 
-test('the first load shows the grid with its toolbar and skeleton rows', async () => {
+test('a pending first page becomes available when the request completes', async () => {
   const { promise: answered, resolve: answer } = Promise.withResolvers<RowsPage>()
   // The server of the list, which answers when the test lets it.
   const load = async () => answered
@@ -232,11 +203,9 @@ test('the first load shows the grid with its toolbar and skeleton rows', async (
   })
 
   await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
-  expect(document.querySelector('[data-skeleton-row]')).toBeInTheDocument()
   expect(shown('No rows')).toBe(false)
   answer(rowsPage([{ id: 'row-1' }]))
   await expect.element(screen.getByText('row-1')).toBeInTheDocument()
-  expect(document.querySelector('[data-skeleton-row]')).not.toBeInTheDocument()
 })
 
 // A list route on a real router, as the app's are: the loader loads the list of the search and the

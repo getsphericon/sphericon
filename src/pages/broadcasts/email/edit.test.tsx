@@ -360,7 +360,7 @@ test('the Integration a broadcast sends through is chosen among the email ones a
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
   const picker = screen.getByRole('combobox', { name: 'Send through' })
-  await expect.element(picker).toHaveAttribute('placeholder', 'Workspace default')
+  await expect.element(picker).toHaveValue('')
   await picker.click()
   const smsGatewayOption = screen.getByRole('option', { name: 'SMS gateway' }).elements()
   expect(smsGatewayOption).toEqual([])
@@ -385,7 +385,7 @@ test('a saved Integration is shown, and switching back to the default clears it'
   await expect.element(picker).toHaveValue('Postmark')
   await picker.click()
   await screen.getByRole('option', { name: 'Postmark' }).click()
-  await expect.element(picker).toHaveAttribute('placeholder', 'Workspace default')
+  await expect.element(picker).toHaveValue('')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => bodies).toMatchObject([{ integrationId: null }])

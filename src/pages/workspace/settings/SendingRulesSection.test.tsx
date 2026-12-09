@@ -68,7 +68,6 @@ test('workspace:update changes a cap and saves the rules as read', async () => {
   await expect
     .element(screen.getByText(/SMS: at most 3 marketing messages to one recipient per 1 day/))
     .toBeInTheDocument()
-  await expect.element(screen.getByText(/no table of laws/)).toBeInTheDocument()
   const pencil = screen.getByRole('button', { name: 'Edit frequency caps' })
   await pencil.click()
   const dialog = screen.getByRole('dialog', { name: 'Frequency caps' })

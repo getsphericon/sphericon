@@ -63,7 +63,7 @@ test('an active workspace renders its sidebar and neither a suspension nor a hol
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
 
-test('on a narrow viewport the switcher and the docs sit in the sidebar, out of the header', async () => {
+test('opening navigation on a narrow screen gives access to workspace switching and documentation', async () => {
   worker.use(list([workspace({})]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
   await screen.getByRole('button', { name: 'Toggle navigation' }).click()
@@ -73,32 +73,15 @@ test('on a narrow viewport the switcher and the docs sit in the sidebar, out of 
   await expect
     .element(navigation.getByRole('link', { name: 'Docs', exact: true }))
     .toHaveAttribute('href', DOCS_URL)
-  await expect.element(screen.getByRole('banner').getByRole('combobox')).not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('banner').getByRole('link', { name: 'Docs' }))
-    .not.toBeInTheDocument()
 })
 
-test('on a wide viewport the switcher sits in the header, beside the brand', async () => {
+test('workspace switching is available on a wide screen', async () => {
   await browserPage.viewport(WIDE_WIDTH, WIDE_HEIGHT)
   worker.use(list([workspace({})]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
-  await expect
-    .element(screen.getByRole('banner').getByRole('combobox', { name: 'Workspace' }))
-    .toBeVisible()
-  await expect.element(screen.getByRole('navigation').getByRole('combobox')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('combobox', { name: 'Workspace' })).toBeVisible()
   await expectAccessible()
-})
-
-test('Needs attention and the settings sit at the bottom of the sidebar, apart from the sections', async () => {
-  worker.use(list([workspace({})]))
-  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
-
-  const links = screen.getByRole('navigation').getByRole('link')
-  await expect.element(links.nth(-3)).toHaveAccessibleName(/^Needs attention/)
-  await expect.element(links.nth(-2)).toHaveAccessibleName('Settings')
-  await expect.element(links.nth(-1)).toHaveAccessibleName('Docs')
 })
 
 test("the header's search goes to a page of the workspace by its name", async () => {

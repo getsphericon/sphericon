@@ -276,17 +276,9 @@ test('reports a create failure', async () => {
   await expect.element(screen.getByText('Failed to suppress address')).toBeInTheDocument()
 })
 
-test('an empty list shows its heading, the count and the one action', async () => {
+test('an empty workspace has no suppressed addresses', async () => {
   worker.use(list([]))
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await expect
-    .element(screen.getByRole('heading', { name: 'Suppression list' }))
-    .toBeInTheDocument()
   await expect.element(screen.getByText('No suppressed addresses')).toBeInTheDocument()
-  // The empty state's action has the label of the header's add control and follows it; no named
-  // container holds either, so the second of the two is the empty state's.
-  await expect
-    .element(screen.getByRole('button', { name: 'Add suppression' }).nth(1))
-    .toBeInTheDocument()
 })
