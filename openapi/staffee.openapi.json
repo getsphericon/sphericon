@@ -967,12 +967,12 @@
       "SignupCompanySize": {
         "type": "string",
         "enum": ["1", "2_10", "11_50", "51_200", "201_1000", "1000_plus", "other"],
-        "description": "How many people work at the User's company (second question)"
+        "description": "How many people work at the User's organization (second question)"
       },
       "SignupGoal": {
         "type": "string",
-        "enum": ["broadcasts", "automations", "tracking", "migrating", "other"],
-        "description": "What the User mainly wants to do with the product (third question)"
+        "enum": ["broadcasts", "automations", "tracking", "contacts", "exploring", "other"],
+        "description": "What the User wants to do first with the product (third question)"
       },
       "SignupRole": {
         "type": "string",
@@ -982,7 +982,7 @@
       "SignupSource": {
         "type": "string",
         "enum": ["search", "github", "social", "recommendation", "other"],
-        "description": "Where the User heard about the product (fourth question, optional)"
+        "description": "How the User first heard about the product (fourth question, optional)"
       },
       "SoleOwnedWorkspace": {
         "type": "object",

@@ -33,10 +33,11 @@ func TestTheSignupSurveyCountsEveryAnswerIncludingOtherTexts(t *testing.T) {
 	}, got.CompanySize)
 	assert.Equal(t, []staffeeapi.StaffSignupOtherTextCount{{Text: "Just me and a cat", Count: 1}}, got.CompanySizeOtherTexts)
 	assert.Equal(t, []staffeeapi.StaffSignupGoalCount{
-		{Choice: staffeeapi.SignupGoalBroadcasts, Count: 1},
-		{Choice: staffeeapi.SignupGoalMigrating, Count: 2},
+		{Choice: staffeeapi.SignupGoalContacts, Count: 1},
+		{Choice: staffeeapi.SignupGoalExploring, Count: 1},
+		{Choice: staffeeapi.SignupGoalOther, Count: 1},
 	}, got.MainGoal)
-	assert.Empty(t, got.MainGoalOtherTexts)
+	assert.Equal(t, []staffeeapi.StaffSignupOtherTextCount{{Text: "Moving from another tool", Count: 1}}, got.MainGoalOtherTexts)
 	// Bob skipped the optional question: he is absent from its counts.
 	assert.Equal(t, []staffeeapi.StaffSignupSourceCount{{Choice: staffeeapi.SignupSourceOther, Count: 2}}, got.HeardFrom)
 	assert.Equal(t, []staffeeapi.StaffSignupOtherTextCount{{Text: "A newsletter", Count: 2}}, got.HeardFromOtherTexts)
@@ -52,7 +53,7 @@ func TestAUsersSignupSurveyAnswersAreShownToAStaffMember(t *testing.T) {
 	assert.EqualValues(t, fixtures.SurveyAnsweredAnnID, got.UserId)
 	assert.Equal(t, staffeeapi.SignupRoleDeveloper, got.Role)
 	assert.Equal(t, staffeeapi.SignupCompanySize1150, got.CompanySize)
-	assert.Equal(t, staffeeapi.SignupGoalMigrating, got.MainGoal)
+	assert.Equal(t, staffeeapi.SignupGoalContacts, got.MainGoal)
 	assert.Equal(t, staffeeapi.SignupSourceOther, got.HeardFrom.Value)
 	assert.Equal(t, "A newsletter", got.HeardFromOtherText.Value)
 	assert.True(t, got.RoleOtherText.IsNull())

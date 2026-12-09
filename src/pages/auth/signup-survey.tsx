@@ -1,7 +1,8 @@
 import { Button, Card, Fieldset, Group, Progress, Radio, Stack, Text } from '@mantine/core'
-import { useCounter } from '@mantine/hooks'
+import { useCounter, useDidUpdate } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
 import { useNavigate } from '@tanstack/react-router'
+import { useRef } from 'react'
 import type { SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -81,7 +82,8 @@ export function SignupSurveyPage() {
         broadcasts: t(($) => $.signupSurvey.mainGoal.broadcasts),
         automations: t(($) => $.signupSurvey.mainGoal.automations),
         tracking: t(($) => $.signupSurvey.mainGoal.tracking),
-        migrating: t(($) => $.signupSurvey.mainGoal.migrating),
+        contacts: t(($) => $.signupSurvey.mainGoal.contacts),
+        exploring: t(($) => $.signupSurvey.mainGoal.exploring),
         other: t(($) => $.signupSurvey.other),
       }),
     },
@@ -127,6 +129,9 @@ export function SignupSurveyPage() {
   })
 
   const [index, { increment, decrement }] = useCounter(0, { min: 0, max: steps.length - 1 })
+  const heading = useRef<HTMLHeadingElement>(null)
+  useDidUpdate(() => heading.current?.focus(), [index])
+
   const step = steps[index]
   const choice = useSelector(form.store, (state) => (step ? state.values[step.question] : null))
   if (!step) {
@@ -162,18 +167,39 @@ export function SignupSurveyPage() {
         <form onSubmit={isLast ? finish : (event) => void next(event)}>
           {/* The answers being sent block the form, as SaveForm's do. */}
           <Fieldset variant="unstyled" disabled={submit.isPending}>
-            <Stack>
-              <Progress value={((index + 1) / steps.length) * 100} aria-hidden />
-              <Text size="sm" c="dimmed">
-                {t(($) => $.signupSurvey.progress, { current: index + 1, total: steps.length })}
-              </Text>
-              <PageHeader title={step.title} />
+            <Stack gap="lg">
+              <Stack gap="xs">
+                <Group justify="space-between" gap="xs">
+                  <Text size="sm" c="dimmed">
+                    {t(($) => $.signupSurvey.progress, { current: index + 1, total: steps.length })}
+                  </Text>
+                  {!step.required && (
+                    <Text size="sm" c="dimmed">
+                      {t(($) => $.signupSurvey.optional)}
+                    </Text>
+                  )}
+                </Group>
+                <Progress size="xs" value={((index + 1) / steps.length) * 100} aria-hidden />
+              </Stack>
               <form.AppField key={step.question} name={step.question}>
                 {(field) => (
-                  <field.RadioGroupField aria-label={step.title}>
+                  <field.RadioGroupField
+                    label={
+                      <PageHeader
+                        title={step.title}
+                        headingProps={{ ref: heading, tabIndex: -1 }}
+                      />
+                    }
+                    disabled={submit.isPending}
+                  >
                     <Stack gap="xs">
                       {step.options.map((option) => (
-                        <Radio key={option.value} value={option.value} label={option.label} />
+                        <Radio.Card key={option.value} value={option.value} p="sm">
+                          <Group wrap="nowrap">
+                            <Radio.Indicator />
+                            <Text size="sm">{option.label}</Text>
+                          </Group>
+                        </Radio.Card>
                       ))}
                     </Stack>
                   </field.RadioGroupField>
@@ -189,16 +215,13 @@ export function SignupSurveyPage() {
                   )}
                 </form.AppField>
               )}
-              {!step.required && (
-                <Text size="sm" c="dimmed">
-                  {t(($) => $.signupSurvey.optional)}
-                </Text>
-              )}
-              <Group justify="space-between">
-                <Button variant="default" disabled={index === 0} onClick={decrement}>
-                  {t(($) => $.signupSurvey.back)}
-                </Button>
-                <Button type="submit" loading={submit.isPending}>
+              <Group>
+                {index > 0 && (
+                  <Button variant="default" onClick={decrement}>
+                    {t(($) => $.signupSurvey.back)}
+                  </Button>
+                )}
+                <Button ml="auto" type="submit" loading={submit.isPending}>
                   {isLast ? t(($) => $.signupSurvey.finish) : t(($) => $.signupSurvey.next)}
                 </Button>
               </Group>

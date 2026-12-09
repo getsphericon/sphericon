@@ -4,7 +4,7 @@
   user_id: 5600
   role: developer
   company_size: '11_50'
-  main_goal: migrating
+  main_goal: contacts
   heard_from: other
   heard_from_other_text: A newsletter
   created_at: '2026-01-02 00:00:00'
@@ -14,7 +14,7 @@
   user_id: 5601
   role: developer
   company_size: '2_10'
-  main_goal: broadcasts
+  main_goal: exploring
   created_at: '2026-01-03 00:00:00'
   updated_at: '2026-01-03 00:00:00'
 # Cara used the `other` text on every question that has one.
@@ -24,7 +24,8 @@
   role_other_text: Consultant
   company_size: other
   company_size_other_text: Just me and a cat
-  main_goal: migrating
+  main_goal: other
+  main_goal_other_text: Moving from another tool
   heard_from: other
   heard_from_other_text: A newsletter
   created_at: '2026-01-04 00:00:00'

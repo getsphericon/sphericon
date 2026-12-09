@@ -2398,7 +2398,7 @@ func (s *ProblemDetailsStatusCode) SetResponse(val ProblemDetails) {
 	s.Response = val
 }
 
-// How many people work at the User's company (second question).
+// How many people work at the User's organization (second question).
 // Ref: #/components/schemas/SignupCompanySize
 type SignupCompanySize string
 
@@ -2476,7 +2476,7 @@ func (s *SignupCompanySize) UnmarshalText(data []byte) error {
 	}
 }
 
-// What the User mainly wants to do with the product (third question).
+// What the User wants to do first with the product (third question).
 // Ref: #/components/schemas/SignupGoal
 type SignupGoal string
 
@@ -2484,7 +2484,8 @@ const (
 	SignupGoalBroadcasts  SignupGoal = "broadcasts"
 	SignupGoalAutomations SignupGoal = "automations"
 	SignupGoalTracking    SignupGoal = "tracking"
-	SignupGoalMigrating   SignupGoal = "migrating"
+	SignupGoalContacts    SignupGoal = "contacts"
+	SignupGoalExploring   SignupGoal = "exploring"
 	SignupGoalOther       SignupGoal = "other"
 )
 
@@ -2494,7 +2495,8 @@ func (SignupGoal) AllValues() []SignupGoal {
 		SignupGoalBroadcasts,
 		SignupGoalAutomations,
 		SignupGoalTracking,
-		SignupGoalMigrating,
+		SignupGoalContacts,
+		SignupGoalExploring,
 		SignupGoalOther,
 	}
 }
@@ -2508,7 +2510,9 @@ func (s SignupGoal) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case SignupGoalTracking:
 		return []byte(s), nil
-	case SignupGoalMigrating:
+	case SignupGoalContacts:
+		return []byte(s), nil
+	case SignupGoalExploring:
 		return []byte(s), nil
 	case SignupGoalOther:
 		return []byte(s), nil
@@ -2529,8 +2533,11 @@ func (s *SignupGoal) UnmarshalText(data []byte) error {
 	case SignupGoalTracking:
 		*s = SignupGoalTracking
 		return nil
-	case SignupGoalMigrating:
-		*s = SignupGoalMigrating
+	case SignupGoalContacts:
+		*s = SignupGoalContacts
+		return nil
+	case SignupGoalExploring:
+		*s = SignupGoalExploring
 		return nil
 	case SignupGoalOther:
 		*s = SignupGoalOther
@@ -2604,7 +2611,7 @@ func (s *SignupRole) UnmarshalText(data []byte) error {
 	}
 }
 
-// Where the User heard about the product (fourth question, optional).
+// How the User first heard about the product (fourth question, optional).
 // Ref: #/components/schemas/SignupSource
 type SignupSource string
 

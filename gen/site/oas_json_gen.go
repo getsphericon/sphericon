@@ -55139,8 +55139,10 @@ func (s *SignupGoal) Decode(d *jx.Decoder) error {
 		*s = SignupGoalAutomations
 	case SignupGoalTracking:
 		*s = SignupGoalTracking
-	case SignupGoalMigrating:
-		*s = SignupGoalMigrating
+	case SignupGoalContacts:
+		*s = SignupGoalContacts
+	case SignupGoalExploring:
+		*s = SignupGoalExploring
 	case SignupGoalOther:
 		*s = SignupGoalOther
 	default:

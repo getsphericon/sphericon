@@ -155,7 +155,8 @@ const (
 	MainGoalBroadcasts  MainGoal = "broadcasts"
 	MainGoalAutomations MainGoal = "automations"
 	MainGoalTracking    MainGoal = "tracking"
-	MainGoalMigrating   MainGoal = "migrating"
+	MainGoalContacts    MainGoal = "contacts"
+	MainGoalExploring   MainGoal = "exploring"
 	MainGoalOther       MainGoal = "other"
 )
 
@@ -166,7 +167,7 @@ func (mg MainGoal) String() string {
 // MainGoalValidator is a validator for the "main_goal" field enum values. It is called by the builders before save.
 func MainGoalValidator(mg MainGoal) error {
 	switch mg {
-	case MainGoalBroadcasts, MainGoalAutomations, MainGoalTracking, MainGoalMigrating, MainGoalOther:
+	case MainGoalBroadcasts, MainGoalAutomations, MainGoalTracking, MainGoalContacts, MainGoalExploring, MainGoalOther:
 		return nil
 	default:
 		return fmt.Errorf("signupsurveyresponse: invalid enum value for main_goal field: %q", mg)
@@ -296,7 +297,7 @@ func (CompanySize) Values() []string {
 
 // Values is every value of the MainGoal enum, in the schema's order.
 func (MainGoal) Values() []string {
-	return []string{"broadcasts", "automations", "tracking", "migrating", "other"}
+	return []string{"broadcasts", "automations", "tracking", "contacts", "exploring", "other"}
 }
 
 // Values is every value of the HeardFrom enum, in the schema's order.

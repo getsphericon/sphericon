@@ -13,7 +13,7 @@ enum SignupRole {
   other,
 }
 
-/** How many people work at the User's company (second question) */
+/** How many people work at the User's organization (second question) */
 enum SignupCompanySize {
   /** Only the User */
   one: "1",
@@ -37,20 +37,23 @@ enum SignupCompanySize {
   other,
 }
 
-/** What the User mainly wants to do with the product (third question) */
+/** What the User wants to do first with the product (third question) */
 enum SignupGoal {
   broadcasts,
   automations,
   tracking,
 
-  /** Moving over from another tool */
-  migrating,
+  /** Managing contacts and segments */
+  contacts,
+
+  /** Exploring without a particular first task */
+  exploring,
 
   /** None of the above; the answer may say what in a text of its own */
   other,
 }
 
-/** Where the User heard about the product (fourth question, optional) */
+/** How the User first heard about the product (fourth question, optional) */
 enum SignupSource {
   search,
   github,

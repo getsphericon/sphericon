@@ -384,7 +384,7 @@ export type RevisionInput = {
 };
 
 /**
- * How many people work at the User's company (second question)
+ * How many people work at the User's organization (second question)
  */
 export const SignupCompanySize = {
   1: '1',
@@ -397,23 +397,24 @@ export const SignupCompanySize = {
 } as const;
 
 /**
- * How many people work at the User's company (second question)
+ * How many people work at the User's organization (second question)
  */
 export type SignupCompanySize = typeof SignupCompanySize[keyof typeof SignupCompanySize];
 
 /**
- * What the User mainly wants to do with the product (third question)
+ * What the User wants to do first with the product (third question)
  */
 export const SignupGoal = {
   BROADCASTS: 'broadcasts',
   AUTOMATIONS: 'automations',
   TRACKING: 'tracking',
-  MIGRATING: 'migrating',
+  CONTACTS: 'contacts',
+  EXPLORING: 'exploring',
   OTHER: 'other'
 } as const;
 
 /**
- * What the User mainly wants to do with the product (third question)
+ * What the User wants to do first with the product (third question)
  */
 export type SignupGoal = typeof SignupGoal[keyof typeof SignupGoal];
 
@@ -434,7 +435,7 @@ export const SignupRole = {
 export type SignupRole = typeof SignupRole[keyof typeof SignupRole];
 
 /**
- * Where the User heard about the product (fourth question, optional)
+ * How the User first heard about the product (fourth question, optional)
  */
 export const SignupSource = {
   SEARCH: 'search',
@@ -445,7 +446,7 @@ export const SignupSource = {
 } as const;
 
 /**
- * Where the User heard about the product (fourth question, optional)
+ * How the User first heard about the product (fourth question, optional)
  */
 export type SignupSource = typeof SignupSource[keyof typeof SignupSource];
 

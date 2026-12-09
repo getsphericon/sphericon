@@ -91,6 +91,7 @@ func TestSubmittingStoresTheAnswersOfTheUser(t *testing.T) {
 	env := surveyOn(t)
 	newcomer := signUpForSurvey(t, env)
 	in := validAnswers()
+	in.MainGoal = siteapi.SignupGoalExploring
 	in.HeardFrom = siteapi.NewOptNilSignupSource(siteapi.SignupSourceOther)
 	in.HeardFromOther = siteapi.NewOptString("a podcast")
 
@@ -100,7 +101,7 @@ func TestSubmittingStoresTheAnswersOfTheUser(t *testing.T) {
 	row := responseOf(t, env, surveyEmail)
 	assert.Equal(t, signupsurveyresponse.RoleMarketer, row.Role)
 	assert.Equal(t, signupsurveyresponse.CompanySize210, row.CompanySize)
-	assert.Equal(t, signupsurveyresponse.MainGoalBroadcasts, row.MainGoal)
+	assert.Equal(t, signupsurveyresponse.MainGoalExploring, row.MainGoal)
 	assert.Equal(t, signupsurveyresponse.HeardFromOther, *row.HeardFrom)
 	assert.Equal(t, "a podcast", *row.HeardFromOtherText)
 }

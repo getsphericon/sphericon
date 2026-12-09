@@ -1504,8 +1504,10 @@ func (c *InputsImpl) SignupGoal(source site.SignupGoal) signupsurveyresponse.Mai
 		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalAutomations
 	case site.SignupGoalBroadcasts:
 		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalBroadcasts
-	case site.SignupGoalMigrating:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalMigrating
+	case site.SignupGoalContacts:
+		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalContacts
+	case site.SignupGoalExploring:
+		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalExploring
 	case site.SignupGoalOther:
 		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalOther
 	case site.SignupGoalTracking:

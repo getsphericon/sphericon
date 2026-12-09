@@ -4094,7 +4094,7 @@ var (
 		{Name: "role_other_text", Type: field.TypeString, Nullable: true, Size: 100, SchemaType: map[string]string{"postgres": "varchar(100)"}},
 		{Name: "company_size", Type: field.TypeEnum, Enums: []string{"1", "2_10", "11_50", "51_200", "201_1000", "1000_plus", "other"}},
 		{Name: "company_size_other_text", Type: field.TypeString, Nullable: true, Size: 100, SchemaType: map[string]string{"postgres": "varchar(100)"}},
-		{Name: "main_goal", Type: field.TypeEnum, Enums: []string{"broadcasts", "automations", "tracking", "migrating", "other"}},
+		{Name: "main_goal", Type: field.TypeEnum, Enums: []string{"broadcasts", "automations", "tracking", "contacts", "exploring", "other"}},
 		{Name: "main_goal_other_text", Type: field.TypeString, Nullable: true, Size: 100, SchemaType: map[string]string{"postgres": "varchar(100)"}},
 		{Name: "heard_from", Type: field.TypeEnum, Nullable: true, Enums: []string{"search", "github", "social", "recommendation", "other"}},
 		{Name: "heard_from_other_text", Type: field.TypeString, Nullable: true, Size: 100, SchemaType: map[string]string{"postgres": "varchar(100)"}},
