@@ -1,4 +1,4 @@
-// Package telemetry wires OpenTelemetry traces, metrics and logs for the process.
+// Package telemetry wires OpenTelemetry traces and metrics for the process.
 //
 // The SDK is built by otelconf from OpenTelemetry's declarative configuration:
 // the self-hoster points OTEL_CONFIG_FILE at a YAML file and decides there which

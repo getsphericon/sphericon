@@ -243,8 +243,8 @@ type Environment struct {
 	// The `service.name` reported on OpenTelemetry traces and metrics. The export destinations come
 	// from the declarative configuration file `OTEL_CONFIG_FILE` names.
 	OtelServiceName string `env:"OTEL_SERVICE_NAME" envDefault:"sphericon"`
-	// The `host:port` of the opt-in Prometheus listener. Empty runs none; the public port never
-	// serves `/metrics` (ADR 0025). Give it a port other than `PORT`.
+	// The `host:port` of the opt-in Prometheus listener (ADR 0018). Leave it empty to disable
+	// the listener. Give it a port other than `PORT`.
 	MetricsAddr string `env:"SPHERICON_METRICS_ADDR"`
 	// The `host:port` of a DNS server that verifies Sending domains and Join domains instead of the
 	// host's resolver, for a development stack that publishes its own records. Leave it empty in
