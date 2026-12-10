@@ -1,4 +1,17 @@
-import { Alert, Anchor, Button, Group, Loader, QRCode, Stack, Text } from '@mantine/core'
+import {
+  Alert,
+  Button,
+  Divider,
+  Group,
+  Loader,
+  Paper,
+  QRCode,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import { IconArrowLeft, IconShieldLock } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
@@ -80,9 +93,8 @@ export function ConsoleLoginPage() {
   const secondStepMutation = useMutation({
     ...staffAuthSecondFactorMutation(),
     onSuccess: async () => navigate({ to: consoleHomeRoute.to }),
-    onError: (error) => {
+    onError: () => {
       codeForm.setFieldValue('code', '')
-      showError(error)
     },
   })
 
@@ -109,6 +121,7 @@ export function ConsoleLoginPage() {
 
   // Each form's submit and its mutation name each other: a function declaration is hoisted.
   function logIn(body: StaffLoginInput) {
+    secondStepMutation.reset()
     loginMutation.mutate({ body })
   }
   function verify(code: string) {
@@ -127,52 +140,83 @@ export function ConsoleLoginPage() {
     // Reset PinInput after a refusal so a second whole-code paste fires onComplete again.
     const codeInputKey = secondStepMutation.isError ? secondStepMutation.submittedAt : 0
     return (
-      <CenteredLayout maw={400}>
-        <PageHeader
-          title={
-            enrolment
-              ? t(($) => $.console.login.enrolmentTitle)
-              : t(($) => $.console.login.secondStepTitle)
-          }
-        />
-        <Text size="sm" c="dimmed">
-          {enrolment
-            ? t(($) => $.console.login.enrolmentDescription)
-            : t(($) => $.console.login.secondStepDescription)}
-        </Text>
-
-        {enrolment ? (
-          <Stack align="center" gap="xs">
-            <QRCode value={enrolment.uri} aria-label={t(($) => $.console.login.qrAlt)} />
-            <CopyField label={t(($) => $.console.login.secretLabel)} value={enrolment.secret} />
-          </Stack>
-        ) : null}
-
-        <SaveForm form={codeForm} pending={secondStepMutation.isPending}>
-          <Stack>
-            <codeForm.AppField name="code">
-              {(field) => (
-                <field.OneTimeCodeField
-                  key={codeInputKey}
-                  label={t(($) => $.console.login.codeLabel)}
-                  onComplete={() => void submitForm(codeForm)}
-                  inputRef={firstDigit}
-                />
+      <CenteredLayout maw={460}>
+        <Paper withBorder radius="md" shadow="xs" px={{ base: 'xs', xs: 'xl' }} py="xl">
+          <Stack gap="lg">
+            <Stack align="center" gap="sm">
+              <ThemeIcon variant="light" size="xl" radius="md" aria-hidden>
+                <IconShieldLock size={24} />
+              </ThemeIcon>
+              <Title order={1} ta="center">
+                {enrolment
+                  ? t(($) => $.console.login.enrolmentTitle)
+                  : t(($) => $.console.login.secondStepTitle)}
+              </Title>
+              {enrolment && (
+                <Text size="sm" ta="center">
+                  {t(($) => $.console.login.enrolmentDescription)}
+                </Text>
               )}
-            </codeForm.AppField>
-            <Group justify="space-between" align="center">
-              <Anchor component="button" type="button" size="sm" onClick={startOver}>
-                {t(($) => $.console.login.startOver)}
-              </Anchor>
-              {secondStepMutation.isPending && (
-                <Group component="output" gap="xs">
-                  <Loader size="xs" />
-                  <Text size="sm">{t(($) => $.console.login.verifying)}</Text>
+            </Stack>
+
+            {enrolment && (
+              <Stack gap="md">
+                <Group justify="center">
+                  <QRCode value={enrolment.uri} aria-label={t(($) => $.console.login.qrAlt)} />
                 </Group>
-              )}
-            </Group>
+                <CopyField label={t(($) => $.console.login.secretLabel)} value={enrolment.secret} />
+                <Divider />
+              </Stack>
+            )}
+
+            <SaveForm form={codeForm} pending={secondStepMutation.isPending}>
+              <Stack gap="md">
+                <Stack align="center" gap="xs">
+                  <Text size="sm" ta="center">
+                    {t(($) => $.console.login.secondStepDescription)}
+                  </Text>
+                  <codeForm.AppField name="code">
+                    {(field) => (
+                      <field.OneTimeCodeField
+                        key={codeInputKey}
+                        label={t(($) => $.console.login.codeLabel)}
+                        gap="xs"
+                        onComplete={() => void submitForm(codeForm)}
+                        inputRef={firstDigit}
+                      />
+                    )}
+                  </codeForm.AppField>
+                </Stack>
+                {secondStepMutation.isError && (
+                  <Alert role="alert" color="red">
+                    {apiErrorMessage(
+                      secondStepMutation.error,
+                      t(($) => $.console.login.errorMessage),
+                    )}
+                  </Alert>
+                )}
+                <Group justify="space-between">
+                  <Button
+                    type="button"
+                    variant="subtle"
+                    leftSection={<IconArrowLeft size={16} aria-hidden />}
+                    onClick={startOver}
+                  >
+                    {t(($) => $.console.login.startOver)}
+                  </Button>
+                  <Group component="output" gap="xs">
+                    {secondStepMutation.isPending && (
+                      <>
+                        <Loader size="xs" aria-hidden />
+                        <Text size="sm">{t(($) => $.console.login.verifying)}</Text>
+                      </>
+                    )}
+                  </Group>
+                </Group>
+              </Stack>
+            </SaveForm>
           </Stack>
-        </SaveForm>
+        </Paper>
       </CenteredLayout>
     )
   }

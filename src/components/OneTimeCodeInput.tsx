@@ -1,4 +1,5 @@
 import { Anchor, Input, PinInput, TextInput } from '@mantine/core'
+import type { PinInputProps } from '@mantine/core'
 import type { FocusEventHandler, ReactNode, Ref } from 'react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +23,7 @@ interface Props {
   inputRef?: Ref<HTMLInputElement>
   onBlur?: FocusEventHandler
   error?: ReactNode
+  gap?: PinInputProps['gap']
   // data-autofocus marks the first box for the focus of the page or modal, as on any field.
   'data-autofocus'?: boolean
   // recovery lets the field take a Recovery code instead: a link swaps the boxes for a text field.
@@ -38,6 +40,7 @@ export function OneTimeCodeInput({
   inputRef,
   onBlur,
   error,
+  gap,
   'data-autofocus': dataAutofocus,
   recovery,
 }: Props) {
@@ -91,6 +94,7 @@ export function OneTimeCodeInput({
       <PinInput
         id={id}
         length={CODE_LENGTH}
+        {...(gap !== undefined && { gap })}
         type="number"
         oneTimeCode
         value={value}

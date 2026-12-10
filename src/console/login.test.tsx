@@ -90,7 +90,7 @@ test('a rejected code clears and refocuses the input for an automatic retry', as
 
   const firstDigit = screen.getByLabelText(/^Authentication code/)
   await firstDigit.fill('123456')
-  await expect.element(screen.getByText('Invalid code')).toBeInTheDocument()
+  await expect.element(screen.getByRole('alert')).toHaveTextContent('Invalid code')
   await expect.element(firstDigit).toHaveValue('')
   await expect.element(firstDigit).toHaveFocus()
 
