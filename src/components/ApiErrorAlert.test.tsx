@@ -5,7 +5,11 @@ import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 
 test('renders the resolved error message and title', async () => {
   const screen = await renderWithProviders(
-    <ApiErrorAlert error={{ detail: 'Something broke' }} title="Oops" fallback="fallback" />,
+    <ApiErrorAlert
+      error={{ code: 'internal_error', detail: 'Something broke' }}
+      title="Oops"
+      fallback="fallback"
+    />,
   )
 
   await expect.element(screen.getByText('Oops')).toBeInTheDocument()

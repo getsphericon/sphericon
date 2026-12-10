@@ -10,6 +10,7 @@ test('shows what the server says is wrong', async () => {
   const error = {
     status: 503,
     title: 'Service Unavailable',
+    code: 'unavailable',
     detail: 'The database is 2 migration(s) behind this build. Run `mise run db:migrate`.',
   }
   const { screen } = await renderWithRouter(<AppErrorPage error={error} />)
@@ -33,6 +34,7 @@ test('shows the fault a development server attaches to a 500', async () => {
   const error = {
     status: 500,
     title: 'Internal Server Error',
+    code: 'internal_error',
     debug: {
       error: 'nil pointer dereference',
       stack: 'goroutine 7 [running]:\nmain.handler()',
@@ -61,7 +63,12 @@ test('a server whose migrations are pending offers to run them and says why they
     handleSiteSchemaApplyMigrations(({ request }) => {
       requests.push(request.method)
       return HttpResponse.json(
-        { status: 500, title: 'Internal Server Error', detail: 'migration 42 failed' },
+        {
+          status: 500,
+          title: 'Internal Server Error',
+          code: 'internal_error',
+          detail: 'migration 42 failed',
+        },
         { status: 500 },
       )
     }),
@@ -76,7 +83,7 @@ test('a server whose migrations are pending offers to run them and says why they
 
 test('offers no migrations for any other error', async () => {
   const { screen } = await renderWithRouter(
-    <AppErrorPage error={{ ...migrationsPending, code: undefined }} />,
+    <AppErrorPage error={{ ...migrationsPending, code: 'unavailable' }} />,
   )
 
   await expect.element(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
