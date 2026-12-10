@@ -28,8 +28,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     <NotifyContext value={notify}>
       {children}
       {/* Top right, not Mantine's bottom right: a form's actions sit at its bottom right, and an
-          error toast stays until dismissed, so at the bottom it would cover the Save it refuses. */}
-      <Notifications store={store} position="top-right" />
+          error toast stays until dismissed, so at the bottom it would cover the Save it refuses.
+          Stacked, not Mantine's list: error toasts stay until dismissed, so a few of them would
+          grow into a column over the page; the stack keeps them to one card until hovered. */}
+      <Notifications store={store} position="top-right" layout="stacked" />
     </NotifyContext>
   )
 }
