@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Set or not set</summary>
+    /// <summary>Whether a value is set</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum PresenceOperator
     {
