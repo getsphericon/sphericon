@@ -85,9 +85,8 @@ test('shows the tracking snippet and the test command with the collect key', asy
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
-  await expect
-    .element(screen.getByText(/omck_test_key/).filter({ hasText: '<script>' }))
-    .toBeInTheDocument()
+  // Shiki splits a highlighted block into lines once it has loaded, so each check reads one line.
+  await expect.element(screen.getByText(/<script>/)).toBeInTheDocument()
   await expectAccessible()
   // The snippet is a queue stub that loads t.js asynchronously, not a bare script tag.
   await expect

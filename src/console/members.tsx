@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../components/DataTable.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
+import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
 import {
   staffMembersDisableMutation,
@@ -189,9 +189,7 @@ function MemberTable() {
             header: t(($) => $.table.actions),
             cell: ({ row: { original: item } }) =>
               !item.disabledAt && can(StaffPermission.STAFF_MEMBERS_DISABLE) ? (
-                <ResourceActionsMenu
-                  label={t(($) => $.console.members.rowActions, { email: item.email })}
-                >
+                <RowActionsMenu>
                   <Menu.Item
                     color="red"
                     disabled={disable.isPending}
@@ -199,7 +197,7 @@ function MemberTable() {
                   >
                     {t(($) => $.console.members.disable)}
                   </Menu.Item>
-                </ResourceActionsMenu>
+                </RowActionsMenu>
               ) : null,
           },
         ]}

@@ -1,15 +1,91 @@
-# Frontend forms
+# Frontend
 
-[Architecture](../architecture.md) → Frontend forms
+[Architecture](../architecture.md) → Frontend
+
+How the console is built: its routes, layers, forms and data. How a screen behaves (delete
+confirmations, form validation, tables, empty states, loading, errors, wording) is
+[UI standards](../standards/ui.md); how to work in `src/` (tests, i18n, lint) is `src/AGENTS.md`.
+
+## Routes
+
+Routing is TanStack Router **file-based**: `src/routes/` holds only thin route files. `foo.tsx` has
+the guards and search schemas and never imports a page; the page component is bound in the sibling
+`foo.lazy.tsx` (`createLazyFileRoute`). That keeps `import/no-cycle` clean (a page imports its
+route's `Route`, the route never imports the page) and lets Fast Refresh update a page instead of
+reloading the tab. The pages themselves live in `src/pages/`, and `src/router.ts` builds the router
+with the `QueryClient` in its context. A page reaches its route (`to`, `useParams`, `useSearch`)
+through the route file's `Route` export; never rebuild the tree by hand. Route guards read the
+workspaces list through `requireWorkspaces` (`src/guards.ts`, the shared query cache) and redirect
+to `/login` on 401.
+
+**A search param at its default stays out of the URL**, so a page opened plainly keeps a bare URL
+and a param in it is always a pick. The schema carries the default (`.default(value).catch(value)`:
+absent and unreadable alike read as it), and the route strips it from every link and navigation
+with the router's `stripSearchParams` (`search: { middlewares: [stripSearchParams(DEFAULTS)] }`,
+`PAGED_DEFAULTS` in `src/searchSchemas.ts`). A page reads the param as it is and a navigation sets
+the value it means, the default included.
+
+## Layers
+
+Layers are checked by easement (`easement.yml`, `mise run check:arch`): `src/components`, `forms`,
+`hooks`, `layouts` and `utils` never import a page; a page never imports a `*.lazy.tsx`; only
+`*.lazy.tsx` route files import a page; a feature directory under `src/pages` never imports another
+feature's (what two features share, such as the Condition builder, lives in `src/components`);
+`src/generated` imports nothing of ours. Something a route's search schema needs lives in
+`src/utils`, not next to its page. Every file under `src/` must belong to a component (`strict`),
+so a new top-level directory is added to `easement.yml`.
+
+**A Broadcast's pages are copied per Channel, on purpose.** Each Channel's edit and report pages,
+form, Test send and preview are its own (ADR 0210), and Channels will differ more as they are
+added, so the console builds no abstraction over them: a copy between two Channels' pages is not a
+duplicate to remove. Only the parts every Channel shares take props and name no Channel. This holds
+for now and is revisited once more Channels exist.
+
+## Forms
 
 A console form is `@tanstack/react-form` through `src/forms` (ADR 0205): `useAppForm` binds the
 Mantine inputs once (`createFormHook`), `SaveForm` submits the form and disables it while its write
 is pending, and `showFieldErrors`, run by `useResourceMutation` for the form it is handed, puts a
-refused write's messages under the fields they name. No
-layer converts between the API and a form (ADR 0206): an edit form's values are the resource as
-`/site` reads it, a create form starts from the create model's defaults, the form's schema is the
-generated schema of the write, and the server trims text, fills its defaults and names a problem's
-fields as the form does (`entries[1].name`). Only a widget keeps a shape of its own: the Condition
-builder's tree, the Automation canvas's flow, a `NumberInput`'s blank as `null`. After a Save the
-form is reset to the resource the server answered. How a page is written around them is in
-[UI standards](../standards/ui.md) ("Forms and validation", "Editors").
+refused write's messages under the fields they name. No layer converts between the API and a form
+(ADR 0206): an edit form's values are the resource as `/site` reads it, a create form starts from
+the create model's defaults, the form's schema is the generated schema of the write, and the server
+trims text, fills its defaults and names a problem's fields as the form does (`entries[1].name`).
+Only a widget keeps a shape of its own: the Condition builder's tree, the Automation canvas's flow,
+a `NumberInput`'s blank as `null`. After a Save the form is reset to the resource the server
+answered. A page writes its form in the open, as [UI standards](../standards/ui.md) ("Forms and
+validation", "Editors") says. A form a person can leave half-typed renders `LeaveDialog`.
+
+## Data
+
+**The console keeps as little state of its own as it can.** The server and the query cache hold the
+data; a value derived from them is computed where it is shown, not copied into component state and
+kept in sync. What the screen needs and the contract does not give is changed in the contract
+(`/site` is the console's own), not worked around in the page.
+
+Load states: a component reads its data with `useSuspenseQuery` under a `QueryBoundary`
+(`src/components/QueryBoundary.tsx`), which shows the skeleton, the error and a retry. A plain
+`useQuery` is for a query behind `enabled`, a permission probe and `PagedTable`'s list, whose grid
+keeps its toolbar on screen and shows its own skeleton while the list loads. A detail route loads
+its record with `preload` (`src/utils/preload.ts`).
+
+Nothing tracks what a write changed: the `QueryClient` (`src/queryClient.ts`) invalidates every
+query after each mutation, and every query that holds data after a refused one (`rereadShown`),
+before the mutation's own `onSuccess` or `onError`, so a refusal needs no reread of its own (the
+next attempt is made on what is stored), and a read stays fresh for 30 seconds otherwise, guards
+included. A mutation never lists keys to invalidate and sets no cache by hand; one that stores
+nothing (a dry run, a preview, an export, a read a click makes before a move, such as a review
+before its confirmation) sets `meta: { invalidates: false }` (`invalidate: false` in
+`useResourceMutation`).
+
+## Lists
+
+A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
+`preload`s the list query of it (`src/utils/listQueries.ts`), which the page hands `PagedTable`. A
+new page, view or filter is a navigation, and the router keeps the page on screen, rows or empty
+state, until the next list is in. A query that local state changes (a report's period) changes in
+`startTransition`. No `keepPreviousData` and no deferred copies: the old data under the new props
+describes another list (the archived filter's empty rows under the kept list's add button).
+
+A paged list's page is its route's `page` search param: the route validates `pagedSearch`, or
+`archivableSearch` for a list with an Archived chip (`src/searchSchemas.ts`). The page hands
+`PagedTable` its list query and a `withPage` navigation.

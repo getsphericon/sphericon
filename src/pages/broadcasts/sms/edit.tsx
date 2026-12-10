@@ -13,7 +13,7 @@ import type { SiteSmsBroadcastResource } from '../../../generated/site/types.gen
 import { zSiteUpdateSmsBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as smsEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
-import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.tsx'
+import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
 import { SmsBroadcastForm } from './SmsBroadcastForm.tsx'
 import type { SmsBroadcastValues } from './SmsBroadcastForm.tsx'
@@ -42,7 +42,9 @@ function SmsBroadcastEdit() {
     siteSmsBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
   )
   if (data.status !== 'draft' || data.archivedAt) {
-    return <Navigate to={smsReportRoute.to} params={{ workspaceId, broadcastId }} replace />
+    return (
+      <Navigate to={broadcastRoutes.sms.report} params={{ workspaceId, broadcastId }} replace />
+    )
   }
   return <SmsBroadcastEditForm broadcast={data} />
 }

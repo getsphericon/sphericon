@@ -1,8 +1,8 @@
-import { CodeHighlight } from '@mantine/code-highlight'
 import { Anchor, Box, Badge, Group, Stack, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import {
   siteEventsListOptions,
@@ -75,7 +75,7 @@ function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl:
       <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.testEventDescription)}
       </Text>
-      <CodeHighlight code={command} language="bash" />
+      <HighlightedCode code={command} language="bash" />
     </Box>
   )
 }
@@ -114,7 +114,7 @@ function TrackingSection({
       <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.trackingDescription)}
       </Text>
-      <CodeHighlight code={snippet} language="html" />
+      <HighlightedCode code={snippet} language="html" />
       <InstallStatus workspaceId={workspaceId} />
     </Box>
   )

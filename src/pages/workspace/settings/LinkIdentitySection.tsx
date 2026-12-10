@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -16,7 +17,7 @@ import { zSiteSetLinkIdentityInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { maxItemsOf } from '../../../utils/bounds.ts'
 import { can } from '../../../utils/permissions.ts'
-import { Setting, SettingActions } from './Setting.tsx'
+import { Setting } from './Setting.tsx'
 
 const LINK_IDENTITY_HOSTS = maxItemsOf(zSiteSetLinkIdentityInput.shape.linkIdentityHosts)
 
@@ -72,7 +73,7 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
               />
             )}
           </form.AppField>
-          <SettingActions onCancel={onClose} pending={mutation.isPending} />
+          <FormActions onCancel={onClose} loading={mutation.isPending} />
         </Stack>
       </SaveForm>
       {/* A pending Save carries the changes: leaving then loses nothing. */}

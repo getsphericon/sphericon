@@ -27,7 +27,14 @@ export function telegramLimit(imageUrl: string): number {
   return imageUrl.trim() === '' ? TELEGRAM_TEXT_LIMIT : TELEGRAM_CAPTION_LIMIT
 }
 
-const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;' }
+// Telegram's escapes for text: only these three (it reads no named entity but &quot;), and &quot;
+// for an attribute value.
+export const ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+}
 
 // resolveTags writes the sample Contact's values where the text names a merge tag, escaped as the
 // server escapes a value in Telegram's HTML.

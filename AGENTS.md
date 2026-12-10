@@ -113,6 +113,8 @@ The rules of the code are in `docs/`, read before you write or review:
   add a package that needs the ent client: the two closed lists of scoped-client construction and raw-client holders.
 - `docs/architecture/modules.md` and `docs/architecture/use-cases.md`, before you place or move a
   module or operation: dependency direction, ownership and coordination.
+- `docs/architecture/frontend.md`, before you add a route, page, form, query or list to the console:
+  its routes, layers, forms, data loading and lists.
 - `docs/standards/review-rules.md`: the numbered rules every change is checked against; a check's message names
   its number.
 - `CODING_STANDARDS.md`: tests, plain-table schema, no custom CSS, theming, lint.
@@ -120,7 +122,7 @@ The rules of the code are in `docs/`, read before you write or review:
   validates, tables, empty states, loading, errors and wording (ADR 0091).
 
 The rules of a directory are in its own `AGENTS.md`, loaded when you work there: `ent/schema/`
-(migrations, Squawk, schemalens), `src/` (generated client, routing, i18n, lint), `e2e/`, and
+(migrations, Squawk, schemalens), `src/` (generated client, tests, i18n, lint), `e2e/`, and
 `internal/` (the Go test harness).
 
 How to run things is in `docs/agents/`: `codegen.md` (the pipeline diagram, goverter, read it

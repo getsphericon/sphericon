@@ -69,7 +69,8 @@ test('revoking an agent connection asks first, then removes it', async () => {
   )
 
   const { screen } = await renderWithRouter(<AiAgentsPage />, AI_AGENTS_ROUTE)
-  await screen.getByRole('button', { name: 'Revoke Claude' }).click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Revoke' }).click()
   await screen.getByLabelText('Type Claude to confirm').fill('Claude')
   await screen.getByRole('button', { name: 'Revoke', exact: true }).click()
 

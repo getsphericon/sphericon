@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { FormActions } from '../forms/FormActions.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
@@ -21,20 +22,6 @@ import { Route as consoleLoginRoute } from '../routes/console/login.tsx'
 interface ActionProps {
   onClose: () => void
   onChanged: () => Promise<void>
-}
-
-function CredentialFormActions({ onClose, pending }: { onClose: () => void; pending: boolean }) {
-  const { t } = useTranslation()
-  return (
-    <Group justify="flex-end">
-      <Button variant="default" onClick={onClose}>
-        {t(($) => $.actions.cancel)}
-      </Button>
-      <Button type="submit" loading={pending}>
-        {t(($) => $.actions.save)}
-      </Button>
-    </Group>
-  )
 }
 
 function ChangePasswordForm({ onClose, onChanged }: ActionProps) {
@@ -79,18 +66,14 @@ function ChangePasswordForm({ onClose, onChanged }: ActionProps) {
         </form.AppField>
         <form.AppField name="code">
           {(field) => (
-            <field.TextField
+            <field.OneTimeCodeField
               label={t(($) => $.console.account.currentCode)}
               description={t(($) => $.console.account.freshCode)}
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              pattern="[0-9]{6}"
-              required
             />
           )}
         </form.AppField>
         <Text variant="description">{t(($) => $.console.account.sessionNotice)}</Text>
-        <CredentialFormActions onClose={onClose} pending={change.isPending} />
+        <FormActions loading={change.isPending} onCancel={onClose} />
       </Stack>
     </SaveForm>
   )
@@ -135,29 +118,17 @@ function ConfirmReplacementForm({
           </form.AppField>
           <form.AppField name="code">
             {(field) => (
-              <field.TextField
+              <field.OneTimeCodeField
                 label={t(($) => $.console.account.currentCode)}
                 description={t(($) => $.console.account.freshCode)}
-                autoComplete="one-time-code"
-                inputMode="numeric"
-                pattern="[0-9]{6}"
-                required
               />
             )}
           </form.AppField>
           <form.AppField name="newCode">
-            {(field) => (
-              <field.TextField
-                label={t(($) => $.console.account.newCode)}
-                autoComplete="off"
-                inputMode="numeric"
-                pattern="[0-9]{6}"
-                required
-              />
-            )}
+            {(field) => <field.OneTimeCodeField label={t(($) => $.console.account.newCode)} />}
           </form.AppField>
           <Text variant="description">{t(($) => $.console.account.sessionNotice)}</Text>
-          <CredentialFormActions onClose={onClose} pending={replace.isPending} />
+          <FormActions loading={replace.isPending} onCancel={onClose} />
         </Stack>
       </SaveForm>
     </Stack>

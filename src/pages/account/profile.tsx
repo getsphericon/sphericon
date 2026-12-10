@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { FormActions } from '../../forms/FormActions.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -23,7 +24,6 @@ import { Route as loginRoute } from '../../routes/login.tsx'
 import { browserTimeZone, TIME_ZONES } from '../../utils/datetime.ts'
 import { regionalFormatOptions } from '../../utils/regionalFormats.ts'
 import { DeleteUserSection } from './DeleteUserForm.tsx'
-import { FormActions } from './FormActions.tsx'
 import { OptionalConsentsSection } from './OptionalConsentsSection.tsx'
 
 // The part of the User the profile form edits, as it is read and as the update takes it. An empty

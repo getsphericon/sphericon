@@ -1,4 +1,5 @@
-import { Anchor, Box, Button, EmptyState, Stack, Text } from '@mantine/core'
+import { Anchor, Box, EmptyState, Menu, Stack, Text } from '@mantine/core'
+import { IconBan } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -6,6 +7,7 @@ import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
@@ -112,18 +114,17 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
         {
           id: 'actions',
           header: '',
-          // A text button, wider than the grid's 80px actions column.
           meta: { align: 'end' },
           cell: ({ row: { original: record } }) => (
-            <Button
-              size="xs"
-              variant="subtle"
-              color="red"
-              onClick={() => onRevoke(record)}
-              aria-label={t(($) => $.settings.agentConnections.revokeLabel, { name: record.name })}
-            >
-              {t(($) => $.settings.agentConnections.revoke)}
-            </Button>
+            <RowActionsMenu>
+              <Menu.Item
+                color="red"
+                leftSection={<IconBan size={16} />}
+                onClick={() => onRevoke(record)}
+              >
+                {t(($) => $.settings.agentConnections.revoke)}
+              </Menu.Item>
+            </RowActionsMenu>
           ),
         },
       ]}

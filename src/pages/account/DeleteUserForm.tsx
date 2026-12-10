@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { FormActions } from '../../forms/FormActions.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -14,7 +15,6 @@ import {
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
-import { FormActions } from './FormActions.tsx'
 
 // SoleOwnedWindowAlert warns that a Workspace in its deletion window, whose only Owner the
 // User is, can no longer be restored once the User is gone (User deletion, ADR 0050). Nothing

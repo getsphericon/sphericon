@@ -1,6 +1,5 @@
 import { Alert, Button, Group, Menu, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { modals } from '@mantine/modals'
 import { IconPlayerPause, IconPlayerPlay, IconShield, IconShieldOff } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +16,7 @@ import {
 } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { zStaffSuspendInput } from '../generated/staffee/zod.gen.ts'
+import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { useChangeNotice } from './useChangeNotice.ts'
 import { useStaffAccess } from './useStaffAccess.ts'
@@ -83,6 +83,7 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
 // are unaffected, so the copy says only that sending stops.
 function useSuspensionAction(workspaceId: string, suspended: boolean) {
   const { t } = useTranslation()
+  const ask = useConfirmation()
   const can = useStaffAccess()
   const allowed = can(
     suspended
@@ -106,13 +107,10 @@ function useSuspensionAction(workspaceId: string, suspended: boolean) {
       label: t(($) => $.console.workspace.unsuspend.button),
       pending: unsuspend.isPending,
       onClick: () =>
-        void modals.openConfirmModal({
+        ask({
           title: t(($) => $.console.workspace.unsuspend.title),
-          children: t(($) => $.console.workspace.unsuspend.description),
-          labels: {
-            cancel: t(($) => $.console.workspace.suspend.cancel),
-            confirm: t(($) => $.console.workspace.unsuspend.confirm),
-          },
+          description: t(($) => $.console.workspace.unsuspend.description),
+          confirmLabel: t(($) => $.console.workspace.unsuspend.confirm),
           onConfirm: () => unsuspend.mutate({ path: { workspaceId } }),
         }),
       dialog: null,
@@ -164,6 +162,7 @@ export function SuspensionActions({
 // Workspace is neither warned nor frozen automatically but can still be suspended by hand.
 function useExemptionAction(workspaceId: string, exempt: boolean) {
   const { t } = useTranslation()
+  const ask = useConfirmation()
   const can = useStaffAccess()
   const notifyUnchanged = useChangeNotice(
     exempt
@@ -191,17 +190,14 @@ function useExemptionAction(workspaceId: string, exempt: boolean) {
     label,
     pending: mutation.isPending,
     onClick: () =>
-      void modals.openConfirmModal({
+      ask({
         title: exempt
           ? t(($) => $.console.workspace.abuse.unexemptTitle)
           : t(($) => $.console.workspace.abuse.exemptTitle),
-        children: exempt
+        description: exempt
           ? t(($) => $.console.workspace.abuse.unexemptDescription)
           : t(($) => $.console.workspace.abuse.exemptDescription),
-        labels: {
-          cancel: t(($) => $.console.workspace.suspend.cancel),
-          confirm: label,
-        },
+        confirmLabel: label,
         onConfirm: () => mutation.mutate({ path: { workspaceId } }),
       }),
   }

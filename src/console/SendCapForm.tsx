@@ -1,7 +1,8 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { FormActions } from '../forms/FormActions.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import { zMaxPerDay } from '../generated/staff/zod.gen.ts'
@@ -66,14 +67,7 @@ export function SendCapForm({
             />
           )}
         </form.AppField>
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onCancel}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={pending}>
-            {t(($) => $.actions.save)}
-          </Button>
-        </Group>
+        <FormActions onCancel={onCancel} loading={pending} />
       </Stack>
     </SaveForm>
   )

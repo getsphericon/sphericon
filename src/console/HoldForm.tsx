@@ -1,7 +1,8 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
+import { FormActions } from '../forms/FormActions.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import { staffWorkspacesSetHoldMutation } from '../generated/staffee/@tanstack/react-query.gen.ts'
@@ -93,14 +94,7 @@ export function HoldForm({
             <field.DateTimeField label={t(($) => $.console.workspace.holds.expires)} withAsterisk />
           )}
         </form.AppField>
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={mutation.isPending}>
-            {t(($) => $.actions.save)}
-          </Button>
-        </Group>
+        <FormActions onCancel={onClose} loading={mutation.isPending} />
       </Stack>
     </SaveForm>
   )

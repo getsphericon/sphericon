@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -33,7 +34,7 @@ import { takesCountry } from '../../../utils/sendingRules.ts'
 import { useChannelNames } from './sendingRuleNames.ts'
 import { CAP_CHANNELS, dayRuns, newCap, newWindow, periodIn, WEEKDAYS } from './sendingRules.ts'
 import type { SendingRulesValues } from './sendingRules.ts'
-import { Setting, SettingActions } from './Setting.tsx'
+import { Setting } from './Setting.tsx'
 
 // The bounds the contract declares, read off its generated schemas.
 const MAX_MESSAGES = boundsOf(zFrequencyCapMaxMessages)
@@ -326,7 +327,7 @@ function SendingRulesForm({
               </form.AppField>
             </>
           )}
-          <SettingActions onCancel={onClose} pending={mutation.isPending} />
+          <FormActions onCancel={onClose} loading={mutation.isPending} />
         </Stack>
       </SaveForm>
       {/* A pending Save carries the changes: leaving then loses nothing. */}

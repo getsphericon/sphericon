@@ -1,8 +1,8 @@
-import { CodeHighlight } from '@mantine/code-highlight'
 import { Badge, Button, Code, Group, Modal, Stack, Tabs, Text } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { HighlightedCode } from '../../components/HighlightedCode.tsx'
 import type {
   MailFromStatus,
   MxFailureBehavior,
@@ -12,13 +12,13 @@ import type {
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
-// ReadOnlyValue is a value to copy, in Mantine's CodeHighlight: selectable, with its copy button
+// ReadOnlyValue is a value to copy, in HighlightedCode: selectable, with its copy button
 // inside the block, named apart from the buttons of the other blocks. CodeHighlight keeps each
 // line on one line and scrolls sideways, but a DKIM key has no spaces and the agent prompt is
 // prose, so its code wraps instead, anywhere if it must: the one style it takes no prop for.
 function ReadOnlyValue({ value, copyLabel }: { value: string; copyLabel: string }) {
   return (
-    <CodeHighlight
+    <HighlightedCode
       code={value}
       copyLabel={copyLabel}
       styles={{ code: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }}

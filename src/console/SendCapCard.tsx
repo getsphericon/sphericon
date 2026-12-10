@@ -1,10 +1,9 @@
 import { Button, Card, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { modals } from '@mantine/modals'
 import type { UseMutationOptions } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 
+import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { SendCapForm } from './SendCapForm.tsx'
 import { useChangeNotice } from './useChangeNotice.ts'
@@ -87,7 +86,7 @@ export function SendCapCard<
   TClearVars,
   TClearCtx
 >) {
-  const { t } = useTranslation()
+  const ask = useConfirmation()
   const [opened, { open, close }] = useDisclosure(false)
   const notifyCleared = useChangeNotice(copy.removed, copy.unchanged)
   const clearing = useResourceMutation({
@@ -120,10 +119,11 @@ export function SendCapCard<
                 color="red"
                 loading={clearing.isPending}
                 onClick={() =>
-                  void modals.openConfirmModal({
+                  ask({
                     title: copy.removeTitle,
-                    children: copy.removeDescription,
-                    labels: { cancel: t(($) => $.actions.cancel), confirm: copy.remove },
+                    description: copy.removeDescription,
+                    confirmLabel: copy.remove,
+                    destructive: true,
                     onConfirm: () => clearing.mutate(clearVariables),
                   })
                 }

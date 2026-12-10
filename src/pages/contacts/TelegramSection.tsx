@@ -99,8 +99,6 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
       <DataTable
         refreshQueryKey={bindingsOptions.queryKey}
         rowClick="none"
-        tableLayout="auto"
-        textOverflow="wrap"
         data={chats}
         getRowId={(chat) => chat.id}
         emptyState={<EmptyState title={t(($) => $.contacts.telegramNoChats)} />}

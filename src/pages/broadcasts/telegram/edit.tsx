@@ -13,7 +13,7 @@ import type { SiteTelegramBroadcastResource } from '../../../generated/site/type
 import { zSiteUpdateTelegramBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
-import { Route as telegramReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report.tsx'
+import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
 import { TelegramBroadcastForm } from './TelegramBroadcastForm.tsx'
 import type { TelegramBroadcastValues } from './TelegramBroadcastForm.tsx'
@@ -41,7 +41,13 @@ function TelegramBroadcastEdit() {
     siteTelegramBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
   )
   if (data.status !== 'draft' || data.archivedAt) {
-    return <Navigate to={telegramReportRoute.to} params={{ workspaceId, broadcastId }} replace />
+    return (
+      <Navigate
+        to={broadcastRoutes.telegram.report}
+        params={{ workspaceId, broadcastId }}
+        replace
+      />
+    )
   }
   return <TelegramBroadcastEditForm broadcast={data} />
 }

@@ -64,8 +64,6 @@ function AuditRows({ workspaceId }: { workspaceId: string }) {
         }
         refreshQueryKey={listOptions.queryKey}
         rowClick="none"
-        tableLayout="auto"
-        textOverflow="wrap"
         data={items}
         getRowId={(entry) => entry.id}
         emptyState={

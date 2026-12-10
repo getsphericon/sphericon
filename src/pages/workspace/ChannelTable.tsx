@@ -108,10 +108,6 @@ export function ChannelTable({
       </Text>
       <DataTable
         striped
-        // Each column as wide as its figures, and a figure's line of the period before wraps when
-        // they do not all fit: neither is cut off, and the table never scrolls sideways.
-        tableLayout="auto"
-        textOverflow="wrap"
         data={overview.channels}
         rowClick={{ link: channelReport }}
         columns={[
