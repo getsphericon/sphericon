@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -42,6 +43,16 @@ func activityWorkspaceID(row *ent.InstanceState, err error) (*int64, error) {
 	return row.ActivityWorkspaceID, nil
 }
 
+// ActivityDestination reads the Workspace selected to receive new Instance activity.
+func (m *Module) ActivityDestination(ctx context.Context) (*ent.Workspace, error) {
+	row, err := m.ent.InstanceState.Query().Where(instancestate.ID(stateID)).
+		QueryActivityWorkspace().Where(workspaces.Live()).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	return row, err
+}
+
 // ActivityWorkspaces finds up to 25 live Workspaces by name or exact id for the Staff picker.
 func (m *Module) ActivityWorkspaces(ctx context.Context, search string) ([]*ent.Workspace, error) {
 	q := m.ent.Workspace.Query().Where(workspaces.Live()).Order(ent.Asc(workspace.FieldName), ent.Asc(workspace.FieldID))
@@ -54,18 +65,21 @@ func (m *Module) ActivityWorkspaces(ctx context.Context, search string) ([]*ent.
 
 // SetActivityDestination selects or clears the Workspace that receives new Instance activity.
 // The setting and its Staff audit entry commit together, and repeat choices change nothing.
-func (m *Module) SetActivityDestination(ctx context.Context, by *ent.StaffMember, id *int64) error {
+func (m *Module) SetActivityDestination(ctx context.Context, session *staffmembers.AuthenticatedSession, id *int64) error {
+	if err := session.RequireRecentTOTP(m.now()); err != nil {
+		return err
+	}
 	tx, err := m.ent.Tx(ctx)
 	if err != nil {
 		return fmt.Errorf("set Instance activity destination: %w", err)
 	}
-	if err := m.setActivityDestinationIn(ctx, tx.Client(), by, id); err != nil {
+	if err := m.setActivityDestinationIn(ctx, tx.Client(), session, id); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 	return tx.Commit()
 }
 
-func (m *Module) setActivityDestinationIn(ctx context.Context, tx *ent.Client, by *ent.StaffMember, id *int64) error {
+func (m *Module) setActivityDestinationIn(ctx context.Context, tx *ent.Client, session *staffmembers.AuthenticatedSession, id *int64) error {
 	if id != nil {
 		// Keep the candidate live through commit. The Workspace lock comes first so its
 		// deletion and a source transaction already writing the row can finish.
@@ -76,6 +90,10 @@ func (m *Module) setActivityDestinationIn(ctx context.Context, tx *ent.Client, b
 	}
 	before, err := tx.InstanceState.Query().Where(instancestate.ID(stateID)).ForUpdate().Only(ctx)
 	if err != nil {
+		return err
+	}
+	// Either row lock can outlast the confirmation window.
+	if err := session.RequireRecentTOTP(m.now()); err != nil {
 		return err
 	}
 	diff, changed := events.ChangeOf(before.ActivityWorkspaceID, id)
@@ -90,7 +108,7 @@ func (m *Module) setActivityDestinationIn(ctx context.Context, tx *ent.Client, b
 		return err
 	}
 	return m.audit.Record(ctx, tx, instanceauditentries.RecordInput{
-		StaffMemberID: by.ID,
+		StaffMemberID: session.Member.ID,
 		Action:        instanceauditentries.ActionActivityDestinationChange,
 		Diff:          map[string]any{instancestate.FieldActivityWorkspaceID: diff},
 	})

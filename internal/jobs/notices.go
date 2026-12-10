@@ -35,8 +35,9 @@ func callsForNotices(p events.Published) bool {
 	return noticedelivery.CallsForNotices(p.Event)
 }
 
-// NoticeEventWorker turns an event into its Notices' send jobs. With no System sender, only
-// Sign-up verification is queued so the operator can recover it after configuring the sender.
+// NoticeEventWorker turns an event into its Notices' send jobs. When the System sender is
+// unavailable, Sign-up verification and already-issued Staff invitations still get a send job
+// so an operator can see and retry the failure after restoring the sender.
 type NoticeEventWorker struct {
 	river.WorkerDefaults[NoticeEventArgs]
 
@@ -52,7 +53,7 @@ func NewNoticeEventWorker(notices *noticedelivery.Module, sender messaging.Email
 
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
 	env := job.Args.Envelope
-	if w.sender == nil && env.Name != events.NameUserVerificationRequested {
+	if w.sender == nil && env.Name != events.NameUserVerificationRequested && env.Name != events.NameStaffInvitationIssued {
 		slog.InfoContext(ctx, "notice: no system sender, the event's notices are not sent", "event", env.Name, "event_id", env.ID)
 		return nil
 	}
@@ -65,7 +66,7 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		return err
 	}
 	err = jobextension.QueueEach(ctx, notices, func(n noticedelivery.Notice) river.JobArgs {
-		args := SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text}
+		args := SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, StaffInvitation: n.StaffInvitation}
 		if n.Verification != nil {
 			args.Verification = &noticequeue.Verification{
 				Token: n.Verification.Token, UserID: n.Verification.UserID, RequestedAt: env.RecordedAt,
@@ -82,11 +83,12 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 // SendNoticeArgs is one Notice to send through the System sender. It is unique on the event and
 // the address, so the Notices a retried event job queues again are the ones already queued.
 type SendNoticeArgs struct {
-	EventID      string                    `json:"event_id" river:"unique"`
-	To           string                    `json:"to" river:"unique"`
-	Subject      string                    `json:"subject"`
-	Text         string                    `json:"text"`
-	Verification *noticequeue.Verification `json:"verification,omitempty"`
+	EventID         string                        `json:"event_id" river:"unique"`
+	To              string                        `json:"to" river:"unique"`
+	Subject         string                        `json:"subject"`
+	Text            string                        `json:"text"`
+	Verification    *noticequeue.Verification     `json:"verification,omitempty"`
+	StaffInvitation *events.StaffInvitationIssued `json:"staff_invitation,omitempty"`
 }
 
 func (SendNoticeArgs) Kind() string { return noticequeue.SendKind }
@@ -103,16 +105,26 @@ func (SendNoticeArgs) InsertOpts() river.InsertOpts {
 type SendNoticeWorker struct {
 	river.WorkerDefaults[SendNoticeArgs]
 
-	sender   messaging.EmailSender
-	recovery *noticedelivery.VerificationRecovery
+	sender           messaging.EmailSender
+	recovery         *noticedelivery.VerificationRecovery
+	staffInvitations *noticedelivery.StaffInvitationDelivery
 }
 
 // NewSendNoticeWorker is the worker that sends the Notices through sender.
-func NewSendNoticeWorker(sender messaging.EmailSender, recovery *noticedelivery.VerificationRecovery) *SendNoticeWorker {
-	return &SendNoticeWorker{sender: sender, recovery: recovery}
+func NewSendNoticeWorker(sender messaging.EmailSender, recovery *noticedelivery.VerificationRecovery, staffInvitations *noticedelivery.StaffInvitationDelivery) *SendNoticeWorker {
+	return &SendNoticeWorker{sender: sender, recovery: recovery, staffInvitations: staffInvitations}
 }
 
 func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeArgs]) error {
+	if invitation := job.Args.StaffInvitation; invitation != nil {
+		err := w.staffInvitations.Send(ctx, invitation)
+		if errors.Is(err, messaging.ErrMessageRefused) || errors.Is(err, messaging.ErrSenderConfiguration) {
+			slog.ErrorContext(ctx, "Staff invitation email could not be delivered",
+				slog.Int64("job_id", job.ID), slog.Int64("invitation_id", invitation.InvitationID), slog.Any("error", err))
+			return river.JobCancel(err)
+		}
+		return err
+	}
 	if job.Args.Verification != nil {
 		if err := w.checkVerificationRecovery(ctx, job); err != nil {
 			return err

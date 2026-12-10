@@ -51,7 +51,20 @@ func encodeStaffWorkspaceAuditListResponse(response *StaffAuditEntryList, w http
 	return nil
 }
 
-func encodeStaffWorkspacesClearSendCapResponse(response *StaffSendCapChange, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffWorkspacesClearHoldResponse(response *StaffWorkspaceChange, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeStaffWorkspacesClearSendCapResponse(response *StaffWorkspaceChange, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -103,7 +116,20 @@ func encodeStaffWorkspacesListResponse(response *StaffWorkspacesListOK, w http.R
 	return nil
 }
 
-func encodeStaffWorkspacesSetSendCapResponse(response *StaffSendCapChange, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffWorkspacesSetHoldResponse(response *StaffWorkspaceChange, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeStaffWorkspacesSetSendCapResponse(response *StaffWorkspaceChange, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

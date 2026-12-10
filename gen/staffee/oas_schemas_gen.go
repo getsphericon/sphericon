@@ -966,6 +966,60 @@ func (s *AuditTarget) SetName(val NilString) {
 
 type EntityId int64
 
+// Setting or renewing a hold.
+// Ref: #/components/schemas/HoldInput
+type HoldInput struct {
+	// A machine code for the reason: lowercase letters, digits and underscores.
+	ReasonCode string `json:"reasonCode"`
+	// The message shown to the Workspace Owner, as given.
+	Message string `json:"message"`
+	// Where the Workspace's Owners and Admins can resolve the hold, shown as a link next to the message:
+	// an absolute https URL. Omit it to give none; setting the hold again without it removes a stored one.
+	ActionUrl OptNilString `json:"actionUrl"`
+	// Required; in the future and no further than the configured maximum from now.
+	ExpiresAt Timestamp `json:"expiresAt"`
+}
+
+// GetReasonCode returns the value of ReasonCode.
+func (s *HoldInput) GetReasonCode() string {
+	return s.ReasonCode
+}
+
+// GetMessage returns the value of Message.
+func (s *HoldInput) GetMessage() string {
+	return s.Message
+}
+
+// GetActionUrl returns the value of ActionUrl.
+func (s *HoldInput) GetActionUrl() OptNilString {
+	return s.ActionUrl
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *HoldInput) GetExpiresAt() Timestamp {
+	return s.ExpiresAt
+}
+
+// SetReasonCode sets the value of ReasonCode.
+func (s *HoldInput) SetReasonCode(val string) {
+	s.ReasonCode = val
+}
+
+// SetMessage sets the value of Message.
+func (s *HoldInput) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetActionUrl sets the value of ActionUrl.
+func (s *HoldInput) SetActionUrl(val OptNilString) {
+	s.ActionUrl = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *HoldInput) SetExpiresAt(val Timestamp) {
+	s.ExpiresAt = val
+}
+
 // A JSON object whose members the contract leaves open: custom field values, event properties,
 // integration params, an audit diff. One named model, so every surface's Go code has one type for it
 // rather than one per field.
@@ -1577,6 +1631,71 @@ func (o NilTimestamp) Ptr() *Timestamp {
 	return &v
 }
 
+// NewOptBool returns new OptBool with value set to v.
+func NewOptBool(v bool) OptBool {
+	return OptBool{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptBool is optional bool.
+type OptBool struct {
+	Value bool
+	Set   bool
+}
+
+// IsSet returns true if OptBool was set.
+func (o OptBool) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptBool) Reset() {
+	var v bool
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptBool) SetTo(v bool) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptBool) Get() (v bool, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptBool) Or(d bool) bool {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptBoolFromPtr returns new OptBool with value set to *v.
+//
+// A nil v is not set.
+func NewOptBoolFromPtr(v *bool) OptBool {
+	if v == nil {
+		return OptBool{}
+	}
+	return NewOptBool(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptBool) Ptr() *bool {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptInt32 returns new OptInt32 with value set to v.
 func NewOptInt32(v int32) OptInt32 {
 	return OptInt32{
@@ -1635,6 +1754,97 @@ func NewOptInt32FromPtr(v *int32) OptInt32 {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptInt32) Ptr() *int32 {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilString returns new OptNilString with value set to v.
+func NewOptNilString(v string) OptNilString {
+	return OptNilString{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilString is optional nullable string.
+type OptNilString struct {
+	Value string
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilString was set.
+func (o OptNilString) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilString) Reset() {
+	var v string
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilString) SetTo(v string) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilString) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilString) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v string
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilString) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilString) Get() (v string, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilStringFromPtr returns new OptNilString with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilString for a value omitted from the payload.
+func NewOptNilStringFromPtr(v *string) OptNilString {
+	if v == nil {
+		return OptNilString{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilString(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilString) Ptr() *string {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -2037,14 +2247,15 @@ func (o OptString) Ptr() *string {
 type ProblemCode string
 
 const (
-	ProblemCodeSecondFactorRequired      ProblemCode = "second_factor_required"
-	ProblemCodeEmailVerificationRequired ProblemCode = "email_verification_required"
-	ProblemCodePermissionRequired        ProblemCode = "permission_required"
-	ProblemCodeMigrationsPending         ProblemCode = "migrations_pending"
-	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
-	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
-	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
-	ProblemCodeImageStorageNotConfigured ProblemCode = "image_storage_not_configured"
+	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
+	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
+	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
+	ProblemCodePermissionRequired              ProblemCode = "permission_required"
+	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
+	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
+	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
+	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 )
 
 // AllValues returns all ProblemCode values.
@@ -2052,6 +2263,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 	return []ProblemCode{
 		ProblemCodeSecondFactorRequired,
 		ProblemCodeEmailVerificationRequired,
+		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
@@ -2067,6 +2279,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeSecondFactorRequired:
 		return []byte(s), nil
 	case ProblemCodeEmailVerificationRequired:
+		return []byte(s), nil
+	case ProblemCodeStaffTotpReconfirmationRequired:
 		return []byte(s), nil
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
@@ -2093,6 +2307,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeEmailVerificationRequired:
 		*s = ProblemCodeEmailVerificationRequired
+		return nil
+	case ProblemCodeStaffTotpReconfirmationRequired:
+		*s = ProblemCodeStaffTotpReconfirmationRequired
 		return nil
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
@@ -3161,10 +3378,12 @@ func (s *StaffDomainRates) SetBounceRate(val StaffRate) {
 	s.BounceRate = val
 }
 
-// An active Staff hold on a Workspace, as the console shows it (read only).
+// An active Staff hold on a Workspace, as the console shows it.
 // Ref: #/components/schemas/StaffHold
 type StaffHold struct {
-	// Unique per Workspace, chosen by the setter.
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Unique per setter and Workspace.
 	Key string `json:"key"`
 	// Machine reason code.
 	ReasonCode string `json:"reasonCode"`
@@ -3174,10 +3393,17 @@ type StaffHold struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the hold lapses unless renewed.
 	ExpiresAt Timestamp `json:"expiresAt"`
-	// Who set it: the name of its Service credential.
+	// Display label of the Staff member or Service credential that set the hold.
 	SetBy string `json:"setBy"`
+	// True when this hold belongs to the signed-in Staff member.
+	SetByCurrentStaff OptBool `json:"setByCurrentStaff"`
 	// Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given.
 	ActionUrl NilString `json:"actionUrl"`
+}
+
+// GetID returns the value of ID.
+func (s *StaffHold) GetID() EntityId {
+	return s.ID
 }
 
 // GetKey returns the value of Key.
@@ -3210,9 +3436,19 @@ func (s *StaffHold) GetSetBy() string {
 	return s.SetBy
 }
 
+// GetSetByCurrentStaff returns the value of SetByCurrentStaff.
+func (s *StaffHold) GetSetByCurrentStaff() OptBool {
+	return s.SetByCurrentStaff
+}
+
 // GetActionUrl returns the value of ActionUrl.
 func (s *StaffHold) GetActionUrl() NilString {
 	return s.ActionUrl
+}
+
+// SetID sets the value of ID.
+func (s *StaffHold) SetID(val EntityId) {
+	s.ID = val
 }
 
 // SetKey sets the value of Key.
@@ -3243,6 +3479,11 @@ func (s *StaffHold) SetExpiresAt(val Timestamp) {
 // SetSetBy sets the value of SetBy.
 func (s *StaffHold) SetSetBy(val string) {
 	s.SetBy = val
+}
+
+// SetSetByCurrentStaff sets the value of SetByCurrentStaff.
+func (s *StaffHold) SetSetByCurrentStaff(val OptBool) {
+	s.SetByCurrentStaff = val
 }
 
 // SetActionUrl sets the value of ActionUrl.
@@ -3322,34 +3563,6 @@ func (s *StaffSendCap) SetPerDay(val NilMaxPerDay) {
 // SetSentLast24h sets the value of SentLast24h.
 func (s *StaffSendCap) SetSentLast24h(val int32) {
 	s.SentLast24h = val
-}
-
-// The outcome of setting or clearing a Send cap: the Send cap as it now stands, and whether anything
-// changed (setting the same value, or clearing a Workspace with none, changes nothing).
-// Ref: #/components/schemas/StaffSendCapChange
-type StaffSendCapChange struct {
-	Changed bool         `json:"changed"`
-	SendCap StaffSendCap `json:"sendCap"`
-}
-
-// GetChanged returns the value of Changed.
-func (s *StaffSendCapChange) GetChanged() bool {
-	return s.Changed
-}
-
-// GetSendCap returns the value of SendCap.
-func (s *StaffSendCapChange) GetSendCap() StaffSendCap {
-	return s.SendCap
-}
-
-// SetChanged sets the value of Changed.
-func (s *StaffSendCapChange) SetChanged(val bool) {
-	s.Changed = val
-}
-
-// SetSendCap sets the value of SendCap.
-func (s *StaffSendCapChange) SetSendCap(val StaffSendCap) {
-	s.SendCap = val
 }
 
 // The Send cap a Staff member sets on a Workspace.
@@ -3872,13 +4085,10 @@ func (s *StaffSuspensionActorKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// The outcome of a suspend, unsuspend, exempt or un-exempt: the Workspace as it now stands, and
-// whether anything changed (suspending a suspended Workspace and unsuspending an active one change
-// nothing, nor does exempting an exempt one).
+// Whether a Workspace oversight action changed the Workspace's standing.
 // Ref: #/components/schemas/StaffWorkspaceChange
 type StaffWorkspaceChange struct {
-	Changed   bool                   `json:"changed"`
-	Workspace StaffWorkspaceResource `json:"workspace"`
+	Changed bool `json:"changed"`
 }
 
 // GetChanged returns the value of Changed.
@@ -3886,19 +4096,9 @@ func (s *StaffWorkspaceChange) GetChanged() bool {
 	return s.Changed
 }
 
-// GetWorkspace returns the value of Workspace.
-func (s *StaffWorkspaceChange) GetWorkspace() StaffWorkspaceResource {
-	return s.Workspace
-}
-
 // SetChanged sets the value of Changed.
 func (s *StaffWorkspaceChange) SetChanged(val bool) {
 	s.Changed = val
-}
-
-// SetWorkspace sets the value of Workspace.
-func (s *StaffWorkspaceChange) SetWorkspace(val StaffWorkspaceResource) {
-	s.Workspace = val
 }
 
 // A Workspace with its deliverability and active holds, as the detail page shows it.

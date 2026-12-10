@@ -3,9 +3,12 @@ package commandline_test
 import (
 	"bytes"
 	"context"
+	"net/url"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/pquerna/otp/totp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -14,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
+	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -53,10 +57,13 @@ func total(counts []secrets.Count, pick func(secrets.Count) int) int {
 // The operator's rotation end to end: rotate the keyset, re-encrypt, see a second run do nothing,
 // retire the old key, and read every stored secret with what is left.
 func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
-	env := testhelper.Setup(t)
+	now := time.Now()
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	ctx := t.Context()
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
+
+	staffInvitations := setUpStaffInvitationSecrets(t, env, now)
 
 	// An Enrollment stands on the first version of the Slack Automation (fixture), so editing its
 	// steps leaves that version as it was and adds a second: both hold sealed secrets.
@@ -140,6 +147,7 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 		_, err := retired.Decrypt(row.TotpSecretEncrypted)
 		require.NoError(t, err, "staff member %d", row.ID)
 	}
+	assertStaffInvitationSecretsReadable(t, env, retired, staffInvitations)
 	factors, err := env.DB.SecondFactor.Query().All(ctx)
 	require.NoError(t, err)
 	withSecondFactor := lo.Filter(factors, func(row *ent.SecondFactor, _ int) bool { return row.SecretEncrypted != "" })
@@ -177,6 +185,73 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 	// The old keyset alone no longer reads the rewritten rows: the rotation took effect.
 	_, err = keysetCipher(t, cfg.EncryptionKey).Decrypt(integrationRows[0].ConfigEncrypted)
 	assert.ErrorIs(t, err, secrets.ErrCiphertext)
+}
+
+const rotationDeliveryEmail = "rotation-queued@example.com"
+
+type staffInvitationSecrets struct {
+	activationID int64
+	totpSecret   string
+	deliveryID   int64
+}
+
+func setUpStaffInvitationSecrets(t *testing.T, env *testhelper.TestEnv, now time.Time) staffInvitationSecrets {
+	t.Helper()
+	ctx := t.Context()
+	// A pending Staff activation holds a sealed TOTP secret until the invitee confirms it.
+	session := env.StaffSignIn(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, func() string {
+		code, err := totp.GenerateCode(fixtures.StaffEnrolledTotpSecret, now)
+		require.NoError(t, err)
+		return code
+	})
+	actor := env.StaffWithToken(t, session.Value)
+	issued, err := actor.StaffInvitationsCreate(ctx, &staffapi.StaffInvitationInput{
+		Email: "rotation-invite@example.com", Permissions: []staffapi.StaffPermission{},
+	})
+	require.NoError(t, err)
+	messages := env.SystemMail.To("rotation-invite@example.com")
+	require.NotEmpty(t, messages)
+	_, remainder, found := strings.Cut(messages[0].Text, "\n\n")
+	require.True(t, found)
+	activationURL, _, _ := strings.Cut(remainder, "\n\n")
+	link, err := url.Parse(activationURL)
+	require.NoError(t, err)
+	activation, err := env.StaffAnonymous(t).StaffActivationStart(ctx, &staffapi.StaffActivationStartInput{
+		Token: link.Fragment, Password: "a password for the rotation test",
+	})
+	require.NoError(t, err)
+
+	queued, err := actor.StaffInvitationsCreate(ctx, &staffapi.StaffInvitationInput{
+		Email: rotationDeliveryEmail, Permissions: []staffapi.StaffPermission{},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, staffapi.StaffInvitationDeliveryStatusQueued, queued.Invitation.DeliveryStatus)
+
+	return staffInvitationSecrets{
+		activationID: int64(issued.Invitation.ID),
+		totpSecret:   activation.Enrolment.Secret,
+		deliveryID:   int64(queued.Invitation.ID),
+	}
+}
+
+func assertStaffInvitationSecretsReadable(t *testing.T, env *testhelper.TestEnv, retired *secrets.Cipher, expected staffInvitationSecrets) {
+	t.Helper()
+	ctx := t.Context()
+	invitation, err := env.DB.StaffInvitation.Get(ctx, expected.activationID)
+	require.NoError(t, err)
+	invitationSecret, err := retired.Decrypt(invitation.TotpSecretEncrypted)
+	require.NoError(t, err)
+	assert.Equal(t, expected.totpSecret, string(invitationSecret))
+
+	pendingDelivery, err := env.DB.StaffInvitation.Get(ctx, expected.deliveryID)
+	require.NoError(t, err)
+	queuedURL, err := retired.Decrypt(pendingDelivery.ActivationURLEncrypted)
+	require.NoError(t, err)
+	queuedLink, err := url.Parse(string(queuedURL))
+	require.NoError(t, err)
+	recipient, err := env.StaffAnonymous(t).StaffActivationInspect(ctx, &staffapi.StaffInvitationLinkInput{Token: queuedLink.Fragment})
+	require.NoError(t, err)
+	assert.EqualValues(t, rotationDeliveryEmail, recipient.Email)
 }
 
 // A Rule version's http Actions are sealed per field too, and a Firing reads its version after the

@@ -6,13 +6,20 @@ package resources
 import (
 	"time"
 
+	"github.com/riverqueue/river/rivertype"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
+	"github.com/getsphericon/sphericon/internal/kernel/totp"
 )
 
 // Converter maps ent rows and module values to the core Staff API resources.
@@ -32,16 +39,45 @@ import (
 // goverter:extend optLapse
 // goverter:extend optLock
 // goverter:extend optDefaultSendCap
-// goverter:extend optActivityWorkspace
 // goverter:extend nilMaxPerDay
 // goverter:extend instanceAuditDiff
+// goverter:extend nilTimestamp
 type Converter interface {
+	// goverter:useEmptyOnNil:slice
+	// goverter:map . NextCursor | jobNextCursor
+	JobListPage(source pagination.CursorPage[*rivertype.JobRow]) *staffapi.StaffJobList
+	JobToResource(source *rivertype.JobRow) staffapi.StaffJob
+	// goverter:enum:transform value
+	JobStateToResource(source rivertype.JobState) staffapi.StaffJobState
+	// goverter:useEmptyOnNil:slice
+	QueuesToResources(source []*rivertype.Queue) []staffapi.StaffJobQueue
 	StaffMemberToResource(source *ent.StaffMember) staffapi.StaffResource
+	// goverter:useEmptyOnNil:slice
+	// goverter:ignore TotpConfirmedAt
+	StaffMemberToMeResource(source *ent.StaffMember) staffapi.StaffMeResource
+	// goverter:useEmptyOnNil:slice
+	StaffMemberToAccessResource(source *ent.StaffMember) staffapi.StaffMemberResource
+	// goverter:useEmptyOnNil:slice
+	StaffMembersToResources(source []*ent.StaffMember) []staffapi.StaffMemberResource
+	// goverter:enum:transform value
+	StaffPermissionToResource(source staffpermission.Permission) staffapi.StaffPermission
+
+	// goverter:useEmptyOnNil:slice
+	StaffInvitationToResource(source *ent.StaffInvitation) staffapi.StaffInvitationResource
+	// goverter:enum:transform value
+	StaffInvitationDeliveryStatusToResource(source staffinvitation.DeliveryStatus) staffapi.StaffInvitationDeliveryStatus
+	// goverter:useEmptyOnNil:slice
+	StaffInvitationsToResources(source []*ent.StaffInvitation) []staffapi.StaffInvitationResource
+	// goverter:map . Delivery | invitationDelivery
+	IssuedInvitationToResource(source staffmembers.IssuedInvitation) staffapi.StaffInvitationIssued
+	ActivationStartToResource(source staffmembers.ActivationStart) staffapi.StaffActivationStartResult
+	TOTPKeyToEnrolment(source *totp.Key) staffapi.StaffEnrolment
 
 	ActivityWorkspaceToResource(source *ent.Workspace) staffapi.StaffActivityWorkspace
 	// goverter:useEmptyOnNil:slice
 	ActivityWorkspacesToResources(source []*ent.Workspace) []staffapi.StaffActivityWorkspace
 
+	InstanceWriteOptionsToResource(source instancestates.WriteOptions) staffapi.StaffInstanceWriteOptions
 	InstanceStateToResource(source instancestates.State) staffapi.StaffInstanceState
 	DefaultSendCapToResource(source instancestates.DefaultSendCap) staffapi.StaffDefaultSendCap
 	DefaultSendCapChangeToResource(source instancestates.DefaultSendCapChange) staffapi.StaffDefaultSendCapChange
@@ -69,6 +105,20 @@ type Converter interface {
 }
 
 func timestamp(t time.Time) staffapi.Timestamp { return staffapi.Timestamp(t) }
+
+func nilTimestamp(t *time.Time) staffapi.NilTimestamp {
+	if t == nil {
+		return staffapi.NilTimestamp{Null: true}
+	}
+	return staffapi.NewNilTimestamp(staffapi.Timestamp(*t))
+}
+
+func jobNextCursor(page pagination.CursorPage[*rivertype.JobRow]) staffapi.NilString {
+	if !page.HasMore {
+		return staffapi.NilString{Null: true}
+	}
+	return staffapi.NewNilString(page.NextCursor)
+}
 
 func optTimestamp(t *time.Time) staffapi.OptTimestamp {
 	return staffapi.NewOptTimestampFromPtr((*staffapi.Timestamp)(t))
@@ -111,8 +161,9 @@ func optVersion(c Converter, v *signupitems.Version) staffapi.OptStaffLegalDocum
 	return convert.OptVia[staffapi.OptStaffLegalDocumentVersion](v, c.VersionToResource)
 }
 
-func optActivityWorkspace(c Converter, w *ent.Workspace) staffapi.OptStaffActivityWorkspace {
-	return convert.OptVia[staffapi.OptStaffActivityWorkspace](w, func(w ent.Workspace) staffapi.StaffActivityWorkspace {
-		return c.ActivityWorkspaceToResource(&w)
-	})
+func invitationDelivery(in staffmembers.IssuedInvitation) staffapi.StaffInvitationDelivery {
+	if in.ActivationURL == nil {
+		return staffapi.StaffInvitationDeliveryEmail
+	}
+	return staffapi.StaffInvitationDeliveryCopy
 }

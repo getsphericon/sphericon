@@ -17,7 +17,7 @@ import { worker } from '../test/worker.ts'
 test('Staff account settings open directly and confirm a replacement authenticator', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleStaffMeGet({ body: { id: testId(1), email: 'ops@example.com' } }),
+    handleStaffMeGet({ body: { id: testId(1), email: 'ops@example.com', permissions: [] } }),
     handleStaffWorkspacesList(() => problem(404, 'Not found')),
     handleStaffInstanceGetState({
       body: {

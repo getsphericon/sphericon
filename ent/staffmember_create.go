@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/staffmember"
+	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
 // StaffMemberCreate is the builder for creating a StaffMember entity.
@@ -53,6 +54,26 @@ func (_c *StaffMemberCreate) SetNillableUpdatedAt(v *time.Time) *StaffMemberCrea
 // SetEmail sets the "email" field.
 func (_c *StaffMemberCreate) SetEmail(v string) *StaffMemberCreate {
 	_c.mutation.SetEmail(v)
+	return _c
+}
+
+// SetPermissions sets the "permissions" field.
+func (_c *StaffMemberCreate) SetPermissions(v []staffpermission.Permission) *StaffMemberCreate {
+	_c.mutation.SetPermissions(v)
+	return _c
+}
+
+// SetDisabledAt sets the "disabled_at" field.
+func (_c *StaffMemberCreate) SetDisabledAt(v time.Time) *StaffMemberCreate {
+	_c.mutation.SetDisabledAt(v)
+	return _c
+}
+
+// SetNillableDisabledAt sets the "disabled_at" field if the given value is not nil.
+func (_c *StaffMemberCreate) SetNillableDisabledAt(v *time.Time) *StaffMemberCreate {
+	if v != nil {
+		_c.SetDisabledAt(*v)
+	}
 	return _c
 }
 
@@ -252,6 +273,14 @@ func (_c *StaffMemberCreate) createSpec() (*StaffMember, *sqlgraph.CreateSpec) {
 		_spec.SetField(staffmember.FieldEmail, field.TypeString, value)
 		_node.Email = value
 	}
+	if value, ok := _c.mutation.Permissions(); ok {
+		_spec.SetField(staffmember.FieldPermissions, field.TypeJSON, value)
+		_node.Permissions = value
+	}
+	if value, ok := _c.mutation.DisabledAt(); ok {
+		_spec.SetField(staffmember.FieldDisabledAt, field.TypeTime, value)
+		_node.DisabledAt = &value
+	}
 	if value, ok := _c.mutation.PasswordHash(); ok {
 		_spec.SetField(staffmember.FieldPasswordHash, field.TypeString, value)
 		_node.PasswordHash = value
@@ -345,6 +374,42 @@ func (u *StaffMemberUpsert) SetEmail(v string) *StaffMemberUpsert {
 // UpdateEmail sets the "email" field to the value that was provided on create.
 func (u *StaffMemberUpsert) UpdateEmail() *StaffMemberUpsert {
 	u.SetExcluded(staffmember.FieldEmail)
+	return u
+}
+
+// SetPermissions sets the "permissions" field.
+func (u *StaffMemberUpsert) SetPermissions(v []staffpermission.Permission) *StaffMemberUpsert {
+	u.Set(staffmember.FieldPermissions, v)
+	return u
+}
+
+// UpdatePermissions sets the "permissions" field to the value that was provided on create.
+func (u *StaffMemberUpsert) UpdatePermissions() *StaffMemberUpsert {
+	u.SetExcluded(staffmember.FieldPermissions)
+	return u
+}
+
+// ClearPermissions clears the value of the "permissions" field.
+func (u *StaffMemberUpsert) ClearPermissions() *StaffMemberUpsert {
+	u.SetNull(staffmember.FieldPermissions)
+	return u
+}
+
+// SetDisabledAt sets the "disabled_at" field.
+func (u *StaffMemberUpsert) SetDisabledAt(v time.Time) *StaffMemberUpsert {
+	u.Set(staffmember.FieldDisabledAt, v)
+	return u
+}
+
+// UpdateDisabledAt sets the "disabled_at" field to the value that was provided on create.
+func (u *StaffMemberUpsert) UpdateDisabledAt() *StaffMemberUpsert {
+	u.SetExcluded(staffmember.FieldDisabledAt)
+	return u
+}
+
+// ClearDisabledAt clears the value of the "disabled_at" field.
+func (u *StaffMemberUpsert) ClearDisabledAt() *StaffMemberUpsert {
+	u.SetNull(staffmember.FieldDisabledAt)
 	return u
 }
 
@@ -508,6 +573,48 @@ func (u *StaffMemberUpsertOne) SetEmail(v string) *StaffMemberUpsertOne {
 func (u *StaffMemberUpsertOne) UpdateEmail() *StaffMemberUpsertOne {
 	return u.Update(func(s *StaffMemberUpsert) {
 		s.UpdateEmail()
+	})
+}
+
+// SetPermissions sets the "permissions" field.
+func (u *StaffMemberUpsertOne) SetPermissions(v []staffpermission.Permission) *StaffMemberUpsertOne {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.SetPermissions(v)
+	})
+}
+
+// UpdatePermissions sets the "permissions" field to the value that was provided on create.
+func (u *StaffMemberUpsertOne) UpdatePermissions() *StaffMemberUpsertOne {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.UpdatePermissions()
+	})
+}
+
+// ClearPermissions clears the value of the "permissions" field.
+func (u *StaffMemberUpsertOne) ClearPermissions() *StaffMemberUpsertOne {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.ClearPermissions()
+	})
+}
+
+// SetDisabledAt sets the "disabled_at" field.
+func (u *StaffMemberUpsertOne) SetDisabledAt(v time.Time) *StaffMemberUpsertOne {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.SetDisabledAt(v)
+	})
+}
+
+// UpdateDisabledAt sets the "disabled_at" field to the value that was provided on create.
+func (u *StaffMemberUpsertOne) UpdateDisabledAt() *StaffMemberUpsertOne {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.UpdateDisabledAt()
+	})
+}
+
+// ClearDisabledAt clears the value of the "disabled_at" field.
+func (u *StaffMemberUpsertOne) ClearDisabledAt() *StaffMemberUpsertOne {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.ClearDisabledAt()
 	})
 }
 
@@ -851,6 +958,48 @@ func (u *StaffMemberUpsertBulk) SetEmail(v string) *StaffMemberUpsertBulk {
 func (u *StaffMemberUpsertBulk) UpdateEmail() *StaffMemberUpsertBulk {
 	return u.Update(func(s *StaffMemberUpsert) {
 		s.UpdateEmail()
+	})
+}
+
+// SetPermissions sets the "permissions" field.
+func (u *StaffMemberUpsertBulk) SetPermissions(v []staffpermission.Permission) *StaffMemberUpsertBulk {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.SetPermissions(v)
+	})
+}
+
+// UpdatePermissions sets the "permissions" field to the value that was provided on create.
+func (u *StaffMemberUpsertBulk) UpdatePermissions() *StaffMemberUpsertBulk {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.UpdatePermissions()
+	})
+}
+
+// ClearPermissions clears the value of the "permissions" field.
+func (u *StaffMemberUpsertBulk) ClearPermissions() *StaffMemberUpsertBulk {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.ClearPermissions()
+	})
+}
+
+// SetDisabledAt sets the "disabled_at" field.
+func (u *StaffMemberUpsertBulk) SetDisabledAt(v time.Time) *StaffMemberUpsertBulk {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.SetDisabledAt(v)
+	})
+}
+
+// UpdateDisabledAt sets the "disabled_at" field to the value that was provided on create.
+func (u *StaffMemberUpsertBulk) UpdateDisabledAt() *StaffMemberUpsertBulk {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.UpdateDisabledAt()
+	})
+}
+
+// ClearDisabledAt clears the value of the "disabled_at" field.
+func (u *StaffMemberUpsertBulk) ClearDisabledAt() *StaffMemberUpsertBulk {
+	return u.Update(func(s *StaffMemberUpsert) {
+		s.ClearDisabledAt()
 	})
 }
 

@@ -7,13 +7,25 @@ import (
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
+	staffinvitation "github.com/getsphericon/sphericon/ent/staffinvitation"
 	staff "github.com/getsphericon/sphericon/gen/staff"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
+	staffpermission "github.com/getsphericon/sphericon/internal/kernel/staffpermission"
+	totp "github.com/getsphericon/sphericon/internal/kernel/totp"
+	rivertype "github.com/riverqueue/river/rivertype"
 )
 
 type ConverterImpl struct{}
 
+func (c *ConverterImpl) ActivationStartToResource(source staffmembers.ActivationStart) staff.StaffActivationStartResult {
+	var staffapiStaffActivationStartResult staff.StaffActivationStartResult
+	staffapiStaffActivationStartResult.Challenge = source.Challenge
+	staffapiStaffActivationStartResult.Enrolment = c.TOTPKeyToEnrolment(source.Enrolment)
+	return staffapiStaffActivationStartResult
+}
 func (c *ConverterImpl) ActivityWorkspaceToResource(source *ent.Workspace) staff.StaffActivityWorkspace {
 	var staffapiStaffActivityWorkspace staff.StaffActivityWorkspace
 	if source != nil {
@@ -68,7 +80,6 @@ func (c *ConverterImpl) InstanceStateToResource(source instancestates.State) sta
 	staffapiStaffInstanceState.LicenseExpiredAt = optLapse(source.LicenseExpiredAt)
 	staffapiStaffInstanceState.TelemetrySchemaUrl = source.TelemetrySchemaURL
 	staffapiStaffInstanceState.DefaultSendCap = optDefaultSendCap(c, source.DefaultSendCap)
-	staffapiStaffInstanceState.ActivityWorkspace = optActivityWorkspace(c, source.ActivityWorkspace)
 	return staffapiStaffInstanceState
 }
 func (c *ConverterImpl) InstanceTelemetryLockToResource(source instancestates.Lock) staff.StaffInstanceTelemetryLock {
@@ -84,6 +95,74 @@ func (c *ConverterImpl) InstanceTelemetryLockToResource(source instancestates.Lo
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffapiStaffInstanceTelemetryLock
+}
+func (c *ConverterImpl) InstanceWriteOptionsToResource(source instancestates.WriteOptions) staff.StaffInstanceWriteOptions {
+	var staffapiStaffInstanceWriteOptions staff.StaffInstanceWriteOptions
+	staffapiStaffInstanceWriteOptions.TelemetryEditable = source.TelemetryEditable
+	staffapiStaffInstanceWriteOptions.NoticeAvailable = source.NoticeAvailable
+	staffapiStaffInstanceWriteOptions.DefaultSendCapAvailable = source.DefaultSendCapAvailable
+	return staffapiStaffInstanceWriteOptions
+}
+func (c *ConverterImpl) IssuedInvitationToResource(source staffmembers.IssuedInvitation) staff.StaffInvitationIssued {
+	var staffapiStaffInvitationIssued staff.StaffInvitationIssued
+	staffapiStaffInvitationIssued.Invitation = c.StaffInvitationToResource(source.Invitation)
+	staffapiStaffInvitationIssued.Delivery = invitationDelivery(source)
+	staffapiStaffInvitationIssued.ActivationUrl = staff.NewOptStringFromPtr(source.ActivationURL)
+	return staffapiStaffInvitationIssued
+}
+func (c *ConverterImpl) JobListPage(source pagination.CursorPage[*rivertype.JobRow]) *staff.StaffJobList {
+	var staffapiStaffJobList staff.StaffJobList
+	staffapiStaffJobList.Items = make([]staff.StaffJob, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		staffapiStaffJobList.Items[i] = c.JobToResource(source.Items[i])
+	}
+	staffapiStaffJobList.NextCursor = jobNextCursor(source)
+	return &staffapiStaffJobList
+}
+func (c *ConverterImpl) JobStateToResource(source rivertype.JobState) staff.StaffJobState {
+	var staffapiStaffJobState staff.StaffJobState
+	switch source {
+	case rivertype.JobStateAvailable:
+		staffapiStaffJobState = staff.StaffJobStateAvailable
+	case rivertype.JobStateCancelled:
+		staffapiStaffJobState = staff.StaffJobStateCancelled
+	case rivertype.JobStateCompleted:
+		staffapiStaffJobState = staff.StaffJobStateCompleted
+	case rivertype.JobStateDiscarded:
+		staffapiStaffJobState = staff.StaffJobStateDiscarded
+	case rivertype.JobStatePending:
+		staffapiStaffJobState = staff.StaffJobStatePending
+	case rivertype.JobStateRetryable:
+		staffapiStaffJobState = staff.StaffJobStateRetryable
+	case rivertype.JobStateRunning:
+		staffapiStaffJobState = staff.StaffJobStateRunning
+	case rivertype.JobStateScheduled:
+		staffapiStaffJobState = staff.StaffJobStateScheduled
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return staffapiStaffJobState
+}
+func (c *ConverterImpl) JobToResource(source *rivertype.JobRow) staff.StaffJob {
+	var staffapiStaffJob staff.StaffJob
+	if source != nil {
+		staffapiStaffJob.ID = staff.EntityId((*source).ID)
+		staffapiStaffJob.Kind = (*source).Kind
+		staffapiStaffJob.Queue = (*source).Queue
+		staffapiStaffJob.State = c.JobStateToResource((*source).State)
+		staffapiStaffJob.Attempt = position((*source).Attempt)
+		staffapiStaffJob.MaxAttempts = position((*source).MaxAttempts)
+		staffapiStaffJob.ScheduledAt = timestamp((*source).ScheduledAt)
+	}
+	return staffapiStaffJob
+}
+func (c *ConverterImpl) QueuesToResources(source []*rivertype.Queue) []staff.StaffJobQueue {
+	var staffapiStaffJobQueueList []staff.StaffJobQueue
+	staffapiStaffJobQueueList = make([]staff.StaffJobQueue, len(source))
+	for i := 0; i < len(source); i++ {
+		staffapiStaffJobQueueList[i] = c.pRivertypeQueueToStaffapiStaffJobQueue(source[i])
+	}
+	return staffapiStaffJobQueueList
 }
 func (c *ConverterImpl) SignupItemKindToResource(source signupitem.Kind) staff.SignupItemKind {
 	var staffapiSignupItemKind staff.SignupItemKind
@@ -123,6 +202,71 @@ func (c *ConverterImpl) SignupItemsToResources(source []signupitems.Item) []staf
 	}
 	return staffapiStaffSignupItemResourceList
 }
+func (c *ConverterImpl) StaffInvitationDeliveryStatusToResource(source staffinvitation.DeliveryStatus) staff.StaffInvitationDeliveryStatus {
+	var staffapiStaffInvitationDeliveryStatus staff.StaffInvitationDeliveryStatus
+	switch source {
+	case staffinvitation.DefaultDeliveryStatus:
+		staffapiStaffInvitationDeliveryStatus = staff.StaffInvitationDeliveryStatusCopy
+	// Skipped DeliveryStatusCopy(copy) -> StaffInvitationDeliveryStatusCopy(copy) because it duplicates DefaultDeliveryStatus(copy) -> StaffInvitationDeliveryStatusCopy(copy)
+	case staffinvitation.DeliveryStatusFailed:
+		staffapiStaffInvitationDeliveryStatus = staff.StaffInvitationDeliveryStatusFailed
+	case staffinvitation.DeliveryStatusQueued:
+		staffapiStaffInvitationDeliveryStatus = staff.StaffInvitationDeliveryStatusQueued
+	case staffinvitation.DeliveryStatusSent:
+		staffapiStaffInvitationDeliveryStatus = staff.StaffInvitationDeliveryStatusSent
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return staffapiStaffInvitationDeliveryStatus
+}
+func (c *ConverterImpl) StaffInvitationToResource(source *ent.StaffInvitation) staff.StaffInvitationResource {
+	var staffapiStaffInvitationResource staff.StaffInvitationResource
+	if source != nil {
+		staffapiStaffInvitationResource.ID = staff.EntityId((*source).ID)
+		staffapiStaffInvitationResource.Email = staff.EmailAddress((*source).Email)
+		staffapiStaffInvitationResource.Permissions = make([]staff.StaffPermission, len((*source).Permissions))
+		for i := 0; i < len((*source).Permissions); i++ {
+			staffapiStaffInvitationResource.Permissions[i] = c.StaffPermissionToResource((*source).Permissions[i])
+		}
+		staffapiStaffInvitationResource.ExpiresAt = timestamp((*source).ExpiresAt)
+		staffapiStaffInvitationResource.DeliveryStatus = c.StaffInvitationDeliveryStatusToResource((*source).DeliveryStatus)
+	}
+	return staffapiStaffInvitationResource
+}
+func (c *ConverterImpl) StaffInvitationsToResources(source []*ent.StaffInvitation) []staff.StaffInvitationResource {
+	var staffapiStaffInvitationResourceList []staff.StaffInvitationResource
+	staffapiStaffInvitationResourceList = make([]staff.StaffInvitationResource, len(source))
+	for i := 0; i < len(source); i++ {
+		staffapiStaffInvitationResourceList[i] = c.StaffInvitationToResource(source[i])
+	}
+	return staffapiStaffInvitationResourceList
+}
+func (c *ConverterImpl) StaffMemberToAccessResource(source *ent.StaffMember) staff.StaffMemberResource {
+	var staffapiStaffMemberResource staff.StaffMemberResource
+	if source != nil {
+		staffapiStaffMemberResource.ID = staff.EntityId((*source).ID)
+		staffapiStaffMemberResource.Email = staff.EmailAddress((*source).Email)
+		staffapiStaffMemberResource.Permissions = make([]staff.StaffPermission, len((*source).Permissions))
+		for i := 0; i < len((*source).Permissions); i++ {
+			staffapiStaffMemberResource.Permissions[i] = c.StaffPermissionToResource((*source).Permissions[i])
+		}
+		staffapiStaffMemberResource.DisabledAt = optTimestamp((*source).DisabledAt)
+	}
+	return staffapiStaffMemberResource
+}
+func (c *ConverterImpl) StaffMemberToMeResource(source *ent.StaffMember) staff.StaffMeResource {
+	var staffapiStaffMeResource staff.StaffMeResource
+	if source != nil {
+		staffapiStaffMeResource.ID = staff.EntityId((*source).ID)
+		staffapiStaffMeResource.Email = staff.EmailAddress((*source).Email)
+		staffapiStaffMeResource.Permissions = make([]staff.StaffPermission, len((*source).Permissions))
+		for i := 0; i < len((*source).Permissions); i++ {
+			staffapiStaffMeResource.Permissions[i] = c.StaffPermissionToResource((*source).Permissions[i])
+		}
+		// staffapiStaffMeResource.TotpConfirmedAt: ignore
+	}
+	return staffapiStaffMeResource
+}
 func (c *ConverterImpl) StaffMemberToResource(source *ent.StaffMember) staff.StaffResource {
 	var staffapiStaffResource staff.StaffResource
 	if source != nil {
@@ -130,6 +274,82 @@ func (c *ConverterImpl) StaffMemberToResource(source *ent.StaffMember) staff.Sta
 		staffapiStaffResource.Email = staff.EmailAddress((*source).Email)
 	}
 	return staffapiStaffResource
+}
+func (c *ConverterImpl) StaffMembersToResources(source []*ent.StaffMember) []staff.StaffMemberResource {
+	var staffapiStaffMemberResourceList []staff.StaffMemberResource
+	staffapiStaffMemberResourceList = make([]staff.StaffMemberResource, len(source))
+	for i := 0; i < len(source); i++ {
+		staffapiStaffMemberResourceList[i] = c.StaffMemberToAccessResource(source[i])
+	}
+	return staffapiStaffMemberResourceList
+}
+func (c *ConverterImpl) StaffPermissionToResource(source staffpermission.Permission) staff.StaffPermission {
+	var staffapiStaffPermission staff.StaffPermission
+	switch source {
+	case staffpermission.InstanceActivityDestinationWrite:
+		staffapiStaffPermission = staff.StaffPermissionInstanceActivityDestinationWrite
+	case staffpermission.InstanceAuditLogRead:
+		staffapiStaffPermission = staff.StaffPermissionInstanceAuditLogRead
+	case staffpermission.InstanceSettingsRead:
+		staffapiStaffPermission = staff.StaffPermissionInstanceSettingsRead
+	case staffpermission.InstanceSettingsWrite:
+		staffapiStaffPermission = staff.StaffPermissionInstanceSettingsWrite
+	case staffpermission.JobsCancel:
+		staffapiStaffPermission = staff.StaffPermissionJobsCancel
+	case staffpermission.JobsDelete:
+		staffapiStaffPermission = staff.StaffPermissionJobsDelete
+	case staffpermission.JobsRead:
+		staffapiStaffPermission = staff.StaffPermissionJobsRead
+	case staffpermission.JobsRetry:
+		staffapiStaffPermission = staff.StaffPermissionJobsRetry
+	case staffpermission.QueuesWrite:
+		staffapiStaffPermission = staff.StaffPermissionQueuesWrite
+	case staffpermission.SignupItemsRead:
+		staffapiStaffPermission = staff.StaffPermissionSignupItemsRead
+	case staffpermission.SignupItemsWrite:
+		staffapiStaffPermission = staff.StaffPermissionSignupItemsWrite
+	case staffpermission.SignupSurveyRead:
+		staffapiStaffPermission = staff.StaffPermissionSignupSurveyRead
+	case staffpermission.StaffGrantsGrant:
+		staffapiStaffPermission = staff.StaffPermissionStaffGrantsGrant
+	case staffpermission.StaffGrantsRevoke:
+		staffapiStaffPermission = staff.StaffPermissionStaffGrantsRevoke
+	case staffpermission.StaffInvitationsCancel:
+		staffapiStaffPermission = staff.StaffPermissionStaffInvitationsCancel
+	case staffpermission.StaffInvitationsCreate:
+		staffapiStaffPermission = staff.StaffPermissionStaffInvitationsCreate
+	case staffpermission.StaffInvitationsRead:
+		staffapiStaffPermission = staff.StaffPermissionStaffInvitationsRead
+	case staffpermission.StaffMembersDisable:
+		staffapiStaffPermission = staff.StaffPermissionStaffMembersDisable
+	case staffpermission.StaffMembersRead:
+		staffapiStaffPermission = staff.StaffPermissionStaffMembersRead
+	case staffpermission.WorkspaceAbuseWrite:
+		staffapiStaffPermission = staff.StaffPermissionWorkspaceAbuseWrite
+	case staffpermission.WorkspaceAuditLogRead:
+		staffapiStaffPermission = staff.StaffPermissionWorkspaceAuditLogRead
+	case staffpermission.WorkspaceHoldsWrite:
+		staffapiStaffPermission = staff.StaffPermissionWorkspaceHoldsWrite
+	case staffpermission.WorkspaceSendCapsWrite:
+		staffapiStaffPermission = staff.StaffPermissionWorkspaceSendCapsWrite
+	case staffpermission.WorkspaceSendingResume:
+		staffapiStaffPermission = staff.StaffPermissionWorkspaceSendingResume
+	case staffpermission.WorkspaceSendingSuspend:
+		staffapiStaffPermission = staff.StaffPermissionWorkspaceSendingSuspend
+	case staffpermission.WorkspacesRead:
+		staffapiStaffPermission = staff.StaffPermissionWorkspacesRead
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return staffapiStaffPermission
+}
+func (c *ConverterImpl) TOTPKeyToEnrolment(source *totp.Key) staff.StaffEnrolment {
+	var staffapiStaffEnrolment staff.StaffEnrolment
+	if source != nil {
+		staffapiStaffEnrolment.Secret = (*source).Secret
+		staffapiStaffEnrolment.URI = (*source).URI
+	}
+	return staffapiStaffEnrolment
 }
 func (c *ConverterImpl) VersionToResource(source signupitems.Version) staff.StaffLegalDocumentVersion {
 	var staffapiStaffLegalDocumentVersion staff.StaffLegalDocumentVersion
@@ -154,4 +374,12 @@ func (c *ConverterImpl) instancestatesSettingToStaffapiStaffInstanceTelemetry(so
 	staffapiStaffInstanceTelemetry.Locked = source.Locked
 	staffapiStaffInstanceTelemetry.LockedBy = optLock(c, source.LockedBy)
 	return staffapiStaffInstanceTelemetry
+}
+func (c *ConverterImpl) pRivertypeQueueToStaffapiStaffJobQueue(source *rivertype.Queue) staff.StaffJobQueue {
+	var staffapiStaffJobQueue staff.StaffJobQueue
+	if source != nil {
+		staffapiStaffJobQueue.Name = (*source).Name
+		staffapiStaffJobQueue.PausedAt = nilTimestamp((*source).PausedAt)
+	}
+	return staffapiStaffJobQueue
 }

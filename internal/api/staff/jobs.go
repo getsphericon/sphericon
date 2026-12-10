@@ -1,0 +1,51 @@
+package staff
+
+import (
+	"context"
+
+	staffapi "github.com/getsphericon/sphericon/gen/staff"
+)
+
+func (h *Handlers) StaffJobsList(ctx context.Context, params staffapi.StaffJobsListParams) (*staffapi.StaffJobList, error) {
+	page, err := h.jobs.List(ctx, inputs.JobList(params))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.JobListPage(page), nil
+}
+
+func (h *Handlers) StaffJobsGet(ctx context.Context, params staffapi.StaffJobsGetParams) (*staffapi.StaffJob, error) {
+	row, err := h.jobs.Get(ctx, int64(params.ID))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.JobToResource(row)), nil
+}
+
+func (h *Handlers) StaffJobsRetry(ctx context.Context, params staffapi.StaffJobsRetryParams) error {
+	return h.jobs.Retry(ctx, int64(params.ID))
+}
+
+func (h *Handlers) StaffJobsCancel(ctx context.Context, params staffapi.StaffJobsCancelParams) error {
+	return h.jobs.Cancel(ctx, int64(params.ID))
+}
+
+func (h *Handlers) StaffJobsDelete(ctx context.Context, params staffapi.StaffJobsDeleteParams) error {
+	return h.jobs.Delete(ctx, int64(params.ID))
+}
+
+func (h *Handlers) StaffJobsListQueues(ctx context.Context) (*staffapi.StaffJobQueueList, error) {
+	queues, err := h.jobs.Queues(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &staffapi.StaffJobQueueList{Items: mapper.QueuesToResources(queues)}, nil
+}
+
+func (h *Handlers) StaffJobsPauseQueue(ctx context.Context, params staffapi.StaffJobsPauseQueueParams) error {
+	return h.jobs.Pause(ctx, params.Name)
+}
+
+func (h *Handlers) StaffJobsResumeQueue(ctx context.Context, params staffapi.StaffJobsResumeQueueParams) error {
+	return h.jobs.Resume(ctx, params.Name)
+}

@@ -46798,6 +46798,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeSecondFactorRequired
 	case ProblemCodeEmailVerificationRequired:
 		*s = ProblemCodeEmailVerificationRequired
+	case ProblemCodeStaffTotpReconfirmationRequired:
+		*s = ProblemCodeStaffTotpReconfirmationRequired
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
 	case ProblemCodeMigrationsPending:
@@ -106580,6 +106582,10 @@ func (s *SiteWorkspaceHold) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteWorkspaceHold) encodeFields(e *jx.Encoder) {
 	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
 		e.FieldStart("key")
 		e.Str(s.Key)
 	}
@@ -106601,12 +106607,13 @@ func (s *SiteWorkspaceHold) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWorkspaceHold = [5]string{
-	0: "key",
-	1: "reasonCode",
-	2: "message",
-	3: "since",
-	4: "actionUrl",
+var jsonFieldsNameOfSiteWorkspaceHold = [6]string{
+	0: "id",
+	1: "key",
+	2: "reasonCode",
+	3: "message",
+	4: "since",
+	5: "actionUrl",
 }
 
 // Decode decodes SiteWorkspaceHold from json.
@@ -106618,8 +106625,18 @@ func (s *SiteWorkspaceHold) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "key":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "key":
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.Key = string(v)
@@ -106631,7 +106648,7 @@ func (s *SiteWorkspaceHold) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"key\"")
 			}
 		case "reasonCode":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.ReasonCode = string(v)
@@ -106643,7 +106660,7 @@ func (s *SiteWorkspaceHold) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"reasonCode\"")
 			}
 		case "message":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.Message = string(v)
@@ -106655,7 +106672,7 @@ func (s *SiteWorkspaceHold) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"message\"")
 			}
 		case "since":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.Since.Decode(d); err != nil {
 					return err
@@ -106665,7 +106682,7 @@ func (s *SiteWorkspaceHold) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"since\"")
 			}
 		case "actionUrl":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.ActionUrl.Decode(d); err != nil {
 					return err
@@ -106684,7 +106701,7 @@ func (s *SiteWorkspaceHold) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

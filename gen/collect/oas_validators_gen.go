@@ -559,6 +559,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "email_verification_required":
 		return nil
+	case "staff_totp_reconfirmation_required":
+		return nil
 	case "permission_required":
 		return nil
 	case "migrations_pending":

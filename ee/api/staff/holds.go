@@ -4,11 +4,13 @@ import (
 	"context"
 
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	"github.com/getsphericon/sphericon/internal/api/auth"
 )
 
-// ServiceHoldsList lists a Workspace's active holds.
+// ServiceHoldsList lists a Workspace's active Service holds.
 func (h *ServiceHandlers) ServiceHoldsList(ctx context.Context, params serviceapi.ServiceHoldsListParams) (*serviceapi.HoldList, error) {
-	rows, err := h.module.ActiveHolds(ctx, int64(params.WorkspaceId))
+	rows, err := h.module.ActiveServiceHolds(ctx, int64(params.WorkspaceId))
 	if err != nil {
 		return nil, err
 	}
@@ -35,4 +37,26 @@ func (h *ServiceHandlers) ServiceHoldsClear(ctx context.Context, params servicea
 		return nil, err
 	}
 	return &serviceapi.HoldClearResult{Changed: change.Changed}, nil
+}
+
+// StaffWorkspacesSetHold sets or renews a hold for the signed-in Staff member.
+func (h *Handlers) StaffWorkspacesSetHold(ctx context.Context, req *staffeeapi.HoldInput, params staffeeapi.StaffWorkspacesSetHoldParams) (*staffeeapi.StaffWorkspaceChange, error) {
+	in := staffInputs.SetHold(req)
+	in.By, in.Key = auth.StaffMember(ctx), params.Key
+	changed, err := h.module.SetStaffHold(ctx, int64(params.WorkspaceId), in)
+	if err != nil {
+		return nil, err
+	}
+	return &staffeeapi.StaffWorkspaceChange{Changed: changed}, nil
+}
+
+// StaffWorkspacesClearHold clears the signed-in Staff member's hold, if present.
+func (h *Handlers) StaffWorkspacesClearHold(ctx context.Context, params staffeeapi.StaffWorkspacesClearHoldParams) (*staffeeapi.StaffWorkspaceChange, error) {
+	in := staffInputs.ClearHold(params)
+	in.By = auth.StaffMember(ctx)
+	changed, err := h.module.ClearStaffHold(ctx, int64(params.WorkspaceId), in)
+	if err != nil {
+		return nil, err
+	}
+	return &staffeeapi.StaffWorkspaceChange{Changed: changed}, nil
 }

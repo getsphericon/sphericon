@@ -24,7 +24,7 @@ func (UnimplementedHandler) ServiceHoldsClear(ctx context.Context, params Servic
 
 // ServiceHoldsList implements ServiceHolds_list operation.
 //
-// The holds of a Workspace that are active now; a lapsed one is not listed.
+// The Service holds of a Workspace that are active now; a lapsed one is not listed.
 //
 // GET /workspaces/{workspaceId}/holds
 func (UnimplementedHandler) ServiceHoldsList(ctx context.Context, params ServiceHoldsListParams) (r *HoldList, _ error) {

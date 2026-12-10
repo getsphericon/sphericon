@@ -10,8 +10,64 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
+func encodeStaffActivationConfirmRequest(
+	req *StaffActivationConfirmInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeStaffActivationInspectRequest(
+	req *StaffInvitationLinkInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeStaffActivationStartRequest(
+	req *StaffActivationStartInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeStaffAuthLoginRequest(
 	req *StaffLoginInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeStaffAuthReconfirmTOTPRequest(
+	req *StaffReconfirmTOTPInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -68,6 +124,20 @@ func encodeStaffInstanceSetDefaultSendCapRequest(
 
 func encodeStaffInstanceSetTelemetryRequest(
 	req *StaffInstanceTelemetryInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeStaffInvitationsCreateRequest(
+	req *StaffInvitationInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

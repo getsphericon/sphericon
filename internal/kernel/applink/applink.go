@@ -1,7 +1,7 @@
 // Package applink builds the links the Instance hands out from the routes they lead to: an
 // Endpoint the server registers on a ServeMux (the link surface, the hooks, OAuth), and the
 // generated links of the /site operations (sitelinks) and of the app's pages (pagelinks). A Link is
-// a path with its query, each parameter escaped as one path segment; On makes it absolute on an
+// a path with its query and fragment, each parameter escaped as one path segment; On makes it absolute on an
 // origin. No caller joins a URL by hand.
 package applink
 
@@ -12,13 +12,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 )
 
-// Link is a path of the Instance with its query: String is the relative link, and On the absolute
+// Link is a path of the Instance with its query and fragment: String is the relative link, and On the absolute
 // one.
 type Link struct {
 	// path is the path as a link writes it: the prefix or the pattern as written, each parameter
 	// escaped as one path segment.
-	path  string
-	query url.Values
+	path     string
+	query    url.Values
+	fragment string
 }
 
 // At is the link of a path: prefix as written (a constant of paths), then each segment escaped as
@@ -45,13 +46,16 @@ func (l Link) With(q url.Values) Link {
 	return l
 }
 
-// String is the relative link: the path and, when it has any parameter, the query.
+// WithFragment sets a browser-only fragment, which is never sent with the HTTP request.
+func (l Link) WithFragment(fragment string) Link {
+	l.fragment = fragment
+	return l
+}
+
+// String is the relative link: the path, query and fragment.
 func (l Link) String() string {
-	query := l.query.Encode()
-	if query == "" {
-		return l.path
-	}
-	return l.path + "?" + query
+	suffix := url.URL{RawQuery: l.query.Encode(), Fragment: l.fragment}
+	return l.path + suffix.String()
 }
 
 // On is the absolute link on o; on no origin (empty) it is the relative link. An Origin is a scheme

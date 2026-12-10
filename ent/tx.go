@@ -188,6 +188,8 @@ type Tx struct {
 	SignupItem *SignupItemClient
 	// SignupSurveyResponse is the client for interacting with the SignupSurveyResponse builders.
 	SignupSurveyResponse *SignupSurveyResponseClient
+	// StaffInvitation is the client for interacting with the StaffInvitation builders.
+	StaffInvitation *StaffInvitationClient
 	// StaffMember is the client for interacting with the StaffMember builders.
 	StaffMember *StaffMemberClient
 	// StartToken is the client for interacting with the StartToken builders.
@@ -446,6 +448,7 @@ func (tx *Tx) init() {
 	tx.ServiceCredential = NewServiceCredentialClient(tx.config)
 	tx.SignupItem = NewSignupItemClient(tx.config)
 	tx.SignupSurveyResponse = NewSignupSurveyResponseClient(tx.config)
+	tx.StaffInvitation = NewStaffInvitationClient(tx.config)
 	tx.StaffMember = NewStaffMemberClient(tx.config)
 	tx.StartToken = NewStartTokenClient(tx.config)
 	tx.Suppression = NewSuppressionClient(tx.config)

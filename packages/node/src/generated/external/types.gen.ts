@@ -7050,6 +7050,7 @@ export type PreviewText = string;
 export const ProblemCode = {
   SECOND_FACTOR_REQUIRED: 'second_factor_required',
   EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
+  STAFF_TOTP_RECONFIRMATION_REQUIRED: 'staff_totp_reconfirmation_required',
   PERMISSION_REQUIRED: 'permission_required',
   MIGRATIONS_PENDING: 'migrations_pending',
   REVISION_CHANGED: 'revision_changed',

@@ -102,6 +102,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
+	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
@@ -305,6 +306,8 @@ type Client struct {
 	SignupItem *SignupItemClient
 	// SignupSurveyResponse is the client for interacting with the SignupSurveyResponse builders.
 	SignupSurveyResponse *SignupSurveyResponseClient
+	// StaffInvitation is the client for interacting with the StaffInvitation builders.
+	StaffInvitation *StaffInvitationClient
 	// StaffMember is the client for interacting with the StaffMember builders.
 	StaffMember *StaffMemberClient
 	// StartToken is the client for interacting with the StartToken builders.
@@ -443,6 +446,7 @@ func (c *Client) init() {
 	c.ServiceCredential = NewServiceCredentialClient(c.config)
 	c.SignupItem = NewSignupItemClient(c.config)
 	c.SignupSurveyResponse = NewSignupSurveyResponseClient(c.config)
+	c.StaffInvitation = NewStaffInvitationClient(c.config)
 	c.StaffMember = NewStaffMemberClient(c.config)
 	c.StartToken = NewStartTokenClient(c.config)
 	c.Suppression = NewSuppressionClient(c.config)
@@ -642,6 +646,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ServiceCredential:             NewServiceCredentialClient(cfg),
 		SignupItem:                    NewSignupItemClient(cfg),
 		SignupSurveyResponse:          NewSignupSurveyResponseClient(cfg),
+		StaffInvitation:               NewStaffInvitationClient(cfg),
 		StaffMember:                   NewStaffMemberClient(cfg),
 		StartToken:                    NewStartTokenClient(cfg),
 		Suppression:                   NewSuppressionClient(cfg),
@@ -768,6 +773,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ServiceCredential:             NewServiceCredentialClient(cfg),
 		SignupItem:                    NewSignupItemClient(cfg),
 		SignupSurveyResponse:          NewSignupSurveyResponseClient(cfg),
+		StaffInvitation:               NewStaffInvitationClient(cfg),
 		StaffMember:                   NewStaffMemberClient(cfg),
 		StartToken:                    NewStartTokenClient(cfg),
 		Suppression:                   NewSuppressionClient(cfg),
@@ -838,11 +844,11 @@ func (c *Client) Use(hooks ...Hook) {
 		c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
 		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain,
 		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
+		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -873,11 +879,11 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
 		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain,
 		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
+		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1060,6 +1066,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SignupItem.mutate(ctx, m)
 	case *SignupSurveyResponseMutation:
 		return c.SignupSurveyResponse.mutate(ctx, m)
+	case *StaffInvitationMutation:
+		return c.StaffInvitation.mutate(ctx, m)
 	case *StaffMemberMutation:
 		return c.StaffMember.mutate(ctx, m)
 	case *StartTokenMutation:
@@ -15946,6 +15954,139 @@ func (c *SignupSurveyResponseClient) mutate(ctx context.Context, m *SignupSurvey
 	}
 }
 
+// StaffInvitationClient is a client for the StaffInvitation schema.
+type StaffInvitationClient struct {
+	config
+}
+
+// NewStaffInvitationClient returns a client for the StaffInvitation from the given config.
+func NewStaffInvitationClient(c config) *StaffInvitationClient {
+	return &StaffInvitationClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `staffinvitation.Hooks(f(g(h())))`.
+func (c *StaffInvitationClient) Use(hooks ...Hook) {
+	c.hooks.StaffInvitation = append(c.hooks.StaffInvitation, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `staffinvitation.Intercept(f(g(h())))`.
+func (c *StaffInvitationClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StaffInvitation = append(c.inters.StaffInvitation, interceptors...)
+}
+
+// Create returns a builder for creating a StaffInvitation entity.
+func (c *StaffInvitationClient) Create() *StaffInvitationCreate {
+	mutation := newStaffInvitationMutation(c.config, OpCreate)
+	return &StaffInvitationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StaffInvitation entities.
+func (c *StaffInvitationClient) CreateBulk(builders ...*StaffInvitationCreate) *StaffInvitationCreateBulk {
+	return &StaffInvitationCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StaffInvitationClient) MapCreateBulk(slice any, setFunc func(*StaffInvitationCreate, int)) *StaffInvitationCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StaffInvitationCreateBulk{err: fmt.Errorf("calling to StaffInvitationClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StaffInvitationCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StaffInvitationCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StaffInvitation.
+func (c *StaffInvitationClient) Update() *StaffInvitationUpdate {
+	mutation := newStaffInvitationMutation(c.config, OpUpdate)
+	return &StaffInvitationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StaffInvitationClient) UpdateOne(_m *StaffInvitation) *StaffInvitationUpdateOne {
+	mutation := newStaffInvitationMutation(c.config, OpUpdateOne, withStaffInvitation(_m))
+	return &StaffInvitationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StaffInvitationClient) UpdateOneID(id int64) *StaffInvitationUpdateOne {
+	mutation := newStaffInvitationMutation(c.config, OpUpdateOne, withStaffInvitationID(id))
+	return &StaffInvitationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StaffInvitation.
+func (c *StaffInvitationClient) Delete() *StaffInvitationDelete {
+	mutation := newStaffInvitationMutation(c.config, OpDelete)
+	return &StaffInvitationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StaffInvitationClient) DeleteOne(_m *StaffInvitation) *StaffInvitationDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StaffInvitationClient) DeleteOneID(id int64) *StaffInvitationDeleteOne {
+	builder := c.Delete().Where(staffinvitation.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StaffInvitationDeleteOne{builder}
+}
+
+// Query returns a query builder for StaffInvitation.
+func (c *StaffInvitationClient) Query() *StaffInvitationQuery {
+	return &StaffInvitationQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStaffInvitation},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StaffInvitation entity by its id.
+func (c *StaffInvitationClient) Get(ctx context.Context, id int64) (*StaffInvitation, error) {
+	return c.Query().Where(staffinvitation.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StaffInvitationClient) GetX(ctx context.Context, id int64) *StaffInvitation {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *StaffInvitationClient) Hooks() []Hook {
+	return c.hooks.StaffInvitation
+}
+
+// Interceptors returns the client interceptors.
+func (c *StaffInvitationClient) Interceptors() []Interceptor {
+	return c.inters.StaffInvitation
+}
+
+func (c *StaffInvitationClient) mutate(ctx context.Context, m *StaffInvitationMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StaffInvitationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StaffInvitationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StaffInvitationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StaffInvitationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StaffInvitation mutation op: %q", m.Op())
+	}
+}
+
 // StaffMemberClient is a client for the StaffMember schema.
 type StaffMemberClient struct {
 	config
@@ -20563,10 +20704,10 @@ type (
 		RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor, Segment,
 		SegmentAuthor, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
 		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
-		StaffMember, StartToken, Suppression, Tag, TestSendReceipt, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TestSendReceipt,
+		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
+		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -20587,10 +20728,11 @@ type (
 		RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor, Segment,
 		SegmentAuthor, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
 		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
-		StaffMember, StartToken, Suppression, Tag, TestSendReceipt, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
+		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TestSendReceipt,
+		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
+		WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 

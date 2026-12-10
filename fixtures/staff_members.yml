@@ -1,11 +1,38 @@
 # Platform Staff members (ADR 0026): staff identities, separate from users. StaffEnrolled has a
 # confirmed TOTP (the secret is sealed at load time and lifted into
 # fixtures.StaffEnrolledTotpSecret); StaffFresh was created by the CLI and has never
-# logged in, so it enrols at first login. StaffAlsoCustomer shares its address with the
-# fixture User info@getsphericon.com but has its own password and TOTP: the two identities never
-# meet.
+# logged in, so it enrols at first login, and has only audit log access. StaffAlsoCustomer
+# has read-only settings, Sign-up item and Workspace access, and shares its address with the fixture
+# User info@getsphericon.com while keeping its own password and TOTP.
 - id: 1 # fixture: StaffEnrolled
   email: staff@sphericon.test
+  permissions:
+    - instance_settings.read
+    - instance_settings.write
+    - signup_items.read
+    - signup_items.write
+    - instance_audit_log.read
+    - instance_activity_destination.write
+    - signup_survey.read
+    - jobs.read
+    - jobs.retry
+    - jobs.cancel
+    - jobs.delete
+    - queues.write
+    - workspaces.read
+    - workspace_sending.suspend
+    - workspace_sending.resume
+    - workspace_holds.write
+    - workspace_send_caps.write
+    - workspace_abuse.write
+    - workspace_audit_log.read
+    - staff_invitations.read
+    - staff_invitations.create
+    - staff_invitations.cancel
+    - staff_members.read
+    - staff_members.disable
+    - staff_grants.grant
+    - staff_grants.revoke
   password_hash: '{{argonHash "password"}}'
   totp_secret_encrypted: '{{encrypt "KRSXG5CTMVRXEZLU"}}'
   totp_confirmed_at: '2026-01-01 00:00:00'
@@ -13,13 +40,73 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 2 # fixture: StaffFresh
   email: fresh-staff@sphericon.test
+  permissions:
+    - instance_audit_log.read
   password_hash: '{{argonHash "password"}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 3 # fixture: StaffAlsoCustomer
   email: info@getsphericon.com
+  permissions:
+    - instance_settings.read
+    - signup_items.read
+    - workspaces.read
   password_hash: '{{argonHash "password"}}'
   totp_secret_encrypted: '{{encrypt "MFRGGZDFMZTWQ2LK"}}'
+  totp_confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 23831 # fixture: StaffJobsReader
+  email: staff-jobs-reader@sphericon.test
+  permissions:
+    - jobs.read
+  password_hash: '{{argonHash "password"}}'
+  totp_secret_encrypted: '{{encrypt "KRSXG5CTMVRXEZLU"}}'
+  totp_confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 23832 # fixture: StaffJobsRetrier
+  email: staff-jobs-retrier@sphericon.test
+  permissions:
+    - jobs.read
+    - jobs.retry
+  password_hash: '{{argonHash "password"}}'
+  totp_secret_encrypted: '{{encrypt "KRSXG5CTMVRXEZLU"}}'
+  totp_confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 23851 # fixture: StaffActivityDestination
+  # Matches the separate Site User who owns Initech.
+  email: olga@initech.test
+  permissions:
+    - instance_activity_destination.write
+  password_hash: '{{argonHash "password"}}'
+  totp_secret_encrypted: '{{encrypt "KRSXG5CTMVRXEZLU"}}'
+  totp_confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 23852 # fixture: StaffInstanceSettings
+  email: staff-instance-settings@sphericon.test
+  permissions:
+    - instance_settings.read
+    - instance_settings.write
+  password_hash: '{{argonHash "password"}}'
+  totp_secret_encrypted: '{{encrypt "KRSXG5CTMVRXEZLU"}}'
+  totp_confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 23853 # fixture: StaffWorkspaceOversight
+  email: staff-workspace-oversight@sphericon.test
+  permissions:
+    - workspaces.read
+    - workspace_sending.suspend
+    - workspace_sending.resume
+    - workspace_holds.write
+    - workspace_send_caps.write
+    - workspace_abuse.write
+    - workspace_audit_log.read
+  password_hash: '{{argonHash "password"}}'
+  totp_secret_encrypted: '{{encrypt "KRSXG5CTMVRXEZLU"}}'
   totp_confirmed_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

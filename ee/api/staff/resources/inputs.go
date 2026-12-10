@@ -26,7 +26,16 @@ import (
 // goverter:extend staffStringIn
 // goverter:extend staffIntIn
 // goverter:extend staffMaxPerDayIn
+// goverter:extend staffTimestampIn
+// goverter:extend staffNilStringPtrIn
 type StaffInputs interface {
+	// goverter:map . Hold
+	// goverter:ignore By Key
+	SetHold(source *staffeeapi.HoldInput) workspaceoversight.SetStaffHoldInput
+	HoldSet(source *staffeeapi.HoldInput) holds.Input
+	// goverter:ignore By
+	ClearHold(source staffeeapi.StaffWorkspacesClearHoldParams) workspaceoversight.ClearStaffHoldInput
+
 	// goverter:map Search | staffSearchIn
 	// goverter:map Review Reviews
 	WorkspacesList(source staffeeapi.StaffWorkspacesListParams) workspaceoversight.ListWorkspacesInput
@@ -61,6 +70,9 @@ func staffMaxPerDayIn(v staffeeapi.MaxPerDay) *int {
 	perDay := int(v)
 	return &perDay
 }
+
+func staffTimestampIn(t staffeeapi.Timestamp) time.Time     { return time.Time(t) }
+func staffNilStringPtrIn(o staffeeapi.OptNilString) *string { return o.Ptr() }
 
 // ServiceInputs maps the service API's requests onto the module's inputs: the input direction of
 // the contract, so a handler only hands the module what the request says. The extends below bind the

@@ -50,24 +50,21 @@ func (h *Handlers) StaffInstanceGetState(ctx context.Context) (*staffapi.StaffIn
 	return new(mapper.InstanceStateToResource(s)), nil
 }
 
+// StaffInstanceGetWriteOptions reports the controls available to Instance settings writers.
+func (h *Handlers) StaffInstanceGetWriteOptions(context.Context) (*staffapi.StaffInstanceWriteOptions, error) {
+	return new(mapper.InstanceWriteOptionsToResource(h.instance.WriteOptions())), nil
+}
+
 // StaffInstanceSetTelemetry stores the Staff member's Telemetry report choice; 409 while the
 // environment decides.
-func (h *Handlers) StaffInstanceSetTelemetry(ctx context.Context, req *staffapi.StaffInstanceTelemetryInput) (*staffapi.StaffInstanceState, error) {
-	s, err := h.instance.SetTelemetry(ctx, req.Enabled)
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.InstanceStateToResource(s)), nil
+func (h *Handlers) StaffInstanceSetTelemetry(ctx context.Context, req *staffapi.StaffInstanceTelemetryInput) error {
+	return h.instance.SetTelemetry(ctx, req.Enabled)
 }
 
 // StaffInstanceAcknowledgeNotice records that a Staff member saw the one-time notice, which the
 // first report waits for.
-func (h *Handlers) StaffInstanceAcknowledgeNotice(ctx context.Context) (*staffapi.StaffInstanceState, error) {
-	s, err := h.instance.AcknowledgeNotice(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.InstanceStateToResource(s)), nil
+func (h *Handlers) StaffInstanceAcknowledgeNotice(ctx context.Context) error {
+	return h.instance.AcknowledgeNotice(ctx)
 }
 
 // StaffInstancePreviewTelemetryReport is the Telemetry report exactly as the Instance would send
@@ -88,15 +85,28 @@ func (h *Handlers) StaffInstancePreviewTelemetryReport(ctx context.Context) (sta
 	return fields, nil
 }
 
+// StaffInstanceGetActivityDestination reads the Workspace receiving new Instance activity.
+func (h *Handlers) StaffInstanceGetActivityDestination(ctx context.Context) (*staffapi.StaffActivityDestination, error) {
+	row, err := h.instance.ActivityDestination(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := &staffapi.StaffActivityDestination{}
+	if row != nil {
+		out.Workspace.SetTo(mapper.ActivityWorkspaceToResource(row))
+	}
+	return out, nil
+}
+
 // StaffInstanceSetActivityDestination selects the Workspace receiving new Instance activity.
 func (h *Handlers) StaffInstanceSetActivityDestination(ctx context.Context, req *staffapi.StaffActivityDestinationInput) error {
 	id := int64(req.WorkspaceId)
-	return h.instance.SetActivityDestination(ctx, auth.StaffMember(ctx), &id)
+	return h.instance.SetActivityDestination(ctx, auth.StaffSession(ctx), &id)
 }
 
 // StaffInstanceClearActivityDestination stops collecting Instance activity.
 func (h *Handlers) StaffInstanceClearActivityDestination(ctx context.Context) error {
-	return h.instance.SetActivityDestination(ctx, auth.StaffMember(ctx), nil)
+	return h.instance.SetActivityDestination(ctx, auth.StaffSession(ctx), nil)
 }
 
 // StaffInstanceListActivityWorkspaces finds live Workspaces for the destination picker.

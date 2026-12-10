@@ -121,10 +121,10 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 	require.Nil(t, opened.Data.ResolvedAt)
 
 	h := testhelper.Module[*holds.Holds](env)
-	_, err := h.Clear(ctx, s, fixtures.HoldAcmeSecondLapsedKey)
+	_, err := h.Clear(ctx, s, holds.ClearInput{Key: fixtures.HoldAcmeSecondLapsedKey})
 	require.NoError(t, err)
 	require.Empty(t, tick(), "the later hold still applies")
-	_, err = h.Clear(ctx, s, fixtures.HoldAcmeLapsedKey)
+	_, err = h.Clear(ctx, s, holds.ClearInput{Key: fixtures.HoldAcmeLapsedKey})
 	require.NoError(t, err)
 	deliveries = tick()
 	resolved := deliveryFor(t, deliveries, events.NameAttentionResolved, "staffHold", testhelper.ID(fixtures.AcmeID))

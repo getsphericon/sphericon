@@ -13,7 +13,7 @@ import { useChangeNotice } from './useChangeNotice.ts'
 interface SendCapCopy {
   title: string
   // The Send cap as it stands: its value, or that there is none.
-  summary: string
+  summary?: string | undefined
   description: string
   set: string
   change: string
@@ -43,7 +43,9 @@ interface SendCapCardProps<
   TClearVars,
   TClearCtx,
 > {
-  perDay: number | null
+  // Undefined when the operator can write the setting without reading its current value.
+  perDay: number | null | undefined
+  readOnly?: boolean
   copy: SendCapCopy
   // What the card shows under the value, such as the sends of the last 24 hours.
   children?: ReactNode
@@ -68,6 +70,7 @@ export function SendCapCard<
   TClearCtx,
 >({
   perDay,
+  readOnly,
   copy,
   children,
   save,
@@ -99,43 +102,47 @@ export function SendCapCard<
         {copy.title}
       </Title>
       <Stack gap="xs">
-        <Text size="sm">{copy.summary}</Text>
+        {copy.summary && <Text size="sm">{copy.summary}</Text>}
         {children}
         <Text size="sm" c="dimmed">
           {copy.description}
         </Text>
       </Stack>
-      <Group mt="md">
-        <Button variant="light" onClick={open}>
-          {perDay === null ? copy.set : copy.change}
-        </Button>
-        {perDay === null ? null : (
-          <Button
-            variant="subtle"
-            color="red"
-            loading={clearing.isPending}
-            onClick={() =>
-              void modals.openConfirmModal({
-                title: copy.removeTitle,
-                children: copy.removeDescription,
-                labels: { cancel: t(($) => $.actions.cancel), confirm: copy.remove },
-                onConfirm: () => clearing.mutate(clearVariables),
-              })
-            }
-          >
-            {copy.remove}
-          </Button>
-        )}
-      </Group>
-      <Modal opened={opened} onClose={close} title={copy.formTitle}>
-        <SaveForm
-          perDay={perDay}
-          copy={copy}
-          save={save}
-          saveVariables={saveVariables}
-          onClose={close}
-        />
-      </Modal>
+      {!readOnly && (
+        <>
+          <Group mt="md">
+            <Button variant="light" onClick={open}>
+              {perDay === undefined || perDay === null ? copy.set : copy.change}
+            </Button>
+            {perDay === null ? null : (
+              <Button
+                variant="subtle"
+                color="red"
+                loading={clearing.isPending}
+                onClick={() =>
+                  void modals.openConfirmModal({
+                    title: copy.removeTitle,
+                    children: copy.removeDescription,
+                    labels: { cancel: t(($) => $.actions.cancel), confirm: copy.remove },
+                    onConfirm: () => clearing.mutate(clearVariables),
+                  })
+                }
+              >
+                {copy.remove}
+              </Button>
+            )}
+          </Group>
+          <Modal opened={opened} onClose={close} title={copy.formTitle}>
+            <SaveForm
+              perDay={perDay ?? null}
+              copy={copy}
+              save={save}
+              saveVariables={saveVariables}
+              onClose={close}
+            />
+          </Modal>
+        </>
+      )}
     </Card>
   )
 }

@@ -466,6 +466,7 @@ var TransportOnly = []TransportBound{
 	{Spec: service, Operation: "ServiceUserFeed_list", Parameter: limit, Doc: "is the size of a page of a /changes read."},
 	{Spec: service, Operation: "ServiceWorkspaceFeed_list", Parameter: limit, Doc: "is the size of a page of a /changes read."},
 	{Spec: staff, Operation: "StaffInstance_listAuditEntries", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
+	{Spec: staff, Operation: "StaffJobs_list", Parameter: limit, Doc: "is the size of the job queue page a read returns."},
 	{Spec: staffee, Operation: "StaffWorkspaceAudit_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
 	{
 		Spec: collect, Schema: "CollectIdentifyInput", Property: "identityToken",

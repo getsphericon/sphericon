@@ -49,10 +49,11 @@ import (
 // Notice is one message to one person: the address it goes to, its subject and its plain-text
 // body, worded in the Instance's locale.
 type Notice struct {
-	To           string
-	Subject      string
-	Text         string
-	Verification *Verification
+	To              string
+	Subject         string
+	Text            string
+	Verification    *Verification
+	StaffInvitation *events.StaffInvitationIssued
 }
 
 // Verification carries the original Sign-up credential and its intended User. The queue retains
@@ -138,6 +139,8 @@ func issuerOf(ev events.DomainEvent) issuer {
 		return func(context.Context, *Module) ([]Notice, error) { return passkeyChanged(e) }
 	case *events.SecondFactorReset:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{secondFactorReset(e)}, nil }
+	case *events.StaffInvitationIssued:
+		return func(context.Context, *Module) ([]Notice, error) { return []Notice{{StaffInvitation: e}}, nil }
 	case *events.InvitationCreated:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.invitation(ctx, e) }
 	case *events.SecondFactorRequired:

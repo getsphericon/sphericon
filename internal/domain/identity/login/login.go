@@ -286,6 +286,12 @@ func (m *Module[P]) SecondFactor(ctx context.Context, challenge, code string) (S
 	if err != nil {
 		return SecondResult[P]{}, err
 	}
+	return m.ConfirmSecondFactor(ctx, p, code)
+}
+
+// ConfirmSecondFactor checks a code for a trusted Pending supplied by the surface. Staff
+// reconfirmation takes the account from an authenticated session instead of a login challenge.
+func (m *Module[P]) ConfirmSecondFactor(ctx context.Context, p Pending[P], code string) (SecondResult[P], error) {
 	if err := m.throttle(ctx, p.Address); err != nil {
 		return SecondResult[P]{}, err
 	}

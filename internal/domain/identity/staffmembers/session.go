@@ -10,7 +10,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // SessionCookie is the name of the cookie that carries a Staff member session. It differs
@@ -25,18 +27,50 @@ const sessionIssuer = "sphericon-staff"
 const cookiePath = paths.Staff
 
 // ErrUnauthorized is the security handler's refusal of a missing or bad session.
-var ErrUnauthorized = errors.New("staff: unauthorized")
+var ErrUnauthorized = validation.Unauthorized("staff: unauthorized", i18n.ErrorsStaffSessionRequired)
 
 // sessionClaims is the payload of a Staff member session (ADR 0147): the registered claims the
 // parser validates and the Staff member's id and session epoch at issuance.
 type sessionClaims struct {
 	jwt.RegisteredClaims
 
-	StaffID int64  `json:"oid,string"`
-	Epoch   *int64 `json:"epoch"`
+	StaffID         int64            `json:"oid,string"`
+	Epoch           *int64           `json:"epoch"`
+	TOTPConfirmedAt *jwt.NumericDate `json:"totp_confirmed_at,omitempty"`
 }
 
 var errSessionClaims = errors.New("staff: the session token names no Staff member or epoch")
+
+var errRecentTOTP = validation.Denied("staff: recent TOTP confirmation required", i18n.ErrorsStaffTotpReconfirmationRequired).
+	Coded(validation.CodeStaffTotpReconfirmationRequired)
+
+const confirmationWindow = 5 * time.Minute
+
+// AuthenticatedSession holds the current Staff identity and the verified claims of its session.
+type AuthenticatedSession struct {
+	Member *ent.StaffMember
+	claims sessionClaims
+}
+
+// TOTPConfirmedAt is the last confirmation of this session. Older sessions must reconfirm.
+func (s *AuthenticatedSession) TOTPConfirmedAt() *time.Time {
+	if s.claims.TOTPConfirmedAt == nil {
+		return nil
+	}
+	return new(s.claims.TOTPConfirmedAt.Time)
+}
+
+// RequireRecentTOTP checks the five-minute confirmation window at the operation's clock.
+func (s *AuthenticatedSession) RequireRecentTOTP(now time.Time) error {
+	if s == nil {
+		return errRecentTOTP
+	}
+	at := s.TOTPConfirmedAt()
+	if at == nil || now.Before(*at) || !now.Before(at.Add(confirmationWindow)) || !now.Before(s.claims.ExpiresAt.Time) {
+		return errRecentTOTP
+	}
+	return nil
+}
 
 // Validate refuses a token without a Staff member id or an epoch (jwt.ClaimsValidator).
 func (c sessionClaims) Validate() error {
@@ -83,18 +117,27 @@ func NewSessions(client *ent.Client, cfg Config) *Sessions {
 func (s *Sessions) Issue(op *ent.StaffMember) (*http.Cookie, error) {
 	now := s.now()
 	claims := sessionClaims{
-		Issuer:    sessionIssuer,
-		Audience:  jwt.ClaimStrings{sessionIssuer},
-		IssuedAt:  jwt.NewNumericDate(now),
-		ExpiresAt: jwt.NewNumericDate(now.Add(s.ttl)),
-		StaffID:   op.ID,
-		Epoch:     new(op.SessionEpoch),
+		Issuer:          sessionIssuer,
+		Audience:        jwt.ClaimStrings{sessionIssuer},
+		IssuedAt:        jwt.NewNumericDate(now),
+		ExpiresAt:       jwt.NewNumericDate(now.Add(s.ttl)),
+		StaffID:         op.ID,
+		Epoch:           new(op.SessionEpoch),
+		TOTPConfirmedAt: jwt.NewNumericDate(now),
+	}
+	return s.sign(claims, now)
+}
+
+func (s *Sessions) sign(claims sessionClaims, now time.Time) (*http.Cookie, error) {
+	remaining := claims.ExpiresAt.Sub(now)
+	if remaining <= 0 {
+		return nil, ErrUnauthorized
 	}
 	tk, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(s.key)
 	if err != nil {
 		return nil, err
 	}
-	return s.cookie(tk, int(s.ttl.Seconds())), nil
+	return s.cookie(tk, max(1, int(remaining.Seconds()))), nil
 }
 
 // Cleared is the cookie that ends the session on the client: empty and expired.
@@ -112,8 +155,8 @@ func (s *Sessions) cookie(value string, maxAge int) *http.Cookie {
 }
 
 // Verify checks a raw session token (signature, issuer, expiry, Staff member id and epoch)
-// and returns the Staff member it belongs to, or ErrUnauthorized.
-func (s *Sessions) Verify(ctx context.Context, raw string) (*ent.StaffMember, error) {
+// and loads the session and its current Staff member, or ErrUnauthorized.
+func (s *Sessions) Verify(ctx context.Context, raw string) (*AuthenticatedSession, error) {
 	var claims sessionClaims
 	if _, err := s.parser.ParseWithClaims(raw, &claims, func(*jwt.Token) (any, error) { return s.key, nil }); err != nil {
 		return nil, ErrUnauthorized
@@ -122,8 +165,8 @@ func (s *Sessions) Verify(ctx context.Context, raw string) (*ent.StaffMember, er
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrUnauthorized)
 	}
-	if op.SessionEpoch != *claims.Epoch {
+	if op.DisabledAt != nil || op.SessionEpoch != *claims.Epoch {
 		return nil, ErrUnauthorized
 	}
-	return op, nil
+	return &AuthenticatedSession{Member: op, claims: claims}, nil
 }

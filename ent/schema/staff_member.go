@@ -5,12 +5,12 @@ import (
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
+
+	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
 // StaffMember is a platform staff identity (ADR 0008, ADR 0026), separate from User: it
-// has no Membership and no Workspace edge, so the scoped client does not cover it and
-// no Workspace-scoped code can return one. It is created only by the CLI and is read
-// and written only from ee/staff.
+// has no Membership and no Workspace edge, so its store lives outside the scoped client.
 type StaffMember struct {
 	ent.Schema
 }
@@ -33,6 +33,8 @@ func (StaffMember) Fields() []ent.Field {
 		field.String("email").
 			NotEmpty().
 			Unique(),
+		field.JSON("permissions", []staffpermission.Permission{}).Optional(),
+		field.Time("disabled_at").Annotations(Latch()).Optional().Nillable(),
 		field.String("password_hash").
 			Sensitive().
 			NotEmpty(),

@@ -80,9 +80,9 @@ func TestClearingAHoldRemovesItAndClearingAMissingOneSucceeds(t *testing.T) {
 	_, err := w.holds(true).Set(w.t.Context(), w.s, holds.SetInput{Key: "review", SetBy: "service-a", Hold: w.input()})
 	require.NoError(t, err)
 
-	cleared, err := w.holds(true).Clear(w.t.Context(), w.s, "review")
+	cleared, err := w.holds(true).Clear(w.t.Context(), w.s, holds.ClearInput{Key: "review"})
 	require.NoError(t, err)
-	again, err := w.holds(true).Clear(w.t.Context(), w.s, "review")
+	again, err := w.holds(true).Clear(w.t.Context(), w.s, holds.ClearInput{Key: "review"})
 	require.NoError(t, err)
 
 	assert.True(t, cleared.Changed)

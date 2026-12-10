@@ -300,7 +300,7 @@
     "/workspaces/{workspaceId}/holds": {
       "get": {
         "operationId": "ServiceHolds_list",
-        "description": "The holds of a Workspace that are active now; a lapsed one is not listed",
+        "description": "The Service holds of a Workspace that are active now; a lapsed one is not listed",
         "parameters": [
           {
             "name": "workspaceId",
@@ -605,7 +605,7 @@
             }
           }
         },
-        "description": "The active holds of a Workspace"
+        "description": "The active Service holds of a Workspace"
       },
       "HoldResource": {
         "type": "object",
@@ -714,6 +714,7 @@
         "enum": [
           "second_factor_required",
           "email_verification_required",
+          "staff_totp_reconfirmation_required",
           "permission_required",
           "migrations_pending",
           "revision_changed",

@@ -45,6 +45,9 @@ type Setting struct {
 	PerDay *int
 }
 
+// Available reports whether this deployment has Send caps.
+func (d *DefaultSendCap) Available() bool { return d != nil && d.sendCaps }
+
 // Get is the default as it stands.
 func (d *DefaultSendCap) Get(ctx context.Context) (Setting, error) {
 	if !d.sendCaps {

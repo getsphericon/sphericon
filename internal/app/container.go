@@ -116,6 +116,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
@@ -133,6 +134,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/mcpserver"
 	"github.com/getsphericon/sphericon/internal/server"
@@ -480,40 +482,41 @@ var infraPackage = do.Package(
 		edition := do.MustInvoke[*ee.Edition](i)
 		pool := do.MustInvoke[*riverPool](i)
 		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), jobs.Deps{
-			Ent:                  do.MustInvoke[*ent.Client](i),
-			Outbound:             do.MustInvoke[*outboundmessages.Module](i),
-			Broadcasts:           do.MustInvoke[*broadcasts.Module](i),
-			BroadcastDelivery:    do.MustInvoke[*broadcasts.Delivery](i),
-			ConfirmationRequests: do.MustInvoke[*confirmationrequests.Module](i),
-			SystemSender:         do.MustInvoke[SystemSender](i).EmailSender,
-			Notices:              do.MustInvoke[*noticedelivery.Module](i),
-			VerificationRecovery: do.MustInvoke[*noticedelivery.VerificationRecovery](i),
-			Callbacks:            do.MustInvoke[*callbackinterpretation.Module](i),
-			Rules:                do.MustInvoke[*rules.Module](i),
-			Users:                do.MustInvoke[*users.Module](i),
-			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),
-			Passkeys:             do.MustInvoke[*passkeys.Module](i),
-			Orders:               do.MustInvoke[*orderrecording.UseCase](i),
-			ContactImports:       do.MustInvoke[*contactimports.Module](i),
-			CapturedMessages:     do.MustInvoke[*capturedmessages.Module](i),
-			Deletion:             do.MustInvoke[*workspacedeletion.UseCase](i),
-			Workspaces:           do.MustInvoke[*workspaces.Module](i),
-			Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
-			Endpoints:            do.MustInvoke[*webhookendpoints.Module](i),
-			TrackingWithdrawal:   do.MustInvoke[*trackingwithdrawal.UseCase](i),
-			SendingDomains:       do.MustInvoke[*sendingdomains.Module](i),
-			StepExecution:        do.MustInvoke[*automations.StepExecution](i),
-			Automations:          do.MustInvoke[*automations.Module](i),
-			FrequencyCaps:        do.MustInvoke[*frequencycap.Module](i),
-			JoinDomains:          do.MustInvoke[*joindomains.Module](i),
-			Integrations:         do.MustInvoke[*integrations.Module](i),
-			Chats:                do.MustInvoke[*bindings.Chats](i),
-			TrackingDomains:      do.MustInvoke[*trackingdomains.Module](i),
-			Machine:              do.MustInvoke[*privaterelayranges.Detector](i),
-			MailboxProviders:     do.MustInvoke[*mailboxproviders.Module](i),
-			Clock:                do.MustInvoke[Clock](i),
-			Retention:            jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
-			Webhooks:             edition.Webhooks,
+			Ent:                     do.MustInvoke[*ent.Client](i),
+			Outbound:                do.MustInvoke[*outboundmessages.Module](i),
+			Broadcasts:              do.MustInvoke[*broadcasts.Module](i),
+			BroadcastDelivery:       do.MustInvoke[*broadcasts.Delivery](i),
+			ConfirmationRequests:    do.MustInvoke[*confirmationrequests.Module](i),
+			SystemSender:            do.MustInvoke[SystemSender](i).EmailSender,
+			Notices:                 do.MustInvoke[*noticedelivery.Module](i),
+			VerificationRecovery:    do.MustInvoke[*noticedelivery.VerificationRecovery](i),
+			StaffInvitationDelivery: do.MustInvoke[*noticedelivery.StaffInvitationDelivery](i),
+			Callbacks:               do.MustInvoke[*callbackinterpretation.Module](i),
+			Rules:                   do.MustInvoke[*rules.Module](i),
+			Users:                   do.MustInvoke[*users.Module](i),
+			SecondFactor:            do.MustInvoke[*secondfactors.Module](i),
+			Passkeys:                do.MustInvoke[*passkeys.Module](i),
+			Orders:                  do.MustInvoke[*orderrecording.UseCase](i),
+			ContactImports:          do.MustInvoke[*contactimports.Module](i),
+			CapturedMessages:        do.MustInvoke[*capturedmessages.Module](i),
+			Deletion:                do.MustInvoke[*workspacedeletion.UseCase](i),
+			Workspaces:              do.MustInvoke[*workspaces.Module](i),
+			Attention:               do.MustInvoke[*needsattentionreport.UseCase](i),
+			Endpoints:               do.MustInvoke[*webhookendpoints.Module](i),
+			TrackingWithdrawal:      do.MustInvoke[*trackingwithdrawal.UseCase](i),
+			SendingDomains:          do.MustInvoke[*sendingdomains.Module](i),
+			StepExecution:           do.MustInvoke[*automations.StepExecution](i),
+			Automations:             do.MustInvoke[*automations.Module](i),
+			FrequencyCaps:           do.MustInvoke[*frequencycap.Module](i),
+			JoinDomains:             do.MustInvoke[*joindomains.Module](i),
+			Integrations:            do.MustInvoke[*integrations.Module](i),
+			Chats:                   do.MustInvoke[*bindings.Chats](i),
+			TrackingDomains:         do.MustInvoke[*trackingdomains.Module](i),
+			Machine:                 do.MustInvoke[*privaterelayranges.Detector](i),
+			MailboxProviders:        do.MustInvoke[*mailboxproviders.Module](i),
+			Clock:                   do.MustInvoke[Clock](i),
+			Retention:               jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
+			Webhooks:                edition.Webhooks,
 		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Module](i)), eejobs.Extension(eejobs.Deps{
 			Retention: do.MustInvoke[*auditlogretention.UseCase](i),
 			Detector:  do.MustInvoke[*abusedetector.Detector](i),
@@ -630,6 +633,12 @@ var identityPackage = do.Package(
 		members := staffmembers.Config{
 			Secret: cfg.StaffJWTSecret, SessionTTL: cfg.StaffSessionTTL, SecureCookies: cfg.SecureCookies(), Clock: do.MustInvoke[Clock](i),
 			Attempts: do.MustInvoke[*throttle.Attempts](i), Passwords: do.MustInvoke[*credentials.Hasher](i),
+			InvitationURL: func(token string) string { return pagelinks.ConsoleActivate().WithFragment(token).On(cfg.AppURL) },
+			RecordAudit:   do.MustInvoke[*instanceauditentries.Log](i).RecordStaffAccess,
+			AccessBus:     do.MustInvoke[*events.Bus](i),
+		}
+		if do.MustInvoke[SystemSender](i).EmailSender != nil {
+			members.InvitationDelivery = noticedelivery.ScheduleStaffInvitation(members.AccessBus)
 		}
 		if err := members.Validate(cfg.JWTSecret, cfg.JWTVerifySecrets()...); err != nil {
 			return nil, err
@@ -710,6 +719,10 @@ var identityPackage = do.Package(
 				Support:        cfg.SupportEmail,
 				TrackingTarget: do.MustInvoke[*trackingdomains.Module](i).Target(),
 			}), nil
+	}),
+	do.Lazy(func(i do.Injector) (*noticedelivery.StaffInvitationDelivery, error) {
+		return noticedelivery.NewStaffInvitationDelivery(do.MustInvoke[*staffmembers.Module](i),
+			do.MustInvoke[SystemSender](i).EmailSender), nil
 	}),
 	do.Lazy(func(i do.Injector) (*noticedelivery.VerificationRecovery, error) {
 		queue := noticequeue.New(do.MustInvoke[Database](i).DB, do.MustInvoke[*river.Client[*sql.Tx]](i))
@@ -1377,6 +1390,7 @@ func mcpSurface(i do.Injector) (http.Handler, error) {
 // in to reach it.
 func staffSurface(i do.Injector) (http.Handler, error) {
 	return server.NewStaffAPI(do.MustInvoke[*staffmembers.Module](i), do.MustInvoke[*signupitems.Module](i), do.MustInvoke[*instancestates.Module](i),
+		jobqueue.New(do.MustInvoke[*river.Client[*sql.Tx]](i)),
 		do.MustInvoke[*ee.Edition](i).StaffSections(), func() (http.Handler, error) { return do.Invoke[*JobsUI](i) })
 }
 

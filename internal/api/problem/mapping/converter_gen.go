@@ -37,6 +37,8 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 		siteapiProblemCode = site.ProblemCodeRevisionChanged
 	case validation.CodeSecondFactorRequired:
 		siteapiProblemCode = site.ProblemCodeSecondFactorRequired
+	case validation.CodeStaffTotpReconfirmationRequired:
+		siteapiProblemCode = site.ProblemCodeStaffTotpReconfirmationRequired
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -90,6 +92,8 @@ func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode
 		collectapiProblemCode = collect.ProblemCodeRevisionChanged
 	case site.ProblemCodeSecondFactorRequired:
 		collectapiProblemCode = collect.ProblemCodeSecondFactorRequired
+	case site.ProblemCodeStaffTotpReconfirmationRequired:
+		collectapiProblemCode = collect.ProblemCodeStaffTotpReconfirmationRequired
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -161,6 +165,8 @@ func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCo
 		externalapiProblemCode = external.ProblemCodeRevisionChanged
 	case site.ProblemCodeSecondFactorRequired:
 		externalapiProblemCode = external.ProblemCodeSecondFactorRequired
+	case site.ProblemCodeStaffTotpReconfirmationRequired:
+		externalapiProblemCode = external.ProblemCodeStaffTotpReconfirmationRequired
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -232,6 +238,8 @@ func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode
 		serviceapiProblemCode = service.ProblemCodeRevisionChanged
 	case site.ProblemCodeSecondFactorRequired:
 		serviceapiProblemCode = service.ProblemCodeSecondFactorRequired
+	case site.ProblemCodeStaffTotpReconfirmationRequired:
+		serviceapiProblemCode = service.ProblemCodeStaffTotpReconfirmationRequired
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -319,6 +327,8 @@ func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeRevisionChanged
 	case site.ProblemCodeSecondFactorRequired:
 		staffapiProblemCode = staff.ProblemCodeSecondFactorRequired
+	case site.ProblemCodeStaffTotpReconfirmationRequired:
+		staffapiProblemCode = staff.ProblemCodeStaffTotpReconfirmationRequired
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -390,6 +400,8 @@ func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode
 		staffeeapiProblemCode = staffee.ProblemCodeRevisionChanged
 	case site.ProblemCodeSecondFactorRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeSecondFactorRequired
+	case site.ProblemCodeStaffTotpReconfirmationRequired:
+		staffeeapiProblemCode = staffee.ProblemCodeStaffTotpReconfirmationRequired
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

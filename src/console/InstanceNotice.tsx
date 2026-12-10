@@ -7,9 +7,11 @@ import {
   staffInstanceAcknowledgeNoticeMutation,
   staffInstanceGetStateOptions,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
+import { StaffPermission } from '../generated/staff/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
 import { TelemetryReportActions } from './TelemetryReportActions.tsx'
+import { useStaffAccess } from './useStaffAccess.ts'
 
 // InstanceNotice tells the Staff member, once, that the Instance sends an anonymous Telemetry
 // report (ADR 0032) and lets them decide; the first report waits for the acknowledgement. It shows
@@ -17,14 +19,19 @@ import { TelemetryReportActions } from './TelemetryReportActions.tsx'
 // report off (the saas Mode, SPHERICON_DO_NOT_TRACK): nothing is sent, so there is nothing to tell.
 export function InstanceNotice() {
   const { t } = useTranslation()
-  const state = useQuery({ ...staffInstanceGetStateOptions(), retry: false })
+  const can = useStaffAccess()
+  const state = useQuery({
+    ...staffInstanceGetStateOptions(),
+    enabled: can(StaffPermission.INSTANCE_SETTINGS_READ),
+    retry: false,
+  })
   const acknowledge = useResourceMutation({
     mutation: staffInstanceAcknowledgeNoticeMutation(),
     errorTitle: t(($) => $.console.instance.notice.errorTitle),
   })
   const data = state.data
 
-  if (!data || data.noticeAcknowledged) {
+  if (!can(StaffPermission.INSTANCE_SETTINGS_READ) || !data || data.noticeAcknowledged) {
     return null
   }
   if (data.telemetry.locked && !data.telemetry.enabled) {
@@ -45,9 +52,11 @@ export function InstanceNotice() {
           <ButtonLink to={consoleInstanceRoute.to} variant="light">
             {t(($) => $.console.instance.notice.settings)}
           </ButtonLink>
-          <Button loading={acknowledge.isPending} onClick={() => acknowledge.mutate({})}>
-            {t(($) => $.console.instance.notice.acknowledge)}
-          </Button>
+          {can(StaffPermission.INSTANCE_SETTINGS_WRITE) && (
+            <Button loading={acknowledge.isPending} onClick={() => acknowledge.mutate({})}>
+              {t(($) => $.console.instance.notice.acknowledge)}
+            </Button>
+          )}
         </Group>
       </Group>
     </Alert>

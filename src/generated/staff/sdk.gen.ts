@@ -5,8 +5,8 @@ import * as z from 'zod';
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { StaffAuthLoginData, StaffAuthLoginErrors, StaffAuthLoginResponses, StaffAuthLogoutData, StaffAuthLogoutErrors, StaffAuthLogoutResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorErrors, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeErrors, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationData, StaffInstanceClearActivityDestinationErrors, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapErrors, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetStateData, StaffInstanceGetStateErrors, StaffInstanceGetStateResponses, StaffInstanceListActivityWorkspacesData, StaffInstanceListActivityWorkspacesErrors, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesErrors, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportErrors, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationErrors, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapErrors, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryErrors, StaffInstanceSetTelemetryResponses, StaffMeChangePasswordData, StaffMeChangePasswordErrors, StaffMeChangePasswordResponses, StaffMeGetData, StaffMeGetErrors, StaffMeGetResponses, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorErrors, StaffMeReplaceAuthenticatorResponses, StaffMeStartAuthenticatorReplacementData, StaffMeStartAuthenticatorReplacementErrors, StaffMeStartAuthenticatorReplacementResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateErrors, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteData, StaffSignupItemsDeleteErrors, StaffSignupItemsDeleteResponses, StaffSignupItemsGetData, StaffSignupItemsGetErrors, StaffSignupItemsGetResponses, StaffSignupItemsListData, StaffSignupItemsListErrors, StaffSignupItemsListResponses, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsErrors, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishErrors, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderErrors, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftErrors, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateErrors, StaffSignupItemsUpdateResponses } from './types.gen.ts';
-import { zStaffAuthLoginBody, zStaffAuthSecondFactorBody, zStaffInstanceListActivityWorkspacesQuery, zStaffInstanceListAuditEntriesQuery, zStaffInstanceSetActivityDestinationBody, zStaffInstanceSetDefaultSendCapBody, zStaffInstanceSetTelemetryBody, zStaffMeChangePasswordBody, zStaffMeReplaceAuthenticatorBody, zStaffSignupItemsCreateBody, zStaffSignupItemsDeletePath, zStaffSignupItemsGetPath, zStaffSignupItemsListVersionsPath, zStaffSignupItemsPublishBody, zStaffSignupItemsPublishPath, zStaffSignupItemsReorderBody, zStaffSignupItemsSaveDraftBody, zStaffSignupItemsSaveDraftPath, zStaffSignupItemsUpdateBody, zStaffSignupItemsUpdatePath } from './zod.gen.ts';
+import type { StaffActivationConfirmData, StaffActivationConfirmErrors, StaffActivationConfirmResponses, StaffActivationInspectData, StaffActivationInspectErrors, StaffActivationInspectResponses, StaffActivationStartData, StaffActivationStartErrors, StaffActivationStartResponses, StaffAuthLoginData, StaffAuthLoginErrors, StaffAuthLoginResponses, StaffAuthLogoutData, StaffAuthLogoutErrors, StaffAuthLogoutResponses, StaffAuthReconfirmTotpData, StaffAuthReconfirmTotpErrors, StaffAuthReconfirmTotpResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorErrors, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeErrors, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationData, StaffInstanceClearActivityDestinationErrors, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapErrors, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetActivityDestinationData, StaffInstanceGetActivityDestinationErrors, StaffInstanceGetActivityDestinationResponses, StaffInstanceGetStateData, StaffInstanceGetStateErrors, StaffInstanceGetStateResponses, StaffInstanceGetWriteOptionsData, StaffInstanceGetWriteOptionsErrors, StaffInstanceGetWriteOptionsResponses, StaffInstanceListActivityWorkspacesData, StaffInstanceListActivityWorkspacesErrors, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesErrors, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportErrors, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationErrors, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapErrors, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryErrors, StaffInstanceSetTelemetryResponses, StaffInvitationsCancelData, StaffInvitationsCancelErrors, StaffInvitationsCancelResponses, StaffInvitationsCreateData, StaffInvitationsCreateErrors, StaffInvitationsCreateResponses, StaffInvitationsListData, StaffInvitationsListErrors, StaffInvitationsListResponses, StaffInvitationsReissueData, StaffInvitationsReissueErrors, StaffInvitationsReissueResponses, StaffJobsCancelData, StaffJobsCancelErrors, StaffJobsCancelResponses, StaffJobsDeleteData, StaffJobsDeleteErrors, StaffJobsDeleteResponses, StaffJobsGetData, StaffJobsGetErrors, StaffJobsGetResponses, StaffJobsListData, StaffJobsListErrors, StaffJobsListQueuesData, StaffJobsListQueuesErrors, StaffJobsListQueuesResponses, StaffJobsListResponses, StaffJobsPauseQueueData, StaffJobsPauseQueueErrors, StaffJobsPauseQueueResponses, StaffJobsResumeQueueData, StaffJobsResumeQueueErrors, StaffJobsResumeQueueResponses, StaffJobsRetryData, StaffJobsRetryErrors, StaffJobsRetryResponses, StaffMeChangePasswordData, StaffMeChangePasswordErrors, StaffMeChangePasswordResponses, StaffMeGetData, StaffMeGetErrors, StaffMeGetResponses, StaffMembersDisableData, StaffMembersDisableErrors, StaffMembersDisableResponses, StaffMembersGrantData, StaffMembersGrantErrors, StaffMembersGrantResponses, StaffMembersListData, StaffMembersListErrors, StaffMembersListResponses, StaffMembersRevokeData, StaffMembersRevokeErrors, StaffMembersRevokeResponses, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorErrors, StaffMeReplaceAuthenticatorResponses, StaffMeStartAuthenticatorReplacementData, StaffMeStartAuthenticatorReplacementErrors, StaffMeStartAuthenticatorReplacementResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateErrors, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteData, StaffSignupItemsDeleteErrors, StaffSignupItemsDeleteResponses, StaffSignupItemsGetData, StaffSignupItemsGetErrors, StaffSignupItemsGetResponses, StaffSignupItemsListData, StaffSignupItemsListErrors, StaffSignupItemsListResponses, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsErrors, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishErrors, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderErrors, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftErrors, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateErrors, StaffSignupItemsUpdateResponses } from './types.gen.ts';
+import { zStaffActivationConfirmBody, zStaffActivationInspectBody, zStaffActivationStartBody, zStaffAuthLoginBody, zStaffAuthReconfirmTotpBody, zStaffAuthSecondFactorBody, zStaffInstanceListActivityWorkspacesQuery, zStaffInstanceListAuditEntriesQuery, zStaffInstanceSetActivityDestinationBody, zStaffInstanceSetDefaultSendCapBody, zStaffInstanceSetTelemetryBody, zStaffInvitationsCancelPath, zStaffInvitationsCreateBody, zStaffInvitationsReissuePath, zStaffJobsCancelPath, zStaffJobsDeletePath, zStaffJobsGetPath, zStaffJobsListQuery, zStaffJobsPauseQueuePath, zStaffJobsResumeQueuePath, zStaffJobsRetryPath, zStaffMeChangePasswordBody, zStaffMembersDisablePath, zStaffMembersGrantPath, zStaffMembersRevokePath, zStaffMeReplaceAuthenticatorBody, zStaffSignupItemsCreateBody, zStaffSignupItemsDeletePath, zStaffSignupItemsGetPath, zStaffSignupItemsListVersionsPath, zStaffSignupItemsPublishBody, zStaffSignupItemsPublishPath, zStaffSignupItemsReorderBody, zStaffSignupItemsSaveDraftBody, zStaffSignupItemsSaveDraftPath, zStaffSignupItemsUpdateBody, zStaffSignupItemsUpdatePath } from './zod.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -21,6 +21,57 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
    */
   meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+/**
+ * Confirm a current authenticator code and start a Staff session.
+ */
+export const staffActivationConfirm = <ThrowOnError extends boolean = false>(options: Options<StaffActivationConfirmData, ThrowOnError>): RequestResult<StaffActivationConfirmResponses, StaffActivationConfirmErrors, ThrowOnError> => (options.client ?? client).post<StaffActivationConfirmResponses, StaffActivationConfirmErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zStaffActivationConfirmBody,
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  url: '/auth/activation/confirm',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Identify the fixed recipient of a valid invitation link.
+ */
+export const staffActivationInspect = <ThrowOnError extends boolean = false>(options: Options<StaffActivationInspectData, ThrowOnError>): RequestResult<StaffActivationInspectResponses, StaffActivationInspectErrors, ThrowOnError> => (options.client ?? client).post<StaffActivationInspectResponses, StaffActivationInspectErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zStaffActivationInspectBody,
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  url: '/auth/activation/inspect',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Choose a password and receive the authenticator key to confirm.
+ */
+export const staffActivationStart = <ThrowOnError extends boolean = false>(options: Options<StaffActivationStartData, ThrowOnError>): RequestResult<StaffActivationStartResponses, StaffActivationStartErrors, ThrowOnError> => (options.client ?? client).post<StaffActivationStartResponses, StaffActivationStartErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zStaffActivationStartBody,
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  url: '/auth/activation/start',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
 
 /**
  * Check the password. Answers a challenge (or, at first login, a TOTP enrolment)
@@ -57,6 +108,29 @@ export const staffAuthLogout = <ThrowOnError extends boolean = false>(options?: 
     }],
   url: '/auth/logout',
   ...options
+});
+
+/**
+ * Confirm the current session with a fresh TOTP code. A successful confirmation lasts five
+ * minutes and keeps the session's original expiry. Invalid and replayed codes are refused.
+ */
+export const staffAuthReconfirmTotp = <ThrowOnError extends boolean = false>(options: Options<StaffAuthReconfirmTotpData, ThrowOnError>): RequestResult<StaffAuthReconfirmTotpResponses, StaffAuthReconfirmTotpErrors, ThrowOnError> => (options.client ?? client).post<StaffAuthReconfirmTotpResponses, StaffAuthReconfirmTotpErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zStaffAuthReconfirmTotpBody,
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/auth/reconfirm-totp',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
 });
 
 /**
@@ -99,6 +173,7 @@ export const staffInstanceGetState = <ThrowOnError extends boolean = false>(opti
 
 /**
  * Stop recording Instance activity Events. Events already recorded stay in their Workspace.
+ * A recent TOTP confirmation is required.
  */
 export const staffInstanceClearActivityDestination = <ThrowOnError extends boolean = false>(options?: Options<StaffInstanceClearActivityDestinationData, ThrowOnError>): RequestResult<StaffInstanceClearActivityDestinationResponses, StaffInstanceClearActivityDestinationErrors, ThrowOnError> => (options?.client ?? client).delete<StaffInstanceClearActivityDestinationResponses, StaffInstanceClearActivityDestinationErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -116,7 +191,26 @@ export const staffInstanceClearActivityDestination = <ThrowOnError extends boole
 });
 
 /**
- * Record new Instance activity Events in the selected live Workspace.
+ * Read the Workspace receiving Instance activity Events.
+ */
+export const staffInstanceGetActivityDestination = <ThrowOnError extends boolean = false>(options?: Options<StaffInstanceGetActivityDestinationData, ThrowOnError>): RequestResult<StaffInstanceGetActivityDestinationResponses, StaffInstanceGetActivityDestinationErrors, ThrowOnError> => (options?.client ?? client).get<StaffInstanceGetActivityDestinationResponses, StaffInstanceGetActivityDestinationErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/instance/activity-destination',
+  ...options
+});
+
+/**
+ * Record new Instance activity Events in the selected live Workspace. A recent TOTP
+ * confirmation is required.
  */
 export const staffInstanceSetActivityDestination = <ThrowOnError extends boolean = false>(options: Options<StaffInstanceSetActivityDestinationData, ThrowOnError>): RequestResult<StaffInstanceSetActivityDestinationResponses, StaffInstanceSetActivityDestinationErrors, ThrowOnError> => (options.client ?? client).put<StaffInstanceSetActivityDestinationResponses, StaffInstanceSetActivityDestinationErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -280,6 +374,223 @@ export const staffInstancePreviewTelemetryReport = <ThrowOnError extends boolean
 });
 
 /**
+ * Which write controls the deployment supports.
+ */
+export const staffInstanceGetWriteOptions = <ThrowOnError extends boolean = false>(options?: Options<StaffInstanceGetWriteOptionsData, ThrowOnError>): RequestResult<StaffInstanceGetWriteOptionsResponses, StaffInstanceGetWriteOptionsErrors, ThrowOnError> => (options?.client ?? client).get<StaffInstanceGetWriteOptionsResponses, StaffInstanceGetWriteOptionsErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/instance/write-options',
+  ...options
+});
+
+/**
+ * List pending invitations without their activation links.
+ */
+export const staffInvitationsList = <ThrowOnError extends boolean = false>(options?: Options<StaffInvitationsListData, ThrowOnError>): RequestResult<StaffInvitationsListResponses, StaffInvitationsListErrors, ThrowOnError> => (options?.client ?? client).get<StaffInvitationsListResponses, StaffInvitationsListErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/invitations',
+  ...options
+});
+
+/**
+ * Invite a Staff member. An active invitation for this address must be reissued or canceled.
+ */
+export const staffInvitationsCreate = <ThrowOnError extends boolean = false>(options: Options<StaffInvitationsCreateData, ThrowOnError>): RequestResult<StaffInvitationsCreateResponses, StaffInvitationsCreateErrors, ThrowOnError> => (options.client ?? client).post<StaffInvitationsCreateResponses, StaffInvitationsCreateErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zStaffInvitationsCreateBody,
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/invitations',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Invalidate an invitation and any activation in progress.
+ */
+export const staffInvitationsCancel = <ThrowOnError extends boolean = false>(options: Options<StaffInvitationsCancelData, ThrowOnError>): RequestResult<StaffInvitationsCancelResponses, StaffInvitationsCancelErrors, ThrowOnError> => (options.client ?? client).delete<StaffInvitationsCancelResponses, StaffInvitationsCancelErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffInvitationsCancelPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/invitations/{id}',
+  ...options
+});
+
+/**
+ * Replace an unconsumed invitation's link, keeping the address and initial permissions.
+ */
+export const staffInvitationsReissue = <ThrowOnError extends boolean = false>(options: Options<StaffInvitationsReissueData, ThrowOnError>): RequestResult<StaffInvitationsReissueResponses, StaffInvitationsReissueErrors, ThrowOnError> => (options.client ?? client).post<StaffInvitationsReissueResponses, StaffInvitationsReissueErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffInvitationsReissuePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/invitations/{id}/reissue',
+  ...options
+});
+
+/**
+ * List jobs in the Instance queue, newest first.
+ */
+export const staffJobsList = <ThrowOnError extends boolean = false>(options?: Options<StaffJobsListData, ThrowOnError>): RequestResult<StaffJobsListResponses, StaffJobsListErrors, ThrowOnError> => (options?.client ?? client).get<StaffJobsListResponses, StaffJobsListErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zStaffJobsListQuery.optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/job-queue/jobs',
+  ...options
+});
+
+export const staffJobsDelete = <ThrowOnError extends boolean = false>(options: Options<StaffJobsDeleteData, ThrowOnError>): RequestResult<StaffJobsDeleteResponses, StaffJobsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<StaffJobsDeleteResponses, StaffJobsDeleteErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffJobsDeletePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/job-queue/jobs/{id}',
+  ...options
+});
+
+export const staffJobsGet = <ThrowOnError extends boolean = false>(options: Options<StaffJobsGetData, ThrowOnError>): RequestResult<StaffJobsGetResponses, StaffJobsGetErrors, ThrowOnError> => (options.client ?? client).get<StaffJobsGetResponses, StaffJobsGetErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffJobsGetPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/job-queue/jobs/{id}',
+  ...options
+});
+
+export const staffJobsCancel = <ThrowOnError extends boolean = false>(options: Options<StaffJobsCancelData, ThrowOnError>): RequestResult<StaffJobsCancelResponses, StaffJobsCancelErrors, ThrowOnError> => (options.client ?? client).post<StaffJobsCancelResponses, StaffJobsCancelErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffJobsCancelPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/job-queue/jobs/{id}/cancel',
+  ...options
+});
+
+export const staffJobsRetry = <ThrowOnError extends boolean = false>(options: Options<StaffJobsRetryData, ThrowOnError>): RequestResult<StaffJobsRetryResponses, StaffJobsRetryErrors, ThrowOnError> => (options.client ?? client).post<StaffJobsRetryResponses, StaffJobsRetryErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffJobsRetryPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/job-queue/jobs/{id}/retry',
+  ...options
+});
+
+export const staffJobsListQueues = <ThrowOnError extends boolean = false>(options?: Options<StaffJobsListQueuesData, ThrowOnError>): RequestResult<StaffJobsListQueuesResponses, StaffJobsListQueuesErrors, ThrowOnError> => (options?.client ?? client).get<StaffJobsListQueuesResponses, StaffJobsListQueuesErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/job-queue/queues',
+  ...options
+});
+
+export const staffJobsPauseQueue = <ThrowOnError extends boolean = false>(options: Options<StaffJobsPauseQueueData, ThrowOnError>): RequestResult<StaffJobsPauseQueueResponses, StaffJobsPauseQueueErrors, ThrowOnError> => (options.client ?? client).put<StaffJobsPauseQueueResponses, StaffJobsPauseQueueErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffJobsPauseQueuePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/job-queue/queues/{name}/pause',
+  ...options
+});
+
+export const staffJobsResumeQueue = <ThrowOnError extends boolean = false>(options: Options<StaffJobsResumeQueueData, ThrowOnError>): RequestResult<StaffJobsResumeQueueResponses, StaffJobsResumeQueueErrors, ThrowOnError> => (options.client ?? client).put<StaffJobsResumeQueueResponses, StaffJobsResumeQueueErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffJobsResumeQueuePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/job-queue/queues/{name}/resume',
+  ...options
+});
+
+/**
  * The authenticated Staff member
  */
 export const staffMeGet = <ThrowOnError extends boolean = false>(options?: Options<StaffMeGetData, ThrowOnError>): RequestResult<StaffMeGetResponses, StaffMeGetErrors, ThrowOnError> => (options?.client ?? client).get<StaffMeGetResponses, StaffMeGetErrors, ThrowOnError>({
@@ -357,6 +668,78 @@ export const staffMeChangePassword = <ThrowOnError extends boolean = false>(opti
     'Content-Type': 'application/json',
     ...options.headers
   }
+});
+
+/**
+ * List Staff accounts and their grants, including disabled accounts.
+ */
+export const staffMembersList = <ThrowOnError extends boolean = false>(options?: Options<StaffMembersListData, ThrowOnError>): RequestResult<StaffMembersListResponses, StaffMembersListErrors, ThrowOnError> => (options?.client ?? client).get<StaffMembersListResponses, StaffMembersListErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/members',
+  ...options
+});
+
+/**
+ * Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.
+ */
+export const staffMembersDisable = <ThrowOnError extends boolean = false>(options: Options<StaffMembersDisableData, ThrowOnError>): RequestResult<StaffMembersDisableResponses, StaffMembersDisableErrors, ThrowOnError> => (options.client ?? client).post<StaffMembersDisableResponses, StaffMembersDisableErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffMembersDisablePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/members/{id}/disable',
+  ...options
+});
+
+/**
+ * Revoke a permission. Existing sessions lose it on their next request.
+ */
+export const staffMembersRevoke = <ThrowOnError extends boolean = false>(options: Options<StaffMembersRevokeData, ThrowOnError>): RequestResult<StaffMembersRevokeResponses, StaffMembersRevokeErrors, ThrowOnError> => (options.client ?? client).delete<StaffMembersRevokeResponses, StaffMembersRevokeErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffMembersRevokePath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/members/{id}/grants/{permission}',
+  ...options
+});
+
+/**
+ * Grant a permission the actor currently holds. Requires a recent TOTP confirmation.
+ */
+export const staffMembersGrant = <ThrowOnError extends boolean = false>(options: Options<StaffMembersGrantData, ThrowOnError>): RequestResult<StaffMembersGrantResponses, StaffMembersGrantErrors, ThrowOnError> => (options.client ?? client).put<StaffMembersGrantResponses, StaffMembersGrantErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffMembersGrantPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/members/{id}/grants/{permission}',
+  ...options
 });
 
 /**

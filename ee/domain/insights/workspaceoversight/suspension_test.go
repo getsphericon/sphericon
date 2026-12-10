@@ -78,15 +78,17 @@ func TestAnStaffSuspendsAndUnsuspendsAWorkspace(t *testing.T) {
 
 	res := h.suspend(t, c, fixtures.AcmeID, "abuse report")
 	assert.True(t, res.Changed)
-	require.False(t, res.Workspace.Suspension.IsNull())
-	s := res.Workspace.Suspension.Value
+	suspension := h.workspaceDetail(t, c, fixtures.AcmeID).Suspension
+	require.False(t, suspension.IsNull())
+	s := suspension.Value
 	assert.Equal(t, staffeeapi.StaffSuspensionActorKindStaff, s.Actor.Kind)
 	assert.Equal(t, strconv.Itoa(fixtures.StaffEnrolledID), s.Actor.ID.Value, "the session's StaffMember id is the actor")
 	assert.Equal(t, "abuse report", s.Reason.Value)
 
 	res = h.unsuspend(t, c, fixtures.AcmeID)
 	assert.True(t, res.Changed)
-	assert.True(t, res.Workspace.Suspension.IsNull())
+	afterResume := h.workspaceDetail(t, c, fixtures.AcmeID)
+	assert.True(t, afterResume.Suspension.IsNull())
 	assert.Nil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).SuspendedAt)
 }
 
@@ -100,7 +102,8 @@ func TestSuspendingTwiceAndUnsuspendingAnActiveWorkspaceChangeNothing(t *testing
 	h.suspend(t, c, fixtures.AcmeID, "first")
 	second := h.suspend(t, c, fixtures.AcmeID, "second")
 	assert.False(t, second.Changed)
-	assert.Equal(t, "first", second.Workspace.Suspension.Value.Reason.Value, "the first reason stands")
+	detail := h.workspaceDetail(t, c, fixtures.AcmeID)
+	assert.Equal(t, "first", detail.Suspension.Value.Reason.Value, "the first reason stands")
 	notices := h.env.SystemMail.Messages()
 	recipients := lo.Map(notices, func(m messaging.EmailMessage, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients, "the owner is told once")

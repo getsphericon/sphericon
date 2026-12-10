@@ -366,6 +366,7 @@ var registry = map[string]func() DomainEvent{
 	NameUserPasskeyRemoved:         func() DomainEvent { return &PasskeyChange{} },
 	NameUserSecondFactorReset:      func() DomainEvent { return &SecondFactorReset{} },
 
+	NameStaffInvitationIssued:             func() DomainEvent { return &StaffInvitationIssued{} },
 	NameInvitationCreated:                 func() DomainEvent { return &InvitationCreated{} },
 	NameWorkspaceSecondFactorRequired:     func() DomainEvent { return &SecondFactorRequired{} },
 	NameMembershipSecondFactorReminderDue: func() DomainEvent { return &SecondFactorReminderDue{} },

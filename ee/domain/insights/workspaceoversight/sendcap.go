@@ -7,14 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 )
 
-// SendCapChange is a change of a Workspace's Send cap: the Workspace as it stands after it,
-// whether the value changed, and its sends over the last 24 hours, shown next to the cap.
-type SendCapChange struct {
-	WorkspaceChange
-
-	SentLast24h int
-}
-
 // sentLast24h counts the messages the Workspace w sent over the last 24 hours, the figure the
 // console shows next to its Send cap, through a scope over w after its row is loaded
 // (docs/architecture/workspace-scoping.md, scope list item 7) and the same read as /site's (providerlimit).
@@ -31,31 +23,18 @@ type SetSendCapInput struct {
 
 // SetSendCap sets the Workspace's Send cap to in.PerDay messages per rolling 24 hours, or clears it
 // with nil, as the Staff member in.By, through the same core mechanism as suspension, audited with the
-// old and the new value. It reports whether the value changed, and the Workspace's sends over the
-// last 24 hours. providerlimit.ErrNoSendCaps on an Instance without Send caps;
+// old and the new value. It reports whether the value changed. providerlimit.ErrNoSendCaps on an Instance without Send caps;
 // ErrWorkspaceNotFound for an unknown Workspace.
-func (m *Module) SetSendCap(ctx context.Context, workspaceID int64, in SetSendCapInput) (*SendCapChange, error) {
+func (m *Module) SetSendCap(ctx context.Context, workspaceID int64, in SetSendCapInput) (bool, error) {
 	if err := m.licensed(); err != nil {
-		return nil, err
+		return false, err
 	}
 	if err := m.sendCaps.Check(); err != nil {
-		return nil, err
+		return false, err
 	}
 	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-	changed, err := m.suspend.SetSendCap(ctx, w.ID, suspension.SetSendCapInput{By: suspension.StaffMember(in.By.ID), SendCap: in.PerDay})
-	if err != nil {
-		return nil, err
-	}
-	done, err := m.changeOf(ctx, w.ID, changed)
-	if err != nil {
-		return nil, err
-	}
-	sent, err := m.sentLast24h(ctx, done.Workspace)
-	if err != nil {
-		return nil, err
-	}
-	return &SendCapChange{WorkspaceChange: *done, SentLast24h: sent}, nil
+	return m.suspend.SetSendCap(ctx, w.ID, suspension.SetSendCapInput{By: suspension.StaffMember(in.By.ID), SendCap: in.PerDay})
 }

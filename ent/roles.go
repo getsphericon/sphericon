@@ -5804,6 +5804,63 @@ const (
 	RoleOf_SignupSurveyResponseCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for StaffInvitation.
+const (
+	TypeOf_StaffInvitation             = TypeEntity
+	TypeOf_StaffInvitations            = TypeOther
+	TypeOf_StaffInvitationMutation     = TypeOther
+	TypeOf_StaffInvitationClient       = TypeClient
+	TypeOf_StaffInvitationQuery        = TypeQuery
+	TypeOf_StaffInvitationSelect       = TypeQuery
+	TypeOf_StaffInvitationGroupBy      = TypeQuery
+	TypeOf_StaffInvitationCreate       = TypeCreate
+	TypeOf_StaffInvitationCreateBulk   = TypeCreate
+	TypeOf_StaffInvitationUpdate       = TypeUpdate
+	TypeOf_StaffInvitationUpdateOne    = TypeUpdate
+	TypeOf_StaffInvitationDelete       = TypeDelete
+	TypeOf_StaffInvitationDeleteOne    = TypeDelete
+	TypeOf_StaffInvitationUpsert       = TypeUpsert
+	TypeOf_StaffInvitationUpsertOne    = TypeUpsert
+	TypeOf_StaffInvitationUpsertBulk   = TypeUpsert
+	EntityOf_StaffInvitations          = "StaffInvitation"
+	EntityOf_StaffInvitation           = "StaffInvitation"
+	EntityOf_StaffInvitationMutation   = "StaffInvitation"
+	EntityOf_StaffInvitationClient     = "StaffInvitation"
+	EntityOf_StaffInvitationQuery      = "StaffInvitation"
+	EntityOf_StaffInvitationSelect     = "StaffInvitation"
+	EntityOf_StaffInvitationGroupBy    = "StaffInvitation"
+	EntityOf_StaffInvitationCreate     = "StaffInvitation"
+	EntityOf_StaffInvitationCreateBulk = "StaffInvitation"
+	EntityOf_StaffInvitationUpdate     = "StaffInvitation"
+	EntityOf_StaffInvitationUpdateOne  = "StaffInvitation"
+	EntityOf_StaffInvitationDelete     = "StaffInvitation"
+	EntityOf_StaffInvitationDeleteOne  = "StaffInvitation"
+	EntityOf_StaffInvitationUpsert     = "StaffInvitation"
+	EntityOf_StaffInvitationUpsertOne  = "StaffInvitation"
+	EntityOf_StaffInvitationUpsertBulk = "StaffInvitation"
+)
+
+// The reads and the writes ent's methods for StaffInvitation start.
+const (
+	RoleOf_StaffInvitationClient_Create                = RoleStart
+	RoleOf_StaffInvitationClient_CreateBulk            = RoleStart
+	RoleOf_StaffInvitationClient_MapCreateBulk         = RoleStart
+	RoleOf_StaffInvitationClient_Update                = RoleStart
+	RoleOf_StaffInvitationClient_UpdateOne             = RoleStart
+	RoleOf_StaffInvitationClient_Delete                = RoleStart
+	RoleOf_StaffInvitationClient_Query                 = RoleRead
+	RoleOf_StaffInvitationClient_UpdateOneID           = RoleStart
+	RoleOf_StaffInvitationClient_DeleteOne             = RoleStart
+	RoleOf_StaffInvitationClient_DeleteOneID           = RoleStart
+	RoleOf_StaffInvitationClient_Get                   = RoleRead
+	RoleOf_StaffInvitationClient_GetX                  = RoleRead
+	RoleOf_StaffInvitation_Update                      = RoleStart
+	RoleOf_StaffInvitationCreate_OnConflict            = RoleStart
+	RoleOf_StaffInvitationCreate_OnConflictColumns     = RoleStart
+	RoleOf_StaffInvitationCreateBulk_OnConflict        = RoleStart
+	RoleOf_StaffInvitationCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for StaffMember.
 const (
 	TypeOf_StaffMember             = TypeEntity

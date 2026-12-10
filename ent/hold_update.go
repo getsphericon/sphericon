@@ -263,6 +263,9 @@ func (_u *HoldUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.ExpiresAt(); ok {
 		_spec.SetField(hold.FieldExpiresAt, field.TypeTime, value)
 	}
+	if _u.mutation.StaffMemberIDCleared() {
+		_spec.ClearField(hold.FieldStaffMemberID, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.SetBy(); ok {
 		_spec.SetField(hold.FieldSetBy, field.TypeString, value)
 	}
@@ -579,6 +582,9 @@ func (_u *HoldUpdateOne) sqlSave(ctx context.Context) (_node *Hold, err error) {
 	}
 	if value, ok := _u.mutation.ExpiresAt(); ok {
 		_spec.SetField(hold.FieldExpiresAt, field.TypeTime, value)
+	}
+	if _u.mutation.StaffMemberIDCleared() {
+		_spec.ClearField(hold.FieldStaffMemberID, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.SetBy(); ok {
 		_spec.SetField(hold.FieldSetBy, field.TypeString, value)

@@ -3,12 +3,93 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ClientOptions, StaffAuthLoginData, StaffAuthLoginResponses, StaffAuthLogoutResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetStateResponses, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryResponses, StaffMeChangePasswordData, StaffMeChangePasswordResponses, StaffMeGetResponses, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorResponses, StaffMeStartAuthenticatorReplacementResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteResponses, StaffSignupItemsGetResponses, StaffSignupItemsListResponses, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateResponses } from './types.gen.ts';
+import type { ClientOptions, StaffActivationConfirmData, StaffActivationConfirmResponses, StaffActivationInspectData, StaffActivationInspectResponses, StaffActivationStartData, StaffActivationStartResponses, StaffAuthLoginData, StaffAuthLoginResponses, StaffAuthLogoutResponses, StaffAuthReconfirmTotpData, StaffAuthReconfirmTotpResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetActivityDestinationResponses, StaffInstanceGetStateResponses, StaffInstanceGetWriteOptionsResponses, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryResponses, StaffInvitationsCancelResponses, StaffInvitationsCreateData, StaffInvitationsCreateResponses, StaffInvitationsListResponses, StaffInvitationsReissueResponses, StaffJobsCancelResponses, StaffJobsDeleteResponses, StaffJobsGetResponses, StaffJobsListQueuesResponses, StaffJobsListResponses, StaffJobsPauseQueueResponses, StaffJobsResumeQueueResponses, StaffJobsRetryResponses, StaffMeChangePasswordData, StaffMeChangePasswordResponses, StaffMeGetResponses, StaffMembersDisableResponses, StaffMembersGrantResponses, StaffMembersListResponses, StaffMembersRevokeResponses, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorResponses, StaffMeStartAuthenticatorReplacementResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteResponses, StaffSignupItemsGetResponses, StaffSignupItemsListResponses, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateResponses } from './types.gen.ts';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
   baseUrl?: ClientOptions['baseUrl'];
   responseFallback?: 'error' | 'passthrough';
 };
+
+export type HandleStaffActivationConfirmResponse = {
+  body: StaffActivationConfirmResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /auth/activation/confirm` operation.
+ */
+export function handleStaffActivationConfirm(response?: HandleStaffActivationConfirmResponse | HttpResponseResolver<never, StaffActivationConfirmData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffActivationConfirmData['body']>(`${options?.baseUrl ?? '*'}/auth/activation/confirm`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffActivationInspectResponse = {
+  body: StaffActivationInspectResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /auth/activation/inspect` operation.
+ */
+export function handleStaffActivationInspect(response?: HandleStaffActivationInspectResponse | HttpResponseResolver<never, StaffActivationInspectData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffActivationInspectData['body']>(`${options?.baseUrl ?? '*'}/auth/activation/inspect`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffActivationStartResponse = {
+  body: StaffActivationStartResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /auth/activation/start` operation.
+ */
+export function handleStaffActivationStart(response?: HandleStaffActivationStartResponse | HttpResponseResolver<never, StaffActivationStartData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffActivationStartData['body']>(`${options?.baseUrl ?? '*'}/auth/activation/start`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
 
 export type HandleStaffAuthLoginResponse = {
   body: StaffAuthLoginResponses[200];
@@ -47,6 +128,33 @@ export type HandleStaffAuthLogoutResponse = {
  */
 export function handleStaffAuthLogout(response?: HandleStaffAuthLogoutResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<never, never>(`${options?.baseUrl ?? '*'}/auth/logout`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffAuthReconfirmTotpResponse = {
+  body: StaffAuthReconfirmTotpResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `POST /auth/reconfirm-totp` operation.
+ */
+export function handleStaffAuthReconfirmTotp(response?: HandleStaffAuthReconfirmTotpResponse | HttpResponseResolver<never, StaffAuthReconfirmTotpData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffAuthReconfirmTotpData['body']>(`${options?.baseUrl ?? '*'}/auth/reconfirm-totp`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -134,6 +242,33 @@ export function handleStaffInstanceClearActivityDestination(response?: HandleSta
     const body = response?.body;
     if (body !== undefined) {
       return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInstanceGetActivityDestinationResponse = {
+  body: StaffInstanceGetActivityDestinationResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /instance/activity-destination` operation.
+ */
+export function handleStaffInstanceGetActivityDestination(response?: HandleStaffInstanceGetActivityDestinationResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/instance/activity-destination`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
     }
     if (options?.responseFallback === 'passthrough') {
       return;
@@ -281,8 +416,8 @@ export function handleStaffInstanceSetDefaultSendCap(response?: HandleStaffInsta
 }
 
 export type HandleStaffInstanceAcknowledgeNoticeResponse = {
-  body: StaffInstanceAcknowledgeNoticeResponses[200];
-  status?: 200;
+  body: StaffInstanceAcknowledgeNoticeResponses[204];
+  status?: 204;
 };
 
 /**
@@ -295,7 +430,7 @@ export function handleStaffInstanceAcknowledgeNotice(response?: HandleStaffInsta
     }
     const body = response?.body;
     if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
+      return new HttpResponse(body, { status: response?.status ?? 204 });
     }
     if (options?.responseFallback === 'passthrough') {
       return;
@@ -308,8 +443,8 @@ export function handleStaffInstanceAcknowledgeNotice(response?: HandleStaffInsta
 }
 
 export type HandleStaffInstanceSetTelemetryResponse = {
-  body: StaffInstanceSetTelemetryResponses[200];
-  status?: 200;
+  body: StaffInstanceSetTelemetryResponses[204];
+  status?: 204;
 };
 
 /**
@@ -322,7 +457,7 @@ export function handleStaffInstanceSetTelemetry(response?: HandleStaffInstanceSe
     }
     const body = response?.body;
     if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
+      return new HttpResponse(body, { status: response?.status ?? 204 });
     }
     if (options?.responseFallback === 'passthrough') {
       return;
@@ -350,6 +485,389 @@ export function handleStaffInstancePreviewTelemetryReport(response?: HandleStaff
     const body = response?.body;
     if (body !== undefined) {
       return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInstanceGetWriteOptionsResponse = {
+  body: StaffInstanceGetWriteOptionsResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /instance/write-options` operation.
+ */
+export function handleStaffInstanceGetWriteOptions(response?: HandleStaffInstanceGetWriteOptionsResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/instance/write-options`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInvitationsListResponse = {
+  body: StaffInvitationsListResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /invitations` operation.
+ */
+export function handleStaffInvitationsList(response?: HandleStaffInvitationsListResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/invitations`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInvitationsCreateResponse = {
+  body: StaffInvitationsCreateResponses[201];
+  status?: 201;
+};
+
+/**
+ * Handler for the `POST /invitations` operation.
+ */
+export function handleStaffInvitationsCreate(response?: HandleStaffInvitationsCreateResponse | HttpResponseResolver<never, StaffInvitationsCreateData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffInvitationsCreateData['body']>(`${options?.baseUrl ?? '*'}/invitations`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 201 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInvitationsCancelResponse = {
+  body: StaffInvitationsCancelResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `DELETE /invitations/{id}` operation.
+ */
+export function handleStaffInvitationsCancel(response?: HandleStaffInvitationsCancelResponse | HttpResponseResolver<{
+  id: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.delete<{
+    id: string;
+  }, never>(`${options?.baseUrl ?? '*'}/invitations/:id`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInvitationsReissueResponse = {
+  body: StaffInvitationsReissueResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /invitations/{id}/reissue` operation.
+ */
+export function handleStaffInvitationsReissue(response?: HandleStaffInvitationsReissueResponse | HttpResponseResolver<{
+  id: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    id: string;
+  }, never>(`${options?.baseUrl ?? '*'}/invitations/:id/reissue`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffJobsListResponse = {
+  body: StaffJobsListResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /job-queue/jobs` operation.
+ */
+export function handleStaffJobsList(response?: HandleStaffJobsListResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffJobsDeleteResponse = {
+  body: StaffJobsDeleteResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `DELETE /job-queue/jobs/{id}` operation.
+ */
+export function handleStaffJobsDelete(response?: HandleStaffJobsDeleteResponse | HttpResponseResolver<{
+  id: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.delete<{
+    id: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffJobsGetResponse = {
+  body: StaffJobsGetResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /job-queue/jobs/{id}` operation.
+ */
+export function handleStaffJobsGet(response?: HandleStaffJobsGetResponse | HttpResponseResolver<{
+  id: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<{
+    id: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffJobsCancelResponse = {
+  body: StaffJobsCancelResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `POST /job-queue/jobs/{id}/cancel` operation.
+ */
+export function handleStaffJobsCancel(response?: HandleStaffJobsCancelResponse | HttpResponseResolver<{
+  id: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    id: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id/cancel`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffJobsRetryResponse = {
+  body: StaffJobsRetryResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `POST /job-queue/jobs/{id}/retry` operation.
+ */
+export function handleStaffJobsRetry(response?: HandleStaffJobsRetryResponse | HttpResponseResolver<{
+  id: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    id: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/jobs/:id/retry`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffJobsListQueuesResponse = {
+  body: StaffJobsListQueuesResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /job-queue/queues` operation.
+ */
+export function handleStaffJobsListQueues(response?: HandleStaffJobsListQueuesResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/job-queue/queues`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffJobsPauseQueueResponse = {
+  body: StaffJobsPauseQueueResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `PUT /job-queue/queues/{name}/pause` operation.
+ */
+export function handleStaffJobsPauseQueue(response?: HandleStaffJobsPauseQueueResponse | HttpResponseResolver<{
+  name: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.put<{
+    name: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/queues/:name/pause`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffJobsResumeQueueResponse = {
+  body: StaffJobsResumeQueueResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `PUT /job-queue/queues/{name}/resume` operation.
+ */
+export function handleStaffJobsResumeQueue(response?: HandleStaffJobsResumeQueueResponse | HttpResponseResolver<{
+  name: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.put<{
+    name: string;
+  }, never>(`${options?.baseUrl ?? '*'}/job-queue/queues/:name/resume`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
     }
     if (options?.responseFallback === 'passthrough') {
       return;
@@ -452,6 +970,130 @@ export type HandleStaffMeChangePasswordResponse = {
  */
 export function handleStaffMeChangePassword(response?: HandleStaffMeChangePasswordResponse | HttpResponseResolver<never, StaffMeChangePasswordData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.post<never, StaffMeChangePasswordData['body']>(`${options?.baseUrl ?? '*'}/me/password`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffMembersListResponse = {
+  body: StaffMembersListResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /members` operation.
+ */
+export function handleStaffMembersList(response?: HandleStaffMembersListResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/members`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffMembersDisableResponse = {
+  body: StaffMembersDisableResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `POST /members/{id}/disable` operation.
+ */
+export function handleStaffMembersDisable(response?: HandleStaffMembersDisableResponse | HttpResponseResolver<{
+  id: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<{
+    id: string;
+  }, never>(`${options?.baseUrl ?? '*'}/members/:id/disable`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffMembersRevokeResponse = {
+  body: StaffMembersRevokeResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `DELETE /members/{id}/grants/{permission}` operation.
+ */
+export function handleStaffMembersRevoke(response?: HandleStaffMembersRevokeResponse | HttpResponseResolver<{
+  id: string;
+  permission: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.delete<{
+    id: string;
+    permission: string;
+  }, never>(`${options?.baseUrl ?? '*'}/members/:id/grants/:permission`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffMembersGrantResponse = {
+  body: StaffMembersGrantResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `PUT /members/{id}/grants/{permission}` operation.
+ */
+export function handleStaffMembersGrant(response?: HandleStaffMembersGrantResponse | HttpResponseResolver<{
+  id: string;
+  permission: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.put<{
+    id: string;
+    permission: string;
+  }, never>(`${options?.baseUrl ?? '*'}/members/:id/grants/:permission`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -738,6 +1380,18 @@ export function handleStaffSignupItemsPublish(response?: HandleStaffSignupItemsP
 
 export type MswHandlerFactories = {
   /**
+   * Handler for the `POST /auth/activation/confirm` operation.
+   */
+  staffActivationConfirm: typeof handleStaffActivationConfirm;
+  /**
+   * Handler for the `POST /auth/activation/inspect` operation.
+   */
+  staffActivationInspect: typeof handleStaffActivationInspect;
+  /**
+   * Handler for the `POST /auth/activation/start` operation.
+   */
+  staffActivationStart: typeof handleStaffActivationStart;
+  /**
    * Handler for the `POST /auth/login` operation.
    */
   staffAuthLogin: typeof handleStaffAuthLogin;
@@ -745,6 +1399,10 @@ export type MswHandlerFactories = {
    * Handler for the `POST /auth/logout` operation.
    */
   staffAuthLogout: typeof handleStaffAuthLogout;
+  /**
+   * Handler for the `POST /auth/reconfirm-totp` operation.
+   */
+  staffAuthReconfirmTotp: typeof handleStaffAuthReconfirmTotp;
   /**
    * Handler for the `POST /auth/second-factor` operation.
    */
@@ -757,6 +1415,10 @@ export type MswHandlerFactories = {
    * Handler for the `DELETE /instance/activity-destination` operation.
    */
   staffInstanceClearActivityDestination: typeof handleStaffInstanceClearActivityDestination;
+  /**
+   * Handler for the `GET /instance/activity-destination` operation.
+   */
+  staffInstanceGetActivityDestination: typeof handleStaffInstanceGetActivityDestination;
   /**
    * Handler for the `PUT /instance/activity-destination` operation.
    */
@@ -790,6 +1452,58 @@ export type MswHandlerFactories = {
    */
   staffInstancePreviewTelemetryReport: typeof handleStaffInstancePreviewTelemetryReport;
   /**
+   * Handler for the `GET /instance/write-options` operation.
+   */
+  staffInstanceGetWriteOptions: typeof handleStaffInstanceGetWriteOptions;
+  /**
+   * Handler for the `GET /invitations` operation.
+   */
+  staffInvitationsList: typeof handleStaffInvitationsList;
+  /**
+   * Handler for the `POST /invitations` operation.
+   */
+  staffInvitationsCreate: typeof handleStaffInvitationsCreate;
+  /**
+   * Handler for the `DELETE /invitations/{id}` operation.
+   */
+  staffInvitationsCancel: typeof handleStaffInvitationsCancel;
+  /**
+   * Handler for the `POST /invitations/{id}/reissue` operation.
+   */
+  staffInvitationsReissue: typeof handleStaffInvitationsReissue;
+  /**
+   * Handler for the `GET /job-queue/jobs` operation.
+   */
+  staffJobsList: typeof handleStaffJobsList;
+  /**
+   * Handler for the `DELETE /job-queue/jobs/{id}` operation.
+   */
+  staffJobsDelete: typeof handleStaffJobsDelete;
+  /**
+   * Handler for the `GET /job-queue/jobs/{id}` operation.
+   */
+  staffJobsGet: typeof handleStaffJobsGet;
+  /**
+   * Handler for the `POST /job-queue/jobs/{id}/cancel` operation.
+   */
+  staffJobsCancel: typeof handleStaffJobsCancel;
+  /**
+   * Handler for the `POST /job-queue/jobs/{id}/retry` operation.
+   */
+  staffJobsRetry: typeof handleStaffJobsRetry;
+  /**
+   * Handler for the `GET /job-queue/queues` operation.
+   */
+  staffJobsListQueues: typeof handleStaffJobsListQueues;
+  /**
+   * Handler for the `PUT /job-queue/queues/{name}/pause` operation.
+   */
+  staffJobsPauseQueue: typeof handleStaffJobsPauseQueue;
+  /**
+   * Handler for the `PUT /job-queue/queues/{name}/resume` operation.
+   */
+  staffJobsResumeQueue: typeof handleStaffJobsResumeQueue;
+  /**
    * Handler for the `GET /me` operation.
    */
   staffMeGet: typeof handleStaffMeGet;
@@ -805,6 +1519,22 @@ export type MswHandlerFactories = {
    * Handler for the `POST /me/password` operation.
    */
   staffMeChangePassword: typeof handleStaffMeChangePassword;
+  /**
+   * Handler for the `GET /members` operation.
+   */
+  staffMembersList: typeof handleStaffMembersList;
+  /**
+   * Handler for the `POST /members/{id}/disable` operation.
+   */
+  staffMembersDisable: typeof handleStaffMembersDisable;
+  /**
+   * Handler for the `DELETE /members/{id}/grants/{permission}` operation.
+   */
+  staffMembersRevoke: typeof handleStaffMembersRevoke;
+  /**
+   * Handler for the `PUT /members/{id}/grants/{permission}` operation.
+   */
+  staffMembersGrant: typeof handleStaffMembersGrant;
   /**
    * Handler for the `GET /signup-items` operation.
    */
@@ -858,11 +1588,16 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     return (response, options) => handler(response, { ...config, ...options });
   }
   const pick: CreateMswHandlersResult['pick'] = {
+    staffActivationConfirm: wrap(handleStaffActivationConfirm),
+    staffActivationInspect: wrap(handleStaffActivationInspect),
+    staffActivationStart: wrap(handleStaffActivationStart),
     staffAuthLogin: wrap(handleStaffAuthLogin),
     staffAuthLogout: wrap(handleStaffAuthLogout),
+    staffAuthReconfirmTotp: wrap(handleStaffAuthReconfirmTotp),
     staffAuthSecondFactor: wrap(handleStaffAuthSecondFactor),
     staffInstanceGetState: wrap(handleStaffInstanceGetState),
     staffInstanceClearActivityDestination: wrap(handleStaffInstanceClearActivityDestination),
+    staffInstanceGetActivityDestination: wrap(handleStaffInstanceGetActivityDestination),
     staffInstanceSetActivityDestination: wrap(handleStaffInstanceSetActivityDestination),
     staffInstanceListActivityWorkspaces: wrap(handleStaffInstanceListActivityWorkspaces),
     staffInstanceListAuditEntries: wrap(handleStaffInstanceListAuditEntries),
@@ -871,10 +1606,27 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     staffInstanceAcknowledgeNotice: wrap(handleStaffInstanceAcknowledgeNotice),
     staffInstanceSetTelemetry: wrap(handleStaffInstanceSetTelemetry),
     staffInstancePreviewTelemetryReport: wrap(handleStaffInstancePreviewTelemetryReport),
+    staffInstanceGetWriteOptions: wrap(handleStaffInstanceGetWriteOptions),
+    staffInvitationsList: wrap(handleStaffInvitationsList),
+    staffInvitationsCreate: wrap(handleStaffInvitationsCreate),
+    staffInvitationsCancel: wrap(handleStaffInvitationsCancel),
+    staffInvitationsReissue: wrap(handleStaffInvitationsReissue),
+    staffJobsList: wrap(handleStaffJobsList),
+    staffJobsDelete: wrap(handleStaffJobsDelete),
+    staffJobsGet: wrap(handleStaffJobsGet),
+    staffJobsCancel: wrap(handleStaffJobsCancel),
+    staffJobsRetry: wrap(handleStaffJobsRetry),
+    staffJobsListQueues: wrap(handleStaffJobsListQueues),
+    staffJobsPauseQueue: wrap(handleStaffJobsPauseQueue),
+    staffJobsResumeQueue: wrap(handleStaffJobsResumeQueue),
     staffMeGet: wrap(handleStaffMeGet),
     staffMeReplaceAuthenticator: wrap(handleStaffMeReplaceAuthenticator),
     staffMeStartAuthenticatorReplacement: wrap(handleStaffMeStartAuthenticatorReplacement),
     staffMeChangePassword: wrap(handleStaffMeChangePassword),
+    staffMembersList: wrap(handleStaffMembersList),
+    staffMembersDisable: wrap(handleStaffMembersDisable),
+    staffMembersRevoke: wrap(handleStaffMembersRevoke),
+    staffMembersGrant: wrap(handleStaffMembersGrant),
     staffSignupItemsList: wrap(handleStaffSignupItemsList),
     staffSignupItemsCreate: wrap(handleStaffSignupItemsCreate),
     staffSignupItemsReorder: wrap(handleStaffSignupItemsReorder),
@@ -895,30 +1647,52 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     }
     const overrides = options.pick ?? {};
     return [
+      invoke(pick.staffJobsCancel, overrides.staffJobsCancel),
+      invoke(pick.staffJobsRetry, overrides.staffJobsRetry),
+      invoke(pick.staffJobsPauseQueue, overrides.staffJobsPauseQueue),
+      invoke(pick.staffJobsResumeQueue, overrides.staffJobsResumeQueue),
+      invoke(pick.staffMembersRevoke, overrides.staffMembersRevoke),
+      invoke(pick.staffMembersGrant, overrides.staffMembersGrant),
+      invoke(pick.staffActivationConfirm, overrides.staffActivationConfirm),
+      invoke(pick.staffActivationInspect, overrides.staffActivationInspect),
+      invoke(pick.staffActivationStart, overrides.staffActivationStart),
       invoke(pick.staffInstanceAcknowledgeNotice, overrides.staffInstanceAcknowledgeNotice),
       invoke(pick.staffInstancePreviewTelemetryReport, overrides.staffInstancePreviewTelemetryReport),
       invoke(pick.staffMeStartAuthenticatorReplacement, overrides.staffMeStartAuthenticatorReplacement),
+      invoke(pick.staffJobsDelete, overrides.staffJobsDelete),
+      invoke(pick.staffJobsGet, overrides.staffJobsGet),
+      invoke(pick.staffInvitationsReissue, overrides.staffInvitationsReissue),
+      invoke(pick.staffMembersDisable, overrides.staffMembersDisable),
       invoke(pick.staffSignupItemsSaveDraft, overrides.staffSignupItemsSaveDraft),
       invoke(pick.staffSignupItemsListVersions, overrides.staffSignupItemsListVersions),
       invoke(pick.staffSignupItemsPublish, overrides.staffSignupItemsPublish),
       invoke(pick.staffAuthLogin, overrides.staffAuthLogin),
       invoke(pick.staffAuthLogout, overrides.staffAuthLogout),
+      invoke(pick.staffAuthReconfirmTotp, overrides.staffAuthReconfirmTotp),
       invoke(pick.staffAuthSecondFactor, overrides.staffAuthSecondFactor),
       invoke(pick.staffInstanceClearActivityDestination, overrides.staffInstanceClearActivityDestination),
+      invoke(pick.staffInstanceGetActivityDestination, overrides.staffInstanceGetActivityDestination),
       invoke(pick.staffInstanceSetActivityDestination, overrides.staffInstanceSetActivityDestination),
       invoke(pick.staffInstanceListActivityWorkspaces, overrides.staffInstanceListActivityWorkspaces),
       invoke(pick.staffInstanceListAuditEntries, overrides.staffInstanceListAuditEntries),
       invoke(pick.staffInstanceClearDefaultSendCap, overrides.staffInstanceClearDefaultSendCap),
       invoke(pick.staffInstanceSetDefaultSendCap, overrides.staffInstanceSetDefaultSendCap),
       invoke(pick.staffInstanceSetTelemetry, overrides.staffInstanceSetTelemetry),
+      invoke(pick.staffInstanceGetWriteOptions, overrides.staffInstanceGetWriteOptions),
+      invoke(pick.staffJobsList, overrides.staffJobsList),
+      invoke(pick.staffJobsListQueues, overrides.staffJobsListQueues),
       invoke(pick.staffMeReplaceAuthenticator, overrides.staffMeReplaceAuthenticator),
       invoke(pick.staffMeChangePassword, overrides.staffMeChangePassword),
       invoke(pick.staffSignupItemsReorder, overrides.staffSignupItemsReorder),
+      invoke(pick.staffInvitationsCancel, overrides.staffInvitationsCancel),
       invoke(pick.staffSignupItemsDelete, overrides.staffSignupItemsDelete),
       invoke(pick.staffSignupItemsGet, overrides.staffSignupItemsGet),
       invoke(pick.staffSignupItemsUpdate, overrides.staffSignupItemsUpdate),
       invoke(pick.staffInstanceGetState, overrides.staffInstanceGetState),
+      invoke(pick.staffInvitationsList, overrides.staffInvitationsList),
+      invoke(pick.staffInvitationsCreate, overrides.staffInvitationsCreate),
       invoke(pick.staffMeGet, overrides.staffMeGet),
+      invoke(pick.staffMembersList, overrides.staffMembersList),
       invoke(pick.staffSignupItemsList, overrides.staffSignupItemsList),
       invoke(pick.staffSignupItemsCreate, overrides.staffSignupItemsCreate)
     ];

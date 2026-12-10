@@ -32267,14 +32267,15 @@ type PreviewText string
 type ProblemCode string
 
 const (
-	ProblemCodeSecondFactorRequired      ProblemCode = "second_factor_required"
-	ProblemCodeEmailVerificationRequired ProblemCode = "email_verification_required"
-	ProblemCodePermissionRequired        ProblemCode = "permission_required"
-	ProblemCodeMigrationsPending         ProblemCode = "migrations_pending"
-	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
-	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
-	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
-	ProblemCodeImageStorageNotConfigured ProblemCode = "image_storage_not_configured"
+	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
+	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
+	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
+	ProblemCodePermissionRequired              ProblemCode = "permission_required"
+	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
+	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
+	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
+	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 )
 
 // AllValues returns all ProblemCode values.
@@ -32282,6 +32283,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 	return []ProblemCode{
 		ProblemCodeSecondFactorRequired,
 		ProblemCodeEmailVerificationRequired,
+		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
@@ -32297,6 +32299,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeSecondFactorRequired:
 		return []byte(s), nil
 	case ProblemCodeEmailVerificationRequired:
+		return []byte(s), nil
+	case ProblemCodeStaffTotpReconfirmationRequired:
 		return []byte(s), nil
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
@@ -32323,6 +32327,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeEmailVerificationRequired:
 		*s = ProblemCodeEmailVerificationRequired
+		return nil
+	case ProblemCodeStaffTotpReconfirmationRequired:
+		*s = ProblemCodeStaffTotpReconfirmationRequired
 		return nil
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
@@ -60926,6 +60933,8 @@ func (s *SiteWebhooksListOK) SetTotalPages(val int32) {
 // expiry.
 // Ref: #/components/schemas/SiteWorkspaceHold
 type SiteWorkspaceHold struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
 	// The setter's key, unique per Workspace.
 	Key string `json:"key"`
 	// Machine reason code the setter gave.
@@ -60936,6 +60945,11 @@ type SiteWorkspaceHold struct {
 	Since Timestamp `json:"since"`
 	// Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given.
 	ActionUrl NilString `json:"actionUrl"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteWorkspaceHold) GetID() EntityId {
+	return s.ID
 }
 
 // GetKey returns the value of Key.
@@ -60961,6 +60975,11 @@ func (s *SiteWorkspaceHold) GetSince() Timestamp {
 // GetActionUrl returns the value of ActionUrl.
 func (s *SiteWorkspaceHold) GetActionUrl() NilString {
 	return s.ActionUrl
+}
+
+// SetID sets the value of ID.
+func (s *SiteWorkspaceHold) SetID(val EntityId) {
+	s.ID = val
 }
 
 // SetKey sets the value of Key.

@@ -533,18 +533,21 @@ func auditChangeEmailTemplate(verb string, before, after *EmailTemplate) (change
 }
 
 // auditSensitiveHold lists the Hold fields whose values never reach the Audit log.
-var auditSensitiveHold = map[string]bool{}
+var auditSensitiveHold = map[string]bool{
+	"staff_member_id": true,
+}
 
 // auditFields maps every audited field of the Hold to its value.
 func (e *Hold) auditFields() map[string]any {
 	return map[string]any{
-		"key":            e.Key,
-		"reason_code":    e.ReasonCode,
-		"message":        e.Message,
-		"action_url":     derefAudit(e.ActionURL),
-		"reactivated_at": derefAudit(e.ReactivatedAt),
-		"expires_at":     e.ExpiresAt,
-		"set_by":         e.SetBy,
+		"key":             e.Key,
+		"reason_code":     e.ReasonCode,
+		"message":         e.Message,
+		"action_url":      derefAudit(e.ActionURL),
+		"reactivated_at":  derefAudit(e.ReactivatedAt),
+		"expires_at":      e.ExpiresAt,
+		"staff_member_id": derefAudit(e.StaffMemberID),
+		"set_by":          e.SetBy,
 	}
 }
 

@@ -13,7 +13,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
-	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -81,7 +80,7 @@ func parseCookie(t *testing.T, setCookie string) *http.Cookie {
 	return cookie
 }
 
-func (h *harness) me(t *testing.T, token string) (*staffapi.StaffResource, error) {
+func (h *harness) me(t *testing.T, token string) (*staffapi.StaffMeResource, error) {
 	t.Helper()
 	return h.env.StaffWithToken(t, token).StaffMeGet(t.Context())
 }
@@ -118,23 +117,6 @@ func post(t *testing.T, h http.Handler, path, body string) *httptest.ResponseRec
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	return rec
-}
-
-// ADR 0063: `sphericon staff create` on a self-hosted Instance with no License key makes a Staff
-// member who enrols a TOTP, signs in and reads who they are.
-func TestASelfhostedInstanceWithoutALicenseSignsACreatedStaffMemberIn(t *testing.T) {
-	h := newHarness(t)
-	password, err := testhelper.Module[*staffmembers.Module](h.env).Create(t.Context(), "ops@selfhosted.test")
-	require.NoError(t, err)
-
-	res := h.challenge(t, "ops@selfhosted.test", password)
-	require.Equal(t, staffapi.StaffLoginOutcomeEnrolment, res.Outcome)
-	done, err := h.secondStep(t, res.Challenge, h.code(t, res.Enrolment.Value.Secret))
-	require.NoError(t, err, "the confirming code starts a session")
-
-	me, err := h.me(t, parseCookie(t, done.SetCookie).Value)
-	require.NoError(t, err, "the core surface answers without a license")
-	assert.EqualValues(t, "ops@selfhosted.test", me.Email)
 }
 
 func TestWithoutALicenseTheEnterpriseRoutesAnswer404AndTheCoreOnesAnswer(t *testing.T) {

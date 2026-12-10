@@ -1,7 +1,7 @@
 import { Button, Card, Group, Stack, Text, Title } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -11,6 +11,7 @@ import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffInstanceClearActivityDestinationMutation,
+  staffInstanceGetActivityDestinationOptions,
   staffInstanceListActivityWorkspacesOptions,
   staffInstanceSetActivityDestinationMutation,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
@@ -20,6 +21,7 @@ import type {
 } from '../generated/staff/types.gen.ts'
 import { zStaffActivityDestinationInput } from '../generated/staff/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useStaffTOTPRetry } from './useStaffTOTPRetry.tsx'
 
 function useActivityWorkspaceSearch(search: string, opened: boolean) {
   const [term] = useDebouncedValue(search, 250)
@@ -36,12 +38,9 @@ function useActivityWorkspaceSearch(search: string, opened: boolean) {
   }
 }
 
-export function ActivityDestinationCard({
-  current,
-}: {
-  current: StaffActivityWorkspace | undefined
-}) {
+export function ActivityDestinationCard() {
   const { t } = useTranslation()
+  const { workspace: current } = useSuspenseQuery(staffInstanceGetActivityDestinationOptions()).data
   const [selected, setSelected] = useState<StaffActivityWorkspace | undefined>(current)
   const [search, setSearch] = useState('')
   const [opened, setOpened] = useState(false)
@@ -57,17 +56,20 @@ export function ActivityDestinationCard({
   })
   const workspaceId = useSelector(form.store, (state) => state.values.workspaceId)
   const dirty = useSelector(form.store, (state) => state.isDirty)
+  const totp = useStaffTOTPRetry()
   const save = useResourceMutation({
     mutation: staffInstanceSetActivityDestinationMutation(),
     successMessage: t(($) => $.console.instance.activity.saved),
     errorTitle: t(($) => $.console.instance.activity.error),
     form,
+    handleError: (error, variables) => totp.handleError(error, () => save.mutate(variables)),
     onDone: (_, { body }) => form.reset(body),
   })
   const clear = useResourceMutation({
     mutation: staffInstanceClearActivityDestinationMutation(),
     successMessage: t(($) => $.console.instance.activity.cleared),
     errorTitle: t(($) => $.console.instance.activity.error),
+    handleError: (error, variables) => totp.handleError(error, () => clear.mutate(variables)),
     onDone: () => {
       form.reset({ workspaceId: '' })
       setSelected(undefined)
@@ -147,6 +149,7 @@ export function ActivityDestinationCard({
           </Group>
         </Stack>
       </SaveForm>
+      {totp.dialog}
     </Card>
   )
 }

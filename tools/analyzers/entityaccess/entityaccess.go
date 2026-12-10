@@ -168,6 +168,7 @@ var owners = map[string]string{
 	"ServiceCredential":             "ee/domain/identity/servicecredentials",
 	"SignupItem":                    "internal/domain/identity/signupitems",
 	"SignupSurveyResponse":          "internal/domain/identity/signupsurveyresponses",
+	"StaffInvitation":               "internal/domain/identity/staffmembers",
 	"StaffMember":                   "internal/domain/identity/staffmembers",
 	"StartToken":                    "internal/domain/contacts/bindings",
 	"Suppression":                   "internal/domain/contacts/suppressions",

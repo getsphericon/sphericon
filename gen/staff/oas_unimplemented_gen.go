@@ -13,6 +13,33 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// StaffActivationConfirm implements StaffActivation_confirm operation.
+//
+// Confirm a current authenticator code and start a Staff session.
+//
+// POST /auth/activation/confirm
+func (UnimplementedHandler) StaffActivationConfirm(ctx context.Context, req *StaffActivationConfirmInput) (r *StaffResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffActivationInspect implements StaffActivation_inspect operation.
+//
+// Identify the fixed recipient of a valid invitation link.
+//
+// POST /auth/activation/inspect
+func (UnimplementedHandler) StaffActivationInspect(ctx context.Context, req *StaffInvitationLinkInput) (r *StaffInvitationRecipient, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffActivationStart implements StaffActivation_start operation.
+//
+// Choose a password and receive the authenticator key to confirm.
+//
+// POST /auth/activation/start
+func (UnimplementedHandler) StaffActivationStart(ctx context.Context, req *StaffActivationStartInput) (r *StaffActivationStartResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffAuthLogin implements StaffAuth_login operation.
 //
 // Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
@@ -33,6 +60,16 @@ func (UnimplementedHandler) StaffAuthLogout(ctx context.Context) (r *StaffAuthLo
 	return r, ht.ErrNotImplemented
 }
 
+// StaffAuthReconfirmTOTP implements StaffAuth_reconfirmTOTP operation.
+//
+// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
+// keeps the session's original expiry. Invalid and replayed codes are refused.
+//
+// POST /auth/reconfirm-totp
+func (UnimplementedHandler) StaffAuthReconfirmTOTP(ctx context.Context, req *StaffReconfirmTOTPInput) (r *StaffAuthReconfirmTOTPNoContent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffAuthSecondFactor implements StaffAuth_secondFactor operation.
 //
 // The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
@@ -50,13 +87,14 @@ func (UnimplementedHandler) StaffAuthSecondFactor(ctx context.Context, req *Staf
 // acknowledgement stands, and a repeat changes nothing.
 //
 // POST /instance/notice/acknowledge
-func (UnimplementedHandler) StaffInstanceAcknowledgeNotice(ctx context.Context) (r *StaffInstanceState, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) StaffInstanceAcknowledgeNotice(ctx context.Context) error {
+	return ht.ErrNotImplemented
 }
 
 // StaffInstanceClearActivityDestination implements StaffInstance_clearActivityDestination operation.
 //
-// Stop recording Instance activity Events. Events already recorded stay in their Workspace.
+// Stop recording Instance activity Events. Events already recorded stay in their Workspace. A recent
+// TOTP confirmation is required.
 //
 // DELETE /instance/activity-destination
 func (UnimplementedHandler) StaffInstanceClearActivityDestination(ctx context.Context) error {
@@ -74,12 +112,30 @@ func (UnimplementedHandler) StaffInstanceClearDefaultSendCap(ctx context.Context
 	return r, ht.ErrNotImplemented
 }
 
+// StaffInstanceGetActivityDestination implements StaffInstance_getActivityDestination operation.
+//
+// Read the Workspace receiving Instance activity Events.
+//
+// GET /instance/activity-destination
+func (UnimplementedHandler) StaffInstanceGetActivityDestination(ctx context.Context) (r *StaffActivityDestination, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffInstanceGetState implements StaffInstance_getState operation.
 //
 // The Instance's own settings and state.
 //
 // GET /instance
 func (UnimplementedHandler) StaffInstanceGetState(ctx context.Context) (r *StaffInstanceState, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffInstanceGetWriteOptions implements StaffInstance_getWriteOptions operation.
+//
+// Which write controls the deployment supports.
+//
+// GET /instance/write-options
+func (UnimplementedHandler) StaffInstanceGetWriteOptions(ctx context.Context) (r *StaffInstanceWriteOptions, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -114,7 +170,8 @@ func (UnimplementedHandler) StaffInstancePreviewTelemetryReport(ctx context.Cont
 
 // StaffInstanceSetActivityDestination implements StaffInstance_setActivityDestination operation.
 //
-// Record new Instance activity Events in the selected live Workspace.
+// Record new Instance activity Events in the selected live Workspace. A recent TOTP confirmation is
+// required.
 //
 // PUT /instance/activity-destination
 func (UnimplementedHandler) StaffInstanceSetActivityDestination(ctx context.Context, req *StaffActivityDestinationInput) error {
@@ -137,8 +194,102 @@ func (UnimplementedHandler) StaffInstanceSetDefaultSendCap(ctx context.Context, 
 // Switch the Telemetry report on or off. Answers 409 while the environment decides.
 //
 // PUT /instance/telemetry
-func (UnimplementedHandler) StaffInstanceSetTelemetry(ctx context.Context, req *StaffInstanceTelemetryInput) (r *StaffInstanceState, _ error) {
+func (UnimplementedHandler) StaffInstanceSetTelemetry(ctx context.Context, req *StaffInstanceTelemetryInput) error {
+	return ht.ErrNotImplemented
+}
+
+// StaffInvitationsCancel implements StaffInvitations_cancel operation.
+//
+// Invalidate an invitation and any activation in progress.
+//
+// DELETE /invitations/{id}
+func (UnimplementedHandler) StaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams) error {
+	return ht.ErrNotImplemented
+}
+
+// StaffInvitationsCreate implements StaffInvitations_create operation.
+//
+// Invite a Staff member. An active invitation for this address must be reissued or canceled.
+//
+// POST /invitations
+func (UnimplementedHandler) StaffInvitationsCreate(ctx context.Context, req *StaffInvitationInput) (r *StaffInvitationIssued, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// StaffInvitationsList implements StaffInvitations_list operation.
+//
+// List pending invitations without their activation links.
+//
+// GET /invitations
+func (UnimplementedHandler) StaffInvitationsList(ctx context.Context) (r *StaffInvitationList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffInvitationsReissue implements StaffInvitations_reissue operation.
+//
+// Replace an unconsumed invitation's link, keeping the address and initial permissions.
+//
+// POST /invitations/{id}/reissue
+func (UnimplementedHandler) StaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams) (r *StaffInvitationIssued, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffJobsCancel implements StaffJobs_cancel operation.
+//
+// POST /job-queue/jobs/{id}/cancel
+func (UnimplementedHandler) StaffJobsCancel(ctx context.Context, params StaffJobsCancelParams) error {
+	return ht.ErrNotImplemented
+}
+
+// StaffJobsDelete implements StaffJobs_delete operation.
+//
+// DELETE /job-queue/jobs/{id}
+func (UnimplementedHandler) StaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// StaffJobsGet implements StaffJobs_get operation.
+//
+// GET /job-queue/jobs/{id}
+func (UnimplementedHandler) StaffJobsGet(ctx context.Context, params StaffJobsGetParams) (r *StaffJob, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffJobsList implements StaffJobs_list operation.
+//
+// List jobs in the Instance queue, newest first.
+//
+// GET /job-queue/jobs
+func (UnimplementedHandler) StaffJobsList(ctx context.Context, params StaffJobsListParams) (r *StaffJobList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffJobsListQueues implements StaffJobs_listQueues operation.
+//
+// GET /job-queue/queues
+func (UnimplementedHandler) StaffJobsListQueues(ctx context.Context) (r *StaffJobQueueList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffJobsPauseQueue implements StaffJobs_pauseQueue operation.
+//
+// PUT /job-queue/queues/{name}/pause
+func (UnimplementedHandler) StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error {
+	return ht.ErrNotImplemented
+}
+
+// StaffJobsResumeQueue implements StaffJobs_resumeQueue operation.
+//
+// PUT /job-queue/queues/{name}/resume
+func (UnimplementedHandler) StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error {
+	return ht.ErrNotImplemented
+}
+
+// StaffJobsRetry implements StaffJobs_retry operation.
+//
+// POST /job-queue/jobs/{id}/retry
+func (UnimplementedHandler) StaffJobsRetry(ctx context.Context, params StaffJobsRetryParams) error {
+	return ht.ErrNotImplemented
 }
 
 // StaffMeChangePassword implements StaffMe_changePassword operation.
@@ -155,7 +306,7 @@ func (UnimplementedHandler) StaffMeChangePassword(ctx context.Context, req *Staf
 // The authenticated Staff member.
 //
 // GET /me
-func (UnimplementedHandler) StaffMeGet(ctx context.Context) (r *StaffResource, _ error) {
+func (UnimplementedHandler) StaffMeGet(ctx context.Context) (r *StaffMeResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -175,6 +326,42 @@ func (UnimplementedHandler) StaffMeReplaceAuthenticator(ctx context.Context, req
 // POST /me/authenticator/replacement
 func (UnimplementedHandler) StaffMeStartAuthenticatorReplacement(ctx context.Context) (r *StaffAuthenticatorReplacementHeaders, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// StaffMembersDisable implements StaffMembers_disable operation.
+//
+// Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.
+//
+// POST /members/{id}/disable
+func (UnimplementedHandler) StaffMembersDisable(ctx context.Context, params StaffMembersDisableParams) error {
+	return ht.ErrNotImplemented
+}
+
+// StaffMembersGrant implements StaffMembers_grant operation.
+//
+// Grant a permission the actor currently holds. Requires a recent TOTP confirmation.
+//
+// PUT /members/{id}/grants/{permission}
+func (UnimplementedHandler) StaffMembersGrant(ctx context.Context, params StaffMembersGrantParams) error {
+	return ht.ErrNotImplemented
+}
+
+// StaffMembersList implements StaffMembers_list operation.
+//
+// List Staff accounts and their grants, including disabled accounts.
+//
+// GET /members
+func (UnimplementedHandler) StaffMembersList(ctx context.Context) (r *StaffMemberList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffMembersRevoke implements StaffMembers_revoke operation.
+//
+// Revoke a permission. Existing sessions lose it on their next request.
+//
+// DELETE /members/{id}/grants/{permission}
+func (UnimplementedHandler) StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) error {
+	return ht.ErrNotImplemented
 }
 
 // StaffSignupItemsCreate implements StaffSignupItems_create operation.

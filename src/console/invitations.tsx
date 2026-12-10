@@ -1,0 +1,304 @@
+import { Badge, Button, EmptyState, Group, Menu, Modal, Stack, Text } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { CopyField } from '../components/CopyField.tsx'
+import { DataTable } from '../components/DataTable.tsx'
+import { DetailsBadge } from '../components/DetailsBadge.tsx'
+import { AddButton, PageHeader } from '../components/PageHeader.tsx'
+import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
+import { TableSkeleton } from '../components/Skeletons.tsx'
+import { SaveForm } from '../forms/SaveForm.tsx'
+import { useAppForm } from '../forms/useAppForm.ts'
+import {
+  staffInvitationsCancelMutation,
+  staffInvitationsCreateMutation,
+  staffInvitationsListOptions,
+  staffInvitationsReissueMutation,
+} from '../generated/staff/@tanstack/react-query.gen.ts'
+import { StaffInvitationDeliveryStatus, StaffPermission } from '../generated/staff/types.gen.ts'
+import type {
+  StaffInvitationInput,
+  StaffInvitationIssued,
+  StaffInvitationResource,
+} from '../generated/staff/types.gen.ts'
+import { zStaffInvitationInput } from '../generated/staff/zod.gen.ts'
+import { useConfirmation } from '../hooks/useConfirmation.tsx'
+import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { formatDateTime } from './format.ts'
+import { useStaffAccess } from './useStaffAccess.ts'
+import { useStaffPermissionLabel } from './useStaffPermissionLabel.ts'
+import { useStaffTOTPRetry } from './useStaffTOTPRetry.tsx'
+
+function InviteStaff({ onIssued }: { onIssued: (issued: StaffInvitationIssued) => void }) {
+  const { t } = useTranslation()
+  const can = useStaffAccess()
+  const label = useStaffPermissionLabel()
+  const totp = useStaffTOTPRetry()
+  const form = useAppForm({
+    defaultValues: { email: '', permissions: [] as StaffPermission[] },
+    validators: { onBlur: zStaffInvitationInput },
+    onSubmit: ({ value }) => issue(value),
+  })
+  const create = useResourceMutation({
+    mutation: { ...staffInvitationsCreateMutation(), gcTime: 0 },
+    errorTitle: t(($) => $.console.invitations.createError),
+    form,
+    handleError: (error, variables) => totp.handleError(error, () => create.mutate(variables)),
+    onDone: onIssued,
+  })
+  function issue(body: StaffInvitationInput) {
+    create.mutate({ body })
+  }
+
+  return (
+    <>
+      <SaveForm form={form} pending={create.isPending}>
+        <Stack>
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField label={t(($) => $.console.login.emailLabel)} type="email" required />
+            )}
+          </form.AppField>
+          {can(StaffPermission.STAFF_GRANTS_GRANT) && (
+            <form.AppField name="permissions">
+              {(field) => (
+                <field.MultiSelectField
+                  label={t(($) => $.console.invitations.permissions)}
+                  data={Object.values(StaffPermission)
+                    .filter((permission) => can(permission))
+                    .map((permission) => ({
+                      label: label(permission),
+                      value: permission,
+                    }))}
+                  searchable
+                />
+              )}
+            </form.AppField>
+          )}
+          <Group justify="flex-end">
+            <Button type="submit" loading={create.isPending}>
+              {t(($) => $.console.invitations.invite)}
+            </Button>
+          </Group>
+        </Stack>
+      </SaveForm>
+      {totp.dialog}
+    </>
+  )
+}
+
+function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssued) => void }) {
+  const { t } = useTranslation()
+  const listOptions = staffInvitationsListOptions()
+  const { data, isFetching } = useSuspenseQuery({
+    ...listOptions,
+    refetchInterval: ({ state }) =>
+      state.data?.items.some(
+        ({ deliveryStatus, expiresAt }) =>
+          (deliveryStatus === StaffInvitationDeliveryStatus.QUEUED ||
+            deliveryStatus === StaffInvitationDeliveryStatus.FAILED) &&
+          Date.parse(expiresAt) > Date.now(),
+      )
+        ? 5000
+        : false,
+  })
+  const deliveryLabels = {
+    copy: { label: t(($) => $.console.invitations.delivery.copy), color: 'gray' },
+    queued: { label: t(($) => $.console.invitations.delivery.queued), color: 'blue' },
+    sent: { label: t(($) => $.console.invitations.delivery.sent), color: 'green' },
+    failed: {
+      label: t(($) => $.console.invitations.delivery.failed),
+      color: 'red',
+      details: [t(($) => $.console.invitations.delivery.failedDescription)],
+    },
+  } satisfies Record<
+    StaffInvitationDeliveryStatus,
+    {
+      label: string
+      color: string
+      details?: string[]
+    }
+  >
+  const can = useStaffAccess()
+  const label = useStaffPermissionLabel()
+  const ask = useConfirmation()
+  const totp = useStaffTOTPRetry()
+  const cancel = useResourceMutation({
+    mutation: staffInvitationsCancelMutation(),
+    errorTitle: t(($) => $.console.invitations.cancelError),
+    successMessage: t(($) => $.console.invitations.canceled),
+  })
+  const reissue = useResourceMutation({
+    mutation: { ...staffInvitationsReissueMutation(), gcTime: 0 },
+    errorTitle: t(($) => $.console.invitations.reissueError),
+    handleError: (error, variables) => totp.handleError(error, () => reissue.mutate(variables)),
+    onDone: onIssued,
+  })
+
+  function cancelInvitation(invitation: StaffInvitationResource) {
+    ask({
+      title: t(($) => $.console.invitations.cancelTitle),
+      description: t(($) => $.console.invitations.cancelDescription, { email: invitation.email }),
+      confirmLabel: t(($) => $.console.invitations.cancel),
+      destructive: true,
+      onConfirm: () => cancel.mutate({ path: { id: invitation.id } }),
+    })
+  }
+
+  function reissueInvitation(invitation: StaffInvitationResource) {
+    ask({
+      title: t(($) => $.console.invitations.reissueTitle),
+      description: t(($) => $.console.invitations.reissueDescription, { email: invitation.email }),
+      confirmLabel: t(($) => $.console.invitations.reissue),
+      onConfirm: () => reissue.mutate({ path: { id: invitation.id } }),
+    })
+  }
+
+  const canCancel = can(StaffPermission.STAFF_INVITATIONS_CANCEL)
+  const canReissue = (invitation: StaffInvitationResource) =>
+    can(StaffPermission.STAFF_INVITATIONS_CREATE) &&
+    (invitation.permissions.length === 0 ||
+      (can(StaffPermission.STAFF_GRANTS_GRANT) &&
+        invitation.permissions.every((permission) => can(permission))))
+
+  return (
+    <>
+      <DataTable
+        refreshQueryKey={listOptions.queryKey}
+        withTableBorder
+        loading={isFetching}
+        loadingVariant="bar"
+        data={data.items}
+        rowClick="none"
+        getRowId={(invitation) => invitation.id}
+        columns={[
+          { accessorKey: 'email', header: t(($) => $.console.login.emailLabel) },
+          {
+            id: 'delivery',
+            header: t(($) => $.console.invitations.delivery.title),
+            cell: ({ row: { original: invitation } }) => {
+              const { label: statusLabel, ...badge } = deliveryLabels[invitation.deliveryStatus]
+              return <DetailsBadge {...badge}>{statusLabel}</DetailsBadge>
+            },
+          },
+          {
+            id: 'permissions',
+            header: t(($) => $.console.invitations.permissions),
+            cell: ({ row: { original: invitation } }) =>
+              invitation.permissions.length > 0 ? (
+                <Group gap="xs">
+                  {invitation.permissions.map((permission) => (
+                    <Badge key={permission} variant="light">
+                      {label(permission)}
+                    </Badge>
+                  ))}
+                </Group>
+              ) : (
+                t(($) => $.console.invitations.noPermissions)
+              ),
+          },
+          {
+            id: 'expiresAt',
+            header: t(($) => $.console.invitations.expiresAt),
+            cell: ({ row: { original: invitation } }) => formatDateTime(invitation.expiresAt),
+          },
+          {
+            id: 'actions',
+            header: t(($) => $.table.actions),
+            cell: ({ row: { original: invitation } }) => {
+              const reissuable = canReissue(invitation)
+              return canCancel || reissuable ? (
+                <ResourceActionsMenu
+                  label={t(($) => $.console.invitations.rowActions, { email: invitation.email })}
+                >
+                  {reissuable && (
+                    <Menu.Item
+                      disabled={reissue.isPending}
+                      onClick={() => reissueInvitation(invitation)}
+                    >
+                      {t(($) => $.console.invitations.reissue)}
+                    </Menu.Item>
+                  )}
+                  {canCancel && (
+                    <Menu.Item
+                      color="red"
+                      disabled={cancel.isPending}
+                      onClick={() => cancelInvitation(invitation)}
+                    >
+                      {t(($) => $.console.invitations.cancel)}
+                    </Menu.Item>
+                  )}
+                </ResourceActionsMenu>
+              ) : null
+            },
+          },
+        ]}
+        emptyState={<EmptyState title={t(($) => $.console.invitations.empty)} />}
+      />
+      {totp.dialog}
+    </>
+  )
+}
+
+export function ConsoleInvitationsPage() {
+  const { t } = useTranslation()
+  const can = useStaffAccess()
+  const [creating, { open, close }] = useDisclosure()
+  const [issued, setIssued] = useState<StaffInvitationIssued>()
+  const title = t(($) => $.console.invitations.title)
+  const showIssued = (result: StaffInvitationIssued) => {
+    close()
+    setIssued(result)
+  }
+  return (
+    <Stack>
+      <PageHeader title={title}>
+        {can(StaffPermission.STAFF_INVITATIONS_CREATE) && (
+          <AddButton label={t(($) => $.console.invitations.invite)} onClick={open} />
+        )}
+      </PageHeader>
+      {can(StaffPermission.STAFF_INVITATIONS_READ) && (
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.console.invitations.loadError)}
+        >
+          <InvitationTable onIssued={showIssued} />
+        </QueryBoundary>
+      )}
+      <Modal opened={creating} onClose={close} title={t(($) => $.console.invitations.invite)}>
+        <InviteStaff onIssued={showIssued} />
+      </Modal>
+      <Modal
+        opened={issued !== undefined}
+        onClose={() => setIssued(undefined)}
+        title={t(($) => $.console.invitations.issuedTitle)}
+      >
+        {issued && (
+          <Stack>
+            {issued.activationUrl ? (
+              <>
+                <Text>
+                  {t(($) => $.console.invitations.copyDescription, {
+                    email: issued.invitation.email,
+                  })}
+                </Text>
+                <CopyField
+                  label={t(($) => $.console.invitations.linkLabel)}
+                  value={issued.activationUrl}
+                />
+              </>
+            ) : (
+              <Text>
+                {t(($) => $.console.invitations.emailQueued, { email: issued.invitation.email })}
+              </Text>
+            )}
+          </Stack>
+        )}
+      </Modal>
+    </Stack>
+  )
+}

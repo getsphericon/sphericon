@@ -8,6 +8,7 @@ import (
 	abusedetector "github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	workspaceoversight "github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	staffee "github.com/getsphericon/sphericon/gen/staffee"
+	holds "github.com/getsphericon/sphericon/internal/domain/sending/holds"
 )
 
 type StaffInputsImpl struct{}
@@ -32,6 +33,22 @@ func (c *StaffInputsImpl) AuditEntries(source staffee.StaffWorkspaceAuditListPar
 	workspaceoversightAuditEntriesInput.Cursor = staffStringIn(source.Cursor)
 	workspaceoversightAuditEntriesInput.Limit = staffIntIn(source.Limit)
 	return workspaceoversightAuditEntriesInput
+}
+func (c *StaffInputsImpl) ClearHold(source staffee.StaffWorkspacesClearHoldParams) workspaceoversight.ClearStaffHoldInput {
+	var workspaceoversightClearStaffHoldInput workspaceoversight.ClearStaffHoldInput
+	// workspaceoversightClearStaffHoldInput.By: ignore
+	workspaceoversightClearStaffHoldInput.Key = source.Key
+	return workspaceoversightClearStaffHoldInput
+}
+func (c *StaffInputsImpl) HoldSet(source *staffee.HoldInput) holds.Input {
+	var holdsInput holds.Input
+	if source != nil {
+		holdsInput.ReasonCode = (*source).ReasonCode
+		holdsInput.Message = (*source).Message
+		holdsInput.ActionURL = staffNilStringPtrIn((*source).ActionUrl)
+		holdsInput.ExpiresAt = staffTimestampIn((*source).ExpiresAt)
+	}
+	return holdsInput
 }
 func (c *StaffInputsImpl) ReviewIn(source staffee.StaffWorkspaceReview) abusedetector.Review {
 	var abusedetectorReview abusedetector.Review
@@ -62,6 +79,15 @@ func (c *StaffInputsImpl) SendCapSet(source *staffee.StaffSendCapInput) workspac
 	}
 	return workspaceoversightSetSendCapInput
 }
+func (c *StaffInputsImpl) SetHold(source *staffee.HoldInput) workspaceoversight.SetStaffHoldInput {
+	var workspaceoversightSetStaffHoldInput workspaceoversight.SetStaffHoldInput
+	if source != nil {
+		// workspaceoversightSetStaffHoldInput.By: ignore
+		// workspaceoversightSetStaffHoldInput.Key: ignore
+		workspaceoversightSetStaffHoldInput.Hold = c.staffeeapiHoldInputToHoldsInput((*source))
+	}
+	return workspaceoversightSetStaffHoldInput
+}
 func (c *StaffInputsImpl) WorkspaceSuspend(source *staffee.StaffSuspendInput) workspaceoversight.SuspendWorkspaceInput {
 	var workspaceoversightSuspendWorkspaceInput workspaceoversight.SuspendWorkspaceInput
 	if source != nil {
@@ -80,4 +106,12 @@ func (c *StaffInputsImpl) WorkspacesList(source staffee.StaffWorkspacesListParam
 	}
 	workspaceoversightListWorkspacesInput.Search = staffSearchIn(source.Search)
 	return workspaceoversightListWorkspacesInput
+}
+func (c *StaffInputsImpl) staffeeapiHoldInputToHoldsInput(source staffee.HoldInput) holds.Input {
+	var holdsInput holds.Input
+	holdsInput.ReasonCode = source.ReasonCode
+	holdsInput.Message = source.Message
+	holdsInput.ActionURL = staffNilStringPtrIn(source.ActionUrl)
+	holdsInput.ExpiresAt = staffTimestampIn(source.ExpiresAt)
+	return holdsInput
 }

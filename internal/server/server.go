@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
@@ -243,13 +244,13 @@ type StaffSections interface {
 // no handler, which New mounts as a 404; nil sections (no `staff` license) leave every path the
 // core does not route a 404.
 //
-// jobs builds the job queue's UI (River UI), served under paths.StaffJobs to a signed-in Staff
-// member only; it is called only when there is a Staff surface to reach it. Nil leaves that path to
+// jobs builds the job queue's UI (River UI) under paths.StaffJobs, guarded by the Staff session
+// and permissions. It is called only when there is a Staff surface to reach it. Nil leaves that path to
 // the contract's server (a 404).
-func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *instancestates.Module, sections StaffSections,
+func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *instancestates.Module, queue *jobqueue.Queue, sections StaffSections,
 	jobs func() (http.Handler, error),
 ) (http.Handler, error) {
-	core := apistaff.NewSurface(members, items, inst)
+	core := apistaff.NewSurface(members, items, inst, queue)
 	if core == nil {
 		return nil, nil
 	}
@@ -274,7 +275,9 @@ func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *
 		return nil, err
 	}
 	mux := http.NewServeMux()
-	mux.Handle(paths.StaffJobsRoot, apistaff.RequireSession(members.Sessions(), ui))
+	jobsHandler := staffJobsHandler(members.Sessions(), ui)
+	mux.Handle(paths.StaffJobs, jobsHandler)
+	mux.Handle(paths.StaffJobsRoot, jobsHandler)
 	mux.Handle("/", api)
 	return mux, nil
 }

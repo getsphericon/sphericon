@@ -11,6 +11,44 @@ model StaffResource {
   email: EmailAddress;
 }
 
+/** An action granted directly to a Staff member on an Instance resource. */
+enum StaffPermission {
+  instanceSettingsRead: "instance_settings.read",
+  instanceSettingsWrite: "instance_settings.write",
+  signupItemsRead: "signup_items.read",
+  signupItemsWrite: "signup_items.write",
+  instanceAuditLogRead: "instance_audit_log.read",
+  instanceActivityDestinationWrite: "instance_activity_destination.write",
+  signupSurveyRead: "signup_survey.read",
+  jobsRead: "jobs.read",
+  jobsRetry: "jobs.retry",
+  jobsCancel: "jobs.cancel",
+  jobsDelete: "jobs.delete",
+  queuesWrite: "queues.write",
+  workspacesRead: "workspaces.read",
+  workspaceSendingSuspend: "workspace_sending.suspend",
+  workspaceSendingResume: "workspace_sending.resume",
+  workspaceHoldsWrite: "workspace_holds.write",
+  workspaceSendCapsWrite: "workspace_send_caps.write",
+  workspaceAbuseWrite: "workspace_abuse.write",
+  workspaceAuditLogRead: "workspace_audit_log.read",
+  staffInvitationsRead: "staff_invitations.read",
+  staffInvitationsCreate: "staff_invitations.create",
+  staffInvitationsCancel: "staff_invitations.cancel",
+  staffMembersRead: "staff_members.read",
+  staffMembersDisable: "staff_members.disable",
+  staffGrantsGrant: "staff_grants.grant",
+  staffGrantsRevoke: "staff_grants.revoke",
+}
+
+/** The signed-in Staff member and their current grants. */
+model StaffMeResource extends StaffResource {
+  permissions: StaffPermission[];
+
+  /** The last TOTP confirmation of this session, when available. */
+  totpConfirmedAt?: Timestamp;
+}
+
 /** Sign in with an email and password. The email is a plain string: a malformed
  * address must answer like an unknown one. */
 model StaffLoginInput {
@@ -57,6 +95,11 @@ model StaffSecondFactorInput {
   code: string;
 }
 
+/** A current TOTP code from the Staff member's authenticator app. */
+model StaffReconfirmTOTPInput {
+  code: string;
+}
+
 @route("/auth")
 @tag("StaffMember Auth")
 namespace StaffAuth {
@@ -89,6 +132,18 @@ namespace StaffAuth {
         @header("Set-Cookie") setCookie: string;
 
         @body body: StaffResource;
+      }
+    | Problem;
+
+  /** Confirm the current session with a fresh TOTP code. A successful confirmation lasts five
+   * minutes and keeps the session's original expiry. Invalid and replayed codes are refused. */
+  @post
+  @route("/reconfirm-totp")
+  @rateLimited("login")
+  op reconfirmTOTP(@body body: StaffReconfirmTOTPInput):
+    | {
+        @statusCode statusCode: 204;
+        @header("Set-Cookie") setCookie: string;
       }
     | Problem;
 
@@ -144,7 +199,7 @@ model StaffSignedOut {
 namespace StaffMe {
   /** The authenticated Staff member */
   @get
-  op get(): StaffResource | Problem;
+  op get(): StaffMeResource | Problem;
 
   /** Change the current Staff member's password and end all their sessions. */
   @post

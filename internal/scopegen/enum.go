@@ -507,6 +507,20 @@ var Permissions = Table{
 	}.Decls,
 }
 
+// StaffPermissions is the vocabulary of grants to Instance Staff (ADR 0226).
+var StaffPermissions = Table{
+	Spec:    "openapi/staff.openapi.json",
+	Out:     "internal/kernel/staffpermission/permissions_gen.go",
+	Package: "staffpermission",
+	Decls: Enum{
+		Schema:  "StaffPermission",
+		Doc:     []string{"Permission grants an action on a resource type across the Instance."},
+		Type:    "Permission",
+		List:    "permissions",
+		ListDoc: []string{"permissions is the complete vocabulary, in the contract's order."},
+	}.Decls,
+}
+
 // TokenScopes is the API token scope vocabulary in apitokens: what a token may be minted with and
 // the type the external API's scope table names, from the contract's ApiTokenScope enum.
 var TokenScopes = Table{

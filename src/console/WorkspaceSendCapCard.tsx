@@ -15,9 +15,11 @@ import { SendCapCard } from './SendCapCard.tsx'
 export function WorkspaceSendCapCard({
   workspaceId,
   sendCap,
+  readOnly,
 }: {
   workspaceId: string
   sendCap: StaffSendCap
+  readOnly: boolean
 }) {
   const { t } = useTranslation()
   const perDay = sendCap.perDay ?? null
@@ -26,6 +28,7 @@ export function WorkspaceSendCapCard({
   return (
     <SendCapCard
       perDay={perDay}
+      readOnly={readOnly}
       copy={{
         title: t(($) => $.console.workspace.sendCap.title),
         summary:

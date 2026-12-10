@@ -136,7 +136,7 @@ function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
     >
       <Text size="sm">{t(($) => $.workspaceHold.description)}</Text>
       {workspace.holds.map((hold) => (
-        <div key={hold.key}>
+        <div key={hold.id}>
           <Text size="sm" fw={500} mt="xs">
             {hold.message}
           </Text>

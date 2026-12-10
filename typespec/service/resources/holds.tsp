@@ -1,3 +1,5 @@
+import "../../common/hold-input.tsp";
+
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 
@@ -30,29 +32,6 @@ model HoldResource {
   updatedAt: Timestamp;
 }
 
-/** Setting or renewing a hold */
-model HoldInput {
-  /** A machine code for the reason: lowercase letters, digits and underscores */
-  @minLength(1)
-  @maxLength(64)
-  @pattern("^[a-z0-9_]+$")
-  reasonCode: string;
-
-  /** The message shown to the Workspace Owner, as given */
-  @minLength(1)
-  @maxLength(1000)
-  message: string;
-
-  /** Where the Workspace's Owners and Admins can resolve the hold, shown as a link next to the message:
-   * an absolute https URL. Omit it to give none; setting the hold again without it removes a stored one. */
-  @maxLength(2048)
-  @pattern("^https://")
-  actionUrl?: string | null;
-
-  /** Required; in the future and no further than the configured maximum from now */
-  expiresAt: Timestamp;
-}
-
 /** The outcome of setting a hold */
 model HoldSetResult {
   /** False when the hold was already set exactly so and nothing changed, so a retry is visibly harmless */
@@ -68,7 +47,7 @@ model HoldClearResult {
   changed: boolean;
 }
 
-/** The active holds of a Workspace */
+/** The active Service holds of a Workspace */
 model HoldList {
   items: HoldResource[];
 }
@@ -76,7 +55,7 @@ model HoldList {
 @tag("Service Holds")
 @route("/workspaces/{workspaceId}/holds")
 namespace ServiceHolds {
-  /** The holds of a Workspace that are active now; a lapsed one is not listed */
+  /** The Service holds of a Workspace that are active now; a lapsed one is not listed */
   @get
   @requiresServiceScopes(#[ServiceScope.holdsWrite])
   op list(@path workspaceId: EntityId): HoldList | Problem;

@@ -27,13 +27,19 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/audit-entries
 	StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams) (*StaffAuditEntryList, error)
+	// StaffWorkspacesClearHold implements StaffWorkspaces_clearHold operation.
+	//
+	// Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
+	//
+	// DELETE /workspaces/{workspaceId}/holds/{key}
+	StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesClearSendCap implements StaffWorkspaces_clearSendCap operation.
 	//
 	// Remove a Workspace's Send cap, so it is limited by its Provider limits only. Audited. Idempotent.
 	// Not found on an Instance that has no Send caps.
 	//
 	// DELETE /workspaces/{workspaceId}/send-cap
-	StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (*StaffSendCapChange, error)
+	StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesExempt implements StaffWorkspaces_exempt operation.
 	//
 	// Exempt a Workspace from the abuse detector (ADR 0026): it is neither warned nor frozen
@@ -54,6 +60,12 @@ type Handler interface {
 	//
 	// GET /workspaces
 	StaffWorkspacesList(ctx context.Context, params StaffWorkspacesListParams) (*StaffWorkspacesListOK, error)
+	// StaffWorkspacesSetHold implements StaffWorkspaces_setHold operation.
+	//
+	// Set or renew a hold under a Workspace key owned by the signed-in Staff member.
+	//
+	// PUT /workspaces/{workspaceId}/holds/{key}
+	StaffWorkspacesSetHold(ctx context.Context, req *HoldInput, params StaffWorkspacesSetHoldParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesSetSendCap implements StaffWorkspaces_setSendCap operation.
 	//
 	// Set a Workspace's Send cap (ADR 0067) as the signed-in Staff member: its sends beyond it in a
@@ -61,7 +73,7 @@ type Handler interface {
 	// no Send caps.
 	//
 	// PUT /workspaces/{workspaceId}/send-cap
-	StaffWorkspacesSetSendCap(ctx context.Context, req *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (*StaffSendCapChange, error)
+	StaffWorkspacesSetSendCap(ctx context.Context, req *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesSuspend implements StaffWorkspaces_suspend operation.
 	//
 	// Suspend a Workspace's outbound sending (ADR 0007) with a required reason, as the signed-in Staff

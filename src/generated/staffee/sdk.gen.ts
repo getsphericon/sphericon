@@ -5,8 +5,8 @@ import * as z from 'zod';
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { StaffSignupSurveyCountsData, StaffSignupSurveyCountsErrors, StaffSignupSurveyCountsResponses, StaffSignupSurveyGetData, StaffSignupSurveyGetErrors, StaffSignupSurveyGetResponses, StaffWorkspaceAuditListData, StaffWorkspaceAuditListErrors, StaffWorkspaceAuditListResponses, StaffWorkspacesClearSendCapData, StaffWorkspacesClearSendCapErrors, StaffWorkspacesClearSendCapResponses, StaffWorkspacesExemptData, StaffWorkspacesExemptErrors, StaffWorkspacesExemptResponses, StaffWorkspacesGetData, StaffWorkspacesGetErrors, StaffWorkspacesGetResponses, StaffWorkspacesListData, StaffWorkspacesListErrors, StaffWorkspacesListResponses, StaffWorkspacesSetSendCapData, StaffWorkspacesSetSendCapErrors, StaffWorkspacesSetSendCapResponses, StaffWorkspacesSuspendData, StaffWorkspacesSuspendErrors, StaffWorkspacesSuspendResponses, StaffWorkspacesUnexemptData, StaffWorkspacesUnexemptErrors, StaffWorkspacesUnexemptResponses, StaffWorkspacesUnsuspendData, StaffWorkspacesUnsuspendErrors, StaffWorkspacesUnsuspendResponses } from './types.gen.ts';
-import { zStaffSignupSurveyGetPath, zStaffWorkspaceAuditListPath, zStaffWorkspaceAuditListQuery, zStaffWorkspacesClearSendCapPath, zStaffWorkspacesExemptPath, zStaffWorkspacesGetPath, zStaffWorkspacesListQuery, zStaffWorkspacesSetSendCapBody, zStaffWorkspacesSetSendCapPath, zStaffWorkspacesSuspendBody, zStaffWorkspacesSuspendPath, zStaffWorkspacesUnexemptPath, zStaffWorkspacesUnsuspendPath } from './zod.gen.ts';
+import type { StaffSignupSurveyCountsData, StaffSignupSurveyCountsErrors, StaffSignupSurveyCountsResponses, StaffSignupSurveyGetData, StaffSignupSurveyGetErrors, StaffSignupSurveyGetResponses, StaffWorkspaceAuditListData, StaffWorkspaceAuditListErrors, StaffWorkspaceAuditListResponses, StaffWorkspacesClearHoldData, StaffWorkspacesClearHoldErrors, StaffWorkspacesClearHoldResponses, StaffWorkspacesClearSendCapData, StaffWorkspacesClearSendCapErrors, StaffWorkspacesClearSendCapResponses, StaffWorkspacesExemptData, StaffWorkspacesExemptErrors, StaffWorkspacesExemptResponses, StaffWorkspacesGetData, StaffWorkspacesGetErrors, StaffWorkspacesGetResponses, StaffWorkspacesListData, StaffWorkspacesListErrors, StaffWorkspacesListResponses, StaffWorkspacesSetHoldData, StaffWorkspacesSetHoldErrors, StaffWorkspacesSetHoldResponses, StaffWorkspacesSetSendCapData, StaffWorkspacesSetSendCapErrors, StaffWorkspacesSetSendCapResponses, StaffWorkspacesSuspendData, StaffWorkspacesSuspendErrors, StaffWorkspacesSuspendResponses, StaffWorkspacesUnexemptData, StaffWorkspacesUnexemptErrors, StaffWorkspacesUnexemptResponses, StaffWorkspacesUnsuspendData, StaffWorkspacesUnsuspendErrors, StaffWorkspacesUnsuspendResponses } from './types.gen.ts';
+import { zStaffSignupSurveyGetPath, zStaffWorkspaceAuditListPath, zStaffWorkspaceAuditListQuery, zStaffWorkspacesClearHoldPath, zStaffWorkspacesClearSendCapPath, zStaffWorkspacesExemptPath, zStaffWorkspacesGetPath, zStaffWorkspacesListQuery, zStaffWorkspacesSetHoldBody, zStaffWorkspacesSetHoldPath, zStaffWorkspacesSetSendCapBody, zStaffWorkspacesSetSendCapPath, zStaffWorkspacesSuspendBody, zStaffWorkspacesSuspendPath, zStaffWorkspacesUnexemptPath, zStaffWorkspacesUnsuspendPath } from './zod.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -130,6 +130,46 @@ export const staffWorkspacesExempt = <ThrowOnError extends boolean = false>(opti
     }],
   url: '/workspaces/{workspaceId}/exempt',
   ...options
+});
+
+/**
+ * Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
+ */
+export const staffWorkspacesClearHold = <ThrowOnError extends boolean = false>(options: Options<StaffWorkspacesClearHoldData, ThrowOnError>): RequestResult<StaffWorkspacesClearHoldResponses, StaffWorkspacesClearHoldErrors, ThrowOnError> => (options.client ?? client).delete<StaffWorkspacesClearHoldResponses, StaffWorkspacesClearHoldErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: zStaffWorkspacesClearHoldPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/holds/{key}',
+  ...options
+});
+
+/**
+ * Set or renew a hold under a Workspace key owned by the signed-in Staff member.
+ */
+export const staffWorkspacesSetHold = <ThrowOnError extends boolean = false>(options: Options<StaffWorkspacesSetHoldData, ThrowOnError>): RequestResult<StaffWorkspacesSetHoldResponses, StaffWorkspacesSetHoldErrors, ThrowOnError> => (options.client ?? client).put<StaffWorkspacesSetHoldResponses, StaffWorkspacesSetHoldErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zStaffWorkspacesSetHoldBody,
+    path: zStaffWorkspacesSetHoldPath,
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/workspaces/{workspaceId}/holds/{key}',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
 });
 
 /**

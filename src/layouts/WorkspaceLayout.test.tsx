@@ -18,7 +18,7 @@ import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/t
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { page, workspace as workspacePayload } from '../test/payloads.ts'
+import { page, testId, workspace as workspacePayload } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
@@ -159,6 +159,7 @@ test('a suspension with no reason and no support contact omits the reason, sends
 })
 
 const HOLD: SiteWorkspaceHold = {
+  id: testId(1),
   key: 'k1',
   reasonCode: 'review',
   message: 'Please wait a day.',
@@ -170,7 +171,7 @@ const ACTION_URL = 'https://account.sphericon.test/acme/resolve'
 const HOLD_WITH_ACTION = { ...HOLD, key: 'k-action', actionUrl: ACTION_URL }
 
 test('a held workspace shows a member the hold banner with every setter message as given', async () => {
-  const other = { ...HOLD, key: 'k2', message: 'Second message.' }
+  const other = { ...HOLD, id: testId(2), key: 'k2', message: 'Second message.' }
   worker.use(list([workspace({ holds: [HOLD, other] })]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 

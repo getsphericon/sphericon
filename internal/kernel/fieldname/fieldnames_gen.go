@@ -197,6 +197,7 @@ const (
 	PerDay                             = "perDay"
 	Period                             = "period"
 	PeriodMinutes                      = "periodMinutes"
+	Permission                         = "permission"
 	Permissions                        = "permissions"
 	Phone                              = "phone"
 	Port                               = "port"

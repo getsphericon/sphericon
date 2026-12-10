@@ -7,6 +7,7 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { useResourceKind } from '../components/resourceKind.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
+import { StaffPermission } from '../generated/staff/types.gen.ts'
 import { staffWorkspacesGetOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
@@ -15,6 +16,7 @@ import { DeliverabilityCard } from './deliverability.tsx'
 import { formatDateTime, formatPercent } from './format.ts'
 import { HoldsCard } from './HoldsCard.tsx'
 import { ExemptionAction, SuspensionActions } from './SuspensionActions.tsx'
+import { useStaffAccess } from './useStaffAccess.ts'
 import { WorkspaceSendCapCard } from './WorkspaceSendCapCard.tsx'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -73,9 +75,7 @@ function SuspensionCard({
           {t(($) => $.console.workspace.notSuspended)}
         </Text>
       )}
-      <Group mt="md">
-        <SuspensionActions workspaceId={workspaceId} suspended={Boolean(suspension)} />
-      </Group>
+      <SuspensionActions workspaceId={workspaceId} suspended={Boolean(suspension)} />
     </Card>
   )
 }
@@ -124,18 +124,18 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
           {abuse.freezeNotifiedAt ? formatDateTime(abuse.freezeNotifiedAt) : never}
         </Field>
       </Stack>
-      <Group mt="md">
-        <ExemptionAction workspaceId={workspaceId} exempt={abuse.exempt} />
-      </Group>
+      <ExemptionAction workspaceId={workspaceId} exempt={abuse.exempt} />
     </Card>
   )
 }
 
 function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
+  const can = useStaffAccess()
   const options = staffWorkspacesGetOptions({ path: { workspaceId } })
   const workspace = useSuspenseQuery(options).data
   const kind = useResourceKind('workspace')
+  const canReadAuditLog = can(StaffPermission.WORKSPACE_AUDIT_LOG_READ)
 
   return (
     <>
@@ -146,7 +146,9 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
           <Tabs.Tab value="overview">{t(($) => $.console.workspace.tabs.overview)}</Tabs.Tab>
           <Tabs.Tab value="sending">{t(($) => $.console.workspace.tabs.sending)}</Tabs.Tab>
           <Tabs.Tab value="abuse">{t(($) => $.console.workspace.tabs.abuse)}</Tabs.Tab>
-          <Tabs.Tab value="audit">{t(($) => $.console.workspace.auditLog.title)}</Tabs.Tab>
+          {canReadAuditLog && (
+            <Tabs.Tab value="audit">{t(($) => $.console.workspace.auditLog.title)}</Tabs.Tab>
+          )}
         </Tabs.List>
 
         <Tabs.Panel value="overview" pt="md">
@@ -168,7 +170,11 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
         <Tabs.Panel value="sending" pt="md">
           <Stack>
             {workspace.sendCap ? (
-              <WorkspaceSendCapCard workspaceId={workspace.id} sendCap={workspace.sendCap} />
+              <WorkspaceSendCapCard
+                workspaceId={workspace.id}
+                sendCap={workspace.sendCap}
+                readOnly={!can(StaffPermission.WORKSPACE_SEND_CAPS_WRITE)}
+              />
             ) : null}
             <DeliverabilityCard deliverability={workspace.deliverability} />
           </Stack>
@@ -176,12 +182,19 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
         <Tabs.Panel value="abuse" pt="md">
           <Stack>
             <AbuseCard workspaceId={workspace.id} abuse={workspace.abuse} />
-            <HoldsCard holds={workspace.holds} refreshQueryKey={options.queryKey} />
+            <HoldsCard
+              workspaceId={workspace.id}
+              canManage={can(StaffPermission.WORKSPACE_HOLDS_WRITE)}
+              holds={workspace.holds}
+              refreshQueryKey={options.queryKey}
+            />
           </Stack>
         </Tabs.Panel>
-        <Tabs.Panel value="audit" pt="md">
-          <AuditLogCard workspaceId={workspace.id} />
-        </Tabs.Panel>
+        {canReadAuditLog && (
+          <Tabs.Panel value="audit" pt="md">
+            <AuditLogCard workspaceId={workspace.id} />
+          </Tabs.Panel>
+        )}
       </Tabs>
     </>
   )

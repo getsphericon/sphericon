@@ -2259,6 +2259,7 @@ var (
 		{Name: "action_url", Type: field.TypeString, Nullable: true},
 		{Name: "reactivated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "staff_member_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "set_by", Type: field.TypeString},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -2270,16 +2271,16 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "holds_workspaces_holds",
-				Columns:    []*schema.Column{HoldsColumns[10]},
+				Columns:    []*schema.Column{HoldsColumns[11]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "holds_workspace_id_key",
+				Name:    "holds_workspace_key_setter",
 				Unique:  true,
-				Columns: []*schema.Column{HoldsColumns[10], HoldsColumns[3]},
+				Columns: []*schema.Column{HoldsColumns[11], HoldsColumns[3], HoldsColumns[9]},
 			},
 		},
 	}
@@ -4150,12 +4151,36 @@ var (
 			},
 		},
 	}
+	// StaffInvitationsColumns holds the columns for the "staff_invitations" table.
+	StaffInvitationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "email", Type: field.TypeString, Unique: true},
+		{Name: "permissions", Type: field.TypeJSON},
+		{Name: "token_hash", Type: field.TypeString, Unique: true},
+		{Name: "activation_url_encrypted", Type: field.TypeString, Nullable: true},
+		{Name: "delivery_status", Type: field.TypeEnum, Enums: []string{"copy", "queued", "sent", "failed"}, Default: "copy"},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "challenge_hash", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "password_hash", Type: field.TypeString, Nullable: true},
+		{Name: "totp_secret_encrypted", Type: field.TypeString, Nullable: true},
+		{Name: "challenge_expires_at", Type: field.TypeTime, Nullable: true},
+	}
+	// StaffInvitationsTable holds the schema information for the "staff_invitations" table.
+	StaffInvitationsTable = &schema.Table{
+		Name:       "staff_invitations",
+		Columns:    StaffInvitationsColumns,
+		PrimaryKey: []*schema.Column{StaffInvitationsColumns[0]},
+	}
 	// StaffMembersColumns holds the columns for the "staff_members" table.
 	StaffMembersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "email", Type: field.TypeString, Unique: true},
+		{Name: "permissions", Type: field.TypeJSON, Nullable: true},
+		{Name: "disabled_at", Type: field.TypeTime, Nullable: true},
 		{Name: "password_hash", Type: field.TypeString},
 		{Name: "totp_secret_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "totp_confirmed_at", Type: field.TypeTime, Nullable: true},
@@ -5030,6 +5055,7 @@ var (
 		ServiceCredentialsTable,
 		SignupItemsTable,
 		SignupSurveyResponsesTable,
+		StaffInvitationsTable,
 		StaffMembersTable,
 		StartTokensTable,
 		SuppressionsTable,
@@ -5471,6 +5497,9 @@ func init() {
 	SignupSurveyResponsesTable.ForeignKeys[0].RefTable = UsersTable
 	SignupSurveyResponsesTable.Annotation = &entsql.Annotation{
 		Table: "signup_survey_responses",
+	}
+	StaffInvitationsTable.Annotation = &entsql.Annotation{
+		Table: "staff_invitations",
 	}
 	StaffMembersTable.Annotation = &entsql.Annotation{
 		Table: "staff_members",

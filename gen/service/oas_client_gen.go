@@ -37,7 +37,7 @@ type Invoker interface {
 	ServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams) (*HoldClearResult, error)
 	// ServiceHoldsList invokes ServiceHolds_list operation.
 	//
-	// The holds of a Workspace that are active now; a lapsed one is not listed.
+	// The Service holds of a Workspace that are active now; a lapsed one is not listed.
 	//
 	// GET /workspaces/{workspaceId}/holds
 	ServiceHoldsList(ctx context.Context, params ServiceHoldsListParams) (*HoldList, error)
@@ -298,7 +298,7 @@ func (c *Client) sendServiceHoldsClear(ctx context.Context, params ServiceHoldsC
 
 // ServiceHoldsList invokes ServiceHolds_list operation.
 //
-// The holds of a Workspace that are active now; a lapsed one is not listed.
+// The Service holds of a Workspace that are active now; a lapsed one is not listed.
 //
 // GET /workspaces/{workspaceId}/holds
 func (c *Client) ServiceHoldsList(ctx context.Context, params ServiceHoldsListParams) (*HoldList, error) {

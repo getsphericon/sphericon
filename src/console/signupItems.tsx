@@ -19,11 +19,12 @@ import {
   staffSignupItemsListOptions,
   staffSignupItemsReorderMutation,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
-import { SignupItemKind } from '../generated/staff/types.gen.ts'
+import { SignupItemKind, StaffPermission } from '../generated/staff/types.gen.ts'
 import type { StaffSignupItemInput, StaffSignupItemResource } from '../generated/staff/types.gen.ts'
 import { zSignupItemKind, zStaffSignupItemInput } from '../generated/staff/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
+import { useStaffAccess } from './useStaffAccess.ts'
 
 const KINDS = zSignupItemKind.options
 
@@ -36,8 +37,9 @@ const addItemSchema = zStaffSignupItemInput.extend({
   mailingsConsent: z.boolean(),
 })
 
-function AddItemForm() {
+function AddItemForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
+  const canRead = useStaffAccess()(StaffPermission.SIGNUP_ITEMS_READ)
   const navigate = useNavigate()
   const form = useAppForm({
     defaultValues: {
@@ -59,8 +61,13 @@ function AddItemForm() {
     mutation: staffSignupItemsCreateMutation(),
     errorTitle: t(($) => $.console.signupItems.add.error),
     form,
-    onDone: async (created) =>
-      navigate({ to: consoleSignupItemRoute.to, params: { itemId: created.id } }),
+    onDone: async (created) => {
+      if (canRead) {
+        await navigate({ to: consoleSignupItemRoute.to, params: { itemId: created.id } })
+      } else {
+        onClose()
+      }
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   function save(body: StaffSignupItemInput) {
@@ -179,7 +186,7 @@ const signupItem = (record: StaffSignupItemResource) =>
 // The Sign-up items in the order of the sign-up form; the page's boundary shows the load and its
 // failure. A reorder refetches the list under the rows already shown, so the table only says it
 // is fetching.
-function SignupItemsTable() {
+function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
   const { t } = useTranslation()
   const listOptions = staffSignupItemsListOptions()
   const itemsQuery = useSuspenseQuery(listOptions)
@@ -201,14 +208,17 @@ function SignupItemsTable() {
         {
           id: 'position',
           header: t(($) => $.console.signupItems.columns.order),
-          cell: ({ row }) => (
-            <MoveButtons
-              items={items}
-              index={row.index}
-              pending={reorder.isPending}
-              onMove={(ids) => reorder.mutate({ body: { ids } })}
-            />
-          ),
+          cell: ({ row }) =>
+            canWrite ? (
+              <MoveButtons
+                items={items}
+                index={row.index}
+                pending={reorder.isPending}
+                onMove={(ids) => reorder.mutate({ body: { ids } })}
+              />
+            ) : (
+              row.original.position
+            ),
         },
         {
           accessorKey: 'title',
@@ -257,23 +267,31 @@ function SignupItemsTable() {
 // that adds one sits outside the list's boundary, so it stays usable when the list fails to load.
 export function ConsoleSignupItemsPage() {
   const { t } = useTranslation()
+  const can = useStaffAccess()
+  const canWrite = can(StaffPermission.SIGNUP_ITEMS_WRITE)
 
   const [opened, { open, close }] = useDisclosure(false)
   return (
     <Stack>
       <PageHeader title={t(($) => $.console.signupItems.title)}>
-        <AddButton label={t(($) => $.console.signupItems.add.submit)} onClick={open} />
+        {canWrite && (
+          <AddButton label={t(($) => $.console.signupItems.add.submit)} onClick={open} />
+        )}
       </PageHeader>
 
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.console.signupItems.loadError)}
-      >
-        <SignupItemsTable />
-      </QueryBoundary>
-      <Modal opened={opened} onClose={close} title={t(($) => $.console.signupItems.add.title)}>
-        <AddItemForm />
-      </Modal>
+      {can(StaffPermission.SIGNUP_ITEMS_READ) && (
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.console.signupItems.loadError)}
+        >
+          <SignupItemsTable canWrite={canWrite} />
+        </QueryBoundary>
+      )}
+      {canWrite && (
+        <Modal opened={opened} onClose={close} title={t(($) => $.console.signupItems.add.title)}>
+          <AddItemForm onClose={close} />
+        </Modal>
+      )}
     </Stack>
   )
 }

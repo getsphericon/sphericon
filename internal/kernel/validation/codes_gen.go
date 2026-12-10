@@ -8,20 +8,22 @@ type Code string
 
 // The values of the contract's ProblemCode enum, in its order.
 const (
-	CodeSecondFactorRequired      Code = "second_factor_required"
-	CodeEmailVerificationRequired Code = "email_verification_required"
-	CodePermissionRequired        Code = "permission_required"
-	CodeMigrationsPending         Code = "migrations_pending"
-	CodeRevisionChanged           Code = "revision_changed"
-	CodePostalAddressRequired     Code = "postal_address_required"
-	CodeConfirmationEmailRequired Code = "confirmation_email_required"
-	CodeImageStorageNotConfigured Code = "image_storage_not_configured"
+	CodeSecondFactorRequired            Code = "second_factor_required"
+	CodeEmailVerificationRequired       Code = "email_verification_required"
+	CodeStaffTotpReconfirmationRequired Code = "staff_totp_reconfirmation_required"
+	CodePermissionRequired              Code = "permission_required"
+	CodeMigrationsPending               Code = "migrations_pending"
+	CodeRevisionChanged                 Code = "revision_changed"
+	CodePostalAddressRequired           Code = "postal_address_required"
+	CodeConfirmationEmailRequired       Code = "confirmation_email_required"
+	CodeImageStorageNotConfigured       Code = "image_storage_not_configured"
 )
 
 // Codes is every Code, in the contract's order.
 var Codes = []Code{
 	CodeSecondFactorRequired,
 	CodeEmailVerificationRequired,
+	CodeStaffTotpReconfirmationRequired,
 	CodePermissionRequired,
 	CodeMigrationsPending,
 	CodeRevisionChanged,

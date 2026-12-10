@@ -36,6 +36,8 @@ type Hold struct {
 	ReactivatedAt *time.Time `json:"reactivated_at,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
+	// StaffMemberID holds the value of the "staff_member_id" field.
+	StaffMemberID *int64 `json:"staff_member_id,omitempty"`
 	// SetBy holds the value of the "set_by" field.
 	SetBy string `json:"set_by,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -69,7 +71,7 @@ func (*Hold) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case hold.FieldID, hold.FieldWorkspaceID:
+		case hold.FieldID, hold.FieldWorkspaceID, hold.FieldStaffMemberID:
 			values[i] = new(sql.NullInt64)
 		case hold.FieldKey, hold.FieldReasonCode, hold.FieldMessage, hold.FieldActionURL, hold.FieldSetBy:
 			values[i] = new(sql.NullString)
@@ -152,6 +154,13 @@ func (_m *Hold) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ExpiresAt = value.Time
 			}
+		case hold.FieldStaffMemberID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field staff_member_id", values[i])
+			} else if value.Valid {
+				_m.StaffMemberID = new(int64)
+				*_m.StaffMemberID = value.Int64
+			}
 		case hold.FieldSetBy:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field set_by", values[i])
@@ -229,6 +238,11 @@ func (_m *Hold) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("expires_at=")
 	builder.WriteString(_m.ExpiresAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	if v := _m.StaffMemberID; v != nil {
+		builder.WriteString("staff_member_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("set_by=")
 	builder.WriteString(_m.SetBy)

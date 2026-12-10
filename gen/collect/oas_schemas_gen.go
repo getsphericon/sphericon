@@ -1246,14 +1246,15 @@ func (o OptString) Ptr() *string {
 type ProblemCode string
 
 const (
-	ProblemCodeSecondFactorRequired      ProblemCode = "second_factor_required"
-	ProblemCodeEmailVerificationRequired ProblemCode = "email_verification_required"
-	ProblemCodePermissionRequired        ProblemCode = "permission_required"
-	ProblemCodeMigrationsPending         ProblemCode = "migrations_pending"
-	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
-	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
-	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
-	ProblemCodeImageStorageNotConfigured ProblemCode = "image_storage_not_configured"
+	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
+	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
+	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
+	ProblemCodePermissionRequired              ProblemCode = "permission_required"
+	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
+	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
+	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
+	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 )
 
 // AllValues returns all ProblemCode values.
@@ -1261,6 +1262,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 	return []ProblemCode{
 		ProblemCodeSecondFactorRequired,
 		ProblemCodeEmailVerificationRequired,
+		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
@@ -1276,6 +1278,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeSecondFactorRequired:
 		return []byte(s), nil
 	case ProblemCodeEmailVerificationRequired:
+		return []byte(s), nil
+	case ProblemCodeStaffTotpReconfirmationRequired:
 		return []byte(s), nil
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
@@ -1302,6 +1306,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeEmailVerificationRequired:
 		*s = ProblemCodeEmailVerificationRequired
+		return nil
+	case ProblemCodeStaffTotpReconfirmationRequired:
+		*s = ProblemCodeStaffTotpReconfirmationRequired
 		return nil
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired

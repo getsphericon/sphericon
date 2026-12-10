@@ -5,7 +5,7 @@
 // License key; the Enterprise sections of the console (ee/domain/insights/workspaceoversight) build on it.
 //
 // A Staff member belongs to no Workspace, so this package works on the raw *ent.Client (it is in
-// the closed list of docs/architecture/workspace-scoping.md): the Staff member table and nothing else.
+// the closed list of docs/architecture/workspace-scoping.md): Staff members and their invitations.
 package staffmembers
 
 import (
@@ -20,6 +20,8 @@ import (
 	entstaffmember "github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -28,13 +30,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // Issuer names the instance in the authenticator app.
 const Issuer = "Sphericon staff"
 
-// ChallengeLifetime is how long the password step's challenge stays valid.
+// ChallengeLifetime is how long a Staff sign-in or activation challenge stays valid.
 const ChallengeLifetime = 5 * time.Minute
 
 // minSecretLength is the shortest SPHERICON_STAFF_JWT_SECRET accepted.
@@ -45,14 +48,14 @@ var (
 	// ErrSignInOff: the Instance has no Staff member secret (SPHERICON_STAFF_JWT_SECRET), so no
 	// Staff member can sign in and none is created.
 	ErrSignInOff = validation.Conflict("staff: sign-in is off without SPHERICON_STAFF_JWT_SECRET", i18n.ErrorsStaffSignInOff)
-	// ErrDuplicate: a Staff member with this email exists.
-	ErrDuplicate = validation.ConflictField(fieldname.Email, "staff: email already in use", i18n.ErrorsEmailExists)
+	// ErrAlreadyBootstrapped means the Instance already has a Staff identity.
+	ErrAlreadyBootstrapped = errors.New("staff: already bootstrapped")
 	// ErrNotFound: no Staff member has this email.
 	ErrNotFound = validation.NotFound("staff: not found", i18n.ErrorsStaffNotFound)
 )
 
-// constraints are the unique constraints of the Staff members (ADR 0106): an email names one.
-var constraints = db.Declare(db.Refusal("staff_members_email_key", ErrDuplicate))
+// AccessLockKey serializes changes that must see the current set of Staff members and grants.
+const AccessLockKey = 7_204_004
 
 // Config is what the Staff member needs from the instance.
 type Config struct {
@@ -72,6 +75,14 @@ type Config struct {
 	// kind so a User of the same address never shares a counter. It is required with a
 	// secret (Validate): a missing counter would leave the login unthrottled.
 	Attempts *throttle.Attempts
+	// InvitationURL is the absolute link to the Staff activation page.
+	InvitationURL func(token string) string
+	// AccessBus opens the transaction for a Staff access change and its audit entry.
+	AccessBus *events.Bus
+	// InvitationDelivery is nil if the link should be delivered directly by the inviter.
+	InvitationDelivery InvitationDelivery
+	// RecordAudit writes the Instance audit entry in the same transaction as the access change.
+	RecordAudit AuditRecorder
 }
 
 // SignIn reports whether the Staff sign-in is on: the Instance has a Staff member secret.
@@ -106,23 +117,33 @@ func (c Config) Validate(siteSecret string, siteVerifyWith ...string) error {
 
 // Module is the Staff member store, its login and its sessions.
 type Module struct {
-	ent        *ent.Client
-	cipher     *secrets.Cipher
-	challenges *authtoken.Signer
-	login      *login.Module[*ent.StaffMember]
-	sessions   *Sessions
-	passwords  *credentials.Hasher
-	now        func() time.Time
+	ent                *ent.Client
+	cipher             *secrets.Cipher
+	challenges         *authtoken.Signer
+	login              *login.Module[*ent.StaffMember]
+	activation         *login.Module[*activationAttempt]
+	sessions           *Sessions
+	passwords          *credentials.Hasher
+	now                func() time.Time
+	invitationURL      func(token string) string
+	accessBus          *events.Bus
+	invitationDelivery InvitationDelivery
+	recordAudit        AuditRecorder
 }
 
 // New builds the module over the raw client from cfg, which the wiring has checked against the
 // site's JWT secrets (Config.Validate).
 func New(client *ent.Client, cipher *secrets.Cipher, cfg Config) *Module {
 	now := cfg.Clock
-	m := &Module{ent: client, cipher: cipher, passwords: cfg.Passwords, now: now}
+	m := &Module{
+		ent: client, cipher: cipher, passwords: cfg.Passwords, now: now,
+		invitationURL: cfg.InvitationURL, accessBus: cfg.AccessBus, invitationDelivery: cfg.InvitationDelivery, recordAudit: cfg.RecordAudit,
+	}
 	if cfg.SignIn() {
 		m.challenges = authtoken.New(cfg.Secret, now)
-		m.login = m.newLogin(cfg.Attempts.For(loginKind))
+		counter := cfg.Attempts.For(loginKind)
+		m.login = m.newLogin(counter)
+		m.activation = m.newActivation(counter)
 		m.sessions = NewSessions(client, cfg)
 	}
 	return m
@@ -131,9 +152,8 @@ func New(client *ent.Client, cipher *secrets.Cipher, cfg Config) *Module {
 // Sessions issues and verifies Staff member sessions, nil while the sign-in is off.
 func (m *Module) Sessions() *Sessions { return m.sessions }
 
-// Create makes a Staff member with a random password, returned once (the platform owner
-// hands it over; there is no signup). ErrDuplicate when the email is taken, ErrSignInOff
-// without a Staff member secret.
+// Create bootstraps the first Staff member with the initial grants and returns their one-time
+// password. The Staff member enrolls TOTP on first sign-in.
 func (m *Module) Create(ctx context.Context, email string) (string, error) {
 	if m.sessions == nil {
 		return "", ErrSignInOff
@@ -147,10 +167,27 @@ func (m *Module) Create(ctx context.Context, email string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	err = constraints.Write(ctx, m.ent, func() error {
-		return m.ent.StaffMember.Create().SetEmail(email).SetPasswordHash(hash).Exec(ctx)
-	})
+	tx, err := m.ent.Tx(ctx)
 	if err != nil {
+		return "", err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := postgres.LockTx(ctx, tx, AccessLockKey); err != nil {
+		return "", fmt.Errorf("staff access lock: %w", err)
+	}
+	exists, err := tx.StaffMember.Query().Exist(ctx)
+	if err != nil {
+		return "", err
+	}
+	if exists {
+		return "", ErrAlreadyBootstrapped
+	}
+	err = tx.StaffMember.Create().SetEmail(email).SetPasswordHash(hash).
+		SetPermissions(staffpermission.Initial()).Exec(ctx)
+	if err != nil {
+		return "", err
+	}
+	if err := tx.Commit(); err != nil {
 		return "", err
 	}
 	return password, nil
@@ -162,19 +199,49 @@ func (m *Module) EndSessions(ctx context.Context, id int64) error {
 	return m.ent.StaffMember.UpdateOneID(id).AddSessionEpoch(1).Exec(ctx)
 }
 
+// ResetPassword replaces the password on the existing Staff member and ends their sessions and
+// login challenges in the same write. The CLI reports the generated password after the write.
+func (m *Module) ResetPassword(ctx context.Context, email string) (string, error) {
+	password := rand.Text()
+	hash, err := m.passwords.Hash(password)
+	if err != nil {
+		return "", err
+	}
+	n, err := m.ent.StaffMember.Update().
+		Where(entstaffmember.Email(emailcase.Of(email))).
+		SetPasswordHash(hash).
+		AddSessionEpoch(1).
+		Save(ctx)
+	if err != nil {
+		return "", err
+	}
+	if n == 0 {
+		return "", ErrNotFound
+	}
+	return password, nil
+}
+
 // ResetTOTP is the only way a lost TOTP is reset (`sphericon staff reset-totp`, no
 // web flow exists): it clears the secret and its confirmation, bumps the session epoch
 // (which ends every session and kills any live challenge) and leaves the Staff member to
-// re-enrol at next login. ErrNotFound for an unknown email; lifecycle.ErrInvalidTransition when a
-// login confirmed or a reset changed the enrolment between the read and the write.
+// re-enrol at next login. The Staff access lock coordinates the change to confirmed enrolment
+// with console operations that count access managers. ErrNotFound for an unknown email.
 func (m *Module) ResetTOTP(ctx context.Context, email string) error {
-	op, err := m.ent.StaffMember.Query().Where(entstaffmember.Email(emailcase.Of(email))).Only(ctx)
+	tx, err := m.ent.Tx(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := postgres.LockTx(ctx, tx, AccessLockKey); err != nil {
+		return fmt.Errorf("staff access lock: %w", err)
+	}
+	op, err := tx.StaffMember.Query().Where(entstaffmember.Email(emailcase.Of(email))).ForUpdate().Only(ctx)
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
 	}
 	machine := enrolmentMachine(op, lifecycle.Storage[enrolment]{
 		Write: func(ctx context.Context, from, _ enrolment) (bool, error) {
-			n, err := m.ent.StaffMember.Update().
+			n, err := tx.StaffMember.Update().
 				Where(entstaffmember.ID(op.ID), enrolledAs(from)).
 				ClearTotpSecretEncrypted().
 				ClearTotpConfirmedAt().
@@ -184,5 +251,8 @@ func (m *Module) ResetTOTP(ctx context.Context, email string) error {
 			return n == 1, err
 		},
 	})
-	return machine.FireCtx(ctx, triggerReset)
+	if err := machine.FireCtx(ctx, triggerReset); err != nil {
+		return err
+	}
+	return tx.Commit()
 }

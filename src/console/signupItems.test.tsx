@@ -1,8 +1,9 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import {
+  handleStaffMeGet,
   handleStaffSignupItemsCreate,
   handleStaffSignupItemsGet,
   handleStaffSignupItemsList,
@@ -13,7 +14,7 @@ import {
   handleStaffSignupItemsSaveDraft,
   handleStaffSignupItemsUpdate,
 } from '../generated/staff/msw.gen.ts'
-import { SignupItemKind } from '../generated/staff/types.gen.ts'
+import { SignupItemKind, StaffPermission } from '../generated/staff/types.gen.ts'
 import type {
   StaffLegalDocumentVersion,
   StaffSignupItemInput,
@@ -34,6 +35,18 @@ import { ConsoleSignupItemsPage } from './signupItems.tsx'
 
 const LIST = routeMount(consoleSignupItemsRoute)
 const ITEM = routeMount(consoleSignupItemRoute, { itemId: testId(7) })
+
+beforeEach(() => {
+  worker.use(
+    handleStaffMeGet({
+      body: {
+        id: testId(1),
+        email: 'staff@sphericon.test',
+        permissions: Object.values(StaffPermission),
+      },
+    }),
+  )
+})
 
 function item(over: Partial<StaffSignupItemResource> = {}): StaffSignupItemResource {
   return {
