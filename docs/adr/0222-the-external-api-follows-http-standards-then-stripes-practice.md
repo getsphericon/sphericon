@@ -109,8 +109,10 @@ the baseline at once, not adapted.
 
 - **Google's AIPs as the one rulebook.** Complete and consistent, but shaped by gRPC: field masks,
   `:verb` custom methods, a `409` for a stale etag. RFC 9110 already settles the HTTP questions.
-- **A date-named version in a header**, as Stripe does. It spares clients most upgrades, but each
-  version needs a translation layer kept forever; nobody depends on `/api` yet.
+- **A version in the path** (`/api/v1`), the first draft. Simple to route and to read in a log, but
+  a breaking change moves every client at once or forks the whole surface; the header and its pin
+  were chosen instead (see Decisions). Each version a header serves needs its translation kept for
+  as long as a pin names it.
 - **An optional `If-Match`.** Easier for a script, but a write without it silently undoes an edit
   made since the read, which ADR 0119 exists to stop, and MCP would need an exception.
 - **A `GET` list filtered by address** for a Destination's state. It puts the address in the query
