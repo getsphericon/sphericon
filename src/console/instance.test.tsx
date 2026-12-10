@@ -5,13 +5,16 @@ import {
   handleStaffInstanceAcknowledgeNotice,
   handleStaffInstanceClearDefaultSendCap,
   handleStaffInstanceGetState,
+  handleStaffInstanceListActivityWorkspaces,
   handleStaffInstanceListAuditEntries,
+  handleStaffInstanceSetActivityDestination,
   handleStaffInstanceSetDefaultSendCap,
   handleStaffInstanceSetTelemetry,
 } from '../generated/staff/msw.gen.ts'
 import { StaffInstanceTelemetryLock } from '../generated/staff/types.gen.ts'
 import type { StaffDefaultSendCapInput, StaffInstanceState } from '../generated/staff/types.gen.ts'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
+import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { recording, requestTarget } from '../test/recording.ts'
@@ -34,6 +37,53 @@ const state = (over: Partial<StaffInstanceState> = {}): StaffInstanceState => ({
 // The page reads the Instance audit log; a test about it installs its own.
 beforeEach(() => {
   worker.use(handleStaffInstanceListAuditEntries({ body: { nextCursor: null, items: [] } }))
+})
+
+test('the activity destination suggests workspaces for the typed search', async () => {
+  const acme = { name: 'Acme', id: testId(101) }
+  const globex = { name: 'Globex', id: testId(102) }
+  let current = state({ activityWorkspace: acme })
+  const searches: (string | null)[] = []
+  const idResult = Promise.withResolvers<Response>()
+  const results = new Map<string | null, Response | Promise<Response>>([
+    ['Glob', HttpResponse.json({ items: [globex] })],
+    ['00102', idResult.promise],
+  ])
+  worker.use(
+    handleStaffInstanceGetState(() => HttpResponse.json(current)),
+    handleStaffInstanceListActivityWorkspaces(async ({ request }) => {
+      const search = new URL(request.url).searchParams.get('search')
+      searches.push(search)
+      return await answerOf(results, search)
+    }),
+    handleStaffInstanceSetActivityDestination(async ({ request }) => {
+      const body = await request.json()
+      expect(body).toEqual({ workspaceId: globex.id })
+      current = state({ activityWorkspace: globex })
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
+  const destination = screen.getByRole('combobox', { name: 'Destination workspace' })
+  await destination.click()
+  await expect.element(destination).toHaveValue('Acme (101)')
+  expect(screen.getByRole('option').query()).toBeNull()
+
+  await destination.fill('Glob')
+  const suggestion = screen.getByRole('option', { name: 'Globex (102)' })
+  await expect.element(suggestion).toBeVisible()
+
+  await destination.fill(' 00102 ')
+  await expect.poll(() => searches).toEqual(['Glob', '00102'])
+  expect(suggestion.query()).toBeNull()
+  idResult.resolve(HttpResponse.json({ items: [globex] }))
+  await expect.element(suggestion).toBeVisible()
+  await suggestion.click()
+  await expect.element(destination).toHaveValue('Globex (102)')
+  await screen.getByRole('button', { name: 'Save destination' }).click()
+
+  await expect.element(screen.getByText('Recording in Globex (102)')).toBeVisible()
+  expect(searches).toEqual(['Glob', '00102'])
 })
 
 test('a Staff member switches the report off', async () => {
