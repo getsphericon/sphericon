@@ -136,6 +136,15 @@ await test('@grantable lists every member with its @grantedWith, only in a @gran
   assert.equal(extension(program, 'Fixture.Every', 'x-grant-permissions'), undefined)
 })
 
+await test('@problemStatuses lists the @status of each member, only in a @problemStatuses enum', async () => {
+  const program = await assertDiagnostics('statuses.tsp')
+  assert.deepEqual(extension(program, 'Fixture.Codes', 'x-statuses'), [
+    { code: 'invalid', status: 400, generic: true },
+    { code: 'taken', status: 409 },
+  ])
+  assert.equal(extension(program, 'Fixture.Every', 'x-statuses'), undefined)
+})
+
 await test('@sunset dates a deprecated operation, and every deprecated operation carries one', async () => {
   const program = await assertDiagnostics('sunset.tsp')
   assert.deepEqual(extension(program, 'Fixture.retiring', 'x-sunset'), {

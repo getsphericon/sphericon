@@ -2,6 +2,7 @@ package scopegen
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -624,4 +625,67 @@ func Enums(enums ...Enum) func(Document) (string, error) {
 		}
 		return strings.Join(decls, "\n"), nil
 	}
+}
+
+// statusExtension is the extension on the ProblemCode enum that gives each code its HTTP status.
+const statusExtension = "x-statuses"
+
+// statusRule is one row of statusExtension: a code, its status and whether it is the generic code
+// of that status.
+type statusRule struct {
+	Code    string `json:"code"`
+	Status  int    `json:"status"`
+	Generic bool   `json:"generic"`
+}
+
+// ProblemStatuses is the generic code of each HTTP status, in the problem package, from the
+// `x-statuses` the contract's ProblemCode enum declares (`@problemStatuses`, `@status`): the code a
+// problem answers with when no refusal names one. A code of the list that is not the generic code of
+// its status is the contract's alone. A code outside the enum, a status that is no error status or
+// a status with two generic codes fails generation.
+var ProblemStatuses = Table{
+	Spec:    siteSpec,
+	Out:     "internal/api/problem/status_gen.go",
+	Package: "problem",
+	Imports: []string{`"github.com/getsphericon/sphericon/internal/kernel/validation"`},
+	Doc: []string{
+		"statusCodes is the generic code of each HTTP status, as the contract declares it on the",
+		"ProblemCode enum (`@status`).",
+	},
+	Var:  "statusCodes",
+	Type: "map[int]validation.Code",
+	Rows: statusRows,
+}
+
+func statusRows(doc Document) ([]string, error) {
+	schemas, err := enumSchemas(doc)
+	if err != nil {
+		return nil, err
+	}
+	enum := schemas["ProblemCode"]
+	if len(enum.values()) == 0 {
+		return nil, errors.New("the document has no ProblemCode enum")
+	}
+	if enum.Statuses == nil {
+		return nil, fmt.Errorf("ProblemCode declares no %s: give each code its status with @status in TypeSpec", statusExtension)
+	}
+	generic := map[int]string{}
+	var rows []string
+	for _, rule := range *enum.Statuses {
+		if !slices.Contains(enum.values(), rule.Code) {
+			return nil, fmt.Errorf("ProblemCode %s lists %q, which is no ProblemCode", statusExtension, rule.Code)
+		}
+		if rule.Status < 400 || rule.Status > 599 {
+			return nil, fmt.Errorf("ProblemCode %s gives %q the status %d, which is no error status", statusExtension, rule.Code, rule.Status)
+		}
+		if !rule.Generic {
+			continue
+		}
+		if other, ok := generic[rule.Status]; ok {
+			return nil, fmt.Errorf("ProblemCode %s: status %d has two generic codes: %s and %s", statusExtension, rule.Status, other, rule.Code)
+		}
+		generic[rule.Status] = rule.Code
+		rows = append(rows, fmt.Sprintf("%d: validation.Code%s", rule.Status, valueName(rule.Code)))
+	}
+	return rows, nil
 }

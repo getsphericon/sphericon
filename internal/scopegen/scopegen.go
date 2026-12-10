@@ -148,7 +148,7 @@ const (
 // Tables are the files `tools/scopegen` writes.
 var Tables = []Table{
 	ServiceScopes, ExternalScopes, ExternalPermissions, SitePermissions, GrantPermissions,
-	Permissions, StaffPermissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, InstanceActivityActions, ProblemCodes, ConditionCombinators, ConditionAttributes, ConditionOperators,
+	Permissions, StaffPermissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, InstanceActivityActions, ProblemCodes, ProblemStatuses, ConditionCombinators, ConditionAttributes, ConditionOperators,
 	AttentionReportKinds, AttentionWebhookKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits, ExternalDeprecations, ExternalIdempotent,
 	StaffRateLimits, SiteLinks, APILinks,

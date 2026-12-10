@@ -142,6 +142,12 @@ export const $lib = createTypeSpecLibrary({
         default: '@grantedWith is only for a member of a @grantable enum',
       },
     },
+    'status-outside-catalog': {
+      severity: 'error',
+      messages: {
+        default: '@status is only for a member of a @problemStatuses enum',
+      },
+    },
     'effect-send-scope': {
       severity: 'error',
       messages: {
@@ -271,6 +277,7 @@ const extensions = {
   grantable: 'x-grant-permissions',
   rateLimited: 'x-rate-limit',
   sunset: 'x-sunset',
+  problemStatuses: 'x-statuses',
 } as const
 
 type DecoratorName = keyof typeof extensions
@@ -538,6 +545,62 @@ function isSpreadCopy(member: EnumMember) {
   return member.node?.parent !== member.enum.node
 }
 
+/** The @problemStatuses enums, the status of each member that carries @status, and the generic ones. */
+const problemStatusesKey = Symbol('sphericon.problemStatuses')
+const statusKey = Symbol('sphericon.status')
+const genericKey = Symbol('sphericon.generic')
+
+/**
+ * `@problemStatuses`: the problem code enum. Its `x-statuses` lists each member that carries
+ * `@status`, in order, with its status and `generic: true` where it is also marked `@generic`.
+ * Written here, as `@grantable` does, so the copy versioning makes of the enum carries it too.
+ */
+function $problemStatuses(context: DecoratorContext, target: Enum) {
+  const { program } = context
+  program.stateSet(problemStatusesKey).add(target)
+  const statuses = program.stateMap(statusKey)
+  const generic = program.stateSet(genericKey)
+  const rows = [...target.members.values()].flatMap((member) => {
+    const status: number | undefined = statuses.get(member)
+    if (status === undefined) {
+      return []
+    }
+    const code = toJson(program, member.value ?? member.name)
+    return [generic.has(member) ? { code, status, generic: true } : { code, status }]
+  })
+  declare(context, target, { decorator: 'problemStatuses', value: rows })
+}
+
+/** `@status`: the HTTP status a problem code answers with. */
+function $status(context: DecoratorContext, target: EnumMember, status: number) {
+  const statuses = context.program.stateMap(statusKey)
+  if (statuses.has(target)) {
+    report(context.program, {
+      code: 'declared-twice',
+      format: { decorator: 'status' },
+      target: context.decoratorTarget,
+    })
+    return
+  }
+  statuses.set(target, status)
+}
+
+/** `@generic`: the code a problem answers its status with when a refusal names none. */
+function $generic(context: DecoratorContext, target: EnumMember) {
+  context.program.stateSet(genericKey).add(target)
+}
+
+/** Refuses a @status outside a @problemStatuses enum. */
+function checkStatus(program: Program) {
+  const catalogs = program.stateSet(problemStatusesKey)
+  for (const [member] of program.stateMap(statusKey)) {
+    if (member.kind !== 'EnumMember' || catalogs.has(member.enum) || isSpreadCopy(member)) {
+      continue
+    }
+    report(program, { code: 'status-outside-catalog', target: member })
+  }
+}
+
 /** A rule of `@everyOperationDeclares`: what every operation of a surface declares. */
 type Rule =
   | 'effect'
@@ -635,6 +698,9 @@ export const $decorators = {
     sunset: $sunset,
     grantable: $grantable,
     grantedWith: $grantedWith,
+    problemStatuses: $problemStatuses,
+    status: $status,
+    generic: $generic,
     everyOperationDeclares: $everyOperationDeclares,
     closedRequestBodies: $closedRequestBodies,
     openMap: $openMap,
@@ -1245,6 +1311,7 @@ function checkOpenFigures(program: Program) {
 
 export function $onValidate(program: Program) {
   checkGrantedWith(program)
+  checkStatus(program)
   checkSunsets(program)
   checkRawExtensions(program)
   checkDescriptions(program)
