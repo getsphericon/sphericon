@@ -180,6 +180,7 @@ export function ConsoleLoginPage() {
                       <field.OneTimeCodeField
                         key={codeInputKey}
                         label={t(($) => $.console.login.codeLabel)}
+                        hideLabel
                         gap="xs"
                         onComplete={() => void submitForm(codeForm)}
                         inputRef={firstDigit}

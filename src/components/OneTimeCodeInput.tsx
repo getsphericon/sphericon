@@ -17,6 +17,7 @@ const order: ('label' | 'input' | 'error' | 'description')[] = [
 
 interface Props {
   label: string
+  hideLabel?: boolean
   value?: string
   onChange: (value: string) => void
   onComplete?: (value: string) => void
@@ -34,6 +35,7 @@ interface Props {
 // first box, which also takes a pasted or autofilled code whole.
 export function OneTimeCodeInput({
   label,
+  hideLabel,
   value = '',
   onChange,
   onComplete,
@@ -84,7 +86,7 @@ export function OneTimeCodeInput({
   return (
     <Input.Wrapper
       onBlur={onBlur}
-      label={label}
+      label={hideLabel ? null : label}
       id={`${id}-1`}
       description={toggle}
       inputWrapperOrder={order}
@@ -104,7 +106,7 @@ export function OneTimeCodeInput({
         error={Boolean(error)}
         getInputProps={(index) =>
           index === 0
-            ? { 'aria-label': undefined, 'data-autofocus': dataAutofocus }
+            ? { 'aria-label': hideLabel ? label : undefined, 'data-autofocus': dataAutofocus }
             : { 'aria-label': t(($) => $.oneTimeCode.digit, { n: index + 1 }) }
         }
       />
