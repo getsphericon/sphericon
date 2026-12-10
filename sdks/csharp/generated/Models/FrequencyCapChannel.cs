@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>The Channel it counts on</summary>
+    /// <summary>A Channel a Frequency cap counts marketing messages on (ADR 0137)</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum FrequencyCapChannel
     {

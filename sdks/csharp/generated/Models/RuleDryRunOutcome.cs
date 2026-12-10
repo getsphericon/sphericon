@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Whether the Rule would fire and, if not, why</summary>
+    /// <summary>Whether a stored Event would fire a Rule, and if not, why</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum RuleDryRunOutcome
     {

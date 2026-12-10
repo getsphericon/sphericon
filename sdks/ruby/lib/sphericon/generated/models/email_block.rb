@@ -5,6 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
+      # One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,`{ id, type, props, content, children }`, which the server checks against the schema of the Emailblocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocksin order, BlockNote's `Block[]` stored as the editor gives it.
       class EmailBlock
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel

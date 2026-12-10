@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Every year, or once
+ * How often a date comes: `yearly` on each anniversary, from the year after the date&apos;s own;`once` on the date itself. The birthday is always past, so it is only yearly.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum DateRecurrence implements ValuedEnum {

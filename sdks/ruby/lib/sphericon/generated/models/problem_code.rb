@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Why the request was refused: one value of the error catalog, on every problem
+      # The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond theHTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`the catalog only grows: a client treats a value it does not know as the generic code of theproblem's status.
       ProblemCode = {
         Invalid_request: "invalid_request",
         Invalid_reference: "invalid_reference",

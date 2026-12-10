@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # What the finding is
+      # What a lint finding is about (ADR 0040)
       LintCode = {
         Invalid_content: "invalid_content",
         Missing_alt: "missing_alt",

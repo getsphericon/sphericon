@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # The door the contact came through
+      # How the contact first came to exist
       ContactExportSource = {
         Manual: "manual",
         Api: "api",

@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Whether a confirmation email is on its way or the address is confirmed already
+      # What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
       ConfirmationRequestStatus = {
         Accepted: "accepted",
         Confirmed: "confirmed"

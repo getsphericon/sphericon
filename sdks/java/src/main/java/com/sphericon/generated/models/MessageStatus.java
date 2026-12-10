@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Where the message is in its delivery
+ * Where a Message is in its delivery. Open: a client accepts a value it does not know.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum MessageStatus implements ValuedEnum {

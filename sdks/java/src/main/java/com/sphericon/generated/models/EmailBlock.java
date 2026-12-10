@@ -10,6 +10,9 @@ import com.microsoft.kiota.store.BackingStoreFactorySingleton;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+/**
+ * One Email block of a message&apos;s document (ADR 0218): an object as the editor (BlockNote) stores it,`{ id, type, props, content, children }`, which the server checks against the schema of the Emailblocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocksin order, BlockNote&apos;s `Block[]` stored as the editor gives it.
+ */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class EmailBlock implements AdditionalDataHolder, BackedModel, Parsable {
     /**

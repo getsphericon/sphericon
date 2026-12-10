@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Whether the state is one of the states, or none of them
+ * Whether a Contact&apos;s Channel state is one of the states named, or none of them
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ChannelStateOperator implements ValuedEnum {

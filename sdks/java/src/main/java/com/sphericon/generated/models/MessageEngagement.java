@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Whether the message was opened or clicked
+ * What a test of an Enrollment&apos;s own message asks of it: that it was opened (an email Step&apos;smessage only) or clicked
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum MessageEngagement implements ValuedEnum {

@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Whether the person agreed to have their opens and clicks tracked, or refused</summary>
+    /// <summary>Whether a Destination agreed to have its opens and clicks tracked (ADR 0120)</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum EngagementTrackingState
     {

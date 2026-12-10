@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>How it ended; a skipped Action is an expected outcome, not an error</summary>
+    /// <summary>How one Action of a Firing ended</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum RuleActionStatus
     {

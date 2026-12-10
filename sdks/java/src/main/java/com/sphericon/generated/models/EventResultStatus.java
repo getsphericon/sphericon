@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * `accepted` when the Event was published; `failed` when it was refused
+ * Outcome of one Event of a request
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum EventResultStatus implements ValuedEnum {

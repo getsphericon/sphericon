@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Lifecycle status. Broadcasts created here are always drafts.</summary>
+    /// <summary>Broadcast lifecycle status</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum BroadcastStatus
     {

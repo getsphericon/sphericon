@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Delivery channel
+ * Delivery channel an integration belongs to
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum IntegrationChannel implements ValuedEnum {

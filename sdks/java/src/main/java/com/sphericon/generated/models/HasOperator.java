@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Has it or does not
+ * Whether a Contact has a Tag
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum HasOperator implements ValuedEnum {

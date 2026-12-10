@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Whether the Rule would fire and, if not, why
+      # Whether a stored Event would fire a Rule, and if not, why
       RuleDryRunOutcome = {
         Would_fire: "would_fire",
         Not_triggered: "not_triggered",

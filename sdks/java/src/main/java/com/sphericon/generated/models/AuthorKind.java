@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * What wrote it
+ * What wrote a change to an authored object (ADR 0132)
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum AuthorKind implements ValuedEnum {

@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Value type: inferred from the first value, changed by an owner or admin
+ * A Custom field&apos;s value type
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum CustomFieldType implements ValuedEnum {

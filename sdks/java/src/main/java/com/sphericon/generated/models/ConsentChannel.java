@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * The Channel the confirmation is on
+ * A Channel a destination can opt out on or confirm on
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ConsentChannel implements ValuedEnum {

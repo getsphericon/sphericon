@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>`accepted` when the Event was published; `failed` when it was refused</summary>
+    /// <summary>Outcome of one Event of a request</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum EventResultStatus
     {

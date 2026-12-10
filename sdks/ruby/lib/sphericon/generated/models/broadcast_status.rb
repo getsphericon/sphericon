@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Lifecycle status. Broadcasts created here are always drafts.
+      # Broadcast lifecycle status
       BroadcastStatus = {
         Draft: "draft",
         Scheduled: "scheduled",

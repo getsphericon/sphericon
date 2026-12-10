@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>What SES does with a send while its MX record fails</summary>
+    /// <summary>What SES does with a send while the custom MAIL FROM domain&apos;s MX record fails</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum MxFailureBehavior
     {

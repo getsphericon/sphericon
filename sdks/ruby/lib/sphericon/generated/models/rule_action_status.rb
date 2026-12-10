@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # How it ended; a skipped Action is an expected outcome, not an error
+      # How one Action of a Firing ended
       RuleActionStatus = {
         Succeeded: "succeeded",
         Failed: "failed",
