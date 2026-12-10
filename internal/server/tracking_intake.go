@@ -52,7 +52,8 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 	ctx, observation := trackingintake.Observe(req.Context, len(items))
 	req.SetContext(ctx)
 	response, err := next(req)
-	batch, _ := response.Type.(*externalapi.RecordEventsResult)
+	// The handler answers the result wrapped with the headers the contract declares on it (ADR 0222).
+	batch, _ := response.Type.(*externalapi.RecordEventsResultHeaders)
 	for i, row := range rows {
 		result := events.AttemptResult{Outcome: "accepted", Verification: observation.Verification, ContactID: observation.Items[i].ContactID}
 		switch {
@@ -61,8 +62,8 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 			if shown, ok := validation.Shown(err); ok {
 				result.Reason = shown
 			}
-		case batch != nil && i < len(batch.Results) && batch.Results[i].Status == externalapi.EventResultStatusFailed:
-			result.Outcome, result.Reason = "rejected", batch.Results[i].Error.Value.Detail.Or("Tracking item failed")
+		case batch != nil && i < len(batch.Response.Results) && batch.Response.Results[i].Status == externalapi.EventResultStatusFailed:
+			result.Outcome, result.Reason = "rejected", batch.Response.Results[i].Error.Value.Detail.Or("Tracking item failed")
 		case observation.Items[i].Duplicate:
 			result.Outcome = "duplicate"
 		}
