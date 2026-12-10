@@ -62,7 +62,7 @@ class WebhooksItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer's `ETag` is its Revision
      * @param WebhooksItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<WebhookResource|null>
      * @throws Exception
@@ -76,14 +76,14 @@ class WebhooksItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource
+     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateWebhookInput $body Request body for updating a webhook endpoint
-     * @param WebhooksItemRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WebhooksItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<WebhookResource|null>
      * @throws Exception
     */
-    public function put(UpdateWebhookInput $body, ?WebhooksItemRequestBuilderPutRequestConfiguration $requestConfiguration = null): Promise {
-        $requestInfo = $this->toPutRequestInformation($body, $requestConfiguration);
+    public function patch(UpdateWebhookInput $body, ?WebhooksItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
@@ -109,7 +109,7 @@ class WebhooksItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer's `ETag` is its Revision
      * @param WebhooksItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -127,22 +127,22 @@ class WebhooksItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource
+     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateWebhookInput $body Request body for updating a webhook endpoint
-     * @param WebhooksItemRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param WebhooksItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toPutRequestInformation(UpdateWebhookInput $body, ?WebhooksItemRequestBuilderPutRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toPatchRequestInformation(UpdateWebhookInput $body, ?WebhooksItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
-        $requestInfo->httpMethod = HttpMethod::PUT;
+        $requestInfo->httpMethod = HttpMethod::PATCH;
         if ($requestConfiguration !== null) {
             $requestInfo->addHeaders($requestConfiguration->headers);
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/json");
-        $requestInfo->setContentFromParsable($this->requestAdapter, "application/json", $body);
+        $requestInfo->setContentFromParsable($this->requestAdapter, "application/merge-patch+json", $body);
         return $requestInfo;
     }
 

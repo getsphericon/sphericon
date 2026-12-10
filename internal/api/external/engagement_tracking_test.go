@@ -69,9 +69,10 @@ func TestARefusalOfTrackingRecordedThroughTheAPIIsTheContactsConsent(t *testing.
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
 
-	recorded, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, time.Time{}))
+	recordedAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, time.Time{}), externalapi.EngagementTrackingCreateParams{})
 
 	require.NoError(t, err)
+	recorded := recordedAnswer.Response
 	assert.Equal(t, externalapi.EngagementTrackingOutcomeApplied, recorded.Outcome)
 	read := emailTracking(t, c, fixtures.ContactAliceID)
 	assert.Equal(t, fixtures.ContactAliceEmail, read.Destination)
@@ -101,12 +102,14 @@ func TestADestinationWithNoConsentReadsAsTheDefault(t *testing.T) {
 func TestAGrantOverARefusalIsAConflictAndARefusalOverAGrantApplies(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
-	granted, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt))
+	grantedAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
+	granted := grantedAnswer.Response
 
-	denied, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, trackingAt.Add(time.Hour)))
+	deniedAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, trackingAt.Add(time.Hour)), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	_, regrant := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt.Add(2*time.Hour)))
+	denied := deniedAnswer.Response
+	_, regrant := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt.Add(2*time.Hour)), externalapi.EngagementTrackingCreateParams{})
 
 	assert.Equal(t, externalapi.EngagementTrackingReadingGranted, granted.Consent.State)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, denied.Consent.State)
@@ -121,12 +124,13 @@ func TestAGrantOverARefusalIsAConflictAndARefusalOverAGrantApplies(t *testing.T)
 func TestAnObservationOlderThanTheStandingOneChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
-	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt))
+	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 
-	late, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, trackingAt.Add(-time.Hour)))
+	lateAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, trackingAt.Add(-time.Hour)), externalapi.EngagementTrackingCreateParams{})
 
 	require.NoError(t, err)
+	late := lateAnswer.Response
 	assert.Equal(t, externalapi.EngagementTrackingOutcomeSuperseded, late.Outcome)
 	assert.Equal(t, externalapi.EngagementTrackingReadingGranted, late.Consent.State)
 	read := emailTracking(t, c, fixtures.ContactAliceID)
@@ -144,11 +148,12 @@ func TestAGrantAndARefusalOfTheSameMomentLeaveTheRefusal(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
 
-	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt))
+	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	tie, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, trackingAt))
+	tieAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	_, regrant := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt))
+	tie := tieAnswer.Response
+	_, regrant := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt), externalapi.EngagementTrackingCreateParams{})
 
 	assert.Equal(t, externalapi.EngagementTrackingOutcomeApplied, tie.Outcome)
 	testhelper.ExternalRefusal(t, regrant, http.StatusConflict)
@@ -166,12 +171,12 @@ func TestAnObservationIsRefusedForABadDestinationInTheFutureOrWithoutContactsWri
 	future := trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, time.Now().Add(24*time.Hour))
 	reader := env.ExternalScoped(t, apitokens.ScopeContactsRead)
 
-	_, sms := c.EngagementTrackingCreate(t.Context(), onSMS)
-	_, later := c.EngagementTrackingCreate(t.Context(), future)
-	_, unscoped := reader.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, time.Time{}))
+	_, sms := c.EngagementTrackingCreate(t.Context(), onSMS, externalapi.EngagementTrackingCreateParams{})
+	_, later := c.EngagementTrackingCreate(t.Context(), future, externalapi.EngagementTrackingCreateParams{})
+	_, unscoped := reader.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, time.Time{}), externalapi.EngagementTrackingCreateParams{})
 
-	testhelper.ExternalRefusal(t, sms, http.StatusUnprocessableEntity)
-	testhelper.ExternalRefusal(t, later, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, sms, http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, later, http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, unscoped, http.StatusForbidden)
 	read := emailTracking(t, c, fixtures.ContactAliceID)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDefault, read.State)
@@ -189,7 +194,7 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsItems(t *testing.T) {
 	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
 		{Email: externalapi.NewOptNilEmailAddress("tracking-no@example.com"), EngagementTracking: refusal},
 		{Phone: externalapi.NewOptNilString("+14155550832"), EngagementTracking: refusal},
-	}})
+	}}, externalapi.ContactsBatchUpsertParams{})
 
 	require.NoError(t, err)
 	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
@@ -204,14 +209,14 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsItems(t *testing.T) {
 // again and reads its consent.
 func recordedThenRecreated(t *testing.T, c *externalapi.Client, address string, state externalapi.EngagementTrackingState) externalapi.EngagementTrackingReading {
 	t.Helper()
-	first, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address))})
+	first, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address))}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	_, err = c.EngagementTrackingCreate(t.Context(), trackingOf(address, state, trackingAt))
+	_, err = c.EngagementTrackingCreate(t.Context(), trackingOf(address, state, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.ID}))
-	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address))})
+	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID}))
+	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address))}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	return emailTracking(t, c, int64(again.ID)).State
+	return emailTracking(t, c, int64(again.Response.ID)).State
 }
 
 // Erasure keeps a refusal, so an address imported again is still not tracked, and drops a grant,
@@ -234,19 +239,20 @@ func TestARefusalAfterErasureIsNotSupersededByTheErasedGrant(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead, apitokens.ScopeContactsErase)
 	address := "tracking-erased-grant@example.com"
-	first, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address))})
+	first, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address))}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	_, err = c.EngagementTrackingCreate(t.Context(), trackingOf(address, externalapi.EngagementTrackingStateGranted, trackingAt))
+	_, err = c.EngagementTrackingCreate(t.Context(), trackingOf(address, externalapi.EngagementTrackingStateGranted, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 	_, err = c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Destination: address, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
-	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.ID}))
+	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID}))
 
-	refused, err := c.EngagementTrackingCreate(t.Context(), trackingOf(address, externalapi.EngagementTrackingStateDenied, trackingAt.Add(-time.Hour)))
+	refusedAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(address, externalapi.EngagementTrackingStateDenied, trackingAt.Add(-time.Hour)), externalapi.EngagementTrackingCreateParams{})
 
 	require.NoError(t, err)
+	refused := refusedAnswer.Response
 	assert.Equal(t, externalapi.EngagementTrackingOutcomeApplied, refused.Outcome)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, refused.Consent.State)
 }
@@ -256,12 +262,13 @@ func TestARefusalAfterErasureIsNotSupersededByTheErasedGrant(t *testing.T) {
 func TestARepeatedObservationRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
-	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt))
+	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 
-	again, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt))
+	againAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt), externalapi.EngagementTrackingCreateParams{})
 
 	require.NoError(t, err)
+	again := againAnswer.Response
 	assert.Equal(t, externalapi.EngagementTrackingOutcomeApplied, again.Outcome)
 	history := activity(t, env, fixtures.ContactAliceID, systemevent.ContactConsentSuperseded)
 	assert.Empty(t, history)
@@ -275,13 +282,15 @@ func TestARepeatedObservationRecordsNothing(t *testing.T) {
 func TestAnOlderObservationOfTheStandingStateOnlyJoinsTheHistory(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
-	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt))
+	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 
-	late, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt.Add(-time.Hour)))
+	lateAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt.Add(-time.Hour)), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	replayed, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt.Add(-time.Hour)))
+	late := lateAnswer.Response
+	replayedAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateGranted, trackingAt.Add(-time.Hour)), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
+	replayed := replayedAnswer.Response
 
 	assert.Equal(t, externalapi.EngagementTrackingOutcomeSuperseded, late.Outcome)
 	assert.Equal(t, externalapi.EngagementTrackingOutcomeSuperseded, replayed.Outcome)
@@ -307,9 +316,9 @@ func TestErasureReachesTheTrackingEventsOfAnAddressRecordedBeforeItsContact(t *t
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead, apitokens.ScopeContactsErase)
 	refusing, granting := "tracking-early-no@example.com", "tracking-early-yes@example.com"
-	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(refusing, externalapi.EngagementTrackingStateDenied, trackingAt))
+	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(refusing, externalapi.EngagementTrackingStateDenied, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	_, err = c.EngagementTrackingCreate(t.Context(), trackingOf(granting, externalapi.EngagementTrackingStateGranted, trackingAt))
+	_, err = c.EngagementTrackingCreate(t.Context(), trackingOf(granting, externalapi.EngagementTrackingStateGranted, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 	refusalEvents := eventsOfAddress(t, env, refusing)
 	refusalActions := lo.Map(refusalEvents, func(e siteapi.SiteEventResource, _ int) string { return e.Action })
@@ -317,13 +326,13 @@ func TestErasureReachesTheTrackingEventsOfAnAddressRecordedBeforeItsContact(t *t
 	grantEvents := eventsOfAddress(t, env, granting)
 	grantActions := lo.Map(grantEvents, func(e siteapi.SiteEventResource, _ int) string { return e.Action })
 	assert.Equal(t, []string{systemevent.EmailEngagementTrackingGranted}, grantActions)
-	_, err = c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(refusing))})
+	_, err = c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(refusing))}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	_, err = c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(granting))})
+	_, err = c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(granting))}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	require.NoError(t, c.ContactsEraseBy(t.Context(), externalapi.ContactsEraseByParams{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(refusing))}))
-	require.NoError(t, c.ContactsEraseBy(t.Context(), externalapi.ContactsEraseByParams{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(granting))}))
+	require.NoError(t, c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(refusing))}, externalapi.ContactErasuresCreateParams{}))
+	require.NoError(t, c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(granting))}, externalapi.ContactErasuresCreateParams{}))
 
 	refusalEventsAfter := eventsOfAddress(t, env, refusing)
 	assert.Empty(t, refusalEventsAfter)
@@ -336,9 +345,10 @@ func TestARefusalDatedInTheFutureAppliesAsOfNow(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
 
-	refused, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, time.Now().Add(time.Hour)))
+	refusedAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, time.Now().Add(time.Hour)), externalapi.EngagementTrackingCreateParams{})
 
 	require.NoError(t, err)
+	refused := refusedAnswer.Response
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, refused.Consent.State)
 	denied := activity(t, env, fixtures.ContactAliceID, systemevent.EmailEngagementTrackingDenied)
 	deniedEmails := lo.Map(denied, func(e siteapi.SiteEventResource, _ int) string { return e.Email.Value })
@@ -350,7 +360,7 @@ func TestARefusalDatedInTheFutureAppliesAsOfNow(t *testing.T) {
 func TestABatchItemGrantingOverARefusalFails(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
-	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, trackingAt))
+	_, err := c.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 	grant := externalapi.NewOptContactEngagementTrackingInput(externalapi.ContactEngagementTrackingInput{
 		Email: externalapi.NewOptEngagementTrackingObservationInput(externalapi.EngagementTrackingObservationInput{State: externalapi.EngagementTrackingStateGranted}),
@@ -358,7 +368,7 @@ func TestABatchItemGrantingOverARefusalFails(t *testing.T) {
 
 	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
 		{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail), EngagementTracking: grant},
-	}})
+	}}, externalapi.ContactsBatchUpsertParams{})
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, out.Results[0].Status)

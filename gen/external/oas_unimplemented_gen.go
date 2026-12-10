@@ -33,6 +33,8 @@ func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEn
 
 // AuthMeGet implements Auth_meGet operation.
 //
+// Read the API token the call is made with: its name, scopes and when it was last used.
+//
 // GET /auth/me
 func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *ApiTokenInfo, _ error) {
 	return r, ht.ErrNotImplemented
@@ -40,29 +42,48 @@ func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *ApiTokenInfo, _ e
 
 // AuthTokensBootstrap implements Auth_tokensBootstrap operation.
 //
+// Create the first API token of a Workspace from its one-time bootstrap token, without any other
+// credential.
+//
 // POST /auth/tokens/bootstrap
-func (UnimplementedHandler) AuthTokensBootstrap(ctx context.Context, req *CreateApiTokenInput, params AuthTokensBootstrapParams) (r *CreateApiTokenResponse, _ error) {
+func (UnimplementedHandler) AuthTokensBootstrap(ctx context.Context, req *CreateApiTokenInput, params AuthTokensBootstrapParams) (r *CreateApiTokenResponseHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // AuthTokensCreate implements Auth_tokensCreate operation.
 //
+// Create an API token for the Workspace; its secret is shown once, in this answer.
+//
 // POST /auth/tokens
-func (UnimplementedHandler) AuthTokensCreate(ctx context.Context, req *CreateApiTokenInput) (r *CreateApiTokenResponse, _ error) {
+func (UnimplementedHandler) AuthTokensCreate(ctx context.Context, req *CreateApiTokenInput, params AuthTokensCreateParams) (r *CreateApiTokenResponseHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // AuthTokensDelete implements Auth_tokensDelete operation.
+//
+// Revoke and delete an API token of the Workspace by id.
 //
 // DELETE /auth/tokens/{id}
 func (UnimplementedHandler) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error {
 	return ht.ErrNotImplemented
 }
 
+// AuthTokensGet implements Auth_tokensGet operation.
+//
+// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
+// its secret.
+//
+// GET /auth/tokens/{id}
+func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (r *ApiTokenInfo, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AuthTokensList implements Auth_tokensList operation.
 //
+// List the Workspace's API tokens, newest first, a page at a time.
+//
 // GET /auth/tokens
-func (UnimplementedHandler) AuthTokensList(ctx context.Context) (r *ApiTokenListResponse, _ error) {
+func (UnimplementedHandler) AuthTokensList(ctx context.Context, params AuthTokensListParams) (r *ApiTokenList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -73,7 +94,7 @@ func (UnimplementedHandler) AuthTokensList(ctx context.Context) (r *ApiTokenList
 // an active rule enrolls contacts in it (`usedBy` names them).
 //
 // POST /automations/{id}/archive
-func (UnimplementedHandler) AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (r *AutomationResource, _ error) {
+func (UnimplementedHandler) AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -82,7 +103,7 @@ func (UnimplementedHandler) AutomationsArchive(ctx context.Context, params Autom
 // Create a resource.
 //
 // POST /automations
-func (UnimplementedHandler) AutomationsCreate(ctx context.Context, req *CreateAutomationInput) (r *AutomationResource, _ error) {
+func (UnimplementedHandler) AutomationsCreate(ctx context.Context, req *CreateAutomationInput, params AutomationsCreateParams) (r *AutomationResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -92,7 +113,7 @@ func (UnimplementedHandler) AutomationsCreate(ctx context.Context, req *CreateAu
 // Needs the automations:write scope.
 //
 // POST /automations/{id}/deactivate
-func (UnimplementedHandler) AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (r *AutomationResource, _ error) {
+func (UnimplementedHandler) AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -107,34 +128,35 @@ func (UnimplementedHandler) AutomationsDryRunHttpStep(ctx context.Context, req *
 
 // AutomationsGet implements Automations_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /automations/{id}
-func (UnimplementedHandler) AutomationsGet(ctx context.Context, params AutomationsGetParams) (r *AutomationResource, _ error) {
+func (UnimplementedHandler) AutomationsGet(ctx context.Context, params AutomationsGetParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // AutomationsList implements Automations_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /automations
-func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationsListOK, _ error) {
+func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // AutomationsPublish implements Automations_publish operation.
 //
-// Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
-// draft, the live version is resumed. 409 with neither, and 409 when any send step of the version
-// going live sends through an integration that cannot send (disabled, archived, of another channel, or
-// no default for the step's channel): a draft may name such an integration, only publishing it is
-// refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
-// email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set
-// only in the console, ADR 0156). Needs the automations:publish scope.
+// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
+// moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the
+// live version is resumed. 409 with neither, and 409 when any send step of the version going live
+// sends through an integration that cannot send (disabled, archived, of another channel, or no default
+// for the step's channel): a draft may name such an integration, only publishing it is refused. 409
+// for an archived automation too, and 409 postal_address_required when the version has an email send
+// step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the
+// console, ADR 0156). Needs the automations:publish scope.
 //
 // POST /automations/{id}/publish
-func (UnimplementedHandler) AutomationsPublish(ctx context.Context, req *RevisionInput, params AutomationsPublishParams) (r *AutomationResource, _ error) {
+func (UnimplementedHandler) AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -153,11 +175,11 @@ func (UnimplementedHandler) AutomationsReport(ctx context.Context, params Automa
 
 // AutomationsRevert implements Automations_revert operation.
 //
-// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
-// or when the automation is archived. Needs the automations:write scope.
+// Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
+// no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.
 //
 // POST /automations/{id}/revert
-func (UnimplementedHandler) AutomationsRevert(ctx context.Context, req *RevisionInput, params AutomationsRevertParams) (r *AutomationResource, _ error) {
+func (UnimplementedHandler) AutomationsRevert(ctx context.Context, params AutomationsRevertParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -179,7 +201,7 @@ func (UnimplementedHandler) AutomationsReview(ctx context.Context, params Automa
 // again.
 //
 // POST /automations/{id}/unarchive
-func (UnimplementedHandler) AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (r *AutomationResource, _ error) {
+func (UnimplementedHandler) AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -188,8 +210,8 @@ func (UnimplementedHandler) AutomationsUnarchive(ctx context.Context, params Aut
 // Update an automation: its name, and its definition written to the draft. 409 when the automation is
 // archived. Needs the automations:write scope.
 //
-// PUT /automations/{id}
-func (UnimplementedHandler) AutomationsUpdate(ctx context.Context, req *UpdateAutomationInput, params AutomationsUpdateParams) (r *AutomationResource, _ error) {
+// PATCH /automations/{id}
+func (UnimplementedHandler) AutomationsUpdate(ctx context.Context, req *UpdateAutomationInput, params AutomationsUpdateParams) (r *AutomationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -229,52 +251,23 @@ func (UnimplementedHandler) BroadcastsCancel(ctx context.Context, params Broadca
 	return r, ht.ErrNotImplemented
 }
 
-// BroadcastsEmailCreate implements BroadcastsEmail_create operation.
+// BroadcastsCreate implements Broadcasts_create operation.
 //
-// Create a draft email broadcast, which sends on email from then on.
+// Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it
+// sends on from then on.
 //
-// POST /broadcasts/email
-func (UnimplementedHandler) BroadcastsEmailCreate(ctx context.Context, req *CreateEmailBroadcastInput) (r *EmailBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BroadcastsEmailGet implements BroadcastsEmail_get operation.
-//
-// Read an email broadcast.
-//
-// GET /broadcasts/email/{id}
-func (UnimplementedHandler) BroadcastsEmailGet(ctx context.Context, params BroadcastsEmailGetParams) (r *EmailBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BroadcastsEmailTestSend implements BroadcastsEmail_testSend operation.
-//
-// Send a rendered preview of an email broadcast with sample merge data to the address given, through
-// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The
-// answer names the From address the preview went out from, and whether a Test inbox captured it.
-// Through an Agent connection without mcp:send, only to the email address of the User the Agent
-// connection acts for: another address is refused with 422 (ADR 0132).
-//
-// POST /broadcasts/email/{id}/test-send
-func (UnimplementedHandler) BroadcastsEmailTestSend(ctx context.Context, req *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) (r *TestSendEmailBroadcastResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BroadcastsEmailUpdate implements BroadcastsEmail_update operation.
-//
-// Update a draft email broadcast. An archived broadcast is a 409, and so is one past draft.
-//
-// PUT /broadcasts/email/{id}
-func (UnimplementedHandler) BroadcastsEmailUpdate(ctx context.Context, req *UpdateEmailBroadcastInput, params BroadcastsEmailUpdateParams) (r *EmailBroadcastResource, _ error) {
+// POST /broadcasts
+func (UnimplementedHandler) BroadcastsCreate(ctx context.Context, req *CreateBroadcastInput, params BroadcastsCreateParams) (r *BroadcastResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // BroadcastsGet implements Broadcasts_get operation.
 //
-// Read a broadcast of any Channel as its summary; its Channel's own read answers its content.
+// Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its
+// Revision.
 //
 // GET /broadcasts/{id}
-func (UnimplementedHandler) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (r *BroadcastSummary, _ error) {
+func (UnimplementedHandler) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (r *BroadcastsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -283,7 +276,7 @@ func (UnimplementedHandler) BroadcastsGet(ctx context.Context, params Broadcasts
 // List the broadcasts of every Channel, each as its summary.
 //
 // GET /broadcasts
-func (UnimplementedHandler) BroadcastsList(ctx context.Context, params BroadcastsListParams) (r *BroadcastsListOK, _ error) {
+func (UnimplementedHandler) BroadcastsList(ctx context.Context, params BroadcastsListParams) (r *BroadcastList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -311,7 +304,8 @@ func (UnimplementedHandler) BroadcastsReview(ctx context.Context, params Broadca
 
 // BroadcastsSchedule implements Broadcasts_schedule operation.
 //
-// Schedule a draft or scheduled broadcast to send to its audience at a future time. The answer carries
+// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
+// `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
 // `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's
 // condition: recipients are resolved at send time from that copy, so a later edit of the segment
 // changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the
@@ -328,77 +322,25 @@ func (UnimplementedHandler) BroadcastsSchedule(ctx context.Context, req *Schedul
 
 // BroadcastsSetSegment implements Broadcasts_setSegment operation.
 //
-// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived
-// broadcast is a 409.
+// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+// `If-Match`. An archived broadcast is a 409.
 //
-// PUT /broadcasts/{id}/segment
+// POST /broadcasts/{id}/segment
 func (UnimplementedHandler) BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (r *BroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// BroadcastsSmsCreate implements BroadcastsSms_create operation.
+// BroadcastsTestSend implements Broadcasts_testSend operation.
 //
-// Create a draft SMS broadcast, which sends on SMS from then on.
+// Send a rendered preview of a broadcast with sample merge data to the address or phone number given,
+// through the broadcast's Integration. Never sends to the audience, and leaves no message and no
+// figure. Email answers the From address the preview went out from, and whether a Test inbox captured
+// it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only
+// to the email address of the User the Agent connection acts for: another address, and any phone
+// number, is refused with 422 (ADR 0132).
 //
-// POST /broadcasts/sms
-func (UnimplementedHandler) BroadcastsSmsCreate(ctx context.Context, req *CreateSmsBroadcastInput) (r *SmsBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BroadcastsSmsGet implements BroadcastsSms_get operation.
-//
-// Read an SMS broadcast.
-//
-// GET /broadcasts/sms/{id}
-func (UnimplementedHandler) BroadcastsSmsGet(ctx context.Context, params BroadcastsSmsGetParams) (r *SmsBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BroadcastsSmsTestSend implements BroadcastsSms_testSend operation.
-//
-// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
-// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
-// Through an Agent connection without mcp:send it is refused with 422: such an Agent connection sends
-// a Test send only to the email address of the User it acts for, never to a phone (ADR 0132).
-//
-// POST /broadcasts/sms/{id}/test-send
-func (UnimplementedHandler) BroadcastsSmsTestSend(ctx context.Context, req *TestSendSmsBroadcastInput, params BroadcastsSmsTestSendParams) error {
-	return ht.ErrNotImplemented
-}
-
-// BroadcastsSmsUpdate implements BroadcastsSms_update operation.
-//
-// Update a draft SMS broadcast. An archived broadcast is a 409, and so is one past draft.
-//
-// PUT /broadcasts/sms/{id}
-func (UnimplementedHandler) BroadcastsSmsUpdate(ctx context.Context, req *UpdateSmsBroadcastInput, params BroadcastsSmsUpdateParams) (r *SmsBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BroadcastsTelegramCreate implements BroadcastsTelegram_create operation.
-//
-// Create a draft Telegram broadcast, which sends on Telegram from then on.
-//
-// POST /broadcasts/telegram
-func (UnimplementedHandler) BroadcastsTelegramCreate(ctx context.Context, req *CreateTelegramBroadcastInput) (r *TelegramBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BroadcastsTelegramGet implements BroadcastsTelegram_get operation.
-//
-// Read a Telegram broadcast.
-//
-// GET /broadcasts/telegram/{id}
-func (UnimplementedHandler) BroadcastsTelegramGet(ctx context.Context, params BroadcastsTelegramGetParams) (r *TelegramBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BroadcastsTelegramUpdate implements BroadcastsTelegram_update operation.
-//
-// Update a draft Telegram broadcast. An archived broadcast is a 409, and so is one past draft.
-//
-// PUT /broadcasts/telegram/{id}
-func (UnimplementedHandler) BroadcastsTelegramUpdate(ctx context.Context, req *UpdateTelegramBroadcastInput, params BroadcastsTelegramUpdateParams) (r *TelegramBroadcastResource, _ error) {
+// POST /broadcasts/{id}/test-send
+func (UnimplementedHandler) BroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params BroadcastsTestSendParams) (r BroadcastsTestSendRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -422,6 +364,18 @@ func (UnimplementedHandler) BroadcastsUnschedule(ctx context.Context, params Bro
 	return r, ht.ErrNotImplemented
 }
 
+// BroadcastsUpdate implements Broadcasts_update operation.
+//
+// Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+// and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires
+// `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new
+// Revision.
+//
+// PATCH /broadcasts/{id}
+func (UnimplementedHandler) BroadcastsUpdate(ctx context.Context, req *UpdateBroadcastInput, params BroadcastsUpdateParams) (r *BroadcastsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CapturedMessagesDelete implements CapturedMessages_delete operation.
 //
 // Delete one Captured message.
@@ -435,7 +389,7 @@ func (UnimplementedHandler) CapturedMessagesDelete(ctx context.Context, params C
 //
 // Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
 //
-// DELETE /captured-messages/all
+// DELETE /captured-messages
 func (UnimplementedHandler) CapturedMessagesDeleteAll(ctx context.Context) error {
 	return ht.ErrNotImplemented
 }
@@ -454,7 +408,7 @@ func (UnimplementedHandler) CapturedMessagesGet(ctx context.Context, params Capt
 // List the Captured messages, newest first, without their content (read one for it).
 //
 // GET /captured-messages
-func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (r *CapturedMessagesListOK, _ error) {
+func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (r *CapturedMessageList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -487,7 +441,26 @@ func (UnimplementedHandler) ConfirmationRequestsCreate(ctx context.Context, para
 // withdrew it changes nothing and is refused with a conflict.
 //
 // POST /confirmations
-func (UnimplementedHandler) ConfirmationsCreate(ctx context.Context, req *CreateConfirmationInput) (r *ConfirmationResource, _ error) {
+func (UnimplementedHandler) ConfirmationsCreate(ctx context.Context, req *CreateConfirmationInput, params ConfirmationsCreateParams) (r *ConfirmationResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConfirmationsGet implements Confirmations_get operation.
+//
+// Read a Confirmation by its id, the one a create answered.
+//
+// GET /confirmations/{id}
+func (UnimplementedHandler) ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (r *ConfirmationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConfirmationsList implements Confirmations_list operation.
+//
+// List the Confirmations, a page at a time. The list has no address filter: an address is looked up
+// with `POST /destinations/lookup`.
+//
+// GET /confirmations
+func (UnimplementedHandler) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (r *ConfirmationList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -510,6 +483,30 @@ func (UnimplementedHandler) ContactConsentsGet(ctx context.Context, params Conta
 	return r, ht.ErrNotImplemented
 }
 
+// ContactErasuresCreate implements ContactErasures_create operation.
+//
+// Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that never had a
+// contact) or by `visitorId` (an anonymous visitor and its events), exactly one of the three, named in
+// the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id apply. Requires the
+// contacts:erase scope.
+//
+// POST /contacts/erasures
+func (UnimplementedHandler) ContactErasuresCreate(ctx context.Context, req *ContactErasureInput, params ContactErasuresCreateParams) error {
+	return ht.ErrNotImplemented
+}
+
+// ContactExportsCreate implements ContactExports_create operation.
+//
+// Export everything held about one contact as a streamed JSON download: the contact, its custom
+// fields, tags, visitors, all events, its opt-outs (unsubscribes, suppressions, confirmations) and
+// delivery metadata. Rendered message bodies are not included. The body names the contact by exactly
+// one of `id` or `email`: no address is ever put in a URL (ADR 0222).
+//
+// POST /contacts/exports
+func (UnimplementedHandler) ContactExportsCreate(ctx context.Context, req *ContactExportInput, params ContactExportsCreateParams) (r ContactExportsCreateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ContactsBatchUpsert implements ContactsBatch_upsert operation.
 //
 // Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
@@ -518,7 +515,7 @@ func (UnimplementedHandler) ContactConsentsGet(ctx context.Context, params Conta
 // accepted.
 //
 // POST /contacts/batch
-func (UnimplementedHandler) ContactsBatchUpsert(ctx context.Context, req *UpsertContactsInput) (r *UpsertContactsResult, _ error) {
+func (UnimplementedHandler) ContactsBatchUpsert(ctx context.Context, req *UpsertContactsInput, params ContactsBatchUpsertParams) (r *UpsertContactsResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -527,7 +524,7 @@ func (UnimplementedHandler) ContactsBatchUpsert(ctx context.Context, req *Upsert
 // Create a resource.
 //
 // POST /contacts
-func (UnimplementedHandler) ContactsCreate(ctx context.Context, req *CreateContactInput) (r *ContactResource, _ error) {
+func (UnimplementedHandler) ContactsCreate(ctx context.Context, req *CreateContactInput, params ContactsCreateParams) (r *ContactResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -541,73 +538,65 @@ func (UnimplementedHandler) ContactsDelete(ctx context.Context, params ContactsD
 	return ht.ErrNotImplemented
 }
 
-// ContactsEraseBy implements Contacts_eraseBy operation.
-//
-// Erase by an identifier other than the contact id (GDPR Art. 17): by `email` (also anonymizes
-// delivery records to an address that never had a contact) or by `visitorId` (an anonymous visitor and
-// its events). Exactly one of the two. The same rules as deleting by id apply. Requires the
-// contacts:erase scope.
-//
-// DELETE /contacts/erase
-func (UnimplementedHandler) ContactsEraseBy(ctx context.Context, params ContactsEraseByParams) error {
-	return ht.ErrNotImplemented
-}
-
-// ContactsExport implements Contacts_export operation.
-//
-// Export everything held about one contact as a streamed JSON download: the contact, its custom
-// fields, tags, visitors, all events, its opt-outs (unsubscribes, suppressions, confirmations) and
-// delivery metadata. Rendered message bodies are not included. Identify the contact by exactly one of
-// `id` or `email`.
-//
-// POST /contacts/export
-func (UnimplementedHandler) ContactsExport(ctx context.Context, params ContactsExportParams) (r ContactsExportRes, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ContactsGet implements Contacts_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /contacts/{id}
-func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetParams) (r *ContactResource, _ error) {
+func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetParams) (r *ContactsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // ContactsList implements Contacts_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /contacts
-func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsListParams) (r *ContactsListOK, _ error) {
+func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsListParams) (r *ContactList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // ContactsUpdate implements Contacts_update operation.
 //
-// Update a resource.
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PUT /contacts/{id}
-func (UnimplementedHandler) ContactsUpdate(ctx context.Context, req *UpdateContactInput, params ContactsUpdateParams) (r *ContactResource, _ error) {
+// PATCH /contacts/{id}
+func (UnimplementedHandler) ContactsUpdate(ctx context.Context, req *UpdateContactInput, params ContactsUpdateParams) (r *ContactsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // CustomFieldsList implements CustomFields_list operation.
 //
-// List the workspace's custom field definitions.
+// List the workspace's custom field definitions, newest first, a page at a time.
 //
 // GET /custom-fields
-func (UnimplementedHandler) CustomFieldsList(ctx context.Context) (r *CustomFieldsListOK, _ error) {
+func (UnimplementedHandler) CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (r *CustomFieldList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // CustomFieldsUpdate implements CustomFields_update operation.
 //
-// Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled
-// broadcast tests the field with an operator the new type does not take (`usedBy` names them).
+// Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves
+// out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new
+// Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an
+// operator the new type does not take (`usedBy` names them).
 //
-// PUT /custom-fields/{id}
-func (UnimplementedHandler) CustomFieldsUpdate(ctx context.Context, req *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (r *CustomFieldResource, _ error) {
+// PATCH /custom-fields/{id}
+func (UnimplementedHandler) CustomFieldsUpdate(ctx context.Context, req *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (r *CustomFieldResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// DestinationsLookup implements Destinations_lookup operation.
+//
+// Look up the state of a Destination by its address, which travels in the body so that no personal
+// data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its Engagement tracking
+// consent in one answer. It works for an address no Contact holds, such as one suppressed before the
+// person signed up, and it answers the rows the send path reads. It only reads and takes no
+// `Idempotency-Key`.
+//
+// POST /destinations/lookup
+func (UnimplementedHandler) DestinationsLookup(ctx context.Context, req *LookupDestinationInput) (r *DestinationState, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -639,16 +628,18 @@ func (UnimplementedHandler) EmailSchemaGet(ctx context.Context) (r *EmailSchemaR
 
 // EmailsSend implements Emails_send operation.
 //
-// Send a transactional email. The referenced Template's current content is rendered with the supplied
-// variables at send time. Respects the workspace Suppression list (a suppressed destination returns
-// status `suppressed`) but not marketing Unsubscribe — transactional mail carries no sending source.
+// Send a transactional email and answer `202` with the Message it queued, which `GET /messages/{id}`
+// reads again as its delivery moves. The referenced Template's current content is rendered with the
+// supplied variables at send time. Respects the workspace Suppression list (a suppressed destination
+// answers a Message with status `skipped` and `skippedReason` `suppressed`) but not marketing
+// Unsubscribe — transactional mail carries no sending source.
 //
-// Supply an `Idempotency-Key` to make retries safe: a repeated key replays the original result without
+// Supply an `Idempotency-Key` to make retries safe: a repeated key replays the original answer without
 // sending a second email, a key whose first request is still in flight returns 409, and a key repeated
-// with a different request (another template, destination, variables or tracking) returns 422.
+// with a different body returns 422.
 //
 // POST /emails
-func (UnimplementedHandler) EmailsSend(ctx context.Context, req *SendTransactionalEmailInput, params EmailsSendParams) (r *SendTransactionalEmailResponse, _ error) {
+func (UnimplementedHandler) EmailsSend(ctx context.Context, req *SendTransactionalEmailInput, params EmailsSendParams) (r *MessageResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -662,7 +653,26 @@ func (UnimplementedHandler) EmailsSend(ctx context.Context, req *SendTransaction
 // nothing and is answered as `superseded`; of two of the same moment the refusal wins.
 //
 // POST /engagement-tracking-consents
-func (UnimplementedHandler) EngagementTrackingCreate(ctx context.Context, req *RecordEngagementTrackingInput) (r *EngagementTrackingObservationResult, _ error) {
+func (UnimplementedHandler) EngagementTrackingCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingCreateParams) (r *RecordedEngagementTrackingConsentHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EngagementTrackingGet implements EngagementTracking_get operation.
+//
+// Read an Engagement tracking consent by its id, the one a create answered.
+//
+// GET /engagement-tracking-consents/{id}
+func (UnimplementedHandler) EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (r *EngagementTrackingConsentResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EngagementTrackingList implements EngagementTracking_list operation.
+//
+// List the Engagement tracking consents that are recorded, a page at a time. The list has no address
+// filter: an address is looked up with `POST /destinations/lookup`.
+//
+// GET /engagement-tracking-consents
+func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (r *EngagementTrackingConsentList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -680,7 +690,7 @@ func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params Enrollmen
 // List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 //
 // GET /automations/{automationId}/enrollments
-func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (r *EnrollmentsListOK, _ error) {
+func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (r *EnrollmentList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -689,26 +699,20 @@ func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params Enrollme
 // List unique event actions.
 //
 // GET /events/actions
-func (UnimplementedHandler) EventActionsList(ctx context.Context, params EventActionsListParams) (r *EventActionsListOK, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// EventsBatchSubmit implements EventsBatch_submit operation.
-//
-// Record up to 1000 events; a failing item does not affect the others.
-//
-// POST /events/batch
-func (UnimplementedHandler) EventsBatchSubmit(ctx context.Context, req *RecordEventsBatchInput) (r *RecordEventsBatchResult, _ error) {
+func (UnimplementedHandler) EventActionsList(ctx context.Context, params EventActionsListParams) (r *EventActionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // EventsCreate implements Events_create operation.
 //
-// Record events in batch.
+// Record one Event or many, at most 1000. The answer is `200` with a result per Event, in request
+// order: a failing Event does not affect the others, and each failed one carries its error shaped like
+// a problem. A request that is refused as a whole (a body that is not valid, more than 1000 Events) is
+// a `400` problem. With `backfill: true` the Events are history.
 //
 // POST /events
-func (UnimplementedHandler) EventsCreate(ctx context.Context, req *RecordEventsInput) error {
-	return ht.ErrNotImplemented
+func (UnimplementedHandler) EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (r *RecordEventsResult, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // ExportAudit implements Export_audit operation.
@@ -768,7 +772,7 @@ func (UnimplementedHandler) ExportMessages(ctx context.Context, params ExportMes
 // Create an integration.
 //
 // POST /integrations
-func (UnimplementedHandler) IntegrationsCreate(ctx context.Context, req *CreateIntegrationInput) (r *IntegrationResource, _ error) {
+func (UnimplementedHandler) IntegrationsCreate(ctx context.Context, req *CreateIntegrationInput, params IntegrationsCreateParams) (r *IntegrationResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -789,7 +793,7 @@ func (UnimplementedHandler) IntegrationsDelete(ctx context.Context, params Integ
 // Get an integration by ID, deleted or not.
 //
 // GET /integrations/{id}
-func (UnimplementedHandler) IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (r *IntegrationResource, _ error) {
+func (UnimplementedHandler) IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (r *IntegrationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -798,7 +802,7 @@ func (UnimplementedHandler) IntegrationsGet(ctx context.Context, params Integrat
 // List integrations with pagination.
 //
 // GET /integrations
-func (UnimplementedHandler) IntegrationsList(ctx context.Context, params IntegrationsListParams) (r *IntegrationsListOK, _ error) {
+func (UnimplementedHandler) IntegrationsList(ctx context.Context, params IntegrationsListParams) (r *IntegrationList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -809,7 +813,7 @@ func (UnimplementedHandler) IntegrationsList(ctx context.Context, params Integra
 // is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
 //
 // POST /integrations/{id}/regenerate-key
-func (UnimplementedHandler) IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (r *IntegrationResource, _ error) {
+func (UnimplementedHandler) IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (r *IntegrationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -817,8 +821,17 @@ func (UnimplementedHandler) IntegrationsRegenerateKey(ctx context.Context, param
 //
 // Update an integration; a deleted one is read-only and answers 404.
 //
-// PUT /integrations/{id}
-func (UnimplementedHandler) IntegrationsUpdate(ctx context.Context, req *UpdateIntegrationInput, params IntegrationsUpdateParams) (r *IntegrationResource, _ error) {
+// PATCH /integrations/{id}
+func (UnimplementedHandler) IntegrationsUpdate(ctx context.Context, req *UpdateIntegrationInput, params IntegrationsUpdateParams) (r *IntegrationsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MessagesGet implements Messages_get operation.
+//
+// Read one Message with its current status. A Message of another Workspace answers 404.
+//
+// GET /messages/{id}
+func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetParams) (r *MessageResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -827,7 +840,7 @@ func (UnimplementedHandler) IntegrationsUpdate(ctx context.Context, req *UpdateI
 // List the Presets the Instance offers, with the params schema of each.
 //
 // GET /presets
-func (UnimplementedHandler) PresetsList(ctx context.Context) (r *PresetsListOK, _ error) {
+func (UnimplementedHandler) PresetsList(ctx context.Context) (r *PresetList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -836,7 +849,7 @@ func (UnimplementedHandler) PresetsList(ctx context.Context) (r *PresetsListOK, 
 // List a Rule's Firings, newest first. Needs the automations:read scope.
 //
 // GET /rules/{ruleId}/firings
-func (UnimplementedHandler) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (r *RuleFiringsListOK, _ error) {
+func (UnimplementedHandler) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (r *RuleFiringList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -845,7 +858,7 @@ func (UnimplementedHandler) RuleFiringsList(ctx context.Context, params RuleFiri
 // Create a resource.
 //
 // POST /rules
-func (UnimplementedHandler) RulesCreate(ctx context.Context, req *CreateRuleInput) (r *RuleResource, _ error) {
+func (UnimplementedHandler) RulesCreate(ctx context.Context, req *CreateRuleInput, params RulesCreateParams) (r *RuleResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -854,7 +867,7 @@ func (UnimplementedHandler) RulesCreate(ctx context.Context, req *CreateRuleInpu
 // Deactivate a Rule: it stops firing. Needs the automations:write scope.
 //
 // POST /rules/{id}/deactivate
-func (UnimplementedHandler) RulesDeactivate(ctx context.Context, params RulesDeactivateParams) (r *RuleResource, _ error) {
+func (UnimplementedHandler) RulesDeactivate(ctx context.Context, params RulesDeactivateParams) (r *RulesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -879,40 +892,41 @@ func (UnimplementedHandler) RulesDryRun(ctx context.Context, req *DryRunRuleInpu
 
 // RulesGet implements Rules_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /rules/{id}
-func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams) (r *RuleResource, _ error) {
+func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams) (r *RulesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // RulesList implements Rules_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /rules
-func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RulesListOK, _ error) {
+func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RuleList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // RulesPublish implements Rules_publish operation.
 //
-// Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
-// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
-// neither draft nor live version. Needs the automations:publish scope.
+// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
+// draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes
+// active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor
+// live version. Needs the automations:publish scope.
 //
 // POST /rules/{id}/publish
-func (UnimplementedHandler) RulesPublish(ctx context.Context, req *RevisionInput, params RulesPublishParams) (r *RuleResource, _ error) {
+func (UnimplementedHandler) RulesPublish(ctx context.Context, params RulesPublishParams) (r *RulesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // RulesRevert implements Rules_revert operation.
 //
-// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
-// Needs the automations:write scope.
+// Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
+// no draft or nothing is live. Needs the automations:write scope.
 //
 // POST /rules/{id}/revert
-func (UnimplementedHandler) RulesRevert(ctx context.Context, req *RevisionInput, params RulesRevertParams) (r *RuleResource, _ error) {
+func (UnimplementedHandler) RulesRevert(ctx context.Context, params RulesRevertParams) (r *RulesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -930,10 +944,11 @@ func (UnimplementedHandler) RulesReview(ctx context.Context, params RulesReviewP
 
 // RulesUpdate implements Rules_update operation.
 //
-// Update a resource.
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PUT /rules/{id}
-func (UnimplementedHandler) RulesUpdate(ctx context.Context, req *UpdateRuleInput, params RulesUpdateParams) (r *RuleResource, _ error) {
+// PATCH /rules/{id}
+func (UnimplementedHandler) RulesUpdate(ctx context.Context, req *UpdateRuleInput, params RulesUpdateParams) (r *RulesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -943,7 +958,7 @@ func (UnimplementedHandler) RulesUpdate(ctx context.Context, req *UpdateRuleInpu
 // with 409 while live work uses it.
 //
 // POST /segments/{id}/archive
-func (UnimplementedHandler) SegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (r *SegmentResource, _ error) {
+func (UnimplementedHandler) SegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (r *SegmentsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -952,25 +967,25 @@ func (UnimplementedHandler) SegmentsArchive(ctx context.Context, params Segments
 // Create a resource.
 //
 // POST /segments
-func (UnimplementedHandler) SegmentsCreate(ctx context.Context, req *CreateSegmentInput) (r *SegmentResource, _ error) {
+func (UnimplementedHandler) SegmentsCreate(ctx context.Context, req *CreateSegmentInput, params SegmentsCreateParams) (r *SegmentResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SegmentsGet implements Segments_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /segments/{id}
-func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetParams) (r *SegmentResource, _ error) {
+func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetParams) (r *SegmentsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SegmentsList implements Segments_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /segments
-func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentsListOK, _ error) {
+func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -990,16 +1005,17 @@ func (UnimplementedHandler) SegmentsPreview(ctx context.Context, req *PreviewSeg
 // Restore an archived resource.
 //
 // POST /segments/{id}/unarchive
-func (UnimplementedHandler) SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (r *SegmentResource, _ error) {
+func (UnimplementedHandler) SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (r *SegmentsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SegmentsUpdate implements Segments_update operation.
 //
-// Update a resource.
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PUT /segments/{id}
-func (UnimplementedHandler) SegmentsUpdate(ctx context.Context, req *UpdateSegmentInput, params SegmentsUpdateParams) (r *SegmentResource, _ error) {
+// PATCH /segments/{id}
+func (UnimplementedHandler) SegmentsUpdate(ctx context.Context, req *UpdateSegmentInput, params SegmentsUpdateParams) (r *SegmentsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1008,7 +1024,7 @@ func (UnimplementedHandler) SegmentsUpdate(ctx context.Context, req *UpdateSegme
 // Complaint and bounce rates per sending domain over a trailing window.
 //
 // GET /sending-domains/rates
-func (UnimplementedHandler) SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (r *SendingDomainRatesListOK, _ error) {
+func (UnimplementedHandler) SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (r *SendingDomainRatesList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1017,7 +1033,7 @@ func (UnimplementedHandler) SendingDomainRatesList(ctx context.Context, params S
 // Create a resource.
 //
 // POST /sending-domains
-func (UnimplementedHandler) SendingDomainsCreate(ctx context.Context, req *CreateSendingDomainInput) (r *SendingDomainResource, _ error) {
+func (UnimplementedHandler) SendingDomainsCreate(ctx context.Context, req *CreateSendingDomainInput, params SendingDomainsCreateParams) (r *SendingDomainResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1046,7 +1062,7 @@ func (UnimplementedHandler) SendingDomainsGet(ctx context.Context, params Sendin
 // List resources with pagination.
 //
 // GET /sending-domains
-func (UnimplementedHandler) SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (r *SendingDomainsListOK, _ error) {
+func (UnimplementedHandler) SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (r *SendingDomainList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1076,7 +1092,7 @@ func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params Sen
 // its reason. Needs the automations:read scope.
 //
 // GET /automations/{automationId}/skipped-entries
-func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntriesListOK, _ error) {
+func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntryList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1087,7 +1103,26 @@ func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params Skipp
 // available through the API.
 //
 // POST /suppressions
-func (UnimplementedHandler) SuppressionsCreate(ctx context.Context, req *CreateSuppressionInput) (r *SuppressionResource, _ error) {
+func (UnimplementedHandler) SuppressionsCreate(ctx context.Context, req *CreateSuppressionInput, params SuppressionsCreateParams) (r *SuppressionResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SuppressionsGet implements Suppressions_get operation.
+//
+// Read a Suppression that stands by its id, the one a create answered.
+//
+// GET /suppressions/{id}
+func (UnimplementedHandler) SuppressionsGet(ctx context.Context, params SuppressionsGetParams) (r *SuppressionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SuppressionsList implements Suppressions_list operation.
+//
+// List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no
+// address filter: an address is looked up with `POST /destinations/lookup`.
+//
+// GET /suppressions
+func (UnimplementedHandler) SuppressionsList(ctx context.Context, params SuppressionsListParams) (r *SuppressionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1115,7 +1150,7 @@ func (UnimplementedHandler) TagsDelete(ctx context.Context, params TagsDeletePar
 // List the workspace's tags.
 //
 // GET /tags
-func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams) (r *TagsListOK, _ error) {
+func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams) (r *TagList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1124,15 +1159,16 @@ func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams)
 // List the tags a contact has.
 //
 // GET /contacts/{contactId}/tags
-func (UnimplementedHandler) TagsListForContact(ctx context.Context, params TagsListForContactParams) (r *TagsListForContactOK, _ error) {
+func (UnimplementedHandler) TagsListForContact(ctx context.Context, params TagsListForContactParams) (r *TagList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // TagsRemove implements Tags_remove operation.
 //
-// Remove a tag from a contact. Idempotent; the tag stays in the catalogue.
+// Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag
+// stays in the catalogue. A tag the Workspace does not hold is 404.
 //
-// DELETE /contacts/{contactId}/tags/{name}
+// DELETE /contacts/{contactId}/tags/{tagId}
 func (UnimplementedHandler) TagsRemove(ctx context.Context, params TagsRemoveParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1152,7 +1188,7 @@ func (UnimplementedHandler) TelegramStartLinksIssue(ctx context.Context, req *Is
 // Create a resource.
 //
 // POST /templates
-func (UnimplementedHandler) TemplatesCreate(ctx context.Context, req *CreateTemplateInput) (r *TemplateResource, _ error) {
+func (UnimplementedHandler) TemplatesCreate(ctx context.Context, req *CreateTemplateInput, params TemplatesCreateParams) (r *TemplateResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1167,28 +1203,51 @@ func (UnimplementedHandler) TemplatesDelete(ctx context.Context, params Template
 
 // TemplatesGet implements Templates_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /templates/{id}
-func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGetParams) (r *TemplateResource, _ error) {
+func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGetParams) (r *TemplatesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // TemplatesList implements Templates_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /templates
-func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplatesListOK, _ error) {
+func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplateList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // TemplatesUpdate implements Templates_update operation.
 //
-// Update a resource.
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PUT /templates/{id}
-func (UnimplementedHandler) TemplatesUpdate(ctx context.Context, req *UpdateTemplateInput, params TemplatesUpdateParams) (r *TemplateResource, _ error) {
+// PATCH /templates/{id}
+func (UnimplementedHandler) TemplatesUpdate(ctx context.Context, req *UpdateTemplateInput, params TemplatesUpdateParams) (r *TemplatesGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TrackingDomainsCreate implements TrackingDomains_create operation.
+//
+// Create a Tracking domain of the Workspace. With none it becomes the current one. While the current
+// one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When
+// the current one does not serve, the new one replaces it at once. A host the Workspace already uses
+// is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is
+// refused; 404 when the Instance offers no Tracking domains.
+//
+// POST /tracking-domains
+func (UnimplementedHandler) TrackingDomainsCreate(ctx context.Context, req *SetTrackingDomainInput, params TrackingDomainsCreateParams) (r *TrackingDomainResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TrackingDomainsGet implements TrackingDomains_get operation.
+//
+// Read a Tracking domain of the Workspace, with the records to publish.
+//
+// GET /tracking-domains/{id}
+func (UnimplementedHandler) TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (r *TrackingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1214,19 +1273,6 @@ func (UnimplementedHandler) TrackingDomainsRemove(ctx context.Context, params Tr
 	return ht.ErrNotImplemented
 }
 
-// TrackingDomainsSet implements TrackingDomains_set operation.
-//
-// Set the Workspace's Tracking domain. With none it becomes the current one. While the current one
-// serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the
-// current one does not serve, the new one replaces it at once. A host the Workspace already uses is
-// returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is
-// 422; 404 when the Instance offers no Tracking domains.
-//
-// POST /tracking-domains
-func (UnimplementedHandler) TrackingDomainsSet(ctx context.Context, req *SetTrackingDomainInput) (r *TrackingDomainResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // TrackingDomainsVerify implements TrackingDomains_verify operation.
 //
 // Check the host now and answer once the check is done: the Tracking domain as it left it. A
@@ -1243,7 +1289,26 @@ func (UnimplementedHandler) TrackingDomainsVerify(ctx context.Context, params Tr
 // that reached you by any route. Idempotent. Resubscribing is not available through the API.
 //
 // POST /unsubscribes
-func (UnimplementedHandler) UnsubscribesCreate(ctx context.Context, req *CreateUnsubscribeInput) (r *UnsubscribeResource, _ error) {
+func (UnimplementedHandler) UnsubscribesCreate(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribesCreateParams) (r *UnsubscribeResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UnsubscribesGet implements Unsubscribes_get operation.
+//
+// Read an Unsubscribe by its id, the one a create answered.
+//
+// GET /unsubscribes/{id}
+func (UnimplementedHandler) UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (r *UnsubscribeResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UnsubscribesList implements Unsubscribes_list operation.
+//
+// List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is
+// looked up with `POST /destinations/lookup`.
+//
+// GET /unsubscribes
+func (UnimplementedHandler) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (r *UnsubscribeList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1252,7 +1317,7 @@ func (UnimplementedHandler) UnsubscribesCreate(ctx context.Context, req *CreateU
 // Create a resource.
 //
 // POST /webhooks
-func (UnimplementedHandler) WebhooksCreate(ctx context.Context, req *CreateWebhookInput) (r *WebhookResource, _ error) {
+func (UnimplementedHandler) WebhooksCreate(ctx context.Context, req *CreateWebhookInput, params WebhooksCreateParams) (r *WebhookResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1267,19 +1332,19 @@ func (UnimplementedHandler) WebhooksDelete(ctx context.Context, params WebhooksD
 
 // WebhooksGet implements Webhooks_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /webhooks/{id}
-func (UnimplementedHandler) WebhooksGet(ctx context.Context, params WebhooksGetParams) (r *WebhookResource, _ error) {
+func (UnimplementedHandler) WebhooksGet(ctx context.Context, params WebhooksGetParams) (r *WebhooksGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // WebhooksList implements Webhooks_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /webhooks
-func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksListParams) (r *WebhooksListOK, _ error) {
+func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksListParams) (r *WebhookList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1289,7 +1354,7 @@ func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksLis
 // returned here: read it in the app. Needs the webhooks:regenerate scope.
 //
 // POST /webhooks/{id}/regenerate-secret
-func (UnimplementedHandler) WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (r *WebhookResource, _ error) {
+func (UnimplementedHandler) WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (r *WebhooksGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1305,10 +1370,11 @@ func (UnimplementedHandler) WebhooksTest(ctx context.Context, req *TestWebhookIn
 
 // WebhooksUpdate implements Webhooks_update operation.
 //
-// Update a resource.
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PUT /webhooks/{id}
-func (UnimplementedHandler) WebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params WebhooksUpdateParams) (r *WebhookResource, _ error) {
+// PATCH /webhooks/{id}
+func (UnimplementedHandler) WebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params WebhooksUpdateParams) (r *WebhooksGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

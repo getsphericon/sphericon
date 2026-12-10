@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -24,8 +25,41 @@ type EnrollmentsFilter struct {
 // in one status, each read with what KeptEvents reads. ErrNotFound when the Workspace has no such
 // Automation.
 func (m *Module) Enrollments(ctx context.Context, s *ent.Scoped, p pagination.Params, f EnrollmentsFilter) (pagination.Page[*ent.AutomationRun], error) {
+	q, err := m.enrollmentsQuery(ctx, s, f)
+	if err != nil {
+		return pagination.Page[*ent.AutomationRun]{}, err
+	}
+	return pagination.List(ctx, p, q.Order(ent.Desc(automationrun.FieldID)))
+}
+
+// EnrollmentsPage is Enrollments read by cursor (ADR 0222): one page of an Automation's Enrollments,
+// newest first with the id as the tiebreaker. A cursor no page handed out is
+// pagination.ErrBadCursor.
+func (m *Module) EnrollmentsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f EnrollmentsFilter) (pagination.NewestPage[*ent.AutomationRun], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return pagination.NewestPage[*ent.AutomationRun]{}, err
+	}
+	q, err := m.enrollmentsQuery(ctx, s, f)
+	if err != nil {
+		return pagination.NewestPage[*ent.AutomationRun]{}, err
+	}
+	rows, err := q.
+		Where(predicate.AutomationRun(after.Before())).
+		Order(automationrun.OrderOption(pagination.NewestFirst)).
+		Limit(limit + 1).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[*ent.AutomationRun]{}, err
+	}
+	return pagination.NewestPageOf(rows, limit, func(r *ent.AutomationRun) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+}
+
+// enrollmentsQuery is the Enrollments f lets through. ErrNotFound when the Workspace has no such
+// Automation.
+func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f EnrollmentsFilter) (*ent.AutomationRunQuery, error) {
 	if _, err := s.Automation().Get(ctx, f.AutomationID); err != nil {
-		return pagination.Page[*ent.AutomationRun]{}, db.NotFoundAs(err, ErrNotFound)
+		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	q := withKept(s.AutomationRun().Query().Where(automationrun.AutomationID(f.AutomationID)))
 	if f.Status != "" {
@@ -41,7 +75,7 @@ func (m *Module) Enrollments(ctx context.Context, s *ent.Scoped, p pagination.Pa
 		}
 		q.Where(automationrun.ContactID(contactID))
 	}
-	return pagination.List(ctx, p, q.Order(ent.Desc(automationrun.FieldID)))
+	return q, nil
 }
 
 // Enrollment returns one Enrollment of an Automation, read with what KeptEvents reads.

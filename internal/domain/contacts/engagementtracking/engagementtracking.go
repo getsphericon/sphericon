@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -173,6 +174,8 @@ type RecordInput struct {
 // Consent is the Engagement tracking consent of one Destination: what it reads as, who recorded
 // it, and whether the Destination is tracked.
 type Consent struct {
+	// ID is the id of the recorded row; zero while nothing is recorded.
+	ID          int64
 	Channel     channels.Channel
 	Destination string
 	State       Reading
@@ -542,6 +545,35 @@ func (m *Module) Of(ctx context.Context, s *ent.Scoped, channel channels.Channel
 	return consentOf(channel, destination, row, dflt), nil
 }
 
+// ErrNotFound is the refusal of an Engagement tracking consent the Workspace does not have.
+var ErrNotFound = validation.NotFound("engagement tracking: consent not found", i18n.ErrorsEngagementTrackingConsentNotFound)
+
+// Page returns one page of the Workspace's recorded consents read by cursor (ADR 0222), newest
+// first with the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.EngagementTrackingConsent], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return pagination.NewestPage[*ent.EngagementTrackingConsent]{}, err
+	}
+	rows, err := s.EngagementTrackingConsent().Query().
+		Where(predicate.EngagementTrackingConsent(after.Before())).
+		Order(engagementtrackingconsent.OrderOption(pagination.NewestFirst)).
+		Limit(limit + 1).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[*ent.EngagementTrackingConsent]{}, err
+	}
+	return pagination.NewestPageOf(rows, limit, func(r *ent.EngagementTrackingConsent) pagination.Newest {
+		return pagination.NewestOf(r.CreatedAt, r.ID)
+	}), nil
+}
+
+// Read returns the recorded consent of the Workspace with the given id; ErrNotFound when it has none.
+func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.EngagementTrackingConsent, error) {
+	row, err := s.EngagementTrackingConsent().Get(ctx, id)
+	return row, db.NotFoundAs(err, ErrNotFound)
+}
+
 // Refused reports whether a refusal of destination's tracking on channel stands, as Of reads its
 // consent: the state recorded alone, which the Workspace's default has no part in, so the default
 // is not read.
@@ -692,6 +724,7 @@ func consentOf(channel channels.Channel, destination string, row *ent.Engagement
 	if row == nil {
 		return out
 	}
+	out.ID = row.ID
 	out.State = Reading(row.State)
 	out.Provenance = &row.Provenance
 	out.Effective = Effective(&row.State, dflt)

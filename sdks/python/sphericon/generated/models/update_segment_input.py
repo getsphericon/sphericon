@@ -20,8 +20,6 @@ class UpdateSegmentInput(BackedModel, Parsable):
     condition: Optional[SegmentConditionInput] = None
     # Segment name
     name: Optional[str] = None
-    # The segment's `revision` the edit was made on (ADR 0119): the one it was read with
-    revision: Optional[int] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> UpdateSegmentInput:
@@ -46,7 +44,6 @@ class UpdateSegmentInput(BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "condition": lambda n : setattr(self, 'condition', n.get_object_value(SegmentConditionInput)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
-            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
         }
         return fields
     
@@ -60,6 +57,5 @@ class UpdateSegmentInput(BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_object_value("condition", self.condition)
         writer.write_str_value("name", self.name)
-        writer.write_int_value("revision", self.revision)
     
 

@@ -3488,6 +3488,8 @@ func (c *ConverterImpl) PersonalScopeToResource(source tokenscope.PersonalScope)
 		siteapiPersonalScope = site.PersonalScopeIntegrationsWrite
 	case tokenscope.PersonalScopeMcpSend:
 		siteapiPersonalScope = site.PersonalScopeMcpSend
+	case tokenscope.PersonalScopeMessagesRead:
+		siteapiPersonalScope = site.PersonalScopeMessagesRead
 	case tokenscope.PersonalScopeSegmentsRead:
 		siteapiPersonalScope = site.PersonalScopeSegmentsRead
 	case tokenscope.PersonalScopeSegmentsWrite:
@@ -5531,8 +5533,8 @@ func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirma
 func (c *ConverterImpl) workspacesWindowDayToSiteapiSendingWindowDay(source workspaces.WindowDay) site.SendingWindowDay {
 	var siteapiSendingWindowDay site.SendingWindowDay
 	siteapiSendingWindowDay.Open = source.Open
-	siteapiSendingWindowDay.Opens = source.Opens
-	siteapiSendingWindowDay.Closes = source.Closes
+	siteapiSendingWindowDay.Opens = site.LocalTime(source.Opens)
+	siteapiSendingWindowDay.Closes = site.LocalTime(source.Closes)
 	return siteapiSendingWindowDay
 }
 func (c *ConverterImpl) workspacesWindowWeekToSiteapiSendingWindowWeek(source workspaces.WindowWeek) site.SendingWindowWeek {

@@ -14,13 +14,13 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ..models.contact_list import ContactList
     from ..models.contact_resource import ContactResource
     from ..models.create_contact_input import CreateContactInput
     from ..models.problem_details import ProblemDetails
     from .batch.batch_request_builder import BatchRequestBuilder
-    from .contacts_get_response import ContactsGetResponse
-    from .erase.erase_request_builder import EraseRequestBuilder
-    from .export.export_request_builder import ExportRequestBuilder
+    from .erasures.erasures_request_builder import ErasuresRequestBuilder
+    from .exports.exports_request_builder import ExportsRequestBuilder
     from .item.contact_item_request_builder import ContactItemRequestBuilder
 
 class ContactsRequestBuilder(BaseRequestBuilder):
@@ -34,7 +34,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/contacts{?page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/contacts{?cursor,limit}", path_parameters)
     
     def by_contact_id(self,contact_id: str) -> ContactItemRequestBuilder:
         """
@@ -50,11 +50,11 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["contact%2Did"] = contact_id
         return ContactItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> Optional[ContactsGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> Optional[ContactList]:
         """
-        List resources with pagination
+        List resources, newest first, a page at a time (ADR 0222)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[ContactsGetResponse]
+        Returns: Optional[ContactList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -66,9 +66,9 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .contacts_get_response import ContactsGetResponse
+        from ..models.contact_list import ContactList
 
-        return await self.request_adapter.send_async(request_info, ContactsGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, ContactList, error_mapping)
     
     async def post(self,body: CreateContactInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ContactResource]:
         """
@@ -95,7 +95,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources with pagination
+        List resources, newest first, a page at a time (ADR 0222)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -139,47 +139,33 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         return BatchRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def erase(self) -> EraseRequestBuilder:
+    def erasures(self) -> ErasuresRequestBuilder:
         """
-        The erase property
+        The erasures property
         """
-        from .erase.erase_request_builder import EraseRequestBuilder
+        from .erasures.erasures_request_builder import ErasuresRequestBuilder
 
-        return EraseRequestBuilder(self.request_adapter, self.path_parameters)
+        return ErasuresRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def export(self) -> ExportRequestBuilder:
+    def exports(self) -> ExportsRequestBuilder:
         """
-        The export property
+        The exports property
         """
-        from .export.export_request_builder import ExportRequestBuilder
+        from .exports.exports_request_builder import ExportsRequestBuilder
 
-        return ExportRequestBuilder(self.request_adapter, self.path_parameters)
+        return ExportsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class ContactsRequestBuilderGetQueryParameters():
         """
-        List resources with pagination
+        List resources, newest first, a page at a time (ADR 0222)
         """
-        def get_query_parameter(self,original_name: str) -> str:
-            """
-            Maps the query parameters names to their encoded names for the URI template parsing.
-            param original_name: The original query parameter name in the class.
-            Returns: str
-            """
-            if original_name is None:
-                raise TypeError("original_name cannot be null.")
-            if original_name == "page_size":
-                return "pageSize"
-            if original_name == "page":
-                return "page"
-            return original_name
-        
-        # Page number (1-based)
-        page: Optional[int] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
 
-        # Page size
-        page_size: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
     
     @dataclass

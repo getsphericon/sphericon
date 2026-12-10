@@ -14,10 +14,12 @@ import com.sphericon.generated.broadcasts.item.report.ReportRequestBuilder;
 import com.sphericon.generated.broadcasts.item.review.ReviewRequestBuilder;
 import com.sphericon.generated.broadcasts.item.schedule.ScheduleRequestBuilder;
 import com.sphericon.generated.broadcasts.item.segment.SegmentRequestBuilder;
+import com.sphericon.generated.broadcasts.item.testsend.TestSendRequestBuilder;
 import com.sphericon.generated.broadcasts.item.unarchive.UnarchiveRequestBuilder;
 import com.sphericon.generated.broadcasts.item.unschedule.UnscheduleRequestBuilder;
-import com.sphericon.generated.models.BroadcastSummary;
+import com.sphericon.generated.models.BroadcastResource;
 import com.sphericon.generated.models.ProblemDetails;
+import com.sphericon.generated.models.UpdateBroadcastInput;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -76,6 +78,14 @@ public class BroadcastsItemRequestBuilder extends BaseRequestBuilder {
         return new SegmentRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The testSend property
+     * @return a {@link TestSendRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public TestSendRequestBuilder testSend() {
+        return new TestSendRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The unarchive property
      * @return a {@link UnarchiveRequestBuilder}
      */
@@ -108,29 +118,54 @@ public class BroadcastsItemRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/broadcasts/{id}", rawUrl);
     }
     /**
-     * Read a broadcast of any Channel as its summary; its Channel&apos;s own read answers its content
-     * @return a {@link BroadcastSummary}
+     * Read a broadcast of any Channel, with its content in its Channel&apos;s shape. The answer&apos;s `ETag` is its Revision
+     * @return a {@link BroadcastResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public BroadcastSummary get() {
+    public BroadcastResource get() {
         return get(null);
     }
     /**
-     * Read a broadcast of any Channel as its summary; its Channel&apos;s own read answers its content
+     * Read a broadcast of any Channel, with its content in its Channel&apos;s shape. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link BroadcastSummary}
+     * @return a {@link BroadcastResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public BroadcastSummary get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public BroadcastResource get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, BroadcastSummary::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, BroadcastResource::createFromDiscriminatorValue);
     }
     /**
-     * Read a broadcast of any Channel as its summary; its Channel&apos;s own read answers its content
+     * Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast&apos;s `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer&apos;s `ETag` is the new Revision
+     * @param body Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast&apos;s `channel`: a field it leaves out keeps its value and `null` clears it
+     * @return a {@link BroadcastResource}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public BroadcastResource patch(@jakarta.annotation.Nonnull final UpdateBroadcastInput body) {
+        return patch(body, null);
+    }
+    /**
+     * Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast&apos;s `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer&apos;s `ETag` is the new Revision
+     * @param body Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast&apos;s `channel`: a field it leaves out keeps its value and `null` clears it
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link BroadcastResource}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public BroadcastResource patch(@jakarta.annotation.Nonnull final UpdateBroadcastInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PatchRequestConfiguration> requestConfiguration) {
+        Objects.requireNonNull(body);
+        final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
+        final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, BroadcastResource::createFromDiscriminatorValue);
+    }
+    /**
+     * Read a broadcast of any Channel, with its content in its Channel&apos;s shape. The answer&apos;s `ETag` is its Revision
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -138,7 +173,7 @@ public class BroadcastsItemRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Read a broadcast of any Channel as its summary; its Channel&apos;s own read answers its content
+     * Read a broadcast of any Channel, with its content in its Channel&apos;s shape. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -147,6 +182,30 @@ public class BroadcastsItemRequestBuilder extends BaseRequestBuilder {
         final RequestInformation requestInfo = new RequestInformation(HttpMethod.GET, urlTemplate, pathParameters);
         requestInfo.configure(requestConfiguration, GetRequestConfiguration::new);
         requestInfo.headers.tryAdd("Accept", "application/json");
+        return requestInfo;
+    }
+    /**
+     * Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast&apos;s `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer&apos;s `ETag` is the new Revision
+     * @param body Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast&apos;s `channel`: a field it leaves out keeps its value and `null` clears it
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toPatchRequestInformation(@jakarta.annotation.Nonnull final UpdateBroadcastInput body) {
+        return toPatchRequestInformation(body, null);
+    }
+    /**
+     * Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast&apos;s `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer&apos;s `ETag` is the new Revision
+     * @param body Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast&apos;s `channel`: a field it leaves out keeps its value and `null` clears it
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toPatchRequestInformation(@jakarta.annotation.Nonnull final UpdateBroadcastInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PatchRequestConfiguration> requestConfiguration) {
+        Objects.requireNonNull(body);
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.PATCH, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, PatchRequestConfiguration::new);
+        requestInfo.headers.tryAdd("Accept", "application/json");
+        requestInfo.setContentFromParsable(requestAdapter, "application/merge-patch+json", body);
         return requestInfo;
     }
     /**
@@ -164,5 +223,11 @@ public class BroadcastsItemRequestBuilder extends BaseRequestBuilder {
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetRequestConfiguration extends BaseRequestConfiguration {
+    }
+    /**
+     * Configuration for the request such as headers, query parameters, and middleware options.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class PatchRequestConfiguration extends BaseRequestConfiguration {
     }
 }

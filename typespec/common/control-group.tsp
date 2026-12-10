@@ -71,6 +71,39 @@ model ControlGroupPeriodReport {
 /** The Control group report (ADR 0163): every period, the one that runs first, then the earlier
  * ones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:
  * the comparison measures what the marketing adds beyond the Orders that would come anyway. */
+@example(#{
+  periods: #[
+    #{
+      startedAt: "2026-02-01T00:00:00Z",
+      endedAt: null,
+      share: 10,
+      reportingCurrency: "USD",
+      controlGroupContacts: 120,
+      restContacts: 1080,
+      revenuePerContact: #{
+        controlGroup: 1250.0,
+        rest: 1820.0,
+        difference: 570.0,
+        lower: 110.0,
+        upper: 1030.0,
+      },
+      orderingShare: #{
+        controlGroup: 0.12,
+        rest: 0.18,
+        difference: 0.06,
+        lower: 0.01,
+        upper: 0.11,
+      },
+      ordersPerContact: #{
+        controlGroup: 0.15,
+        rest: 0.24,
+        difference: 0.09,
+        lower: 0.02,
+        upper: 0.16,
+      },
+    }
+  ],
+})
 model ControlGroupReport {
   /** The periods; empty while the Control group was never turned on */
   periods: ControlGroupPeriodReport[];

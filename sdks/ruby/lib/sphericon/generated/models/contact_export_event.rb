@@ -146,14 +146,14 @@ module Sphericon
             "action" => ->(n) { @backing_store.set("action", n.get_string_value) },
             "backfill" => ->(n) { @backing_store.set("backfill", n.get_boolean_value) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
-            "email" => ->(n) { @backing_store.set("email", n.get_string_value) },
+            "email" => ->(n) { @backing_store.set("email", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventEmail.create_from_discriminator_value(pn) })) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_date_time_value) },
-            "phone" => ->(n) { @backing_store.set("phone", n.get_string_value) },
-            "properties" => ->(n) { @backing_store.set("properties", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventProperties.create_from_discriminator_value(pn) })) },
-            "sourceId" => ->(n) { @backing_store.set("sourceId", n.get_string_value) },
+            "phone" => ->(n) { @backing_store.set("phone", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventPhone.create_from_discriminator_value(pn) })) },
+            "properties" => ->(n) { @backing_store.set("properties", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
+            "sourceId" => ->(n) { @backing_store.set("sourceId", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventSourceId.create_from_discriminator_value(pn) })) },
             "subjectId" => ->(n) { @backing_store.set("subjectId", n.get_string_value) },
-            "visitorId" => ->(n) { @backing_store.set("visitorId", n.get_string_value) }
+            "visitorId" => ->(n) { @backing_store.set("visitorId", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventVisitorId.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -166,14 +166,14 @@ module Sphericon
           writer.write_string_value("action", @backing_store.get("action"))
           writer.write_boolean_value("backfill", @backing_store.get("backfill"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
-          writer.write_string_value("email", @backing_store.get("email"))
+          writer.write_object_value("email", @backing_store.get("email"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_date_time_value("occurredAt", @backing_store.get("occurredAt"))
-          writer.write_string_value("phone", @backing_store.get("phone"))
+          writer.write_object_value("phone", @backing_store.get("phone"))
           writer.write_object_value("properties", @backing_store.get("properties"))
-          writer.write_string_value("sourceId", @backing_store.get("sourceId"))
+          writer.write_object_value("sourceId", @backing_store.get("sourceId"))
           writer.write_string_value("subjectId", @backing_store.get("subjectId"))
-          writer.write_string_value("visitorId", @backing_store.get("visitorId"))
+          writer.write_object_value("visitorId", @backing_store.get("visitorId"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

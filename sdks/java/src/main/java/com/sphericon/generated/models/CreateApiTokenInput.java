@@ -42,10 +42,10 @@ public class CreateApiTokenInput implements BackedModel, Parsable {
     }
     /**
      * Gets the expiresAt property value. The expiresAt property
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getExpiresAt() {
+    public Timestamp getExpiresAt() {
         return this.backingStore.get("expiresAt");
     }
     /**
@@ -55,7 +55,7 @@ public class CreateApiTokenInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
-        deserializerMap.put("expiresAt", (n) -> { this.setExpiresAt(n.getStringValue()); });
+        deserializerMap.put("expiresAt", (n) -> { this.setExpiresAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("scopes", (n) -> { this.setScopes(n.getCollectionOfEnumValues(ApiTokenScope::forValue)); });
         return deserializerMap;
@@ -82,7 +82,7 @@ public class CreateApiTokenInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("expiresAt", this.getExpiresAt());
+        writer.writeObjectValue("expiresAt", this.getExpiresAt());
         writer.writeStringValue("name", this.getName());
         writer.writeCollectionOfEnumValues("scopes", this.getScopes());
     }
@@ -98,7 +98,7 @@ public class CreateApiTokenInput implements BackedModel, Parsable {
      * Sets the expiresAt property value. The expiresAt property
      * @param value Value to set for the expiresAt property.
      */
-    public void setExpiresAt(@jakarta.annotation.Nullable final String value) {
+    public void setExpiresAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("expiresAt", value);
     }
     /**

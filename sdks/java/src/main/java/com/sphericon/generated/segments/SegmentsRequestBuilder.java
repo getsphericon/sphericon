@@ -11,6 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.CreateSegmentInput;
 import com.sphericon.generated.models.ProblemDetails;
+import com.sphericon.generated.models.SegmentList;
 import com.sphericon.generated.models.SegmentResource;
 import com.sphericon.generated.segments.item.SegmentsItemRequestBuilder;
 import com.sphericon.generated.segments.preview.PreviewRequestBuilder;
@@ -49,7 +50,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SegmentsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments{?archived,page,pageSize}", pathParameters);
+        super(requestAdapter, "{+baseurl}/segments{?archived,cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link SegmentsRequestBuilder} and sets the default values.
@@ -57,29 +58,29 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SegmentsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/segments{?archived,page,pageSize}", rawUrl);
+        super(requestAdapter, "{+baseurl}/segments{?archived,cursor,limit}", rawUrl);
     }
     /**
-     * List resources with pagination
-     * @return a {@link SegmentsGetResponse}
+     * List resources, newest first, a page at a time (ADR 0222)
+     * @return a {@link SegmentList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public SegmentsGetResponse get() {
+    public SegmentList get() {
         return get(null);
     }
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link SegmentsGetResponse}
+     * @return a {@link SegmentList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public SegmentsGetResponse get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public SegmentList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, SegmentsGetResponse::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, SegmentList::createFromDiscriminatorValue);
     }
     /**
      * Create a resource
@@ -107,7 +108,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, SegmentResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -115,7 +116,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -161,7 +162,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return new SegmentsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
@@ -171,15 +172,15 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public Boolean archived;
         /**
-         * Page number (1-based)
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public Integer page;
+        public String cursor;
         /**
-         * Page size
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -188,8 +189,8 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
             allQueryParams.put("archived", archived);
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             return allQueryParams;
         }
     }

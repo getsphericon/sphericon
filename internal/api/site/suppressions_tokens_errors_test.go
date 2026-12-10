@@ -49,7 +49,7 @@ func TestSiteSuppressionsErrorBranches(t *testing.T) {
 	_, err := c.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: "a@b.test"}, siteapi.SiteSuppressionsCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: "   "}, siteapi.SiteSuppressionsCreateParams{WorkspaceId: acme})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: foreign, ID: 100})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -119,7 +119,7 @@ func TestSiteTokensErrorBranches(t *testing.T) {
 	_, err := owner.SiteTokensCreate(ctx, in, siteapi.SiteTokensCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = owner.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{Name: " ", Scopes: []siteapi.ApiTokenScope{}}, siteapi.SiteTokensCreateParams{WorkspaceId: acme})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = member.SiteTokensCreate(ctx, in, siteapi.SiteTokensCreateParams{WorkspaceId: acme})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 

@@ -77,14 +77,14 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("host", (n) -> { this.setHost(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
-        deserializerMap.put("lastCheckedAt", (n) -> { this.setLastCheckedAt(n.getStringValue()); });
+        deserializerMap.put("lastCheckedAt", (n) -> { this.setLastCheckedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("ownershipRecord", (n) -> { this.setOwnershipRecord(n.getObjectValue(DnsRecord::createFromDiscriminatorValue)); });
         deserializerMap.put("reason", (n) -> { this.setReason(n.getEnumValue(TrackingReason::forValue)); });
         deserializerMap.put("record", (n) -> { this.setRecord(n.getObjectValue(CnameRecord::createFromDiscriminatorValue)); });
         deserializerMap.put("role", (n) -> { this.setRole(n.getEnumValue(TrackingDomainRole::forValue)); });
-        deserializerMap.put("servedAt", (n) -> { this.setServedAt(n.getStringValue()); });
+        deserializerMap.put("servedAt", (n) -> { this.setServedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("state", (n) -> { this.setState(n.getEnumValue(TrackingState::forValue)); });
-        deserializerMap.put("stateChangedAt", (n) -> { this.setStateChangedAt(n.getStringValue()); });
+        deserializerMap.put("stateChangedAt", (n) -> { this.setStateChangedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
     }
@@ -106,10 +106,10 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
     }
     /**
      * Gets the lastCheckedAt property value. When the host was most recently checked (null = never)
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getLastCheckedAt() {
+    public Timestamp getLastCheckedAt() {
         return this.backingStore.get("lastCheckedAt");
     }
     /**
@@ -146,10 +146,10 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
     }
     /**
      * Gets the servedAt property value. When the host first served (null = never): only a host that served is retired rather than deleted
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getServedAt() {
+    public Timestamp getServedAt() {
         return this.backingStore.get("servedAt");
     }
     /**
@@ -162,10 +162,10 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
     }
     /**
      * Gets the stateChangedAt property value. When the state most recently changed (null = never)
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getStateChangedAt() {
+    public Timestamp getStateChangedAt() {
         return this.backingStore.get("stateChangedAt");
     }
     /**
@@ -185,14 +185,14 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeStringValue("host", this.getHost());
         writer.writeStringValue("id", this.getId());
-        writer.writeStringValue("lastCheckedAt", this.getLastCheckedAt());
+        writer.writeObjectValue("lastCheckedAt", this.getLastCheckedAt());
         writer.writeObjectValue("ownershipRecord", this.getOwnershipRecord());
         writer.writeEnumValue("reason", this.getReason());
         writer.writeObjectValue("record", this.getRecord());
         writer.writeEnumValue("role", this.getRole());
-        writer.writeStringValue("servedAt", this.getServedAt());
+        writer.writeObjectValue("servedAt", this.getServedAt());
         writer.writeEnumValue("state", this.getState());
-        writer.writeStringValue("stateChangedAt", this.getStateChangedAt());
+        writer.writeObjectValue("stateChangedAt", this.getStateChangedAt());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -236,7 +236,7 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
      * Sets the lastCheckedAt property value. When the host was most recently checked (null = never)
      * @param value Value to set for the lastCheckedAt property.
      */
-    public void setLastCheckedAt(@jakarta.annotation.Nullable final String value) {
+    public void setLastCheckedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("lastCheckedAt", value);
     }
     /**
@@ -271,7 +271,7 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
      * Sets the servedAt property value. When the host first served (null = never): only a host that served is retired rather than deleted
      * @param value Value to set for the servedAt property.
      */
-    public void setServedAt(@jakarta.annotation.Nullable final String value) {
+    public void setServedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("servedAt", value);
     }
     /**
@@ -285,7 +285,7 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
      * Sets the stateChangedAt property value. When the state most recently changed (null = never)
      * @param value Value to set for the stateChangedAt property.
      */
-    public void setStateChangedAt(@jakarta.annotation.Nullable final String value) {
+    public void setStateChangedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("stateChangedAt", value);
     }
     /**

@@ -66,11 +66,11 @@ class SmtpConfig implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
-            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getStringValue()),
+            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([SmtpConfig_fromName::class, 'createFromDiscriminatorValue'])),
             'host' => fn(ParseNode $n) => $o->setHost($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SmtpConfig_kind::class)),
             'port' => fn(ParseNode $n) => $o->setPort($n->getIntegerValue()),
-            'username' => fn(ParseNode $n) => $o->setUsername($n->getStringValue()),
+            'username' => fn(ParseNode $n) => $o->setUsername($n->getObjectValue([SmtpConfig_username::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -88,11 +88,11 @@ class SmtpConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the fromName property value. The fromName property
-     * @return string|null
+     * @return SmtpConfig_fromName|null
     */
-    public function getFromName(): ?string {
+    public function getFromName(): ?SmtpConfig_fromName {
         $val = $this->getBackingStore()->get('fromName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SmtpConfig_fromName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'fromName'");
@@ -136,11 +136,11 @@ class SmtpConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the username property value. The username property
-     * @return string|null
+     * @return SmtpConfig_username|null
     */
-    public function getUsername(): ?string {
+    public function getUsername(): ?SmtpConfig_username {
         $val = $this->getBackingStore()->get('username');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SmtpConfig_username) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'username'");
@@ -152,11 +152,11 @@ class SmtpConfig implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('from', $this->getFrom());
-        $writer->writeStringValue('fromName', $this->getFromName());
+        $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeStringValue('host', $this->getHost());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeIntegerValue('port', $this->getPort());
-        $writer->writeStringValue('username', $this->getUsername());
+        $writer->writeObjectValue('username', $this->getUsername());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -186,9 +186,9 @@ class SmtpConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the fromName property value. The fromName property
-     * @param string|null $value Value to set for the fromName property.
+     * @param SmtpConfig_fromName|null $value Value to set for the fromName property.
     */
-    public function setFromName(?string $value): void {
+    public function setFromName(?SmtpConfig_fromName $value): void {
         $this->getBackingStore()->set('fromName', $value);
     }
 
@@ -218,9 +218,9 @@ class SmtpConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the username property value. The username property
-     * @param string|null $value Value to set for the username property.
+     * @param SmtpConfig_username|null $value Value to set for the username property.
     */
-    public function setUsername(?string $value): void {
+    public function setUsername(?SmtpConfig_username $value): void {
         $this->getBackingStore()->set('username', $value);
     }
 

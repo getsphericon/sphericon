@@ -53,10 +53,10 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the archivedAt property value. When the automation was archived; null while it is kept
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getArchivedAt() {
+    public Timestamp getArchivedAt() {
         return this.backingStore.get("archivedAt");
     }
     /**
@@ -77,10 +77,10 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the draft property value. Unpublished changes, the one version above live; null when there are none
-     * @return a {@link AutomationResourceDraft}
+     * @return a {@link AutomationVersion}
      */
     @jakarta.annotation.Nullable
-    public AutomationResourceDraft getDraft() {
+    public AutomationVersion getDraft() {
         return this.backingStore.get("draft");
     }
     /**
@@ -90,11 +90,11 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
-        deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getStringValue()); });
+        deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("draft", (n) -> { this.setDraft(n.getObjectValue(AutomationResourceDraft::createFromDiscriminatorValue)); });
+        deserializerMap.put("draft", (n) -> { this.setDraft(n.getObjectValue(AutomationVersion::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
-        deserializerMap.put("live", (n) -> { this.setLive(n.getObjectValue(AutomationResourceLive::createFromDiscriminatorValue)); });
+        deserializerMap.put("live", (n) -> { this.setLive(n.getObjectValue(AutomationVersion::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(AutomationStatus::forValue)); });
@@ -111,10 +111,10 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the live property value. What it does now: the version new enrollments begin on; null until first published
-     * @return a {@link AutomationResourceLive}
+     * @return a {@link AutomationVersion}
      */
     @jakarta.annotation.Nullable
-    public AutomationResourceLive getLive() {
+    public AutomationVersion getLive() {
         return this.backingStore.get("live");
     }
     /**
@@ -126,7 +126,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("name");
     }
     /**
-     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer&apos;s `ETag`
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
@@ -155,7 +155,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("archivedAt", this.getArchivedAt());
+        writer.writeObjectValue("archivedAt", this.getArchivedAt());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeObjectValue("draft", this.getDraft());
         writer.writeStringValue("id", this.getId());
@@ -177,7 +177,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
      * Sets the archivedAt property value. When the automation was archived; null while it is kept
      * @param value Value to set for the archivedAt property.
      */
-    public void setArchivedAt(@jakarta.annotation.Nullable final String value) {
+    public void setArchivedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("archivedAt", value);
     }
     /**
@@ -199,7 +199,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
      * Sets the draft property value. Unpublished changes, the one version above live; null when there are none
      * @param value Value to set for the draft property.
      */
-    public void setDraft(@jakarta.annotation.Nullable final AutomationResourceDraft value) {
+    public void setDraft(@jakarta.annotation.Nullable final AutomationVersion value) {
         this.backingStore.set("draft", value);
     }
     /**
@@ -213,7 +213,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
      * Sets the live property value. What it does now: the version new enrollments begin on; null until first published
      * @param value Value to set for the live property.
      */
-    public void setLive(@jakarta.annotation.Nullable final AutomationResourceLive value) {
+    public void setLive(@jakarta.annotation.Nullable final AutomationVersion value) {
         this.backingStore.set("live", value);
     }
     /**
@@ -224,7 +224,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore.set("name", value);
     }
     /**
-     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer&apos;s `ETag`
      * @param value Value to set for the revision property.
      */
     public void setRevision(@jakarta.annotation.Nullable final Integer value) {

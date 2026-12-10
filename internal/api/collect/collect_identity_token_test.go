@@ -60,7 +60,7 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
 		VisitorId:     "dev-proven",
 		Email:         collectapi.NewOptNilEmailAddress(fixtures.ContactBobEmail),
-		IdentityToken: collectapi.NewOptNilString(signed(t, secret, jwt.MapClaims{"sub": "bob-1", "email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()})),
+		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, secret, jwt.MapClaims{"sub": "bob-1", "email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()}))),
 		Traits:        collectapi.NewOptNilJsonObject(collectapi.JsonObject{"firstName": jx.Raw(`"Robert"`)}),
 	})
 	require.NoError(t, err)
@@ -78,7 +78,7 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 	token := signed(t, secret, jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()})
 	err = identifyProven(t, env, collectapi.CollectIdentifyInput{
 		VisitorId:     "dev-proven",
-		IdentityToken: collectapi.NewOptNilString(token),
+		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
 	})
 	require.NoError(t, err)
 	again := env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID})
@@ -93,9 +93,9 @@ func TestAnIdentityTokenThatDoesNotVerifyRefusesTheIdentify(t *testing.T) {
 	env.DB.IdentitySecret.DeleteOneID(fixtures.IdentitySecretAcmeID).ExecX(t.Context())
 
 	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
-		VisitorId: "dev-x", IdentityToken: collectapi.NewOptNilString(signed(t, "idsec_never-generated", bob)),
+		VisitorId: "dev-x", IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, "idsec_never-generated", bob))),
 	})
-	testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity, "a Workspace with no Identity secret")
+	testhelper.CollectRefusal(t, err, http.StatusBadRequest, "a Workspace with no Identity secret")
 
 	secret := identitySecret(t, env)
 	for name, token := range map[string]string{
@@ -106,16 +106,16 @@ func TestAnIdentityTokenThatDoesNotVerifyRefusesTheIdentify(t *testing.T) {
 		"no key":         signed(t, secret, jwt.MapClaims{"exp": hour}),
 		"not a token":    "garbage",
 	} {
-		err := identifyProven(t, env, collectapi.CollectIdentifyInput{VisitorId: "dev-x", IdentityToken: collectapi.NewOptNilString(token)})
-		testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity, name)
+		err := identifyProven(t, env, collectapi.CollectIdentifyInput{VisitorId: "dev-x", IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token))})
+		testhelper.CollectRefusal(t, err, http.StatusBadRequest, name)
 	}
 
 	err = identifyProven(t, env, collectapi.CollectIdentifyInput{
 		VisitorId:     "dev-x",
 		Email:         collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
-		IdentityToken: collectapi.NewOptNilString(signed(t, secret, bob)),
+		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, secret, bob))),
 	})
-	testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity, "a key the token does not prove")
+	testhelper.CollectRefusal(t, err, http.StatusBadRequest, "a key the token does not prove")
 	assert.False(t, env.DB.Visitor.Query().Where(visitor.VisitorID("dev-x")).ExistX(t.Context()), "a refused Identify sees no Visitor")
 }
 
@@ -130,7 +130,7 @@ func TestAStartLinkWithAnIdentityTokenIsTheProvenContacts(t *testing.T) {
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{
 		VisitorId:     "dev-link",
-		IdentityToken: collectapi.NewOptNilString(signed(t, secret, jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()})),
+		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, secret, jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()}))),
 	})
 	require.NoError(t, err)
 
@@ -149,10 +149,10 @@ func TestAStartLinkWithAnIdentityTokenThatDoesNotVerifyIsRefused(t *testing.T) {
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{
 		VisitorId:     "dev-forged",
-		IdentityToken: collectapi.NewOptNilString(signed(t, "idsec_another", jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()})),
+		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, "idsec_another", jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()}))),
 	})
 
-	testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	issued := env.DB.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
 	assert.Empty(t, issued, "no link is issued")
 	assert.False(t, env.DB.Visitor.Query().Where(visitor.VisitorID("dev-forged")).ExistX(t.Context()), "a refused link sees no Visitor")
@@ -168,7 +168,7 @@ func TestAStartLinkWithAnIdentityTokenOfNoContactIsTheVisitors(t *testing.T) {
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{
 		VisitorId:     "dev-stranger",
-		IdentityToken: collectapi.NewOptNilString(signed(t, secret, jwt.MapClaims{"email": "stranger@example.com", "exp": time.Now().Add(time.Hour).Unix()})),
+		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, secret, jwt.MapClaims{"email": "stranger@example.com", "exp": time.Now().Add(time.Hour).Unix()}))),
 	})
 	require.NoError(t, err)
 

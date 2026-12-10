@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>What an SMS integration&apos;s messages go out from</summary>
+    /// <summary>What kind of sender `from` is</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum SmsFromKind
     {

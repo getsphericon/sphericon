@@ -78,7 +78,7 @@ func TestBeforeTheFirstOrderThereIsNoFigureAndItsOrderCountsAtOnce(t *testing.T)
 	in.Email = externalapi.NewOptNilEmailAddress(fixtures.ContactSoukBuyerEmail)
 	in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(noonDaysAgo(3)))
 	shop := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SoukID, apitokens.ScopeEventsWrite))
-	_, err := shop.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}})
+	_, err := shop.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
@@ -100,7 +100,7 @@ func TestCompletionAliasesGiveTheSameCreditedRevenueAtAnUpdatesTime(t *testing.T
 			send := func(id, action, amount string) {
 				in := orderInput(fixtures.ContactSoukBuyerEmail, action, orderProps("checkout", amount))
 				in.Email = externalapi.NewOptNilEmailAddress(fixtures.ContactSoukBuyerEmail)
-				in.ClientEventId = externalapi.NewOptNilString(id)
+				in.ClientEventId = externalapi.NewOptNilClientEventId(externalapi.ClientEventId(id))
 				in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(at))
 				s.backfill(in)
 			}
@@ -134,7 +134,7 @@ func TestAnUnattributedOrderIsCreditedToNoBroadcastAndNoAutomation(t *testing.T)
 func TestTheOverviewCountsThePartOfRevenueCreditedToMessages(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got := revenueOf(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), fixtures.MercadoID, siteapi.OptSiteAnalyticsRevenueRange{})
+	got := revenueOf(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), fixtures.MercadoID, siteapi.OptSiteAnalyticsRange{})
 
 	assert.EqualValues(t, 2725, got.Current.Total)
 	assert.EqualValues(t, 2, got.Current.Orders)
@@ -150,7 +150,7 @@ func TestTheRevenueSplitsWhatIsCreditedOfEachPeriodByTheChannelOfTheClick(t *tes
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) }))
 
 	got := revenueOf(t, env.SiteActor(t, fixtures.GothamOwnerGusEmail), fixtures.GothamID,
-		siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange7d))
+		siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 
 	assert.EqualValues(t, 4000, got.Current.Credited)
 	assert.EqualValues(t, 1, got.Current.CreditedOrders)
@@ -200,14 +200,14 @@ func TestRestatementKeepsTheOrdersOriginalCreditAndHonorsItsWithdrawal(t *testin
 
 	_, err = api.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: buyer, State: externalapi.EngagementTrackingStateDenied,
-	})
+	}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 	send(30*time.Hour, "Order Refunded", "10")
 	withdrawn := broadcastRevenue(t, rita, fixtures.SoukID, fixtures.BroadcastSoukID)
 	assert.Zero(t, withdrawn.Amount)
 	assert.Zero(t, withdrawn.Orders)
-	workspace := revenueOf(t, rita, fixtures.SoukID, siteapi.OptSiteAnalyticsRevenueRange{})
+	workspace := revenueOf(t, rita, fixtures.SoukID, siteapi.OptSiteAnalyticsRange{})
 	assert.EqualValues(t, 4000, workspace.Current.Total)
 	assert.Zero(t, workspace.Current.Credited)
 }

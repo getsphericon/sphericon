@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Whether a Destination&apos;s opens and clicks are tracked
+ * Whether the Destination&apos;s opens and clicks are tracked: what the consent says, else the Workspace&apos;s default
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum EngagementTrackingDecision implements ValuedEnum {

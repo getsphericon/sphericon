@@ -1,0 +1,22 @@
+# Idempotency-Keys of the external API (ADR 0222): the Production token's key that finished with an
+# answer, and the Globex token's, which the Acme token never sees.
+- id: 1 # fixture: IdempotencyKeyProduction
+  api_token_id: 100
+  key: fixture-key-production
+  request_hash: fixture-request-hash
+  completed_at: '{{daysAgo 0}}'
+  response_status: 201
+  response_headers: '{"Location": ["/api/v1/contacts/1"]}'
+  workspace_id: 1
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+- id: 2 # fixture: IdempotencyKeyGlobex
+  api_token_id: 900
+  key: fixture-key-globex
+  request_hash: fixture-request-hash
+  completed_at: '{{daysAgo 0}}'
+  response_status: 201
+  response_headers: '{"Location": ["/api/v1/contacts/2"]}'
+  workspace_id: 2
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'

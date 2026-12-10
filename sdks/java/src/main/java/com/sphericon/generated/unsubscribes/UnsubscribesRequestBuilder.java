@@ -3,6 +3,7 @@ package com.sphericon.generated.unsubscribes;
 import com.microsoft.kiota.BaseRequestBuilder;
 import com.microsoft.kiota.BaseRequestConfiguration;
 import com.microsoft.kiota.HttpMethod;
+import com.microsoft.kiota.QueryParameters;
 import com.microsoft.kiota.RequestAdapter;
 import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
@@ -10,7 +11,9 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.CreateUnsubscribeInput;
 import com.sphericon.generated.models.ProblemDetails;
+import com.sphericon.generated.models.UnsubscribeList;
 import com.sphericon.generated.models.UnsubscribeResource;
+import com.sphericon.generated.unsubscribes.item.UnsubscribesItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,12 +24,24 @@ import java.util.Objects;
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class UnsubscribesRequestBuilder extends BaseRequestBuilder {
     /**
+     * Gets an item from the com.sphericon.generated.unsubscribes.item collection
+     * @param id The id of the unsubscribe
+     * @return a {@link UnsubscribesItemRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public UnsubscribesItemRequestBuilder byId(@jakarta.annotation.Nonnull final String id) {
+        Objects.requireNonNull(id);
+        final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
+        urlTplParams.put("id", id);
+        return new UnsubscribesItemRequestBuilder(urlTplParams, requestAdapter);
+    }
+    /**
      * Instantiates a new {@link UnsubscribesRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public UnsubscribesRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/unsubscribes", pathParameters);
+        super(requestAdapter, "{+baseurl}/unsubscribes{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link UnsubscribesRequestBuilder} and sets the default values.
@@ -34,7 +49,29 @@ public class UnsubscribesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public UnsubscribesRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/unsubscribes", rawUrl);
+        super(requestAdapter, "{+baseurl}/unsubscribes{?cursor,limit}", rawUrl);
+    }
+    /**
+     * List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * @return a {@link UnsubscribeList}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public UnsubscribeList get() {
+        return get(null);
+    }
+    /**
+     * List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link UnsubscribeList}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public UnsubscribeList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+        final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
+        final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, UnsubscribeList::createFromDiscriminatorValue);
     }
     /**
      * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
@@ -60,6 +97,26 @@ public class UnsubscribesRequestBuilder extends BaseRequestBuilder {
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, UnsubscribeResource::createFromDiscriminatorValue);
+    }
+    /**
+     * List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toGetRequestInformation() {
+        return toGetRequestInformation(null);
+    }
+    /**
+     * List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toGetRequestInformation(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.GET, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, GetRequestConfiguration::new, x -> x.queryParameters);
+        requestInfo.headers.tryAdd("Accept", "application/json");
+        return requestInfo;
     }
     /**
      * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
@@ -94,6 +151,44 @@ public class UnsubscribesRequestBuilder extends BaseRequestBuilder {
     public UnsubscribesRequestBuilder withUrl(@jakarta.annotation.Nonnull final String rawUrl) {
         Objects.requireNonNull(rawUrl);
         return new UnsubscribesRequestBuilder(rawUrl, requestAdapter);
+    }
+    /**
+     * List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class GetQueryParameters implements QueryParameters {
+        /**
+         * The `nextCursor` of the page before, opaque; absent for the first page
+         */
+        @jakarta.annotation.Nullable
+        public String cursor;
+        /**
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+         */
+        @jakarta.annotation.Nullable
+        public Integer limit;
+        /**
+         * Extracts the query parameters into a map for the URI template parsing.
+         * @return a {@link Map<String, Object>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, Object> toQueryParameters() {
+            final Map<String, Object> allQueryParams = new HashMap();
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
+            return allQueryParams;
+        }
+    }
+    /**
+     * Configuration for the request such as headers, query parameters, and middleware options.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class GetRequestConfiguration extends BaseRequestConfiguration {
+        /**
+         * Request query parameters
+         */
+        @jakarta.annotation.Nullable
+        public GetQueryParameters queryParameters = new GetQueryParameters();
     }
     /**
      * Configuration for the request such as headers, query parameters, and middleware options.

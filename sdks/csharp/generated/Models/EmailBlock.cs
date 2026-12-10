@@ -8,11 +8,10 @@ using System.IO;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>
-    /// One Email block of a message&apos;s document (ADR 0218): an object as the editor (BlockNote) stores it,`{ id, type, props, content, children }`, which the server checks against the schema of the Emailblocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocksin order, BlockNote&apos;s `Block[]` stored as the editor gives it.
-    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+    #pragma warning disable CS1591
     public partial class EmailBlock : IAdditionalDataHolder, IBackedModel, IParsable
+    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData

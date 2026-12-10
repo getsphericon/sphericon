@@ -33,6 +33,16 @@ module Sphericon
             @request_adapter.send_no_response_content_async(request_info, error_mapping)
           end
 
+          # Read a Tracking domain of the Workspace, with the records to publish
+          # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
+          # @return a Fiber of tracking_domain_resource
+          def get(request_configuration = nil)
+            request_info = to_get_request_information(request_configuration)
+            error_mapping = {}
+            error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+            @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::TrackingDomainResource.create_from_discriminator_value(pn) }, error_mapping)
+          end
+
           # Remove a Tracking domain by its role. The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
@@ -46,6 +56,22 @@ module Sphericon
             request_info.path_parameters = @path_parameters
             request_info.http_method = :DELETE
             request_info.headers.try_add("Accept", "application/problem+json")
+            request_info
+          end
+
+          # Read a Tracking domain of the Workspace, with the records to publish
+          # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
+          # @return a request_information
+          def to_get_request_information(request_configuration = nil)
+            request_info = MicrosoftKiotaAbstractions::RequestInformation.new
+            unless request_configuration.nil?
+              request_info.add_headers_from_raw_object(request_configuration.headers)
+              request_info.add_request_options(request_configuration.options)
+            end
+            request_info.url_template = @url_template
+            request_info.path_parameters = @path_parameters
+            request_info.http_method = :GET
+            request_info.headers.try_add("Accept", "application/json")
             request_info
           end
 

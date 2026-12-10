@@ -6,7 +6,10 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .country_code import CountryCode
     from .frequency_cap_channel import FrequencyCapChannel
+    from .frequency_cap_max_messages import FrequencyCapMaxMessages
+    from .frequency_cap_period_minutes import FrequencyCapPeriodMinutes
 
 @dataclass
 class FrequencyCap(AdditionalDataHolder, BackedModel, Parsable):
@@ -21,11 +24,11 @@ class FrequencyCap(AdditionalDataHolder, BackedModel, Parsable):
     # The Channel it counts on
     channel: Optional[FrequencyCapChannel] = None
     # The country of the numbers it is for, on a phone Channel only; null for every Destination onthe Channel
-    country: Optional[str] = None
+    country: Optional[CountryCode] = None
     # The most marketing messages one Destination receives in the period; null removes the cap
-    max_messages: Optional[int] = None
+    max_messages: Optional[FrequencyCapMaxMessages] = None
     # The rolling period in minutes; null exactly when the maximum is
-    period_minutes: Optional[int] = None
+    period_minutes: Optional[FrequencyCapPeriodMinutes] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> FrequencyCap:
@@ -43,15 +46,21 @@ class FrequencyCap(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .country_code import CountryCode
         from .frequency_cap_channel import FrequencyCapChannel
+        from .frequency_cap_max_messages import FrequencyCapMaxMessages
+        from .frequency_cap_period_minutes import FrequencyCapPeriodMinutes
 
+        from .country_code import CountryCode
         from .frequency_cap_channel import FrequencyCapChannel
+        from .frequency_cap_max_messages import FrequencyCapMaxMessages
+        from .frequency_cap_period_minutes import FrequencyCapPeriodMinutes
 
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(FrequencyCapChannel)),
-            "country": lambda n : setattr(self, 'country', n.get_str_value()),
-            "maxMessages": lambda n : setattr(self, 'max_messages', n.get_int_value()),
-            "periodMinutes": lambda n : setattr(self, 'period_minutes', n.get_int_value()),
+            "country": lambda n : setattr(self, 'country', n.get_object_value(CountryCode)),
+            "maxMessages": lambda n : setattr(self, 'max_messages', n.get_object_value(FrequencyCapMaxMessages)),
+            "periodMinutes": lambda n : setattr(self, 'period_minutes', n.get_object_value(FrequencyCapPeriodMinutes)),
         }
         return fields
     
@@ -64,9 +73,9 @@ class FrequencyCap(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("channel", self.channel)
-        writer.write_str_value("country", self.country)
-        writer.write_int_value("maxMessages", self.max_messages)
-        writer.write_int_value("periodMinutes", self.period_minutes)
+        writer.write_object_value("country", self.country)
+        writer.write_object_value("maxMessages", self.max_messages)
+        writer.write_object_value("periodMinutes", self.period_minutes)
         writer.write_additional_data_value(self.additional_data)
     
 

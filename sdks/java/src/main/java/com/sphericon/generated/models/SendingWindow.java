@@ -68,10 +68,10 @@ public class SendingWindow implements AdditionalDataHolder, BackedModel, Parsabl
     }
     /**
      * Gets the country property value. The country of the numbers it is for; null for every number on the Channel
-     * @return a {@link String}
+     * @return a {@link CountryCode}
      */
     @jakarta.annotation.Nullable
-    public String getCountry() {
+    public CountryCode getCountry() {
         return this.backingStore.get("country");
     }
     /**
@@ -82,7 +82,7 @@ public class SendingWindow implements AdditionalDataHolder, BackedModel, Parsabl
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(SendingWindowChannel::forValue)); });
-        deserializerMap.put("country", (n) -> { this.setCountry(n.getStringValue()); });
+        deserializerMap.put("country", (n) -> { this.setCountry(n.getObjectValue(CountryCode::createFromDiscriminatorValue)); });
         deserializerMap.put("hours", (n) -> { this.setHours(n.getCollectionOfObjectValues(SendingWindowHours::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
@@ -101,7 +101,7 @@ public class SendingWindow implements AdditionalDataHolder, BackedModel, Parsabl
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeEnumValue("channel", this.getChannel());
-        writer.writeStringValue("country", this.getCountry());
+        writer.writeObjectValue("country", this.getCountry());
         writer.writeCollectionOfObjectValues("hours", this.getHours());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -131,7 +131,7 @@ public class SendingWindow implements AdditionalDataHolder, BackedModel, Parsabl
      * Sets the country property value. The country of the numbers it is for; null for every number on the Channel
      * @param value Value to set for the country property.
      */
-    public void setCountry(@jakarta.annotation.Nullable final String value) {
+    public void setCountry(@jakarta.annotation.Nullable final CountryCode value) {
         this.backingStore.set("country", value);
     }
     /**

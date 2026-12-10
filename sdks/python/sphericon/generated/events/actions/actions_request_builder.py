@@ -14,8 +14,8 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ...models.event_action_list import EventActionList
     from ...models.problem_details import ProblemDetails
-    from .actions_get_response import ActionsGetResponse
 
 class ActionsRequestBuilder(BaseRequestBuilder):
     """
@@ -28,13 +28,13 @@ class ActionsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/events/actions{?page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/events/actions{?cursor,limit}", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[ActionsRequestBuilderGetQueryParameters]] = None) -> Optional[ActionsGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[ActionsRequestBuilderGetQueryParameters]] = None) -> Optional[EventActionList]:
         """
         List unique event actions
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[ActionsGetResponse]
+        Returns: Optional[EventActionList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -46,9 +46,9 @@ class ActionsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .actions_get_response import ActionsGetResponse
+        from ...models.event_action_list import EventActionList
 
-        return await self.request_adapter.send_async(request_info, ActionsGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, EventActionList, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ActionsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
@@ -76,25 +76,11 @@ class ActionsRequestBuilder(BaseRequestBuilder):
         """
         List unique event actions
         """
-        def get_query_parameter(self,original_name: str) -> str:
-            """
-            Maps the query parameters names to their encoded names for the URI template parsing.
-            param original_name: The original query parameter name in the class.
-            Returns: str
-            """
-            if original_name is None:
-                raise TypeError("original_name cannot be null.")
-            if original_name == "page_size":
-                return "pageSize"
-            if original_name == "page":
-                return "page"
-            return original_name
-        
-        # Page number (1-based)
-        page: Optional[int] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
 
-        # Page size
-        page_size: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
     
     @dataclass

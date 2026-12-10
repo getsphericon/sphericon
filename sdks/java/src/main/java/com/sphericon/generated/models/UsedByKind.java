@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * What kind of row a refused removal names as a user of the row (ADR 0049). One value per kindof live user a removal can find, so a client branches on it without parsing text.
+ * What kind of row it is
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum UsedByKind implements ValuedEnum {

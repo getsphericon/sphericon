@@ -47,32 +47,32 @@ namespace Sphericon.Generated.Models
         /// <summary>What the actor acted with; null for the system, a staff member and work the server does for a User</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.AuditEntryResource_credential? Credential
+        public global::Sphericon.Generated.Models.AuditCredential? Credential
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource_credential?>("credential"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditCredential?>("credential"); }
             set { BackingStore?.Set("credential", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.AuditEntryResource_credential Credential
+        public global::Sphericon.Generated.Models.AuditCredential Credential
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource_credential>("credential"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditCredential>("credential"); }
             set { BackingStore?.Set("credential", value); }
         }
 #endif
         /// <summary>Before/after of the changed fields; secrets appear as changed only</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.AuditEntryResource_diff? Diff
+        public global::Sphericon.Generated.Models.JsonObject? Diff
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource_diff?>("diff"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.JsonObject?>("diff"); }
             set { BackingStore?.Set("diff", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.AuditEntryResource_diff Diff
+        public global::Sphericon.Generated.Models.JsonObject Diff
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource_diff>("diff"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.JsonObject>("diff"); }
             set { BackingStore?.Set("diff", value); }
         }
 #endif
@@ -95,16 +95,16 @@ namespace Sphericon.Generated.Models
         /// <summary>Client address of the change</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Ip
+        public global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip? Ip
         {
-            get { return BackingStore?.Get<string?>("ip"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip?>("ip"); }
             set { BackingStore?.Set("ip", value); }
         }
 #nullable restore
 #else
-        public string Ip
+        public global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip Ip
         {
-            get { return BackingStore?.Get<string>("ip"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip>("ip"); }
             set { BackingStore?.Set("ip", value); }
         }
 #endif
@@ -117,16 +117,16 @@ namespace Sphericon.Generated.Models
         /// <summary>Request id of the change</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? RequestId
+        public global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId? RequestId
         {
-            get { return BackingStore?.Get<string?>("requestId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId?>("requestId"); }
             set { BackingStore?.Set("requestId", value); }
         }
 #nullable restore
 #else
-        public string RequestId
+        public global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId RequestId
         {
-            get { return BackingStore?.Get<string>("requestId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId>("requestId"); }
             set { BackingStore?.Set("requestId", value); }
         }
 #endif
@@ -149,16 +149,16 @@ namespace Sphericon.Generated.Models
         /// <summary>Client user agent of the change</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? UserAgent
+        public global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent? UserAgent
         {
-            get { return BackingStore?.Get<string?>("userAgent"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent?>("userAgent"); }
             set { BackingStore?.Set("userAgent", value); }
         }
 #nullable restore
 #else
-        public string UserAgent
+        public global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent UserAgent
         {
-            get { return BackingStore?.Get<string>("userAgent"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent>("userAgent"); }
             set { BackingStore?.Set("userAgent", value); }
         }
 #endif
@@ -190,14 +190,14 @@ namespace Sphericon.Generated.Models
             {
                 { "action", n => { Action = n.GetEnumValue<global::Sphericon.Generated.Models.AuditAction>(); } },
                 { "actor", n => { Actor = n.GetObjectValue<global::Sphericon.Generated.Models.AuditActor>(global::Sphericon.Generated.Models.AuditActor.CreateFromDiscriminatorValue); } },
-                { "credential", n => { Credential = n.GetObjectValue<global::Sphericon.Generated.Models.AuditEntryResource_credential>(global::Sphericon.Generated.Models.AuditEntryResource_credential.CreateFromDiscriminatorValue); } },
-                { "diff", n => { Diff = n.GetObjectValue<global::Sphericon.Generated.Models.AuditEntryResource_diff>(global::Sphericon.Generated.Models.AuditEntryResource_diff.CreateFromDiscriminatorValue); } },
+                { "credential", n => { Credential = n.GetObjectValue<global::Sphericon.Generated.Models.AuditCredential>(global::Sphericon.Generated.Models.AuditCredential.CreateFromDiscriminatorValue); } },
+                { "diff", n => { Diff = n.GetObjectValue<global::Sphericon.Generated.Models.JsonObject>(global::Sphericon.Generated.Models.JsonObject.CreateFromDiscriminatorValue); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "ip", n => { Ip = n.GetStringValue(); } },
+                { "ip", n => { Ip = n.GetObjectValue<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip>(global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip.CreateFromDiscriminatorValue); } },
                 { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
-                { "requestId", n => { RequestId = n.GetStringValue(); } },
+                { "requestId", n => { RequestId = n.GetObjectValue<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId>(global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId.CreateFromDiscriminatorValue); } },
                 { "target", n => { Target = n.GetObjectValue<global::Sphericon.Generated.Models.AuditTarget>(global::Sphericon.Generated.Models.AuditTarget.CreateFromDiscriminatorValue); } },
-                { "userAgent", n => { UserAgent = n.GetStringValue(); } },
+                { "userAgent", n => { UserAgent = n.GetObjectValue<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent>(global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -209,15 +209,294 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AuditAction>("action", Action);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditActor>("actor", Actor);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditEntryResource_credential>("credential", Credential);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditEntryResource_diff>("diff", Diff);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditCredential>("credential", Credential);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.JsonObject>("diff", Diff);
             writer.WriteStringValue("id", Id);
-            writer.WriteStringValue("ip", Ip);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip>("ip", Ip);
             writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
-            writer.WriteStringValue("requestId", RequestId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId>("requestId", RequestId);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditTarget>("target", Target);
-            writer.WriteStringValue("userAgent", UserAgent);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent>("userAgent", UserAgent);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AuditEntryResource_ipMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class AuditEntryResource_ip : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AuditEntryResource_ipMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.AuditEntryResource_ipMember1? AuditEntryResourceIpMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource_ipMember1?>("AuditEntryResource_ipMember1"); }
+                set { BackingStore?.Set("AuditEntryResource_ipMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.AuditEntryResource_ipMember1 AuditEntryResourceIpMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource_ipMember1>("AuditEntryResource_ipMember1"); }
+                set { BackingStore?.Set("AuditEntryResource_ipMember1", value); }
+            }
+#endif
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip"/> and sets the default values.
+            /// </summary>
+            public AuditEntryResource_ip()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_ip();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.AuditEntryResourceIpMember1 = new global::Sphericon.Generated.Models.AuditEntryResource_ipMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(AuditEntryResourceIpMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(AuditEntryResourceIpMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditEntryResource_ipMember1>(null, AuditEntryResourceIpMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AuditEntryResource_requestIdMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class AuditEntryResource_requestId : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AuditEntryResource_requestIdMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.AuditEntryResource_requestIdMember1? AuditEntryResourceRequestIdMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource_requestIdMember1?>("AuditEntryResource_requestIdMember1"); }
+                set { BackingStore?.Set("AuditEntryResource_requestIdMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.AuditEntryResource_requestIdMember1 AuditEntryResourceRequestIdMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource_requestIdMember1>("AuditEntryResource_requestIdMember1"); }
+                set { BackingStore?.Set("AuditEntryResource_requestIdMember1", value); }
+            }
+#endif
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId"/> and sets the default values.
+            /// </summary>
+            public AuditEntryResource_requestId()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_requestId();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.AuditEntryResourceRequestIdMember1 = new global::Sphericon.Generated.Models.AuditEntryResource_requestIdMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(AuditEntryResourceRequestIdMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(AuditEntryResourceRequestIdMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditEntryResource_requestIdMember1>(null, AuditEntryResourceRequestIdMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AuditEntryResource_userAgentMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class AuditEntryResource_userAgent : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AuditEntryResource_userAgentMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.AuditEntryResource_userAgentMember1? AuditEntryResourceUserAgentMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource_userAgentMember1?>("AuditEntryResource_userAgentMember1"); }
+                set { BackingStore?.Set("AuditEntryResource_userAgentMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.AuditEntryResource_userAgentMember1 AuditEntryResourceUserAgentMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryResource_userAgentMember1>("AuditEntryResource_userAgentMember1"); }
+                set { BackingStore?.Set("AuditEntryResource_userAgentMember1", value); }
+            }
+#endif
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent"/> and sets the default values.
+            /// </summary>
+            public AuditEntryResource_userAgent()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.AuditEntryResource.AuditEntryResource_userAgent();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.AuditEntryResourceUserAgentMember1 = new global::Sphericon.Generated.Models.AuditEntryResource_userAgentMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(AuditEntryResourceUserAgentMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(AuditEntryResourceUserAgentMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditEntryResource_userAgentMember1>(null, AuditEntryResourceUserAgentMember1);
+                }
+            }
         }
     }
 }

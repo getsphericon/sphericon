@@ -107,7 +107,7 @@ test('a refused name shows under its field', async () => {
   worker.use(
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     handleSiteEmailBroadcastsCreate(() =>
-      problem(422, { errors: { name: ['A broadcast of this name exists'] } }),
+      problem(400, { errors: { name: ['A broadcast of this name exists'] } }),
     ),
   )
   const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)

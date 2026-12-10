@@ -89,11 +89,11 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "brand" => ->(n) { @backing_store.set("brand", n.get_string_value) },
+            "brand" => ->(n) { @backing_store.set("brand", n.get_object_value(->(pn) { Sphericon::Generated::Models::DestinationConfirmationBrand.create_from_discriminator_value(pn) })) },
             "confirmedAt" => ->(n) { @backing_store.set("confirmedAt", n.get_date_time_value) },
             "provenance" => ->(n) { @backing_store.set("provenance", n.get_enum_value(Sphericon::Generated::Models::ConfirmationProvenance)) },
-            "source" => ->(n) { @backing_store.set("source", n.get_string_value) },
-            "wording" => ->(n) { @backing_store.set("wording", n.get_string_value) }
+            "source" => ->(n) { @backing_store.set("source", n.get_object_value(->(pn) { Sphericon::Generated::Models::DestinationConfirmationSource.create_from_discriminator_value(pn) })) },
+            "wording" => ->(n) { @backing_store.set("wording", n.get_object_value(->(pn) { Sphericon::Generated::Models::DestinationConfirmationWording.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -103,11 +103,11 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("brand", @backing_store.get("brand"))
+          writer.write_object_value("brand", @backing_store.get("brand"))
           writer.write_date_time_value("confirmedAt", @backing_store.get("confirmedAt"))
           writer.write_enum_value("provenance", @backing_store.get("provenance"))
-          writer.write_string_value("source", @backing_store.get("source"))
-          writer.write_string_value("wording", @backing_store.get("wording"))
+          writer.write_object_value("source", @backing_store.get("source"))
+          writer.write_object_value("wording", @backing_store.get("wording"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

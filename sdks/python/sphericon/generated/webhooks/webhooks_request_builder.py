@@ -16,9 +16,9 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.create_webhook_input import CreateWebhookInput
     from ..models.problem_details import ProblemDetails
+    from ..models.webhook_list import WebhookList
     from ..models.webhook_resource import WebhookResource
     from .item.webhooks_item_request_builder import WebhooksItemRequestBuilder
-    from .webhooks_get_response import WebhooksGetResponse
 
 class WebhooksRequestBuilder(BaseRequestBuilder):
     """
@@ -31,7 +31,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/webhooks{?page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/webhooks{?cursor,limit}", path_parameters)
     
     def by_id(self,id: str) -> WebhooksItemRequestBuilder:
         """
@@ -47,11 +47,11 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
         url_tpl_params["id"] = id
         return WebhooksItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[WebhooksRequestBuilderGetQueryParameters]] = None) -> Optional[WebhooksGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[WebhooksRequestBuilderGetQueryParameters]] = None) -> Optional[WebhookList]:
         """
-        List resources with pagination
+        List resources, newest first, a page at a time (ADR 0222)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[WebhooksGetResponse]
+        Returns: Optional[WebhookList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -63,9 +63,9 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .webhooks_get_response import WebhooksGetResponse
+        from ..models.webhook_list import WebhookList
 
-        return await self.request_adapter.send_async(request_info, WebhooksGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, WebhookList, error_mapping)
     
     async def post(self,body: CreateWebhookInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[WebhookResource]:
         """
@@ -92,7 +92,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[WebhooksRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources with pagination
+        List resources, newest first, a page at a time (ADR 0222)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -129,27 +129,13 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     @dataclass
     class WebhooksRequestBuilderGetQueryParameters():
         """
-        List resources with pagination
+        List resources, newest first, a page at a time (ADR 0222)
         """
-        def get_query_parameter(self,original_name: str) -> str:
-            """
-            Maps the query parameters names to their encoded names for the URI template parsing.
-            param original_name: The original query parameter name in the class.
-            Returns: str
-            """
-            if original_name is None:
-                raise TypeError("original_name cannot be null.")
-            if original_name == "page_size":
-                return "pageSize"
-            if original_name == "page":
-                return "page"
-            return original_name
-        
-        # Page number (1-based)
-        page: Optional[int] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
 
-        # Page size
-        page_size: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
     
     @dataclass

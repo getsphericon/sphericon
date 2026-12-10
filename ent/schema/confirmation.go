@@ -85,6 +85,8 @@ func (Confirmation) Edges() []ent.Edge {
 
 func (Confirmation) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the external Confirmation list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 		// One confirmation per (channel, destination) per workspace; the positive
 		// eligibility gate reads it, and the confirm link upserts idempotently.
 		index.Fields("workspace_id", "channel", "destination").

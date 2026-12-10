@@ -2,7 +2,20 @@
 
 namespace Sphericon;
 
+// A bound of a value that may be null sits on a scalar of its own: OpenAPI 3.2 writes a bound on the
+// property beside its anyOf with null, where the server's decoder does not apply it (ADR 0222).
+
+/** A Contact's city */
+@maxLength(255)
+scalar ContactCity extends string;
+
 /** Request body for creating a contact */
+@example(#{
+  email: "ann@example.com",
+  firstName: "Ann",
+  lastName: "Lee",
+  country: "US",
+})
 model CreateContactInput {
   /** The customer's own user id — an alias key */
   subjectId?: string | null;
@@ -33,8 +46,7 @@ model CreateContactInput {
   birthday?: plainDate | null;
 
   /** City */
-  @maxLength(255)
-  city?: string | null;
+  city?: ContactCity | null;
 
   /** https URL of the contact's photo */
   avatar?: ImageUrl | null;
@@ -47,11 +59,10 @@ model CreateContactInput {
   customFields?: JsonObject | null;
 }
 
-/** Request body for updating a contact */
+/** Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps
+ * its value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field. */
+@example(#{ firstName: "Anna", city: null })
 model UpdateContactInput {
-  /** The contact's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** The customer's own user id — an alias key */
   subjectId?: string | null;
 
@@ -81,8 +92,7 @@ model UpdateContactInput {
   birthday?: plainDate | null;
 
   /** City */
-  @maxLength(255)
-  city?: string | null;
+  city?: ContactCity | null;
 
   /** https URL of the contact's photo */
   avatar?: ImageUrl | null;

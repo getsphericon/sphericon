@@ -56,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
+	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/instanceauditentry"
@@ -224,6 +225,7 @@ func checkColumn(t, c string) error {
 			frequencycount.Table:                frequencycount.ValidColumn,
 			heldorderevent.Table:                heldorderevent.ValidColumn,
 			hold.Table:                          hold.ValidColumn,
+			idempotencykey.Table:                idempotencykey.ValidColumn,
 			identitysecret.Table:                identitysecret.ValidColumn,
 			image.Table:                         image.ValidColumn,
 			instanceauditentry.Table:            instanceauditentry.ValidColumn,

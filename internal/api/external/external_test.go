@@ -57,9 +57,9 @@ func TestExternalContactsCRUD(t *testing.T) {
 	contact, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email:     externalapi.NewOptNilEmailAddress("new@example.com"),
 		FirstName: externalapi.NewOptNilString("New"),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	email, ok := contact.Email.Get()
+	email, ok := contact.Response.Email.Get()
 	require.True(t, ok)
 	assert.Equal(t, externalapi.EmailAddress("new@example.com"), email)
 
@@ -81,12 +81,12 @@ func TestExternalContactsCreatePublishesContactCreated(t *testing.T) {
 
 	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email: externalapi.NewOptNilEmailAddress("published@example.com"),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
 	published := env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"email": "published@example.com"})
 	publishedIDs := lo.Map(published, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
-	assert.Equal(t, []string{strconv.FormatInt(int64(created.ID), 10)}, publishedIDs, "contact.created published once")
+	assert.Equal(t, []string{strconv.FormatInt(int64(created.Response.ID), 10)}, publishedIDs, "contact.created published once")
 }
 
 func TestExternalAuthAndScopes(t *testing.T) {
@@ -102,7 +102,7 @@ func TestExternalAuthAndScopes(t *testing.T) {
 
 	// Read-only token: can read, cannot create.
 	ro := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	_, err = ro.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("x@example.com")})
+	_, err = ro.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("x@example.com")}, externalapi.ContactsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	_, err = ro.ContactsList(ctx, externalapi.ContactsListParams{})
@@ -118,7 +118,7 @@ func TestExternalEventsCreate(t *testing.T) {
 	ctx := t.Context()
 
 	occurred := eventsNow.Add(-time.Hour) // inside the live window
-	err := c.EventsCreate(ctx, &externalapi.RecordEventsInput{
+	err := testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
 			{
 				SubjectId:  "user:dave@example.com",
@@ -166,7 +166,7 @@ func TestExternalEventsScopes(t *testing.T) {
 
 	// events:read cannot write.
 	ro := env.ExternalScoped(t, apitokens.ScopeEventsRead)
-	err := ro.EventsCreate(ctx, &externalapi.RecordEventsInput{
+	err := testhelper.RecordEvents(ctx, ro, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectId: "s", Action: "a"}},
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -219,7 +219,7 @@ func TestExternalEventsWorkspaceIsolation(t *testing.T) {
 	assert.Contains(t, acmeActions, "page_view", "the workspace's own actions are returned")
 
 	// Writes land in workspace 1, not the token-agnostic global pool.
-	err = c.EventsCreate(ctx, &externalapi.RecordEventsInput{
+	err = testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectId: "user:fred@example.com", Action: "ws1_write"}},
 	})
 	require.NoError(t, err)
@@ -234,6 +234,6 @@ func TestExternalRequestValidation(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
 	// An invalid email is refused by ogen's validation with the documented 400.
-	_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("not-an-email")})
+	_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("not-an-email")}, externalapi.ContactsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }

@@ -136,14 +136,14 @@ module Sphericon
           {
             "action" => ->(n) { @backing_store.set("action", n.get_enum_value(Sphericon::Generated::Models::AuditAction)) },
             "actor" => ->(n) { @backing_store.set("actor", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditActor.create_from_discriminator_value(pn) })) },
-            "credential" => ->(n) { @backing_store.set("credential", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditEntryResourceCredential.create_from_discriminator_value(pn) })) },
-            "diff" => ->(n) { @backing_store.set("diff", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditEntryResourceDiff.create_from_discriminator_value(pn) })) },
+            "credential" => ->(n) { @backing_store.set("credential", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditCredential.create_from_discriminator_value(pn) })) },
+            "diff" => ->(n) { @backing_store.set("diff", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
-            "ip" => ->(n) { @backing_store.set("ip", n.get_string_value) },
+            "ip" => ->(n) { @backing_store.set("ip", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditEntryResourceIp.create_from_discriminator_value(pn) })) },
             "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_date_time_value) },
-            "requestId" => ->(n) { @backing_store.set("requestId", n.get_string_value) },
+            "requestId" => ->(n) { @backing_store.set("requestId", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditEntryResourceRequestId.create_from_discriminator_value(pn) })) },
             "target" => ->(n) { @backing_store.set("target", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditTarget.create_from_discriminator_value(pn) })) },
-            "userAgent" => ->(n) { @backing_store.set("userAgent", n.get_string_value) }
+            "userAgent" => ->(n) { @backing_store.set("userAgent", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditEntryResourceUserAgent.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -158,11 +158,11 @@ module Sphericon
           writer.write_object_value("credential", @backing_store.get("credential"))
           writer.write_object_value("diff", @backing_store.get("diff"))
           writer.write_string_value("id", @backing_store.get("id"))
-          writer.write_string_value("ip", @backing_store.get("ip"))
+          writer.write_object_value("ip", @backing_store.get("ip"))
           writer.write_date_time_value("occurredAt", @backing_store.get("occurredAt"))
-          writer.write_string_value("requestId", @backing_store.get("requestId"))
+          writer.write_object_value("requestId", @backing_store.get("requestId"))
           writer.write_object_value("target", @backing_store.get("target"))
-          writer.write_string_value("userAgent", @backing_store.get("userAgent"))
+          writer.write_object_value("userAgent", @backing_store.get("userAgent"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

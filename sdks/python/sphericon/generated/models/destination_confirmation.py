@@ -8,6 +8,9 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .confirmation_provenance import ConfirmationProvenance
+    from .destination_confirmation_brand import DestinationConfirmation_brand
+    from .destination_confirmation_source import DestinationConfirmation_source
+    from .destination_confirmation_wording import DestinationConfirmation_wording
 
 @dataclass
 class DestinationConfirmation(AdditionalDataHolder, BackedModel, Parsable):
@@ -20,15 +23,15 @@ class DestinationConfirmation(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The brand the person agreed to hear from, as an import or the API brought it; null when the Confirmation carries no evidence
-    brand: Optional[str] = None
+    brand: Optional[DestinationConfirmation_brand] = None
     # When the person consented
     confirmed_at: Optional[datetime.datetime] = None
     # How the consent was obtained
     provenance: Optional[ConfirmationProvenance] = None
     # Where the consent was collected, as an import or the API brought it; null when the Confirmation carries no evidence
-    source: Optional[str] = None
+    source: Optional[DestinationConfirmation_source] = None
     # The consent wording the person was shown, as an import or the API brought it; null when the Confirmation carries no evidence
-    wording: Optional[str] = None
+    wording: Optional[DestinationConfirmation_wording] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> DestinationConfirmation:
@@ -47,15 +50,21 @@ class DestinationConfirmation(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .confirmation_provenance import ConfirmationProvenance
+        from .destination_confirmation_brand import DestinationConfirmation_brand
+        from .destination_confirmation_source import DestinationConfirmation_source
+        from .destination_confirmation_wording import DestinationConfirmation_wording
 
         from .confirmation_provenance import ConfirmationProvenance
+        from .destination_confirmation_brand import DestinationConfirmation_brand
+        from .destination_confirmation_source import DestinationConfirmation_source
+        from .destination_confirmation_wording import DestinationConfirmation_wording
 
         fields: dict[str, Callable[[Any], None]] = {
-            "brand": lambda n : setattr(self, 'brand', n.get_str_value()),
+            "brand": lambda n : setattr(self, 'brand', n.get_object_value(DestinationConfirmation_brand)),
             "confirmedAt": lambda n : setattr(self, 'confirmed_at', n.get_datetime_value()),
             "provenance": lambda n : setattr(self, 'provenance', n.get_enum_value(ConfirmationProvenance)),
-            "source": lambda n : setattr(self, 'source', n.get_str_value()),
-            "wording": lambda n : setattr(self, 'wording', n.get_str_value()),
+            "source": lambda n : setattr(self, 'source', n.get_object_value(DestinationConfirmation_source)),
+            "wording": lambda n : setattr(self, 'wording', n.get_object_value(DestinationConfirmation_wording)),
         }
         return fields
     
@@ -67,11 +76,11 @@ class DestinationConfirmation(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("brand", self.brand)
+        writer.write_object_value("brand", self.brand)
         writer.write_datetime_value("confirmedAt", self.confirmed_at)
         writer.write_enum_value("provenance", self.provenance)
-        writer.write_str_value("source", self.source)
-        writer.write_str_value("wording", self.wording)
+        writer.write_object_value("source", self.source)
+        writer.write_object_value("wording", self.wording)
         writer.write_additional_data_value(self.additional_data)
     
 

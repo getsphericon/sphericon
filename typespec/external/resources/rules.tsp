@@ -11,6 +11,7 @@ namespace Sphericon;
  * live. Created Rules are inactive. */
 @resource("rules")
 @segment("rules")
+@example(ruleExample)
 model RuleResource {
   /** Unique identifier */
   @key
@@ -34,7 +35,7 @@ model RuleResource {
   /** When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept. */
   discardedAt: Timestamp | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it */
+  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag` */
   revision: Revision;
 
   /** Creation timestamp */
@@ -44,33 +45,43 @@ model RuleResource {
   updatedAt: Timestamp;
 }
 
+/** A page of the Workspace's Rules. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[ruleExample], nextCursor: null })
+model RuleList is CursorPage<RuleResource>;
+
 @tag("Rules")
 interface Rules
-  extends ExternalCrud<
+  extends ExternalCrudConditional<
       RuleResource,
       CreateRuleInput,
       UpdateRuleInput,
       ApiTokenScope.automationsRead,
       ApiTokenScope.automationsWrite,
-      ApiTokenScope.automationsWrite
+      ApiTokenScope.automationsWrite,
+      {},
+      RuleList
     > {
-  /** Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope. */
+  /** Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope. */
   @action("publish")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsPublish])
   @effect(Effect.send)
-  publish(...ResourceParameters<RuleResource>, @body body: RevisionInput):
-    | RuleResource
-    | Problem;
+  publish(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<RuleResource>,
+    ...IfMatch,
+  ): ETagged<RuleResource> | Problem;
 
-  /** Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope. */
+  /** Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope. */
   @action("revert")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
   @effect(Effect.change)
-  revert(...ResourceParameters<RuleResource>, @body body: RevisionInput):
-    | RuleResource
-    | Problem;
+  revert(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<RuleResource>,
+    ...IfMatch,
+  ): ETagged<RuleResource> | Problem;
 
   /** Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, the host of every HTTP Action URL the draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope. */
   @action("review")
@@ -93,16 +104,54 @@ interface Rules
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
   @effect(Effect.change)
-  deactivate(...ResourceParameters<RuleResource>): RuleResource | Problem;
+  deactivate(...IdempotencyKeyHeader, ...ResourceParameters<RuleResource>):
+    | ETagged<RuleResource>
+    | Problem;
 }
+
+/** A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[ruleFiringExample], nextCursor: null })
+model RuleFiringList is CursorPage<RuleFiringResource>;
 
 @route("/rules/{ruleId}/firings")
 @tag("Rules")
 namespace RuleFirings {
   /** List a Rule's Firings, newest first. Needs the automations:read scope. */
+  @list
   @get
   @requiresScopes(#[ApiTokenScope.automationsRead])
-  op list(@path ruleId: EntityId, ...PageQuery):
-    | Page<RuleFiringResource>
-    | Problem;
+  op list(
+    /** The id of the Rule whose Firings are listed */
+    @path ruleId: EntityId,
+
+    ...CursorQuery,
+  ): RuleFiringList | Problem;
 }
+
+/** A Rule as the API shows it */
+const ruleExample: RuleResource = #{
+  id: "rul_01HZXB1C2D3E4F5G6H7J8K9M0N",
+  name: "Tag buyers",
+  status: RuleStatus.active,
+  live: ruleVersionExample,
+  draft: null,
+  activatedAt: "2026-03-14T09:30:00Z",
+  discardedAt: null,
+  revision: 2,
+  createdAt: "2026-03-14T09:00:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};
+
+/** A Firing of that Rule */
+const ruleFiringExample: RuleFiringResource = #{
+  id: "fir_01HZXB5E6F7G8H9J0K1M2N3P4Q",
+  ruleId: "rul_01HZXB1C2D3E4F5G6H7J8K9M0N",
+  contactId: "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
+  action: "order.completed",
+  eventSourceId: "order-1001",
+  results: #[
+    #{ type: RuleActionType.apply_tag, status: RuleActionStatus.succeeded }
+  ],
+  completedAt: "2026-03-14T09:31:00Z",
+  createdAt: "2026-03-14T09:31:00Z",
+};

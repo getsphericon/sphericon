@@ -64,12 +64,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("previewText", value); }
         }
 #endif
-        /// <summary>The template&apos;s `revision` the edit was made on (ADR 0119): the one it was read with</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
-        }
         /// <summary>The message&apos;s style; left out, the stored style stays</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -130,7 +124,6 @@ namespace Sphericon.Generated.Models
                 { "doc", n => { Doc = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>(global::Sphericon.Generated.Models.EmailBlock.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "previewText", n => { PreviewText = n.GetStringValue(); } },
-                { "revision", n => { Revision = n.GetIntValue(); } },
                 { "style", n => { Style = n.GetObjectValue<global::Sphericon.Generated.Models.MessageStyleInput>(global::Sphericon.Generated.Models.MessageStyleInput.CreateFromDiscriminatorValue); } },
                 { "subject", n => { Subject = n.GetStringValue(); } },
             };
@@ -145,7 +138,6 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>("doc", Doc);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("previewText", PreviewText);
-            writer.WriteIntValue("revision", Revision);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageStyleInput>("style", Style);
             writer.WriteStringValue("subject", Subject);
         }

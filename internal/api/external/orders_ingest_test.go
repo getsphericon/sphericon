@@ -33,7 +33,7 @@ func TestAnOrderCompletedIsAcceptedUnderItsOwnName(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
-	err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
+	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		orderEvent("Order Completed", map[string]string{"order_id": `"A-1"`, "total": `19.99`, "currency": `"USD"`}),
 	}})
 
@@ -59,8 +59,8 @@ func TestAnAmountWithMorePlacesThanItsCurrencyOrAnUnknownCurrencyIsRefusedWithAR
 		"total is negative": {map[string]string{"order_id": `"A-1"`, "total": `-5`, "currency": `"USD"`}, "total must not be negative"},
 		"no currency":       {map[string]string{"order_id": `"A-1"`, "total": `5`}, "currency is required"},
 	} {
-		err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{orderEvent("Order Completed", tc.props)}})
-		refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, name)
+		err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{orderEvent("Order Completed", tc.props)}})
+		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 		assert.Contains(t, refused.Detail.Or(""), tc.reason, name)
 	}
 	published := env.QueuedEnvelopes(t, events.NameCollected)
@@ -72,11 +72,11 @@ func TestAChangeWithoutACurrencyIsCheckedAgainstTheCurrencyOfItsOrder(t *testing
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
 	// fixture-order-1 is Alice's Order OrderAcme, in USD.
-	err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
+	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		orderEvent("Order Refunded", map[string]string{"order_id": `"fixture-order-1"`, "total": `10.555`}),
 	}})
 
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "total has more than 2 decimal places, which USD allows")
 }
 
@@ -85,38 +85,38 @@ func TestAChangeWithoutACurrencyBeforeItsOrderIsCheckedAsANumber(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
 	refund := func(total string) error {
-		return c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
+		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 			orderEvent("Order Refunded", map[string]string{"order_id": `"not-yet"`, "total": total}),
 		}})
 	}
 
 	require.NoError(t, refund(`10.5`), "a number is a total")
-	testhelper.ExternalRefusal(t, refund(`"10"`), http.StatusUnprocessableEntity, "a string is not")
+	testhelper.ExternalRefusal(t, refund(`"10"`), http.StatusBadRequest, "a string is not")
 }
 
 func TestTheBatchReportsAnOrderRefusalPerItemAndTakesTheOthers(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
-	batch, err := c.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{Events: []externalapi.EventInput{
+	batch, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		orderEvent("Order Completed", map[string]string{"order_id": `"A-1"`, "total": `1.234`, "currency": `"USD"`}),
 		orderEvent("Product Viewed", map[string]string{"total": `1.234`, "currency": `"QQQ"`}),
 		orderEvent("Order Completed", map[string]string{"order_id": `"A-2"`, "total": `1.23`, "currency": `"USD"`}),
-	}})
+	}}, externalapi.EventsCreateParams{})
 
 	require.NoError(t, err)
-	statuses := lo.Map(batch.Results, func(r externalapi.EventBatchItemResult, _ int) externalapi.EventBatchStatus { return r.Status })
-	assert.Equal(t, []externalapi.EventBatchStatus{
-		externalapi.EventBatchStatusFailed, externalapi.EventBatchStatusAccepted, externalapi.EventBatchStatusAccepted,
+	statuses := lo.Map(batch.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
+	assert.Equal(t, []externalapi.EventResultStatus{
+		externalapi.EventResultStatusFailed, externalapi.EventResultStatusAccepted, externalapi.EventResultStatusAccepted,
 	}, statuses)
-	assert.Contains(t, batch.Results[0].Error.Or(""), "total has more than 2 decimal places")
+	assert.Contains(t, batch.Results[0].Error.Value.Detail.Or(""), "total has more than 2 decimal places")
 }
 
 func TestAnOrderIsRefusedOnlyForWhatSphericonReads(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
-	err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
+	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		orderEvent("Order Completed", map[string]string{
 			"order_id": `"A-1"`, "total": `5`, "currency": `"USD"`,
 			"revenue": `-1`, "discount": `0.001`, "tax": `0.001`, "shipping": `"free"`,
@@ -131,11 +131,11 @@ func TestConflictingCompletionIsRefusedBeforeProjection(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	complete := func(total string) error {
 		in := orderEvent("Order Completed", map[string]string{"order_id": `"checkout-1"`, "total": total, "currency": `"USD"`})
-		return c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
+		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
 	}
 	require.NoError(t, complete("35"))
 	require.NoError(t, complete("35.00"))
-	refused := testhelper.ExternalRefusal(t, complete("36"), http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, complete("36"), http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "conflict")
 }
 
@@ -147,25 +147,25 @@ func TestRepeatedCompletionComparesTheExactInstantSentOnTheWire(t *testing.T) {
 		c := env.ExternalVia(t, bearer, testhelper.EditBody(func(body map[string]any) {
 			body["events"].([]any)[0].(map[string]any)["occurredAt"] = at.Format(time.RFC3339Nano)
 		}))
-		return c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
+		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 			orderEvent("Order Completed", map[string]string{"order_id": `"instant"`, "total": "12", "currency": `"USD"`}),
 		}})
 	}
 	require.NoError(t, submit(at))
 	require.NoError(t, submit(at.In(time.FixedZone("shop", -5*60*60))))
-	testhelper.ExternalRefusal(t, submit(at.Add(time.Nanosecond)), http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, submit(at.Add(time.Nanosecond)), http.StatusBadRequest)
 }
 
 func TestTheShopCanRetryAnExistingFixturePurchaseButCannotReplaceIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	complete := func(total string) error {
-		return c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
+		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 			orderEvent("Order Completed", map[string]string{"order_id": `"fixture-order-1"`, "total": total, "currency": `"USD"`}),
 		}})
 	}
 	require.NoError(t, complete("49.99"))
-	testhelper.ExternalRefusal(t, complete("50"), http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, complete("50"), http.StatusBadRequest)
 }
 
 func TestAnAcceptedLivePurchaseCanBeRetriedAfterTheLiveWindow(t *testing.T) {
@@ -176,11 +176,11 @@ func TestAnAcceptedLivePurchaseCanBeRetriedAfterTheLiveWindow(t *testing.T) {
 	submit := func(orderID string) error {
 		in := orderEvent("Order Completed", map[string]string{"order_id": orderID, "total": "12", "currency": `"USD"`})
 		in.OccurredAt = at
-		return c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
+		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
 	}
 	require.NoError(t, submit(`"first"`))
 	clock.Advance(40 * 24 * time.Hour)
 	require.NoError(t, submit(`"first"`))
-	refused := testhelper.ExternalRefusal(t, submit(`"new-purchase"`), http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, submit(`"new-purchase"`), http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "backfill")
 }

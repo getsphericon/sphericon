@@ -46,7 +46,7 @@ test('uploads the chosen file as text/csv and opens its import', async () => {
 // Nothing is sent before a file is chosen; a file the server refuses says why.
 test('uploads nothing without a file, and says why a file is refused', async () => {
   worker.use(
-    handleSiteContactImportsUpload(() => problem(422, { detail: 'The file is not UTF-8.' })),
+    handleSiteContactImportsUpload(() => problem(400, { detail: 'The file is not UTF-8.' })),
   )
   const { screen } = await renderWithRouter(
     <ContactImportUploadPage />,

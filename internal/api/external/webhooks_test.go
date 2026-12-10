@@ -25,42 +25,40 @@ func TestExternalWebhooksCRUD(t *testing.T) {
 
 	hook, err := c.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: entityIDString(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
-	assert.Equal(t, "https://codebasics.dev/webhooks/sphericon", hook.URL)
-	assert.Equal(t, []string{systemevent.ContactCreated, systemevent.EmailOpened, systemevent.EmailClicked, events.NameAttentionResolved}, hook.EventTypes)
+	assert.Equal(t, "https://codebasics.dev/webhooks/sphericon", hook.Response.URL)
+	assert.Equal(t, []string{systemevent.ContactCreated, systemevent.EmailOpened, systemevent.EmailClicked, events.NameAttentionResolved}, hook.Response.EventTypes)
 
-	_, err = c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "not-a-url"})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err = c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "not-a-url"}, externalapi.WebhooksCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	created, err := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{
 		URL: "https://example.com/hook", EventTypes: []string{systemevent.ContactCreated},
-	})
+	}, externalapi.WebhooksCreateParams{})
 	require.NoError(t, err)
 	res := created
-	assert.True(t, res.Enabled)
-	assert.Equal(t, []string{systemevent.ContactCreated}, res.EventTypes)
+	assert.True(t, res.Response.Enabled)
+	assert.Equal(t, []string{systemevent.ContactCreated}, res.Response.EventTypes)
 
 	// A signing secret was generated and stored encrypted, just not exposed.
 	row, err := env.DB.WebhookEndpoint.Query().Where(webhookendpoint.URL("https://example.com/hook")).Only(ctx)
 	require.NoError(t, err)
 	assert.NotEmpty(t, row.SecretEncrypted)
 
-	updated, err := c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Revision: externalapi.Revision(env.WebhookRevision(ctx, t, int64(res.ID))),
-		Enabled: externalapi.NewOptBool(false), EventTypes: []string{},
-	}, externalapi.WebhooksUpdateParams{ID: res.ID})
+	updated, err := c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(false), EventTypes: []string{}}, externalapi.WebhooksUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, int64(res.Response.ID)))})
 	require.NoError(t, err)
-	assert.False(t, updated.Enabled)
-	assert.Empty(t, updated.EventTypes)
+	assert.False(t, updated.Response.Enabled)
+	assert.Empty(t, updated.Response.EventTypes)
 	after, err := env.DB.WebhookEndpoint.Get(ctx, row.ID)
 	require.NoError(t, err)
 	assert.Equal(t, row.SecretEncrypted, after.SecretEncrypted, "update keeps the secret")
 
-	_, err = c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Revision: externalapi.Revision(env.WebhookRevision(ctx, t, int64(res.ID))), URL: externalapi.NewOptString("ftp://x")},
-		externalapi.WebhooksUpdateParams{ID: res.ID})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err = c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{URL: externalapi.NewOptString("ftp://x")},
+		externalapi.WebhooksUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, int64(res.Response.ID)))})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	err = c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: res.ID})
+	err = c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: res.Response.ID})
 	require.NoError(t, err)
-	_, err = c.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: res.ID})
+	_, err = c.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: res.Response.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -71,17 +69,28 @@ func TestExternalWebhooksNeverReturnSecrets(t *testing.T) {
 	token := env.ScopedBearer(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite)
 	doer := env.Transport(map[string]string{"Authorization": "Bearer " + token})
 
-	cases := []struct{ name, method, path, body string }{
-		{"list", http.MethodGet, "/api/webhooks", ""},
-		{"get", http.MethodGet, "/api/webhooks/" + testhelper.ID(fixtures.WebhookCodebasicsID), ""},
-		{"create", http.MethodPost, "/api/webhooks", `{"url":"https://example.com/h"}`},
-		{"update", http.MethodPut, "/api/webhooks/" + testhelper.ID(fixtures.WebhookCodebasicsID), `{"revision":1,"enabled":false}`},
+	// An update is a merge patch conditional on the ETag the Webhook was read with (ADR 0222).
+	patchHeaders := map[string]string{
+		"Content-Type": "application/merge-patch+json",
+		"If-Match":     testhelper.ETag(env.WebhookRevision(t.Context(), t, fixtures.WebhookCodebasicsID)),
+	}
+	jsonHeaders := map[string]string{"Content-Type": "application/json"}
+	cases := []struct {
+		name, method, path, body string
+		headers                  map[string]string
+	}{
+		{"list", http.MethodGet, "/api/v1/webhooks", "", jsonHeaders},
+		{"get", http.MethodGet, "/api/v1/webhooks/" + testhelper.ID(fixtures.WebhookCodebasicsID), "", jsonHeaders},
+		{"create", http.MethodPost, "/api/v1/webhooks", `{"url":"https://example.com/h"}`, jsonHeaders},
+		{"update", http.MethodPatch, "/api/v1/webhooks/" + testhelper.ID(fixtures.WebhookCodebasicsID), `{"enabled":false}`, patchHeaders},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			req, err := http.NewRequestWithContext(t.Context(), tc.method, "http://local"+tc.path, strings.NewReader(tc.body))
 			require.NoError(t, err)
-			req.Header.Set("Content-Type", "application/json")
+			for k, v := range tc.headers {
+				req.Header.Set(k, v)
+			}
 			resp, err := doer.Do(req)
 			require.NoError(t, err)
 			defer func() { _ = resp.Body.Close() }()
@@ -110,9 +119,9 @@ func TestExternalWebhooksScopes(t *testing.T) {
 	_, err = ro.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: entityIDString(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 
-	_, err = ro.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://example.com/x"})
+	_, err = ro.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://example.com/x"}, externalapi.WebhooksCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Revision: externalapi.Revision(env.WebhookRevision(ctx, t, int64(entityIDString(fixtures.WebhookCodebasicsID))))}, externalapi.WebhooksUpdateParams{ID: entityIDString(fixtures.WebhookCodebasicsID)})
+	_, err = ro.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{}, externalapi.WebhooksUpdateParams{ID: entityIDString(fixtures.WebhookCodebasicsID), IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, int64(entityIDString(fixtures.WebhookCodebasicsID))))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	err = ro.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: entityIDString(fixtures.WebhookCodebasicsID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -132,7 +141,7 @@ func TestExternalWebhooksAreWorkspaceScoped(t *testing.T) {
 	}
 	_, err = c.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Revision: externalapi.Revision(env.WebhookRevision(ctx, t, int64(id))), Enabled: externalapi.NewOptBool(false)}, externalapi.WebhooksUpdateParams{ID: id})
+	_, err = c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(false)}, externalapi.WebhooksUpdateParams{ID: id, IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, int64(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	err = c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -145,15 +154,15 @@ func TestExternalWebhookSelectsAuditEntryOnlyUnderLicense(t *testing.T) {
 	auditTypes := []string{"audit.entry"}
 
 	licensed := testhelper.Setup(t).ExternalScoped(t, apitokens.ScopeWebhooksWrite)
-	_, err := licensed.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://x.test/audit", EventTypes: auditTypes})
+	_, err := licensed.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://x.test/audit", EventTypes: auditTypes}, externalapi.WebhooksCreateParams{})
 	require.NoError(t, err)
 
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
-	_, err = c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://x.test/audit", EventTypes: auditTypes})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err = c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://x.test/audit", EventTypes: auditTypes}, externalapi.WebhooksCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	_, err = c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Revision: externalapi.Revision(env.WebhookRevision(ctx, t, int64(entityIDString(fixtures.WebhookCodebasicsID)))), EventTypes: auditTypes},
-		externalapi.WebhooksUpdateParams{ID: entityIDString(fixtures.WebhookCodebasicsID)})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err = c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{EventTypes: auditTypes},
+		externalapi.WebhooksUpdateParams{ID: entityIDString(fixtures.WebhookCodebasicsID), IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, int64(entityIDString(fixtures.WebhookCodebasicsID))))})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }

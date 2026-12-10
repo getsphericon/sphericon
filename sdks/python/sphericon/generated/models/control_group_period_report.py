@@ -8,6 +8,8 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .control_group_comparison import ControlGroupComparison
+    from .currency_code import CurrencyCode
+    from .timestamp import Timestamp
 
 @dataclass
 class ControlGroupPeriodReport(AdditionalDataHolder, BackedModel, Parsable):
@@ -22,13 +24,13 @@ class ControlGroupPeriodReport(AdditionalDataHolder, BackedModel, Parsable):
     # The Contacts in the Control group
     control_group_contacts: Optional[int] = None
     # When it ended; null for the period that runs now
-    ended_at: Optional[str] = None
+    ended_at: Optional[Timestamp] = None
     # The share of the Contacts with at least one Order completed in the period, 0 to 1
     ordering_share: Optional[ControlGroupComparison] = None
     # Orders completed in the period per Contact
     orders_per_contact: Optional[ControlGroupComparison] = None
     # The Reporting currency the revenue is in; null until the first Order or an owner or adminsets it, and every revenue figure is zero until then
-    reporting_currency: Optional[str] = None
+    reporting_currency: Optional[CurrencyCode] = None
     # Every other Contact
     rest_contacts: Optional[int] = None
     # Net revenue per Contact of the Orders' Movements in the period, in the minor unit of theReporting currency (cents for USD); Orders in another currency count nowhere
@@ -55,15 +57,19 @@ class ControlGroupPeriodReport(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .control_group_comparison import ControlGroupComparison
+        from .currency_code import CurrencyCode
+        from .timestamp import Timestamp
 
         from .control_group_comparison import ControlGroupComparison
+        from .currency_code import CurrencyCode
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "controlGroupContacts": lambda n : setattr(self, 'control_group_contacts', n.get_int_value()),
-            "endedAt": lambda n : setattr(self, 'ended_at', n.get_str_value()),
+            "endedAt": lambda n : setattr(self, 'ended_at', n.get_object_value(Timestamp)),
             "orderingShare": lambda n : setattr(self, 'ordering_share', n.get_object_value(ControlGroupComparison)),
             "ordersPerContact": lambda n : setattr(self, 'orders_per_contact', n.get_object_value(ControlGroupComparison)),
-            "reportingCurrency": lambda n : setattr(self, 'reporting_currency', n.get_str_value()),
+            "reportingCurrency": lambda n : setattr(self, 'reporting_currency', n.get_object_value(CurrencyCode)),
             "restContacts": lambda n : setattr(self, 'rest_contacts', n.get_int_value()),
             "revenuePerContact": lambda n : setattr(self, 'revenue_per_contact', n.get_object_value(ControlGroupComparison)),
             "share": lambda n : setattr(self, 'share', n.get_int_value()),
@@ -80,10 +86,10 @@ class ControlGroupPeriodReport(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_int_value("controlGroupContacts", self.control_group_contacts)
-        writer.write_str_value("endedAt", self.ended_at)
+        writer.write_object_value("endedAt", self.ended_at)
         writer.write_object_value("orderingShare", self.ordering_share)
         writer.write_object_value("ordersPerContact", self.orders_per_contact)
-        writer.write_str_value("reportingCurrency", self.reporting_currency)
+        writer.write_object_value("reportingCurrency", self.reporting_currency)
         writer.write_int_value("restContacts", self.rest_contacts)
         writer.write_object_value("revenuePerContact", self.revenue_per_contact)
         writer.write_int_value("share", self.share)

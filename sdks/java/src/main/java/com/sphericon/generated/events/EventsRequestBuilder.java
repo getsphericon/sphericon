@@ -9,9 +9,9 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.events.actions.ActionsRequestBuilder;
-import com.sphericon.generated.events.batch.BatchRequestBuilder;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.RecordEventsInput;
+import com.sphericon.generated.models.RecordEventsResult;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,14 +30,6 @@ public class EventsRequestBuilder extends BaseRequestBuilder {
         return new ActionsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The batch property
-     * @return a {@link BatchRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public BatchRequestBuilder batch() {
-        return new BatchRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
      * Instantiates a new {@link EventsRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request
      * @param requestAdapter The request adapter to use to execute the requests.
@@ -54,28 +46,32 @@ public class EventsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/events", rawUrl);
     }
     /**
-     * Record events in batch
+     * Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
      * @param body Request body for recording events
+     * @return a {@link RecordEventsResult}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
-    public void post(@jakarta.annotation.Nonnull final RecordEventsInput body) {
-        post(body, null);
+    @jakarta.annotation.Nullable
+    public RecordEventsResult post(@jakarta.annotation.Nonnull final RecordEventsInput body) {
+        return post(body, null);
     }
     /**
-     * Record events in batch
+     * Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
      * @param body Request body for recording events
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link RecordEventsResult}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
-    public void post(@jakarta.annotation.Nonnull final RecordEventsInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
+    @jakarta.annotation.Nullable
+    public RecordEventsResult post(@jakarta.annotation.Nonnull final RecordEventsInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
+        return this.requestAdapter.send(requestInfo, errorMapping, RecordEventsResult::createFromDiscriminatorValue);
     }
     /**
-     * Record events in batch
+     * Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
      * @param body Request body for recording events
      * @return a {@link RequestInformation}
      */
@@ -84,7 +80,7 @@ public class EventsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Record events in batch
+     * Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
      * @param body Request body for recording events
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
@@ -94,7 +90,7 @@ public class EventsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = new RequestInformation(HttpMethod.POST, urlTemplate, pathParameters);
         requestInfo.configure(requestConfiguration, PostRequestConfiguration::new);
-        requestInfo.headers.tryAdd("Accept", "application/problem+json");
+        requestInfo.headers.tryAdd("Accept", "application/json");
         requestInfo.setContentFromParsable(requestAdapter, "application/json", body);
         return requestInfo;
     }

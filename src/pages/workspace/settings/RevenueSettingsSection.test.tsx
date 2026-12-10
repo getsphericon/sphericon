@@ -124,7 +124,7 @@ test('says why when the server refuses the currency, and keeps the modal open', 
     handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
     handleSiteWorkspacesGetRevenueSettings({ body: unset }),
     handleSiteWorkspacesUpdateRevenueSettings(() =>
-      problem(422, {
+      problem(400, {
         title: 'Validation failed',
         errors: { reportingCurrency: ['unknown currency: use an ISO 4217 code such as EUR'] },
       }),

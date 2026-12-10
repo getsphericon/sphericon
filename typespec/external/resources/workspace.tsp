@@ -4,6 +4,25 @@ using TypeSpec.OpenAPI;
 namespace Sphericon;
 
 /** The Workspace the token acts in */
+@example(#{
+  id: "1001",
+  name: "Acme",
+  postalAddress: #{
+    country: "US",
+    line1: "1 Market Street",
+    locality: "San Francisco",
+    region: "CA",
+    postalCode: "94105",
+  },
+  requireConfirmedOptIn: false,
+  engagementTrackingDefault: EngagementTrackingDecision.track,
+  linkIdentityEnabled: false,
+  linkIdentityHosts: #[],
+  timezone: "America/New_York",
+  sendCap: #{ perDay: 50000, sentLast24h: 1200 },
+  sendingRules: #{ frequencyCaps: #[], sendingWindows: #[] },
+  revision: 3,
+})
 model WorkspaceResource {
   /** The Workspace id: its short opaque public address */
   id: EntityId;

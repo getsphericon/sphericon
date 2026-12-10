@@ -57,11 +57,10 @@ public class UpdateTemplateInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("doc", (n) -> { this.setDoc(n.getCollectionOfObjectValues(EmailBlock::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("previewText", (n) -> { this.setPreviewText(n.getStringValue()); });
-        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("style", (n) -> { this.setStyle(n.getObjectValue(MessageStyleInput::createFromDiscriminatorValue)); });
         deserializerMap.put("subject", (n) -> { this.setSubject(n.getStringValue()); });
         return deserializerMap;
@@ -81,14 +80,6 @@ public class UpdateTemplateInput implements BackedModel, Parsable {
     @jakarta.annotation.Nullable
     public String getPreviewText() {
         return this.backingStore.get("previewText");
-    }
-    /**
-     * Gets the revision property value. The template&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getRevision() {
-        return this.backingStore.get("revision");
     }
     /**
      * Gets the style property value. The message&apos;s style; left out, the stored style stays
@@ -115,7 +106,6 @@ public class UpdateTemplateInput implements BackedModel, Parsable {
         writer.writeCollectionOfObjectValues("doc", this.getDoc());
         writer.writeStringValue("name", this.getName());
         writer.writeStringValue("previewText", this.getPreviewText());
-        writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("style", this.getStyle());
         writer.writeStringValue("subject", this.getSubject());
     }
@@ -147,13 +137,6 @@ public class UpdateTemplateInput implements BackedModel, Parsable {
      */
     public void setPreviewText(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("previewText", value);
-    }
-    /**
-     * Sets the revision property value. The template&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param value Value to set for the revision property.
-     */
-    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("revision", value);
     }
     /**
      * Sets the style property value. The message&apos;s style; left out, the stored style stays

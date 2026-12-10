@@ -57,21 +57,20 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(EventMatcherInput::createFromDiscriminatorValue)); });
-        deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(UpdateAutomationInputGoalEvent::createFromDiscriminatorValue)); });
+        deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(EventMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPathInput::createFromDiscriminatorValue)); });
         deserializerMap.put("trigger", (n) -> { this.setTrigger(n.getObjectValue(AutomationTriggerInput::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
      * Gets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; null removes it, omittedkeeps it
-     * @return a {@link UpdateAutomationInputGoalEvent}
+     * @return a {@link EventMatcherInput}
      */
     @jakarta.annotation.Nullable
-    public UpdateAutomationInputGoalEvent getGoalEvent() {
+    public EventMatcherInput getGoalEvent() {
         return this.backingStore.get("goalEvent");
     }
     /**
@@ -81,14 +80,6 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
     @jakarta.annotation.Nullable
     public String getName() {
         return this.backingStore.get("name");
-    }
-    /**
-     * Gets the revision property value. The automation&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getRevision() {
-        return this.backingStore.get("revision");
     }
     /**
      * Gets the steps property value. The version&apos;s Steps: its root path
@@ -115,7 +106,6 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
         writer.writeCollectionOfObjectValues("exitEvents", this.getExitEvents());
         writer.writeObjectValue("goalEvent", this.getGoalEvent());
         writer.writeStringValue("name", this.getName());
-        writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("steps", this.getSteps());
         writer.writeObjectValue("trigger", this.getTrigger());
     }
@@ -138,7 +128,7 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
      * Sets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; null removes it, omittedkeeps it
      * @param value Value to set for the goalEvent property.
      */
-    public void setGoalEvent(@jakarta.annotation.Nullable final UpdateAutomationInputGoalEvent value) {
+    public void setGoalEvent(@jakarta.annotation.Nullable final EventMatcherInput value) {
         this.backingStore.set("goalEvent", value);
     }
     /**
@@ -147,13 +137,6 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
      */
     public void setName(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("name", value);
-    }
-    /**
-     * Sets the revision property value. The automation&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param value Value to set for the revision property.
-     */
-    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("revision", value);
     }
     /**
      * Sets the steps property value. The version&apos;s Steps: its root path

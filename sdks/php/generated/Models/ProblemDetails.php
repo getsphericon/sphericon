@@ -13,7 +13,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * RFC 7807 Problem Details
+ * RFC 9457 Problem Details
 */
 class ProblemDetails extends ApiException implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -40,7 +40,7 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
     }
 
     /**
-     * Gets the code property value. Why the request was refused, when the client should act on it
+     * Gets the code property value. Why the request was refused: one value of the error catalog, on every problem
      * @return ProblemCode|null
     */
     public function escapedGetCode(): ?ProblemCode {
@@ -97,12 +97,14 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
     }
 
     /**
-     * Gets the errors property value. Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)
-     * @return ProblemDetails_errors|null
+     * Gets the errors property value. Each field of the request body the problem is about, with why; empty or absent when the problem is about no field
+     * @return array<FieldProblem>|null
     */
-    public function getErrors(): ?ProblemDetails_errors {
+    public function getErrors(): ?array {
         $val = $this->getBackingStore()->get('errors');
-        if (is_null($val) || $val instanceof ProblemDetails_errors) {
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, FieldProblem::class);
+            /** @var array<FieldProblem>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'errors'");
@@ -118,7 +120,7 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
             'code' => fn(ParseNode $n) => $o->setCode($n->getEnumValue(ProblemCode::class)),
             'debug' => fn(ParseNode $n) => $o->setDebug($n->getObjectValue([ProblemDebug::class, 'createFromDiscriminatorValue'])),
             'detail' => fn(ParseNode $n) => $o->setDetail($n->getStringValue()),
-            'errors' => fn(ParseNode $n) => $o->setErrors($n->getObjectValue([ProblemDetails_errors::class, 'createFromDiscriminatorValue'])),
+            'errors' => fn(ParseNode $n) => $o->setErrors($n->getCollectionOfObjectValues([FieldProblem::class, 'createFromDiscriminatorValue'])),
             'fields' => fn(ParseNode $n) => $o->setFields($n->getObjectValue([ProblemDetails_fields::class, 'createFromDiscriminatorValue'])),
             'form' => fn(ParseNode $n) => $o->setForm($n->getStringValue()),
             'instance' => fn(ParseNode $n) => $o->setInstance($n->getStringValue()),
@@ -259,7 +261,7 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
         $writer->writeEnumValue('code', $this->escapedGetCode());
         $writer->writeObjectValue('debug', $this->getDebug());
         $writer->writeStringValue('detail', $this->getDetail());
-        $writer->writeObjectValue('errors', $this->getErrors());
+        $writer->writeCollectionOfObjectValues('errors', $this->getErrors());
         $writer->writeObjectValue('fields', $this->getFields());
         $writer->writeStringValue('form', $this->getForm());
         $writer->writeStringValue('instance', $this->getInstance());
@@ -289,7 +291,7 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
     }
 
     /**
-     * Sets the code property value. Why the request was refused, when the client should act on it
+     * Sets the code property value. Why the request was refused: one value of the error catalog, on every problem
      * @param ProblemCode|null $value Value to set for the code property.
     */
     public function setCode(?ProblemCode $value): void {
@@ -313,10 +315,10 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
     }
 
     /**
-     * Sets the errors property value. Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)
-     * @param ProblemDetails_errors|null $value Value to set for the errors property.
+     * Sets the errors property value. Each field of the request body the problem is about, with why; empty or absent when the problem is about no field
+     * @param array<FieldProblem>|null $value Value to set for the errors property.
     */
-    public function setErrors(?ProblemDetails_errors $value): void {
+    public function setErrors(?array $value): void {
         $this->getBackingStore()->set('errors', $value);
     }
 

@@ -51,9 +51,9 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	require.NoError(t, err)
 	c := requester(t, env)
 	const address = "late.reader@example.com"
-	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(address)})
+	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(address)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	contactID := int64(created.ID)
+	contactID := int64(created.Response.ID)
 	audience := func() []int64 {
 		s := env.DB.Scoped(fixtures.AcmeID)
 		p, err := eligibility.BroadcastAudience(channels.Email, 0)

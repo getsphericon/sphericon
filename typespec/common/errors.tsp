@@ -2,11 +2,90 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-alias ValidationErrors = Record<string[]>;
 alias FormValidationFields = Record<string>;
 
-/** A machine-readable reason a client branches on, beyond the HTTP status */
+/** The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
+ * the catalog only grows: a client treats a value it does not know as the generic code of the
+ * problem's status. */
 enum ProblemCode {
+  // Why a request was refused as a whole: the status's generic code, which a refusal without a code
+  // of its own answers with.
+
+  /** The request is refused as a client error: its input does not hold. Any field it names is in
+   * `errors`. The generic code of a 400 */
+  invalidRequest: "invalid_request",
+
+  /** A reference the request carries does not stand: a link that is forged, expired or spent, a
+   * cursor the server never handed out. A 400 */
+  invalidReference: "invalid_reference",
+
+  /** The credential does not hold: it is missing, wrong, revoked or expired. A 401 */
+  unauthorized: "unauthorized",
+
+  /** The Instance's License does not include the capability. A 402 */
+  licenseRequired: "license_required",
+
+  /** The caller may not take this step, though the credential holds (a token without the scope the
+   * operation needs). A 403; a Role without a Permission is `permission_required` */
+  forbidden: "forbidden",
+
+  /** The resource does not exist in the caller's Workspace; a resource of another Workspace reads
+   * the same. A 404 */
+  notFound: "not_found",
+
+  /** The resource's state does not allow the action now (publishing a published Automation). The
+   * generic code of a 409 */
+  invalidState: "invalid_state",
+
+  /** The request would make a second resource where the value of a field must be unique (an
+   * address another Contact already has); the field is in `errors`. A 409 */
+  alreadyExists: "already_exists",
+
+  /** The resource is archived, so it is read-only until it is unarchived (ADR 0100). A 409 */
+  archived: "archived",
+
+  /** Live work still uses the resource, so it cannot be removed or archived; `usedBy` lists the
+   * work (ADR 0049). A 409 */
+  inUse: "in_use",
+
+  /** The answer's resource is gone for good (an expired confirmation link). A 410 */
+  gone: "gone",
+
+  /** The request body is larger than the limit. A 413 */
+  payloadTooLarge: "payload_too_large",
+
+  /** The request lacks an input this case alone needs, which the client sends once it is refused
+   * (a password for a link opened in another browser). A 428 */
+  inputRequired: "input_required",
+
+  /** The client sent more requests than its limit allows; `Retry-After` says how long to wait
+   * (ADR 0025). A 429 */
+  rateLimited: "rate_limited",
+
+  /** The server failed on a request that was right; the log has the cause, the answer none. A 500 */
+  internalError: "internal_error",
+
+  /** The server cannot answer now (a database that restarts); the request may be sent again. A 503 */
+  unavailable: "unavailable",
+
+  // Why one field of a request was refused: the code of an entry of `errors`.
+
+  /** The field is required and the request leaves it out */
+  required: "required",
+
+  /** The field's value is of another type than the contract says */
+  invalidType: "invalid_type",
+
+  /** The field's value is outside what the field takes: not in its enum, out of its range or
+   * length, not in its pattern, or a value a rule of the Workspace refuses */
+  invalidValue: "invalid_value",
+
+  /** The contract does not declare the property: a request body is a closed object (ADR 0148) */
+  unknownProperty: "unknown_property",
+
+  // Why an answer needs more than its status says: the codes a client branches on.
+
   /** The Workspace requires a Second factor, the User has none and their grace
    * period is over (ADR 0020); enrolling one lifts the block */
   secondFactorRequired: "second_factor_required",
@@ -31,6 +110,20 @@ enum ProblemCode {
    * someone changed the resource since it was read. Nothing was written; the client reads the
    * resource again and decides */
   revisionChanged: "revision_changed",
+
+  /** The operation changes a resource only on the Revision the client read, and the request has no
+   * `If-Match` (ADR 0222): nothing was written. Read the resource, send its `ETag` as `If-Match`.
+   * A 428 */
+  preconditionRequired: "precondition_required",
+
+  /** The `Idempotency-Key` was used by an earlier request with another body or another operation
+   * (ADR 0222): a key stands for one request. Nothing was done; send the request again under a new
+   * key. A 422 */
+  idempotencyKeyReused: "idempotency_key_reused",
+
+  /** The first request that carried this `Idempotency-Key` has not finished (ADR 0222): wait and
+   * send the same request again, which answers what the first one answered. A 409 */
+  idempotencyKeyInUse: "idempotency_key_in_use",
 
   /** The Workspace has no postal address, which every marketing email carries in its footer (ADR
    * 0156): Schedule and Send of an email Broadcast and Publish of an Automation with an email send
@@ -66,10 +159,23 @@ model ProblemDebug {
   path: string;
 }
 
-/** RFC 7807 Problem Details */
+/** One field of the request a problem is about (ADR 0222) */
+model FieldProblem {
+  /** A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`, `/entries/1/name`;
+   * an empty string is the body itself */
+  pointer: string;
+
+  /** Why the field is refused: one value of the error catalog */
+  code: ProblemCode;
+
+  /** A human-readable explanation of this field's refusal */
+  detail: string;
+}
+
+/** RFC 9457 Problem Details */
 model ProblemDetails {
-  /** Why the request was refused, when the client should act on it */
-  code?: ProblemCode;
+  /** Why the request was refused: one value of the error catalog, on every problem */
+  code: ProblemCode;
 
   /** A URI reference that identifies the problem type */
   type?: string;
@@ -86,8 +192,8 @@ model ProblemDetails {
   /** A URI reference that identifies the specific occurrence */
   instance?: string;
 
-  /** Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`) */
-  errors?: ValidationErrors;
+  /** Each field of the request body the problem is about, with why; empty or absent when the problem is about no field */
+  errors?: FieldProblem[];
 
   /** Form-level validation error */
   form?: string;
@@ -113,9 +219,9 @@ model ProblemDetails {
 /** The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
  * status is the response's and the body's `status`, and `code` tells apart the answers a client
  * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
- * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
- * as the `default` response (ADR 0103). */
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103). */
 @error
 model Problem {
   @header contentType: "application/problem+json";

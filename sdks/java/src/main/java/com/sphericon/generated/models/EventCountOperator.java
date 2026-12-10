@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * How an event count is bounded: at least `times`, or at most `times`
+ * How the count is bounded
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum EventCountOperator implements ValuedEnum {

@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Concrete sending provider
+ * Concrete provider
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum IntegrationProvider implements ValuedEnum {

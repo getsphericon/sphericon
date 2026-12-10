@@ -16,6 +16,12 @@ namespace Sphericon.Generated.Models
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>The Channel of the broadcast: email</summary>
+        public global::Sphericon.Generated.Models.TestSendEmailBroadcastInput_channel? Channel
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TestSendEmailBroadcastInput_channel?>("channel"); }
+            set { BackingStore?.Set("channel", value); }
+        }
         /// <summary>Address to send the rendered preview to</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -57,6 +63,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.TestSendEmailBroadcastInput_channel>(); } },
                 { "email", n => { Email = n.GetStringValue(); } },
             };
         }
@@ -67,6 +74,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.TestSendEmailBroadcastInput_channel>("channel", Channel);
             writer.WriteStringValue("email", Email);
         }
     }

@@ -213,7 +213,7 @@ test("a refusal of an action's fields shows under them", async () => {
   serve(rule)
   worker.use(
     handleSiteRulesUpdate(() =>
-      problem(422, {
+      problem(400, {
         title: 'Unprocessable Entity',
         detail: 'invalid rule',
         errors: {

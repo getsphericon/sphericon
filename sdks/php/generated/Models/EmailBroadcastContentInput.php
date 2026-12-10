@@ -79,8 +79,8 @@ class EmailBroadcastContentInput implements BackedModel, Parsable
         return  [
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(EmailBroadcastContentInput_channel::class)),
             'doc' => fn(ParseNode $n) => $o->setDoc($n->getCollectionOfObjectValues([EmailBlock::class, 'createFromDiscriminatorValue'])),
-            'fromEmail' => fn(ParseNode $n) => $o->setFromEmail($n->getStringValue()),
-            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getStringValue()),
+            'fromEmail' => fn(ParseNode $n) => $o->setFromEmail($n->getObjectValue([EmailAddress::class, 'createFromDiscriminatorValue'])),
+            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([EmailBroadcastContentInput_fromName::class, 'createFromDiscriminatorValue'])),
             'previewText' => fn(ParseNode $n) => $o->setPreviewText($n->getStringValue()),
             'style' => fn(ParseNode $n) => $o->setStyle($n->getObjectValue([MessageStyleInput::class, 'createFromDiscriminatorValue'])),
             'subject' => fn(ParseNode $n) => $o->setSubject($n->getStringValue()),
@@ -89,11 +89,11 @@ class EmailBroadcastContentInput implements BackedModel, Parsable
 
     /**
      * Gets the fromEmail property value. Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
-     * @return string|null
+     * @return EmailAddress|null
     */
-    public function getFromEmail(): ?string {
+    public function getFromEmail(): ?EmailAddress {
         $val = $this->getBackingStore()->get('fromEmail');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EmailAddress) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'fromEmail'");
@@ -101,11 +101,11 @@ class EmailBroadcastContentInput implements BackedModel, Parsable
 
     /**
      * Gets the fromName property value. Sender display name; null or omitted on create means the integration's default, null on update goes back to it
-     * @return string|null
+     * @return EmailBroadcastContentInput_fromName|null
     */
-    public function getFromName(): ?string {
+    public function getFromName(): ?EmailBroadcastContentInput_fromName {
         $val = $this->getBackingStore()->get('fromName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EmailBroadcastContentInput_fromName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'fromName'");
@@ -154,8 +154,8 @@ class EmailBroadcastContentInput implements BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeCollectionOfObjectValues('doc', $this->getDoc());
-        $writer->writeStringValue('fromEmail', $this->getFromEmail());
-        $writer->writeStringValue('fromName', $this->getFromName());
+        $writer->writeObjectValue('fromEmail', $this->getFromEmail());
+        $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeStringValue('previewText', $this->getPreviewText());
         $writer->writeObjectValue('style', $this->getStyle());
         $writer->writeStringValue('subject', $this->getSubject());
@@ -187,17 +187,17 @@ class EmailBroadcastContentInput implements BackedModel, Parsable
 
     /**
      * Sets the fromEmail property value. Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
-     * @param string|null $value Value to set for the fromEmail property.
+     * @param EmailAddress|null $value Value to set for the fromEmail property.
     */
-    public function setFromEmail(?string $value): void {
+    public function setFromEmail(?EmailAddress $value): void {
         $this->getBackingStore()->set('fromEmail', $value);
     }
 
     /**
      * Sets the fromName property value. Sender display name; null or omitted on create means the integration's default, null on update goes back to it
-     * @param string|null $value Value to set for the fromName property.
+     * @param EmailBroadcastContentInput_fromName|null $value Value to set for the fromName property.
     */
-    public function setFromName(?string $value): void {
+    public function setFromName(?EmailBroadcastContentInput_fromName $value): void {
         $this->getBackingStore()->set('fromName', $value);
     }
 

@@ -67,7 +67,7 @@ public class SmsStep implements AdditionalDataHolder, BackedModel, Parsable {
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("id", (n) -> { this.setId(n.getUUIDValue()); });
-        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getStringValue()); });
+        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("linkTracking", (n) -> { this.setLinkTracking(n.getBooleanValue()); });
         deserializerMap.put("text", (n) -> { this.setText(n.getStringValue()); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(SmsStepType::forValue)); });
@@ -83,10 +83,10 @@ public class SmsStep implements AdditionalDataHolder, BackedModel, Parsable {
     }
     /**
      * Gets the integrationId property value. The Integration the Step sends through, of the SMS Channel; null is the Channel&apos;s default
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getIntegrationId() {
+    public EntityId getIntegrationId() {
         return this.backingStore.get("integrationId");
     }
     /**
@@ -120,7 +120,7 @@ public class SmsStep implements AdditionalDataHolder, BackedModel, Parsable {
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeUUIDValue("id", this.getId());
-        writer.writeStringValue("integrationId", this.getIntegrationId());
+        writer.writeObjectValue("integrationId", this.getIntegrationId());
         writer.writeBooleanValue("linkTracking", this.getLinkTracking());
         writer.writeStringValue("text", this.getText());
         writer.writeEnumValue("type", this.getType());
@@ -152,7 +152,7 @@ public class SmsStep implements AdditionalDataHolder, BackedModel, Parsable {
      * Sets the integrationId property value. The Integration the Step sends through, of the SMS Channel; null is the Channel&apos;s default
      * @param value Value to set for the integrationId property.
      */
-    public void setIntegrationId(@jakarta.annotation.Nullable final String value) {
+    public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("integrationId", value);
     }
     /**

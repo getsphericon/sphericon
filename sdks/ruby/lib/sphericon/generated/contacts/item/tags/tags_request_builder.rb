@@ -2,9 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
-require_relative "../../contacts"
-require_relative "./item/with_name_item_request_builder"
-require_relative "./tags"
+require_relative "./item/with_tag_item_request_builder"
 
 module Sphericon
   module Generated
@@ -14,14 +12,14 @@ module Sphericon
           # Builds and executes requests for operations under #contacts#{contact-id}#tags
           class TagsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Gets an item from the Sphericon::Generated.contacts.item.tags.item collection
-            # @param name Unique identifier of the item
-            # @return a with_name_item_request_builder
-            def by_name(name)
-              raise StandardError, "name cannot be null" if name.nil?
+            # @param tag_id The id of the tag to remove from the contact
+            # @return a with_tag_item_request_builder
+            def by_tag_id(tag_id)
+              raise StandardError, "tag_id cannot be null" if tag_id.nil?
 
               url_tpl_params = @path_parameters.clone
-              url_tpl_params["name"] = name
-              Sphericon::Generated::Contacts::Item::Tags::Item::WithNameItemRequestBuilder.new(url_tpl_params, @request_adapter)
+              url_tpl_params["tagId"] = tag_id
+              Sphericon::Generated::Contacts::Item::Tags::Item::WithTagItemRequestBuilder.new(url_tpl_params, @request_adapter)
             end
 
             # Instantiates a new TagsRequestBuilder and sets the default values.
@@ -29,17 +27,17 @@ module Sphericon
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/contacts/{contact%2Did}/tags{?page,pageSize}")
+              super(path_parameters, request_adapter, "{+baseurl}/contacts/{contact%2Did}/tags{?cursor,limit}")
             end
 
             # List the tags a contact has
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-            # @return a Fiber of tags_get_response
+            # @return a Fiber of tag_list
             def get(request_configuration = nil)
               request_info = to_get_request_information(request_configuration)
               error_mapping = {}
               error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-              @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Contacts::Item::Tags::TagsGetResponse.create_from_discriminator_value(pn) }, error_mapping)
+              @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::TagList.create_from_discriminator_value(pn) }, error_mapping)
             end
 
             # Apply a tag to a contact, creating the tag on first use. Idempotent.
@@ -103,25 +101,11 @@ module Sphericon
 
             # List the tags a contact has
             class TagsRequestBuilderGetQueryParameters
-              # Page number (1-based)
-              attr_accessor :page
+              # The `nextCursor` of the page before, opaque; absent for the first page
+              attr_accessor :cursor
 
-              # Page size
-              attr_accessor :page_size
-
-              # Maps the query parameters names to their encoded names for the URI template parsing.
-              # @param original_name The original query parameter name in the class.
-              # @return a string
-              def get_query_parameter(original_name)
-                raise StandardError, "original_name cannot be null" if original_name.nil?
-
-                case original_name
-                when "page_size"
-                  "pageSize"
-                else
-                  original_name
-                end
-              end
+              # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+              attr_accessor :limit
             end
           end
         end

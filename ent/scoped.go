@@ -50,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
+	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -387,6 +388,7 @@ func (s *Scoped) writeApiToken(ctx context.Context, verb string, where []predica
 func (s *Scoped) checkApiToken(ctx context.Context, ms ...*ApiTokenMutation) error {
 	return s.verifyRefs(ctx,
 		scopedRef{name: "membership", entity: "Membership", table: "memberships", ids: refIDs(ms, (*ApiTokenMutation).MembershipIDs)},
+		scopedRef{name: "idempotency_keys", entity: "IdempotencyKey", table: "idempotency_keys", ids: refIDs(ms, (*ApiTokenMutation).IdempotencyKeysIDs)},
 	)
 }
 
@@ -665,6 +667,22 @@ func (x *ApiTokenScopedCreate) SetOauthClient(v *OAuthClient) *ApiTokenScopedCre
 }
 
 const RoleOf_ApiTokenScopedCreate_SetOauthClient = RoleStep
+
+// AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the IdempotencyKey entity by IDs.
+func (x *ApiTokenScopedCreate) AddIdempotencyKeyIDs(ids ...int64) *ApiTokenScopedCreate {
+	x.set = append(x.set, func(b *ApiTokenCreate) { b.AddIdempotencyKeyIDs(ids...) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedCreate_AddIdempotencyKeyIDs = RoleStep
+
+// AddIdempotencyKeys adds the "idempotency_keys" edges to the IdempotencyKey entity.
+func (x *ApiTokenScopedCreate) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenScopedCreate {
+	x.set = append(x.set, func(b *ApiTokenCreate) { b.AddIdempotencyKeys(v...) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedCreate_AddIdempotencyKeys = RoleStep
 
 const (
 	TypeOf_ApiTokenScopedCreate                        = TypeScopedCreate
@@ -1262,6 +1280,46 @@ func (x *ApiTokenScopedUpdateOne) ClearLastUsedAt() *ApiTokenScopedUpdateOne {
 
 const RoleOf_ApiTokenScopedUpdateOne_ClearLastUsedAt = RoleStep
 
+// AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the IdempotencyKey entity by IDs.
+func (x *ApiTokenScopedUpdateOne) AddIdempotencyKeyIDs(ids ...int64) *ApiTokenScopedUpdateOne {
+	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.AddIdempotencyKeyIDs(ids...) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedUpdateOne_AddIdempotencyKeyIDs = RoleStep
+
+// AddIdempotencyKeys adds the "idempotency_keys" edges to the IdempotencyKey entity.
+func (x *ApiTokenScopedUpdateOne) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenScopedUpdateOne {
+	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.AddIdempotencyKeys(v...) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedUpdateOne_AddIdempotencyKeys = RoleStep
+
+// ClearIdempotencyKeys clears the "idempotency_keys" edges to the IdempotencyKey entity.
+func (x *ApiTokenScopedUpdateOne) ClearIdempotencyKeys() *ApiTokenScopedUpdateOne {
+	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.ClearIdempotencyKeys() })
+	return x
+}
+
+const RoleOf_ApiTokenScopedUpdateOne_ClearIdempotencyKeys = RoleStep
+
+// RemoveIdempotencyKeyIDs removes the "idempotency_keys" edge to IdempotencyKey entities by IDs.
+func (x *ApiTokenScopedUpdateOne) RemoveIdempotencyKeyIDs(ids ...int64) *ApiTokenScopedUpdateOne {
+	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.RemoveIdempotencyKeyIDs(ids...) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedUpdateOne_RemoveIdempotencyKeyIDs = RoleStep
+
+// RemoveIdempotencyKeys removes "idempotency_keys" edges to IdempotencyKey entities.
+func (x *ApiTokenScopedUpdateOne) RemoveIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenScopedUpdateOne {
+	x.set = append(x.set, func(b *ApiTokenUpdateOne) { b.RemoveIdempotencyKeys(v...) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedUpdateOne_RemoveIdempotencyKeys = RoleStep
+
 // Save verifies the references against the Workspace, then updates the ApiToken.
 func (x *ApiTokenScopedUpdateOne) Save(ctx context.Context) (*ApiToken, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -1488,6 +1546,46 @@ func (x *ApiTokenScopedUpdate) ClearLastUsedAt() *ApiTokenScopedUpdate {
 }
 
 const RoleOf_ApiTokenScopedUpdate_ClearLastUsedAt = RoleStep
+
+// AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the IdempotencyKey entity by IDs.
+func (x *ApiTokenScopedUpdate) AddIdempotencyKeyIDs(ids ...int64) *ApiTokenScopedUpdate {
+	x.set = append(x.set, func(b *ApiTokenUpdate) { b.AddIdempotencyKeyIDs(ids...) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedUpdate_AddIdempotencyKeyIDs = RoleStep
+
+// AddIdempotencyKeys adds the "idempotency_keys" edges to the IdempotencyKey entity.
+func (x *ApiTokenScopedUpdate) AddIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenScopedUpdate {
+	x.set = append(x.set, func(b *ApiTokenUpdate) { b.AddIdempotencyKeys(v...) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedUpdate_AddIdempotencyKeys = RoleStep
+
+// ClearIdempotencyKeys clears the "idempotency_keys" edges to the IdempotencyKey entity.
+func (x *ApiTokenScopedUpdate) ClearIdempotencyKeys() *ApiTokenScopedUpdate {
+	x.set = append(x.set, func(b *ApiTokenUpdate) { b.ClearIdempotencyKeys() })
+	return x
+}
+
+const RoleOf_ApiTokenScopedUpdate_ClearIdempotencyKeys = RoleStep
+
+// RemoveIdempotencyKeyIDs removes the "idempotency_keys" edge to IdempotencyKey entities by IDs.
+func (x *ApiTokenScopedUpdate) RemoveIdempotencyKeyIDs(ids ...int64) *ApiTokenScopedUpdate {
+	x.set = append(x.set, func(b *ApiTokenUpdate) { b.RemoveIdempotencyKeyIDs(ids...) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedUpdate_RemoveIdempotencyKeyIDs = RoleStep
+
+// RemoveIdempotencyKeys removes "idempotency_keys" edges to IdempotencyKey entities.
+func (x *ApiTokenScopedUpdate) RemoveIdempotencyKeys(v ...*IdempotencyKey) *ApiTokenScopedUpdate {
+	x.set = append(x.set, func(b *ApiTokenUpdate) { b.RemoveIdempotencyKeys(v...) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedUpdate_RemoveIdempotencyKeys = RoleStep
 
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *ApiTokenScopedUpdate) build(ctx context.Context, s *Scoped) (*ApiTokenUpdate, error) {
@@ -47496,6 +47594,1039 @@ const (
 	RoleOf_HoldScopedUpdate_Exec   = RoleStep
 )
 
+// IdempotencyKeyScoped reaches IdempotencyKey entities of one Workspace.
+type IdempotencyKeyScoped struct{ s *Scoped }
+
+// IdempotencyKey returns the IdempotencyKey entities of the Workspace.
+func (s *Scoped) IdempotencyKey() *IdempotencyKeyScoped { return &IdempotencyKeyScoped{s: s} }
+
+const (
+	TypeOf_IdempotencyKeyScoped             = TypeWrapper
+	EntityOf_IdempotencyKeyScoped           = "IdempotencyKey"
+	RoleOf_Scoped_IdempotencyKey            = RoleNone
+	RoleOf_IdempotencyKeyScoped_Query       = RoleRead
+	RoleOf_IdempotencyKeyScoped_Get         = RoleRead
+	RoleOf_IdempotencyKeyScoped_DeleteOneID = RoleStart
+	RoleOf_IdempotencyKeyScoped_UpdateOneID = RoleStart
+	RoleOf_IdempotencyKeyScoped_Delete      = RoleStart
+	RoleOf_IdempotencyKeyScoped_Create      = RoleStart
+	RoleOf_IdempotencyKeyScoped_CreateBulk  = RoleStart
+	RoleOf_IdempotencyKeyScoped_Update      = RoleStart
+)
+
+// inIdempotencyKey confines predicates of IdempotencyKey rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inIdempotencyKey(ps ...predicate.IdempotencyKey) []predicate.IdempotencyKey {
+	return append([]predicate.IdempotencyKey{idempotencykey.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a IdempotencyKey query already confined to the Workspace.
+func (t *IdempotencyKeyScoped) Query() *IdempotencyKeyQuery {
+	return t.s.c.IdempotencyKey.Query().Where(t.s.inIdempotencyKey()...)
+}
+
+// Get returns the IdempotencyKey with the id; a row of another Workspace is not found.
+func (t *IdempotencyKeyScoped) Get(ctx context.Context, id int64) (*IdempotencyKey, error) {
+	return t.Query().Where(idempotencykey.ID(id)).Only(ctx)
+}
+
+// writeIdempotencyKey runs a write of IdempotencyKey rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeIdempotencyKey(ctx context.Context, verb string, where []predicate.IdempotencyKey, unchanged unchangedRows, run func(s *Scoped) (wrote[IdempotencyKey], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkIdempotencyKey verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkIdempotencyKey(ctx context.Context, ms ...*IdempotencyKeyMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "api_token", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*IdempotencyKeyMutation).APITokenIDs)},
+	)
+}
+
+// IdempotencyKeyScopedDeleteOne deletes one IdempotencyKey: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type IdempotencyKeyScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.IdempotencyKey
+}
+
+// DeleteOneID deletes the IdempotencyKey with the id; a row of another Workspace is not found.
+func (t *IdempotencyKeyScoped) DeleteOneID(id int64) *IdempotencyKeyScopedDeleteOne {
+	return &IdempotencyKeyScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *IdempotencyKeyScopedDeleteOne) Where(ps ...predicate.IdempotencyKey) *IdempotencyKeyScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_IdempotencyKeyScopedDeleteOne       = TypeScopedDelete
+	EntityOf_IdempotencyKeyScopedDeleteOne     = "IdempotencyKey"
+	RoleOf_IdempotencyKeyScopedDeleteOne_Where = RoleStep
+	RoleOf_IdempotencyKeyScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *IdempotencyKeyScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inIdempotencyKey(x.where...)
+	return x.s.writeIdempotencyKey(ctx, "delete", append([]predicate.IdempotencyKey{idempotencykey.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[IdempotencyKey], error) {
+		return wrote[IdempotencyKey]{gone: true}, s.c.IdempotencyKey.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// IdempotencyKeyScopedDelete deletes the IdempotencyKey rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type IdempotencyKeyScopedDelete struct {
+	s     *Scoped
+	where []predicate.IdempotencyKey
+}
+
+// Delete deletes the IdempotencyKey entities of the Workspace that match the predicates.
+func (t *IdempotencyKeyScoped) Delete() *IdempotencyKeyScopedDelete {
+	return &IdempotencyKeyScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *IdempotencyKeyScopedDelete) Where(ps ...predicate.IdempotencyKey) *IdempotencyKeyScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_IdempotencyKeyScopedDelete       = TypeScopedDelete
+	EntityOf_IdempotencyKeyScopedDelete     = "IdempotencyKey"
+	RoleOf_IdempotencyKeyScopedDelete_Where = RoleStep
+	RoleOf_IdempotencyKeyScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *IdempotencyKeyScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inIdempotencyKey(x.where...)
+	var n int
+	err := x.s.writeIdempotencyKey(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[IdempotencyKey], error) {
+		var err error
+		n, err = s.c.IdempotencyKey.Delete().Where(where...).Exec(ctx)
+		return wrote[IdempotencyKey]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// IdempotencyKeyScopedCreate creates a IdempotencyKey of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type IdempotencyKeyScopedCreate struct {
+	s   *Scoped
+	set []func(*IdempotencyKeyCreate)
+}
+
+// Create starts a IdempotencyKey in the Workspace.
+func (t *IdempotencyKeyScoped) Create() *IdempotencyKeyScopedCreate {
+	return &IdempotencyKeyScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *IdempotencyKeyScopedCreate) raw(s *Scoped) *IdempotencyKeyCreate {
+	b := s.c.IdempotencyKey.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *IdempotencyKeyScopedCreate) build(ctx context.Context, s *Scoped) (*IdempotencyKeyCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkIdempotencyKey(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *IdempotencyKeyScopedCreate) SetCreatedAt(v time.Time) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *IdempotencyKeyScopedCreate) SetNillableCreatedAt(v *time.Time) *IdempotencyKeyScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IdempotencyKeyScopedCreate) SetUpdatedAt(v time.Time) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *IdempotencyKeyScopedCreate) SetNillableUpdatedAt(v *time.Time) *IdempotencyKeyScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetAPITokenID sets the "api_token_id" field.
+func (x *IdempotencyKeyScopedCreate) SetAPITokenID(v int64) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetAPITokenID(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetAPITokenID = RoleStep
+
+// SetKey sets the "key" field.
+func (x *IdempotencyKeyScopedCreate) SetKey(v string) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetKey(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetKey = RoleStep
+
+// SetRequestHash sets the "request_hash" field.
+func (x *IdempotencyKeyScopedCreate) SetRequestHash(v string) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetRequestHash(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetRequestHash = RoleStep
+
+// SetCompletedAt sets the "completed_at" field.
+func (x *IdempotencyKeyScopedCreate) SetCompletedAt(v time.Time) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetCompletedAt(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetCompletedAt = RoleStep
+
+// SetNillableCompletedAt sets the "completed_at" field if the given value is not nil.
+func (x *IdempotencyKeyScopedCreate) SetNillableCompletedAt(v *time.Time) *IdempotencyKeyScopedCreate {
+	if v != nil {
+		x.SetCompletedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetNillableCompletedAt = RoleStep
+
+// SetResponseStatus sets the "response_status" field.
+func (x *IdempotencyKeyScopedCreate) SetResponseStatus(v int) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetResponseStatus(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetResponseStatus = RoleStep
+
+// SetNillableResponseStatus sets the "response_status" field if the given value is not nil.
+func (x *IdempotencyKeyScopedCreate) SetNillableResponseStatus(v *int) *IdempotencyKeyScopedCreate {
+	if v != nil {
+		x.SetResponseStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetNillableResponseStatus = RoleStep
+
+// SetResponseHeaders sets the "response_headers" field.
+func (x *IdempotencyKeyScopedCreate) SetResponseHeaders(v map[string][]string) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetResponseHeaders(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetResponseHeaders = RoleStep
+
+// SetResponseBody sets the "response_body" field.
+func (x *IdempotencyKeyScopedCreate) SetResponseBody(v []byte) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetResponseBody(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetResponseBody = RoleStep
+
+// SetAPIToken sets the "api_token" edge to the ApiToken entity.
+func (x *IdempotencyKeyScopedCreate) SetAPIToken(v *ApiToken) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetAPIToken(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetAPIToken = RoleStep
+
+const (
+	TypeOf_IdempotencyKeyScopedCreate                        = TypeScopedCreate
+	EntityOf_IdempotencyKeyScopedCreate                      = "IdempotencyKey"
+	RoleOf_IdempotencyKeyScopedCreate_Save                   = RoleStep
+	RoleOf_IdempotencyKeyScopedCreate_Exec                   = RoleStep
+	RoleOf_IdempotencyKeyScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_IdempotencyKeyScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the IdempotencyKey.
+func (x *IdempotencyKeyScopedCreate) Save(ctx context.Context) (*IdempotencyKey, error) {
+	var created *IdempotencyKey
+	err := x.s.writeIdempotencyKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IdempotencyKey], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[IdempotencyKey]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[IdempotencyKey]{}, err
+		}
+		return wrote[IdempotencyKey]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *IdempotencyKeyScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// IdempotencyKeyScopedCreateBulk creates several IdempotencyKey entities of one Workspace at once.
+type IdempotencyKeyScopedCreateBulk struct {
+	s  *Scoped
+	xs []*IdempotencyKeyScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *IdempotencyKeyScoped) CreateBulk(xs ...*IdempotencyKeyScopedCreate) *IdempotencyKeyScopedCreateBulk {
+	return &IdempotencyKeyScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *IdempotencyKeyScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("IdempotencyKey: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *IdempotencyKeyScopedCreateBulk) build(ctx context.Context, s *Scoped) (*IdempotencyKeyCreateBulk, error) {
+	builders := make([]*IdempotencyKeyCreate, len(b.xs))
+	ms := make([]*IdempotencyKeyMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkIdempotencyKey(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.IdempotencyKey.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the IdempotencyKey entities.
+func (b *IdempotencyKeyScopedCreateBulk) Save(ctx context.Context) ([]*IdempotencyKey, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*IdempotencyKey
+	err := b.s.writeIdempotencyKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IdempotencyKey], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[IdempotencyKey]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[IdempotencyKey]{}, err
+		}
+		return wrote[IdempotencyKey]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *IdempotencyKeyScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IdempotencyKeyScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_IdempotencyKeyScopedCreateBulk                 = "IdempotencyKey"
+	RoleOf_IdempotencyKeyScopedCreateBulk_Save              = RoleStep
+	RoleOf_IdempotencyKeyScopedCreateBulk_Exec              = RoleStep
+	RoleOf_IdempotencyKeyScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// IdempotencyKeyScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type IdempotencyKeyScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_IdempotencyKeyScopedUpsert   = TypeScopedUpsert
+	EntityOf_IdempotencyKeyScopedUpsert = "IdempotencyKey"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *IdempotencyKeyScopedUpsert) SetUpdatedAt(v time.Time) *IdempotencyKeyScopedUpsert {
+	u.u.Set(idempotencykey.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *IdempotencyKeyScopedUpsert) UpdateUpdatedAt() *IdempotencyKeyScopedUpsert {
+	u.u.SetExcluded(idempotencykey.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetCompletedAt sets the "completed_at" field.
+func (u *IdempotencyKeyScopedUpsert) SetCompletedAt(v time.Time) *IdempotencyKeyScopedUpsert {
+	u.u.Set(idempotencykey.FieldCompletedAt, v)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_SetCompletedAt = RoleStep
+
+const SetsState_IdempotencyKeyScopedUpsert_SetCompletedAt = "CompletedAt"
+
+// UpdateCompletedAt sets the "completed_at" field to the value that was provided on create.
+func (u *IdempotencyKeyScopedUpsert) UpdateCompletedAt() *IdempotencyKeyScopedUpsert {
+	u.u.SetExcluded(idempotencykey.FieldCompletedAt)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_UpdateCompletedAt = RoleStep
+
+const SetsState_IdempotencyKeyScopedUpsert_UpdateCompletedAt = "CompletedAt"
+
+// ClearCompletedAt clears the value of the "completed_at" field.
+func (u *IdempotencyKeyScopedUpsert) ClearCompletedAt() *IdempotencyKeyScopedUpsert {
+	u.u.SetNull(idempotencykey.FieldCompletedAt)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_ClearCompletedAt = RoleStep
+
+const ClearsState_IdempotencyKeyScopedUpsert_ClearCompletedAt = "CompletedAt"
+
+// SetResponseStatus sets the "response_status" field.
+func (u *IdempotencyKeyScopedUpsert) SetResponseStatus(v int) *IdempotencyKeyScopedUpsert {
+	u.u.Set(idempotencykey.FieldResponseStatus, v)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_SetResponseStatus = RoleStep
+
+// AddResponseStatus adds v to the "response_status" field.
+func (u *IdempotencyKeyScopedUpsert) AddResponseStatus(v int) *IdempotencyKeyScopedUpsert {
+	u.u.Add(idempotencykey.FieldResponseStatus, v)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_AddResponseStatus = RoleStep
+
+// UpdateResponseStatus sets the "response_status" field to the value that was provided on create.
+func (u *IdempotencyKeyScopedUpsert) UpdateResponseStatus() *IdempotencyKeyScopedUpsert {
+	u.u.SetExcluded(idempotencykey.FieldResponseStatus)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_UpdateResponseStatus = RoleStep
+
+// ClearResponseStatus clears the value of the "response_status" field.
+func (u *IdempotencyKeyScopedUpsert) ClearResponseStatus() *IdempotencyKeyScopedUpsert {
+	u.u.SetNull(idempotencykey.FieldResponseStatus)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_ClearResponseStatus = RoleStep
+
+// SetResponseHeaders sets the "response_headers" field.
+func (u *IdempotencyKeyScopedUpsert) SetResponseHeaders(v map[string][]string) *IdempotencyKeyScopedUpsert {
+	u.u.Set(idempotencykey.FieldResponseHeaders, v)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_SetResponseHeaders = RoleStep
+
+// UpdateResponseHeaders sets the "response_headers" field to the value that was provided on create.
+func (u *IdempotencyKeyScopedUpsert) UpdateResponseHeaders() *IdempotencyKeyScopedUpsert {
+	u.u.SetExcluded(idempotencykey.FieldResponseHeaders)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_UpdateResponseHeaders = RoleStep
+
+// ClearResponseHeaders clears the value of the "response_headers" field.
+func (u *IdempotencyKeyScopedUpsert) ClearResponseHeaders() *IdempotencyKeyScopedUpsert {
+	u.u.SetNull(idempotencykey.FieldResponseHeaders)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_ClearResponseHeaders = RoleStep
+
+// SetResponseBody sets the "response_body" field.
+func (u *IdempotencyKeyScopedUpsert) SetResponseBody(v []byte) *IdempotencyKeyScopedUpsert {
+	u.u.Set(idempotencykey.FieldResponseBody, v)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_SetResponseBody = RoleStep
+
+// UpdateResponseBody sets the "response_body" field to the value that was provided on create.
+func (u *IdempotencyKeyScopedUpsert) UpdateResponseBody() *IdempotencyKeyScopedUpsert {
+	u.u.SetExcluded(idempotencykey.FieldResponseBody)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_UpdateResponseBody = RoleStep
+
+// ClearResponseBody clears the value of the "response_body" field.
+func (u *IdempotencyKeyScopedUpsert) ClearResponseBody() *IdempotencyKeyScopedUpsert {
+	u.u.SetNull(idempotencykey.FieldResponseBody)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_ClearResponseBody = RoleStep
+
+// IdempotencyKeyScopedUpsertOne is the "upsert" of one IdempotencyKey: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type IdempotencyKeyScopedUpsertOne struct {
+	x        *IdempotencyKeyScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*IdempotencyKeyUpsertOne)
+}
+
+const (
+	TypeOf_IdempotencyKeyScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_IdempotencyKeyScopedUpsertOne               = "IdempotencyKey"
+	RoleOf_IdempotencyKeyScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_IdempotencyKeyScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_IdempotencyKeyScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_IdempotencyKeyScopedUpsertOne_Update          = RoleStep
+	RoleOf_IdempotencyKeyScopedUpsertOne_Exec            = RoleStep
+	RoleOf_IdempotencyKeyScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *IdempotencyKeyScopedCreate) OnConflictColumns(columns ...string) *IdempotencyKeyScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *IdempotencyKeyScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *IdempotencyKeyScopedUpsertOne {
+	return &IdempotencyKeyScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *IdempotencyKeyScopedUpsertOne) UpdateNewValues() *IdempotencyKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *IdempotencyKeyUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *IdempotencyKeyScopedUpsertOne) Ignore() *IdempotencyKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *IdempotencyKeyUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *IdempotencyKeyScopedUpsertOne) DoNothing() *IdempotencyKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *IdempotencyKeyUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *IdempotencyKeyScopedUpsertOne) Update(set func(*IdempotencyKeyScopedUpsert)) *IdempotencyKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *IdempotencyKeyUpsertOne) {
+		r.Update(func(s *IdempotencyKeyUpsert) { set(&IdempotencyKeyScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *IdempotencyKeyScopedUpsertOne) build(ctx context.Context, s *Scoped) (*IdempotencyKeyUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *IdempotencyKeyScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *IdempotencyKeyScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeIdempotencyKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IdempotencyKey], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[IdempotencyKey]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[IdempotencyKey]{}, err
+		}
+		return wrote[IdempotencyKey]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// IdempotencyKeyScopedUpsertBulk is the "upsert" of several IdempotencyKey entities.
+type IdempotencyKeyScopedUpsertBulk struct {
+	b        *IdempotencyKeyScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*IdempotencyKeyUpsertBulk)
+}
+
+const (
+	TypeOf_IdempotencyKeyScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_IdempotencyKeyScopedUpsertBulk               = "IdempotencyKey"
+	RoleOf_IdempotencyKeyScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_IdempotencyKeyScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_IdempotencyKeyScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_IdempotencyKeyScopedUpsertBulk_Update          = RoleStep
+	RoleOf_IdempotencyKeyScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *IdempotencyKeyScopedCreateBulk) OnConflictColumns(columns ...string) *IdempotencyKeyScopedUpsertBulk {
+	return &IdempotencyKeyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *IdempotencyKeyScopedUpsertBulk) UpdateNewValues() *IdempotencyKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *IdempotencyKeyUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *IdempotencyKeyScopedUpsertBulk) Ignore() *IdempotencyKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *IdempotencyKeyUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *IdempotencyKeyScopedUpsertBulk) DoNothing() *IdempotencyKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *IdempotencyKeyUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *IdempotencyKeyScopedUpsertBulk) Update(set func(*IdempotencyKeyScopedUpsert)) *IdempotencyKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *IdempotencyKeyUpsertBulk) {
+		r.Update(func(s *IdempotencyKeyUpsert) { set(&IdempotencyKeyScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *IdempotencyKeyScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeIdempotencyKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IdempotencyKey], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[IdempotencyKey]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[IdempotencyKey]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// IdempotencyKeyScopedUpdateOne updates one IdempotencyKey. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type IdempotencyKeyScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.IdempotencyKey
+	set   []func(*IdempotencyKeyUpdateOne)
+}
+
+// UpdateOneID updates the IdempotencyKey with the id; a row of another Workspace is not found.
+func (t *IdempotencyKeyScoped) UpdateOneID(id int64) *IdempotencyKeyScopedUpdateOne {
+	return &IdempotencyKeyScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *IdempotencyKeyScopedUpdateOne) Where(ps ...predicate.IdempotencyKey) *IdempotencyKeyScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IdempotencyKeyScopedUpdateOne) SetUpdatedAt(v time.Time) *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetCompletedAt sets the "completed_at" field.
+func (x *IdempotencyKeyScopedUpdateOne) SetCompletedAt(v time.Time) *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.SetCompletedAt(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetCompletedAt = RoleStep
+
+const SetsState_IdempotencyKeyScopedUpdateOne_SetCompletedAt = "CompletedAt"
+
+// SetNillableCompletedAt sets the "completed_at" field if the given value is not nil.
+func (x *IdempotencyKeyScopedUpdateOne) SetNillableCompletedAt(v *time.Time) *IdempotencyKeyScopedUpdateOne {
+	if v != nil {
+		x.SetCompletedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetNillableCompletedAt = RoleStep
+
+const SetsState_IdempotencyKeyScopedUpdateOne_SetNillableCompletedAt = "CompletedAt"
+
+// ClearCompletedAt clears the value of the "completed_at" field.
+func (x *IdempotencyKeyScopedUpdateOne) ClearCompletedAt() *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.ClearCompletedAt() })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_ClearCompletedAt = RoleStep
+
+const ClearsState_IdempotencyKeyScopedUpdateOne_ClearCompletedAt = "CompletedAt"
+
+// SetResponseStatus sets the "response_status" field.
+func (x *IdempotencyKeyScopedUpdateOne) SetResponseStatus(v int) *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.SetResponseStatus(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetResponseStatus = RoleStep
+
+// SetNillableResponseStatus sets the "response_status" field if the given value is not nil.
+func (x *IdempotencyKeyScopedUpdateOne) SetNillableResponseStatus(v *int) *IdempotencyKeyScopedUpdateOne {
+	if v != nil {
+		x.SetResponseStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetNillableResponseStatus = RoleStep
+
+// AddResponseStatus adds value to the "response_status" field.
+func (x *IdempotencyKeyScopedUpdateOne) AddResponseStatus(v int) *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.AddResponseStatus(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_AddResponseStatus = RoleStep
+
+// ClearResponseStatus clears the value of the "response_status" field.
+func (x *IdempotencyKeyScopedUpdateOne) ClearResponseStatus() *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.ClearResponseStatus() })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_ClearResponseStatus = RoleStep
+
+// SetResponseHeaders sets the "response_headers" field.
+func (x *IdempotencyKeyScopedUpdateOne) SetResponseHeaders(v map[string][]string) *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.SetResponseHeaders(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetResponseHeaders = RoleStep
+
+// ClearResponseHeaders clears the value of the "response_headers" field.
+func (x *IdempotencyKeyScopedUpdateOne) ClearResponseHeaders() *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.ClearResponseHeaders() })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_ClearResponseHeaders = RoleStep
+
+// SetResponseBody sets the "response_body" field.
+func (x *IdempotencyKeyScopedUpdateOne) SetResponseBody(v []byte) *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.SetResponseBody(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetResponseBody = RoleStep
+
+// ClearResponseBody clears the value of the "response_body" field.
+func (x *IdempotencyKeyScopedUpdateOne) ClearResponseBody() *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.ClearResponseBody() })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_ClearResponseBody = RoleStep
+
+// Save verifies the references against the Workspace, then updates the IdempotencyKey.
+func (x *IdempotencyKeyScopedUpdateOne) Save(ctx context.Context) (*IdempotencyKey, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *IdempotencyKeyScopedUpdateOne) build(ctx context.Context, s *Scoped) (*IdempotencyKeyUpdateOne, error) {
+	b := s.c.IdempotencyKey.UpdateOneID(x.id).Where(s.inIdempotencyKey(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkIdempotencyKey(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *IdempotencyKeyScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*IdempotencyKey, error) {
+	where := x.s.inIdempotencyKey(x.where...)
+	var updated *IdempotencyKey
+	err := x.s.writeIdempotencyKey(ctx, verb, append([]predicate.IdempotencyKey{idempotencykey.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[IdempotencyKey], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[IdempotencyKey]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[IdempotencyKey]{rows: []*IdempotencyKey{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *IdempotencyKeyScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IdempotencyKeyScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_IdempotencyKeyScopedUpdateOne     = "IdempotencyKey"
+	RoleOf_IdempotencyKeyScopedUpdateOne_Where = RoleStep
+	RoleOf_IdempotencyKeyScopedUpdateOne_Save  = RoleStep
+	RoleOf_IdempotencyKeyScopedUpdateOne_Exec  = RoleStep
+)
+
+// IdempotencyKeyScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type IdempotencyKeyScopedUpdate struct {
+	s     *Scoped
+	where []predicate.IdempotencyKey
+	set   []func(*IdempotencyKeyUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the IdempotencyKey entities of the Workspace that match the predicates.
+func (t *IdempotencyKeyScoped) Update() *IdempotencyKeyScopedUpdate {
+	return &IdempotencyKeyScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *IdempotencyKeyScopedUpdate) Where(ps ...predicate.IdempotencyKey) *IdempotencyKeyScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *IdempotencyKeyScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *IdempotencyKeyScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(idempotencykey.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *IdempotencyKeyUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IdempotencyKeyScopedUpdate) SetUpdatedAt(v time.Time) *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetCompletedAt sets the "completed_at" field.
+func (x *IdempotencyKeyScopedUpdate) SetCompletedAt(v time.Time) *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.SetCompletedAt(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetCompletedAt = RoleStep
+
+const SetsState_IdempotencyKeyScopedUpdate_SetCompletedAt = "CompletedAt"
+
+// SetNillableCompletedAt sets the "completed_at" field if the given value is not nil.
+func (x *IdempotencyKeyScopedUpdate) SetNillableCompletedAt(v *time.Time) *IdempotencyKeyScopedUpdate {
+	if v != nil {
+		x.SetCompletedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetNillableCompletedAt = RoleStep
+
+const SetsState_IdempotencyKeyScopedUpdate_SetNillableCompletedAt = "CompletedAt"
+
+// ClearCompletedAt clears the value of the "completed_at" field.
+func (x *IdempotencyKeyScopedUpdate) ClearCompletedAt() *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.ClearCompletedAt() })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_ClearCompletedAt = RoleStep
+
+const ClearsState_IdempotencyKeyScopedUpdate_ClearCompletedAt = "CompletedAt"
+
+// SetResponseStatus sets the "response_status" field.
+func (x *IdempotencyKeyScopedUpdate) SetResponseStatus(v int) *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.SetResponseStatus(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetResponseStatus = RoleStep
+
+// SetNillableResponseStatus sets the "response_status" field if the given value is not nil.
+func (x *IdempotencyKeyScopedUpdate) SetNillableResponseStatus(v *int) *IdempotencyKeyScopedUpdate {
+	if v != nil {
+		x.SetResponseStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetNillableResponseStatus = RoleStep
+
+// AddResponseStatus adds value to the "response_status" field.
+func (x *IdempotencyKeyScopedUpdate) AddResponseStatus(v int) *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.AddResponseStatus(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_AddResponseStatus = RoleStep
+
+// ClearResponseStatus clears the value of the "response_status" field.
+func (x *IdempotencyKeyScopedUpdate) ClearResponseStatus() *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.ClearResponseStatus() })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_ClearResponseStatus = RoleStep
+
+// SetResponseHeaders sets the "response_headers" field.
+func (x *IdempotencyKeyScopedUpdate) SetResponseHeaders(v map[string][]string) *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.SetResponseHeaders(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetResponseHeaders = RoleStep
+
+// ClearResponseHeaders clears the value of the "response_headers" field.
+func (x *IdempotencyKeyScopedUpdate) ClearResponseHeaders() *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.ClearResponseHeaders() })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_ClearResponseHeaders = RoleStep
+
+// SetResponseBody sets the "response_body" field.
+func (x *IdempotencyKeyScopedUpdate) SetResponseBody(v []byte) *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.SetResponseBody(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetResponseBody = RoleStep
+
+// ClearResponseBody clears the value of the "response_body" field.
+func (x *IdempotencyKeyScopedUpdate) ClearResponseBody() *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.ClearResponseBody() })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_ClearResponseBody = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *IdempotencyKeyScopedUpdate) build(ctx context.Context, s *Scoped) (*IdempotencyKeyUpdate, error) {
+	b := s.c.IdempotencyKey.Update().Where(s.inIdempotencyKey(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkIdempotencyKey(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *IdempotencyKeyScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inIdempotencyKey(x.where...)
+	var n int
+	err := x.s.writeIdempotencyKey(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[IdempotencyKey], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[IdempotencyKey]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[IdempotencyKey]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *IdempotencyKeyScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IdempotencyKeyScopedUpdate        = TypeScopedUpdate
+	EntityOf_IdempotencyKeyScopedUpdate      = "IdempotencyKey"
+	RoleOf_IdempotencyKeyScopedUpdate_Where  = RoleStep
+	RoleOf_IdempotencyKeyScopedUpdate_Modify = RoleStep
+	RoleOf_IdempotencyKeyScopedUpdate_Save   = RoleStep
+	RoleOf_IdempotencyKeyScopedUpdate_Exec   = RoleStep
+)
+
 // IdentitySecretScoped reaches IdentitySecret entities of one Workspace.
 type IdentitySecretScoped struct{ s *Scoped }
 
@@ -63060,24 +64191,6 @@ func (x *OutboundMessageScopedCreate) SetNillableTemplateID(v *int64) *OutboundM
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableTemplateID = RoleStep
 
-// SetRequestDigest sets the "request_digest" field.
-func (x *OutboundMessageScopedCreate) SetRequestDigest(v string) *OutboundMessageScopedCreate {
-	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetRequestDigest(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedCreate_SetRequestDigest = RoleStep
-
-// SetNillableRequestDigest sets the "request_digest" field if the given value is not nil.
-func (x *OutboundMessageScopedCreate) SetNillableRequestDigest(v *string) *OutboundMessageScopedCreate {
-	if v != nil {
-		x.SetRequestDigest(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedCreate_SetNillableRequestDigest = RoleStep
-
 // SetSubject sets the "subject" field.
 func (x *OutboundMessageScopedCreate) SetSubject(v string) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetSubject(v) })
@@ -64064,30 +65177,6 @@ func (u *OutboundMessageScopedUpsert) ClearTemplateID() *OutboundMessageScopedUp
 }
 
 const RoleOf_OutboundMessageScopedUpsert_ClearTemplateID = RoleStep
-
-// SetRequestDigest sets the "request_digest" field.
-func (u *OutboundMessageScopedUpsert) SetRequestDigest(v string) *OutboundMessageScopedUpsert {
-	u.u.Set(outboundmessage.FieldRequestDigest, v)
-	return u
-}
-
-const RoleOf_OutboundMessageScopedUpsert_SetRequestDigest = RoleStep
-
-// UpdateRequestDigest sets the "request_digest" field to the value that was provided on create.
-func (u *OutboundMessageScopedUpsert) UpdateRequestDigest() *OutboundMessageScopedUpsert {
-	u.u.SetExcluded(outboundmessage.FieldRequestDigest)
-	return u
-}
-
-const RoleOf_OutboundMessageScopedUpsert_UpdateRequestDigest = RoleStep
-
-// ClearRequestDigest clears the value of the "request_digest" field.
-func (u *OutboundMessageScopedUpsert) ClearRequestDigest() *OutboundMessageScopedUpsert {
-	u.u.SetNull(outboundmessage.FieldRequestDigest)
-	return u
-}
-
-const RoleOf_OutboundMessageScopedUpsert_ClearRequestDigest = RoleStep
 
 // SetSubject sets the "subject" field.
 func (u *OutboundMessageScopedUpsert) SetSubject(v string) *OutboundMessageScopedUpsert {
@@ -65158,32 +66247,6 @@ func (x *OutboundMessageScopedUpdateOne) ClearTemplateID() *OutboundMessageScope
 }
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearTemplateID = RoleStep
-
-// SetRequestDigest sets the "request_digest" field.
-func (x *OutboundMessageScopedUpdateOne) SetRequestDigest(v string) *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetRequestDigest(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetRequestDigest = RoleStep
-
-// SetNillableRequestDigest sets the "request_digest" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdateOne) SetNillableRequestDigest(v *string) *OutboundMessageScopedUpdateOne {
-	if v != nil {
-		x.SetRequestDigest(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetNillableRequestDigest = RoleStep
-
-// ClearRequestDigest clears the value of the "request_digest" field.
-func (x *OutboundMessageScopedUpdateOne) ClearRequestDigest() *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearRequestDigest() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_ClearRequestDigest = RoleStep
 
 // SetSubject sets the "subject" field.
 func (x *OutboundMessageScopedUpdateOne) SetSubject(v string) *OutboundMessageScopedUpdateOne {
@@ -66365,32 +67428,6 @@ func (x *OutboundMessageScopedUpdate) ClearTemplateID() *OutboundMessageScopedUp
 }
 
 const RoleOf_OutboundMessageScopedUpdate_ClearTemplateID = RoleStep
-
-// SetRequestDigest sets the "request_digest" field.
-func (x *OutboundMessageScopedUpdate) SetRequestDigest(v string) *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetRequestDigest(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetRequestDigest = RoleStep
-
-// SetNillableRequestDigest sets the "request_digest" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdate) SetNillableRequestDigest(v *string) *OutboundMessageScopedUpdate {
-	if v != nil {
-		x.SetRequestDigest(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetNillableRequestDigest = RoleStep
-
-// ClearRequestDigest clears the value of the "request_digest" field.
-func (x *OutboundMessageScopedUpdate) ClearRequestDigest() *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearRequestDigest() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_ClearRequestDigest = RoleStep
 
 // SetSubject sets the "subject" field.
 func (x *OutboundMessageScopedUpdate) SetSubject(v string) *OutboundMessageScopedUpdate {

@@ -37,39 +37,39 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	t.Run("a bad key is refused", func(t *testing.T) {
 		_, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
 			Name: "SMS", Config: externalTwilio(account, key, "wrongsecret"), Params: authToken(account.AuthToken),
-		})
-		refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-		assert.Contains(t, refused.Errors.Value, "config.secret")
+		}, externalapi.IntegrationsCreateParams{})
+		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/secret")
 	})
 
 	row, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
 		Name: "SMS", Config: externalTwilio(account, key, key.Secret), Params: authToken(account.AuthToken),
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(10),
-	})
+	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.IntegrationChannelSMS, row.Channel)
-	assert.Equal(t, externalapi.IntegrationProviderTwilio, row.Provider)
-	assert.Equal(t, row.HookUrl, env.Twilio.Webhooks(number).Inbound)
-	assert.Equal(t, externalapi.NewNilInt32(10), row.ProviderLimit.PerSecond.Limit, "the Provider limit is the user's")
+	assert.Equal(t, externalapi.IntegrationChannelSMS, row.Response.Channel)
+	assert.Equal(t, externalapi.IntegrationProviderTwilio, row.Response.Provider)
+	assert.Equal(t, row.Response.HookUrl, env.Twilio.Webhooks(number).Inbound)
+	assert.Equal(t, externalapi.NewNilInt32(10), row.Response.ProviderLimit.PerSecond.Limit, "the Provider limit is the user's")
 
-	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: row.ID})
+	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: row.Response.ID})
 	require.NoError(t, err)
-	cfg, ok := read.Config.OneOf.GetTwilioConfig()
+	cfg, ok := read.Response.Config.OneOf.GetTwilioConfig()
 	require.True(t, ok)
 	assert.Equal(t, account.SID, cfg.AccountSid)
 	assert.Equal(t, key.SID, cfg.ApiKeySid.Value)
 	assert.Equal(t, externalapi.SmsFromKindNumber, cfg.FromKind)
-	assert.JSONEq(t, `"********"`, string(read.Params["auth_token"]))
-	written := testhelper.JSONOf(t, read)
+	assert.JSONEq(t, `"********"`, string(read.Response.Params["auth_token"]))
+	written := testhelper.JSONOf(t, &read.Response)
 	assert.NotContains(t, written, key.Secret)
 	assert.NotContains(t, written, account.AuthToken)
 
-	rotated, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Revision: externalapi.Revision(env.IntegrationRevision(t.Context(), t, int64(row.ID))), Params: authToken("rotatedauthtoken")},
-		externalapi.IntegrationsUpdateParams{ID: row.ID})
+	rotated, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Params: authToken("rotatedauthtoken")},
+		externalapi.IntegrationsUpdateParams{ID: row.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(row.Response.ID)))})
 	require.NoError(t, err)
-	assert.Equal(t, []string{"auth_token"}, rotated.SecretsRetiring)
-	assert.Equal(t, read.Config, rotated.Config, "the send credential stays")
+	assert.Equal(t, []string{"auth_token"}, rotated.Response.SecretsRetiring)
+	assert.Equal(t, read.Response.Config, rotated.Response.Config, "the send credential stays")
 
-	err = c.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{ID: row.ID})
+	err = c.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{ID: row.Response.ID})
 	require.NoError(t, err)
 }

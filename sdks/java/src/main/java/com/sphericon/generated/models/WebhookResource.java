@@ -135,7 +135,7 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("id");
     }
     /**
-     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
@@ -241,7 +241,7 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("id", value);
     }
     /**
-     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`
      * @param value Value to set for the revision property.
      */
     public void setRevision(@jakarta.annotation.Nullable final Integer value) {

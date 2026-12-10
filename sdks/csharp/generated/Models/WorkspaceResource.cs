@@ -85,16 +85,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The physical postal address printed in the footer of every marketing email (ADR 0156); nullwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of anAutomation with an email send step are a 409 postal_address_required. Read-only: only a personsets it, in the console&apos;s Workspace settings.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.WorkspaceResource_postalAddress? PostalAddress
+        public global::Sphericon.Generated.Models.PostalAddress? PostalAddress
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.WorkspaceResource_postalAddress?>("postalAddress"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.PostalAddress?>("postalAddress"); }
             set { BackingStore?.Set("postalAddress", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.WorkspaceResource_postalAddress PostalAddress
+        public global::Sphericon.Generated.Models.PostalAddress PostalAddress
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.WorkspaceResource_postalAddress>("postalAddress"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.PostalAddress>("postalAddress"); }
             set { BackingStore?.Set("postalAddress", value); }
         }
 #endif
@@ -113,16 +113,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Send cap the platform set on the Workspace, with its sends over the last 24 hours; nullwhen no Send cap applies</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.WorkspaceResource_sendCap? SendCap
+        public global::Sphericon.Generated.Models.SendCap? SendCap
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.WorkspaceResource_sendCap?>("sendCap"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendCap?>("sendCap"); }
             set { BackingStore?.Set("sendCap", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.WorkspaceResource_sendCap SendCap
+        public global::Sphericon.Generated.Models.SendCap SendCap
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.WorkspaceResource_sendCap>("sendCap"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendCap>("sendCap"); }
             set { BackingStore?.Set("sendCap", value); }
         }
 #endif
@@ -189,10 +189,10 @@ namespace Sphericon.Generated.Models
                 { "linkIdentityEnabled", n => { LinkIdentityEnabled = n.GetBoolValue(); } },
                 { "linkIdentityHosts", n => { LinkIdentityHosts = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "postalAddress", n => { PostalAddress = n.GetObjectValue<global::Sphericon.Generated.Models.WorkspaceResource_postalAddress>(global::Sphericon.Generated.Models.WorkspaceResource_postalAddress.CreateFromDiscriminatorValue); } },
+                { "postalAddress", n => { PostalAddress = n.GetObjectValue<global::Sphericon.Generated.Models.PostalAddress>(global::Sphericon.Generated.Models.PostalAddress.CreateFromDiscriminatorValue); } },
                 { "requireConfirmedOptIn", n => { RequireConfirmedOptIn = n.GetBoolValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
-                { "sendCap", n => { SendCap = n.GetObjectValue<global::Sphericon.Generated.Models.WorkspaceResource_sendCap>(global::Sphericon.Generated.Models.WorkspaceResource_sendCap.CreateFromDiscriminatorValue); } },
+                { "sendCap", n => { SendCap = n.GetObjectValue<global::Sphericon.Generated.Models.SendCap>(global::Sphericon.Generated.Models.SendCap.CreateFromDiscriminatorValue); } },
                 { "sendingRules", n => { SendingRules = n.GetObjectValue<global::Sphericon.Generated.Models.SendingRules>(global::Sphericon.Generated.Models.SendingRules.CreateFromDiscriminatorValue); } },
                 { "timezone", n => { Timezone = n.GetStringValue(); } },
             };
@@ -209,10 +209,10 @@ namespace Sphericon.Generated.Models
             writer.WriteBoolValue("linkIdentityEnabled", LinkIdentityEnabled);
             writer.WriteCollectionOfPrimitiveValues<string>("linkIdentityHosts", LinkIdentityHosts);
             writer.WriteStringValue("name", Name);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.WorkspaceResource_postalAddress>("postalAddress", PostalAddress);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.PostalAddress>("postalAddress", PostalAddress);
             writer.WriteBoolValue("requireConfirmedOptIn", RequireConfirmedOptIn);
             writer.WriteIntValue("revision", Revision);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.WorkspaceResource_sendCap>("sendCap", SendCap);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SendCap>("sendCap", SendCap);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingRules>("sendingRules", SendingRules);
             writer.WriteStringValue("timezone", Timezone);
             writer.WriteAdditionalData(AdditionalData);

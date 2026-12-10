@@ -71,3 +71,19 @@ func TestMCPRecordsARefusalOfTrackingOfAPhoneAndAChat(t *testing.T) {
 	assert.Contains(t, chatGranted.Text, "HTTP 409 Conflict")
 	assert.Contains(t, read.Text, `"destination":"`+fixtures.ContactTexterPhone+`","effective":"dont_track","provenance":"imported","state":"denied"`)
 }
+
+// An agent looks up the state of an address over MCP, with the address in the arguments: a
+// Suppression it recorded for an address no Contact holds reads back, and a read-only token is enough.
+func TestMCPLooksUpTheStateOfAnAddressNoContactHolds(t *testing.T) {
+	env := testhelper.Setup(t)
+	writer := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeSuppressionsWrite))
+	reader := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
+	suppressed := call(t, writer, "suppressions_create", map[string]any{"destination": "stranger@example.com"})
+	require.False(t, suppressed.IsError, suppressed.Text)
+
+	res := call(t, reader, "destinations_lookup", map[string]any{"destination": "Stranger@example.com"})
+
+	require.False(t, res.IsError, res.Text)
+	assert.Contains(t, res.Text, `"destination":"stranger@example.com"`)
+	assert.Contains(t, res.Text, `"reason":"manual"`)
+}

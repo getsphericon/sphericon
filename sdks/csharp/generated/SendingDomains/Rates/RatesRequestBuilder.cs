@@ -36,17 +36,17 @@ namespace Sphericon.Generated.SendingDomains.Rates
         /// <summary>
         /// Complaint and bounce rates per sending domain over a trailing window
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.SendingDomains.Rates.RatesGetResponse"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.SendingDomainRatesList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.SendingDomains.Rates.RatesGetResponse?> GetAsRatesGetResponseAsync(Action<RequestConfiguration<global::Sphericon.Generated.SendingDomains.Rates.RatesRequestBuilder.RatesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.SendingDomainRatesList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.SendingDomains.Rates.RatesRequestBuilder.RatesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.SendingDomains.Rates.RatesGetResponse> GetAsRatesGetResponseAsync(Action<RequestConfiguration<global::Sphericon.Generated.SendingDomains.Rates.RatesRequestBuilder.RatesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.SendingDomainRatesList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.SendingDomains.Rates.RatesRequestBuilder.RatesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -54,31 +54,7 @@ namespace Sphericon.Generated.SendingDomains.Rates
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.SendingDomains.Rates.RatesGetResponse>(requestInfo, global::Sphericon.Generated.SendingDomains.Rates.RatesGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// Complaint and bounce rates per sending domain over a trailing window
-        /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.SendingDomains.Rates.RatesResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsRatesGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Sphericon.Generated.SendingDomains.Rates.RatesResponse?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.SendingDomains.Rates.RatesRequestBuilder.RatesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Sphericon.Generated.SendingDomains.Rates.RatesResponse> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.SendingDomains.Rates.RatesRequestBuilder.RatesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.SendingDomains.Rates.RatesResponse>(requestInfo, global::Sphericon.Generated.SendingDomains.Rates.RatesResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SendingDomainRatesList>(requestInfo, global::Sphericon.Generated.Models.SendingDomainRatesList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Complaint and bounce rates per sending domain over a trailing window

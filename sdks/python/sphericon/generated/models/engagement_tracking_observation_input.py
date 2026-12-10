@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .engagement_tracking_state import EngagementTrackingState
+    from .timestamp import Timestamp
 
 @dataclass
 class EngagementTrackingObservationInput(BackedModel, Parsable):
@@ -17,7 +18,7 @@ class EngagementTrackingObservationInput(BackedModel, Parsable):
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now
-    occurred_at: Optional[str] = None
+    occurred_at: Optional[Timestamp] = None
     # Whether the person agreed to have their opens and clicks tracked, or refused
     state: Optional[EngagementTrackingState] = None
     
@@ -38,11 +39,13 @@ class EngagementTrackingObservationInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .engagement_tracking_state import EngagementTrackingState
+        from .timestamp import Timestamp
 
         from .engagement_tracking_state import EngagementTrackingState
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
-            "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_str_value()),
+            "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_object_value(Timestamp)),
             "state": lambda n : setattr(self, 'state', n.get_enum_value(EngagementTrackingState)),
         }
         return fields
@@ -55,7 +58,7 @@ class EngagementTrackingObservationInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("occurredAt", self.occurred_at)
+        writer.write_object_value("occurredAt", self.occurred_at)
         writer.write_enum_value("state", self.state)
     
 

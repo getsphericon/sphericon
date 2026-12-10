@@ -88,11 +88,11 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "clientHost" => ->(n) { @backing_store.set("clientHost", n.get_string_value) },
-            "clientName" => ->(n) { @backing_store.set("clientName", n.get_string_value) },
+            "clientHost" => ->(n) { @backing_store.set("clientHost", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditCredentialClientHost.create_from_discriminator_value(pn) })) },
+            "clientName" => ->(n) { @backing_store.set("clientName", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditCredentialClientName.create_from_discriminator_value(pn) })) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::AuditCredentialKind)) },
-            "tokenId" => ->(n) { @backing_store.set("tokenId", n.get_string_value) },
-            "tokenName" => ->(n) { @backing_store.set("tokenName", n.get_string_value) }
+            "tokenId" => ->(n) { @backing_store.set("tokenId", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditCredentialTokenId.create_from_discriminator_value(pn) })) },
+            "tokenName" => ->(n) { @backing_store.set("tokenName", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditCredentialTokenName.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -102,11 +102,11 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("clientHost", @backing_store.get("clientHost"))
-          writer.write_string_value("clientName", @backing_store.get("clientName"))
+          writer.write_object_value("clientHost", @backing_store.get("clientHost"))
+          writer.write_object_value("clientName", @backing_store.get("clientName"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
-          writer.write_string_value("tokenId", @backing_store.get("tokenId"))
-          writer.write_string_value("tokenName", @backing_store.get("tokenName"))
+          writer.write_object_value("tokenId", @backing_store.get("tokenId"))
+          writer.write_object_value("tokenName", @backing_store.get("tokenName"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

@@ -78,7 +78,7 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # The revision of the state this answer shows (ADR 0119): an update names it
+        # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
         def revision
           @backing_store.get("revision")
         end
@@ -116,7 +116,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "archivedAt" => ->(n) { @backing_store.set("archivedAt", n.get_string_value) },
+            "archivedAt" => ->(n) { @backing_store.set("archivedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "authors" => ->(n) { @backing_store.set("authors", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::Author.create_from_discriminator_value(pn) })) },
             "condition" => ->(n) { @backing_store.set("condition", n.get_object_value(->(pn) { Sphericon::Generated::Models::SegmentCondition.create_from_discriminator_value(pn) })) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
@@ -133,7 +133,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("archivedAt", @backing_store.get("archivedAt"))
+          writer.write_object_value("archivedAt", @backing_store.get("archivedAt"))
           writer.write_collection_of_object_values("authors", @backing_store.get("authors"))
           writer.write_object_value("condition", @backing_store.get("condition"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))

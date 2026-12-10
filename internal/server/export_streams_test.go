@@ -15,11 +15,11 @@ import (
 )
 
 var exportPaths = []string{
-	"/api/export/events",
-	"/api/export/messages",
-	"/api/export/contacts",
-	"/api/export/audit",
-	"/api/export/erasures",
+	"/api/v1/export/events",
+	"/api/v1/export/messages",
+	"/api/v1/export/contacts",
+	"/api/v1/export/audit",
+	"/api/v1/export/erasures",
 }
 
 func getExport(t *testing.T, env *testhelper.TestEnv, bearer, target string) *httptest.ResponseRecorder {
@@ -48,11 +48,11 @@ func TestExportStreamsAreRateLimitedPerWorkspace(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{APIPerMinute: limit}))
 	bearer := env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeExportRead)
 	for i := range limit {
-		rec := getExport(t, env, bearer, "/api/export/events")
+		rec := getExport(t, env, bearer, "/api/v1/export/events")
 		require.Equal(t, http.StatusOK, rec.Code, "request %d", i+1)
 	}
 
-	rec := getExport(t, env, bearer, "/api/export/events")
+	rec := getExport(t, env, bearer, "/api/v1/export/events")
 
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
 	assert.Equal(t, "60", rec.Header().Get("Retry-After"))

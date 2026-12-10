@@ -20,7 +20,7 @@ class TrackingDomainsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.trackingDomains.item collection
-     * @param string $id Unique identifier of the item
+     * @param string $id The id of the Tracking domain
      * @return TrackingDomainsItemRequestBuilder
     */
     public function byId(string $id): TrackingDomainsItemRequestBuilder {
@@ -58,7 +58,7 @@ class TrackingDomainsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Set the Workspace's Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 422; 404 when the Instance offers no Tracking domains.
+     * Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains.
      * @param SetTrackingDomainInput $body Set the Workspace's Tracking domain
      * @param TrackingDomainsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<TrackingDomainResource|null>
@@ -91,7 +91,7 @@ class TrackingDomainsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Set the Workspace's Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 422; 404 when the Instance offers no Tracking domains.
+     * Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains.
      * @param SetTrackingDomainInput $body Set the Workspace's Tracking domain
      * @param TrackingDomainsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

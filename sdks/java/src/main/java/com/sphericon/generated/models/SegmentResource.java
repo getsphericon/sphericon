@@ -53,10 +53,10 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
     }
     /**
      * Gets the archivedAt property value. When the segment was archived; null while it is kept
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getArchivedAt() {
+    public Timestamp getArchivedAt() {
         return this.backingStore.get("archivedAt");
     }
     /**
@@ -98,7 +98,7 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
-        deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getStringValue()); });
+        deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("authors", (n) -> { this.setAuthors(n.getCollectionOfObjectValues(Author::createFromDiscriminatorValue)); });
         deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(SegmentCondition::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
@@ -125,7 +125,7 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("name");
     }
     /**
-     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
@@ -146,7 +146,7 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("archivedAt", this.getArchivedAt());
+        writer.writeObjectValue("archivedAt", this.getArchivedAt());
         writer.writeCollectionOfObjectValues("authors", this.getAuthors());
         writer.writeObjectValue("condition", this.getCondition());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
@@ -167,7 +167,7 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
      * Sets the archivedAt property value. When the segment was archived; null while it is kept
      * @param value Value to set for the archivedAt property.
      */
-    public void setArchivedAt(@jakarta.annotation.Nullable final String value) {
+    public void setArchivedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("archivedAt", value);
     }
     /**
@@ -214,7 +214,7 @@ public class SegmentResource implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("name", value);
     }
     /**
-     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`
      * @param value Value to set for the revision property.
      */
     public void setRevision(@jakarta.annotation.Nullable final Integer value) {

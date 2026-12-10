@@ -142,7 +142,7 @@ func TestAnOptOutFromTheContactsPageRefusesASourceTheChannelOrWorkspaceDoesNotOf
 		"an automation of no workspace": {siteapi.ChannelStateChannelEmail, fixtures.ContactAliceID, sendingsource.Automation(999999)},
 	} {
 		err := owner.SiteContactOptOutsCreate(ctx, optOutOf(tc.ch, tc.src), optOutParams(fixtures.AcmeID, tc.contactID))
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, name)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest, name)
 	}
 	foreign := owner.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Broadcasts()), optOutParams(fixtures.AcmeID, fixtures.TyrellMatrixConfirmedID))
 	email := acmeChannelOf(t, owner, fixtures.ContactAliceID, siteapi.ChannelStateChannelEmail)

@@ -48,7 +48,7 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("bad"), Config: smtpInput("", "p")},
 			siteapi.SiteIntegrationsCreateParams{WorkspaceId: acme})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "an SMTP config without a host is rejected")
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an SMTP config without a host is rejected")
 		storedIDs, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
 		require.NoError(t, err)
 		assert.Equal(t, acmeIDs, storedIDs, "rejected creates persisted nothing")
@@ -69,10 +69,10 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName(" ")},
 			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, ID: id})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		_, err = c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: smtpInput("", "p")},
 			siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: acme, ID: id})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "an invalid config is rejected")
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an invalid config is rejected")
 
 		stored, err := env.DB.Integration.Get(ctx, int64(id))
 		require.NoError(t, err)

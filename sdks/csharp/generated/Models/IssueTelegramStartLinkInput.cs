@@ -19,16 +19,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Telegram bot the link is for; null or omitted means the workspace&apos;s default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? IntegrationId
+        public global::Sphericon.Generated.Models.EntityId? IntegrationId
         {
-            get { return BackingStore?.Get<string?>("integrationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("integrationId"); }
             set { BackingStore?.Set("integrationId", value); }
         }
 #nullable restore
 #else
-        public string IntegrationId
+        public global::Sphericon.Generated.Models.EntityId IntegrationId
         {
-            get { return BackingStore?.Get<string>("integrationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("integrationId"); }
             set { BackingStore?.Set("integrationId", value); }
         }
 #endif
@@ -57,7 +57,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "integrationId", n => { IntegrationId = n.GetStringValue(); } },
+                { "integrationId", n => { IntegrationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -67,7 +67,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("integrationId", IntegrationId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("integrationId", IntegrationId);
         }
     }
 }

@@ -171,16 +171,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the Brand kit was last saved; null while it is not saved</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? UpdatedAt
+        public global::Sphericon.Generated.Models.Timestamp? UpdatedAt
         {
-            get { return BackingStore?.Get<string?>("updatedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("updatedAt"); }
             set { BackingStore?.Set("updatedAt", value); }
         }
 #nullable restore
 #else
-        public string UpdatedAt
+        public global::Sphericon.Generated.Models.Timestamp UpdatedAt
         {
-            get { return BackingStore?.Get<string>("updatedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("updatedAt"); }
             set { BackingStore?.Set("updatedAt", value); }
         }
 #endif
@@ -237,7 +237,7 @@ namespace Sphericon.Generated.Models
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "saved", n => { Saved = n.GetBoolValue(); } },
                 { "textColor", n => { TextColor = n.GetStringValue(); } },
-                { "updatedAt", n => { UpdatedAt = n.GetStringValue(); } },
+                { "updatedAt", n => { UpdatedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "websiteUrl", n => { WebsiteUrl = n.GetStringValue(); } },
             };
         }
@@ -259,7 +259,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("revision", Revision);
             writer.WriteBoolValue("saved", Saved);
             writer.WriteStringValue("textColor", TextColor);
-            writer.WriteStringValue("updatedAt", UpdatedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("updatedAt", UpdatedAt);
             writer.WriteStringValue("websiteUrl", WebsiteUrl);
             writer.WriteAdditionalData(AdditionalData);
         }

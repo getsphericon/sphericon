@@ -23,16 +23,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Automation whose message the person answered; null when the message was a Broadcast&apos;s</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? AutomationId
+        public global::Sphericon.Generated.Models.EntityId? AutomationId
         {
-            get { return BackingStore?.Get<string?>("automationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("automationId"); }
             set { BackingStore?.Set("automationId", value); }
         }
 #nullable restore
 #else
-        public string AutomationId
+        public global::Sphericon.Generated.Models.EntityId AutomationId
         {
-            get { return BackingStore?.Get<string>("automationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("automationId"); }
             set { BackingStore?.Set("automationId", value); }
         }
 #endif
@@ -41,16 +41,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Broadcast whose message the person answered; null when the message was an Automation&apos;s</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? BroadcastId
+        public global::Sphericon.Generated.Models.EntityId? BroadcastId
         {
-            get { return BackingStore?.Get<string?>("broadcastId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("broadcastId"); }
             set { BackingStore?.Set("broadcastId", value); }
         }
 #nullable restore
 #else
-        public string BroadcastId
+        public global::Sphericon.Generated.Models.EntityId BroadcastId
         {
-            get { return BackingStore?.Get<string>("broadcastId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("broadcastId"); }
             set { BackingStore?.Set("broadcastId", value); }
         }
 #endif
@@ -80,8 +80,8 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "automationId", n => { AutomationId = n.GetStringValue(); } },
-                { "broadcastId", n => { BroadcastId = n.GetStringValue(); } },
+                { "automationId", n => { AutomationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
+                { "broadcastId", n => { BroadcastId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -91,8 +91,8 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("automationId", AutomationId);
-            writer.WriteStringValue("broadcastId", BroadcastId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("automationId", AutomationId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("broadcastId", BroadcastId);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

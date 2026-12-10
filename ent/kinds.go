@@ -64,6 +64,7 @@ var Kinds = map[string]Kind{
 	"FrequencyCount":                {Table: "frequency_counts", Kind: schema.Kind{WorkspaceOwned: true}},
 	"HeldOrderEvent":                {Table: "held_order_events", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Hold":                          {Table: "holds", Kind: schema.Kind{WorkspaceOwned: true}},
+	"IdempotencyKey":                {Table: "idempotency_keys", Kind: schema.Kind{WorkspaceOwned: true}},
 	"IdentitySecret":                {Table: "identity_secrets", Kind: schema.Kind{WorkspaceOwned: true, Singleton: true}},
 	"Image":                         {Table: "images", Kind: schema.Kind{WorkspaceOwned: true}},
 	"InstanceAuditEntry":            {Table: "instance_audit_entries", Kind: schema.Kind{}},

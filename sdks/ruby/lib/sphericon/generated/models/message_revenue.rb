@@ -72,7 +72,7 @@ module Sphericon
           {
             "amount" => ->(n) { @backing_store.set("amount", n.get_number_value) },
             "orders" => ->(n) { @backing_store.set("orders", n.get_number_value) },
-            "reportingCurrency" => ->(n) { @backing_store.set("reportingCurrency", n.get_string_value) }
+            "reportingCurrency" => ->(n) { @backing_store.set("reportingCurrency", n.get_object_value(->(pn) { Sphericon::Generated::Models::CurrencyCode.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -84,7 +84,7 @@ module Sphericon
 
           writer.write_number_value("amount", @backing_store.get("amount"))
           writer.write_number_value("orders", @backing_store.get("orders"))
-          writer.write_string_value("reportingCurrency", @backing_store.get("reportingCurrency"))
+          writer.write_object_value("reportingCurrency", @backing_store.get("reportingCurrency"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

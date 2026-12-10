@@ -264,7 +264,7 @@ test('requests the next page when paginating', async () => {
 test('reports a create failure', async () => {
   worker.use(
     list([]),
-    handleSiteSuppressionsCreate(() => problem(422, { detail: 'bad address' })),
+    handleSiteSuppressionsCreate(() => problem(400, { detail: 'bad address' })),
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 

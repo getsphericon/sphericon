@@ -162,7 +162,7 @@ func TestActivityDestinationTOTPReconfirmationAppliesToTheCallingSession(t *test
 func requireActivityReconfirmation(t *testing.T, err error) {
 	t.Helper()
 	p := requireProblem(t, err, http.StatusForbidden)
-	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, p.Code.Value)
+	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, p.Code)
 }
 
 func TestInstanceSettingsAndWorkspaceOversightDoNotGrantActivityDestinationAccess(t *testing.T) {
@@ -203,7 +203,7 @@ func TestInstanceSettingsAndWorkspaceOversightDoNotGrantActivityDestinationAcces
 func requireActivityPermission(t *testing.T, err error) {
 	t.Helper()
 	p := requireProblem(t, err, http.StatusForbidden)
-	assert.Equal(t, staffapi.ProblemCodePermissionRequired, p.Code.Value)
+	assert.Equal(t, staffapi.ProblemCodePermissionRequired, p.Code)
 }
 
 func TestActivityDestinationTOTPExpiresWhileWaitingToSelectAWorkspace(t *testing.T) {

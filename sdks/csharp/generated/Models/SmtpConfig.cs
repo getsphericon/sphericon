@@ -41,16 +41,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The fromName property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? FromName
+        public global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName? FromName
         {
-            get { return BackingStore?.Get<string?>("fromName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName?>("fromName"); }
             set { BackingStore?.Set("fromName", value); }
         }
 #nullable restore
 #else
-        public string FromName
+        public global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName FromName
         {
-            get { return BackingStore?.Get<string>("fromName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName>("fromName"); }
             set { BackingStore?.Set("fromName", value); }
         }
 #endif
@@ -85,16 +85,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The username property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Username
+        public global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username? Username
         {
-            get { return BackingStore?.Get<string?>("username"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username?>("username"); }
             set { BackingStore?.Set("username", value); }
         }
 #nullable restore
 #else
-        public string Username
+        public global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username Username
         {
-            get { return BackingStore?.Get<string>("username"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username>("username"); }
             set { BackingStore?.Set("username", value); }
         }
 #endif
@@ -125,11 +125,11 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "from", n => { From = n.GetStringValue(); } },
-                { "fromName", n => { FromName = n.GetStringValue(); } },
+                { "fromName", n => { FromName = n.GetObjectValue<global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName>(global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName.CreateFromDiscriminatorValue); } },
                 { "host", n => { Host = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.SmtpConfig_kind>(); } },
                 { "port", n => { Port = n.GetIntValue(); } },
-                { "username", n => { Username = n.GetStringValue(); } },
+                { "username", n => { Username = n.GetObjectValue<global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username>(global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -140,12 +140,198 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("from", From);
-            writer.WriteStringValue("fromName", FromName);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName>("fromName", FromName);
             writer.WriteStringValue("host", Host);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SmtpConfig_kind>("kind", Kind);
             writer.WriteIntValue("port", Port);
-            writer.WriteStringValue("username", Username);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username>("username", Username);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.SmtpConfig_fromNameMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class SmtpConfig_fromName : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmtpConfig_fromNameMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.SmtpConfig_fromNameMember1? SmtpConfigFromNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfig_fromNameMember1?>("SmtpConfig_fromNameMember1"); }
+                set { BackingStore?.Set("SmtpConfig_fromNameMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.SmtpConfig_fromNameMember1 SmtpConfigFromNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfig_fromNameMember1>("SmtpConfig_fromNameMember1"); }
+                set { BackingStore?.Set("SmtpConfig_fromNameMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName"/> and sets the default values.
+            /// </summary>
+            public SmtpConfig_fromName()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_fromName();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.SmtpConfigFromNameMember1 = new global::Sphericon.Generated.Models.SmtpConfig_fromNameMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(SmtpConfigFromNameMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(SmtpConfigFromNameMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfig_fromNameMember1>(null, SmtpConfigFromNameMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.SmtpConfig_usernameMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class SmtpConfig_username : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmtpConfig_usernameMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.SmtpConfig_usernameMember1? SmtpConfigUsernameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfig_usernameMember1?>("SmtpConfig_usernameMember1"); }
+                set { BackingStore?.Set("SmtpConfig_usernameMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.SmtpConfig_usernameMember1 SmtpConfigUsernameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfig_usernameMember1>("SmtpConfig_usernameMember1"); }
+                set { BackingStore?.Set("SmtpConfig_usernameMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username"/> and sets the default values.
+            /// </summary>
+            public SmtpConfig_username()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.SmtpConfig.SmtpConfig_username();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.SmtpConfigUsernameMember1 = new global::Sphericon.Generated.Models.SmtpConfig_usernameMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(SmtpConfigUsernameMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(SmtpConfigUsernameMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfig_usernameMember1>(null, SmtpConfigUsernameMember1);
+                }
+            }
         }
     }
 }

@@ -140,7 +140,7 @@ func TestInstanceActivityRecordsEmailProofAndWorkspaceCreation(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteMembershipRoleOwner, created.Role)
 	_, err = owner.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: " "})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	workspaces := activityEvents(t, reader, fixtures.AcmeID, workspaceAction)
 	sources := make([]string, 0, len(workspaces))
@@ -289,7 +289,7 @@ func TestInstanceActivityKeepsTheUserAndOrdinaryAliasSeparate(t *testing.T) {
 						SubjectId: externalapi.NewOptNilString(alias),
 						Email:     externalapi.NewOptNilEmailAddress(ordinaryAddress),
 					}},
-				})
+				}, externalapi.ContactsBatchUpsertParams{})
 				require.NoError(t, err)
 				id, ok := result.Results[0].ContactId.Get()
 				require.True(t, ok, "ordinary Contact upsert succeeded")
@@ -349,9 +349,9 @@ func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
 	const fieldAction = "contact.field_changed"
 	before := activityEvents(t, acme, fixtures.AcmeID, fieldAction)
 	_, err := env.ExternalAnchor(t).ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
-		Revision:     externalapi.Revision(env.ContactRevision(t.Context(), t, int64(id))),
+
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"private value"`)}),
-	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id)})
+	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, int64(id)))})
 	require.NoError(t, err)
 	recorded, err := acme.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
 		WorkspaceId: fixtures.AcmeID, Action: siteapi.NewOptString(fieldAction), ContactId: siteapi.NewOptEntityId(id),

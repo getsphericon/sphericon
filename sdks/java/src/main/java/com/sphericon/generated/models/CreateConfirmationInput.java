@@ -77,17 +77,17 @@ public class CreateConfirmationInput implements BackedModel, Parsable {
         deserializerMap.put("brand", (n) -> { this.setBrand(n.getStringValue()); });
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(ConsentChannel::forValue)); });
         deserializerMap.put("destination", (n) -> { this.setDestination(n.getStringValue()); });
-        deserializerMap.put("occurredAt", (n) -> { this.setOccurredAt(n.getStringValue()); });
+        deserializerMap.put("occurredAt", (n) -> { this.setOccurredAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("source", (n) -> { this.setSource(n.getStringValue()); });
         deserializerMap.put("wording", (n) -> { this.setWording(n.getStringValue()); });
         return deserializerMap;
     }
     /**
      * Gets the occurredAt property value. When the person gave the consent; now when omitted. A time in the future is taken as now. Consent given before the destination last withdrew it changes nothing
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getOccurredAt() {
+    public Timestamp getOccurredAt() {
         return this.backingStore.get("occurredAt");
     }
     /**
@@ -115,7 +115,7 @@ public class CreateConfirmationInput implements BackedModel, Parsable {
         writer.writeStringValue("brand", this.getBrand());
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeStringValue("destination", this.getDestination());
-        writer.writeStringValue("occurredAt", this.getOccurredAt());
+        writer.writeObjectValue("occurredAt", this.getOccurredAt());
         writer.writeStringValue("source", this.getSource());
         writer.writeStringValue("wording", this.getWording());
     }
@@ -152,7 +152,7 @@ public class CreateConfirmationInput implements BackedModel, Parsable {
      * Sets the occurredAt property value. When the person gave the consent; now when omitted. A time in the future is taken as now. Consent given before the destination last withdrew it changes nothing
      * @param value Value to set for the occurredAt property.
      */
-    public void setOccurredAt(@jakarta.annotation.Nullable final String value) {
+    public void setOccurredAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("occurredAt", value);
     }
     /**

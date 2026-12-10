@@ -31,12 +31,12 @@ class BroadcastsRequestBuilderGetRequestConfiguration extends BaseRequestConfigu
      * Instantiates a new BroadcastsRequestBuilderGetQueryParameters.
      * @param bool|null $archived true lists the archived broadcasts instead of the kept ones; the default hides them
      * @param BroadcastChannel|null $channel Only the broadcasts on this Channel; every Channel when absent
-     * @param int|null $page Page number (1-based)
-     * @param int|null $pageSize Page size
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
      * @return BroadcastsRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?bool $archived = null, ?BroadcastChannel $channel = null, ?int $page = null, ?int $pageSize = null): BroadcastsRequestBuilderGetQueryParameters {
-        return new BroadcastsRequestBuilderGetQueryParameters($archived, $channel, $page, $pageSize);
+    public static function createQueryParameters(?bool $archived = null, ?BroadcastChannel $channel = null, ?string $cursor = null, ?int $limit = null): BroadcastsRequestBuilderGetQueryParameters {
+        return new BroadcastsRequestBuilderGetQueryParameters($archived, $channel, $cursor, $limit);
     }
 
 }

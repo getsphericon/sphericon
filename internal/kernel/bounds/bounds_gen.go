@@ -36,7 +36,7 @@ const (
 )
 
 // HoldActionURL is where an Owner or Admin can resolve a Hold.
-// From service HoldInput.actionUrl.
+// From service HoldActionUrl.
 const (
 	HoldActionURLMaxLength = 2048
 	HoldActionURLPattern   = `^https://`
@@ -92,7 +92,7 @@ const (
 )
 
 // ContactCity is a Contact's city.
-// From external UpsertContactInput.city, external CreateContactInput.city, external UpdateContactInput.city, site SiteCreateContactInput.city, site SiteUpdateContactInput.city.
+// From external ContactCity, site SiteCreateContactInput.city, site SiteUpdateContactInput.city.
 const (
 	ContactCityMaxLength = 255
 )
@@ -321,14 +321,14 @@ const (
 )
 
 // ClientEventID is a client's own id of an Event, which makes a retry of it a no-op.
-// From collect CollectEventInput.clientEventId, external EventInput.clientEventId.
+// From collect ClientEventId.
 const (
 	ClientEventIDMinLength = 1
 	ClientEventIDMaxLength = 255
 )
 
 // EventBatch are the Events one request of the external API records.
-// From external RecordEventsBatchInput.events.
+// From external RecordEventsInput.events.
 const (
 	EventBatchMinItems = 1
 	EventBatchMaxItems = 1000
@@ -393,31 +393,31 @@ const (
 )
 
 // IdentifyPhone is the phone an Identify of the tracker names its Contact by.
-// From collect CollectIdentifyInput.phone.
+// From collect IdentifyPhone.
 const (
 	IdentifyPhoneMaxLength = 32
 )
 
 // IdentifySubjectID is the subject id an Identify of the tracker names its Contact by.
-// From collect CollectIdentifyInput.subjectId.
+// From collect IdentifySubjectId.
 const (
 	IdentifySubjectIDMaxLength = 255
 )
 
 // IdentifyTimeZone is the time zone the browser of an Identify reports.
-// From collect CollectIdentifyContext.timeZone.
+// From collect BrowserTimeZone.
 const (
 	IdentifyTimeZoneMaxLength = 64
 )
 
 // IdentifyLocale is the language the browser of an Identify reports.
-// From collect CollectIdentifyContext.locale.
+// From collect BrowserLocale.
 const (
 	IdentifyLocaleMaxLength = 35
 )
 
 // ConsentDestination is the address or phone a Consent fact (a Confirmation, a Suppression, an Unsubscribe, an Engagement tracking consent) is about.
-// From external CreateConfirmationInput.destination, external RecordEngagementTrackingInput.destination, site SiteRecordEngagementTrackingInput.destination, external CreateSuppressionInput.destination, external CreateUnsubscribeInput.destination.
+// From external CreateConfirmationInput.destination, external RecordEngagementTrackingInput.destination, site SiteRecordEngagementTrackingInput.destination, external CreateSuppressionInput.destination, external CreateUnsubscribeInput.destination, external LookupDestinationInput.destination.
 const (
 	ConsentDestinationMaxLength = 320
 )

@@ -30,7 +30,7 @@ func TestTheTrackerRefusesAnOrderAmountWithTooManyPlaces(t *testing.T) {
 		Events: []collectapi.CollectEventInput{orderCompleted("9.999")},
 	})
 
-	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "total has more than 2 decimal places")
 	collected := env.QueuedEnvelopes(t, events.NameCollected)
 	assert.Empty(t, collected)
@@ -57,7 +57,7 @@ func TestTheTrackerRefusesAnOrderCompletedWithoutACurrency(t *testing.T) {
 		Events: []collectapi.CollectEventInput{in},
 	})
 
-	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "currency is required")
 	collected := env.QueuedEnvelopes(t, events.NameCollected)
 	assert.Empty(t, collected)
@@ -72,7 +72,7 @@ func TestTheTrackerRefusesAnUnknownCurrencyCode(t *testing.T) {
 		Events: []collectapi.CollectEventInput{in},
 	})
 
-	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), `currency "QQQ" is not a known ISO 4217 code`)
 	collected := env.QueuedEnvelopes(t, events.NameCollected)
 	assert.Empty(t, collected)

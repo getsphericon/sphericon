@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
+	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -193,7 +194,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "idempotency_keys", Target: "IdempotencyKey",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.ApiToken().UpdateOneID(id).AddIdempotencyKeyIDs(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:         Kinds["AttentionBaseline"],
@@ -2426,6 +2434,58 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
+			Kind:         Kinds["IdempotencyKey"],
+			Name:         "IdempotencyKey",
+			Wrapper:      reflect.TypeFor[*IdempotencyKeyScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.IdempotencyKey.Query().Where(idempotencykey.WorkspaceID(ws)).Order(Asc(idempotencykey.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.IdempotencyKey().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.IdempotencyKey().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.IdempotencyKey().Update().Where(idempotencykey.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.IdempotencyKey().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.IdempotencyKey().Delete().Where(idempotencykey.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.IdempotencyKey.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.IdempotencyKey().Create()
+				b.SetAPITokenID(remap("ApiToken", src.APITokenID))
+				b.SetKey(src.Key)
+				b.SetRequestHash(src.RequestHash)
+				if src.CompletedAt != nil {
+					b.SetCompletedAt(*src.CompletedAt)
+				}
+				if src.ResponseStatus != nil {
+					b.SetResponseStatus(*src.ResponseStatus)
+				}
+				if !reflect.ValueOf(src.ResponseHeaders).IsZero() {
+					b.SetResponseHeaders(src.ResponseHeaders)
+				}
+				if !reflect.ValueOf(src.ResponseBody).IsZero() {
+					b.SetResponseBody(src.ResponseBody)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:         Kinds["IdentitySecret"],
 			Name:         "IdentitySecret",
 			Wrapper:      reflect.TypeFor[*IdentitySecretScoped](),
@@ -3286,9 +3346,6 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.TemplateID != nil {
 					b.SetTemplateID(remap("EmailTemplate", *src.TemplateID))
-				}
-				if src.RequestDigest != nil {
-					b.SetRequestDigest(*src.RequestDigest)
 				}
 				if src.Subject != nil {
 					b.SetSubject(*src.Subject)

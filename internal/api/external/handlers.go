@@ -4,6 +4,7 @@ package external
 
 import (
 	"context"
+	"strconv"
 	"time"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -11,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -18,9 +20,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/insights/exportstream"
@@ -100,8 +104,12 @@ type Handlers struct {
 	// confirmationRequests asks for a Contact's confirmation email.
 	confirmationRequests *confirmationrequests.Module
 	tracking             *engagementtracking.Module
-	consent              *consentview.UseCase
-	exports              *dataexport.Exporter
+	// unsubscribes reads the opt-outs, and destinations a Destination's consent, which no Contact
+	// need hold.
+	unsubscribes *unsubscribes.Module
+	destinations *contactconsent.Module
+	consent      *consentview.UseCase
+	exports      *dataexport.Exporter
 }
 
 // Deps is everything the /api handlers are built from: the modules /site is built from too
@@ -111,10 +119,17 @@ type Deps struct {
 	surface.Shared
 
 	EventRecording *eventrecording.Module
-	Reputation     *reputation.Module
+	// Idempotency keeps the first answer of a request that carries an Idempotency-Key (Idempotency,
+	// ADR 0222).
+	Idempotency *idempotencykeys.Module
+	Reputation  *reputation.Module
 	// Tokens mints, lists and revokes the Workspace's tokens, and the first token of the Instance by
 	// its bootstrap token (apitokens.Module).
 	Tokens *apitokens.Module
+	// Unsubscribes reads the opt-outs of the Workspace, and Destinations the consent of a
+	// Destination, whether or not a Contact holds it.
+	Unsubscribes *unsubscribes.Module
+	Destinations *contactconsent.Module
 	// Export serves the Export streams behind their licenses (ADR 0045).
 	Export *exportstream.Streams
 	// Exports is the Data export of a Contact (ADR 0021), projected onto this surface's contract
@@ -132,6 +147,7 @@ func NewHandlers(d Deps) *Handlers {
 		revenues:  d.Revenues, workspaceView: d.WorkspaceView, webhooks: d.Webhooks, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview,
 		eventrecording: d.EventRecording, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, templates: d.Templates, brandKit: brandkits.New(), automations: d.Automations, rules: d.Rules,
 		broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews, reputation: d.Reputation, tokens: d.Tokens,
+		unsubscribes: d.Unsubscribes, destinations: d.Destinations,
 		audit: d.Audit, export: d.Export,
 		unsubscribe: d.Unsubscribe, suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests,
 		tracking: d.Tracking, consent: d.Consent, exports: d.Exports,
@@ -144,4 +160,12 @@ var _ externalapi.Handler = (*Handlers)(nil)
 // the body are decided once for every surface (internal/api/problem).
 func (*Handlers) NewError(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCode {
 	return problem.External(ctx, err)
+}
+
+// idOf is an id of the contract as the path segment of a link.
+func idOf(id externalapi.EntityId) string { return strconv.FormatInt(int64(id), 10) }
+
+// etagOf is the ETag of a resource at revision (ADR 0222).
+func etagOf(revision externalapi.Revision) string {
+	return `"` + strconv.FormatInt(int64(revision), 10) + `"`
 }

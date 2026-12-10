@@ -23,9 +23,15 @@ const (
 
 // parameter is an OpenAPI path/query/header parameter, exposed as a tool argument.
 type parameter struct {
-	name string
-	in   string // path | query | header
+	name     string // as the request carries it: the header's own name (`If-Match`)
+	argument string // as the tool takes it: a header's name in camelCase (`ifMatch`)
+	in       string // path | query | header
 }
+
+const (
+	jsonBody       = "application/json"
+	mergePatchBody = "application/merge-patch+json"
+)
 
 // operation is one external-API operation projected as a tool.
 type operation struct {
@@ -37,7 +43,10 @@ type operation struct {
 	bodyWhole  bool                // the body is not an object: it is passed as the `body` argument
 	response   *openapi3.SchemaRef // success schema, to mark untrusted fields in results
 	hasBody    bool
-	effect     effect
+	// bodyType is the media type of the request body: JSON, or a JSON Merge Patch for an update
+	// (ADR 0222).
+	bodyType string
+	effect   effect
 }
 
 // Projection is the tool surface of an OpenAPI document: one tool per non-hidden operation, in a
@@ -203,12 +212,26 @@ func addParameters(op *operation, args *arguments, params openapi3.Parameters) e
 		if param.Description != "" {
 			schema["description"] = param.Description
 		}
-		if err := args.add(param.Name, schema, param.Required || param.In == openapi3.ParameterInPath); err != nil {
+		argument := param.Name
+		if param.In == openapi3.ParameterInHeader {
+			argument = headerArgument(param.Name)
+		}
+		if err := args.add(argument, schema, param.Required || param.In == openapi3.ParameterInPath); err != nil {
 			return err
 		}
-		op.params = append(op.params, parameter{name: param.Name, in: param.In})
+		op.params = append(op.params, parameter{name: param.Name, argument: argument, in: param.In})
 	}
 	return nil
+}
+
+// headerArgument is the argument that carries a request header: its name in camelCase, as every
+// other argument is written (`If-Match` is `ifMatch`).
+func headerArgument(header string) string {
+	words := strings.Split(strings.ToLower(header), "-")
+	for i := 1; i < len(words); i++ {
+		words[i] = strings.ToUpper(words[i][:1]) + words[i][1:]
+	}
+	return strings.Join(words, "")
 }
 
 // addBody makes an argument of each field of a JSON request body, or one argument for a body that
@@ -216,10 +239,15 @@ func addParameters(op *operation, args *arguments, params openapi3.Parameters) e
 func addBody(op *operation, args *arguments, body *openapi3.RequestBody) error {
 	var media *openapi3.MediaType
 	if body != nil {
-		media = body.Content["application/json"]
+		for _, bodyType := range []string{jsonBody, mergePatchBody} {
+			if media = body.Content[bodyType]; media != nil {
+				op.bodyType = bodyType
+				break
+			}
+		}
 	}
 	if media == nil || media.Schema == nil {
-		return errors.New("request body is not application/json")
+		return errors.New("request body is not application/json or application/merge-patch+json")
 	}
 	op.hasBody = true
 	resolved := media.Schema.Value
@@ -297,7 +325,7 @@ func schemaJSON(ref *openapi3.SchemaRef) (map[string]any, error) {
 }
 
 // copySchema is the JSON of a schema for a tool's input, with component refs rewritten to local
-// `$defs` and OpenAPI 3.0 `nullable` to the JSON Schema `type: [t, "null"]` form.
+// `$defs` and a value that may be null written as JSON Schema writes it (orNull).
 func copySchema(ref *openapi3.SchemaRef) (map[string]any, error) {
 	schema, err := schemaJSON(ref)
 	if err != nil {
@@ -329,13 +357,7 @@ func rewrite(v any) any {
 			}
 			out[k] = rewrite(val)
 		}
-		if nullable, _ := out["nullable"].(bool); nullable {
-			if t, ok := out["type"].(string); ok {
-				out["type"] = []any{t, "null"}
-			}
-		}
-		delete(out, "nullable")
-		return out
+		return orNull(out)
 	case []any:
 		out := make([]any, len(n))
 		for i, val := range n {
@@ -345,6 +367,31 @@ func rewrite(v any) any {
 	default:
 		return v
 	}
+}
+
+// orNull writes a schema the way a tool's input states a value that may be null: a scalar, a
+// list or an object of its own is `type: [t, "null"]`, and a reference stays the anyOf of it and
+// null that OpenAPI 3.2 writes (ADR 0222), members of its own (a description, a default) beside it.
+func orNull(s map[string]any) map[string]any {
+	of, _ := s["anyOf"].([]any)
+	if len(of) != 2 {
+		return s
+	}
+	for i, member := range of {
+		other, _ := of[1-i].(map[string]any)
+		if m, _ := member.(map[string]any); len(m) != 1 || m["type"] != "null" || other == nil || other["$ref"] != nil {
+			continue
+		}
+		t, ok := other["type"].(string)
+		if !ok {
+			return s
+		}
+		delete(s, "anyOf")
+		maps.Copy(s, other)
+		s["type"] = []any{t, "null"}
+		return s
+	}
+	return s
 }
 
 // rewriteDiscriminator is a discriminator whose mapping names its targets as local `$defs` refs:

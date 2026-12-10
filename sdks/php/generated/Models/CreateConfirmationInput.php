@@ -89,7 +89,7 @@ class CreateConfirmationInput implements BackedModel, Parsable
             'brand' => fn(ParseNode $n) => $o->setBrand($n->getStringValue()),
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(ConsentChannel::class)),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
-            'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getStringValue()),
+            'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'source' => fn(ParseNode $n) => $o->setSource($n->getStringValue()),
             'wording' => fn(ParseNode $n) => $o->setWording($n->getStringValue()),
         ];
@@ -97,11 +97,11 @@ class CreateConfirmationInput implements BackedModel, Parsable
 
     /**
      * Gets the occurredAt property value. When the person gave the consent; now when omitted. A time in the future is taken as now. Consent given before the destination last withdrew it changes nothing
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getOccurredAt(): ?string {
+    public function getOccurredAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('occurredAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'occurredAt'");
@@ -139,7 +139,7 @@ class CreateConfirmationInput implements BackedModel, Parsable
         $writer->writeStringValue('brand', $this->getBrand());
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeStringValue('destination', $this->getDestination());
-        $writer->writeStringValue('occurredAt', $this->getOccurredAt());
+        $writer->writeObjectValue('occurredAt', $this->getOccurredAt());
         $writer->writeStringValue('source', $this->getSource());
         $writer->writeStringValue('wording', $this->getWording());
     }
@@ -178,9 +178,9 @@ class CreateConfirmationInput implements BackedModel, Parsable
 
     /**
      * Sets the occurredAt property value. When the person gave the consent; now when omitted. A time in the future is taken as now. Consent given before the destination last withdrew it changes nothing
-     * @param string|null $value Value to set for the occurredAt property.
+     * @param Timestamp|null $value Value to set for the occurredAt property.
     */
-    public function setOccurredAt(?string $value): void {
+    public function setOccurredAt(?Timestamp $value): void {
         $this->getBackingStore()->set('occurredAt', $value);
     }
 

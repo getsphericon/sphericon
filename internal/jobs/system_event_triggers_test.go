@@ -153,7 +153,7 @@ func TestAnAutomationTriggeredByMarketingConfirmedIgnoresAnSMSConfirmation(t *te
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ConfirmationsCreate(ctx, &externalapi.CreateConfirmationInput{
 		Channel: externalapi.ConsentChannelSMS, Destination: fixtures.ContactTexterPhone,
 		Wording: "Text me offers", Source: "checkout form", Brand: "Acme",
-	})
+	}, externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
 
 	onSMS := router.deliver(t)

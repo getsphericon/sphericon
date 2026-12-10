@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .api_token_scope import ApiTokenScope
+    from .timestamp import Timestamp
 
 @dataclass
 class ApiTokenInfo(AdditionalDataHolder, BackedModel, Parsable):
@@ -19,15 +20,15 @@ class ApiTokenInfo(AdditionalDataHolder, BackedModel, Parsable):
     # The createdAt property
     created_at: Optional[datetime.datetime] = None
     # The expiresAt property
-    expires_at: Optional[str] = None
+    expires_at: Optional[Timestamp] = None
     # A primary key, written as a decimal string so JavaScript never rounds it. The formatmakes the Go servers parse it into an int64: a malformed id is refused as a 400 beforea handler runs. The pattern says the same in the contract, so a client (or a fuzzer) cantell a malformed id from a valid one without trying it: a key is positive and writtenwithout leading zeros, and eighteen digits is the most it reaches, so every id the schemaadmits fits an int64.
     id: Optional[str] = None
     # The lastUsedAt property
-    last_used_at: Optional[str] = None
+    last_used_at: Optional[Timestamp] = None
     # The name property
     name: Optional[str] = None
     # The revokedAt property
-    revoked_at: Optional[str] = None
+    revoked_at: Optional[Timestamp] = None
     # The scopes property
     scopes: Optional[list[ApiTokenScope]] = None
     # The updatedAt property
@@ -50,16 +51,18 @@ class ApiTokenInfo(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .api_token_scope import ApiTokenScope
+        from .timestamp import Timestamp
 
         from .api_token_scope import ApiTokenScope
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
-            "expiresAt": lambda n : setattr(self, 'expires_at', n.get_str_value()),
+            "expiresAt": lambda n : setattr(self, 'expires_at', n.get_object_value(Timestamp)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
-            "lastUsedAt": lambda n : setattr(self, 'last_used_at', n.get_str_value()),
+            "lastUsedAt": lambda n : setattr(self, 'last_used_at', n.get_object_value(Timestamp)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
-            "revokedAt": lambda n : setattr(self, 'revoked_at', n.get_str_value()),
+            "revokedAt": lambda n : setattr(self, 'revoked_at', n.get_object_value(Timestamp)),
             "scopes": lambda n : setattr(self, 'scopes', n.get_collection_of_enum_values(ApiTokenScope)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
         }
@@ -74,11 +77,11 @@ class ApiTokenInfo(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_datetime_value("createdAt", self.created_at)
-        writer.write_str_value("expiresAt", self.expires_at)
+        writer.write_object_value("expiresAt", self.expires_at)
         writer.write_str_value("id", self.id)
-        writer.write_str_value("lastUsedAt", self.last_used_at)
+        writer.write_object_value("lastUsedAt", self.last_used_at)
         writer.write_str_value("name", self.name)
-        writer.write_str_value("revokedAt", self.revoked_at)
+        writer.write_object_value("revokedAt", self.revoked_at)
         writer.write_collection_of_enum_values("scopes", self.scopes)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)

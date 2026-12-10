@@ -71,20 +71,20 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		assert.True(t, kept)
 	})
 
-	t.Run("invalid segment and integration references are 422", func(t *testing.T) {
+	t.Run("invalid segment and integration references are 400", func(t *testing.T) {
 		bad := siteapi.NewOptNilEntityId(99999999) // no such row in any workspace
 		_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "x", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(bad.Value)}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "x", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), IntegrationId: bad, SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(draft), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 			in.SegmentId = siteapi.NewNilEntityId(bad.Value)
 		}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(draft), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 			in.IntegrationId = siteapi.NewNilEntityId(bad.Value)
 		}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "ok", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme})
 		require.NoError(t, err)
 

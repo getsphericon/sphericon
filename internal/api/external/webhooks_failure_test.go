@@ -19,7 +19,7 @@ func TestExternalWebhooksShowTheFailureState(t *testing.T) {
 	got, err := c.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{ID: entityIDString(fixtures.WebhookCodebasicsFailingID)})
 	require.NoError(t, err)
 	hook := got
-	f, has := hook.Failure.Get()
+	f, has := hook.Response.Failure.Get()
 	require.True(t, has)
 	assert.Equal(t, externalapi.WebhookErrorKindHTTPStatus, f.Kind)
 	assert.Equal(t, int32(503), f.Status.Value)
@@ -33,6 +33,6 @@ func TestExternalWebhooksShowWhyAnEndpointTurnedItselfOff(t *testing.T) {
 	got, err := c.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{ID: entityIDString(fixtures.WebhookCodebasicsGoneID)})
 	require.NoError(t, err)
 	hook := got
-	assert.False(t, hook.Enabled)
-	assert.Equal(t, externalapi.WebhookDisabledReasonGone, hook.DisabledReason.Value)
+	assert.False(t, hook.Response.Enabled)
+	assert.Equal(t, externalapi.WebhookDisabledReasonGone, hook.Response.DisabledReason.Value)
 }

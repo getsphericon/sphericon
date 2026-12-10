@@ -2,7 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
-require_relative "../../integrations"
 
 module Sphericon
   module Generated

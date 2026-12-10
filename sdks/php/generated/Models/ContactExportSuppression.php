@@ -106,7 +106,7 @@ class ContactExportSuppression implements AdditionalDataHolder, BackedModel, Par
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'liftedAt' => fn(ParseNode $n) => $o->setLiftedAt($n->getStringValue()),
+            'liftedAt' => fn(ParseNode $n) => $o->setLiftedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'reason' => fn(ParseNode $n) => $o->setReason($n->getStringValue()),
         ];
     }
@@ -125,11 +125,11 @@ class ContactExportSuppression implements AdditionalDataHolder, BackedModel, Par
 
     /**
      * Gets the liftedAt property value. When the suppression was lifted; null while it is active
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getLiftedAt(): ?string {
+    public function getLiftedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('liftedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'liftedAt'");
@@ -156,7 +156,7 @@ class ContactExportSuppression implements AdditionalDataHolder, BackedModel, Par
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeStringValue('destination', $this->getDestination());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('liftedAt', $this->getLiftedAt());
+        $writer->writeObjectValue('liftedAt', $this->getLiftedAt());
         $writer->writeStringValue('reason', $this->getReason());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -211,9 +211,9 @@ class ContactExportSuppression implements AdditionalDataHolder, BackedModel, Par
 
     /**
      * Sets the liftedAt property value. When the suppression was lifted; null while it is active
-     * @param string|null $value Value to set for the liftedAt property.
+     * @param Timestamp|null $value Value to set for the liftedAt property.
     */
-    public function setLiftedAt(?string $value): void {
+    public function setLiftedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('liftedAt', $value);
     }
 

@@ -153,7 +153,7 @@ func TestAHoldNeedsAFutureExpiryWithinTheMaximum(t *testing.T) {
 		"exactly lapsing": 0,
 	} {
 		_, err := h.trySetHold(t, "k", d)
-		refused := testhelper.ServiceRefusal(t, err, http.StatusUnprocessableEntity, name)
+		refused := testhelper.ServiceRefusal(t, err, http.StatusBadRequest, name)
 		assert.NotEmpty(t, refused.Detail.Value, name)
 	}
 	stored := h.env.DB.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
@@ -167,7 +167,7 @@ func TestTheMaximumExpiryIsConfigurable(t *testing.T) {
 	h := newHarness(t, testhelper.WithConfig(func(c *config.Config) { c.StaffHoldMaxExpiry = 2 * time.Hour }))
 
 	_, err := h.trySetHold(t, "k", 3*time.Hour)
-	testhelper.ServiceRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.ServiceRefusal(t, err, http.StatusBadRequest)
 	_, err = h.trySetHold(t, "k", time.Hour)
 	assert.NoError(t, err)
 }

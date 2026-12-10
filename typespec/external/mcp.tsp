@@ -10,6 +10,7 @@ namespace Sphericon;
 // API token management is never an agent capability.
 @@mcp(Auth.tokensCreate, #{ hidden: true });
 @@mcp(Auth.tokensList, #{ hidden: true });
+@@mcp(Auth.tokensGet, #{ hidden: true });
 @@mcp(Auth.tokensDelete, #{ hidden: true });
 @@mcp(Auth.tokensBootstrap, #{ hidden: true });
 
@@ -40,7 +41,6 @@ namespace Sphericon;
 @@mcp(EventActions.list, #{ name: "events_actions_list" });
 @@mcp(SkippedEntries.list, #{ name: "automations_skipped_entries_list" });
 @@mcp(ContactsBatch.upsert, #{ name: "contacts_upsert_batch" });
-@@mcp(EventsBatch.submit, #{ name: "events_record_batch" });
 
 @@mcp(EmailLint.lint, #{ name: "email_lint" });
 @@mcp(EmailSchema.get, #{ name: "email_schema" });

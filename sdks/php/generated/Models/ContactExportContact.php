@@ -10,7 +10,6 @@ use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
 use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
-use Microsoft\Kiota\Abstractions\Types\Date;
 
 /**
  * The contact itself
@@ -54,11 +53,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the avatar property value. https URL of the contact's photo
-     * @return string|null
+     * @return ContactExportContact_avatar|null
     */
-    public function getAvatar(): ?string {
+    public function getAvatar(): ?ContactExportContact_avatar {
         $val = $this->getBackingStore()->get('avatar');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportContact_avatar) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'avatar'");
@@ -74,11 +73,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the birthday property value. Date of birth
-     * @return Date|null
+     * @return ContactExportContact_birthday|null
     */
-    public function getBirthday(): ?Date {
+    public function getBirthday(): ?ContactExportContact_birthday {
         $val = $this->getBackingStore()->get('birthday');
-        if (is_null($val) || $val instanceof Date) {
+        if (is_null($val) || $val instanceof ContactExportContact_birthday) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'birthday'");
@@ -86,11 +85,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the city property value. City
-     * @return string|null
+     * @return ContactExportContact_city|null
     */
-    public function getCity(): ?string {
+    public function getCity(): ?ContactExportContact_city {
         $val = $this->getBackingStore()->get('city');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportContact_city) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'city'");
@@ -98,11 +97,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the country property value. ISO 3166-1 alpha-2 country code
-     * @return string|null
+     * @return ContactExportContact_country|null
     */
-    public function getCountry(): ?string {
+    public function getCountry(): ?ContactExportContact_country {
         $val = $this->getBackingStore()->get('country');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportContact_country) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'country'");
@@ -122,11 +121,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the customFields property value. Typed custom field values keyed by the field's machine key
-     * @return ContactExportContact_customFields|null
+     * @return JsonObject|null
     */
-    public function getCustomFields(): ?ContactExportContact_customFields {
+    public function getCustomFields(): ?JsonObject {
         $val = $this->getBackingStore()->get('customFields');
-        if (is_null($val) || $val instanceof ContactExportContact_customFields) {
+        if (is_null($val) || $val instanceof JsonObject) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'customFields'");
@@ -134,11 +133,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the email property value. Email address
-     * @return string|null
+     * @return ContactExportContact_email|null
     */
-    public function getEmail(): ?string {
+    public function getEmail(): ?ContactExportContact_email {
         $val = $this->getBackingStore()->get('email');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportContact_email) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'email'");
@@ -151,32 +150,32 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'avatar' => fn(ParseNode $n) => $o->setAvatar($n->getStringValue()),
-            'birthday' => fn(ParseNode $n) => $o->setBirthday($n->getDateValue()),
-            'city' => fn(ParseNode $n) => $o->setCity($n->getStringValue()),
-            'country' => fn(ParseNode $n) => $o->setCountry($n->getStringValue()),
+            'avatar' => fn(ParseNode $n) => $o->setAvatar($n->getObjectValue([ContactExportContact_avatar::class, 'createFromDiscriminatorValue'])),
+            'birthday' => fn(ParseNode $n) => $o->setBirthday($n->getObjectValue([ContactExportContact_birthday::class, 'createFromDiscriminatorValue'])),
+            'city' => fn(ParseNode $n) => $o->setCity($n->getObjectValue([ContactExportContact_city::class, 'createFromDiscriminatorValue'])),
+            'country' => fn(ParseNode $n) => $o->setCountry($n->getObjectValue([ContactExportContact_country::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'customFields' => fn(ParseNode $n) => $o->setCustomFields($n->getObjectValue([ContactExportContact_customFields::class, 'createFromDiscriminatorValue'])),
-            'email' => fn(ParseNode $n) => $o->setEmail($n->getStringValue()),
-            'firstName' => fn(ParseNode $n) => $o->setFirstName($n->getStringValue()),
+            'customFields' => fn(ParseNode $n) => $o->setCustomFields($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
+            'email' => fn(ParseNode $n) => $o->setEmail($n->getObjectValue([ContactExportContact_email::class, 'createFromDiscriminatorValue'])),
+            'firstName' => fn(ParseNode $n) => $o->setFirstName($n->getObjectValue([ContactExportContact_firstName::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'lastName' => fn(ParseNode $n) => $o->setLastName($n->getStringValue()),
-            'locale' => fn(ParseNode $n) => $o->setLocale($n->getStringValue()),
-            'phone' => fn(ParseNode $n) => $o->setPhone($n->getStringValue()),
+            'lastName' => fn(ParseNode $n) => $o->setLastName($n->getObjectValue([ContactExportContact_lastName::class, 'createFromDiscriminatorValue'])),
+            'locale' => fn(ParseNode $n) => $o->setLocale($n->getObjectValue([ContactExportContact_locale::class, 'createFromDiscriminatorValue'])),
+            'phone' => fn(ParseNode $n) => $o->setPhone($n->getObjectValue([ContactExportContact_phone::class, 'createFromDiscriminatorValue'])),
             'source' => fn(ParseNode $n) => $o->setSource($n->getEnumValue(ContactExportSource::class)),
-            'subjectId' => fn(ParseNode $n) => $o->setSubjectId($n->getStringValue()),
-            'timeZone' => fn(ParseNode $n) => $o->setTimeZone($n->getStringValue()),
+            'subjectId' => fn(ParseNode $n) => $o->setSubjectId($n->getObjectValue([ContactExportContact_subjectId::class, 'createFromDiscriminatorValue'])),
+            'timeZone' => fn(ParseNode $n) => $o->setTimeZone($n->getObjectValue([ContactExportContact_timeZone::class, 'createFromDiscriminatorValue'])),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
     }
 
     /**
      * Gets the firstName property value. Given name
-     * @return string|null
+     * @return ContactExportContact_firstName|null
     */
-    public function getFirstName(): ?string {
+    public function getFirstName(): ?ContactExportContact_firstName {
         $val = $this->getBackingStore()->get('firstName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportContact_firstName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'firstName'");
@@ -196,11 +195,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the lastName property value. Family name
-     * @return string|null
+     * @return ContactExportContact_lastName|null
     */
-    public function getLastName(): ?string {
+    public function getLastName(): ?ContactExportContact_lastName {
         $val = $this->getBackingStore()->get('lastName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportContact_lastName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'lastName'");
@@ -208,11 +207,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the locale property value. BCP 47 language tag
-     * @return string|null
+     * @return ContactExportContact_locale|null
     */
-    public function getLocale(): ?string {
+    public function getLocale(): ?ContactExportContact_locale {
         $val = $this->getBackingStore()->get('locale');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportContact_locale) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'locale'");
@@ -220,11 +219,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the phone property value. Phone number
-     * @return string|null
+     * @return ContactExportContact_phone|null
     */
-    public function getPhone(): ?string {
+    public function getPhone(): ?ContactExportContact_phone {
         $val = $this->getBackingStore()->get('phone');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportContact_phone) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'phone'");
@@ -244,11 +243,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the subjectId property value. Canonical subject identifier
-     * @return string|null
+     * @return ContactExportContact_subjectId|null
     */
-    public function getSubjectId(): ?string {
+    public function getSubjectId(): ?ContactExportContact_subjectId {
         $val = $this->getBackingStore()->get('subjectId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportContact_subjectId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'subjectId'");
@@ -256,11 +255,11 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the timeZone property value. IANA time zone identifier
-     * @return string|null
+     * @return ContactExportContact_timeZone|null
     */
-    public function getTimeZone(): ?string {
+    public function getTimeZone(): ?ContactExportContact_timeZone {
         $val = $this->getBackingStore()->get('timeZone');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportContact_timeZone) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'timeZone'");
@@ -283,21 +282,21 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('avatar', $this->getAvatar());
-        $writer->writeDateValue('birthday', $this->getBirthday());
-        $writer->writeStringValue('city', $this->getCity());
-        $writer->writeStringValue('country', $this->getCountry());
+        $writer->writeObjectValue('avatar', $this->getAvatar());
+        $writer->writeObjectValue('birthday', $this->getBirthday());
+        $writer->writeObjectValue('city', $this->getCity());
+        $writer->writeObjectValue('country', $this->getCountry());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeObjectValue('customFields', $this->getCustomFields());
-        $writer->writeStringValue('email', $this->getEmail());
-        $writer->writeStringValue('firstName', $this->getFirstName());
+        $writer->writeObjectValue('email', $this->getEmail());
+        $writer->writeObjectValue('firstName', $this->getFirstName());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('lastName', $this->getLastName());
-        $writer->writeStringValue('locale', $this->getLocale());
-        $writer->writeStringValue('phone', $this->getPhone());
+        $writer->writeObjectValue('lastName', $this->getLastName());
+        $writer->writeObjectValue('locale', $this->getLocale());
+        $writer->writeObjectValue('phone', $this->getPhone());
         $writer->writeEnumValue('source', $this->getSource());
-        $writer->writeStringValue('subjectId', $this->getSubjectId());
-        $writer->writeStringValue('timeZone', $this->getTimeZone());
+        $writer->writeObjectValue('subjectId', $this->getSubjectId());
+        $writer->writeObjectValue('timeZone', $this->getTimeZone());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -312,9 +311,9 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the avatar property value. https URL of the contact's photo
-     * @param string|null $value Value to set for the avatar property.
+     * @param ContactExportContact_avatar|null $value Value to set for the avatar property.
     */
-    public function setAvatar(?string $value): void {
+    public function setAvatar(?ContactExportContact_avatar $value): void {
         $this->getBackingStore()->set('avatar', $value);
     }
 
@@ -328,25 +327,25 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the birthday property value. Date of birth
-     * @param Date|null $value Value to set for the birthday property.
+     * @param ContactExportContact_birthday|null $value Value to set for the birthday property.
     */
-    public function setBirthday(?Date $value): void {
+    public function setBirthday(?ContactExportContact_birthday $value): void {
         $this->getBackingStore()->set('birthday', $value);
     }
 
     /**
      * Sets the city property value. City
-     * @param string|null $value Value to set for the city property.
+     * @param ContactExportContact_city|null $value Value to set for the city property.
     */
-    public function setCity(?string $value): void {
+    public function setCity(?ContactExportContact_city $value): void {
         $this->getBackingStore()->set('city', $value);
     }
 
     /**
      * Sets the country property value. ISO 3166-1 alpha-2 country code
-     * @param string|null $value Value to set for the country property.
+     * @param ContactExportContact_country|null $value Value to set for the country property.
     */
-    public function setCountry(?string $value): void {
+    public function setCountry(?ContactExportContact_country $value): void {
         $this->getBackingStore()->set('country', $value);
     }
 
@@ -360,25 +359,25 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the customFields property value. Typed custom field values keyed by the field's machine key
-     * @param ContactExportContact_customFields|null $value Value to set for the customFields property.
+     * @param JsonObject|null $value Value to set for the customFields property.
     */
-    public function setCustomFields(?ContactExportContact_customFields $value): void {
+    public function setCustomFields(?JsonObject $value): void {
         $this->getBackingStore()->set('customFields', $value);
     }
 
     /**
      * Sets the email property value. Email address
-     * @param string|null $value Value to set for the email property.
+     * @param ContactExportContact_email|null $value Value to set for the email property.
     */
-    public function setEmail(?string $value): void {
+    public function setEmail(?ContactExportContact_email $value): void {
         $this->getBackingStore()->set('email', $value);
     }
 
     /**
      * Sets the firstName property value. Given name
-     * @param string|null $value Value to set for the firstName property.
+     * @param ContactExportContact_firstName|null $value Value to set for the firstName property.
     */
-    public function setFirstName(?string $value): void {
+    public function setFirstName(?ContactExportContact_firstName $value): void {
         $this->getBackingStore()->set('firstName', $value);
     }
 
@@ -392,25 +391,25 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the lastName property value. Family name
-     * @param string|null $value Value to set for the lastName property.
+     * @param ContactExportContact_lastName|null $value Value to set for the lastName property.
     */
-    public function setLastName(?string $value): void {
+    public function setLastName(?ContactExportContact_lastName $value): void {
         $this->getBackingStore()->set('lastName', $value);
     }
 
     /**
      * Sets the locale property value. BCP 47 language tag
-     * @param string|null $value Value to set for the locale property.
+     * @param ContactExportContact_locale|null $value Value to set for the locale property.
     */
-    public function setLocale(?string $value): void {
+    public function setLocale(?ContactExportContact_locale $value): void {
         $this->getBackingStore()->set('locale', $value);
     }
 
     /**
      * Sets the phone property value. Phone number
-     * @param string|null $value Value to set for the phone property.
+     * @param ContactExportContact_phone|null $value Value to set for the phone property.
     */
-    public function setPhone(?string $value): void {
+    public function setPhone(?ContactExportContact_phone $value): void {
         $this->getBackingStore()->set('phone', $value);
     }
 
@@ -424,17 +423,17 @@ class ContactExportContact implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the subjectId property value. Canonical subject identifier
-     * @param string|null $value Value to set for the subjectId property.
+     * @param ContactExportContact_subjectId|null $value Value to set for the subjectId property.
     */
-    public function setSubjectId(?string $value): void {
+    public function setSubjectId(?ContactExportContact_subjectId $value): void {
         $this->getBackingStore()->set('subjectId', $value);
     }
 
     /**
      * Sets the timeZone property value. IANA time zone identifier
-     * @param string|null $value Value to set for the timeZone property.
+     * @param ContactExportContact_timeZone|null $value Value to set for the timeZone property.
     */
-    public function setTimeZone(?string $value): void {
+    public function setTimeZone(?ContactExportContact_timeZone $value): void {
         $this->getBackingStore()->set('timeZone', $value);
     }
 

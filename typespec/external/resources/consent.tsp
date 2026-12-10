@@ -12,6 +12,7 @@ enum ConsentChannel {
 }
 
 /** A suppressed destination: no send surface delivers to it */
+@example(EXAMPLE_SUPPRESSION)
 model SuppressionResource {
   /** Unique identifier */
   id: EntityId;
@@ -29,7 +30,12 @@ model SuppressionResource {
   createdAt: Timestamp;
 }
 
+/** A page of Suppressions, the ones that stand. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[EXAMPLE_SUPPRESSION], nextCursor: null })
+model SuppressionList is CursorPage<SuppressionResource>;
+
 /** Request body for suppressing a destination */
+@example(#{ channel: SuppressionChannel.email, destination: "ann@example.com" })
 model CreateSuppressionInput {
   /** The Channel to stop sending on; `email` when omitted */
   channel?: SuppressionChannel;
@@ -40,6 +46,7 @@ model CreateSuppressionInput {
 }
 
 /** A per-sending-source opt-out of marketing */
+@example(EXAMPLE_UNSUBSCRIBE)
 model UnsubscribeResource {
   /** Unique identifier */
   id: EntityId;
@@ -57,7 +64,16 @@ model UnsubscribeResource {
   createdAt: Timestamp;
 }
 
+/** A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[EXAMPLE_UNSUBSCRIBE], nextCursor: null })
+model UnsubscribeList is CursorPage<UnsubscribeResource>;
+
 /** Request body for recording an unsubscribe */
+@example(#{
+  channel: ConsentChannel.email,
+  destination: "ann@example.com",
+  sendingSource: #{ kind: SendingSourceKind.broadcasts },
+})
 model CreateUnsubscribeInput {
   /** The Channel the destination opted out on; `email` when omitted */
   channel?: ConsentChannel;
@@ -71,6 +87,7 @@ model CreateUnsubscribeInput {
 }
 
 /** A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number that has one */
+@example(EXAMPLE_CONFIRMATION)
 model ConfirmationResource {
   /** Unique identifier */
   id: EntityId;
@@ -97,6 +114,10 @@ model ConfirmationResource {
   createdAt: Timestamp;
 }
 
+/** A page of Confirmations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[EXAMPLE_CONFIRMATION], nextCursor: null })
+model ConfirmationList is CursorPage<ConfirmationResource>;
+
 /** The evidence of consent collected outside sphericon (ADR 0077), with when the person gave it (ADR 0154) */
 model ImportedConsentEvidence {
   ...ConsentEvidence;
@@ -106,6 +127,13 @@ model ImportedConsentEvidence {
 }
 
 /** Request body for recording consent collected outside sphericon */
+@example(#{
+  channel: ConsentChannel.sms,
+  destination: "+14155550100",
+  wording: "I agree to receive text messages from Acme.",
+  source: "Checkout page",
+  brand: "Acme",
+})
 model CreateConfirmationInput {
   /** The Channel the consent is for: `email` or `sms`. A Telegram chat is its own opt-in and takes none */
   channel: ConsentChannel;
@@ -133,12 +161,24 @@ namespace Suppressions {
   @post
   @requiresScopes(#[ApiTokenScope.suppressionsWrite])
   @effect(Effect.create)
-  op create(@body body: CreateSuppressionInput):
-    | {
-        @statusCode statusCode: 201;
-        @body body: SuppressionResource;
-      }
+  op create(...IdempotencyKeyHeader, @body body: CreateSuppressionInput):
+    | Created<SuppressionResource>
     | Problem;
+
+  /** List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+  @list
+  @get
+  @requiresScopes(#[ApiTokenScope.contactsRead])
+  op list(...CursorQuery): SuppressionList | Problem;
+
+  /** Read a Suppression that stands by its id, the one a create answered */
+  @get
+  @route("/{id}")
+  @requiresScopes(#[ApiTokenScope.contactsRead])
+  op get(
+    /** The id of the suppression */
+    @path id: EntityId,
+  ): SuppressionResource | Problem;
 }
 
 @route("/unsubscribes")
@@ -152,12 +192,24 @@ namespace Unsubscribes {
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
-  op create(@body body: CreateUnsubscribeInput):
-    | {
-        @statusCode statusCode: 201;
-        @body body: UnsubscribeResource;
-      }
+  op create(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
+    | Created<UnsubscribeResource>
     | Problem;
+
+  /** List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+  @list
+  @get
+  @requiresScopes(#[ApiTokenScope.contactsRead])
+  op list(...CursorQuery): UnsubscribeList | Problem;
+
+  /** Read an Unsubscribe by its id, the one a create answered */
+  @get
+  @route("/{id}")
+  @requiresScopes(#[ApiTokenScope.contactsRead])
+  op get(
+    /** The id of the unsubscribe */
+    @path id: EntityId,
+  ): UnsubscribeResource | Problem;
 }
 
 @route("/confirmations")
@@ -176,12 +228,24 @@ namespace Confirmations {
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
-  op create(@body body: CreateConfirmationInput):
-    | {
-        @statusCode statusCode: 201;
-        @body body: ConfirmationResource;
-      }
+  op create(...IdempotencyKeyHeader, @body body: CreateConfirmationInput):
+    | Created<ConfirmationResource>
     | Problem;
+
+  /** List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+  @list
+  @get
+  @requiresScopes(#[ApiTokenScope.contactsRead])
+  op list(...CursorQuery): ConfirmationList | Problem;
+
+  /** Read a Confirmation by its id, the one a create answered */
+  @get
+  @route("/{id}")
+  @requiresScopes(#[ApiTokenScope.contactsRead])
+  op get(
+    /** The id of the confirmation */
+    @path id: EntityId,
+  ): ConfirmationResource | Problem;
 }
 
 @route("/contacts/{contactId}/confirmation-requests")
@@ -202,7 +266,12 @@ namespace ConfirmationRequests {
   @post
   @requiresScopes(#[ApiTokenScope.confirmationsSend])
   @effect(Effect.send)
-  op create(@path contactId: EntityId):
+  op create(
+    ...IdempotencyKeyHeader,
+
+    /** The id of the contact to send the confirmation email to */
+    @path contactId: EntityId,
+  ):
     | {
         @statusCode statusCode: 202;
         @body body: ConfirmationRequestResult;
@@ -232,10 +301,18 @@ namespace ContactConsents {
    */
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op get(@path contactId: EntityId): ContactConsent | Problem;
+  op get(
+    /** The id of the contact whose consent is read */
+    @path contactId: EntityId,
+  ): ContactConsent | Problem;
 }
 
 /** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported` */
+@example(#{
+  channel: EngagementTrackingChannel.email,
+  destination: "ann@example.com",
+  state: EngagementTrackingState.granted,
+})
 model RecordEngagementTrackingInput {
   /** The Channel the consent is for */
   channel: EngagementTrackingChannel;
@@ -245,6 +322,49 @@ model RecordEngagementTrackingInput {
   destination: string;
 
   ...EngagementTrackingObservationInput;
+}
+
+/** An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's default read */
+@example(EXAMPLE_TRACKING_RESOURCE)
+model EngagementTrackingConsentResource {
+  /** Unique identifier */
+  id: EntityId;
+
+  /** The Channel the consent is on */
+  channel: EngagementTrackingChannel;
+
+  /** Normalized destination: the lower-cased email address on `email`, the number in E.164 on `sms`, the Telegram user id on `telegram` */
+  destination: string;
+
+  /** Whether the Destination agreed to be tracked */
+  state: EngagementTrackingState;
+
+  /** Who recorded the consent */
+  provenance: EngagementTrackingProvenance;
+
+  /** When the consent was first recorded */
+  createdAt: Timestamp;
+
+  /** When the consent last changed */
+  updatedAt: Timestamp;
+}
+
+/** A page of Engagement tracking consents. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[EXAMPLE_TRACKING_RESOURCE], nextCursor: null })
+model EngagementTrackingConsentList
+  is CursorPage<EngagementTrackingConsentResource>;
+
+/** The answer to recording an Engagement tracking consent: what became of the observation and the consent that stands after it, with the id the consent is read by */
+@example(#{
+  id: "et_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  outcome: EngagementTrackingOutcome.applied,
+  consent: EXAMPLE_TRACKING_CONSENT,
+})
+model RecordedEngagementTrackingConsent {
+  /** The id of the consent that stands, read at the `Location` of the answer */
+  id: EntityId;
+
+  ...EngagementTrackingObservationResult;
 }
 
 // A refusal of tracking applies from anyone; a grant applies only where no refusal stands, since
@@ -265,7 +385,132 @@ namespace EngagementTracking {
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
-  op create(@body body: RecordEngagementTrackingInput):
-    | EngagementTrackingObservationResult
-    | Problem;
+  op create(
+    ...IdempotencyKeyHeader,
+    @body body: RecordEngagementTrackingInput,
+  ): Created<RecordedEngagementTrackingConsent> | Problem;
+
+  /** List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+  @route("/engagement-tracking-consents")
+  @list
+  @get
+  @requiresScopes(#[ApiTokenScope.contactsRead])
+  op list(...CursorQuery): EngagementTrackingConsentList | Problem;
+
+  /** Read an Engagement tracking consent by its id, the one a create answered */
+  @route("/engagement-tracking-consents/{id}")
+  @get
+  @requiresScopes(#[ApiTokenScope.contactsRead])
+  op get(
+    /** The id of the engagement tracking consent */
+    @path id: EntityId,
+  ): EngagementTrackingConsentResource | Problem;
 }
+
+/** Request body for looking up a Destination: the address travels in the body, never in a URL */
+@example(#{ channel: ConsentChannel.email, destination: "ann@example.com" })
+model LookupDestinationInput {
+  /** The Channel of the Destination; `email` when omitted */
+  channel?: ConsentChannel;
+
+  /** The Destination: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (matched in E.164) */
+  @maxLength(320)
+  destination: string;
+}
+
+/** Everything the app holds about one Destination, whether or not a Contact holds it: the state the send path acts on */
+@example(#{
+  channel: ConsentChannel.email,
+  destination: "ann@example.com",
+  suppression: EXAMPLE_SUPPRESSION,
+  confirmation: null,
+  unsubscribes: #[EXAMPLE_UNSUBSCRIBE],
+  engagementTracking: EXAMPLE_TRACKING_CONSENT,
+})
+model DestinationState {
+  /** The Channel of the Destination */
+  channel: ConsentChannel;
+
+  /** The Destination as it is stored: the lower-cased email address, the Telegram user id, or the phone number in E.164 */
+  destination: string;
+
+  /** The Suppression that stands; null when none does. A suppressed Destination receives nothing from any surface */
+  suppression: SuppressionResource | null;
+
+  /** The Confirmation the Destination holds; null when it has none */
+  confirmation: ConfirmationResource | null;
+
+  /** Every opt-out that stands, by Sending source; empty when there is none */
+  unsubscribes: UnsubscribeResource[];
+
+  /** The Engagement tracking consent, `default` where none is recorded */
+  engagementTracking: EngagementTrackingConsent;
+}
+
+@route("/destinations")
+@tag("Consent")
+namespace Destinations {
+  /**
+   * Look up the state of a Destination by its address, which travels in the body so that no
+   * personal data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its
+   * Engagement tracking consent in one answer. It works for an address no Contact holds, such as
+   * one suppressed before the person signed up, and it answers the rows the send path reads. It
+   * only reads and takes no `Idempotency-Key`.
+   */
+  @route("/lookup")
+  @post
+  @requiresScopes(#[ApiTokenScope.contactsRead])
+  @effect(Effect.read)
+  op lookup(@body body: LookupDestinationInput): DestinationState | Problem;
+}
+
+/** An example Suppression */
+const EXAMPLE_SUPPRESSION: SuppressionResource = #{
+  id: "sp_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  channel: SuppressionChannel.email,
+  destination: "ann@example.com",
+  reason: SuppressionReason.manual,
+  createdAt: "2026-03-14T09:30:00Z",
+};
+
+/** An example Unsubscribe */
+const EXAMPLE_UNSUBSCRIBE: UnsubscribeResource = #{
+  id: "un_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  channel: ConsentChannel.email,
+  destination: "ann@example.com",
+  sendingSource: #{ kind: SendingSourceKind.broadcasts },
+  createdAt: "2026-03-14T09:30:00Z",
+};
+
+/** An example Confirmation */
+const EXAMPLE_CONFIRMATION: ConfirmationResource = #{
+  id: "cf_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  channel: ConsentChannel.sms,
+  destination: "+14155550100",
+  provenance: ConfirmationProvenance.imported,
+  wording: "I agree to receive text messages from Acme.",
+  source: "Checkout page",
+  brand: "Acme",
+  createdAt: "2026-03-14T09:30:00Z",
+};
+
+/** An example Engagement tracking consent of one Destination */
+const EXAMPLE_TRACKING_CONSENT: EngagementTrackingConsent = #{
+  channel: EngagementTrackingChannel.email,
+  destination: "ann@example.com",
+  state: EngagementTrackingReading.granted,
+  provenance: EngagementTrackingProvenance.imported,
+  effective: EngagementTrackingDecision.track,
+  updatedAt: "2026-03-14T09:30:00Z",
+};
+
+/** An example recorded Engagement tracking consent */
+const EXAMPLE_TRACKING_RESOURCE: EngagementTrackingConsentResource = #{
+  id: "et_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  channel: EngagementTrackingChannel.email,
+  destination: "ann@example.com",
+  state: EngagementTrackingState.granted,
+  provenance: EngagementTrackingProvenance.imported,
+  createdAt: "2026-03-14T09:30:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};

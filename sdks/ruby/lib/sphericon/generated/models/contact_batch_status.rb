@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Outcome of one item of a contacts batch
+      # created or updated on success; failed when the item was rejected
       ContactBatchStatus = {
         Created: "created",
         Updated: "updated",

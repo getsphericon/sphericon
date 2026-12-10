@@ -107,7 +107,7 @@ test('creating a contact sends the form with its tags, refreshes the list and cl
 test('a refused email address shows under its field and the modal stays open', async () => {
   worker.use(
     handleSiteContactsCreate(() =>
-      problem(422, { title: 'Unprocessable', errors: { email: ['Invalid email address'] } }),
+      problem(400, { title: 'Unprocessable', errors: { email: ['Invalid email address'] } }),
     ),
   )
 
@@ -289,7 +289,7 @@ test('a refused field shows under it, and a second Save sends the same values ag
     handleSiteContactsGet({ body: LOADED_CONTACT }),
     handleSiteContactsUpdate(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(422, { title: 'Unprocessable', errors: { email: ['Address taken'] } })
+      return problem(400, { title: 'Unprocessable', errors: { email: ['Address taken'] } })
     }),
   )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)

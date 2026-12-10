@@ -125,10 +125,11 @@ func TestTheTrackingGuardSendsNoRateLimitHeaders(t *testing.T) {
 
 		require.Equal(t, http.StatusOK, rec.Code)
 		header := rec.Header()
-		for _, name := range []string{"X-Ratelimit-Limit", "X-Ratelimit-Remaining", "X-Ratelimit-Reset", "Retry-After"} {
+		for _, name := range []string{"RateLimit", "RateLimit-Policy", "Retry-After"} {
 			values := header.Values(name)
 			assert.Empty(t, values, "%s on the response to message %d", name, message)
 		}
+		testhelper.AssertNoLegacyRateLimitHeaders(t, header)
 	}
 }
 

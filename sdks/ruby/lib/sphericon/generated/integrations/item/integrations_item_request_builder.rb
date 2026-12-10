@@ -2,7 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
-require_relative "../integrations"
 require_relative "./regenerate_key/regenerate_key_request_builder"
 
 module Sphericon
@@ -48,10 +47,10 @@ module Sphericon
           # @param body Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of integration_resource
-          def put(body, request_configuration = nil)
+          def patch(body, request_configuration = nil)
             raise StandardError, "body cannot be null" if body.nil?
 
-            request_info = to_put_request_information(body, request_configuration)
+            request_info = to_patch_request_information(body, request_configuration)
             error_mapping = {}
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::IntegrationResource.create_from_discriminator_value(pn) }, error_mapping)
@@ -93,7 +92,7 @@ module Sphericon
           # @param body Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
-          def to_put_request_information(body, request_configuration = nil)
+          def to_patch_request_information(body, request_configuration = nil)
             raise StandardError, "body cannot be null" if body.nil?
 
             request_info = MicrosoftKiotaAbstractions::RequestInformation.new
@@ -101,10 +100,10 @@ module Sphericon
               request_info.add_headers_from_raw_object(request_configuration.headers)
               request_info.add_request_options(request_configuration.options)
             end
-            request_info.set_content_from_parsable(@request_adapter, "application/json", body)
+            request_info.set_content_from_parsable(@request_adapter, "application/merge-patch+json", body)
             request_info.url_template = @url_template
             request_info.path_parameters = @path_parameters
-            request_info.http_method = :PUT
+            request_info.http_method = :PATCH
             request_info.headers.try_add("Accept", "application/json")
             request_info
           end

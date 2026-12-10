@@ -5,6 +5,11 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .currency_code import CurrencyCode
+    from .revenue_per_recipient_value import RevenuePerRecipient_value
+    from .timestamp import Timestamp
+
 @dataclass
 class RevenuePerRecipient(AdditionalDataHolder, BackedModel, Parsable):
     """
@@ -18,13 +23,13 @@ class RevenuePerRecipient(AdditionalDataHolder, BackedModel, Parsable):
     # Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency
     amount: Optional[int] = None
     # When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked.
-    credit_closes_at: Optional[str] = None
+    credit_closes_at: Optional[Timestamp] = None
     # The Reporting currency, null until the first order or an owner or admin sets it
-    reporting_currency: Optional[str] = None
+    reporting_currency: Optional[CurrencyCode] = None
     # The messages that went out tracked and whose tracking was not withdrawn since, the denominator
     tracked_messages: Optional[int] = None
     # `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message
-    value: Optional[float] = None
+    value: Optional[RevenuePerRecipient_value] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> RevenuePerRecipient:
@@ -42,12 +47,20 @@ class RevenuePerRecipient(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .currency_code import CurrencyCode
+        from .revenue_per_recipient_value import RevenuePerRecipient_value
+        from .timestamp import Timestamp
+
+        from .currency_code import CurrencyCode
+        from .revenue_per_recipient_value import RevenuePerRecipient_value
+        from .timestamp import Timestamp
+
         fields: dict[str, Callable[[Any], None]] = {
             "amount": lambda n : setattr(self, 'amount', n.get_int_value()),
-            "creditClosesAt": lambda n : setattr(self, 'credit_closes_at', n.get_str_value()),
-            "reportingCurrency": lambda n : setattr(self, 'reporting_currency', n.get_str_value()),
+            "creditClosesAt": lambda n : setattr(self, 'credit_closes_at', n.get_object_value(Timestamp)),
+            "reportingCurrency": lambda n : setattr(self, 'reporting_currency', n.get_object_value(CurrencyCode)),
             "trackedMessages": lambda n : setattr(self, 'tracked_messages', n.get_int_value()),
-            "value": lambda n : setattr(self, 'value', n.get_float_value()),
+            "value": lambda n : setattr(self, 'value', n.get_object_value(RevenuePerRecipient_value)),
         }
         return fields
     
@@ -60,10 +73,10 @@ class RevenuePerRecipient(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_int_value("amount", self.amount)
-        writer.write_str_value("creditClosesAt", self.credit_closes_at)
-        writer.write_str_value("reportingCurrency", self.reporting_currency)
+        writer.write_object_value("creditClosesAt", self.credit_closes_at)
+        writer.write_object_value("reportingCurrency", self.reporting_currency)
         writer.write_int_value("trackedMessages", self.tracked_messages)
-        writer.write_float_value("value", self.value)
+        writer.write_object_value("value", self.value)
         writer.write_additional_data_value(self.additional_data)
     
 

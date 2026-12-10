@@ -107,8 +107,8 @@ class EmailBroadcastContent implements AdditionalDataHolder, BackedModel, Parsab
             'body' => fn(ParseNode $n) => $o->setBody($n->getStringValue()),
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(EmailBroadcastContent_channel::class)),
             'doc' => fn(ParseNode $n) => $o->setDoc($n->getCollectionOfObjectValues([EmailBlock::class, 'createFromDiscriminatorValue'])),
-            'fromEmail' => fn(ParseNode $n) => $o->setFromEmail($n->getStringValue()),
-            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getStringValue()),
+            'fromEmail' => fn(ParseNode $n) => $o->setFromEmail($n->getObjectValue([EmailAddress::class, 'createFromDiscriminatorValue'])),
+            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([EmailBroadcastContent_fromName::class, 'createFromDiscriminatorValue'])),
             'previewText' => fn(ParseNode $n) => $o->setPreviewText($n->getStringValue()),
             'style' => fn(ParseNode $n) => $o->setStyle($n->getObjectValue([MessageStyle::class, 'createFromDiscriminatorValue'])),
             'subject' => fn(ParseNode $n) => $o->setSubject($n->getStringValue()),
@@ -117,11 +117,11 @@ class EmailBroadcastContent implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Gets the fromEmail property value. Sender email address (defaults to the integration's)
-     * @return string|null
+     * @return EmailAddress|null
     */
-    public function getFromEmail(): ?string {
+    public function getFromEmail(): ?EmailAddress {
         $val = $this->getBackingStore()->get('fromEmail');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EmailAddress) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'fromEmail'");
@@ -129,11 +129,11 @@ class EmailBroadcastContent implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Gets the fromName property value. Sender display name (defaults to the integration's)
-     * @return string|null
+     * @return EmailBroadcastContent_fromName|null
     */
-    public function getFromName(): ?string {
+    public function getFromName(): ?EmailBroadcastContent_fromName {
         $val = $this->getBackingStore()->get('fromName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EmailBroadcastContent_fromName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'fromName'");
@@ -183,8 +183,8 @@ class EmailBroadcastContent implements AdditionalDataHolder, BackedModel, Parsab
         $writer->writeStringValue('body', $this->getBody());
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeCollectionOfObjectValues('doc', $this->getDoc());
-        $writer->writeStringValue('fromEmail', $this->getFromEmail());
-        $writer->writeStringValue('fromName', $this->getFromName());
+        $writer->writeObjectValue('fromEmail', $this->getFromEmail());
+        $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeStringValue('previewText', $this->getPreviewText());
         $writer->writeObjectValue('style', $this->getStyle());
         $writer->writeStringValue('subject', $this->getSubject());
@@ -233,17 +233,17 @@ class EmailBroadcastContent implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Sets the fromEmail property value. Sender email address (defaults to the integration's)
-     * @param string|null $value Value to set for the fromEmail property.
+     * @param EmailAddress|null $value Value to set for the fromEmail property.
     */
-    public function setFromEmail(?string $value): void {
+    public function setFromEmail(?EmailAddress $value): void {
         $this->getBackingStore()->set('fromEmail', $value);
     }
 
     /**
      * Sets the fromName property value. Sender display name (defaults to the integration's)
-     * @param string|null $value Value to set for the fromName property.
+     * @param EmailBroadcastContent_fromName|null $value Value to set for the fromName property.
     */
-    public function setFromName(?string $value): void {
+    public function setFromName(?EmailBroadcastContent_fromName $value): void {
         $this->getBackingStore()->set('fromName', $value);
     }
 

@@ -1,0 +1,44 @@
+package scopegen_test
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/scopegen"
+)
+
+func idempotentTable(t *testing.T, paths string) (string, error) {
+	t.Helper()
+	src, err := scopegen.ExternalIdempotent.Generate([]byte(`{"paths":{` + paths + `}}`))
+	return string(src), err
+}
+
+func TestGenerateExternalIdempotentListsThePostsThatCreateOrAct(t *testing.T) {
+	out, err := idempotentTable(t, `
+	 "/contacts":{"post":{"operationId":"Contacts_create","x-effect":"create","parameters":[{"$ref":"#/components/parameters/IdempotencyKeyHeader"}]}},
+	 "/emails":{"post":{"operationId":"Emails_send","x-effect":"send","parameters":[{"name":"Idempotency-Key","in":"header"}]}},
+	 "/emails/lint":{"post":{"operationId":"EmailLint_lint","x-effect":"read"}},
+	 "/auth/tokens/bootstrap":{"post":{"operationId":"Auth_tokensBootstrap","x-effect":"create","security":[{}]}},
+	 "/contacts/{id}":{"get":{"operationId":"Contacts_get","x-effect":"read"}}`)
+	require.NoError(t, err)
+
+	require.Contains(t, out, "externalapi.ContactsCreateOperation")
+	require.Contains(t, out, "externalapi.EmailsSendOperation")
+	require.NotContains(t, out, "EmailLintLint", "a POST that only reads takes no key")
+	require.NotContains(t, out, "Bootstrap", "an operation with no token has no key to scope")
+}
+
+func TestGenerateExternalIdempotentRefusesAnOperationThatDisagreesWithItsEffect(t *testing.T) {
+	key := `"parameters":[{"$ref":"#/components/parameters/IdempotencyKeyHeader"}]`
+	for name, op := range map[string]string{
+		"a POST that acts takes none": `"post":{"operationId":"Contacts_create","x-effect":"create"}`,
+		"a read takes one":            `"post":{"operationId":"Contacts_create","x-effect":"read",` + key + `}`,
+		"a GET takes one":             `"get":{"operationId":"Contacts_create","x-effect":"read",` + key + `}`,
+		"an open operation takes one": `"post":{"operationId":"Contacts_create","x-effect":"create","security":[{}],` + key + `}`,
+	} {
+		_, err := idempotentTable(t, `"/contacts":{`+op+`}`)
+
+		require.Error(t, err, name)
+	}
+}

@@ -16,11 +16,37 @@ const readingPosts = new Set([
   'post /workspaces/{workspaceId}/automations/unknown-path',
 ])
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+// The members of an object that are objects themselves; none of anything else.
+const records = (value: unknown): Record<string, unknown>[] =>
+  isRecord(value) ? Object.values(value).filter((member) => isRecord(member)) : []
+// A body that is a file (an upload, a CSV download, an Export page) is named by its media type
+// alone in OpenAPI 3.2 (`contentMediaType`), which the generator reads as a file only for a short
+// list of media types that leaves out `text/csv` and `application/x-ndjson`, and as `unknown`
+// otherwise. Each such schema of a request or a response body is also given `type: string,
+// format: binary`, which the generator reads as a file, so it stays a Blob.
+const binaryBodies = (spec: object): void => {
+  const operations = records('paths' in spec ? spec.paths : undefined).flatMap((item) =>
+    records(item),
+  )
+  const bodies = operations.flatMap((op) => [op.requestBody, ...records(op.responses)])
+  for (const media of bodies.flatMap((body) =>
+    records(isRecord(body) ? body.content : undefined),
+  )) {
+    const { schema } = media
+    if (isRecord(schema) && schema.contentMediaType !== undefined && schema.type === undefined) {
+      Object.assign(schema, { type: 'string', format: 'binary' })
+    }
+  }
+}
+
 // The full client of a browser-facing surface: types, fetch client, SDK with zod request
 // validation, react-query options, zod schemas and MSW handlers.
 const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
   input: `./openapi/${name}.openapi.json`,
   output: { header, importFileExtension: '.ts', path: `./src/generated/${name}` },
+  parser: { patch: { input: binaryBodies } },
   plugins: [
     {
       enums: 'javascript',
@@ -92,6 +118,7 @@ const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
 // The external API client for Node servers: types, fetch client and SDK (no zod, no react-query).
 const externalSdk: UserConfig = {
   input: './openapi/external.openapi.json',
+  parser: { patch: { input: binaryBodies } },
   output: { header, importFileExtension: '.ts', path: './packages/node/src/generated/external' },
   plugins: [
     {

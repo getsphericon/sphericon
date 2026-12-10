@@ -132,7 +132,7 @@ test("a tag of spaces is sent as typed, and the server's refusal shows on its no
   worker.use(
     handleSiteAutomationsUpdate(async ({ request }) => {
       sent.push(await request.json())
-      return problem(422, {
+      return problem(400, {
         title: 'Unprocessable Entity',
         detail: 'The request is not valid.',
         errors: { 'steps.steps[0]': [refusal] },

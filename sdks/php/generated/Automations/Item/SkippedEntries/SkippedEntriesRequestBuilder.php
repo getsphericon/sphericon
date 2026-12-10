@@ -9,6 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
+use Sphericon\Generated\Models\SkippedEntryList;
 
 /**
  * Builds and executes requests for operations under /automations/{automation-id}/skipped-entries
@@ -21,7 +22,7 @@ class SkippedEntriesRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/skipped-entries{?contactId,page,pageSize}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/skipped-entries{?contactId,cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -32,7 +33,7 @@ class SkippedEntriesRequestBuilder extends BaseRequestBuilder
     /**
      * List an automation's skipped entries, newest first: the entries its entry checks refused, eachwith its reason. Needs the automations:read scope.
      * @param SkippedEntriesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<SkippedEntriesGetResponse|null>
+     * @return Promise<SkippedEntryList|null>
      * @throws Exception
     */
     public function get(?SkippedEntriesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -40,7 +41,7 @@ class SkippedEntriesRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [SkippedEntriesGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [SkippedEntryList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

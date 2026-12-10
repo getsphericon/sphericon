@@ -24,12 +24,12 @@ func TestExternalAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 			externalapi.WaitStepInput{Seconds: 60},
 			externalapi.EndStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID))},
 		)),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	got, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: created.ID})
+	got, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
 
-	steps := got.Draft.Value.Steps.Steps
+	steps := got.Response.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitStepAutomationStepSum, externalapi.EndStepAutomationStepSum}, types)
 	assert.EqualValues(t, keptStepID, steps[1].OneOf.EndStep.ID)
@@ -47,9 +47,9 @@ func TestExternalAutomationRefusesAStepAfterAnEnd(t *testing.T) {
 			externalapi.EndStepInput{},
 			externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Seconds: 60},
 		)),
-	})
+	}, externalapi.AutomationsCreateParams{})
 
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, keptStepID.String())
 	assert.Contains(t, detail, "wait")

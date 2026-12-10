@@ -23,16 +23,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the automation was archived; null while it is kept</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ArchivedAt
+        public global::Sphericon.Generated.Models.Timestamp? ArchivedAt
         {
-            get { return BackingStore?.Get<string?>("archivedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("archivedAt"); }
             set { BackingStore?.Set("archivedAt", value); }
         }
 #nullable restore
 #else
-        public string ArchivedAt
+        public global::Sphericon.Generated.Models.Timestamp ArchivedAt
         {
-            get { return BackingStore?.Get<string>("archivedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("archivedAt"); }
             set { BackingStore?.Set("archivedAt", value); }
         }
 #endif
@@ -47,16 +47,16 @@ namespace Sphericon.Generated.Models
         /// <summary>Unpublished changes, the one version above live; null when there are none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.AutomationResource_draft? Draft
+        public global::Sphericon.Generated.Models.AutomationVersion? Draft
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationResource_draft?>("draft"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationVersion?>("draft"); }
             set { BackingStore?.Set("draft", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.AutomationResource_draft Draft
+        public global::Sphericon.Generated.Models.AutomationVersion Draft
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationResource_draft>("draft"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationVersion>("draft"); }
             set { BackingStore?.Set("draft", value); }
         }
 #endif
@@ -79,16 +79,16 @@ namespace Sphericon.Generated.Models
         /// <summary>What it does now: the version new enrollments begin on; null until first published</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.AutomationResource_live? Live
+        public global::Sphericon.Generated.Models.AutomationVersion? Live
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationResource_live?>("live"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationVersion?>("live"); }
             set { BackingStore?.Set("live", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.AutomationResource_live Live
+        public global::Sphericon.Generated.Models.AutomationVersion Live
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationResource_live>("live"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationVersion>("live"); }
             set { BackingStore?.Set("live", value); }
         }
 #endif
@@ -108,7 +108,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it</summary>
+        /// <summary>The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer&apos;s `ETag`</summary>
         public int? Revision
         {
             get { return BackingStore?.Get<int?>("revision"); }
@@ -152,11 +152,11 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "archivedAt", n => { ArchivedAt = n.GetStringValue(); } },
+                { "archivedAt", n => { ArchivedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
-                { "draft", n => { Draft = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationResource_draft>(global::Sphericon.Generated.Models.AutomationResource_draft.CreateFromDiscriminatorValue); } },
+                { "draft", n => { Draft = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationVersion>(global::Sphericon.Generated.Models.AutomationVersion.CreateFromDiscriminatorValue); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "live", n => { Live = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationResource_live>(global::Sphericon.Generated.Models.AutomationResource_live.CreateFromDiscriminatorValue); } },
+                { "live", n => { Live = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationVersion>(global::Sphericon.Generated.Models.AutomationVersion.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.AutomationStatus>(); } },
@@ -170,11 +170,11 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("archivedAt", ArchivedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("archivedAt", ArchivedAt);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationResource_draft>("draft", Draft);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationVersion>("draft", Draft);
             writer.WriteStringValue("id", Id);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationResource_live>("live", Live);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationVersion>("live", Live);
             writer.WriteStringValue("name", Name);
             writer.WriteIntValue("revision", Revision);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AutomationStatus>("status", Status);

@@ -9,6 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Automations\Item\Enrollments\Item\WithEnrollmentItemRequestBuilder;
+use Sphericon\Generated\Models\EnrollmentList;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -18,7 +19,7 @@ class EnrollmentsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.automations.item.enrollments.item collection
-     * @param string $enrollmentId Unique identifier of the item
+     * @param string $enrollmentId The id of the Enrollment to read
      * @return WithEnrollmentItemRequestBuilder
     */
     public function byEnrollmentId(string $enrollmentId): WithEnrollmentItemRequestBuilder {
@@ -33,7 +34,7 @@ class EnrollmentsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/enrollments{?page,pageSize,status}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -44,7 +45,7 @@ class EnrollmentsRequestBuilder extends BaseRequestBuilder
     /**
      * List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
      * @param EnrollmentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<EnrollmentsGetResponse|null>
+     * @return Promise<EnrollmentList|null>
      * @throws Exception
     */
     public function get(?EnrollmentsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -52,7 +53,7 @@ class EnrollmentsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [EnrollmentsGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [EnrollmentList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

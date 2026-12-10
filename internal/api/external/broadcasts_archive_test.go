@@ -17,7 +17,7 @@ import (
 func listedBroadcastIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityId {
 	t.Helper()
 	list, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{
-		PageSize: externalapi.NewOptInt32(100),
+		Limit:    externalapi.NewOptInt32(100),
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
@@ -65,12 +65,12 @@ func TestExternalAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 	_, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{ID: draftBroadcast})
 	require.NoError(t, err)
 
-	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), Name: externalapi.NewOptName("Renamed")},
-		externalapi.BroadcastsEmailUpdateParams{ID: draftBroadcast})
+	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("Renamed")},
+		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
-	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: fixtures.SegmentAllContactsAcmeID},
-		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
+	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID},
+		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }
 

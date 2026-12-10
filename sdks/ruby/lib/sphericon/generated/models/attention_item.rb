@@ -82,7 +82,7 @@ module Sphericon
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::AttentionKind)) },
             "object" => ->(n) { @backing_store.set("object", n.get_object_value(->(pn) { Sphericon::Generated::Models::AttentionObject.create_from_discriminator_value(pn) })) },
             "severity" => ->(n) { @backing_store.set("severity", n.get_enum_value(Sphericon::Generated::Models::AttentionSeverity)) },
-            "since" => ->(n) { @backing_store.set("since", n.get_string_value) }
+            "since" => ->(n) { @backing_store.set("since", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -95,7 +95,7 @@ module Sphericon
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_object_value("object", @backing_store.get("object"))
           writer.write_enum_value("severity", @backing_store.get("severity"))
-          writer.write_string_value("since", @backing_store.get("since"))
+          writer.write_object_value("since", @backing_store.get("since"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

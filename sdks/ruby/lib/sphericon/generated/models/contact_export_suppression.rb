@@ -102,7 +102,7 @@ module Sphericon
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "destination" => ->(n) { @backing_store.set("destination", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
-            "liftedAt" => ->(n) { @backing_store.set("liftedAt", n.get_string_value) },
+            "liftedAt" => ->(n) { @backing_store.set("liftedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "reason" => ->(n) { @backing_store.set("reason", n.get_string_value) }
           }
         end
@@ -117,7 +117,7 @@ module Sphericon
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_string_value("destination", @backing_store.get("destination"))
           writer.write_string_value("id", @backing_store.get("id"))
-          writer.write_string_value("liftedAt", @backing_store.get("liftedAt"))
+          writer.write_object_value("liftedAt", @backing_store.get("liftedAt"))
           writer.write_string_value("reason", @backing_store.get("reason"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

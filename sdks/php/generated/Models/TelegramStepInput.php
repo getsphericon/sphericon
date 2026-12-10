@@ -68,7 +68,7 @@ class TelegramStepInput implements BackedModel, Parsable
             'buttons' => fn(ParseNode $n) => $o->setButtons($n->getCollectionOfObjectValues([TelegramButtonInput::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'imageUrl' => fn(ParseNode $n) => $o->setImageUrl($n->getStringValue()),
-            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getStringValue()),
+            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'linkPreview' => fn(ParseNode $n) => $o->setLinkPreview($n->getBooleanValue()),
             'text' => fn(ParseNode $n) => $o->setText($n->getStringValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(TelegramStepInput_type::class)),
@@ -102,11 +102,11 @@ class TelegramStepInput implements BackedModel, Parsable
 
     /**
      * Gets the integrationId property value. The Integration the Step sends through, of the Telegram Channel; null or omitted is the Channel's default
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getIntegrationId(): ?string {
+    public function getIntegrationId(): ?EntityId {
         $val = $this->getBackingStore()->get('integrationId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'integrationId'");
@@ -168,7 +168,7 @@ class TelegramStepInput implements BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('buttons', $this->getButtons());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeStringValue('imageUrl', $this->getImageUrl());
-        $writer->writeStringValue('integrationId', $this->getIntegrationId());
+        $writer->writeObjectValue('integrationId', $this->getIntegrationId());
         $writer->writeBooleanValue('linkPreview', $this->getLinkPreview());
         $writer->writeStringValue('text', $this->getText());
         $writer->writeEnumValue('type', $this->getType());
@@ -209,9 +209,9 @@ class TelegramStepInput implements BackedModel, Parsable
 
     /**
      * Sets the integrationId property value. The Integration the Step sends through, of the Telegram Channel; null or omitted is the Channel's default
-     * @param string|null $value Value to set for the integrationId property.
+     * @param EntityId|null $value Value to set for the integrationId property.
     */
-    public function setIntegrationId(?string $value): void {
+    public function setIntegrationId(?EntityId $value): void {
         $this->getBackingStore()->set('integrationId', $value);
     }
 

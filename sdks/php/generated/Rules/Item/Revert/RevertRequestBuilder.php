@@ -9,7 +9,6 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
-use Sphericon\Generated\Models\RevisionInput;
 use Sphericon\Generated\Models\RuleResource;
 
 /**
@@ -32,14 +31,13 @@ class RevertRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope.
-     * @param RevisionInput $body The body of an editor's operation on stored content (Publish, Revert): the revision of what theeditor shows (ADR 0119)
+     * Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope.
      * @param RevertRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<RuleResource|null>
      * @throws Exception
     */
-    public function post(RevisionInput $body, ?RevertRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
-        $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
+    public function post(?RevertRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toPostRequestInformation($requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
@@ -47,12 +45,11 @@ class RevertRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope.
-     * @param RevisionInput $body The body of an editor's operation on stored content (Publish, Revert): the revision of what theeditor shows (ADR 0119)
+     * Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope.
      * @param RevertRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toPostRequestInformation(RevisionInput $body, ?RevertRequestBuilderPostRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toPostRequestInformation(?RevertRequestBuilderPostRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
@@ -62,7 +59,6 @@ class RevertRequestBuilder extends BaseRequestBuilder
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/json");
-        $requestInfo->setContentFromParsable($this->requestAdapter, "application/json", $body);
         return $requestInfo;
     }
 

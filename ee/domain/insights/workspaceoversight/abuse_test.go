@@ -152,6 +152,6 @@ func TestAWorkspaceFrozenByTheDetectorRefusesSendsOnTheAPI(t *testing.T) {
 		TemplateId: externalapi.EntityId(int64(fixtures.TemplateVandelayID)), Destination: "held@example.com",
 	}, externalapi.EmailsSendParams{})
 
-	held := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, "a send is refused with a 4xx")
+	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "a send is refused with a 4xx")
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
 }

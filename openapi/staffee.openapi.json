@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.0",
+  "openapi": "3.2.0",
   "info": {
     "title": "Sphericon Staff Enterprise API",
     "version": "1.0.0",
@@ -31,7 +31,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -70,7 +70,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -144,7 +144,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -183,7 +183,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -213,7 +213,7 @@
             "name": "cursor",
             "in": "query",
             "required": false,
-            "description": "Cursor from a previous page",
+            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
             "schema": {
               "type": "string"
             },
@@ -223,7 +223,7 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Page size",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -256,7 +256,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -295,7 +295,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -342,7 +342,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -397,7 +397,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -436,7 +436,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -483,7 +483,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -522,7 +522,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -571,7 +571,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -610,7 +610,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -696,11 +696,7 @@
             "description": "The Sending domain over the limit"
           },
           "metric": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AbuseMetric"
-              }
-            ],
+            "$ref": "#/components/schemas/AbuseMetric",
             "description": "Which rate is over"
           },
           "rate": {
@@ -814,32 +810,52 @@
         "required": ["kind", "tokenId", "tokenName", "clientName", "clientHost"],
         "properties": {
           "kind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AuditCredentialKind"
-              }
-            ],
+            "$ref": "#/components/schemas/AuditCredentialKind",
             "description": "What the actor acted with; a Personal token and an Agent connection act as their User"
           },
           "tokenId": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "The token's id; null for a session"
           },
           "tokenName": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Name snapshot of the token taken when the entry was written; null for a session"
           },
           "clientName": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "An Agent connection's client name, as the client declared it when the entry was written; null for any other credential",
             "x-untrusted": true
           },
           "clientHost": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential",
             "x-untrusted": true
           }
@@ -860,13 +876,25 @@
             "description": "Entity type, e.g. membership"
           },
           "id": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "The target's id"
           },
           "name": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Name snapshot taken when the entry was written; null for a Contact"
           }
         },
@@ -888,6 +916,30 @@
         "format": "int64",
         "description": "A primary key, written as a decimal string so JavaScript never rounds it. The format\nmakes the Go servers parse it into an int64: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can\ntell a malformed id from a valid one without trying it: a key is positive and written\nwithout leading zeros, and eighteen digits is the most it reaches, so every id the schema\nadmits fits an int64."
       },
+      "FieldProblem": {
+        "type": "object",
+        "required": ["pointer", "code", "detail"],
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "description": "A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`, `/entries/1/name`;\nan empty string is the body itself"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ProblemCode",
+            "description": "Why the field is refused: one value of the error catalog"
+          },
+          "detail": {
+            "type": "string",
+            "description": "A human-readable explanation of this field's refusal"
+          }
+        },
+        "description": "One field of the request a problem is about (ADR 0222)"
+      },
+      "HoldActionUrl": {
+        "type": "string",
+        "maxLength": 2048,
+        "pattern": "^https://"
+      },
       "HoldInput": {
         "type": "object",
         "required": ["reasonCode", "message", "expiresAt"],
@@ -906,18 +958,18 @@
             "description": "The message shown to the Workspace Owner, as given"
           },
           "actionUrl": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 2048,
-            "pattern": "^https://",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HoldActionUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Where the Workspace's Owners and Admins can resolve the hold, shown as a link next to the message:\nan absolute https URL. Omit it to give none; setting the hold again without it removes a stored one."
           },
           "expiresAt": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              }
-            ],
+            "$ref": "#/components/schemas/Timestamp",
             "description": "Required; in the future and no further than the configured maximum from now"
           }
         },
@@ -956,17 +1008,40 @@
       "ProblemCode": {
         "type": "string",
         "enum": [
+          "invalid_request",
+          "invalid_reference",
+          "unauthorized",
+          "license_required",
+          "forbidden",
+          "not_found",
+          "invalid_state",
+          "already_exists",
+          "archived",
+          "in_use",
+          "gone",
+          "payload_too_large",
+          "input_required",
+          "rate_limited",
+          "internal_error",
+          "unavailable",
+          "required",
+          "invalid_type",
+          "invalid_value",
+          "unknown_property",
           "second_factor_required",
           "email_verification_required",
           "staff_totp_reconfirmation_required",
           "permission_required",
           "migrations_pending",
           "revision_changed",
+          "precondition_required",
+          "idempotency_key_reused",
+          "idempotency_key_in_use",
           "postal_address_required",
           "confirmation_email_required",
           "image_storage_not_configured"
         ],
-        "description": "A machine-readable reason a client branches on, beyond the HTTP status"
+        "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`\nthe catalog only grows: a client treats a value it does not know as the generic code of the\nproblem's status."
       },
       "ProblemDebug": {
         "type": "object",
@@ -997,14 +1072,11 @@
       },
       "ProblemDetails": {
         "type": "object",
+        "required": ["code"],
         "properties": {
           "code": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProblemCode"
-              }
-            ],
-            "description": "Why the request was refused, when the client should act on it"
+            "$ref": "#/components/schemas/ProblemCode",
+            "description": "Why the request was refused: one value of the error catalog, on every problem"
           },
           "type": {
             "type": "string",
@@ -1028,14 +1100,11 @@
             "description": "A URI reference that identifies the specific occurrence"
           },
           "errors": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldProblem"
             },
-            "description": "Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)"
+            "description": "Each field of the request body the problem is about, with why; empty or absent when the problem is about no field"
           },
           "form": {
             "type": "string",
@@ -1054,11 +1123,7 @@
             "description": "Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait"
           },
           "debug": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProblemDebug"
-              }
-            ],
+            "$ref": "#/components/schemas/ProblemDebug",
             "description": "Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)"
           },
           "usedBy": {
@@ -1076,7 +1141,7 @@
             "description": "A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each\nhanded over or deleted first; empty when the refusal is another rule's"
           }
         },
-        "description": "RFC 7807 Problem Details"
+        "description": "RFC 9457 Problem Details"
       },
       "RegionalFormat": {
         "type": "string",
@@ -1093,11 +1158,7 @@
         "required": ["revision"],
         "properties": {
           "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
+            "$ref": "#/components/schemas/Revision",
             "description": "The resource's `revision` the operation was made on: the one it was read with"
           }
         },
@@ -1128,11 +1189,7 @@
         "required": ["id", "name"],
         "properties": {
           "id": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
+            "$ref": "#/components/schemas/EntityId",
             "description": "The Workspace id"
           },
           "name": {
@@ -1151,43 +1208,47 @@
             "description": "Exempt from the detector: neither warned nor frozen automatically"
           },
           "clearedAt": {
-            "type": "string",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "When a Staff member last lifted a suspension; the detector counts only Events after it"
           },
           "warningNotifiedAt": {
-            "type": "string",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "When the owners were told of the current warning; null outside an episode"
           },
           "freezeNotifiedAt": {
-            "type": "string",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "When the owners were last told of a suspension"
           },
           "warning": {
-            "type": "object",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/AbuseWarning"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "Present while the Workspace is in the warning tier, computed now"
           }
         },
@@ -1198,21 +1259,29 @@
         "required": ["kind", "id", "name"],
         "properties": {
           "kind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StaffAuditActorKind"
-              }
-            ],
+            "$ref": "#/components/schemas/StaffAuditActorKind",
             "description": "The kind of actor; a staff member carries no id and the name \"Sphericon staff\"; a service is a Service credential, named as the Staff member who issued it chose"
           },
           "id": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "The actor's id (a User id or an API token id); null for the system and a staff member"
           },
           "name": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Display name snapshot taken when the entry was written"
           }
         },
@@ -1234,8 +1303,14 @@
             }
           },
           "nextCursor": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Pass as `cursor` for the next page; null on the last page"
           }
         },
@@ -1257,78 +1332,78 @@
         ],
         "properties": {
           "id": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
+            "$ref": "#/components/schemas/EntityId",
             "description": "Unique identifier"
           },
           "occurredAt": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              }
-            ],
+            "$ref": "#/components/schemas/Timestamp",
             "description": "When the change happened"
           },
           "actor": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StaffAuditActor"
-              }
-            ],
+            "$ref": "#/components/schemas/StaffAuditActor",
             "description": "Who did it"
           },
           "credential": {
-            "type": "object",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/AuditCredential"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "What the actor acted with; null for the system, a staff member and work the server does for a User"
           },
           "action": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AuditAction"
-              }
-            ],
+            "$ref": "#/components/schemas/AuditAction",
             "description": "What was done"
           },
           "target": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AuditTarget"
-              }
-            ],
+            "$ref": "#/components/schemas/AuditTarget",
             "description": "What it was done to"
           },
           "diff": {
-            "type": "object",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "Before/after of the changed fields; secrets appear as changed only"
           },
           "requestId": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Request id of the change"
           },
           "ip": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Client address of the change"
           },
           "userAgent": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Client user agent of the change"
           }
         },
@@ -1379,11 +1454,7 @@
         ],
         "properties": {
           "sendingDomainId": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
+            "$ref": "#/components/schemas/EntityId",
             "description": "Sending domain id"
           },
           "domain": {
@@ -1391,27 +1462,15 @@
             "description": "The domain the rates are for"
           },
           "complaintRate": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StaffRate"
-              }
-            ],
+            "$ref": "#/components/schemas/StaffRate",
             "description": "Complaints over deliveries, both to the mailbox providers that report complaints"
           },
           "complaintCoverage": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StaffRate"
-              }
-            ],
+            "$ref": "#/components/schemas/StaffRate",
             "description": "The share of the window's deliveries the Complaint rate counts: its deliveries over every\ndelivery; the rate is null when nothing was delivered"
           },
           "bounceRate": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StaffRate"
-              }
-            ],
+            "$ref": "#/components/schemas/StaffRate",
             "description": "Hard bounces over sent"
           }
         },
@@ -1431,11 +1490,7 @@
         ],
         "properties": {
           "id": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
+            "$ref": "#/components/schemas/EntityId",
             "description": "Unique identifier"
           },
           "key": {
@@ -1451,19 +1506,11 @@
             "description": "The message the setter gave for the Owner"
           },
           "createdAt": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              }
-            ],
+            "$ref": "#/components/schemas/Timestamp",
             "description": "When the hold was first set"
           },
           "expiresAt": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              }
-            ],
+            "$ref": "#/components/schemas/Timestamp",
             "description": "When the hold lapses unless renewed"
           },
           "setBy": {
@@ -1475,8 +1522,14 @@
             "description": "True when this hold belongs to the signed-in Staff member"
           },
           "actionUrl": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given"
           }
         },
@@ -1497,9 +1550,15 @@
             "description": "The population the rate is over"
           },
           "rate": {
-            "type": "number",
-            "format": "double",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "numerator / denominator; null (undefined) under the rate's floor: for the Bounce rate\nfewer sends than the volume floor in the window, for the Complaint rate fewer deliveries to\nthe mailbox providers that report complaints than the complaint floor; never reported as 0"
           }
         },
@@ -1510,13 +1569,14 @@
         "required": ["perDay", "sentLast24h"],
         "properties": {
           "perDay": {
-            "type": "integer",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/MaxPerDay"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "Messages per rolling 24 hours; null when the Workspace has no Send cap"
           },
           "sentLast24h": {
@@ -1532,11 +1592,7 @@
         "required": ["perDay"],
         "properties": {
           "perDay": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerDay"
-              }
-            ],
+            "$ref": "#/components/schemas/MaxPerDay",
             "description": "Messages per rolling 24 hours"
           }
         },
@@ -1700,72 +1756,78 @@
         ],
         "properties": {
           "userId": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
+            "$ref": "#/components/schemas/EntityId",
             "description": "The answering User's id"
           },
           "role": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SignupRole"
-              }
-            ],
+            "$ref": "#/components/schemas/SignupRole",
             "description": "What the User does"
           },
           "roleOtherText": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "What the User does, when `role` is `other`"
           },
           "companySize": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SignupCompanySize"
-              }
-            ],
+            "$ref": "#/components/schemas/SignupCompanySize",
             "description": "How many people work at the User's company"
           },
           "companySizeOtherText": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "The company size, when `companySize` is `other`"
           },
           "mainGoal": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SignupGoal"
-              }
-            ],
+            "$ref": "#/components/schemas/SignupGoal",
             "description": "What the User mainly wants to do with the product"
           },
           "mainGoalOtherText": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "The main goal, when `mainGoal` is `other`"
           },
           "heardFrom": {
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/SignupSource"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "Where the User heard about the product; null when the optional question was skipped"
           },
           "heardFromOtherText": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Where the User heard about the product, when `heardFrom` is `other`"
           },
           "answeredAt": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              }
-            ],
+            "$ref": "#/components/schemas/Timestamp",
             "description": "When the User answered"
           }
         },
@@ -1789,24 +1851,22 @@
         "required": ["at", "actor", "reason"],
         "properties": {
           "at": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              }
-            ],
+            "$ref": "#/components/schemas/Timestamp",
             "description": "When outbound sending was suspended"
           },
           "actor": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StaffSuspensionActor"
-              }
-            ],
+            "$ref": "#/components/schemas/StaffSuspensionActor",
             "description": "Who suspended it"
           },
           "reason": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Why, as given by the actor"
           }
         },
@@ -1820,8 +1880,14 @@
             "$ref": "#/components/schemas/StaffSuspensionActorKind"
           },
           "id": {
-            "type": "string",
-            "nullable": true,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "The Staff member id; present only for the `staff` kind"
           }
         },
@@ -1859,52 +1925,47 @@
         ],
         "properties": {
           "id": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
+            "$ref": "#/components/schemas/EntityId",
             "description": "The Workspace id: its short opaque public address (ADR 0043)"
           },
           "name": {
             "type": "string"
           },
           "createdAt": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              }
-            ],
+            "$ref": "#/components/schemas/Timestamp",
             "description": "When the Workspace was created"
           },
           "discardedAt": {
-            "type": "string",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "When the Workspace was deleted; present from deletion until a restore (ADR 0043)"
           },
           "erasedAt": {
-            "type": "string",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "When the Workspace's data was erased; the row stays as a tombstone"
           },
           "suspension": {
-            "type": "object",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/StaffSuspension"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "Present only while sending is suspended"
           },
           "exempt": {
@@ -1929,11 +1990,7 @@
             "$ref": "#/components/schemas/StaffAbuse"
           },
           "sendCap": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StaffSendCap"
-              }
-            ],
+            "$ref": "#/components/schemas/StaffSendCap",
             "description": "The Workspace's Send cap; absent on an Instance that has no Send caps"
           }
         },
@@ -1953,52 +2010,47 @@
         ],
         "properties": {
           "id": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
+            "$ref": "#/components/schemas/EntityId",
             "description": "The Workspace id: its short opaque public address (ADR 0043)"
           },
           "name": {
             "type": "string"
           },
           "createdAt": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              }
-            ],
+            "$ref": "#/components/schemas/Timestamp",
             "description": "When the Workspace was created"
           },
           "discardedAt": {
-            "type": "string",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "When the Workspace was deleted; present from deletion until a restore (ADR 0043)"
           },
           "erasedAt": {
-            "type": "string",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "When the Workspace's data was erased; the row stays as a tombstone"
           },
           "suspension": {
-            "type": "object",
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/StaffSuspension"
+              },
+              {
+                "type": "null"
               }
             ],
-            "nullable": true,
             "description": "Present only while sending is suspended"
           },
           "exempt": {
@@ -2029,19 +2081,11 @@
         "required": ["kind", "id", "name"],
         "properties": {
           "kind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/UsedByKind"
-              }
-            ],
+            "$ref": "#/components/schemas/UsedByKind",
             "description": "What kind of row it is"
           },
           "id": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
+            "$ref": "#/components/schemas/EntityId",
             "description": "Its id"
           },
           "name": {

@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # A Custom field's value type
+      # Value type: inferred from the first value, changed by an owner or admin
       CustomFieldType = {
         String: "string",
         Number: "number",

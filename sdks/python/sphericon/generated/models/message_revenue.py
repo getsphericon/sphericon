@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .currency_code import CurrencyCode
+
 @dataclass
 class MessageRevenue(AdditionalDataHolder, BackedModel, Parsable):
     """
@@ -20,7 +23,7 @@ class MessageRevenue(AdditionalDataHolder, BackedModel, Parsable):
     # Orders completed that are credited to it, in the Reporting currency
     orders: Optional[int] = None
     # The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then
-    reporting_currency: Optional[str] = None
+    reporting_currency: Optional[CurrencyCode] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> MessageRevenue:
@@ -38,10 +41,14 @@ class MessageRevenue(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .currency_code import CurrencyCode
+
+        from .currency_code import CurrencyCode
+
         fields: dict[str, Callable[[Any], None]] = {
             "amount": lambda n : setattr(self, 'amount', n.get_int_value()),
             "orders": lambda n : setattr(self, 'orders', n.get_int_value()),
-            "reportingCurrency": lambda n : setattr(self, 'reporting_currency', n.get_str_value()),
+            "reportingCurrency": lambda n : setattr(self, 'reporting_currency', n.get_object_value(CurrencyCode)),
         }
         return fields
     
@@ -55,7 +62,7 @@ class MessageRevenue(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_int_value("amount", self.amount)
         writer.write_int_value("orders", self.orders)
-        writer.write_str_value("reportingCurrency", self.reporting_currency)
+        writer.write_object_value("reportingCurrency", self.reporting_currency)
         writer.write_additional_data_value(self.additional_data)
     
 

@@ -59,8 +59,11 @@ func TestCollectAnswers429OverTheWorkspaceLimitAndAnotherWorkspaceIsUnaffected(t
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
 	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
 	assert.Equal(t, "60", rec.Header().Get("Retry-After"))
-	assert.Equal(t, "3", rec.Header().Get("X-Ratelimit-Limit"))
-	assert.Equal(t, "0", rec.Header().Get("X-Ratelimit-Remaining"))
+	policies := testhelper.RateLimitItems(t, rec.Header(), "RateLimit-Policy")
+	assert.Equal(t, map[string]map[string]int{"collect": {"q": limit, "w": 60}}, policies)
+	limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
+	assert.Equal(t, 0, limits["collect"]["a"])
+	testhelper.AssertNoLegacyRateLimitHeaders(t, rec.Header())
 
 	globex := postCollect(t, env, collectReq{key: fixtures.GlobexCollectKey})
 	assert.Equal(t, http.StatusNoContent, globex.Code)

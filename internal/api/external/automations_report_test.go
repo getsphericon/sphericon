@@ -47,7 +47,7 @@ func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *t
 	loc := acmeLocation(t, env)
 	params := externalapi.AutomationsReportParams{
 		ID:     entityIDString(fixtures.AutomationTagOnEngagementID),
-		Period: externalapi.NewOptAutomationsReportPeriod(externalapi.AutomationsReportPeriod14d),
+		Period: externalapi.NewOptAutomationReportPeriod(externalapi.AutomationReportPeriod14d),
 	}
 	before := automationReport(t, c, params)
 

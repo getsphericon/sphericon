@@ -63,6 +63,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         EnrollmentsRead,
         #pragma warning restore CS1591
+        [EnumMember(Value = "messages:read")]
+        #pragma warning disable CS1591
+        MessagesRead,
+        #pragma warning restore CS1591
         [EnumMember(Value = "templates:read")]
         #pragma warning disable CS1591
         TemplatesRead,

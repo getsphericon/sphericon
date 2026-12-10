@@ -132,7 +132,7 @@ test('a refused save keeps the canvas as it was sent', async () => {
     handleSiteAutomationsGet({ body: { ...STORED, draft: DRAFT } }),
     handleSiteAutomationsUpdate(async () => {
       await gate.hold()
-      return problem(422, 'The definition was refused')
+      return problem(400, 'The definition was refused')
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)

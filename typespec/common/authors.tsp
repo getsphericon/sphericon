@@ -68,6 +68,24 @@ model Author {
 }
 
 /** What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose audience is not chosen has none. */
+@example(#{
+  revision: 4,
+  authors: #[
+    #{
+      kind: AuthorKind.user,
+      user: #{ id: "us_01HZX3K8M2Q7V4N9P5R6T1WYAD", name: "Ann Lee" },
+      firstWriteAt: "2026-03-14T09:30:00Z",
+      lastWriteAt: "2026-03-19T16:00:00Z",
+    }
+  ],
+  segmentAuthor: #{
+    kind: AuthorKind.user,
+    user: #{ id: "us_01HZX3K8M2Q7V4N9P5R6T1WYAD", name: "Ann Lee" },
+    firstWriteAt: "2026-03-14T09:30:00Z",
+    lastWriteAt: "2026-03-14T09:40:00Z",
+  },
+  hosts: #[#{ host: "example.com", new: false, uses: #[HostUse.link] }],
+})
 model BroadcastReview {
   /** The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve */
   revision: Revision;
@@ -83,6 +101,11 @@ model BroadcastReview {
 }
 
 /** What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks. */
+@example(#{
+  revision: 3,
+  authors: #[reviewAuthorExample],
+  hosts: #[#{ host: "example.com", new: true, uses: #[HostUse.link] }],
+})
 model AutomationDraftReview {
   /** The automation's revision the review was computed on (ADR 0119): Publish names the revision it approves */
   revision: Revision;
@@ -95,6 +118,11 @@ model AutomationDraftReview {
 }
 
 /** What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published, and the hosts its HTTP Actions call. It warns and never blocks. */
+@example(#{
+  revision: 2,
+  authors: #[reviewAuthorExample],
+  hosts: #[#{ host: "hooks.example.com", new: true, uses: #[HostUse.http] }],
+})
 model RuleDraftReview {
   /** The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves */
   revision: Revision;
@@ -105,3 +133,11 @@ model RuleDraftReview {
   /** The host of every HTTP Action URL the draft adds against the live version, each once and by name; none when it has no draft. Only the host is shown, never the URL */
   hosts: ReviewHost[];
 }
+
+/** One author as a review shows it: a User who wrote in the app */
+const reviewAuthorExample: Author = #{
+  kind: AuthorKind.user,
+  user: #{ id: "usr_01HZX8K2M4N6P8Q0R2S4T6V8W0", name: "Ann Lee" },
+  firstWriteAt: "2026-03-14T09:30:00Z",
+  lastWriteAt: "2026-03-14T10:05:00Z",
+};

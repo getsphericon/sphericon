@@ -150,7 +150,7 @@ func TestAPersonalTokenCarriesOnlyWhatTheRoleMayGrant(t *testing.T) {
 		siteapi.PersonalScopeContactsRead, siteapi.PersonalScopeWebhooksRead)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
 	stored, err := env.DB.ApiToken.Query().Where(apitoken.MembershipID(fixtures.AcmeMemberMembershipID)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, stored)
@@ -193,7 +193,7 @@ func TestADemotionTakesEffectOnAPersonalTokensNextRequest(t *testing.T) {
 	_, err = api.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refused.Code.Value)
+	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refused.Code)
 }
 
 // assertPersonalTokenEnded checks that Mel's Personal token is refused on /api and its row is gone.
@@ -246,8 +246,8 @@ func TestAPersonalTokenActsAsItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.ExternalWithToken(t, melsToken).ContactsUpdate(t.Context(),
-		&externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactVehementVicID)))), FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(fixtures.ContactVehementVicID)})
+		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
+		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactVehementVicID))))})
 	require.NoError(t, err)
 
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) bool {
@@ -310,5 +310,5 @@ func TestTheTwoFactorRequirementWithholdsAPersonalToken(t *testing.T) {
 	res := env.ListContactsWith(t, ritasToken)
 
 	refused := testhelper.ExternalRefusal(t, res, http.StatusForbidden)
-	assert.Equal(t, externalapi.ProblemCodeSecondFactorRequired, refused.Code.Value)
+	assert.Equal(t, externalapi.ProblemCodeSecondFactorRequired, refused.Code)
 }

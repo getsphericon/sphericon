@@ -1,0 +1,66 @@
+from __future__ import annotations
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.serialization import ComposedTypeWrapper, Parsable, ParseNode, ParseNodeHelper, SerializationWriter
+from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
+from typing import Any, Optional, TYPE_CHECKING, Union
+
+if TYPE_CHECKING:
+    from .control_group_comparison_lower_member1 import ControlGroupComparison_lowerMember1
+
+@dataclass
+class ControlGroupComparison_lower(BackedModel, ComposedTypeWrapper, Parsable):
+    """
+    Composed type wrapper for classes ControlGroupComparison_lowerMember1, float
+    """
+    # Stores model information.
+    backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
+
+    # Composed type representation for type ControlGroupComparison_lowerMember1
+    control_group_comparison_lower_member1: Optional[ControlGroupComparison_lowerMember1] = None
+    # Composed type representation for type float
+    double: Optional[float] = None
+    
+    @staticmethod
+    def create_from_discriminator_value(parse_node: ParseNode) -> ControlGroupComparison_lower:
+        """
+        Creates a new instance of the appropriate class based on discriminator value
+        param parse_node: The parse node to use to read the discriminator value and create the object
+        Returns: ControlGroupComparison_lower
+        """
+        if parse_node is None:
+            raise TypeError("parse_node cannot be null.")
+        result = ControlGroupComparison_lower()
+        if double_value := parse_node.get_float_value():
+            result.double = double_value
+        else:
+            from .control_group_comparison_lower_member1 import ControlGroupComparison_lowerMember1
+
+            result.control_group_comparison_lower_member1 = ControlGroupComparison_lowerMember1()
+        return result
+    
+    def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
+        """
+        The deserialization information for the current model
+        Returns: dict[str, Callable[[ParseNode], None]]
+        """
+        from .control_group_comparison_lower_member1 import ControlGroupComparison_lowerMember1
+
+        if self.control_group_comparison_lower_member1:
+            return ParseNodeHelper.merge_deserializers_for_intersection_wrapper(self.control_group_comparison_lower_member1)
+        return {}
+    
+    def serialize(self,writer: SerializationWriter) -> None:
+        """
+        Serializes information the current object
+        param writer: Serialization writer to use to serialize this model
+        Returns: None
+        """
+        if writer is None:
+            raise TypeError("writer cannot be null.")
+        if self.double:
+            writer.write_float_value(None, self.double)
+        else:
+            writer.write_object_value(None, self.control_group_comparison_lower_member1)
+    
+

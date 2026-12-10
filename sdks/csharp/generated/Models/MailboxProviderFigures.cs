@@ -8,11 +8,10 @@ using System.IO;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>
-    /// The figures of the email messages sent to one Mailbox provider&apos;s domains (ADR 0185), each ratebeside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a smallrow reads as small. Display only: no limit reads a row. The provider is read when the figuresare read, from where the recipient domain&apos;s mail goes, so a domain not yet looked up is in therow of its own until it is.
-    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+    #pragma warning disable CS1591
     public partial class MailboxProviderFigures : IAdditionalDataHolder, IBackedModel, IParsable
+    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
@@ -22,82 +21,6 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Messages the provider reported bounced, soft or hard, over the messages sent</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.RateTriple? Bounced
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple?>("bounced"); }
-            set { BackingStore?.Set("bounced", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.RateTriple Bounced
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple>("bounced"); }
-            set { BackingStore?.Set("bounced", value); }
-        }
-#endif
-        /// <summary>Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate counts them</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.RateTriple? Clicked
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple?>("clicked"); }
-            set { BackingStore?.Set("clicked", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.RateTriple Clicked
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple>("clicked"); }
-            set { BackingStore?.Set("clicked", value); }
-        }
-#endif
-        /// <summary>Messages a recipient complained about, whatever the provider</summary>
-        public int? ComplainedCount
-        {
-            get { return BackingStore?.Get<int?>("complainedCount"); }
-            set { BackingStore?.Set("complainedCount", value); }
-        }
-        /// <summary>Complaints over delivered messages; null on the row of a provider that reports no complaints (only Microsoft&apos;s consumer mail and the Yahoo family do), and on the row of the domains not yet looked up, never 0</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.MailboxProviderFigures_complaintRate? ComplaintRate
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MailboxProviderFigures_complaintRate?>("complaintRate"); }
-            set { BackingStore?.Set("complaintRate", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.MailboxProviderFigures_complaintRate ComplaintRate
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MailboxProviderFigures_complaintRate>("complaintRate"); }
-            set { BackingStore?.Set("complaintRate", value); }
-        }
-#endif
-        /// <summary>Messages the provider reported delivered over the messages sent</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.RateTriple? Delivered
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple?>("delivered"); }
-            set { BackingStore?.Set("delivered", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.RateTriple Delivered
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple>("delivered"); }
-            set { BackingStore?.Set("delivered", value); }
-        }
-#endif
-        /// <summary>The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose address an Erasure cleared)</summary>
-        public global::Sphericon.Generated.Models.MailboxProvider? Provider
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MailboxProvider?>("provider"); }
-            set { BackingStore?.Set("provider", value); }
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.MailboxProviderFigures"/> and sets the default values.
         /// </summary>
@@ -124,12 +47,6 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "bounced", n => { Bounced = n.GetObjectValue<global::Sphericon.Generated.Models.RateTriple>(global::Sphericon.Generated.Models.RateTriple.CreateFromDiscriminatorValue); } },
-                { "clicked", n => { Clicked = n.GetObjectValue<global::Sphericon.Generated.Models.RateTriple>(global::Sphericon.Generated.Models.RateTriple.CreateFromDiscriminatorValue); } },
-                { "complainedCount", n => { ComplainedCount = n.GetIntValue(); } },
-                { "complaintRate", n => { ComplaintRate = n.GetObjectValue<global::Sphericon.Generated.Models.MailboxProviderFigures_complaintRate>(global::Sphericon.Generated.Models.MailboxProviderFigures_complaintRate.CreateFromDiscriminatorValue); } },
-                { "delivered", n => { Delivered = n.GetObjectValue<global::Sphericon.Generated.Models.RateTriple>(global::Sphericon.Generated.Models.RateTriple.CreateFromDiscriminatorValue); } },
-                { "provider", n => { Provider = n.GetEnumValue<global::Sphericon.Generated.Models.MailboxProvider>(); } },
             };
         }
         /// <summary>
@@ -139,12 +56,6 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.RateTriple>("bounced", Bounced);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.RateTriple>("clicked", Clicked);
-            writer.WriteIntValue("complainedCount", ComplainedCount);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.MailboxProviderFigures_complaintRate>("complaintRate", ComplaintRate);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.RateTriple>("delivered", Delivered);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.MailboxProvider>("provider", Provider);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

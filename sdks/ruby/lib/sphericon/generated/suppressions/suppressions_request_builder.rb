@@ -2,18 +2,40 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
+require_relative "./item/suppressions_item_request_builder"
 
 module Sphericon
   module Generated
     module Suppressions
       # Builds and executes requests for operations under #suppressions
       class SuppressionsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+        # Gets an item from the Sphericon::Generated.suppressions.item collection
+        # @param id The id of the suppression
+        # @return a suppressions_item_request_builder
+        def by_id(id)
+          raise StandardError, "id cannot be null" if id.nil?
+
+          url_tpl_params = @path_parameters.clone
+          url_tpl_params["id"] = id
+          Sphericon::Generated::Suppressions::Item::SuppressionsItemRequestBuilder.new(url_tpl_params, @request_adapter)
+        end
+
         # Instantiates a new SuppressionsRequestBuilder and sets the default values.
         # @param path_parameters Path parameters for the request
         # @param request_adapter The request adapter to use to execute the requests.
         # @return a void
         def initialize(path_parameters, request_adapter)
-          super(path_parameters, request_adapter, "{+baseurl}/suppressions")
+          super(path_parameters, request_adapter, "{+baseurl}/suppressions{?cursor,limit}")
+        end
+
+        # List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
+        # @return a Fiber of suppression_list
+        def get(request_configuration = nil)
+          request_info = to_get_request_information(request_configuration)
+          error_mapping = {}
+          error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::SuppressionList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
         # Suppress a destination so no surface sends to it (a manual Suppression).Idempotent: an already-suppressed destination keeps its existing entry andreason. Lifting a suppression is not available through the API.
@@ -27,6 +49,23 @@ module Sphericon
           error_mapping = {}
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::SuppressionResource.create_from_discriminator_value(pn) }, error_mapping)
+        end
+
+        # List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
+        # @return a request_information
+        def to_get_request_information(request_configuration = nil)
+          request_info = MicrosoftKiotaAbstractions::RequestInformation.new
+          unless request_configuration.nil?
+            request_info.add_headers_from_raw_object(request_configuration.headers)
+            request_info.set_query_string_parameters_from_raw_object(request_configuration.query_parameters)
+            request_info.add_request_options(request_configuration.options)
+          end
+          request_info.url_template = @url_template
+          request_info.path_parameters = @path_parameters
+          request_info.http_method = :GET
+          request_info.headers.try_add("Accept", "application/json")
+          request_info
         end
 
         # Suppress a destination so no surface sends to it (a manual Suppression).Idempotent: an already-suppressed destination keeps its existing entry andreason. Lifting a suppression is not available through the API.
@@ -56,6 +95,15 @@ module Sphericon
           raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
           SuppressionsRequestBuilder.new(raw_url, @request_adapter)
+        end
+
+        # List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        class SuppressionsRequestBuilderGetQueryParameters
+          # The `nextCursor` of the page before, opaque; absent for the first page
+          attr_accessor :cursor
+
+          # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+          attr_accessor :limit
         end
       end
     end

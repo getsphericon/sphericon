@@ -89,7 +89,7 @@ module Sphericon
         def get_field_deserializers
           {
             "exitEvents" => ->(n) { @backing_store.set("exitEvents", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EventMatcher.create_from_discriminator_value(pn) })) },
-            "goalEvent" => ->(n) { @backing_store.set("goalEvent", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationVersionGoalEvent.create_from_discriminator_value(pn) })) },
+            "goalEvent" => ->(n) { @backing_store.set("goalEvent", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventMatcher.create_from_discriminator_value(pn) })) },
             "number" => ->(n) { @backing_store.set("number", n.get_number_value) },
             "steps" => ->(n) { @backing_store.set("steps", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationPath.create_from_discriminator_value(pn) })) },
             "trigger" => ->(n) { @backing_store.set("trigger", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationTrigger.create_from_discriminator_value(pn) })) }

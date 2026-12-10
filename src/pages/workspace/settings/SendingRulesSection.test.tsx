@@ -195,7 +195,7 @@ test('a refusal of a window day shows under that day', async () => {
     handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
     handleSiteWorkspacesGetSendingRules({ body: defaults }),
     handleSiteWorkspacesReplaceSendingRules(() =>
-      problem(422, {
+      problem(400, {
         title: 'Unprocessable',
         errors: { 'sendingWindows[0].days.monday.closes': ['Close after it opens.'] },
       }),
@@ -223,7 +223,7 @@ test('a window that never opens is refused under the windows', async () => {
     handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
     handleSiteWorkspacesGetSendingRules({ body: defaults }),
     handleSiteWorkspacesReplaceSendingRules(() =>
-      problem(422, {
+      problem(400, {
         title: 'Unprocessable',
         detail: 'The sending window never opens.',
         errors: { 'sendingWindows[0].days': ['The sending window never opens.'] },

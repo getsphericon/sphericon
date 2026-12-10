@@ -35,12 +35,12 @@ func TestAnInvitationToAnUnverifiedAddressIsLikeOneToANewAddress(t *testing.T) {
 
 	err = env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
 		&siteapi.SiteAcceptInvitationInput{}, siteapi.SitePublicInvitationsAcceptParams{Token: token})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	err = env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Victim")},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "a password is required too")
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a password is required too")
 }
 
 // The reported pre-hijacking: the attacker signs up the invitee's address (VictimGmailSquatter,

@@ -68,7 +68,7 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(AttentionKind::forValue)); });
         deserializerMap.put("object", (n) -> { this.setObject(n.getObjectValue(AttentionObject::createFromDiscriminatorValue)); });
         deserializerMap.put("severity", (n) -> { this.setSeverity(n.getEnumValue(AttentionSeverity::forValue)); });
-        deserializerMap.put("since", (n) -> { this.setSince(n.getStringValue()); });
+        deserializerMap.put("since", (n) -> { this.setSince(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -97,10 +97,10 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
     }
     /**
      * Gets the since property value. When the problem began, when known.
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getSince() {
+    public Timestamp getSince() {
         return this.backingStore.get("since");
     }
     /**
@@ -112,7 +112,7 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         writer.writeEnumValue("kind", this.getKind());
         writer.writeObjectValue("object", this.getObject());
         writer.writeEnumValue("severity", this.getSeverity());
-        writer.writeStringValue("since", this.getSince());
+        writer.writeObjectValue("since", this.getSince());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -155,7 +155,7 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
      * Sets the since property value. When the problem began, when known.
      * @param value Value to set for the since property.
      */
-    public void setSince(@jakarta.annotation.Nullable final String value) {
+    public void setSince(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("since", value);
     }
 }

@@ -35,80 +35,80 @@ namespace Sphericon.Generated.Models
         /// <summary>Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by order_id, and an Order Refunded with arefund_id matches by order_id and refund_id, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency and any refund_id.An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ClientEventId
+        public global::Sphericon.Generated.Models.ClientEventId? ClientEventId
         {
-            get { return BackingStore?.Get<string?>("clientEventId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ClientEventId?>("clientEventId"); }
             set { BackingStore?.Set("clientEventId", value); }
         }
 #nullable restore
 #else
-        public string ClientEventId
+        public global::Sphericon.Generated.Models.ClientEventId ClientEventId
         {
-            get { return BackingStore?.Get<string>("clientEventId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ClientEventId>("clientEventId"); }
             set { BackingStore?.Set("clientEventId", value); }
         }
 #endif
         /// <summary>Email address associated with the event</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Email
+        public global::Sphericon.Generated.Models.EmailAddress? Email
         {
-            get { return BackingStore?.Get<string?>("email"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailAddress?>("email"); }
             set { BackingStore?.Set("email", value); }
         }
 #nullable restore
 #else
-        public string Email
+        public global::Sphericon.Generated.Models.EmailAddress Email
         {
-            get { return BackingStore?.Get<string>("email"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailAddress>("email"); }
             set { BackingStore?.Set("email", value); }
         }
 #endif
         /// <summary>Event occurrence timestamp</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? OccurredAt
+        public global::Sphericon.Generated.Models.Timestamp? OccurredAt
         {
-            get { return BackingStore?.Get<string?>("occurredAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("occurredAt"); }
             set { BackingStore?.Set("occurredAt", value); }
         }
 #nullable restore
 #else
-        public string OccurredAt
+        public global::Sphericon.Generated.Models.Timestamp OccurredAt
         {
-            get { return BackingStore?.Get<string>("occurredAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("occurredAt"); }
             set { BackingStore?.Set("occurredAt", value); }
         }
 #endif
         /// <summary>Phone number associated with the event</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Phone
+        public global::Sphericon.Generated.Models.EventInput.EventInput_phone? Phone
         {
-            get { return BackingStore?.Get<string?>("phone"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventInput.EventInput_phone?>("phone"); }
             set { BackingStore?.Set("phone", value); }
         }
 #nullable restore
 #else
-        public string Phone
+        public global::Sphericon.Generated.Models.EventInput.EventInput_phone Phone
         {
-            get { return BackingStore?.Get<string>("phone"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventInput.EventInput_phone>("phone"); }
             set { BackingStore?.Set("phone", value); }
         }
 #endif
         /// <summary>Event properties</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.EventInput_properties? Properties
+        public global::Sphericon.Generated.Models.JsonObject? Properties
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventInput_properties?>("properties"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.JsonObject?>("properties"); }
             set { BackingStore?.Set("properties", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.EventInput_properties Properties
+        public global::Sphericon.Generated.Models.JsonObject Properties
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventInput_properties>("properties"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.JsonObject>("properties"); }
             set { BackingStore?.Set("properties", value); }
         }
 #endif
@@ -154,11 +154,11 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "action", n => { Action = n.GetStringValue(); } },
-                { "clientEventId", n => { ClientEventId = n.GetStringValue(); } },
-                { "email", n => { Email = n.GetStringValue(); } },
-                { "occurredAt", n => { OccurredAt = n.GetStringValue(); } },
-                { "phone", n => { Phone = n.GetStringValue(); } },
-                { "properties", n => { Properties = n.GetObjectValue<global::Sphericon.Generated.Models.EventInput_properties>(global::Sphericon.Generated.Models.EventInput_properties.CreateFromDiscriminatorValue); } },
+                { "clientEventId", n => { ClientEventId = n.GetObjectValue<global::Sphericon.Generated.Models.ClientEventId>(global::Sphericon.Generated.Models.ClientEventId.CreateFromDiscriminatorValue); } },
+                { "email", n => { Email = n.GetObjectValue<global::Sphericon.Generated.Models.EmailAddress>(global::Sphericon.Generated.Models.EmailAddress.CreateFromDiscriminatorValue); } },
+                { "occurredAt", n => { OccurredAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "phone", n => { Phone = n.GetObjectValue<global::Sphericon.Generated.Models.EventInput.EventInput_phone>(global::Sphericon.Generated.Models.EventInput.EventInput_phone.CreateFromDiscriminatorValue); } },
+                { "properties", n => { Properties = n.GetObjectValue<global::Sphericon.Generated.Models.JsonObject>(global::Sphericon.Generated.Models.JsonObject.CreateFromDiscriminatorValue); } },
                 { "subjectId", n => { SubjectId = n.GetStringValue(); } },
             };
         }
@@ -170,12 +170,105 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("action", Action);
-            writer.WriteStringValue("clientEventId", ClientEventId);
-            writer.WriteStringValue("email", Email);
-            writer.WriteStringValue("occurredAt", OccurredAt);
-            writer.WriteStringValue("phone", Phone);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.EventInput_properties>("properties", Properties);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ClientEventId>("clientEventId", ClientEventId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EmailAddress>("email", Email);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("occurredAt", OccurredAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EventInput.EventInput_phone>("phone", Phone);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.JsonObject>("properties", Properties);
             writer.WriteStringValue("subjectId", SubjectId);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.EventInput_phoneMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class EventInput_phone : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.EventInput_phoneMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.EventInput_phoneMember1? EventInputPhoneMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventInput_phoneMember1?>("EventInput_phoneMember1"); }
+                set { BackingStore?.Set("EventInput_phoneMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.EventInput_phoneMember1 EventInputPhoneMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventInput_phoneMember1>("EventInput_phoneMember1"); }
+                set { BackingStore?.Set("EventInput_phoneMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.EventInput.EventInput_phone"/> and sets the default values.
+            /// </summary>
+            public EventInput_phone()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.EventInput.EventInput_phone"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.EventInput.EventInput_phone CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.EventInput.EventInput_phone();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.EventInputPhoneMember1 = new global::Sphericon.Generated.Models.EventInput_phoneMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(EventInputPhoneMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(EventInputPhoneMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.EventInput_phoneMember1>(null, EventInputPhoneMember1);
+                }
+            }
         }
     }
 }

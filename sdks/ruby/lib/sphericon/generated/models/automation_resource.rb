@@ -78,7 +78,7 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+        # The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
         def revision
           @backing_store.get("revision")
         end
@@ -125,11 +125,11 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "archivedAt" => ->(n) { @backing_store.set("archivedAt", n.get_string_value) },
+            "archivedAt" => ->(n) { @backing_store.set("archivedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
-            "draft" => ->(n) { @backing_store.set("draft", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationResourceDraft.create_from_discriminator_value(pn) })) },
+            "draft" => ->(n) { @backing_store.set("draft", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationVersion.create_from_discriminator_value(pn) })) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
-            "live" => ->(n) { @backing_store.set("live", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationResourceLive.create_from_discriminator_value(pn) })) },
+            "live" => ->(n) { @backing_store.set("live", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationVersion.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "status" => ->(n) { @backing_store.set("status", n.get_enum_value(Sphericon::Generated::Models::AutomationStatus)) },
@@ -143,7 +143,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("archivedAt", @backing_store.get("archivedAt"))
+          writer.write_object_value("archivedAt", @backing_store.get("archivedAt"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_object_value("draft", @backing_store.get("draft"))
           writer.write_string_value("id", @backing_store.get("id"))

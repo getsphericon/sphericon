@@ -23,21 +23,27 @@ namespace Sphericon.Generated.Models
         /// <summary>When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ArchivedAt
+        public global::Sphericon.Generated.Models.Timestamp? ArchivedAt
         {
-            get { return BackingStore?.Get<string?>("archivedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("archivedAt"); }
             set { BackingStore?.Set("archivedAt", value); }
         }
 #nullable restore
 #else
-        public string ArchivedAt
+        public global::Sphericon.Generated.Models.Timestamp ArchivedAt
         {
-            get { return BackingStore?.Get<string>("archivedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("archivedAt"); }
             set { BackingStore?.Set("archivedAt", value); }
         }
 #endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>The Channel the broadcast sends on, fixed when it was created</summary>
+        public global::Sphericon.Generated.Models.TelegramBroadcastResource_channel? Channel
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramBroadcastResource_channel?>("channel"); }
+            set { BackingStore?.Set("channel", value); }
+        }
         /// <summary>What the broadcast says, in the shape of its Channel</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -63,16 +69,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the broadcast failed</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? FailedAt
+        public global::Sphericon.Generated.Models.Timestamp? FailedAt
         {
-            get { return BackingStore?.Get<string?>("failedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("failedAt"); }
             set { BackingStore?.Set("failedAt", value); }
         }
 #nullable restore
 #else
-        public string FailedAt
+        public global::Sphericon.Generated.Models.Timestamp FailedAt
         {
-            get { return BackingStore?.Get<string>("failedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("failedAt"); }
             set { BackingStore?.Set("failedAt", value); }
         }
 #endif
@@ -117,48 +123,48 @@ namespace Sphericon.Generated.Models
         /// <summary>When the broadcast is scheduled to send</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ScheduledAt
+        public global::Sphericon.Generated.Models.Timestamp? ScheduledAt
         {
-            get { return BackingStore?.Get<string?>("scheduledAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("scheduledAt"); }
             set { BackingStore?.Set("scheduledAt", value); }
         }
 #nullable restore
 #else
-        public string ScheduledAt
+        public global::Sphericon.Generated.Models.Timestamp ScheduledAt
         {
-            get { return BackingStore?.Get<string>("scheduledAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("scheduledAt"); }
             set { BackingStore?.Set("scheduledAt", value); }
         }
 #endif
         /// <summary>Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? SegmentId
+        public global::Sphericon.Generated.Models.EntityId? SegmentId
         {
-            get { return BackingStore?.Get<string?>("segmentId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("segmentId"); }
             set { BackingStore?.Set("segmentId", value); }
         }
 #nullable restore
 #else
-        public string SegmentId
+        public global::Sphericon.Generated.Models.EntityId SegmentId
         {
-            get { return BackingStore?.Get<string>("segmentId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("segmentId"); }
             set { BackingStore?.Set("segmentId", value); }
         }
 #endif
         /// <summary>When the broadcast finished sending</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? SentAt
+        public global::Sphericon.Generated.Models.Timestamp? SentAt
         {
-            get { return BackingStore?.Get<string?>("sentAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("sentAt"); }
             set { BackingStore?.Set("sentAt", value); }
         }
 #nullable restore
 #else
-        public string SentAt
+        public global::Sphericon.Generated.Models.Timestamp SentAt
         {
-            get { return BackingStore?.Get<string>("sentAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("sentAt"); }
             set { BackingStore?.Set("sentAt", value); }
         }
 #endif
@@ -200,16 +206,17 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "archivedAt", n => { ArchivedAt = n.GetStringValue(); } },
+                { "archivedAt", n => { ArchivedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.TelegramBroadcastResource_channel>(); } },
                 { "content", n => { Content = n.GetObjectValue<global::Sphericon.Generated.Models.TelegramBroadcastContent>(global::Sphericon.Generated.Models.TelegramBroadcastContent.CreateFromDiscriminatorValue); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
-                { "failedAt", n => { FailedAt = n.GetStringValue(); } },
+                { "failedAt", n => { FailedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
-                { "scheduledAt", n => { ScheduledAt = n.GetStringValue(); } },
-                { "segmentId", n => { SegmentId = n.GetStringValue(); } },
-                { "sentAt", n => { SentAt = n.GetStringValue(); } },
+                { "scheduledAt", n => { ScheduledAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "segmentId", n => { SegmentId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
+                { "sentAt", n => { SentAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastStatus>(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -221,16 +228,17 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("archivedAt", ArchivedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("archivedAt", ArchivedAt);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.TelegramBroadcastResource_channel>("channel", Channel);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.TelegramBroadcastContent>("content", Content);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
-            writer.WriteStringValue("failedAt", FailedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("failedAt", FailedAt);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("name", Name);
             writer.WriteIntValue("revision", Revision);
-            writer.WriteStringValue("scheduledAt", ScheduledAt);
-            writer.WriteStringValue("segmentId", SegmentId);
-            writer.WriteStringValue("sentAt", SentAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("scheduledAt", ScheduledAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("segmentId", SegmentId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("sentAt", SentAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastStatus>("status", Status);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);

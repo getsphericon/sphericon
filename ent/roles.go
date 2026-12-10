@@ -129,6 +129,9 @@ const (
 	RoleOf_ApiTokenClient_QueryOauthClient      = RoleRead
 	RoleOf_ApiToken_QueryOauthClient            = RoleRead
 	RoleOf_ApiTokenQuery_QueryOauthClient       = RoleRead
+	RoleOf_ApiTokenClient_QueryIdempotencyKeys  = RoleRead
+	RoleOf_ApiToken_QueryIdempotencyKeys        = RoleRead
+	RoleOf_ApiTokenQuery_QueryIdempotencyKeys   = RoleRead
 	RoleOf_ApiToken_Update                      = RoleStart
 	RoleOf_ApiTokenCreate_OnConflict            = RoleStart
 	RoleOf_ApiTokenCreate_OnConflictColumns     = RoleStart
@@ -2972,6 +2975,71 @@ const (
 	RoleOf_HoldCreate_OnConflictColumns     = RoleStart
 	RoleOf_HoldCreateBulk_OnConflict        = RoleStart
 	RoleOf_HoldCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for IdempotencyKey.
+const (
+	TypeOf_IdempotencyKey             = TypeEntity
+	TypeOf_IdempotencyKeys            = TypeOther
+	TypeOf_IdempotencyKeyEdges        = TypeOther
+	EntityOf_IdempotencyKeyEdges      = "IdempotencyKey"
+	TypeOf_IdempotencyKeyMutation     = TypeOther
+	TypeOf_IdempotencyKeyClient       = TypeClient
+	TypeOf_IdempotencyKeyQuery        = TypeQuery
+	TypeOf_IdempotencyKeySelect       = TypeQuery
+	TypeOf_IdempotencyKeyGroupBy      = TypeQuery
+	TypeOf_IdempotencyKeyCreate       = TypeCreate
+	TypeOf_IdempotencyKeyCreateBulk   = TypeCreate
+	TypeOf_IdempotencyKeyUpdate       = TypeUpdate
+	TypeOf_IdempotencyKeyUpdateOne    = TypeUpdate
+	TypeOf_IdempotencyKeyDelete       = TypeDelete
+	TypeOf_IdempotencyKeyDeleteOne    = TypeDelete
+	TypeOf_IdempotencyKeyUpsert       = TypeUpsert
+	TypeOf_IdempotencyKeyUpsertOne    = TypeUpsert
+	TypeOf_IdempotencyKeyUpsertBulk   = TypeUpsert
+	EntityOf_IdempotencyKeys          = "IdempotencyKey"
+	EntityOf_IdempotencyKey           = "IdempotencyKey"
+	EntityOf_IdempotencyKeyMutation   = "IdempotencyKey"
+	EntityOf_IdempotencyKeyClient     = "IdempotencyKey"
+	EntityOf_IdempotencyKeyQuery      = "IdempotencyKey"
+	EntityOf_IdempotencyKeySelect     = "IdempotencyKey"
+	EntityOf_IdempotencyKeyGroupBy    = "IdempotencyKey"
+	EntityOf_IdempotencyKeyCreate     = "IdempotencyKey"
+	EntityOf_IdempotencyKeyCreateBulk = "IdempotencyKey"
+	EntityOf_IdempotencyKeyUpdate     = "IdempotencyKey"
+	EntityOf_IdempotencyKeyUpdateOne  = "IdempotencyKey"
+	EntityOf_IdempotencyKeyDelete     = "IdempotencyKey"
+	EntityOf_IdempotencyKeyDeleteOne  = "IdempotencyKey"
+	EntityOf_IdempotencyKeyUpsert     = "IdempotencyKey"
+	EntityOf_IdempotencyKeyUpsertOne  = "IdempotencyKey"
+	EntityOf_IdempotencyKeyUpsertBulk = "IdempotencyKey"
+)
+
+// The reads and the writes ent's methods for IdempotencyKey start.
+const (
+	RoleOf_IdempotencyKeyClient_Create                = RoleStart
+	RoleOf_IdempotencyKeyClient_CreateBulk            = RoleStart
+	RoleOf_IdempotencyKeyClient_MapCreateBulk         = RoleStart
+	RoleOf_IdempotencyKeyClient_Update                = RoleStart
+	RoleOf_IdempotencyKeyClient_UpdateOne             = RoleStart
+	RoleOf_IdempotencyKeyClient_Delete                = RoleStart
+	RoleOf_IdempotencyKeyClient_Query                 = RoleRead
+	RoleOf_IdempotencyKeyClient_UpdateOneID           = RoleStart
+	RoleOf_IdempotencyKeyClient_DeleteOne             = RoleStart
+	RoleOf_IdempotencyKeyClient_DeleteOneID           = RoleStart
+	RoleOf_IdempotencyKeyClient_Get                   = RoleRead
+	RoleOf_IdempotencyKeyClient_GetX                  = RoleRead
+	RoleOf_IdempotencyKeyClient_QueryWorkspace        = RoleRead
+	RoleOf_IdempotencyKey_QueryWorkspace              = RoleRead
+	RoleOf_IdempotencyKeyQuery_QueryWorkspace         = RoleRead
+	RoleOf_IdempotencyKeyClient_QueryAPIToken         = RoleRead
+	RoleOf_IdempotencyKey_QueryAPIToken               = RoleRead
+	RoleOf_IdempotencyKeyQuery_QueryAPIToken          = RoleRead
+	RoleOf_IdempotencyKey_Update                      = RoleStart
+	RoleOf_IdempotencyKeyCreate_OnConflict            = RoleStart
+	RoleOf_IdempotencyKeyCreate_OnConflictColumns     = RoleStart
+	RoleOf_IdempotencyKeyCreateBulk_OnConflict        = RoleStart
+	RoleOf_IdempotencyKeyCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for IdentitySecret.
@@ -7152,6 +7220,9 @@ const (
 	RoleOf_WorkspaceClient_QueryAPITokens                      = RoleRead
 	RoleOf_Workspace_QueryAPITokens                            = RoleRead
 	RoleOf_WorkspaceQuery_QueryAPITokens                       = RoleRead
+	RoleOf_WorkspaceClient_QueryIdempotencyKeys                = RoleRead
+	RoleOf_Workspace_QueryIdempotencyKeys                      = RoleRead
+	RoleOf_WorkspaceQuery_QueryIdempotencyKeys                 = RoleRead
 	RoleOf_WorkspaceClient_QueryOauthCodes                     = RoleRead
 	RoleOf_Workspace_QueryOauthCodes                           = RoleRead
 	RoleOf_WorkspaceQuery_QueryOauthCodes                      = RoleRead

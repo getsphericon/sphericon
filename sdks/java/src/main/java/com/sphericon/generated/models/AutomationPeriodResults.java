@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -52,10 +54,10 @@ public class AutomationPeriodResults implements AdditionalDataHolder, BackedMode
     }
     /**
      * Gets the averageDurationSeconds property value. Mean time in whole seconds from the beginning to the end of the enrollments that ended inthe period, whatever their outcome; null when none ended
-     * @return a {@link Long}
+     * @return a {@link AutomationPeriodResultsAverageDurationSeconds}
      */
     @jakarta.annotation.Nullable
-    public Long getAverageDurationSeconds() {
+    public AutomationPeriodResultsAverageDurationSeconds getAverageDurationSeconds() {
         return this.backingStore.get("averageDurationSeconds");
     }
     /**
@@ -113,7 +115,7 @@ public class AutomationPeriodResults implements AdditionalDataHolder, BackedMode
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
-        deserializerMap.put("averageDurationSeconds", (n) -> { this.setAverageDurationSeconds(n.getLongValue()); });
+        deserializerMap.put("averageDurationSeconds", (n) -> { this.setAverageDurationSeconds(n.getObjectValue(AutomationPeriodResultsAverageDurationSeconds::createFromDiscriminatorValue)); });
         deserializerMap.put("completed", (n) -> { this.setCompleted(n.getIntegerValue()); });
         deserializerMap.put("contacts", (n) -> { this.setContacts(n.getIntegerValue()); });
         deserializerMap.put("entered", (n) -> { this.setEntered(n.getIntegerValue()); });
@@ -181,7 +183,7 @@ public class AutomationPeriodResults implements AdditionalDataHolder, BackedMode
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeLongValue("averageDurationSeconds", this.getAverageDurationSeconds());
+        writer.writeObjectValue("averageDurationSeconds", this.getAverageDurationSeconds());
         writer.writeIntegerValue("completed", this.getCompleted());
         writer.writeIntegerValue("contacts", this.getContacts());
         writer.writeIntegerValue("entered", this.getEntered());
@@ -206,7 +208,7 @@ public class AutomationPeriodResults implements AdditionalDataHolder, BackedMode
      * Sets the averageDurationSeconds property value. Mean time in whole seconds from the beginning to the end of the enrollments that ended inthe period, whatever their outcome; null when none ended
      * @param value Value to set for the averageDurationSeconds property.
      */
-    public void setAverageDurationSeconds(@jakarta.annotation.Nullable final Long value) {
+    public void setAverageDurationSeconds(@jakarta.annotation.Nullable final AutomationPeriodResultsAverageDurationSeconds value) {
         this.backingStore.set("averageDurationSeconds", value);
     }
     /**
@@ -293,5 +295,107 @@ public class AutomationPeriodResults implements AdditionalDataHolder, BackedMode
      */
     public void setTo(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("to", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link AutomationPeriodResultsAverageDurationSecondsMember1}, {@link Long}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class AutomationPeriodResultsAverageDurationSeconds implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link AutomationPeriodResultsAverageDurationSeconds} and sets the default values.
+         */
+        public AutomationPeriodResultsAverageDurationSeconds() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link AutomationPeriodResultsAverageDurationSeconds}
+         */
+        @jakarta.annotation.Nonnull
+        public static AutomationPeriodResultsAverageDurationSeconds createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final AutomationPeriodResultsAverageDurationSeconds result = new AutomationPeriodResultsAverageDurationSeconds();
+            if (parseNode.getLongValue() != null) {
+                result.setInt64(parseNode.getLongValue());
+            } else {
+                result.setAutomationPeriodResultsAverageDurationSecondsMember1(new AutomationPeriodResultsAverageDurationSecondsMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the AutomationPeriodResults_averageDurationSecondsMember1 property value. Composed type representation for type {@link AutomationPeriodResultsAverageDurationSecondsMember1}
+         * @return a {@link AutomationPeriodResultsAverageDurationSecondsMember1}
+         */
+        @jakarta.annotation.Nullable
+        public AutomationPeriodResultsAverageDurationSecondsMember1 getAutomationPeriodResultsAverageDurationSecondsMember1() {
+            return this.backingStore.get("automationPeriodResultsAverageDurationSecondsMember1");
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getAutomationPeriodResultsAverageDurationSecondsMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getAutomationPeriodResultsAverageDurationSecondsMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the int64 property value. Composed type representation for type {@link Long}
+         * @return a {@link Long}
+         */
+        @jakarta.annotation.Nullable
+        public Long getInt64() {
+            return this.backingStore.get("int64");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getInt64() != null) {
+                writer.writeLongValue(null, this.getInt64());
+            } else {
+                writer.writeObjectValue(null, this.getAutomationPeriodResultsAverageDurationSecondsMember1());
+            }
+        }
+        /**
+         * Sets the AutomationPeriodResults_averageDurationSecondsMember1 property value. Composed type representation for type {@link AutomationPeriodResultsAverageDurationSecondsMember1}
+         * @param value Value to set for the AutomationPeriodResults_averageDurationSecondsMember1 property.
+         */
+        public void setAutomationPeriodResultsAverageDurationSecondsMember1(@jakarta.annotation.Nullable final AutomationPeriodResultsAverageDurationSecondsMember1 value) {
+            this.backingStore.set("automationPeriodResultsAverageDurationSecondsMember1", value);
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the int64 property value. Composed type representation for type {@link Long}
+         * @param value Value to set for the int64 property.
+         */
+        public void setInt64(@jakarta.annotation.Nullable final Long value) {
+            this.backingStore.set("int64", value);
+        }
     }
 }

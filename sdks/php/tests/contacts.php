@@ -48,9 +48,8 @@ $ids = array_map(fn ($contact) => $contact->getId(), $contacts);
 expect($ids, ['101', '202']);
 
 $patch = new UpdateContactInput();
-$patch->setRevision(7);
 $patch->setFirstName(null);
-$updated = $client->updateContact('101', $patch);
+$updated = $client->updateContact('101', $patch, '"7"');
 expect($updated->getId(), '101');
 expect($updated->getRevision(), 8);
 
@@ -63,8 +62,9 @@ foreach ($requests as $entry) {
 expect($actual, [
     ['GET', $base . '/contacts?page=1&pageSize=1'],
     ['GET', $base . '/contacts?page=2&pageSize=1'],
-    ['PUT', $base . '/contacts/101'],
+    ['PATCH', $base . '/contacts/101'],
 ]);
 $body = json_decode((string) $requests[2]['request']->getBody(), true, flags: JSON_THROW_ON_ERROR);
 ksort($body);
-expect($body, ['firstName' => null, 'revision' => 7]);
+expect($body, ['firstName' => null]);
+expect($requests[2]['request']->getHeaderLine('If-Match'), '"7"');

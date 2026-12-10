@@ -7,9 +7,9 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .automation_resource_draft import AutomationResource_draft
-    from .automation_resource_live import AutomationResource_live
     from .automation_status import AutomationStatus
+    from .automation_version import AutomationVersion
+    from .timestamp import Timestamp
 
 @dataclass
 class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -22,18 +22,18 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # When the automation was archived; null while it is kept
-    archived_at: Optional[str] = None
+    archived_at: Optional[Timestamp] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # Unpublished changes, the one version above live; null when there are none
-    draft: Optional[AutomationResource_draft] = None
+    draft: Optional[AutomationVersion] = None
     # Unique identifier
     id: Optional[str] = None
     # What it does now: the version new enrollments begin on; null until first published
-    live: Optional[AutomationResource_live] = None
+    live: Optional[AutomationVersion] = None
     # Automation name
     name: Optional[str] = None
-    # The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+    # The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
     revision: Optional[int] = None
     # Lifecycle status
     status: Optional[AutomationStatus] = None
@@ -56,20 +56,20 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .automation_resource_draft import AutomationResource_draft
-        from .automation_resource_live import AutomationResource_live
         from .automation_status import AutomationStatus
+        from .automation_version import AutomationVersion
+        from .timestamp import Timestamp
 
-        from .automation_resource_draft import AutomationResource_draft
-        from .automation_resource_live import AutomationResource_live
         from .automation_status import AutomationStatus
+        from .automation_version import AutomationVersion
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
-            "archivedAt": lambda n : setattr(self, 'archived_at', n.get_str_value()),
+            "archivedAt": lambda n : setattr(self, 'archived_at', n.get_object_value(Timestamp)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
-            "draft": lambda n : setattr(self, 'draft', n.get_object_value(AutomationResource_draft)),
+            "draft": lambda n : setattr(self, 'draft', n.get_object_value(AutomationVersion)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
-            "live": lambda n : setattr(self, 'live', n.get_object_value(AutomationResource_live)),
+            "live": lambda n : setattr(self, 'live', n.get_object_value(AutomationVersion)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "status": lambda n : setattr(self, 'status', n.get_enum_value(AutomationStatus)),
@@ -85,7 +85,7 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("archivedAt", self.archived_at)
+        writer.write_object_value("archivedAt", self.archived_at)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_object_value("draft", self.draft)
         writer.write_str_value("id", self.id)

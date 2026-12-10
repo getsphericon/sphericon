@@ -26,13 +26,13 @@ const (
 // saveSplit creates an Automation whose root path holds the Split written as doc, then a wait.
 func saveSplit(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	return c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	return resourceOf[externalapi.AutomationResource](c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Splits", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
 			testhelper.ExternalSplit(t, doc),
 			externalapi.WaitStepInput{Seconds: 60},
 		)),
-	})
+	}, externalapi.AutomationsCreateParams{}))
 }
 
 // A Split is kept as written (ADR 0124): its paths in order with their ids, weights and Steps, a
@@ -53,7 +53,7 @@ func TestExternalAutomationKeepsASplitsTree(t *testing.T) {
 	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
 	require.NoError(t, err)
 
-	steps := got.Draft.Value.Steps.Steps
+	steps := got.Response.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.SplitStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, types)
 	s := steps[0].OneOf.SplitStep
@@ -103,10 +103,10 @@ func TestExternalAutomationRefusesASplitsWeights(t *testing.T) {
 // them the request is refused (400), naming the property.
 func TestExternalAutomationRefusesASplitOutsideTheContractsBounds(t *testing.T) {
 	cases := map[string]struct{ paths, property string }{
-		"a weight of 0":    {splitPath(100) + "," + splitPath(0), "steps.steps[0].paths[1].weight"},
-		"a negative share": {splitPath(101) + "," + splitPath(-1), "steps.steps[0].paths[1].weight"},
-		"a single path":    {splitPath(100), "steps.steps[0].paths"},
-		"eleven paths":     {strings.Repeat(splitPath(9)+",", 10) + splitPath(10), "steps.steps[0].paths"},
+		"a weight of 0":    {splitPath(100) + "," + splitPath(0), "/steps/steps/0/paths/1/weight"},
+		"a negative share": {splitPath(101) + "," + splitPath(-1), "/steps/steps/0/paths/1/weight"},
+		"a single path":    {splitPath(100), "/steps/steps/0/paths"},
+		"eleven paths":     {strings.Repeat(splitPath(9)+",", 10) + splitPath(10), "/steps/steps/0/paths"},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -116,7 +116,7 @@ func TestExternalAutomationRefusesASplitOutsideTheContractsBounds(t *testing.T) 
 			_, err := saveSplit(t, api, `{"id":"`+splitID+`","type":"split","paths":[`+c.paths+`]}`)
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, refused.Errors.Or(nil), c.property)
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), c.property)
 		})
 	}
 }

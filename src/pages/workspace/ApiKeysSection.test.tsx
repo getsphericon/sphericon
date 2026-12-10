@@ -76,7 +76,7 @@ test('a plain member who is forbidden to create a token sees why', async () => {
 test('a refused scope shows its message under the scopes', async () => {
   worker.use(
     handleSiteTokensCreate(() =>
-      problem(422, { errors: { scopes: ['unknown scope contacts:launch'] } }),
+      problem(400, { errors: { scopes: ['unknown scope contacts:launch'] } }),
     ),
     handleSiteTokensList({ body: [] }),
   )

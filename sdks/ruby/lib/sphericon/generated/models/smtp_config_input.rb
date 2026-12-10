@@ -96,12 +96,12 @@ module Sphericon
         def get_field_deserializers
           {
             "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
-            "fromName" => ->(n) { @backing_store.set("fromName", n.get_string_value) },
+            "fromName" => ->(n) { @backing_store.set("fromName", n.get_object_value(->(pn) { Sphericon::Generated::Models::SmtpConfigInputFromName.create_from_discriminator_value(pn) })) },
             "host" => ->(n) { @backing_store.set("host", n.get_string_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SmtpConfigInputKind)) },
-            "password" => ->(n) { @backing_store.set("password", n.get_string_value) },
+            "password" => ->(n) { @backing_store.set("password", n.get_object_value(->(pn) { Sphericon::Generated::Models::SmtpConfigInputPassword.create_from_discriminator_value(pn) })) },
             "port" => ->(n) { @backing_store.set("port", n.get_number_value) },
-            "username" => ->(n) { @backing_store.set("username", n.get_string_value) }
+            "username" => ->(n) { @backing_store.set("username", n.get_object_value(->(pn) { Sphericon::Generated::Models::SmtpConfigInputUsername.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -112,12 +112,12 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("from", @backing_store.get("from"))
-          writer.write_string_value("fromName", @backing_store.get("fromName"))
+          writer.write_object_value("fromName", @backing_store.get("fromName"))
           writer.write_string_value("host", @backing_store.get("host"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
-          writer.write_string_value("password", @backing_store.get("password"))
+          writer.write_object_value("password", @backing_store.get("password"))
           writer.write_number_value("port", @backing_store.get("port"))
-          writer.write_string_value("username", @backing_store.get("username"))
+          writer.write_object_value("username", @backing_store.get("username"))
         end
       end
     end

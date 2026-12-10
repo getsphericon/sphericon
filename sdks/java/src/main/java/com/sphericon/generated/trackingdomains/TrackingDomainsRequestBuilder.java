@@ -23,7 +23,7 @@ import java.util.Objects;
 public class TrackingDomainsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.trackingDomains.item collection
-     * @param id Unique identifier of the item
+     * @param id The id of the Tracking domain
      * @return a {@link TrackingDomainsItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
@@ -72,7 +72,7 @@ public class TrackingDomainsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.sendCollection(requestInfo, errorMapping, TrackingDomainResource::createFromDiscriminatorValue);
     }
     /**
-     * Set the Workspace&apos;s Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is 422; 404 when the Instance offers no Tracking domains.
+     * Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is refused; 404 when the Instance offers no Tracking domains.
      * @param body Set the Workspace&apos;s Tracking domain
      * @return a {@link TrackingDomainResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -82,7 +82,7 @@ public class TrackingDomainsRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Set the Workspace&apos;s Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is 422; 404 when the Instance offers no Tracking domains.
+     * Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is refused; 404 when the Instance offers no Tracking domains.
      * @param body Set the Workspace&apos;s Tracking domain
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TrackingDomainResource}
@@ -117,7 +117,7 @@ public class TrackingDomainsRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Set the Workspace&apos;s Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is 422; 404 when the Instance offers no Tracking domains.
+     * Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is refused; 404 when the Instance offers no Tracking domains.
      * @param body Set the Workspace&apos;s Tracking domain
      * @return a {@link RequestInformation}
      */
@@ -126,7 +126,7 @@ public class TrackingDomainsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Set the Workspace&apos;s Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is 422; 404 when the Instance offers no Tracking domains.
+     * Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is refused; 404 when the Instance offers no Tracking domains.
      * @param body Set the Workspace&apos;s Tracking domain
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

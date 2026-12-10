@@ -2,7 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
-require_relative "../captured_messages"
 
 module Sphericon
   module Generated

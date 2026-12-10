@@ -3,6 +3,7 @@ package testhelper
 import (
 	"context"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -35,7 +36,7 @@ import (
 
 const (
 	siteBase     = "http://local/site"
-	externalBase = "http://local/api"
+	externalBase = "http://local/api/v1"
 	collectBase  = "http://local/collect"
 )
 
@@ -376,6 +377,12 @@ func (env *TestEnv) ContactRevision(ctx context.Context, tb testing.TB, id int64
 	tb.Helper()
 	v, err := env.DB.Contact.Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return v.Revision })
+}
+
+// ETag is the ETag of a resource at revision, as the external API answers it and as a conditional
+// write names it in If-Match (ADR 0222).
+func ETag(revision int64) string {
+	return `"` + strconv.FormatInt(revision, 10) + `"`
 }
 
 // WebhookRevision is the stored revision of the Webhook id (ADR 0119): what an editor that read it

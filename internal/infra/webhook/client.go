@@ -31,11 +31,6 @@ const DeliveryTimeout = 15 * time.Second
 // ExcerptBytes is how much of a receiver's answer a failed call keeps.
 const ExcerptBytes = 1 << 10
 
-// EventHeader carries the event name for receiver-side routing; the signed
-// payload also carries "type". Identity/timestamp/signature use the Standard
-// Webhooks headers (webhook-id, webhook-timestamp, webhook-signature).
-const EventHeader = "X-sphericon-Event"
-
 // Doer is the subset of *http.Client used for delivery; both *http.Client and
 // safeurl's wrapped client satisfy it (the latter is not an *http.Client).
 type Doer interface {
@@ -60,15 +55,13 @@ func NewClient(timeout time.Duration) Doer {
 	return client
 }
 
-// Send signs the body with the endpoint secret (Standard Webhooks scheme) and
-// POSTs it via client. It errors on transport failure or a non-2xx response so
-// the caller can retry. Use a client from NewClient so the SSRF guard applies. at dates the
-// signature.
-func Send(ctx context.Context, client Doer, url, secret, eventName, deliveryID string, body []byte, at time.Time) error {
-	return Post(ctx, client, Call{
-		URL: url, Secret: secret, ID: deliveryID, Body: body, At: at,
-		Headers: map[string]string{EventHeader: eventName},
-	})
+// Send signs the body with the endpoint secret (Standard Webhooks scheme: the webhook-id,
+// webhook-timestamp and webhook-signature headers) and POSTs it via client. A receiver routes it by
+// the payload's `type`; no header of our own names it (ADR 0222). It errors on transport failure or
+// a non-2xx response so the caller can retry. Use a client from NewClient so the SSRF guard applies.
+// at dates the signature.
+func Send(ctx context.Context, client Doer, url, secret, deliveryID string, body []byte, at time.Time) error {
+	return Post(ctx, client, Call{URL: url, Secret: secret, ID: deliveryID, Body: body, At: at})
 }
 
 // Call is one outbound POST of a JSON body. A Secret signs it (Standard Webhooks, with ID

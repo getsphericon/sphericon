@@ -2,8 +2,6 @@ package events
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"strconv"
 	"time"
 
@@ -271,20 +269,8 @@ func (*AuditEntry) EventName() string  { return NameAuditEntry }
 func (*AuditEntry) EventVersion() int  { return 1 }
 func (e *AuditEntry) Workspace() int64 { return e.WorkspaceID }
 
-// webhookData is the entry an endpoint receives (optInWebhook): a staff actor (a Staff member or
-// a Service credential) masked as the customer-facing label, without the staff id, as on every
-// surface that leaves the platform (ADR 0022). The stored entry keeps the real identity.
-func (e *AuditEntry) webhookData() (json.RawMessage, error) {
-	masked := *e
-	if IsStaff(masked.Actor.Kind) {
-		masked.Actor = Actor{Kind: ActorStaff, Name: StaffLabel}
-	}
-	data, err := json.Marshal(&masked)
-	if err != nil {
-		return nil, fmt.Errorf("marshal audit entry: %w", err)
-	}
-	return data, nil
-}
+// webhookOptIn marks the entry as an event an endpoint receives only when its filter names it.
+func (*AuditEntry) webhookOptIn() {}
 
 // RecordAudit publishes an Audit entry through pub, inside the caller's transaction
 // (the seam, ADR 0022). A missing or ingest actor is skipped: ingest traffic never

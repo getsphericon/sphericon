@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from uuid import UUID
 
 if TYPE_CHECKING:
+    from .entity_id import EntityId
     from .sms_step_type import SmsStep_type
 
 @dataclass
@@ -22,7 +23,7 @@ class SmsStep(AdditionalDataHolder, BackedModel, Parsable):
     # The Step's id
     id: Optional[UUID] = None
     # The Integration the Step sends through, of the SMS Channel; null is the Channel's default
-    integration_id: Optional[str] = None
+    integration_id: Optional[EntityId] = None
     # Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)
     link_tracking: Optional[bool] = None
     # The text: plain text with Liquid merge tags (the Contact's fields, `event.action` and `event.properties`, `unsubscribe_url`), whose values are written as they are. It is sent to the Contact's phone with nothing appended.
@@ -46,13 +47,15 @@ class SmsStep(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .entity_id import EntityId
         from .sms_step_type import SmsStep_type
 
+        from .entity_id import EntityId
         from .sms_step_type import SmsStep_type
 
         fields: dict[str, Callable[[Any], None]] = {
             "id": lambda n : setattr(self, 'id', n.get_uuid_value()),
-            "integrationId": lambda n : setattr(self, 'integration_id', n.get_str_value()),
+            "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "linkTracking": lambda n : setattr(self, 'link_tracking', n.get_bool_value()),
             "text": lambda n : setattr(self, 'text', n.get_str_value()),
             "type": lambda n : setattr(self, 'type', n.get_enum_value(SmsStep_type)),
@@ -68,7 +71,7 @@ class SmsStep(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_uuid_value("id", self.id)
-        writer.write_str_value("integrationId", self.integration_id)
+        writer.write_object_value("integrationId", self.integration_id)
         writer.write_bool_value("linkTracking", self.link_tracking)
         writer.write_str_value("text", self.text)
         writer.write_enum_value("type", self.type)

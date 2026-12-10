@@ -47,16 +47,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The https image sent with the message, its caption being the text; null for a text message</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ImageUrl
+        public global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl? ImageUrl
         {
-            get { return BackingStore?.Get<string?>("imageUrl"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl?>("imageUrl"); }
             set { BackingStore?.Set("imageUrl", value); }
         }
 #nullable restore
 #else
-        public string ImageUrl
+        public global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl ImageUrl
         {
-            get { return BackingStore?.Get<string>("imageUrl"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl>("imageUrl"); }
             set { BackingStore?.Set("imageUrl", value); }
         }
 #endif
@@ -85,16 +85,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The label of the unsubscribe button under the message; null for none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? UnsubscribeButton
+        public global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton? UnsubscribeButton
         {
-            get { return BackingStore?.Get<string?>("unsubscribeButton"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton?>("unsubscribeButton"); }
             set { BackingStore?.Set("unsubscribeButton", value); }
         }
 #nullable restore
 #else
-        public string UnsubscribeButton
+        public global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton UnsubscribeButton
         {
-            get { return BackingStore?.Get<string>("unsubscribeButton"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton>("unsubscribeButton"); }
             set { BackingStore?.Set("unsubscribeButton", value); }
         }
 #endif
@@ -126,10 +126,10 @@ namespace Sphericon.Generated.Models
             {
                 { "buttons", n => { Buttons = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.TelegramButton>(global::Sphericon.Generated.Models.TelegramButton.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.TelegramBroadcastContent_channel>(); } },
-                { "imageUrl", n => { ImageUrl = n.GetStringValue(); } },
+                { "imageUrl", n => { ImageUrl = n.GetObjectValue<global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl>(global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl.CreateFromDiscriminatorValue); } },
                 { "linkPreview", n => { LinkPreview = n.GetBoolValue(); } },
                 { "text", n => { Text = n.GetStringValue(); } },
-                { "unsubscribeButton", n => { UnsubscribeButton = n.GetStringValue(); } },
+                { "unsubscribeButton", n => { UnsubscribeButton = n.GetObjectValue<global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton>(global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -141,11 +141,197 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.TelegramButton>("buttons", Buttons);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.TelegramBroadcastContent_channel>("channel", Channel);
-            writer.WriteStringValue("imageUrl", ImageUrl);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl>("imageUrl", ImageUrl);
             writer.WriteBoolValue("linkPreview", LinkPreview);
             writer.WriteStringValue("text", Text);
-            writer.WriteStringValue("unsubscribeButton", UnsubscribeButton);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton>("unsubscribeButton", UnsubscribeButton);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.TelegramBroadcastContent_imageUrlMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class TelegramBroadcastContent_imageUrl : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.TelegramBroadcastContent_imageUrlMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.TelegramBroadcastContent_imageUrlMember1? TelegramBroadcastContentImageUrlMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramBroadcastContent_imageUrlMember1?>("TelegramBroadcastContent_imageUrlMember1"); }
+                set { BackingStore?.Set("TelegramBroadcastContent_imageUrlMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.TelegramBroadcastContent_imageUrlMember1 TelegramBroadcastContentImageUrlMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramBroadcastContent_imageUrlMember1>("TelegramBroadcastContent_imageUrlMember1"); }
+                set { BackingStore?.Set("TelegramBroadcastContent_imageUrlMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl"/> and sets the default values.
+            /// </summary>
+            public TelegramBroadcastContent_imageUrl()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_imageUrl();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.TelegramBroadcastContentImageUrlMember1 = new global::Sphericon.Generated.Models.TelegramBroadcastContent_imageUrlMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(TelegramBroadcastContentImageUrlMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(TelegramBroadcastContentImageUrlMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.TelegramBroadcastContent_imageUrlMember1>(null, TelegramBroadcastContentImageUrlMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.TelegramBroadcastContent_unsubscribeButtonMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class TelegramBroadcastContent_unsubscribeButton : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.TelegramBroadcastContent_unsubscribeButtonMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.TelegramBroadcastContent_unsubscribeButtonMember1? TelegramBroadcastContentUnsubscribeButtonMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramBroadcastContent_unsubscribeButtonMember1?>("TelegramBroadcastContent_unsubscribeButtonMember1"); }
+                set { BackingStore?.Set("TelegramBroadcastContent_unsubscribeButtonMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.TelegramBroadcastContent_unsubscribeButtonMember1 TelegramBroadcastContentUnsubscribeButtonMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.TelegramBroadcastContent_unsubscribeButtonMember1>("TelegramBroadcastContent_unsubscribeButtonMember1"); }
+                set { BackingStore?.Set("TelegramBroadcastContent_unsubscribeButtonMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton"/> and sets the default values.
+            /// </summary>
+            public TelegramBroadcastContent_unsubscribeButton()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.TelegramBroadcastContent.TelegramBroadcastContent_unsubscribeButton();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.TelegramBroadcastContentUnsubscribeButtonMember1 = new global::Sphericon.Generated.Models.TelegramBroadcastContent_unsubscribeButtonMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(TelegramBroadcastContentUnsubscribeButtonMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(TelegramBroadcastContentUnsubscribeButtonMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.TelegramBroadcastContent_unsubscribeButtonMember1>(null, TelegramBroadcastContentUnsubscribeButtonMember1);
+                }
+            }
         }
     }
 }

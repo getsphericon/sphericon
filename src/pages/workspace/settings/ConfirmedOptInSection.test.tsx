@@ -117,7 +117,7 @@ test('a From the server refuses shows under it and keeps the modal open', async 
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteWorkspacesGetConfirmationEmail({ body: email() }),
     handleSiteWorkspacesUpdateConfirmationEmail(() =>
-      problem(422, {
+      problem(400, {
         title: 'Validation failed',
         errors: { fromEmail: ['Use an address on a verified sending domain'] },
       }),

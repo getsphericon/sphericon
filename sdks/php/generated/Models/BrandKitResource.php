@@ -136,7 +136,7 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'saved' => fn(ParseNode $n) => $o->setSaved($n->getBooleanValue()),
             'textColor' => fn(ParseNode $n) => $o->setTextColor($n->getStringValue()),
-            'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getStringValue()),
+            'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'websiteUrl' => fn(ParseNode $n) => $o->setWebsiteUrl($n->getStringValue()),
         ];
     }
@@ -215,11 +215,11 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the updatedAt property value. When the Brand kit was last saved; null while it is not saved
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getUpdatedAt(): ?string {
+    public function getUpdatedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('updatedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'updatedAt'");
@@ -253,7 +253,7 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeBooleanValue('saved', $this->getSaved());
         $writer->writeStringValue('textColor', $this->getTextColor());
-        $writer->writeStringValue('updatedAt', $this->getUpdatedAt());
+        $writer->writeObjectValue('updatedAt', $this->getUpdatedAt());
         $writer->writeStringValue('websiteUrl', $this->getWebsiteUrl());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -364,9 +364,9 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the updatedAt property value. When the Brand kit was last saved; null while it is not saved
-     * @param string|null $value Value to set for the updatedAt property.
+     * @param Timestamp|null $value Value to set for the updatedAt property.
     */
-    public function setUpdatedAt(?string $value): void {
+    public function setUpdatedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('updatedAt', $value);
     }
 

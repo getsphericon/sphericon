@@ -228,6 +228,8 @@ func (RuleFiring) Edges() []ent.Edge {
 
 func (RuleFiring) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the external Rule Firing list (ADR 0222): the keyset page newest first over (created_at, id) inside one Rule, which costs the same on every page.
+		index.Fields("workspace_id", "rule_id", "created_at", "id"),
 		// At most one Firing per Rule and Event; the leading workspace_id and rule_id also serve the
 		// composite foreign key.
 		index.Fields("workspace_id", "rule_id", "source_id").
@@ -237,5 +239,13 @@ func (RuleFiring) Indexes() []ent.Index {
 			StorageKey("rule_firings_workspace_id_contact_id"),
 		// The version foreign key's index.
 		index.Fields("workspace_id", "version_id"),
+	}
+}
+
+func (Rule) Indexes() []ent.Index {
+	return []ent.Index{
+		// Backs the external Rule list (ADR 0222): the keyset page newest first over
+		// (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 	}
 }

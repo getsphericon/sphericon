@@ -52,7 +52,7 @@ func TestSiteAutomationKeepsAWaitUntilThroughASaveOfWhatWasRead(t *testing.T) {
 }
 
 // A local time not written HH:MM is refused by the contract (400); a repeated weekday by the save
-// (422), naming the Step.
+// (400), naming the Step.
 func TestSiteAutomationRefusesAMalformedWaitUntil(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -62,14 +62,14 @@ func TestSiteAutomationRefusesAMalformedWaitUntil(t *testing.T) {
 		`"until":{"form":"time_of_day","localTime":"09:00","weekdays":["friday","friday"]}}`)
 
 	testhelper.SiteRefusal(t, malformed, http.StatusBadRequest)
-	refused := testhelper.SiteRefusal(t, repeated, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, repeated, http.StatusBadRequest)
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, waitUntilStepID)
 	assert.Contains(t, detail, "(wait_until)")
 }
 
 // A Wait until on a date round-trips through /site as the console sends back what it read (ADR
-// 0126); one naming a Custom field the catalogue lacks is refused by the save (422), naming the
+// 0126); one naming a Custom field the catalogue lacks is refused by the save (400), naming the
 // Step.
 func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -95,10 +95,10 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 	require.Equal(t, []string{waitUntilStepID}, ids)
 	stored := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
 	assert.JSONEq(t, written, stored)
-	refused := testhelper.SiteRefusal(t, unknown, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, unknown, http.StatusBadRequest)
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, waitUntilStepID)
 	assert.Contains(t, detail, "renews_on")
 	// Placed at the Step, where the console shows it.
-	assert.Equal(t, map[string][]string{"steps.steps[0]": {detail}}, map[string][]string(refused.Errors.Or(nil)))
+	assert.Equal(t, map[string][]string{"/steps/steps/0": {detail}}, testhelper.FieldDetails(refused.Errors))
 }

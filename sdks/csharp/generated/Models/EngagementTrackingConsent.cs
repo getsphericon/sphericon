@@ -65,16 +65,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the consent last changed; null while none is recorded</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? UpdatedAt
+        public global::Sphericon.Generated.Models.Timestamp? UpdatedAt
         {
-            get { return BackingStore?.Get<string?>("updatedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("updatedAt"); }
             set { BackingStore?.Set("updatedAt", value); }
         }
 #nullable restore
 #else
-        public string UpdatedAt
+        public global::Sphericon.Generated.Models.Timestamp UpdatedAt
         {
-            get { return BackingStore?.Get<string>("updatedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("updatedAt"); }
             set { BackingStore?.Set("updatedAt", value); }
         }
 #endif
@@ -109,7 +109,7 @@ namespace Sphericon.Generated.Models
                 { "effective", n => { Effective = n.GetEnumValue<global::Sphericon.Generated.Models.EngagementTrackingDecision>(); } },
                 { "provenance", n => { Provenance = n.GetEnumValue<global::Sphericon.Generated.Models.EngagementTrackingProvenance>(); } },
                 { "state", n => { State = n.GetEnumValue<global::Sphericon.Generated.Models.EngagementTrackingReading>(); } },
-                { "updatedAt", n => { UpdatedAt = n.GetStringValue(); } },
+                { "updatedAt", n => { UpdatedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -124,7 +124,7 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EngagementTrackingDecision>("effective", Effective);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EngagementTrackingProvenance>("provenance", Provenance);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EngagementTrackingReading>("state", State);
-            writer.WriteStringValue("updatedAt", UpdatedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

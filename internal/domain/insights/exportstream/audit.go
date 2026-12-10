@@ -16,26 +16,26 @@ const AuditSchema = "ExportAuditRow"
 // Entries are append-only, so a row is delivered once.
 type AuditRow struct {
 	ID         int64     `json:"id,string"`
-	OccurredAt time.Time `json:"occurred_at"`
-	ActorKind  string    `json:"actor_kind"`
-	ActorID    *string   `json:"actor_id"`
-	ActorName  *string   `json:"actor_name"`
+	OccurredAt time.Time `json:"occurredAt"`
+	ActorKind  string    `json:"actorKind"`
+	ActorID    *string   `json:"actorId"`
+	ActorName  *string   `json:"actorName"`
 	// The credential the actor acted with (ADR 0132), its columns null when it has none.
-	CredentialKind       *string                    `json:"credential_kind"`
-	CredentialTokenID    *string                    `json:"credential_token_id"`
-	CredentialTokenName  *string                    `json:"credential_token_name"`
-	CredentialClientName *string                    `json:"credential_client_name"`
-	CredentialClientHost *string                    `json:"credential_client_host"`
+	CredentialKind       *string                    `json:"credentialKind"`
+	CredentialTokenID    *string                    `json:"credentialTokenId"`
+	CredentialTokenName  *string                    `json:"credentialTokenName"`
+	CredentialClientName *string                    `json:"credentialClientName"`
+	CredentialClientHost *string                    `json:"credentialClientHost"`
 	Action               string                     `json:"action"`
-	TargetType           string                     `json:"target_type"`
-	TargetID             *string                    `json:"target_id"`
-	TargetName           *string                    `json:"target_name"`
+	TargetType           string                     `json:"targetType"`
+	TargetID             *string                    `json:"targetId"`
+	TargetName           *string                    `json:"targetName"`
 	Diff                 map[string]json.RawMessage `json:"diff"`
-	RequestID            *string                    `json:"request_id"`
+	RequestID            *string                    `json:"requestId"`
 	IP                   *string                    `json:"ip"`
-	UserAgent            *string                    `json:"user_agent"`
-	CreatedAt            time.Time                  `json:"created_at"`
-	UpdatedAt            time.Time                  `json:"updated_at"`
+	UserAgent            *string                    `json:"userAgent"`
+	CreatedAt            time.Time                  `json:"createdAt"`
+	UpdatedAt            time.Time                  `json:"updatedAt"`
 }
 
 // Position is the row's (updated_at, id).

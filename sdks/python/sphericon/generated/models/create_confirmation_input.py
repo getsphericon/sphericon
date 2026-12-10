@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .consent_channel import ConsentChannel
+    from .timestamp import Timestamp
 
 @dataclass
 class CreateConfirmationInput(BackedModel, Parsable):
@@ -23,7 +24,7 @@ class CreateConfirmationInput(BackedModel, Parsable):
     # What consented: an email address on `email`, a phone number with its country code on `sms` (stored in E.164)
     destination: Optional[str] = None
     # When the person gave the consent; now when omitted. A time in the future is taken as now. Consent given before the destination last withdrew it changes nothing
-    occurred_at: Optional[str] = None
+    occurred_at: Optional[Timestamp] = None
     # Where the consent was collected: a form, a page, a checkout, a verification service
     source: Optional[str] = None
     # The consent wording the person was shown and agreed to
@@ -46,14 +47,16 @@ class CreateConfirmationInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .consent_channel import ConsentChannel
+        from .timestamp import Timestamp
 
         from .consent_channel import ConsentChannel
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "brand": lambda n : setattr(self, 'brand', n.get_str_value()),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(ConsentChannel)),
             "destination": lambda n : setattr(self, 'destination', n.get_str_value()),
-            "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_str_value()),
+            "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_object_value(Timestamp)),
             "source": lambda n : setattr(self, 'source', n.get_str_value()),
             "wording": lambda n : setattr(self, 'wording', n.get_str_value()),
         }
@@ -70,7 +73,7 @@ class CreateConfirmationInput(BackedModel, Parsable):
         writer.write_str_value("brand", self.brand)
         writer.write_enum_value("channel", self.channel)
         writer.write_str_value("destination", self.destination)
-        writer.write_str_value("occurredAt", self.occurred_at)
+        writer.write_object_value("occurredAt", self.occurred_at)
         writer.write_str_value("source", self.source)
         writer.write_str_value("wording", self.wording)
     

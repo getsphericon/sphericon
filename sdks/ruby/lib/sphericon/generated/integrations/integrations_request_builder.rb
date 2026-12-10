@@ -2,7 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./integrations"
 require_relative "./item/integrations_item_request_builder"
 
 module Sphericon
@@ -26,17 +25,17 @@ module Sphericon
         # @param request_adapter The request adapter to use to execute the requests.
         # @return a void
         def initialize(path_parameters, request_adapter)
-          super(path_parameters, request_adapter, "{+baseurl}/integrations{?page,pageSize}")
+          super(path_parameters, request_adapter, "{+baseurl}/integrations{?cursor,limit}")
         end
 
         # List integrations with pagination
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-        # @return a Fiber of integrations_get_response
+        # @return a Fiber of integration_list
         def get(request_configuration = nil)
           request_info = to_get_request_information(request_configuration)
           error_mapping = {}
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Integrations::IntegrationsGetResponse.create_from_discriminator_value(pn) }, error_mapping)
+          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::IntegrationList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
         # Create an integration
@@ -100,25 +99,11 @@ module Sphericon
 
         # List integrations with pagination
         class IntegrationsRequestBuilderGetQueryParameters
-          # Page number (1-based)
-          attr_accessor :page
+          # The `nextCursor` of the page before, opaque; absent for the first page
+          attr_accessor :cursor
 
-          # Page size
-          attr_accessor :page_size
-
-          # Maps the query parameters names to their encoded names for the URI template parsing.
-          # @param original_name The original query parameter name in the class.
-          # @return a string
-          def get_query_parameter(original_name)
-            raise StandardError, "original_name cannot be null" if original_name.nil?
-
-            case original_name
-            when "page_size"
-              "pageSize"
-            else
-              original_name
-            end
-          end
+          # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+          attr_accessor :limit
         end
       end
     end

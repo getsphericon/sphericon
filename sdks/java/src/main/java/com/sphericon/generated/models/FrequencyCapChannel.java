@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * A Channel a Frequency cap counts marketing messages on (ADR 0137)
+ * The Channel it counts on
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum FrequencyCapChannel implements ValuedEnum {

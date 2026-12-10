@@ -10,7 +10,6 @@ use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
 use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
-use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
  * Delivery metadata of one outbound message; the rendered message is not included
@@ -54,11 +53,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the automationId property value. Automation that produced the message
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getAutomationId(): ?string {
+    public function getAutomationId(): ?EntityId {
         $val = $this->getBackingStore()->get('automationId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'automationId'");
@@ -66,11 +65,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the automationStepId property value. Id of the automation Step that produced the message, the same in every version
-     * @return string|null
+     * @return StepId|null
     */
-    public function getAutomationStepId(): ?string {
+    public function getAutomationStepId(): ?StepId {
         $val = $this->getBackingStore()->get('automationStepId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof StepId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'automationStepId'");
@@ -86,11 +85,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the bouncedAt property value. When the provider first reported the message bounced
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getBouncedAt(): ?string {
+    public function getBouncedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('bouncedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'bouncedAt'");
@@ -98,11 +97,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the broadcastId property value. Broadcast that produced the message
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getBroadcastId(): ?string {
+    public function getBroadcastId(): ?EntityId {
         $val = $this->getBackingStore()->get('broadcastId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'broadcastId'");
@@ -146,11 +145,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the clickedAt property value. When the contact first clicked a link of the message (a person, not a mail client)
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getClickedAt(): ?string {
+    public function getClickedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('clickedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'clickedAt'");
@@ -158,11 +157,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the complainedAt property value. When the provider first reported a spam complaint about the message
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getComplainedAt(): ?string {
+    public function getComplainedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('complainedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'complainedAt'");
@@ -182,11 +181,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the deliveredAt property value. When the provider first reported the message delivered
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getDeliveredAt(): ?string {
+    public function getDeliveredAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('deliveredAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'deliveredAt'");
@@ -206,13 +205,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the destinations property value. Every address a message rendered once for several went to (a Telegram message to thecontact's chats), `destination` among them; null for a message to one
-     * @return array<string>|null
+     * @return ContactExportOutboundMessage_destinations|null
     */
-    public function getDestinations(): ?array {
+    public function getDestinations(): ?ContactExportOutboundMessage_destinations {
         $val = $this->getBackingStore()->get('destinations');
-        if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, 'string');
-            /** @var array<string>|null $val */
+        if (is_null($val) || $val instanceof ContactExportOutboundMessage_destinations) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'destinations'");
@@ -220,11 +217,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the failure property value. What a failed message failed with
-     * @return string|null
+     * @return ContactExportOutboundMessage_failure|null
     */
-    public function getFailure(): ?string {
+    public function getFailure(): ?ContactExportOutboundMessage_failure {
         $val = $this->getBackingStore()->get('failure');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportOutboundMessage_failure) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'failure'");
@@ -237,42 +234,35 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'automationId' => fn(ParseNode $n) => $o->setAutomationId($n->getStringValue()),
-            'automationStepId' => fn(ParseNode $n) => $o->setAutomationStepId($n->getStringValue()),
-            'bouncedAt' => fn(ParseNode $n) => $o->setBouncedAt($n->getStringValue()),
-            'broadcastId' => fn(ParseNode $n) => $o->setBroadcastId($n->getStringValue()),
+            'automationId' => fn(ParseNode $n) => $o->setAutomationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
+            'automationStepId' => fn(ParseNode $n) => $o->setAutomationStepId($n->getObjectValue([StepId::class, 'createFromDiscriminatorValue'])),
+            'bouncedAt' => fn(ParseNode $n) => $o->setBouncedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'broadcastId' => fn(ParseNode $n) => $o->setBroadcastId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'captured' => fn(ParseNode $n) => $o->setCaptured($n->getBooleanValue()),
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getStringValue()),
             'claimedAt' => fn(ParseNode $n) => $o->setClaimedAt($n->getDateTimeValue()),
-            'clickedAt' => fn(ParseNode $n) => $o->setClickedAt($n->getStringValue()),
-            'complainedAt' => fn(ParseNode $n) => $o->setComplainedAt($n->getStringValue()),
+            'clickedAt' => fn(ParseNode $n) => $o->setClickedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'complainedAt' => fn(ParseNode $n) => $o->setComplainedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'deliveredAt' => fn(ParseNode $n) => $o->setDeliveredAt($n->getStringValue()),
+            'deliveredAt' => fn(ParseNode $n) => $o->setDeliveredAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
-            'destinations' => function (ParseNode $n) {
-                $val = $n->getCollectionOfPrimitiveValues();
-                if (is_array($val)) {
-                    TypeUtils::validateCollectionValues($val, 'string');
-                }
-                /** @var array<string>|null $val */
-                $this->setDestinations($val);
-            },
-            'failure' => fn(ParseNode $n) => $o->setFailure($n->getStringValue()),
+            'destinations' => fn(ParseNode $n) => $o->setDestinations($n->getObjectValue([ContactExportOutboundMessage_destinations::class, 'createFromDiscriminatorValue'])),
+            'failure' => fn(ParseNode $n) => $o->setFailure($n->getObjectValue([ContactExportOutboundMessage_failure::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getStringValue()),
-            'openedAt' => fn(ParseNode $n) => $o->setOpenedAt($n->getStringValue()),
-            'providerMessageId' => fn(ParseNode $n) => $o->setProviderMessageId($n->getStringValue()),
-            'sendingDomain' => fn(ParseNode $n) => $o->setSendingDomain($n->getStringValue()),
-            'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([ContactExportOutboundMessage_sendingSource::class, 'createFromDiscriminatorValue'])),
-            'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getStringValue()),
+            'openedAt' => fn(ParseNode $n) => $o->setOpenedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'providerMessageId' => fn(ParseNode $n) => $o->setProviderMessageId($n->getObjectValue([ContactExportOutboundMessage_providerMessageId::class, 'createFromDiscriminatorValue'])),
+            'sendingDomain' => fn(ParseNode $n) => $o->setSendingDomain($n->getObjectValue([ContactExportOutboundMessage_sendingDomain::class, 'createFromDiscriminatorValue'])),
+            'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([SendingSource::class, 'createFromDiscriminatorValue'])),
+            'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'skippedReason' => fn(ParseNode $n) => $o->setSkippedReason($n->getEnumValue(SkippedReason::class)),
             'status' => fn(ParseNode $n) => $o->setStatus($n->getStringValue()),
-            'templateId' => fn(ParseNode $n) => $o->setTemplateId($n->getStringValue()),
+            'templateId' => fn(ParseNode $n) => $o->setTemplateId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'tracked' => fn(ParseNode $n) => $o->setTracked($n->getBooleanValue()),
-            'trackingDecidedAt' => fn(ParseNode $n) => $o->setTrackingDecidedAt($n->getStringValue()),
-            'trackingWithdrawnAt' => fn(ParseNode $n) => $o->setTrackingWithdrawnAt($n->getStringValue()),
-            'undeliveredAt' => fn(ParseNode $n) => $o->setUndeliveredAt($n->getStringValue()),
-            'undeliveredCode' => fn(ParseNode $n) => $o->setUndeliveredCode($n->getStringValue()),
+            'trackingDecidedAt' => fn(ParseNode $n) => $o->setTrackingDecidedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'trackingWithdrawnAt' => fn(ParseNode $n) => $o->setTrackingWithdrawnAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'undeliveredAt' => fn(ParseNode $n) => $o->setUndeliveredAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'undeliveredCode' => fn(ParseNode $n) => $o->setUndeliveredCode($n->getObjectValue([ContactExportOutboundMessage_undeliveredCode::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -302,11 +292,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the openedAt property value. When the contact first opened the message (a person, not a mail client)
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getOpenedAt(): ?string {
+    public function getOpenedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('openedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'openedAt'");
@@ -314,11 +304,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the providerMessageId property value. The provider's message id
-     * @return string|null
+     * @return ContactExportOutboundMessage_providerMessageId|null
     */
-    public function getProviderMessageId(): ?string {
+    public function getProviderMessageId(): ?ContactExportOutboundMessage_providerMessageId {
         $val = $this->getBackingStore()->get('providerMessageId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportOutboundMessage_providerMessageId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'providerMessageId'");
@@ -326,11 +316,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the sendingDomain property value. Sending domain
-     * @return string|null
+     * @return ContactExportOutboundMessage_sendingDomain|null
     */
-    public function getSendingDomain(): ?string {
+    public function getSendingDomain(): ?ContactExportOutboundMessage_sendingDomain {
         $val = $this->getBackingStore()->get('sendingDomain');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportOutboundMessage_sendingDomain) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'sendingDomain'");
@@ -338,11 +328,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the sendingSource property value. The unsubscribe Sending source; null for a transactional or confirmation message
-     * @return ContactExportOutboundMessage_sendingSource|null
+     * @return SendingSource|null
     */
-    public function getSendingSource(): ?ContactExportOutboundMessage_sendingSource {
+    public function getSendingSource(): ?SendingSource {
         $val = $this->getBackingStore()->get('sendingSource');
-        if (is_null($val) || $val instanceof ContactExportOutboundMessage_sendingSource) {
+        if (is_null($val) || $val instanceof SendingSource) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'sendingSource'");
@@ -350,11 +340,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the sentAt property value. When the message was sent
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getSentAt(): ?string {
+    public function getSentAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('sentAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'sentAt'");
@@ -386,11 +376,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the templateId property value. Template the message was rendered from
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getTemplateId(): ?string {
+    public function getTemplateId(): ?EntityId {
         $val = $this->getBackingStore()->get('templateId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'templateId'");
@@ -410,11 +400,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the trackingDecidedAt property value. When a render decided whether the message goes out tracked; null for a message no renderdecided, and for one sent before the moment was recorded, which went out tracked
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getTrackingDecidedAt(): ?string {
+    public function getTrackingDecidedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('trackingDecidedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'trackingDecidedAt'");
@@ -422,11 +412,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the trackingWithdrawnAt property value. When the message's tracking was withdrawn (a refusal of the contact's, or the Workspace'sdefault turned to `dont_track`); null while it was not
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getTrackingWithdrawnAt(): ?string {
+    public function getTrackingWithdrawnAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('trackingWithdrawnAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'trackingWithdrawnAt'");
@@ -434,11 +424,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the undeliveredAt property value. When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getUndeliveredAt(): ?string {
+    public function getUndeliveredAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('undeliveredAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'undeliveredAt'");
@@ -446,11 +436,11 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Gets the undeliveredCode property value. The provider's error code of the undelivered report (Twilio's ErrorCode)
-     * @return string|null
+     * @return ContactExportOutboundMessage_undeliveredCode|null
     */
-    public function getUndeliveredCode(): ?string {
+    public function getUndeliveredCode(): ?ContactExportOutboundMessage_undeliveredCode {
         $val = $this->getBackingStore()->get('undeliveredCode');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportOutboundMessage_undeliveredCode) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'undeliveredCode'");
@@ -461,35 +451,35 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('automationId', $this->getAutomationId());
-        $writer->writeStringValue('automationStepId', $this->getAutomationStepId());
-        $writer->writeStringValue('bouncedAt', $this->getBouncedAt());
-        $writer->writeStringValue('broadcastId', $this->getBroadcastId());
+        $writer->writeObjectValue('automationId', $this->getAutomationId());
+        $writer->writeObjectValue('automationStepId', $this->getAutomationStepId());
+        $writer->writeObjectValue('bouncedAt', $this->getBouncedAt());
+        $writer->writeObjectValue('broadcastId', $this->getBroadcastId());
         $writer->writeBooleanValue('captured', $this->getCaptured());
         $writer->writeStringValue('channel', $this->getChannel());
         $writer->writeDateTimeValue('claimedAt', $this->getClaimedAt());
-        $writer->writeStringValue('clickedAt', $this->getClickedAt());
-        $writer->writeStringValue('complainedAt', $this->getComplainedAt());
+        $writer->writeObjectValue('clickedAt', $this->getClickedAt());
+        $writer->writeObjectValue('complainedAt', $this->getComplainedAt());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
-        $writer->writeStringValue('deliveredAt', $this->getDeliveredAt());
+        $writer->writeObjectValue('deliveredAt', $this->getDeliveredAt());
         $writer->writeStringValue('destination', $this->getDestination());
-        $writer->writeCollectionOfPrimitiveValues('destinations', $this->getDestinations());
-        $writer->writeStringValue('failure', $this->getFailure());
+        $writer->writeObjectValue('destinations', $this->getDestinations());
+        $writer->writeObjectValue('failure', $this->getFailure());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeStringValue('kind', $this->getKind());
-        $writer->writeStringValue('openedAt', $this->getOpenedAt());
-        $writer->writeStringValue('providerMessageId', $this->getProviderMessageId());
-        $writer->writeStringValue('sendingDomain', $this->getSendingDomain());
+        $writer->writeObjectValue('openedAt', $this->getOpenedAt());
+        $writer->writeObjectValue('providerMessageId', $this->getProviderMessageId());
+        $writer->writeObjectValue('sendingDomain', $this->getSendingDomain());
         $writer->writeObjectValue('sendingSource', $this->getSendingSource());
-        $writer->writeStringValue('sentAt', $this->getSentAt());
+        $writer->writeObjectValue('sentAt', $this->getSentAt());
         $writer->writeEnumValue('skippedReason', $this->getSkippedReason());
         $writer->writeStringValue('status', $this->getStatus());
-        $writer->writeStringValue('templateId', $this->getTemplateId());
+        $writer->writeObjectValue('templateId', $this->getTemplateId());
         $writer->writeBooleanValue('tracked', $this->getTracked());
-        $writer->writeStringValue('trackingDecidedAt', $this->getTrackingDecidedAt());
-        $writer->writeStringValue('trackingWithdrawnAt', $this->getTrackingWithdrawnAt());
-        $writer->writeStringValue('undeliveredAt', $this->getUndeliveredAt());
-        $writer->writeStringValue('undeliveredCode', $this->getUndeliveredCode());
+        $writer->writeObjectValue('trackingDecidedAt', $this->getTrackingDecidedAt());
+        $writer->writeObjectValue('trackingWithdrawnAt', $this->getTrackingWithdrawnAt());
+        $writer->writeObjectValue('undeliveredAt', $this->getUndeliveredAt());
+        $writer->writeObjectValue('undeliveredCode', $this->getUndeliveredCode());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -503,17 +493,17 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Sets the automationId property value. Automation that produced the message
-     * @param string|null $value Value to set for the automationId property.
+     * @param EntityId|null $value Value to set for the automationId property.
     */
-    public function setAutomationId(?string $value): void {
+    public function setAutomationId(?EntityId $value): void {
         $this->getBackingStore()->set('automationId', $value);
     }
 
     /**
      * Sets the automationStepId property value. Id of the automation Step that produced the message, the same in every version
-     * @param string|null $value Value to set for the automationStepId property.
+     * @param StepId|null $value Value to set for the automationStepId property.
     */
-    public function setAutomationStepId(?string $value): void {
+    public function setAutomationStepId(?StepId $value): void {
         $this->getBackingStore()->set('automationStepId', $value);
     }
 
@@ -527,17 +517,17 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Sets the bouncedAt property value. When the provider first reported the message bounced
-     * @param string|null $value Value to set for the bouncedAt property.
+     * @param Timestamp|null $value Value to set for the bouncedAt property.
     */
-    public function setBouncedAt(?string $value): void {
+    public function setBouncedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('bouncedAt', $value);
     }
 
     /**
      * Sets the broadcastId property value. Broadcast that produced the message
-     * @param string|null $value Value to set for the broadcastId property.
+     * @param EntityId|null $value Value to set for the broadcastId property.
     */
-    public function setBroadcastId(?string $value): void {
+    public function setBroadcastId(?EntityId $value): void {
         $this->getBackingStore()->set('broadcastId', $value);
     }
 
@@ -567,17 +557,17 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Sets the clickedAt property value. When the contact first clicked a link of the message (a person, not a mail client)
-     * @param string|null $value Value to set for the clickedAt property.
+     * @param Timestamp|null $value Value to set for the clickedAt property.
     */
-    public function setClickedAt(?string $value): void {
+    public function setClickedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('clickedAt', $value);
     }
 
     /**
      * Sets the complainedAt property value. When the provider first reported a spam complaint about the message
-     * @param string|null $value Value to set for the complainedAt property.
+     * @param Timestamp|null $value Value to set for the complainedAt property.
     */
-    public function setComplainedAt(?string $value): void {
+    public function setComplainedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('complainedAt', $value);
     }
 
@@ -591,9 +581,9 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Sets the deliveredAt property value. When the provider first reported the message delivered
-     * @param string|null $value Value to set for the deliveredAt property.
+     * @param Timestamp|null $value Value to set for the deliveredAt property.
     */
-    public function setDeliveredAt(?string $value): void {
+    public function setDeliveredAt(?Timestamp $value): void {
         $this->getBackingStore()->set('deliveredAt', $value);
     }
 
@@ -607,17 +597,17 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Sets the destinations property value. Every address a message rendered once for several went to (a Telegram message to thecontact's chats), `destination` among them; null for a message to one
-     * @param array<string>|null $value Value to set for the destinations property.
+     * @param ContactExportOutboundMessage_destinations|null $value Value to set for the destinations property.
     */
-    public function setDestinations(?array $value): void {
+    public function setDestinations(?ContactExportOutboundMessage_destinations $value): void {
         $this->getBackingStore()->set('destinations', $value);
     }
 
     /**
      * Sets the failure property value. What a failed message failed with
-     * @param string|null $value Value to set for the failure property.
+     * @param ContactExportOutboundMessage_failure|null $value Value to set for the failure property.
     */
-    public function setFailure(?string $value): void {
+    public function setFailure(?ContactExportOutboundMessage_failure $value): void {
         $this->getBackingStore()->set('failure', $value);
     }
 
@@ -639,41 +629,41 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Sets the openedAt property value. When the contact first opened the message (a person, not a mail client)
-     * @param string|null $value Value to set for the openedAt property.
+     * @param Timestamp|null $value Value to set for the openedAt property.
     */
-    public function setOpenedAt(?string $value): void {
+    public function setOpenedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('openedAt', $value);
     }
 
     /**
      * Sets the providerMessageId property value. The provider's message id
-     * @param string|null $value Value to set for the providerMessageId property.
+     * @param ContactExportOutboundMessage_providerMessageId|null $value Value to set for the providerMessageId property.
     */
-    public function setProviderMessageId(?string $value): void {
+    public function setProviderMessageId(?ContactExportOutboundMessage_providerMessageId $value): void {
         $this->getBackingStore()->set('providerMessageId', $value);
     }
 
     /**
      * Sets the sendingDomain property value. Sending domain
-     * @param string|null $value Value to set for the sendingDomain property.
+     * @param ContactExportOutboundMessage_sendingDomain|null $value Value to set for the sendingDomain property.
     */
-    public function setSendingDomain(?string $value): void {
+    public function setSendingDomain(?ContactExportOutboundMessage_sendingDomain $value): void {
         $this->getBackingStore()->set('sendingDomain', $value);
     }
 
     /**
      * Sets the sendingSource property value. The unsubscribe Sending source; null for a transactional or confirmation message
-     * @param ContactExportOutboundMessage_sendingSource|null $value Value to set for the sendingSource property.
+     * @param SendingSource|null $value Value to set for the sendingSource property.
     */
-    public function setSendingSource(?ContactExportOutboundMessage_sendingSource $value): void {
+    public function setSendingSource(?SendingSource $value): void {
         $this->getBackingStore()->set('sendingSource', $value);
     }
 
     /**
      * Sets the sentAt property value. When the message was sent
-     * @param string|null $value Value to set for the sentAt property.
+     * @param Timestamp|null $value Value to set for the sentAt property.
     */
-    public function setSentAt(?string $value): void {
+    public function setSentAt(?Timestamp $value): void {
         $this->getBackingStore()->set('sentAt', $value);
     }
 
@@ -695,9 +685,9 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Sets the templateId property value. Template the message was rendered from
-     * @param string|null $value Value to set for the templateId property.
+     * @param EntityId|null $value Value to set for the templateId property.
     */
-    public function setTemplateId(?string $value): void {
+    public function setTemplateId(?EntityId $value): void {
         $this->getBackingStore()->set('templateId', $value);
     }
 
@@ -711,33 +701,33 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
 
     /**
      * Sets the trackingDecidedAt property value. When a render decided whether the message goes out tracked; null for a message no renderdecided, and for one sent before the moment was recorded, which went out tracked
-     * @param string|null $value Value to set for the trackingDecidedAt property.
+     * @param Timestamp|null $value Value to set for the trackingDecidedAt property.
     */
-    public function setTrackingDecidedAt(?string $value): void {
+    public function setTrackingDecidedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('trackingDecidedAt', $value);
     }
 
     /**
      * Sets the trackingWithdrawnAt property value. When the message's tracking was withdrawn (a refusal of the contact's, or the Workspace'sdefault turned to `dont_track`); null while it was not
-     * @param string|null $value Value to set for the trackingWithdrawnAt property.
+     * @param Timestamp|null $value Value to set for the trackingWithdrawnAt property.
     */
-    public function setTrackingWithdrawnAt(?string $value): void {
+    public function setTrackingWithdrawnAt(?Timestamp $value): void {
         $this->getBackingStore()->set('trackingWithdrawnAt', $value);
     }
 
     /**
      * Sets the undeliveredAt property value. When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after
-     * @param string|null $value Value to set for the undeliveredAt property.
+     * @param Timestamp|null $value Value to set for the undeliveredAt property.
     */
-    public function setUndeliveredAt(?string $value): void {
+    public function setUndeliveredAt(?Timestamp $value): void {
         $this->getBackingStore()->set('undeliveredAt', $value);
     }
 
     /**
      * Sets the undeliveredCode property value. The provider's error code of the undelivered report (Twilio's ErrorCode)
-     * @param string|null $value Value to set for the undeliveredCode property.
+     * @param ContactExportOutboundMessage_undeliveredCode|null $value Value to set for the undeliveredCode property.
     */
-    public function setUndeliveredCode(?string $value): void {
+    public function setUndeliveredCode(?ContactExportOutboundMessage_undeliveredCode $value): void {
         $this->getBackingStore()->set('undeliveredCode', $value);
     }
 

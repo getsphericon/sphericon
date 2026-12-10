@@ -1003,8 +1003,13 @@ if [ -n "${usage_registry:-}" ]; then helm push "$pkg" "$usage_registry"; fi
 '''
 
 ["check:openapi"]
-description = "vacuum lints the generated OpenAPI documents with its recommended ruleset (a finding of severity error fails); the rules of our own contract are checked at tsp compile (typespec/lib)"
-run = "vacuum lint --no-banner --silent --no-style --fail-severity error openapi/*.openapi.json"
+description = "vacuum lints the generated OpenAPI documents with its recommended ruleset, the external one with the descriptions of its operations and parameters as errors too (vacuum.external.yaml); a finding of severity error fails. The rules of our own contract are checked at tsp compile (typespec/lib)"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+vacuum lint --no-banner --silent --no-style --fail-severity error $(ls openapi/*.openapi.json | grep -v external)
+vacuum lint --no-banner --silent --no-style --fail-severity error -r vacuum.external.yaml openapi/external.openapi.json
+'''
 
 # osv-scanner is given the files git lists (tracked, and untracked but not ignored), not
 # `--recursive .`: it applies every .gitignore from / down, past the repository's boundary
@@ -1038,7 +1043,7 @@ depends_post = ["check:contract:stop"]
 # operation answers 403. The omtk_ token format is omtk_<prefix>_<secret>.
 run = [
   "mise daemons start contract",
-  '''uvx schemathesis run openapi/external.openapi.json --url "http://localhost:$CONTRACT_PORT/api" -H "Authorization: Bearer omtk_contractfz01_contract-token-secret-000000000000000000" --max-examples 25 --workers 2''',
+  '''uvx schemathesis run openapi/external.openapi.json --url "http://localhost:$CONTRACT_PORT/api/v1" -H "Authorization: Bearer omtk_contractfz01_contract-token-secret-000000000000000000" --max-examples 25 --workers 2''',
 ]
 
 ["check:contract:prepare"]

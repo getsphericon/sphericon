@@ -6,24 +6,26 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .entity_id import EntityId
     from .sms_broadcast_content_input import SmsBroadcastContentInput
+    from .update_sms_broadcast_input_channel import UpdateSmsBroadcastInput_channel
 
 @dataclass
 class UpdateSmsBroadcastInput(BackedModel, Parsable):
     """
-    Request body for updating a draft SMS broadcast: an omitted field keeps its value, null clears it
+    Request body for updating a draft SMS broadcast
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # The broadcast's Channel, which an update cannot change: another is refused with 400
+    channel: Optional[UpdateSmsBroadcastInput_channel] = None
     # What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
     content: Optional[SmsBroadcastContentInput] = None
     # Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
-    integration_id: Optional[str] = None
+    integration_id: Optional[EntityId] = None
     # Internal broadcast name
     name: Optional[str] = None
-    # The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
-    revision: Optional[int] = None
     # The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
     segment_id: Optional[str] = None
     
@@ -43,15 +45,19 @@ class UpdateSmsBroadcastInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .entity_id import EntityId
         from .sms_broadcast_content_input import SmsBroadcastContentInput
+        from .update_sms_broadcast_input_channel import UpdateSmsBroadcastInput_channel
 
+        from .entity_id import EntityId
         from .sms_broadcast_content_input import SmsBroadcastContentInput
+        from .update_sms_broadcast_input_channel import UpdateSmsBroadcastInput_channel
 
         fields: dict[str, Callable[[Any], None]] = {
+            "channel": lambda n : setattr(self, 'channel', n.get_enum_value(UpdateSmsBroadcastInput_channel)),
             "content": lambda n : setattr(self, 'content', n.get_object_value(SmsBroadcastContentInput)),
-            "integrationId": lambda n : setattr(self, 'integration_id', n.get_str_value()),
+            "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
-            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
         }
         return fields
@@ -64,10 +70,10 @@ class UpdateSmsBroadcastInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_enum_value("channel", self.channel)
         writer.write_object_value("content", self.content)
-        writer.write_str_value("integrationId", self.integration_id)
+        writer.write_object_value("integrationId", self.integration_id)
         writer.write_str_value("name", self.name)
-        writer.write_int_value("revision", self.revision)
         writer.write_str_value("segmentId", self.segment_id)
     
 

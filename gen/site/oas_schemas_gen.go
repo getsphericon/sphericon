@@ -146,6 +146,7 @@ const (
 	ApiTokenScopeAutomationsRead       ApiTokenScope = "automations:read"
 	ApiTokenScopeAutomationsWrite      ApiTokenScope = "automations:write"
 	ApiTokenScopeEnrollmentsRead       ApiTokenScope = "enrollments:read"
+	ApiTokenScopeMessagesRead          ApiTokenScope = "messages:read"
 	ApiTokenScopeTemplatesRead         ApiTokenScope = "templates:read"
 	ApiTokenScopeTemplatesWrite        ApiTokenScope = "templates:write"
 	ApiTokenScopeWebhooksRead          ApiTokenScope = "webhooks:read"
@@ -191,6 +192,7 @@ func (ApiTokenScope) AllValues() []ApiTokenScope {
 		ApiTokenScopeAutomationsRead,
 		ApiTokenScopeAutomationsWrite,
 		ApiTokenScopeEnrollmentsRead,
+		ApiTokenScopeMessagesRead,
 		ApiTokenScopeTemplatesRead,
 		ApiTokenScopeTemplatesWrite,
 		ApiTokenScopeWebhooksRead,
@@ -250,6 +252,8 @@ func (s ApiTokenScope) MarshalText() ([]byte, error) {
 	case ApiTokenScopeAutomationsWrite:
 		return []byte(s), nil
 	case ApiTokenScopeEnrollmentsRead:
+		return []byte(s), nil
+	case ApiTokenScopeMessagesRead:
 		return []byte(s), nil
 	case ApiTokenScopeTemplatesRead:
 		return []byte(s), nil
@@ -352,6 +356,9 @@ func (s *ApiTokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case ApiTokenScopeEnrollmentsRead:
 		*s = ApiTokenScopeEnrollmentsRead
+		return nil
+	case ApiTokenScopeMessagesRead:
+		*s = ApiTokenScopeMessagesRead
 		return nil
 	case ApiTokenScopeTemplatesRead:
 		*s = ApiTokenScopeTemplatesRead
@@ -18426,10 +18433,10 @@ type EventTriggerInput struct {
 	Filter OptEventFilterInput `json:"filter"`
 	// Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a rule's
 	// enroll action; omitted is `once`.
-	EntryPolicy OptEventTriggerInputEntryPolicy `json:"entryPolicy"`
+	EntryPolicy OptEntryPolicy `json:"entryPolicy"`
 	// Under `again`, the least time in hours from the beginning of a contact's previous enrollment to the
 	// next, at least one; omitted is one.
-	CooldownHours OptInt32 `json:"cooldownHours"`
+	CooldownHours OptEntryCooldownHours `json:"cooldownHours"`
 	// The Enrollment key (ADR 0165): the name of a property of the triggering Event, such as `order_id`,
 	// by whose value a contact may have several active enrollments at once, one per value; a property
 	// name, checked for form only, and trimmed. Omitted or blank, a contact has one active enrollment.
@@ -18452,12 +18459,12 @@ func (s *EventTriggerInput) GetFilter() OptEventFilterInput {
 }
 
 // GetEntryPolicy returns the value of EntryPolicy.
-func (s *EventTriggerInput) GetEntryPolicy() OptEventTriggerInputEntryPolicy {
+func (s *EventTriggerInput) GetEntryPolicy() OptEntryPolicy {
 	return s.EntryPolicy
 }
 
 // GetCooldownHours returns the value of CooldownHours.
-func (s *EventTriggerInput) GetCooldownHours() OptInt32 {
+func (s *EventTriggerInput) GetCooldownHours() OptEntryCooldownHours {
 	return s.CooldownHours
 }
 
@@ -18482,60 +18489,18 @@ func (s *EventTriggerInput) SetFilter(val OptEventFilterInput) {
 }
 
 // SetEntryPolicy sets the value of EntryPolicy.
-func (s *EventTriggerInput) SetEntryPolicy(val OptEventTriggerInputEntryPolicy) {
+func (s *EventTriggerInput) SetEntryPolicy(val OptEntryPolicy) {
 	s.EntryPolicy = val
 }
 
 // SetCooldownHours sets the value of CooldownHours.
-func (s *EventTriggerInput) SetCooldownHours(val OptInt32) {
+func (s *EventTriggerInput) SetCooldownHours(val OptEntryCooldownHours) {
 	s.CooldownHours = val
 }
 
 // SetEnrollmentKey sets the value of EnrollmentKey.
 func (s *EventTriggerInput) SetEnrollmentKey(val OptString) {
 	s.EnrollmentKey = val
-}
-
-// Merged schema.
-type EventTriggerInputEntryPolicy string
-
-const (
-	EventTriggerInputEntryPolicyOnce  EventTriggerInputEntryPolicy = "once"
-	EventTriggerInputEntryPolicyAgain EventTriggerInputEntryPolicy = "again"
-)
-
-// AllValues returns all EventTriggerInputEntryPolicy values.
-func (EventTriggerInputEntryPolicy) AllValues() []EventTriggerInputEntryPolicy {
-	return []EventTriggerInputEntryPolicy{
-		EventTriggerInputEntryPolicyOnce,
-		EventTriggerInputEntryPolicyAgain,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EventTriggerInputEntryPolicy) MarshalText() ([]byte, error) {
-	switch s {
-	case EventTriggerInputEntryPolicyOnce:
-		return []byte(s), nil
-	case EventTriggerInputEntryPolicyAgain:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EventTriggerInputEntryPolicy) UnmarshalText(data []byte) error {
-	switch EventTriggerInputEntryPolicy(data) {
-	case EventTriggerInputEntryPolicyOnce:
-		*s = EventTriggerInputEntryPolicyOnce
-		return nil
-	case EventTriggerInputEntryPolicyAgain:
-		*s = EventTriggerInputEntryPolicyAgain
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 type EventTriggerInputKind string
@@ -18604,6 +18569,48 @@ func (s *EventTriggerKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// One field of the request a problem is about (ADR 0222).
+// Ref: #/components/schemas/FieldProblem
+type FieldProblem struct {
+	// A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`,
+	// `/entries/1/name`; an empty string is the body itself.
+	Pointer string `json:"pointer"`
+	// Why the field is refused: one value of the error catalog.
+	Code ProblemCode `json:"code"`
+	// A human-readable explanation of this field's refusal.
+	Detail string `json:"detail"`
+}
+
+// GetPointer returns the value of Pointer.
+func (s *FieldProblem) GetPointer() string {
+	return s.Pointer
+}
+
+// GetCode returns the value of Code.
+func (s *FieldProblem) GetCode() ProblemCode {
+	return s.Code
+}
+
+// GetDetail returns the value of Detail.
+func (s *FieldProblem) GetDetail() string {
+	return s.Detail
+}
+
+// SetPointer sets the value of Pointer.
+func (s *FieldProblem) SetPointer(val string) {
+	s.Pointer = val
+}
+
+// SetCode sets the value of Code.
+func (s *FieldProblem) SetCode(val ProblemCode) {
+	s.Code = val
+}
+
+// SetDetail sets the value of Detail.
+func (s *FieldProblem) SetDetail(val string) {
+	s.Detail = val
 }
 
 // How reliably a reported figure describes a recipient's engagement.
@@ -18980,6 +18987,7 @@ const (
 	GrantableScopeAutomationsRead     GrantableScope = "automations:read"
 	GrantableScopeAutomationsWrite    GrantableScope = "automations:write"
 	GrantableScopeEnrollmentsRead     GrantableScope = "enrollments:read"
+	GrantableScopeMessagesRead        GrantableScope = "messages:read"
 	GrantableScopeTemplatesRead       GrantableScope = "templates:read"
 	GrantableScopeTemplatesWrite      GrantableScope = "templates:write"
 	GrantableScopeWebhooksRead        GrantableScope = "webhooks:read"
@@ -19009,6 +19017,7 @@ func (GrantableScope) AllValues() []GrantableScope {
 		GrantableScopeAutomationsRead,
 		GrantableScopeAutomationsWrite,
 		GrantableScopeEnrollmentsRead,
+		GrantableScopeMessagesRead,
 		GrantableScopeTemplatesRead,
 		GrantableScopeTemplatesWrite,
 		GrantableScopeWebhooksRead,
@@ -19052,6 +19061,8 @@ func (s GrantableScope) MarshalText() ([]byte, error) {
 	case GrantableScopeAutomationsWrite:
 		return []byte(s), nil
 	case GrantableScopeEnrollmentsRead:
+		return []byte(s), nil
+	case GrantableScopeMessagesRead:
 		return []byte(s), nil
 	case GrantableScopeTemplatesRead:
 		return []byte(s), nil
@@ -19122,6 +19133,9 @@ func (s *GrantableScope) UnmarshalText(data []byte) error {
 		return nil
 	case GrantableScopeEnrollmentsRead:
 		*s = GrantableScopeEnrollmentsRead
+		return nil
+	case GrantableScopeMessagesRead:
+		*s = GrantableScopeMessagesRead
 		return nil
 	case GrantableScopeTemplatesRead:
 		*s = GrantableScopeTemplatesRead
@@ -25373,6 +25387,71 @@ func (o OptAutomationPathInput) Ptr() *AutomationPathInput {
 	return &v
 }
 
+// NewOptAutomationReportPeriod returns new OptAutomationReportPeriod with value set to v.
+func NewOptAutomationReportPeriod(v AutomationReportPeriod) OptAutomationReportPeriod {
+	return OptAutomationReportPeriod{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAutomationReportPeriod is optional AutomationReportPeriod.
+type OptAutomationReportPeriod struct {
+	Value AutomationReportPeriod
+	Set   bool
+}
+
+// IsSet returns true if OptAutomationReportPeriod was set.
+func (o OptAutomationReportPeriod) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAutomationReportPeriod) Reset() {
+	var v AutomationReportPeriod
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAutomationReportPeriod) SetTo(v AutomationReportPeriod) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAutomationReportPeriod) Get() (v AutomationReportPeriod, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAutomationReportPeriod) Or(d AutomationReportPeriod) AutomationReportPeriod {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAutomationReportPeriodFromPtr returns new OptAutomationReportPeriod with value set to *v.
+//
+// A nil v is not set.
+func NewOptAutomationReportPeriodFromPtr(v *AutomationReportPeriod) OptAutomationReportPeriod {
+	if v == nil {
+		return OptAutomationReportPeriod{}
+	}
+	return NewOptAutomationReportPeriod(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAutomationReportPeriod) Ptr() *AutomationReportPeriod {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptAutomationTriggerInput returns new OptAutomationTriggerInput with value set to v.
 func NewOptAutomationTriggerInput(v AutomationTriggerInput) OptAutomationTriggerInput {
 	return OptAutomationTriggerInput{
@@ -26153,6 +26232,136 @@ func (o OptEntityId) Ptr() *EntityId {
 	return &v
 }
 
+// NewOptEntryCooldownHours returns new OptEntryCooldownHours with value set to v.
+func NewOptEntryCooldownHours(v EntryCooldownHours) OptEntryCooldownHours {
+	return OptEntryCooldownHours{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEntryCooldownHours is optional EntryCooldownHours.
+type OptEntryCooldownHours struct {
+	Value EntryCooldownHours
+	Set   bool
+}
+
+// IsSet returns true if OptEntryCooldownHours was set.
+func (o OptEntryCooldownHours) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEntryCooldownHours) Reset() {
+	var v EntryCooldownHours
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEntryCooldownHours) SetTo(v EntryCooldownHours) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEntryCooldownHours) Get() (v EntryCooldownHours, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEntryCooldownHours) Or(d EntryCooldownHours) EntryCooldownHours {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEntryCooldownHoursFromPtr returns new OptEntryCooldownHours with value set to *v.
+//
+// A nil v is not set.
+func NewOptEntryCooldownHoursFromPtr(v *EntryCooldownHours) OptEntryCooldownHours {
+	if v == nil {
+		return OptEntryCooldownHours{}
+	}
+	return NewOptEntryCooldownHours(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEntryCooldownHours) Ptr() *EntryCooldownHours {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptEntryPolicy returns new OptEntryPolicy with value set to v.
+func NewOptEntryPolicy(v EntryPolicy) OptEntryPolicy {
+	return OptEntryPolicy{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEntryPolicy is optional EntryPolicy.
+type OptEntryPolicy struct {
+	Value EntryPolicy
+	Set   bool
+}
+
+// IsSet returns true if OptEntryPolicy was set.
+func (o OptEntryPolicy) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEntryPolicy) Reset() {
+	var v EntryPolicy
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEntryPolicy) SetTo(v EntryPolicy) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEntryPolicy) Get() (v EntryPolicy, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEntryPolicy) Or(d EntryPolicy) EntryPolicy {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEntryPolicyFromPtr returns new OptEntryPolicy with value set to *v.
+//
+// A nil v is not set.
+func NewOptEntryPolicyFromPtr(v *EntryPolicy) OptEntryPolicy {
+	if v == nil {
+		return OptEntryPolicy{}
+	}
+	return NewOptEntryPolicy(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEntryPolicy) Ptr() *EntryPolicy {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEventFilter returns new OptEventFilter with value set to v.
 func NewOptEventFilter(v EventFilter) OptEventFilter {
 	return OptEventFilter{
@@ -26276,71 +26485,6 @@ func NewOptEventFilterInputFromPtr(v *EventFilterInput) OptEventFilterInput {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptEventFilterInput) Ptr() *EventFilterInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptEventTriggerInputEntryPolicy returns new OptEventTriggerInputEntryPolicy with value set to v.
-func NewOptEventTriggerInputEntryPolicy(v EventTriggerInputEntryPolicy) OptEventTriggerInputEntryPolicy {
-	return OptEventTriggerInputEntryPolicy{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptEventTriggerInputEntryPolicy is optional EventTriggerInputEntryPolicy.
-type OptEventTriggerInputEntryPolicy struct {
-	Value EventTriggerInputEntryPolicy
-	Set   bool
-}
-
-// IsSet returns true if OptEventTriggerInputEntryPolicy was set.
-func (o OptEventTriggerInputEntryPolicy) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptEventTriggerInputEntryPolicy) Reset() {
-	var v EventTriggerInputEntryPolicy
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptEventTriggerInputEntryPolicy) SetTo(v EventTriggerInputEntryPolicy) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptEventTriggerInputEntryPolicy) Get() (v EventTriggerInputEntryPolicy, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptEventTriggerInputEntryPolicy) Or(d EventTriggerInputEntryPolicy) EventTriggerInputEntryPolicy {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptEventTriggerInputEntryPolicyFromPtr returns new OptEventTriggerInputEntryPolicy with value set to *v.
-//
-// A nil v is not set.
-func NewOptEventTriggerInputEntryPolicyFromPtr(v *EventTriggerInputEntryPolicy) OptEventTriggerInputEntryPolicy {
-	if v == nil {
-		return OptEventTriggerInputEntryPolicy{}
-	}
-	return NewOptEventTriggerInputEntryPolicy(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptEventTriggerInputEntryPolicy) Ptr() *EventTriggerInputEntryPolicy {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -26731,6 +26875,97 @@ func NewOptNameFromPtr(v *Name) OptName {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptName) Ptr() *Name {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilCountryCode returns new OptNilCountryCode with value set to v.
+func NewOptNilCountryCode(v CountryCode) OptNilCountryCode {
+	return OptNilCountryCode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilCountryCode is optional nullable CountryCode.
+type OptNilCountryCode struct {
+	Value CountryCode
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilCountryCode was set.
+func (o OptNilCountryCode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilCountryCode) Reset() {
+	var v CountryCode
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilCountryCode) SetTo(v CountryCode) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilCountryCode) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilCountryCode) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v CountryCode
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilCountryCode) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilCountryCode) Get() (v CountryCode, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilCountryCode) Or(d CountryCode) CountryCode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilCountryCodeFromPtr returns new OptNilCountryCode with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilCountryCode for a value omitted from the payload.
+func NewOptNilCountryCodeFromPtr(v *CountryCode) OptNilCountryCode {
+	if v == nil {
+		return OptNilCountryCode{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilCountryCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilCountryCode) Ptr() *CountryCode {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -27921,97 +28156,6 @@ func (o OptNilString) Ptr() *string {
 	return &v
 }
 
-// NewOptNilStringInt64 returns new OptNilStringInt64 with value set to v.
-func NewOptNilStringInt64(v int64) OptNilStringInt64 {
-	return OptNilStringInt64{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilStringInt64 is optional nullable int64.
-type OptNilStringInt64 struct {
-	Value int64
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilStringInt64 was set.
-func (o OptNilStringInt64) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilStringInt64) Reset() {
-	var v int64
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilStringInt64) SetTo(v int64) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilStringInt64) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilStringInt64) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v int64
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilStringInt64) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilStringInt64) Get() (v int64, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilStringInt64) Or(d int64) int64 {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilStringInt64FromPtr returns new OptNilStringInt64 with value set to *v.
-//
-// A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilStringInt64 for a value omitted from the payload.
-func NewOptNilStringInt64FromPtr(v *int64) OptNilStringInt64 {
-	if v == nil {
-		return OptNilStringInt64{
-			Set:  true,
-			Null: true,
-		}
-	}
-	return NewOptNilStringInt64(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilStringInt64) Ptr() *int64 {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptNilTimeZoneName returns new OptNilTimeZoneName with value set to v.
 func NewOptNilTimeZoneName(v TimeZoneName) OptNilTimeZoneName {
 	return OptNilTimeZoneName{
@@ -28378,71 +28522,6 @@ func (o OptPreviewText) Ptr() *PreviewText {
 	return &v
 }
 
-// NewOptProblemCode returns new OptProblemCode with value set to v.
-func NewOptProblemCode(v ProblemCode) OptProblemCode {
-	return OptProblemCode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemCode is optional ProblemCode.
-type OptProblemCode struct {
-	Value ProblemCode
-	Set   bool
-}
-
-// IsSet returns true if OptProblemCode was set.
-func (o OptProblemCode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemCode) Reset() {
-	var v ProblemCode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemCode) SetTo(v ProblemCode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemCode) Get() (v ProblemCode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemCode) Or(d ProblemCode) ProblemCode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemCodeFromPtr returns new OptProblemCode with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemCodeFromPtr(v *ProblemCode) OptProblemCode {
-	if v == nil {
-		return OptProblemCode{}
-	}
-	return NewOptProblemCode(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemCode) Ptr() *ProblemCode {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptProblemDebug returns new OptProblemDebug with value set to v.
 func NewOptProblemDebug(v ProblemDebug) OptProblemDebug {
 	return OptProblemDebug{
@@ -28501,71 +28580,6 @@ func NewOptProblemDebugFromPtr(v *ProblemDebug) OptProblemDebug {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptProblemDebug) Ptr() *ProblemDebug {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptProblemDetailsErrors returns new OptProblemDetailsErrors with value set to v.
-func NewOptProblemDetailsErrors(v ProblemDetailsErrors) OptProblemDetailsErrors {
-	return OptProblemDetailsErrors{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemDetailsErrors is optional ProblemDetailsErrors.
-type OptProblemDetailsErrors struct {
-	Value ProblemDetailsErrors
-	Set   bool
-}
-
-// IsSet returns true if OptProblemDetailsErrors was set.
-func (o OptProblemDetailsErrors) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemDetailsErrors) Reset() {
-	var v ProblemDetailsErrors
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemDetailsErrors) SetTo(v ProblemDetailsErrors) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemDetailsErrors) Get() (v ProblemDetailsErrors, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemDetailsErrors) Or(d ProblemDetailsErrors) ProblemDetailsErrors {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemDetailsErrorsFromPtr returns new OptProblemDetailsErrors with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemDetailsErrorsFromPtr(v *ProblemDetailsErrors) OptProblemDetailsErrors {
-	if v == nil {
-		return OptProblemDetailsErrors{}
-	}
-	return NewOptProblemDetailsErrors(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemDetailsErrors) Ptr() *ProblemDetailsErrors {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -28826,136 +28840,6 @@ func NewOptSiteAnalyticsRangeFromPtr(v *SiteAnalyticsRange) OptSiteAnalyticsRang
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteAnalyticsRange) Ptr() *SiteAnalyticsRange {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteAnalyticsRevenueRange returns new OptSiteAnalyticsRevenueRange with value set to v.
-func NewOptSiteAnalyticsRevenueRange(v SiteAnalyticsRevenueRange) OptSiteAnalyticsRevenueRange {
-	return OptSiteAnalyticsRevenueRange{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteAnalyticsRevenueRange is optional SiteAnalyticsRevenueRange.
-type OptSiteAnalyticsRevenueRange struct {
-	Value SiteAnalyticsRevenueRange
-	Set   bool
-}
-
-// IsSet returns true if OptSiteAnalyticsRevenueRange was set.
-func (o OptSiteAnalyticsRevenueRange) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteAnalyticsRevenueRange) Reset() {
-	var v SiteAnalyticsRevenueRange
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteAnalyticsRevenueRange) SetTo(v SiteAnalyticsRevenueRange) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteAnalyticsRevenueRange) Get() (v SiteAnalyticsRevenueRange, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteAnalyticsRevenueRange) Or(d SiteAnalyticsRevenueRange) SiteAnalyticsRevenueRange {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteAnalyticsRevenueRangeFromPtr returns new OptSiteAnalyticsRevenueRange with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteAnalyticsRevenueRangeFromPtr(v *SiteAnalyticsRevenueRange) OptSiteAnalyticsRevenueRange {
-	if v == nil {
-		return OptSiteAnalyticsRevenueRange{}
-	}
-	return NewOptSiteAnalyticsRevenueRange(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteAnalyticsRevenueRange) Ptr() *SiteAnalyticsRevenueRange {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteAutomationReportsGetPeriod returns new OptSiteAutomationReportsGetPeriod with value set to v.
-func NewOptSiteAutomationReportsGetPeriod(v SiteAutomationReportsGetPeriod) OptSiteAutomationReportsGetPeriod {
-	return OptSiteAutomationReportsGetPeriod{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteAutomationReportsGetPeriod is optional SiteAutomationReportsGetPeriod.
-type OptSiteAutomationReportsGetPeriod struct {
-	Value SiteAutomationReportsGetPeriod
-	Set   bool
-}
-
-// IsSet returns true if OptSiteAutomationReportsGetPeriod was set.
-func (o OptSiteAutomationReportsGetPeriod) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteAutomationReportsGetPeriod) Reset() {
-	var v SiteAutomationReportsGetPeriod
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteAutomationReportsGetPeriod) SetTo(v SiteAutomationReportsGetPeriod) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteAutomationReportsGetPeriod) Get() (v SiteAutomationReportsGetPeriod, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteAutomationReportsGetPeriod) Or(d SiteAutomationReportsGetPeriod) SiteAutomationReportsGetPeriod {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteAutomationReportsGetPeriodFromPtr returns new OptSiteAutomationReportsGetPeriod with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteAutomationReportsGetPeriodFromPtr(v *SiteAutomationReportsGetPeriod) OptSiteAutomationReportsGetPeriod {
-	if v == nil {
-		return OptSiteAutomationReportsGetPeriod{}
-	}
-	return NewOptSiteAutomationReportsGetPeriod(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteAutomationReportsGetPeriod) Ptr() *SiteAutomationReportsGetPeriod {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -31504,6 +31388,7 @@ const (
 	PersonalScopeAutomationsRead      PersonalScope = "automations:read"
 	PersonalScopeAutomationsWrite     PersonalScope = "automations:write"
 	PersonalScopeEnrollmentsRead      PersonalScope = "enrollments:read"
+	PersonalScopeMessagesRead         PersonalScope = "messages:read"
 	PersonalScopeTemplatesRead        PersonalScope = "templates:read"
 	PersonalScopeTemplatesWrite       PersonalScope = "templates:write"
 	PersonalScopeWebhooksRead         PersonalScope = "webhooks:read"
@@ -31542,6 +31427,7 @@ func (PersonalScope) AllValues() []PersonalScope {
 		PersonalScopeAutomationsRead,
 		PersonalScopeAutomationsWrite,
 		PersonalScopeEnrollmentsRead,
+		PersonalScopeMessagesRead,
 		PersonalScopeTemplatesRead,
 		PersonalScopeTemplatesWrite,
 		PersonalScopeWebhooksRead,
@@ -31594,6 +31480,8 @@ func (s PersonalScope) MarshalText() ([]byte, error) {
 	case PersonalScopeAutomationsWrite:
 		return []byte(s), nil
 	case PersonalScopeEnrollmentsRead:
+		return []byte(s), nil
+	case PersonalScopeMessagesRead:
 		return []byte(s), nil
 	case PersonalScopeTemplatesRead:
 		return []byte(s), nil
@@ -31682,6 +31570,9 @@ func (s *PersonalScope) UnmarshalText(data []byte) error {
 		return nil
 	case PersonalScopeEnrollmentsRead:
 		*s = PersonalScopeEnrollmentsRead
+		return nil
+	case PersonalScopeMessagesRead:
+		*s = PersonalScopeMessagesRead
 		return nil
 	case PersonalScopeTemplatesRead:
 		*s = PersonalScopeTemplatesRead
@@ -32262,17 +32153,43 @@ func (s *PresetResource) SetParamsSchema(val JsonObject) {
 
 type PreviewText string
 
-// A machine-readable reason a client branches on, beyond the HTTP status.
+// The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
+// status. Every problem carries one `code`, and so does each of its field errors. Within `v1` the
+// catalog only grows: a client treats a value it does not know as the generic code of the problem's
+// status.
 // Ref: #/components/schemas/ProblemCode
 type ProblemCode string
 
 const (
+	ProblemCodeInvalidRequest                  ProblemCode = "invalid_request"
+	ProblemCodeInvalidReference                ProblemCode = "invalid_reference"
+	ProblemCodeUnauthorized                    ProblemCode = "unauthorized"
+	ProblemCodeLicenseRequired                 ProblemCode = "license_required"
+	ProblemCodeForbidden                       ProblemCode = "forbidden"
+	ProblemCodeNotFound                        ProblemCode = "not_found"
+	ProblemCodeInvalidState                    ProblemCode = "invalid_state"
+	ProblemCodeAlreadyExists                   ProblemCode = "already_exists"
+	ProblemCodeArchived                        ProblemCode = "archived"
+	ProblemCodeInUse                           ProblemCode = "in_use"
+	ProblemCodeGone                            ProblemCode = "gone"
+	ProblemCodePayloadTooLarge                 ProblemCode = "payload_too_large"
+	ProblemCodeInputRequired                   ProblemCode = "input_required"
+	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
+	ProblemCodeInternalError                   ProblemCode = "internal_error"
+	ProblemCodeUnavailable                     ProblemCode = "unavailable"
+	ProblemCodeRequired                        ProblemCode = "required"
+	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
+	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
+	ProblemCodeUnknownProperty                 ProblemCode = "unknown_property"
 	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
 	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
 	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
 	ProblemCodePermissionRequired              ProblemCode = "permission_required"
 	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
 	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
+	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
+	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
+	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
@@ -32281,12 +32198,35 @@ const (
 // AllValues returns all ProblemCode values.
 func (ProblemCode) AllValues() []ProblemCode {
 	return []ProblemCode{
+		ProblemCodeInvalidRequest,
+		ProblemCodeInvalidReference,
+		ProblemCodeUnauthorized,
+		ProblemCodeLicenseRequired,
+		ProblemCodeForbidden,
+		ProblemCodeNotFound,
+		ProblemCodeInvalidState,
+		ProblemCodeAlreadyExists,
+		ProblemCodeArchived,
+		ProblemCodeInUse,
+		ProblemCodeGone,
+		ProblemCodePayloadTooLarge,
+		ProblemCodeInputRequired,
+		ProblemCodeRateLimited,
+		ProblemCodeInternalError,
+		ProblemCodeUnavailable,
+		ProblemCodeRequired,
+		ProblemCodeInvalidType,
+		ProblemCodeInvalidValue,
+		ProblemCodeUnknownProperty,
 		ProblemCodeSecondFactorRequired,
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
+		ProblemCodePreconditionRequired,
+		ProblemCodeIdempotencyKeyReused,
+		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
@@ -32296,6 +32236,46 @@ func (ProblemCode) AllValues() []ProblemCode {
 // MarshalText implements encoding.TextMarshaler.
 func (s ProblemCode) MarshalText() ([]byte, error) {
 	switch s {
+	case ProblemCodeInvalidRequest:
+		return []byte(s), nil
+	case ProblemCodeInvalidReference:
+		return []byte(s), nil
+	case ProblemCodeUnauthorized:
+		return []byte(s), nil
+	case ProblemCodeLicenseRequired:
+		return []byte(s), nil
+	case ProblemCodeForbidden:
+		return []byte(s), nil
+	case ProblemCodeNotFound:
+		return []byte(s), nil
+	case ProblemCodeInvalidState:
+		return []byte(s), nil
+	case ProblemCodeAlreadyExists:
+		return []byte(s), nil
+	case ProblemCodeArchived:
+		return []byte(s), nil
+	case ProblemCodeInUse:
+		return []byte(s), nil
+	case ProblemCodeGone:
+		return []byte(s), nil
+	case ProblemCodePayloadTooLarge:
+		return []byte(s), nil
+	case ProblemCodeInputRequired:
+		return []byte(s), nil
+	case ProblemCodeRateLimited:
+		return []byte(s), nil
+	case ProblemCodeInternalError:
+		return []byte(s), nil
+	case ProblemCodeUnavailable:
+		return []byte(s), nil
+	case ProblemCodeRequired:
+		return []byte(s), nil
+	case ProblemCodeInvalidType:
+		return []byte(s), nil
+	case ProblemCodeInvalidValue:
+		return []byte(s), nil
+	case ProblemCodeUnknownProperty:
+		return []byte(s), nil
 	case ProblemCodeSecondFactorRequired:
 		return []byte(s), nil
 	case ProblemCodeEmailVerificationRequired:
@@ -32307,6 +32287,12 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeMigrationsPending:
 		return []byte(s), nil
 	case ProblemCodeRevisionChanged:
+		return []byte(s), nil
+	case ProblemCodePreconditionRequired:
+		return []byte(s), nil
+	case ProblemCodeIdempotencyKeyReused:
+		return []byte(s), nil
+	case ProblemCodeIdempotencyKeyInUse:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
 		return []byte(s), nil
@@ -32322,6 +32308,66 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ProblemCode) UnmarshalText(data []byte) error {
 	switch ProblemCode(data) {
+	case ProblemCodeInvalidRequest:
+		*s = ProblemCodeInvalidRequest
+		return nil
+	case ProblemCodeInvalidReference:
+		*s = ProblemCodeInvalidReference
+		return nil
+	case ProblemCodeUnauthorized:
+		*s = ProblemCodeUnauthorized
+		return nil
+	case ProblemCodeLicenseRequired:
+		*s = ProblemCodeLicenseRequired
+		return nil
+	case ProblemCodeForbidden:
+		*s = ProblemCodeForbidden
+		return nil
+	case ProblemCodeNotFound:
+		*s = ProblemCodeNotFound
+		return nil
+	case ProblemCodeInvalidState:
+		*s = ProblemCodeInvalidState
+		return nil
+	case ProblemCodeAlreadyExists:
+		*s = ProblemCodeAlreadyExists
+		return nil
+	case ProblemCodeArchived:
+		*s = ProblemCodeArchived
+		return nil
+	case ProblemCodeInUse:
+		*s = ProblemCodeInUse
+		return nil
+	case ProblemCodeGone:
+		*s = ProblemCodeGone
+		return nil
+	case ProblemCodePayloadTooLarge:
+		*s = ProblemCodePayloadTooLarge
+		return nil
+	case ProblemCodeInputRequired:
+		*s = ProblemCodeInputRequired
+		return nil
+	case ProblemCodeRateLimited:
+		*s = ProblemCodeRateLimited
+		return nil
+	case ProblemCodeInternalError:
+		*s = ProblemCodeInternalError
+		return nil
+	case ProblemCodeUnavailable:
+		*s = ProblemCodeUnavailable
+		return nil
+	case ProblemCodeRequired:
+		*s = ProblemCodeRequired
+		return nil
+	case ProblemCodeInvalidType:
+		*s = ProblemCodeInvalidType
+		return nil
+	case ProblemCodeInvalidValue:
+		*s = ProblemCodeInvalidValue
+		return nil
+	case ProblemCodeUnknownProperty:
+		*s = ProblemCodeUnknownProperty
+		return nil
 	case ProblemCodeSecondFactorRequired:
 		*s = ProblemCodeSecondFactorRequired
 		return nil
@@ -32339,6 +32385,15 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
+		return nil
+	case ProblemCodePreconditionRequired:
+		*s = ProblemCodePreconditionRequired
+		return nil
+	case ProblemCodeIdempotencyKeyReused:
+		*s = ProblemCodeIdempotencyKeyReused
+		return nil
+	case ProblemCodeIdempotencyKeyInUse:
+		*s = ProblemCodeIdempotencyKeyInUse
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
@@ -32420,11 +32475,11 @@ func (s *ProblemDebug) SetPath(val string) {
 	s.Path = val
 }
 
-// RFC 7807 Problem Details.
+// RFC 9457 Problem Details.
 // Ref: #/components/schemas/ProblemDetails
 type ProblemDetails struct {
-	// Why the request was refused, when the client should act on it.
-	Code OptProblemCode `json:"code"`
+	// Why the request was refused: one value of the error catalog, on every problem.
+	Code ProblemCode `json:"code"`
 	// A URI reference that identifies the problem type.
 	Type OptString `json:"type"`
 	// A short, human-readable summary of the problem type.
@@ -32435,9 +32490,9 @@ type ProblemDetails struct {
 	Detail OptString `json:"detail"`
 	// A URI reference that identifies the specific occurrence.
 	Instance OptString `json:"instance"`
-	// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
-	// by dots and an array item's index in brackets (`entries[1].name`).
-	Errors OptProblemDetailsErrors `json:"errors"`
+	// Each field of the request body the problem is about, with why; empty or absent when the problem is
+	// about no field.
+	Errors []FieldProblem `json:"errors"`
 	// Form-level validation error.
 	Form OptString `json:"form"`
 	// Field validation errors.
@@ -32455,7 +32510,7 @@ type ProblemDetails struct {
 }
 
 // GetCode returns the value of Code.
-func (s *ProblemDetails) GetCode() OptProblemCode {
+func (s *ProblemDetails) GetCode() ProblemCode {
 	return s.Code
 }
 
@@ -32485,7 +32540,7 @@ func (s *ProblemDetails) GetInstance() OptString {
 }
 
 // GetErrors returns the value of Errors.
-func (s *ProblemDetails) GetErrors() OptProblemDetailsErrors {
+func (s *ProblemDetails) GetErrors() []FieldProblem {
 	return s.Errors
 }
 
@@ -32520,7 +32575,7 @@ func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
 }
 
 // SetCode sets the value of Code.
-func (s *ProblemDetails) SetCode(val OptProblemCode) {
+func (s *ProblemDetails) SetCode(val ProblemCode) {
 	s.Code = val
 }
 
@@ -32550,7 +32605,7 @@ func (s *ProblemDetails) SetInstance(val OptString) {
 }
 
 // SetErrors sets the value of Errors.
-func (s *ProblemDetails) SetErrors(val OptProblemDetailsErrors) {
+func (s *ProblemDetails) SetErrors(val []FieldProblem) {
 	s.Errors = val
 }
 
@@ -32582,19 +32637,6 @@ func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
 // SetWorkspaces sets the value of Workspaces.
 func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
-}
-
-// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
-// by dots and an array item's index in brackets (`entries[1].name`).
-type ProblemDetailsErrors map[string][]string
-
-func (s *ProblemDetailsErrors) init() ProblemDetailsErrors {
-	m := *s
-	if m == nil {
-		m = map[string][]string{}
-		*s = m
-	}
-	return m
 }
 
 // Field validation errors.
@@ -36261,9 +36303,9 @@ type SendingWindowDay struct {
 	// Whether the window opens on the day.
 	Open bool `json:"open"`
 	// The local time it opens.
-	Opens string `json:"opens"`
+	Opens LocalTime `json:"opens"`
 	// The local time it closes, after it opens; `00:00` is the end of the day.
-	Closes string `json:"closes"`
+	Closes LocalTime `json:"closes"`
 }
 
 // GetOpen returns the value of Open.
@@ -36272,12 +36314,12 @@ func (s *SendingWindowDay) GetOpen() bool {
 }
 
 // GetOpens returns the value of Opens.
-func (s *SendingWindowDay) GetOpens() string {
+func (s *SendingWindowDay) GetOpens() LocalTime {
 	return s.Opens
 }
 
 // GetCloses returns the value of Closes.
-func (s *SendingWindowDay) GetCloses() string {
+func (s *SendingWindowDay) GetCloses() LocalTime {
 	return s.Closes
 }
 
@@ -36287,12 +36329,12 @@ func (s *SendingWindowDay) SetOpen(val bool) {
 }
 
 // SetOpens sets the value of Opens.
-func (s *SendingWindowDay) SetOpens(val string) {
+func (s *SendingWindowDay) SetOpens(val LocalTime) {
 	s.Opens = val
 }
 
 // SetCloses sets the value of Closes.
-func (s *SendingWindowDay) SetCloses(val string) {
+func (s *SendingWindowDay) SetCloses(val LocalTime) {
 	s.Closes = val
 }
 
@@ -38855,55 +38897,6 @@ func (s *SiteAnalyticsRevenuePeriod) SetOtherCurrencyOrders(val []SiteOrdersInCu
 	s.OtherCurrencyOrders = val
 }
 
-// Merged schema.
-type SiteAnalyticsRevenueRange string
-
-const (
-	SiteAnalyticsRevenueRange7d  SiteAnalyticsRevenueRange = "7d"
-	SiteAnalyticsRevenueRange30d SiteAnalyticsRevenueRange = "30d"
-	SiteAnalyticsRevenueRange90d SiteAnalyticsRevenueRange = "90d"
-)
-
-// AllValues returns all SiteAnalyticsRevenueRange values.
-func (SiteAnalyticsRevenueRange) AllValues() []SiteAnalyticsRevenueRange {
-	return []SiteAnalyticsRevenueRange{
-		SiteAnalyticsRevenueRange7d,
-		SiteAnalyticsRevenueRange30d,
-		SiteAnalyticsRevenueRange90d,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteAnalyticsRevenueRange) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteAnalyticsRevenueRange7d:
-		return []byte(s), nil
-	case SiteAnalyticsRevenueRange30d:
-		return []byte(s), nil
-	case SiteAnalyticsRevenueRange90d:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteAnalyticsRevenueRange) UnmarshalText(data []byte) error {
-	switch SiteAnalyticsRevenueRange(data) {
-	case SiteAnalyticsRevenueRange7d:
-		*s = SiteAnalyticsRevenueRange7d
-		return nil
-	case SiteAnalyticsRevenueRange30d:
-		*s = SiteAnalyticsRevenueRange30d
-		return nil
-	case SiteAnalyticsRevenueRange90d:
-		*s = SiteAnalyticsRevenueRange90d
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // The texts sent in one period of Report days. Delivered and undelivered are the final delivery stamps
 // of those texts; SMS has no opens, bounces or complaints.
 // Ref: #/components/schemas/SiteAnalyticsSmsPeriod
@@ -40719,62 +40712,6 @@ func (s *SiteAuthSigninStartFound) SetSetCookie(val string) {
 
 // SiteAuthUndoEmailChangeOK is response for SiteAuthUndoEmailChange operation.
 type SiteAuthUndoEmailChangeOK struct{}
-
-// Merged schema.
-type SiteAutomationReportsGetPeriod string
-
-const (
-	SiteAutomationReportsGetPeriod7d  SiteAutomationReportsGetPeriod = "7d"
-	SiteAutomationReportsGetPeriod14d SiteAutomationReportsGetPeriod = "14d"
-	SiteAutomationReportsGetPeriod30d SiteAutomationReportsGetPeriod = "30d"
-	SiteAutomationReportsGetPeriod90d SiteAutomationReportsGetPeriod = "90d"
-)
-
-// AllValues returns all SiteAutomationReportsGetPeriod values.
-func (SiteAutomationReportsGetPeriod) AllValues() []SiteAutomationReportsGetPeriod {
-	return []SiteAutomationReportsGetPeriod{
-		SiteAutomationReportsGetPeriod7d,
-		SiteAutomationReportsGetPeriod14d,
-		SiteAutomationReportsGetPeriod30d,
-		SiteAutomationReportsGetPeriod90d,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteAutomationReportsGetPeriod) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteAutomationReportsGetPeriod7d:
-		return []byte(s), nil
-	case SiteAutomationReportsGetPeriod14d:
-		return []byte(s), nil
-	case SiteAutomationReportsGetPeriod30d:
-		return []byte(s), nil
-	case SiteAutomationReportsGetPeriod90d:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteAutomationReportsGetPeriod) UnmarshalText(data []byte) error {
-	switch SiteAutomationReportsGetPeriod(data) {
-	case SiteAutomationReportsGetPeriod7d:
-		*s = SiteAutomationReportsGetPeriod7d
-		return nil
-	case SiteAutomationReportsGetPeriod14d:
-		*s = SiteAutomationReportsGetPeriod14d
-		return nil
-	case SiteAutomationReportsGetPeriod30d:
-		*s = SiteAutomationReportsGetPeriod30d
-		return nil
-	case SiteAutomationReportsGetPeriod90d:
-		*s = SiteAutomationReportsGetPeriod90d
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
 
 // Automation resource used by the site UI.
 // Ref: #/components/schemas/SiteAutomationResource
@@ -43529,9 +43466,9 @@ type SiteCreateContactInput struct {
 	// Last name.
 	LastName OptString `json:"lastName"`
 	// IANA time zone identifier.
-	TimeZone OptNilString `json:"timeZone"`
+	TimeZone OptNilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
-	Country OptNilString `json:"country"`
+	Country OptNilCountryCode `json:"country"`
 	// BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`).
 	Locale OptString `json:"locale"`
 	// Date of birth.
@@ -43566,12 +43503,12 @@ func (s *SiteCreateContactInput) GetLastName() OptString {
 }
 
 // GetTimeZone returns the value of TimeZone.
-func (s *SiteCreateContactInput) GetTimeZone() OptNilString {
+func (s *SiteCreateContactInput) GetTimeZone() OptNilTimeZoneName {
 	return s.TimeZone
 }
 
 // GetCountry returns the value of Country.
-func (s *SiteCreateContactInput) GetCountry() OptNilString {
+func (s *SiteCreateContactInput) GetCountry() OptNilCountryCode {
 	return s.Country
 }
 
@@ -43621,12 +43558,12 @@ func (s *SiteCreateContactInput) SetLastName(val OptString) {
 }
 
 // SetTimeZone sets the value of TimeZone.
-func (s *SiteCreateContactInput) SetTimeZone(val OptNilString) {
+func (s *SiteCreateContactInput) SetTimeZone(val OptNilTimeZoneName) {
 	s.TimeZone = val
 }
 
 // SetCountry sets the value of Country.
-func (s *SiteCreateContactInput) SetCountry(val OptNilString) {
+func (s *SiteCreateContactInput) SetCountry(val OptNilCountryCode) {
 	s.Country = val
 }
 
@@ -43952,7 +43889,7 @@ func (s *SiteCreatePersonalTokenResponse) SetResource(val SitePersonalTokenResou
 // Ref: #/components/schemas/SiteCreateRuleInput
 type SiteCreateRuleInput struct {
 	// Rule name.
-	Name OptString `json:"name"`
+	Name OptName `json:"name"`
 	// The Event actions that make the Rule fire; at least one.
 	TriggerEvents []string `json:"triggerEvents"`
 	// The Contact must match this condition for the Rule to fire; an empty group matches every Contact,
@@ -43964,7 +43901,7 @@ type SiteCreateRuleInput struct {
 }
 
 // GetName returns the value of Name.
-func (s *SiteCreateRuleInput) GetName() OptString {
+func (s *SiteCreateRuleInput) GetName() OptName {
 	return s.Name
 }
 
@@ -43984,7 +43921,7 @@ func (s *SiteCreateRuleInput) GetActions() []SiteRuleActionInput {
 }
 
 // SetName sets the value of Name.
-func (s *SiteCreateRuleInput) SetName(val OptString) {
+func (s *SiteCreateRuleInput) SetName(val OptName) {
 	s.Name = val
 }
 
@@ -51094,7 +51031,7 @@ type SiteRuleActionInput struct {
 	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
 	Tag OptString `json:"tag"`
 	// Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen.
-	AutomationId OptNilStringInt64 `json:"automationId"`
+	AutomationId OptNilEntityId `json:"automationId"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID OptString `json:"id"`
@@ -51126,7 +51063,7 @@ func (s *SiteRuleActionInput) GetTag() OptString {
 }
 
 // GetAutomationId returns the value of AutomationId.
-func (s *SiteRuleActionInput) GetAutomationId() OptNilStringInt64 {
+func (s *SiteRuleActionInput) GetAutomationId() OptNilEntityId {
 	return s.AutomationId
 }
 
@@ -51176,7 +51113,7 @@ func (s *SiteRuleActionInput) SetTag(val OptString) {
 }
 
 // SetAutomationId sets the value of AutomationId.
-func (s *SiteRuleActionInput) SetAutomationId(val OptNilStringInt64) {
+func (s *SiteRuleActionInput) SetAutomationId(val OptNilEntityId) {
 	s.AutomationId = val
 }
 

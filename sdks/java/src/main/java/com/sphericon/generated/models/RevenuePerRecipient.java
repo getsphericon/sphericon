@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -68,10 +70,10 @@ public class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, P
     }
     /**
      * Gets the creditClosesAt property value. When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked.
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getCreditClosesAt() {
+    public Timestamp getCreditClosesAt() {
         return this.backingStore.get("creditClosesAt");
     }
     /**
@@ -82,18 +84,18 @@ public class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, P
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("amount", (n) -> { this.setAmount(n.getLongValue()); });
-        deserializerMap.put("creditClosesAt", (n) -> { this.setCreditClosesAt(n.getStringValue()); });
-        deserializerMap.put("reportingCurrency", (n) -> { this.setReportingCurrency(n.getStringValue()); });
+        deserializerMap.put("creditClosesAt", (n) -> { this.setCreditClosesAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("reportingCurrency", (n) -> { this.setReportingCurrency(n.getObjectValue(CurrencyCode::createFromDiscriminatorValue)); });
         deserializerMap.put("trackedMessages", (n) -> { this.setTrackedMessages(n.getIntegerValue()); });
-        deserializerMap.put("value", (n) -> { this.setValue(n.getDoubleValue()); });
+        deserializerMap.put("value", (n) -> { this.setValue(n.getObjectValue(RevenuePerRecipientValue::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
      * Gets the reportingCurrency property value. The Reporting currency, null until the first order or an owner or admin sets it
-     * @return a {@link String}
+     * @return a {@link CurrencyCode}
      */
     @jakarta.annotation.Nullable
-    public String getReportingCurrency() {
+    public CurrencyCode getReportingCurrency() {
         return this.backingStore.get("reportingCurrency");
     }
     /**
@@ -106,10 +108,10 @@ public class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, P
     }
     /**
      * Gets the value property value. `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message
-     * @return a {@link Double}
+     * @return a {@link RevenuePerRecipientValue}
      */
     @jakarta.annotation.Nullable
-    public Double getValue() {
+    public RevenuePerRecipientValue getValue() {
         return this.backingStore.get("value");
     }
     /**
@@ -119,10 +121,10 @@ public class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, P
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeLongValue("amount", this.getAmount());
-        writer.writeStringValue("creditClosesAt", this.getCreditClosesAt());
-        writer.writeStringValue("reportingCurrency", this.getReportingCurrency());
+        writer.writeObjectValue("creditClosesAt", this.getCreditClosesAt());
+        writer.writeObjectValue("reportingCurrency", this.getReportingCurrency());
         writer.writeIntegerValue("trackedMessages", this.getTrackedMessages());
-        writer.writeDoubleValue("value", this.getValue());
+        writer.writeObjectValue("value", this.getValue());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -151,14 +153,14 @@ public class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, P
      * Sets the creditClosesAt property value. When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked.
      * @param value Value to set for the creditClosesAt property.
      */
-    public void setCreditClosesAt(@jakarta.annotation.Nullable final String value) {
+    public void setCreditClosesAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("creditClosesAt", value);
     }
     /**
      * Sets the reportingCurrency property value. The Reporting currency, null until the first order or an owner or admin sets it
      * @param value Value to set for the reportingCurrency property.
      */
-    public void setReportingCurrency(@jakarta.annotation.Nullable final String value) {
+    public void setReportingCurrency(@jakarta.annotation.Nullable final CurrencyCode value) {
         this.backingStore.set("reportingCurrency", value);
     }
     /**
@@ -172,7 +174,109 @@ public class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, P
      * Sets the value property value. `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message
      * @param value Value to set for the value property.
      */
-    public void setValue(@jakarta.annotation.Nullable final Double value) {
+    public void setValue(@jakarta.annotation.Nullable final RevenuePerRecipientValue value) {
         this.backingStore.set("value", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link Double}, {@link RevenuePerRecipientValueMember1}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class RevenuePerRecipientValue implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link RevenuePerRecipientValue} and sets the default values.
+         */
+        public RevenuePerRecipientValue() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link RevenuePerRecipientValue}
+         */
+        @jakarta.annotation.Nonnull
+        public static RevenuePerRecipientValue createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final RevenuePerRecipientValue result = new RevenuePerRecipientValue();
+            if (parseNode.getDoubleValue() != null) {
+                result.setDouble(parseNode.getDoubleValue());
+            } else {
+                result.setRevenuePerRecipientValueMember1(new RevenuePerRecipientValueMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the double property value. Composed type representation for type {@link Double}
+         * @return a {@link Double}
+         */
+        @jakarta.annotation.Nullable
+        public Double getDouble() {
+            return this.backingStore.get("double");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getRevenuePerRecipientValueMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getRevenuePerRecipientValueMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the RevenuePerRecipient_valueMember1 property value. Composed type representation for type {@link RevenuePerRecipientValueMember1}
+         * @return a {@link RevenuePerRecipientValueMember1}
+         */
+        @jakarta.annotation.Nullable
+        public RevenuePerRecipientValueMember1 getRevenuePerRecipientValueMember1() {
+            return this.backingStore.get("revenuePerRecipientValueMember1");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getDouble() != null) {
+                writer.writeDoubleValue(null, this.getDouble());
+            } else {
+                writer.writeObjectValue(null, this.getRevenuePerRecipientValueMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the double property value. Composed type representation for type {@link Double}
+         * @param value Value to set for the double property.
+         */
+        public void setDouble(@jakarta.annotation.Nullable final Double value) {
+            this.backingStore.set("double", value);
+        }
+        /**
+         * Sets the RevenuePerRecipient_valueMember1 property value. Composed type representation for type {@link RevenuePerRecipientValueMember1}
+         * @param value Value to set for the RevenuePerRecipient_valueMember1 property.
+         */
+        public void setRevenuePerRecipientValueMember1(@jakarta.annotation.Nullable final RevenuePerRecipientValueMember1 value) {
+            this.backingStore.set("revenuePerRecipientValueMember1", value);
+        }
     }
 }

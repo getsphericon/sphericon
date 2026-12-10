@@ -25,7 +25,7 @@ func TestSiteBroadcastsCreateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
 		SegmentId: siteapi.NewOptEntityId(idStr(fixtures.SegmentArchivedID)),
 	}, workspaceID)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:          "retired",
@@ -33,7 +33,7 @@ func TestSiteBroadcastsCreateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 		IntegrationId: siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationAcmeArchivedID)),
 		SegmentId:     siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, workspaceID)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	stored := env.DB.Broadcast.Query().Where(broadcast.Name("retired")).IDsX(ctx)
 	assert.Empty(t, stored, "a refused create stores nothing")
@@ -51,13 +51,13 @@ func TestSiteBroadcastsUpdateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(params.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.SegmentId = siteapi.NewNilEntityId(idStr(fixtures.SegmentArchivedID))
 	}), params)
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, problem.Errors.Or(nil), "segmentId", "the refusal is placed on segmentId")
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/segmentId", "the refusal is placed on segmentId")
 
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(params.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.IntegrationId = siteapi.NewNilEntityId(idStr(fixtures.IntegrationAcmeArchivedID))
 	}), params)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, before.SegmentID, after.SegmentID, "a refused update changes nothing")

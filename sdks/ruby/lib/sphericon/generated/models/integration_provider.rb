@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Concrete sending provider
+      # Concrete provider
       IntegrationProvider = {
         Smtp: "smtp",
         Ses: "ses",

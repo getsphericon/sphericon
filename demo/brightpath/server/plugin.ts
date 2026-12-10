@@ -8,7 +8,7 @@ import { requiredEnv } from './env.ts'
 
 // Runs the site's Hono server inside the Vite dev server, so the one `demo` daemon serves
 // both and the browser reaches it on its own origin. The daemon exports SPHERICON_DEMO_API_URL (the
-// external API at https://api.<app host>) and SPHERICON_DEMO_API_TOKEN (the "Demo site" token), and sets
+// external API's v1 at https://api.<app host>/v1) and SPHERICON_DEMO_API_TOKEN (the "Demo site" token), and sets
 // NODE_USE_SYSTEM_CA so Node trusts the certificate `caddy trust` installed.
 export function siteServer(): Plugin {
   return {

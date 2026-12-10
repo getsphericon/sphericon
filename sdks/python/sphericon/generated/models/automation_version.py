@@ -8,7 +8,6 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .automation_path import AutomationPath
     from .automation_trigger import AutomationTrigger
-    from .automation_version_goal_event import AutomationVersion_goalEvent
     from .event_matcher import EventMatcher
 
 @dataclass
@@ -24,7 +23,7 @@ class AutomationVersion(AdditionalDataHolder, BackedModel, Parsable):
     # The Event matchers that end an active enrollment early, as exited. Only an Event thatoccurred once the enrollment began counts; machine opens and clicks never do.
     exit_events: Optional[list[EventMatcher]] = None
     # The Event matcher that ends an active enrollment as goal_reached; an Event that matches it andan exit reaches the goal. Null when there is none.
-    goal_event: Optional[AutomationVersion_goalEvent] = None
+    goal_event: Optional[EventMatcher] = None
     # 1 for the first version, plus one per version after it
     number: Optional[int] = None
     # The version's Steps: its root path
@@ -50,17 +49,15 @@ class AutomationVersion(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .automation_path import AutomationPath
         from .automation_trigger import AutomationTrigger
-        from .automation_version_goal_event import AutomationVersion_goalEvent
         from .event_matcher import EventMatcher
 
         from .automation_path import AutomationPath
         from .automation_trigger import AutomationTrigger
-        from .automation_version_goal_event import AutomationVersion_goalEvent
         from .event_matcher import EventMatcher
 
         fields: dict[str, Callable[[Any], None]] = {
             "exitEvents": lambda n : setattr(self, 'exit_events', n.get_collection_of_object_values(EventMatcher)),
-            "goalEvent": lambda n : setattr(self, 'goal_event', n.get_object_value(AutomationVersion_goalEvent)),
+            "goalEvent": lambda n : setattr(self, 'goal_event', n.get_object_value(EventMatcher)),
             "number": lambda n : setattr(self, 'number', n.get_int_value()),
             "steps": lambda n : setattr(self, 'steps', n.get_object_value(AutomationPath)),
             "trigger": lambda n : setattr(self, 'trigger', n.get_object_value(AutomationTrigger)),

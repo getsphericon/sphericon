@@ -50,17 +50,17 @@ class IssueTelegramStartLinkInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getStringValue()),
+            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
      * Gets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getIntegrationId(): ?string {
+    public function getIntegrationId(): ?EntityId {
         $val = $this->getBackingStore()->get('integrationId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'integrationId'");
@@ -71,7 +71,7 @@ class IssueTelegramStartLinkInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('integrationId', $this->getIntegrationId());
+        $writer->writeObjectValue('integrationId', $this->getIntegrationId());
     }
 
     /**
@@ -84,9 +84,9 @@ class IssueTelegramStartLinkInput implements BackedModel, Parsable
 
     /**
      * Sets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
-     * @param string|null $value Value to set for the integrationId property.
+     * @param EntityId|null $value Value to set for the integrationId property.
     */
-    public function setIntegrationId(?string $value): void {
+    public function setIntegrationId(?EntityId $value): void {
         $this->getBackingStore()->set('integrationId', $value);
     }
 

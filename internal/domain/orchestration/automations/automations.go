@@ -65,7 +65,7 @@ var (
 	ErrNotFound = validation.NotFound("automations: automation not found", i18n.ErrorsAutomationNotFound)
 	// ErrArchived: the Automation is archived, and an archived Automation is read-only until it is
 	// unarchived (ADR 0100): no edit, Publish, Revert or Deactivate.
-	ErrArchived = validation.Conflict("automations: automation is archived", i18n.ErrorsAutomationArchived)
+	ErrArchived = validation.Conflict("automations: automation is archived", i18n.ErrorsAutomationArchived).Coded(validation.CodeArchived)
 	// ErrEnrollmentNotFound: no such Enrollment of the Automation in this Workspace.
 	ErrEnrollmentNotFound = validation.NotFound("automations: enrollment not found", i18n.ErrorsEnrollmentNotFound)
 	// ErrInvalidStep: a step has an unknown type, a negative wait, or a tag step

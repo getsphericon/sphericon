@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
+	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
@@ -100,6 +101,8 @@ type Deps struct {
 	Users     *users.Module
 	// SecondFactor reminds the Users whose Two-factor grace ends soon (ADR 0020).
 	SecondFactor *secondfactors.Module
+	// Idempotency prunes the Idempotency-Keys of the external API past their lifetime (ADR 0222).
+	Idempotency *idempotencykeys.Module
 	// Passkeys prunes the spent challenges of the Passkey ceremonies (ADR 0051).
 	Passkeys *passkeys.Module
 	Orders   *orderrecording.UseCase
@@ -389,6 +392,8 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled(dailyUTC(4), NewPruneWorker[PruneUnverifiedUsersArgs](deps)),
 		// Delete Captured messages past the Test inbox's retention window (ADR 0058).
 		scheduled(dailyUTC(6), NewPruneWorker[PruneCapturedMessagesArgs](deps)),
+		// Delete the Idempotency-Keys past their 24 hours (ADR 0222).
+		scheduled(dailyUTC(5), NewPruneWorker[PruneIdempotencyKeysArgs](deps)),
 		// Delete spent Passkey challenges (ADR 0051).
 		scheduled(dailyUTC(5), NewPruneWorker[PrunePasskeyChallengesArgs](deps)),
 		// Delete the lapsed and used Start tokens (ADR 0076).

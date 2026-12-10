@@ -35,16 +35,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The fromName property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? FromName
+        public global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName? FromName
         {
-            get { return BackingStore?.Get<string?>("fromName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName?>("fromName"); }
             set { BackingStore?.Set("fromName", value); }
         }
 #nullable restore
 #else
-        public string FromName
+        public global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName FromName
         {
-            get { return BackingStore?.Get<string>("fromName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName>("fromName"); }
             set { BackingStore?.Set("fromName", value); }
         }
 #endif
@@ -73,16 +73,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The password property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Password
+        public global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password? Password
         {
-            get { return BackingStore?.Get<string?>("password"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password?>("password"); }
             set { BackingStore?.Set("password", value); }
         }
 #nullable restore
 #else
-        public string Password
+        public global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password Password
         {
-            get { return BackingStore?.Get<string>("password"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password>("password"); }
             set { BackingStore?.Set("password", value); }
         }
 #endif
@@ -95,16 +95,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The username property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Username
+        public global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username? Username
         {
-            get { return BackingStore?.Get<string?>("username"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username?>("username"); }
             set { BackingStore?.Set("username", value); }
         }
 #nullable restore
 #else
-        public string Username
+        public global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username Username
         {
-            get { return BackingStore?.Get<string>("username"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username>("username"); }
             set { BackingStore?.Set("username", value); }
         }
 #endif
@@ -134,12 +134,12 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "from", n => { From = n.GetStringValue(); } },
-                { "fromName", n => { FromName = n.GetStringValue(); } },
+                { "fromName", n => { FromName = n.GetObjectValue<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName>(global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName.CreateFromDiscriminatorValue); } },
                 { "host", n => { Host = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.SmtpConfigInput_kind>(); } },
-                { "password", n => { Password = n.GetStringValue(); } },
+                { "password", n => { Password = n.GetObjectValue<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password>(global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password.CreateFromDiscriminatorValue); } },
                 { "port", n => { Port = n.GetIntValue(); } },
-                { "username", n => { Username = n.GetStringValue(); } },
+                { "username", n => { Username = n.GetObjectValue<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username>(global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -150,12 +150,291 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("from", From);
-            writer.WriteStringValue("fromName", FromName);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName>("fromName", FromName);
             writer.WriteStringValue("host", Host);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SmtpConfigInput_kind>("kind", Kind);
-            writer.WriteStringValue("password", Password);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password>("password", Password);
             writer.WriteIntValue("port", Port);
-            writer.WriteStringValue("username", Username);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username>("username", Username);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.SmtpConfigInput_fromNameMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class SmtpConfigInput_fromName : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmtpConfigInput_fromNameMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.SmtpConfigInput_fromNameMember1? SmtpConfigInputFromNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput_fromNameMember1?>("SmtpConfigInput_fromNameMember1"); }
+                set { BackingStore?.Set("SmtpConfigInput_fromNameMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.SmtpConfigInput_fromNameMember1 SmtpConfigInputFromNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput_fromNameMember1>("SmtpConfigInput_fromNameMember1"); }
+                set { BackingStore?.Set("SmtpConfigInput_fromNameMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName"/> and sets the default values.
+            /// </summary>
+            public SmtpConfigInput_fromName()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_fromName();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.SmtpConfigInputFromNameMember1 = new global::Sphericon.Generated.Models.SmtpConfigInput_fromNameMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(SmtpConfigInputFromNameMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(SmtpConfigInputFromNameMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfigInput_fromNameMember1>(null, SmtpConfigInputFromNameMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.SmtpConfigInput_passwordMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class SmtpConfigInput_password : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmtpConfigInput_passwordMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.SmtpConfigInput_passwordMember1? SmtpConfigInputPasswordMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput_passwordMember1?>("SmtpConfigInput_passwordMember1"); }
+                set { BackingStore?.Set("SmtpConfigInput_passwordMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.SmtpConfigInput_passwordMember1 SmtpConfigInputPasswordMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput_passwordMember1>("SmtpConfigInput_passwordMember1"); }
+                set { BackingStore?.Set("SmtpConfigInput_passwordMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password"/> and sets the default values.
+            /// </summary>
+            public SmtpConfigInput_password()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_password();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.SmtpConfigInputPasswordMember1 = new global::Sphericon.Generated.Models.SmtpConfigInput_passwordMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(SmtpConfigInputPasswordMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(SmtpConfigInputPasswordMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfigInput_passwordMember1>(null, SmtpConfigInputPasswordMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.SmtpConfigInput_usernameMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class SmtpConfigInput_username : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmtpConfigInput_usernameMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.SmtpConfigInput_usernameMember1? SmtpConfigInputUsernameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput_usernameMember1?>("SmtpConfigInput_usernameMember1"); }
+                set { BackingStore?.Set("SmtpConfigInput_usernameMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.SmtpConfigInput_usernameMember1 SmtpConfigInputUsernameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput_usernameMember1>("SmtpConfigInput_usernameMember1"); }
+                set { BackingStore?.Set("SmtpConfigInput_usernameMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username"/> and sets the default values.
+            /// </summary>
+            public SmtpConfigInput_username()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.SmtpConfigInput.SmtpConfigInput_username();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.SmtpConfigInputUsernameMember1 = new global::Sphericon.Generated.Models.SmtpConfigInput_usernameMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(SmtpConfigInputUsernameMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(SmtpConfigInputUsernameMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfigInput_usernameMember1>(null, SmtpConfigInputUsernameMember1);
+                }
+            }
         }
     }
 }

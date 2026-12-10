@@ -16,7 +16,7 @@ import (
 
 func listedIntegrationIDs(t *testing.T, c *externalapi.Client) []externalapi.EntityId {
 	t.Helper()
-	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{PageSize: externalapi.NewOptInt32(100)})
+	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	return lo.Map(list.Items, func(i externalapi.IntegrationResource, _ int) externalapi.EntityId { return i.ID })
 }
@@ -42,8 +42,8 @@ func TestExternalIntegrationsDelete(t *testing.T) {
 
 	deleted, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: id})
 	require.NoError(t, err)
-	assert.False(t, deleted.DiscardedAt.IsNull())
-	assert.False(t, deleted.IsDefault)
+	assert.False(t, deleted.Response.DiscardedAt.IsNull())
+	assert.False(t, deleted.Response.IsDefault)
 
 	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: entityIDString(fixtures.IntegrationGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -57,8 +57,8 @@ func TestExternalIntegrationsDeletedOneIsReadOnly(t *testing.T) {
 	ctx := t.Context()
 	id := entityIDString(fixtures.IntegrationAcmeArchivedID)
 
-	_, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Revision: externalapi.Revision(env.IntegrationRevision(ctx, t, int64(id))), Name: externalapi.NewOptName("Renamed")},
-		externalapi.IntegrationsUpdateParams{ID: id})
+	_, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("Renamed")},
+		externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, int64(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.IntegrationsRegenerateKey(ctx, externalapi.IntegrationsRegenerateKeyParams{ID: id})
@@ -66,7 +66,7 @@ func TestExternalIntegrationsDeletedOneIsReadOnly(t *testing.T) {
 
 	row, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, "Old relay (archived)", row.Name, "the refused edit left it as it was")
+	assert.Equal(t, "Old relay (archived)", row.Response.Name, "the refused edit left it as it was")
 }
 
 // usersOfRefusal are the (kind, id) pairs a delete refusal names.

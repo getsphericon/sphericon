@@ -25,7 +25,7 @@ import (
 func readerOrders(t *testing.T, env *testhelper.TestEnv, orderID string) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEventsWrite))
-	err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
+	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
 		SubjectId: "reader",
 		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactGlobexReaderEmail),
 		Action:    "Order Completed",
@@ -123,7 +123,7 @@ func TestARefusalKeepsTheEnrollmentItsDestinationsOpenStarted(t *testing.T) {
 	_, err := acme.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: "alice.automation@example.com",
 		State: externalapi.EngagementTrackingStateDenied,
-	})
+	}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 

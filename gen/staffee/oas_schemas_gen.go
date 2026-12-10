@@ -966,6 +966,50 @@ func (s *AuditTarget) SetName(val NilString) {
 
 type EntityId int64
 
+// One field of the request a problem is about (ADR 0222).
+// Ref: #/components/schemas/FieldProblem
+type FieldProblem struct {
+	// A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`,
+	// `/entries/1/name`; an empty string is the body itself.
+	Pointer string `json:"pointer"`
+	// Why the field is refused: one value of the error catalog.
+	Code ProblemCode `json:"code"`
+	// A human-readable explanation of this field's refusal.
+	Detail string `json:"detail"`
+}
+
+// GetPointer returns the value of Pointer.
+func (s *FieldProblem) GetPointer() string {
+	return s.Pointer
+}
+
+// GetCode returns the value of Code.
+func (s *FieldProblem) GetCode() ProblemCode {
+	return s.Code
+}
+
+// GetDetail returns the value of Detail.
+func (s *FieldProblem) GetDetail() string {
+	return s.Detail
+}
+
+// SetPointer sets the value of Pointer.
+func (s *FieldProblem) SetPointer(val string) {
+	s.Pointer = val
+}
+
+// SetCode sets the value of Code.
+func (s *FieldProblem) SetCode(val ProblemCode) {
+	s.Code = val
+}
+
+// SetDetail sets the value of Detail.
+func (s *FieldProblem) SetDetail(val string) {
+	s.Detail = val
+}
+
+type HoldActionUrl string
+
 // Setting or renewing a hold.
 // Ref: #/components/schemas/HoldInput
 type HoldInput struct {
@@ -975,7 +1019,7 @@ type HoldInput struct {
 	Message string `json:"message"`
 	// Where the Workspace's Owners and Admins can resolve the hold, shown as a link next to the message:
 	// an absolute https URL. Omit it to give none; setting the hold again without it removes a stored one.
-	ActionUrl OptNilString `json:"actionUrl"`
+	ActionUrl OptNilHoldActionUrl `json:"actionUrl"`
 	// Required; in the future and no further than the configured maximum from now.
 	ExpiresAt Timestamp `json:"expiresAt"`
 }
@@ -991,7 +1035,7 @@ func (s *HoldInput) GetMessage() string {
 }
 
 // GetActionUrl returns the value of ActionUrl.
-func (s *HoldInput) GetActionUrl() OptNilString {
+func (s *HoldInput) GetActionUrl() OptNilHoldActionUrl {
 	return s.ActionUrl
 }
 
@@ -1011,7 +1055,7 @@ func (s *HoldInput) SetMessage(val string) {
 }
 
 // SetActionUrl sets the value of ActionUrl.
-func (s *HoldInput) SetActionUrl(val OptNilString) {
+func (s *HoldInput) SetActionUrl(val OptNilHoldActionUrl) {
 	s.ActionUrl = val
 }
 
@@ -1761,57 +1805,57 @@ func (o OptInt32) Ptr() *int32 {
 	return &v
 }
 
-// NewOptNilString returns new OptNilString with value set to v.
-func NewOptNilString(v string) OptNilString {
-	return OptNilString{
+// NewOptNilHoldActionUrl returns new OptNilHoldActionUrl with value set to v.
+func NewOptNilHoldActionUrl(v HoldActionUrl) OptNilHoldActionUrl {
+	return OptNilHoldActionUrl{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptNilString is optional nullable string.
-type OptNilString struct {
-	Value string
+// OptNilHoldActionUrl is optional nullable HoldActionUrl.
+type OptNilHoldActionUrl struct {
+	Value HoldActionUrl
 	Set   bool
 	Null  bool
 }
 
-// IsSet returns true if OptNilString was set.
-func (o OptNilString) IsSet() bool { return o.Set }
+// IsSet returns true if OptNilHoldActionUrl was set.
+func (o OptNilHoldActionUrl) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptNilString) Reset() {
-	var v string
+func (o *OptNilHoldActionUrl) Reset() {
+	var v HoldActionUrl
 	o.Value = v
 	o.Set = false
 	o.Null = false
 }
 
 // SetTo sets value to v.
-func (o *OptNilString) SetTo(v string) {
+func (o *OptNilHoldActionUrl) SetTo(v HoldActionUrl) {
 	o.Set = true
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o OptNilString) IsNull() bool { return o.Null }
+func (o OptNilHoldActionUrl) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *OptNilString) SetToNull() {
+func (o *OptNilHoldActionUrl) SetToNull() {
 	o.Set = true
 	o.Null = true
-	var v string
+	var v HoldActionUrl
 	o.Value = v
 }
 
 // IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilString) IsEmpty() bool {
+func (o OptNilHoldActionUrl) IsEmpty() bool {
 	return !o.Set && !o.Null
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptNilString) Get() (v string, ok bool) {
+func (o OptNilHoldActionUrl) Get() (v HoldActionUrl, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -1822,94 +1866,29 @@ func (o OptNilString) Get() (v string, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptNilString) Or(d string) string {
+func (o OptNilHoldActionUrl) Or(d HoldActionUrl) HoldActionUrl {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptNilStringFromPtr returns new OptNilString with value set to *v.
+// NewOptNilHoldActionUrlFromPtr returns new OptNilHoldActionUrl with value set to *v.
 //
 // A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilString for a value omitted from the payload.
-func NewOptNilStringFromPtr(v *string) OptNilString {
+// OptNilHoldActionUrl for a value omitted from the payload.
+func NewOptNilHoldActionUrlFromPtr(v *HoldActionUrl) OptNilHoldActionUrl {
 	if v == nil {
-		return OptNilString{
+		return OptNilHoldActionUrl{
 			Set:  true,
 			Null: true,
 		}
 	}
-	return NewOptNilString(*v)
+	return NewOptNilHoldActionUrl(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilString) Ptr() *string {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptProblemCode returns new OptProblemCode with value set to v.
-func NewOptProblemCode(v ProblemCode) OptProblemCode {
-	return OptProblemCode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemCode is optional ProblemCode.
-type OptProblemCode struct {
-	Value ProblemCode
-	Set   bool
-}
-
-// IsSet returns true if OptProblemCode was set.
-func (o OptProblemCode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemCode) Reset() {
-	var v ProblemCode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemCode) SetTo(v ProblemCode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemCode) Get() (v ProblemCode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemCode) Or(d ProblemCode) ProblemCode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemCodeFromPtr returns new OptProblemCode with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemCodeFromPtr(v *ProblemCode) OptProblemCode {
-	if v == nil {
-		return OptProblemCode{}
-	}
-	return NewOptProblemCode(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemCode) Ptr() *ProblemCode {
+func (o OptNilHoldActionUrl) Ptr() *HoldActionUrl {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -1975,71 +1954,6 @@ func NewOptProblemDebugFromPtr(v *ProblemDebug) OptProblemDebug {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptProblemDebug) Ptr() *ProblemDebug {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptProblemDetailsErrors returns new OptProblemDetailsErrors with value set to v.
-func NewOptProblemDetailsErrors(v ProblemDetailsErrors) OptProblemDetailsErrors {
-	return OptProblemDetailsErrors{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemDetailsErrors is optional ProblemDetailsErrors.
-type OptProblemDetailsErrors struct {
-	Value ProblemDetailsErrors
-	Set   bool
-}
-
-// IsSet returns true if OptProblemDetailsErrors was set.
-func (o OptProblemDetailsErrors) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemDetailsErrors) Reset() {
-	var v ProblemDetailsErrors
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemDetailsErrors) SetTo(v ProblemDetailsErrors) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemDetailsErrors) Get() (v ProblemDetailsErrors, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemDetailsErrors) Or(d ProblemDetailsErrors) ProblemDetailsErrors {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemDetailsErrorsFromPtr returns new OptProblemDetailsErrors with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemDetailsErrorsFromPtr(v *ProblemDetailsErrors) OptProblemDetailsErrors {
-	if v == nil {
-		return OptProblemDetailsErrors{}
-	}
-	return NewOptProblemDetailsErrors(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemDetailsErrors) Ptr() *ProblemDetailsErrors {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -2242,17 +2156,43 @@ func (o OptString) Ptr() *string {
 	return &v
 }
 
-// A machine-readable reason a client branches on, beyond the HTTP status.
+// The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
+// status. Every problem carries one `code`, and so does each of its field errors. Within `v1` the
+// catalog only grows: a client treats a value it does not know as the generic code of the problem's
+// status.
 // Ref: #/components/schemas/ProblemCode
 type ProblemCode string
 
 const (
+	ProblemCodeInvalidRequest                  ProblemCode = "invalid_request"
+	ProblemCodeInvalidReference                ProblemCode = "invalid_reference"
+	ProblemCodeUnauthorized                    ProblemCode = "unauthorized"
+	ProblemCodeLicenseRequired                 ProblemCode = "license_required"
+	ProblemCodeForbidden                       ProblemCode = "forbidden"
+	ProblemCodeNotFound                        ProblemCode = "not_found"
+	ProblemCodeInvalidState                    ProblemCode = "invalid_state"
+	ProblemCodeAlreadyExists                   ProblemCode = "already_exists"
+	ProblemCodeArchived                        ProblemCode = "archived"
+	ProblemCodeInUse                           ProblemCode = "in_use"
+	ProblemCodeGone                            ProblemCode = "gone"
+	ProblemCodePayloadTooLarge                 ProblemCode = "payload_too_large"
+	ProblemCodeInputRequired                   ProblemCode = "input_required"
+	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
+	ProblemCodeInternalError                   ProblemCode = "internal_error"
+	ProblemCodeUnavailable                     ProblemCode = "unavailable"
+	ProblemCodeRequired                        ProblemCode = "required"
+	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
+	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
+	ProblemCodeUnknownProperty                 ProblemCode = "unknown_property"
 	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
 	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
 	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
 	ProblemCodePermissionRequired              ProblemCode = "permission_required"
 	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
 	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
+	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
+	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
+	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
@@ -2261,12 +2201,35 @@ const (
 // AllValues returns all ProblemCode values.
 func (ProblemCode) AllValues() []ProblemCode {
 	return []ProblemCode{
+		ProblemCodeInvalidRequest,
+		ProblemCodeInvalidReference,
+		ProblemCodeUnauthorized,
+		ProblemCodeLicenseRequired,
+		ProblemCodeForbidden,
+		ProblemCodeNotFound,
+		ProblemCodeInvalidState,
+		ProblemCodeAlreadyExists,
+		ProblemCodeArchived,
+		ProblemCodeInUse,
+		ProblemCodeGone,
+		ProblemCodePayloadTooLarge,
+		ProblemCodeInputRequired,
+		ProblemCodeRateLimited,
+		ProblemCodeInternalError,
+		ProblemCodeUnavailable,
+		ProblemCodeRequired,
+		ProblemCodeInvalidType,
+		ProblemCodeInvalidValue,
+		ProblemCodeUnknownProperty,
 		ProblemCodeSecondFactorRequired,
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
+		ProblemCodePreconditionRequired,
+		ProblemCodeIdempotencyKeyReused,
+		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
@@ -2276,6 +2239,46 @@ func (ProblemCode) AllValues() []ProblemCode {
 // MarshalText implements encoding.TextMarshaler.
 func (s ProblemCode) MarshalText() ([]byte, error) {
 	switch s {
+	case ProblemCodeInvalidRequest:
+		return []byte(s), nil
+	case ProblemCodeInvalidReference:
+		return []byte(s), nil
+	case ProblemCodeUnauthorized:
+		return []byte(s), nil
+	case ProblemCodeLicenseRequired:
+		return []byte(s), nil
+	case ProblemCodeForbidden:
+		return []byte(s), nil
+	case ProblemCodeNotFound:
+		return []byte(s), nil
+	case ProblemCodeInvalidState:
+		return []byte(s), nil
+	case ProblemCodeAlreadyExists:
+		return []byte(s), nil
+	case ProblemCodeArchived:
+		return []byte(s), nil
+	case ProblemCodeInUse:
+		return []byte(s), nil
+	case ProblemCodeGone:
+		return []byte(s), nil
+	case ProblemCodePayloadTooLarge:
+		return []byte(s), nil
+	case ProblemCodeInputRequired:
+		return []byte(s), nil
+	case ProblemCodeRateLimited:
+		return []byte(s), nil
+	case ProblemCodeInternalError:
+		return []byte(s), nil
+	case ProblemCodeUnavailable:
+		return []byte(s), nil
+	case ProblemCodeRequired:
+		return []byte(s), nil
+	case ProblemCodeInvalidType:
+		return []byte(s), nil
+	case ProblemCodeInvalidValue:
+		return []byte(s), nil
+	case ProblemCodeUnknownProperty:
+		return []byte(s), nil
 	case ProblemCodeSecondFactorRequired:
 		return []byte(s), nil
 	case ProblemCodeEmailVerificationRequired:
@@ -2287,6 +2290,12 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeMigrationsPending:
 		return []byte(s), nil
 	case ProblemCodeRevisionChanged:
+		return []byte(s), nil
+	case ProblemCodePreconditionRequired:
+		return []byte(s), nil
+	case ProblemCodeIdempotencyKeyReused:
+		return []byte(s), nil
+	case ProblemCodeIdempotencyKeyInUse:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
 		return []byte(s), nil
@@ -2302,6 +2311,66 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ProblemCode) UnmarshalText(data []byte) error {
 	switch ProblemCode(data) {
+	case ProblemCodeInvalidRequest:
+		*s = ProblemCodeInvalidRequest
+		return nil
+	case ProblemCodeInvalidReference:
+		*s = ProblemCodeInvalidReference
+		return nil
+	case ProblemCodeUnauthorized:
+		*s = ProblemCodeUnauthorized
+		return nil
+	case ProblemCodeLicenseRequired:
+		*s = ProblemCodeLicenseRequired
+		return nil
+	case ProblemCodeForbidden:
+		*s = ProblemCodeForbidden
+		return nil
+	case ProblemCodeNotFound:
+		*s = ProblemCodeNotFound
+		return nil
+	case ProblemCodeInvalidState:
+		*s = ProblemCodeInvalidState
+		return nil
+	case ProblemCodeAlreadyExists:
+		*s = ProblemCodeAlreadyExists
+		return nil
+	case ProblemCodeArchived:
+		*s = ProblemCodeArchived
+		return nil
+	case ProblemCodeInUse:
+		*s = ProblemCodeInUse
+		return nil
+	case ProblemCodeGone:
+		*s = ProblemCodeGone
+		return nil
+	case ProblemCodePayloadTooLarge:
+		*s = ProblemCodePayloadTooLarge
+		return nil
+	case ProblemCodeInputRequired:
+		*s = ProblemCodeInputRequired
+		return nil
+	case ProblemCodeRateLimited:
+		*s = ProblemCodeRateLimited
+		return nil
+	case ProblemCodeInternalError:
+		*s = ProblemCodeInternalError
+		return nil
+	case ProblemCodeUnavailable:
+		*s = ProblemCodeUnavailable
+		return nil
+	case ProblemCodeRequired:
+		*s = ProblemCodeRequired
+		return nil
+	case ProblemCodeInvalidType:
+		*s = ProblemCodeInvalidType
+		return nil
+	case ProblemCodeInvalidValue:
+		*s = ProblemCodeInvalidValue
+		return nil
+	case ProblemCodeUnknownProperty:
+		*s = ProblemCodeUnknownProperty
+		return nil
 	case ProblemCodeSecondFactorRequired:
 		*s = ProblemCodeSecondFactorRequired
 		return nil
@@ -2319,6 +2388,15 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
+		return nil
+	case ProblemCodePreconditionRequired:
+		*s = ProblemCodePreconditionRequired
+		return nil
+	case ProblemCodeIdempotencyKeyReused:
+		*s = ProblemCodeIdempotencyKeyReused
+		return nil
+	case ProblemCodeIdempotencyKeyInUse:
+		*s = ProblemCodeIdempotencyKeyInUse
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
@@ -2400,11 +2478,11 @@ func (s *ProblemDebug) SetPath(val string) {
 	s.Path = val
 }
 
-// RFC 7807 Problem Details.
+// RFC 9457 Problem Details.
 // Ref: #/components/schemas/ProblemDetails
 type ProblemDetails struct {
-	// Why the request was refused, when the client should act on it.
-	Code OptProblemCode `json:"code"`
+	// Why the request was refused: one value of the error catalog, on every problem.
+	Code ProblemCode `json:"code"`
 	// A URI reference that identifies the problem type.
 	Type OptString `json:"type"`
 	// A short, human-readable summary of the problem type.
@@ -2415,9 +2493,9 @@ type ProblemDetails struct {
 	Detail OptString `json:"detail"`
 	// A URI reference that identifies the specific occurrence.
 	Instance OptString `json:"instance"`
-	// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
-	// by dots and an array item's index in brackets (`entries[1].name`).
-	Errors OptProblemDetailsErrors `json:"errors"`
+	// Each field of the request body the problem is about, with why; empty or absent when the problem is
+	// about no field.
+	Errors []FieldProblem `json:"errors"`
 	// Form-level validation error.
 	Form OptString `json:"form"`
 	// Field validation errors.
@@ -2435,7 +2513,7 @@ type ProblemDetails struct {
 }
 
 // GetCode returns the value of Code.
-func (s *ProblemDetails) GetCode() OptProblemCode {
+func (s *ProblemDetails) GetCode() ProblemCode {
 	return s.Code
 }
 
@@ -2465,7 +2543,7 @@ func (s *ProblemDetails) GetInstance() OptString {
 }
 
 // GetErrors returns the value of Errors.
-func (s *ProblemDetails) GetErrors() OptProblemDetailsErrors {
+func (s *ProblemDetails) GetErrors() []FieldProblem {
 	return s.Errors
 }
 
@@ -2500,7 +2578,7 @@ func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
 }
 
 // SetCode sets the value of Code.
-func (s *ProblemDetails) SetCode(val OptProblemCode) {
+func (s *ProblemDetails) SetCode(val ProblemCode) {
 	s.Code = val
 }
 
@@ -2530,7 +2608,7 @@ func (s *ProblemDetails) SetInstance(val OptString) {
 }
 
 // SetErrors sets the value of Errors.
-func (s *ProblemDetails) SetErrors(val OptProblemDetailsErrors) {
+func (s *ProblemDetails) SetErrors(val []FieldProblem) {
 	s.Errors = val
 }
 
@@ -2562,19 +2640,6 @@ func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
 // SetWorkspaces sets the value of Workspaces.
 func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
-}
-
-// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
-// by dots and an array item's index in brackets (`entries[1].name`).
-type ProblemDetailsErrors map[string][]string
-
-func (s *ProblemDetailsErrors) init() ProblemDetailsErrors {
-	m := *s
-	if m == nil {
-		m = map[string][]string{}
-		*s = m
-	}
-	return m
 }
 
 // Field validation errors.

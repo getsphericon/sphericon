@@ -65,19 +65,19 @@ func TestCollectIdentifyFieldsAreBoundedInLength(t *testing.T) {
 	require.NoError(t, identify(collectapi.CollectIdentifyInput{
 		VisitorId: strings.Repeat("v", 255),
 		// 32 characters: a valid number, its digits spaced out.
-		Phone:     collectapi.NewOptNilString("+1" + strings.Repeat(" ", 18) + "415 555 0118"),
-		SubjectId: collectapi.NewOptNilString(strings.Repeat("s", 255)),
+		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("+1" + strings.Repeat(" ", 18) + "415 555 0118")),
+		SubjectId: collectapi.NewOptNilIdentifySubjectId(collectapi.IdentifySubjectId(strings.Repeat("s", 255))),
 	}), "at the limit")
 
 	rejected(identify(collectapi.CollectIdentifyInput{
 		VisitorId: strings.Repeat("v", 256),
-		SubjectId: collectapi.NewOptNilString("crm-1"),
+		SubjectId: collectapi.NewOptNilIdentifySubjectId(collectapi.IdentifySubjectId("crm-1")),
 	}))
 	rejected(identify(collectapi.CollectIdentifyInput{
-		VisitorId: "dev-id", Phone: collectapi.NewOptNilString(strings.Repeat("1", 33)),
+		VisitorId: "dev-id", Phone: collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone(strings.Repeat("1", 33))),
 	}))
 	rejected(identify(collectapi.CollectIdentifyInput{
-		VisitorId: "dev-id", SubjectId: collectapi.NewOptNilString(strings.Repeat("s", 256)),
+		VisitorId: "dev-id", SubjectId: collectapi.NewOptNilIdentifySubjectId(collectapi.IdentifySubjectId(strings.Repeat("s", 256))),
 	}))
 	rejected(identify(collectapi.CollectIdentifyInput{
 		VisitorId: "dev-id", Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(strings.Repeat("a", 321-len("@example.com")+1) + "@example.com")),

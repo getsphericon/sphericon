@@ -61,11 +61,11 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Gets the brand property value. The brand the person agreed to hear from, as an import or the API brought it; null when the Confirmation carries no evidence
-     * @return string|null
+     * @return DestinationConfirmation_brand|null
     */
-    public function getBrand(): ?string {
+    public function getBrand(): ?DestinationConfirmation_brand {
         $val = $this->getBackingStore()->get('brand');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof DestinationConfirmation_brand) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'brand'");
@@ -90,11 +90,11 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'brand' => fn(ParseNode $n) => $o->setBrand($n->getStringValue()),
+            'brand' => fn(ParseNode $n) => $o->setBrand($n->getObjectValue([DestinationConfirmation_brand::class, 'createFromDiscriminatorValue'])),
             'confirmedAt' => fn(ParseNode $n) => $o->setConfirmedAt($n->getDateTimeValue()),
             'provenance' => fn(ParseNode $n) => $o->setProvenance($n->getEnumValue(ConfirmationProvenance::class)),
-            'source' => fn(ParseNode $n) => $o->setSource($n->getStringValue()),
-            'wording' => fn(ParseNode $n) => $o->setWording($n->getStringValue()),
+            'source' => fn(ParseNode $n) => $o->setSource($n->getObjectValue([DestinationConfirmation_source::class, 'createFromDiscriminatorValue'])),
+            'wording' => fn(ParseNode $n) => $o->setWording($n->getObjectValue([DestinationConfirmation_wording::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -112,11 +112,11 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Gets the source property value. Where the consent was collected, as an import or the API brought it; null when the Confirmation carries no evidence
-     * @return string|null
+     * @return DestinationConfirmation_source|null
     */
-    public function getSource(): ?string {
+    public function getSource(): ?DestinationConfirmation_source {
         $val = $this->getBackingStore()->get('source');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof DestinationConfirmation_source) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'source'");
@@ -124,11 +124,11 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Gets the wording property value. The consent wording the person was shown, as an import or the API brought it; null when the Confirmation carries no evidence
-     * @return string|null
+     * @return DestinationConfirmation_wording|null
     */
-    public function getWording(): ?string {
+    public function getWording(): ?DestinationConfirmation_wording {
         $val = $this->getBackingStore()->get('wording');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof DestinationConfirmation_wording) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'wording'");
@@ -139,11 +139,11 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('brand', $this->getBrand());
+        $writer->writeObjectValue('brand', $this->getBrand());
         $writer->writeDateTimeValue('confirmedAt', $this->getConfirmedAt());
         $writer->writeEnumValue('provenance', $this->getProvenance());
-        $writer->writeStringValue('source', $this->getSource());
-        $writer->writeStringValue('wording', $this->getWording());
+        $writer->writeObjectValue('source', $this->getSource());
+        $writer->writeObjectValue('wording', $this->getWording());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -165,9 +165,9 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Sets the brand property value. The brand the person agreed to hear from, as an import or the API brought it; null when the Confirmation carries no evidence
-     * @param string|null $value Value to set for the brand property.
+     * @param DestinationConfirmation_brand|null $value Value to set for the brand property.
     */
-    public function setBrand(?string $value): void {
+    public function setBrand(?DestinationConfirmation_brand $value): void {
         $this->getBackingStore()->set('brand', $value);
     }
 
@@ -189,17 +189,17 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Sets the source property value. Where the consent was collected, as an import or the API brought it; null when the Confirmation carries no evidence
-     * @param string|null $value Value to set for the source property.
+     * @param DestinationConfirmation_source|null $value Value to set for the source property.
     */
-    public function setSource(?string $value): void {
+    public function setSource(?DestinationConfirmation_source $value): void {
         $this->getBackingStore()->set('source', $value);
     }
 
     /**
      * Sets the wording property value. The consent wording the person was shown, as an import or the API brought it; null when the Confirmation carries no evidence
-     * @param string|null $value Value to set for the wording property.
+     * @param DestinationConfirmation_wording|null $value Value to set for the wording property.
     */
-    public function setWording(?string $value): void {
+    public function setWording(?DestinationConfirmation_wording $value): void {
         $this->getBackingStore()->set('wording', $value);
     }
 

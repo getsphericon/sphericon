@@ -28,20 +28,20 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/emails")
         end
 
-        # Send a transactional email. The referenced Template's current content isrendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination returns status `suppressed`) butnot marketing Unsubscribe — transactional mail carries no sending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal result without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different request(another template, destination, variables or tracking) returns 422.
+        # Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template's currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 422.
         # @param body Send a single transactional email by rendering a referenced template.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-        # @return a Fiber of send_transactional_email_response
+        # @return a Fiber of message_resource
         def post(body, request_configuration = nil)
           raise StandardError, "body cannot be null" if body.nil?
 
           request_info = to_post_request_information(body, request_configuration)
           error_mapping = {}
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::SendTransactionalEmailResponse.create_from_discriminator_value(pn) }, error_mapping)
+          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::MessageResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Send a transactional email. The referenced Template's current content isrendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination returns status `suppressed`) butnot marketing Unsubscribe — transactional mail carries no sending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal result without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different request(another template, destination, variables or tracking) returns 422.
+        # Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template's currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 422.
         # @param body Send a single transactional email by rendering a referenced template.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information

@@ -65,8 +65,8 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 
 	t.Run("reset requires a password", func(t *testing.T) {
 		err := c.SiteAuthResetPassword(ctx, &siteapi.SiteResetPasswordInput{Token: "whatever", Password: ""})
-		problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		assert.Contains(t, problem.Errors.Value, "password")
+		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/password")
 	})
 
 	t.Run("verify rejects garbage", func(t *testing.T) {
@@ -112,7 +112,7 @@ func TestSiteUserEmailChangeEdgeCases(t *testing.T) {
 	err := c.SiteUserEmailChange(ctx, &siteapi.SiteEmailChangeInput{
 		NewEmail: siteapi.EmailAddress(fixtures.OwnerJohnEmail), CurrentPassword: fixtures.OwnerJohnPassword,
 	})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "the new address must differ")
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "the new address must differ")
 	assert.Empty(t, env.SystemMail.Messages())
 
 	anon := env.SiteAnonymous(t)

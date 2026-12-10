@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .timestamp import Timestamp
+
 @dataclass
 class BrandKitResource(AdditionalDataHolder, BackedModel, Parsable):
     """
@@ -38,7 +41,7 @@ class BrandKitResource(AdditionalDataHolder, BackedModel, Parsable):
     # Color of text, `#rrggbb`
     text_color: Optional[str] = None
     # When the Brand kit was last saved; null while it is not saved
-    updated_at: Optional[str] = None
+    updated_at: Optional[Timestamp] = None
     # Address (https) of the business's website, where the starter Templates' buttons link; empty for none. Link a message there rather than to a placeholder
     website_url: Optional[str] = None
     
@@ -58,6 +61,10 @@ class BrandKitResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .timestamp import Timestamp
+
+        from .timestamp import Timestamp
+
         fields: dict[str, Callable[[Any], None]] = {
             "accentColor": lambda n : setattr(self, 'accent_color', n.get_str_value()),
             "backgroundColor": lambda n : setattr(self, 'background_color', n.get_str_value()),
@@ -70,7 +77,7 @@ class BrandKitResource(AdditionalDataHolder, BackedModel, Parsable):
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "saved": lambda n : setattr(self, 'saved', n.get_bool_value()),
             "textColor": lambda n : setattr(self, 'text_color', n.get_str_value()),
-            "updatedAt": lambda n : setattr(self, 'updated_at', n.get_str_value()),
+            "updatedAt": lambda n : setattr(self, 'updated_at', n.get_object_value(Timestamp)),
             "websiteUrl": lambda n : setattr(self, 'website_url', n.get_str_value()),
         }
         return fields
@@ -94,7 +101,7 @@ class BrandKitResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("revision", self.revision)
         writer.write_bool_value("saved", self.saved)
         writer.write_str_value("textColor", self.text_color)
-        writer.write_str_value("updatedAt", self.updated_at)
+        writer.write_object_value("updatedAt", self.updated_at)
         writer.write_str_value("websiteUrl", self.website_url)
         writer.write_additional_data_value(self.additional_data)
     

@@ -73,11 +73,11 @@ class ChannelConsent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the confirmation property value. The Destination's Confirmation; null when it holds none
-     * @return ChannelConsent_confirmation|null
+     * @return DestinationConfirmation|null
     */
-    public function getConfirmation(): ?ChannelConsent_confirmation {
+    public function getConfirmation(): ?DestinationConfirmation {
         $val = $this->getBackingStore()->get('confirmation');
-        if (is_null($val) || $val instanceof ChannelConsent_confirmation) {
+        if (is_null($val) || $val instanceof DestinationConfirmation) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'confirmation'");
@@ -85,11 +85,11 @@ class ChannelConsent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the destination property value. The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best; null when the Contact has none on the Channel now and only its history is read
-     * @return string|null
+     * @return ChannelConsent_destination|null
     */
-    public function getDestination(): ?string {
+    public function getDestination(): ?ChannelConsent_destination {
         $val = $this->getBackingStore()->get('destination');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ChannelConsent_destination) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'destination'");
@@ -117,14 +117,14 @@ class ChannelConsent implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(ChannelStateChannel::class)),
-            'confirmation' => fn(ParseNode $n) => $o->setConfirmation($n->getObjectValue([ChannelConsent_confirmation::class, 'createFromDiscriminatorValue'])),
-            'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
+            'confirmation' => fn(ParseNode $n) => $o->setConfirmation($n->getObjectValue([DestinationConfirmation::class, 'createFromDiscriminatorValue'])),
+            'destination' => fn(ParseNode $n) => $o->setDestination($n->getObjectValue([ChannelConsent_destination::class, 'createFromDiscriminatorValue'])),
             'engagementTracking' => fn(ParseNode $n) => $o->setEngagementTracking($n->getCollectionOfObjectValues([EngagementTrackingConsent::class, 'createFromDiscriminatorValue'])),
             'history' => fn(ParseNode $n) => $o->setHistory($n->getCollectionOfObjectValues([DestinationConsentHistory::class, 'createFromDiscriminatorValue'])),
-            'optedOutBy' => fn(ParseNode $n) => $o->setOptedOutBy($n->getObjectValue([ChannelConsent_optedOutBy::class, 'createFromDiscriminatorValue'])),
+            'optedOutBy' => fn(ParseNode $n) => $o->setOptedOutBy($n->getObjectValue([StandingOptOut::class, 'createFromDiscriminatorValue'])),
             'optOuts' => fn(ParseNode $n) => $o->setOptOuts($n->getCollectionOfObjectValues([StandingOptOut::class, 'createFromDiscriminatorValue'])),
             'state' => fn(ParseNode $n) => $o->setState($n->getEnumValue(ChannelState::class)),
-            'suppression' => fn(ParseNode $n) => $o->setSuppression($n->getObjectValue([ChannelConsent_suppression::class, 'createFromDiscriminatorValue'])),
+            'suppression' => fn(ParseNode $n) => $o->setSuppression($n->getObjectValue([DestinationSuppression::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -144,11 +144,11 @@ class ChannelConsent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the optedOutBy property value. The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in every other state
-     * @return ChannelConsent_optedOutBy|null
+     * @return StandingOptOut|null
     */
-    public function getOptedOutBy(): ?ChannelConsent_optedOutBy {
+    public function getOptedOutBy(): ?StandingOptOut {
         $val = $this->getBackingStore()->get('optedOutBy');
-        if (is_null($val) || $val instanceof ChannelConsent_optedOutBy) {
+        if (is_null($val) || $val instanceof StandingOptOut) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'optedOutBy'");
@@ -182,11 +182,11 @@ class ChannelConsent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the suppression property value. The Suppression standing on the Destination; null when none stands
-     * @return ChannelConsent_suppression|null
+     * @return DestinationSuppression|null
     */
-    public function getSuppression(): ?ChannelConsent_suppression {
+    public function getSuppression(): ?DestinationSuppression {
         $val = $this->getBackingStore()->get('suppression');
-        if (is_null($val) || $val instanceof ChannelConsent_suppression) {
+        if (is_null($val) || $val instanceof DestinationSuppression) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'suppression'");
@@ -199,7 +199,7 @@ class ChannelConsent implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeObjectValue('confirmation', $this->getConfirmation());
-        $writer->writeStringValue('destination', $this->getDestination());
+        $writer->writeObjectValue('destination', $this->getDestination());
         $writer->writeCollectionOfObjectValues('engagementTracking', $this->getEngagementTracking());
         $writer->writeCollectionOfObjectValues('history', $this->getHistory());
         $writer->writeObjectValue('optedOutBy', $this->getOptedOutBy());
@@ -235,17 +235,17 @@ class ChannelConsent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the confirmation property value. The Destination's Confirmation; null when it holds none
-     * @param ChannelConsent_confirmation|null $value Value to set for the confirmation property.
+     * @param DestinationConfirmation|null $value Value to set for the confirmation property.
     */
-    public function setConfirmation(?ChannelConsent_confirmation $value): void {
+    public function setConfirmation(?DestinationConfirmation $value): void {
         $this->getBackingStore()->set('confirmation', $value);
     }
 
     /**
      * Sets the destination property value. The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best; null when the Contact has none on the Channel now and only its history is read
-     * @param string|null $value Value to set for the destination property.
+     * @param ChannelConsent_destination|null $value Value to set for the destination property.
     */
-    public function setDestination(?string $value): void {
+    public function setDestination(?ChannelConsent_destination $value): void {
         $this->getBackingStore()->set('destination', $value);
     }
 
@@ -267,9 +267,9 @@ class ChannelConsent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the optedOutBy property value. The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in every other state
-     * @param ChannelConsent_optedOutBy|null $value Value to set for the optedOutBy property.
+     * @param StandingOptOut|null $value Value to set for the optedOutBy property.
     */
-    public function setOptedOutBy(?ChannelConsent_optedOutBy $value): void {
+    public function setOptedOutBy(?StandingOptOut $value): void {
         $this->getBackingStore()->set('optedOutBy', $value);
     }
 
@@ -291,9 +291,9 @@ class ChannelConsent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the suppression property value. The Suppression standing on the Destination; null when none stands
-     * @param ChannelConsent_suppression|null $value Value to set for the suppression property.
+     * @param DestinationSuppression|null $value Value to set for the suppression property.
     */
-    public function setSuppression(?ChannelConsent_suppression $value): void {
+    public function setSuppression(?DestinationSuppression $value): void {
         $this->getBackingStore()->set('suppression', $value);
     }
 

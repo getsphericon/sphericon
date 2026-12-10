@@ -70,7 +70,7 @@ func TestMCPWrapsAnEmailBroadcastsContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsRead))
 
-	res := call(t, s, "broadcasts_email_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastAuthoredID)})
+	res := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastAuthoredID)})
 
 	require.False(t, res.IsError, res.Text)
 	content := object(t, decode(t, res.Text), "content")
@@ -93,7 +93,7 @@ func TestMCPWrapsATelegramBroadcastsContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
 
-	res := call(t, s, "broadcasts_telegram_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastLacunaTelegramRichID)})
+	res := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastLacunaTelegramRichID)})
 
 	require.False(t, res.IsError, res.Text)
 	content := object(t, decode(t, res.Text), "content")
@@ -110,7 +110,7 @@ func TestMCPWrapsAnSMSBroadcastsText(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsRead))
 
-	res := call(t, s, "broadcasts_sms_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastSmsDraftID)})
+	res := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastSmsDraftID)})
 
 	require.False(t, res.IsError, res.Text)
 	content := object(t, decode(t, res.Text), "content")
@@ -218,8 +218,8 @@ func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
 	assert.Contains(t, stored, text, "the body is the render of the document")
 	assert.Equal(t, subject, inApp.Subject)
 	assert.Equal(t, stored, inApp.Body)
-	assert.Equal(t, subject, overAPI.Subject)
-	assert.Equal(t, stored, overAPI.Body)
+	assert.Equal(t, subject, overAPI.Response.Subject)
+	assert.Equal(t, stored, overAPI.Response.Body)
 	assert.Equal(t, wrapped(subject), byAgent["subject"])
 	assert.Equal(t, wrapped(stored), byAgent["body"])
 }

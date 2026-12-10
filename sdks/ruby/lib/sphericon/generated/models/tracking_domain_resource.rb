@@ -155,14 +155,14 @@ module Sphericon
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "host" => ->(n) { @backing_store.set("host", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
-            "lastCheckedAt" => ->(n) { @backing_store.set("lastCheckedAt", n.get_string_value) },
+            "lastCheckedAt" => ->(n) { @backing_store.set("lastCheckedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "ownershipRecord" => ->(n) { @backing_store.set("ownershipRecord", n.get_object_value(->(pn) { Sphericon::Generated::Models::DnsRecord.create_from_discriminator_value(pn) })) },
             "reason" => ->(n) { @backing_store.set("reason", n.get_enum_value(Sphericon::Generated::Models::TrackingReason)) },
             "record" => ->(n) { @backing_store.set("record", n.get_object_value(->(pn) { Sphericon::Generated::Models::CnameRecord.create_from_discriminator_value(pn) })) },
             "role" => ->(n) { @backing_store.set("role", n.get_enum_value(Sphericon::Generated::Models::TrackingDomainRole)) },
-            "servedAt" => ->(n) { @backing_store.set("servedAt", n.get_string_value) },
+            "servedAt" => ->(n) { @backing_store.set("servedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "state" => ->(n) { @backing_store.set("state", n.get_enum_value(Sphericon::Generated::Models::TrackingState)) },
-            "stateChangedAt" => ->(n) { @backing_store.set("stateChangedAt", n.get_string_value) },
+            "stateChangedAt" => ->(n) { @backing_store.set("stateChangedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
         end
@@ -176,14 +176,14 @@ module Sphericon
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_string_value("host", @backing_store.get("host"))
           writer.write_string_value("id", @backing_store.get("id"))
-          writer.write_string_value("lastCheckedAt", @backing_store.get("lastCheckedAt"))
+          writer.write_object_value("lastCheckedAt", @backing_store.get("lastCheckedAt"))
           writer.write_object_value("ownershipRecord", @backing_store.get("ownershipRecord"))
           writer.write_enum_value("reason", @backing_store.get("reason"))
           writer.write_object_value("record", @backing_store.get("record"))
           writer.write_enum_value("role", @backing_store.get("role"))
-          writer.write_string_value("servedAt", @backing_store.get("servedAt"))
+          writer.write_object_value("servedAt", @backing_store.get("servedAt"))
           writer.write_enum_value("state", @backing_store.get("state"))
-          writer.write_string_value("stateChangedAt", @backing_store.get("stateChangedAt"))
+          writer.write_object_value("stateChangedAt", @backing_store.get("stateChangedAt"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

@@ -61,11 +61,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the bouncedCount property value. Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @return int|null
+     * @return BroadcastReport_bouncedCount|null
     */
-    public function getBouncedCount(): ?int {
+    public function getBouncedCount(): ?BroadcastReport_bouncedCount {
         $val = $this->getBackingStore()->get('bouncedCount');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof BroadcastReport_bouncedCount) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'bouncedCount'");
@@ -85,11 +85,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the capturedCount property value. Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email.
-     * @return int|null
+     * @return BroadcastReport_capturedCount|null
     */
-    public function getCapturedCount(): ?int {
+    public function getCapturedCount(): ?BroadcastReport_capturedCount {
         $val = $this->getBackingStore()->get('capturedCount');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof BroadcastReport_capturedCount) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'capturedCount'");
@@ -121,11 +121,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the complainedCount property value. Messages a recipient complained about, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @return int|null
+     * @return BroadcastReport_complainedCount|null
     */
-    public function getComplainedCount(): ?int {
+    public function getComplainedCount(): ?BroadcastReport_complainedCount {
         $val = $this->getBackingStore()->get('complainedCount');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof BroadcastReport_complainedCount) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'complainedCount'");
@@ -133,11 +133,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the deliveredCount property value. Messages the provider reported delivered, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @return int|null
+     * @return BroadcastReport_deliveredCount|null
     */
-    public function getDeliveredCount(): ?int {
+    public function getDeliveredCount(): ?BroadcastReport_deliveredCount {
         $val = $this->getBackingStore()->get('deliveredCount');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof BroadcastReport_deliveredCount) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'deliveredCount'");
@@ -162,29 +162,29 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'bouncedCount' => fn(ParseNode $n) => $o->setBouncedCount($n->getIntegerValue()),
+            'bouncedCount' => fn(ParseNode $n) => $o->setBouncedCount($n->getObjectValue([BroadcastReport_bouncedCount::class, 'createFromDiscriminatorValue'])),
             'cancelledCount' => fn(ParseNode $n) => $o->setCancelledCount($n->getIntegerValue()),
-            'capturedCount' => fn(ParseNode $n) => $o->setCapturedCount($n->getIntegerValue()),
+            'capturedCount' => fn(ParseNode $n) => $o->setCapturedCount($n->getObjectValue([BroadcastReport_capturedCount::class, 'createFromDiscriminatorValue'])),
             'clickedCount' => fn(ParseNode $n) => $o->setClickedCount($n->getIntegerValue()),
             'clickRate' => fn(ParseNode $n) => $o->setClickRate($n->getFloatValue()),
-            'complainedCount' => fn(ParseNode $n) => $o->setComplainedCount($n->getIntegerValue()),
-            'deliveredCount' => fn(ParseNode $n) => $o->setDeliveredCount($n->getIntegerValue()),
+            'complainedCount' => fn(ParseNode $n) => $o->setComplainedCount($n->getObjectValue([BroadcastReport_complainedCount::class, 'createFromDiscriminatorValue'])),
+            'deliveredCount' => fn(ParseNode $n) => $o->setDeliveredCount($n->getObjectValue([BroadcastReport_deliveredCount::class, 'createFromDiscriminatorValue'])),
             'failedCount' => fn(ParseNode $n) => $o->setFailedCount($n->getIntegerValue()),
             'holdReason' => fn(ParseNode $n) => $o->setHoldReason($n->getEnumValue(HoldReason::class)),
-            'machineOpenedCount' => fn(ParseNode $n) => $o->setMachineOpenedCount($n->getObjectValue([BroadcastReport_machineOpenedCount::class, 'createFromDiscriminatorValue'])),
+            'machineOpenedCount' => fn(ParseNode $n) => $o->setMachineOpenedCount($n->getObjectValue([OpenCount::class, 'createFromDiscriminatorValue'])),
             'mailboxProviders' => fn(ParseNode $n) => $o->setMailboxProviders($n->getCollectionOfObjectValues([MailboxProviderFigures::class, 'createFromDiscriminatorValue'])),
-            'openedCount' => fn(ParseNode $n) => $o->setOpenedCount($n->getObjectValue([BroadcastReport_openedCount::class, 'createFromDiscriminatorValue'])),
-            'openRate' => fn(ParseNode $n) => $o->setOpenRate($n->getObjectValue([BroadcastReport_openRate::class, 'createFromDiscriminatorValue'])),
+            'openedCount' => fn(ParseNode $n) => $o->setOpenedCount($n->getObjectValue([OpenCount::class, 'createFromDiscriminatorValue'])),
+            'openRate' => fn(ParseNode $n) => $o->setOpenRate($n->getObjectValue([OpenRate::class, 'createFromDiscriminatorValue'])),
             'pendingCount' => fn(ParseNode $n) => $o->setPendingCount($n->getIntegerValue()),
             'recipientsTotal' => fn(ParseNode $n) => $o->setRecipientsTotal($n->getIntegerValue()),
             'revenue' => fn(ParseNode $n) => $o->setRevenue($n->getObjectValue([MessageRevenue::class, 'createFromDiscriminatorValue'])),
             'revenuePerRecipient' => fn(ParseNode $n) => $o->setRevenuePerRecipient($n->getObjectValue([RevenuePerRecipient::class, 'createFromDiscriminatorValue'])),
             'sentCount' => fn(ParseNode $n) => $o->setSentCount($n->getIntegerValue()),
-            'singleZoneCount' => fn(ParseNode $n) => $o->setSingleZoneCount($n->getIntegerValue()),
+            'singleZoneCount' => fn(ParseNode $n) => $o->setSingleZoneCount($n->getObjectValue([BroadcastReport_singleZoneCount::class, 'createFromDiscriminatorValue'])),
             'skippedByReason' => fn(ParseNode $n) => $o->setSkippedByReason($n->getCollectionOfObjectValues([SkippedReasonCount::class, 'createFromDiscriminatorValue'])),
             'skippedCount' => fn(ParseNode $n) => $o->setSkippedCount($n->getIntegerValue()),
             'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(BroadcastStatus::class)),
-            'undeliveredCount' => fn(ParseNode $n) => $o->setUndeliveredCount($n->getIntegerValue()),
+            'undeliveredCount' => fn(ParseNode $n) => $o->setUndeliveredCount($n->getObjectValue([BroadcastReport_undeliveredCount::class, 'createFromDiscriminatorValue'])),
             'unsubscribedCount' => fn(ParseNode $n) => $o->setUnsubscribedCount($n->getIntegerValue()),
             'untrackedCount' => fn(ParseNode $n) => $o->setUntrackedCount($n->getIntegerValue()),
             'waitingByCause' => fn(ParseNode $n) => $o->setWaitingByCause($n->getCollectionOfObjectValues([DeferralCauseCount::class, 'createFromDiscriminatorValue'])),
@@ -205,11 +205,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the machineOpenedCount property value. Distinct tracked messages opened by a machine; null only on a Channel that does not report opens
-     * @return BroadcastReport_machineOpenedCount|null
+     * @return OpenCount|null
     */
-    public function getMachineOpenedCount(): ?BroadcastReport_machineOpenedCount {
+    public function getMachineOpenedCount(): ?OpenCount {
         $val = $this->getBackingStore()->get('machineOpenedCount');
-        if (is_null($val) || $val instanceof BroadcastReport_machineOpenedCount) {
+        if (is_null($val) || $val instanceof OpenCount) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'machineOpenedCount'");
@@ -231,11 +231,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the openedCount property value. Tracked messages that were opened; null on a Channel that cannot tell
-     * @return BroadcastReport_openedCount|null
+     * @return OpenCount|null
     */
-    public function getOpenedCount(): ?BroadcastReport_openedCount {
+    public function getOpenedCount(): ?OpenCount {
         $val = $this->getBackingStore()->get('openedCount');
-        if (is_null($val) || $val instanceof BroadcastReport_openedCount) {
+        if (is_null($val) || $val instanceof OpenCount) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'openedCount'");
@@ -243,11 +243,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the openRate property value. Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens
-     * @return BroadcastReport_openRate|null
+     * @return OpenRate|null
     */
-    public function getOpenRate(): ?BroadcastReport_openRate {
+    public function getOpenRate(): ?OpenRate {
         $val = $this->getBackingStore()->get('openRate');
-        if (is_null($val) || $val instanceof BroadcastReport_openRate) {
+        if (is_null($val) || $val instanceof OpenRate) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'openRate'");
@@ -315,11 +315,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the singleZoneCount property value. Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window
-     * @return int|null
+     * @return BroadcastReport_singleZoneCount|null
     */
-    public function getSingleZoneCount(): ?int {
+    public function getSingleZoneCount(): ?BroadcastReport_singleZoneCount {
         $val = $this->getBackingStore()->get('singleZoneCount');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof BroadcastReport_singleZoneCount) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'singleZoneCount'");
@@ -365,11 +365,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the undeliveredCount property value. Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @return int|null
+     * @return BroadcastReport_undeliveredCount|null
     */
-    public function getUndeliveredCount(): ?int {
+    public function getUndeliveredCount(): ?BroadcastReport_undeliveredCount {
         $val = $this->getBackingStore()->get('undeliveredCount');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof BroadcastReport_undeliveredCount) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'undeliveredCount'");
@@ -418,13 +418,13 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeIntegerValue('bouncedCount', $this->getBouncedCount());
+        $writer->writeObjectValue('bouncedCount', $this->getBouncedCount());
         $writer->writeIntegerValue('cancelledCount', $this->getCancelledCount());
-        $writer->writeIntegerValue('capturedCount', $this->getCapturedCount());
+        $writer->writeObjectValue('capturedCount', $this->getCapturedCount());
         $writer->writeIntegerValue('clickedCount', $this->getClickedCount());
         $writer->writeFloatValue('clickRate', $this->getClickRate());
-        $writer->writeIntegerValue('complainedCount', $this->getComplainedCount());
-        $writer->writeIntegerValue('deliveredCount', $this->getDeliveredCount());
+        $writer->writeObjectValue('complainedCount', $this->getComplainedCount());
+        $writer->writeObjectValue('deliveredCount', $this->getDeliveredCount());
         $writer->writeIntegerValue('failedCount', $this->getFailedCount());
         $writer->writeEnumValue('holdReason', $this->getHoldReason());
         $writer->writeObjectValue('machineOpenedCount', $this->getMachineOpenedCount());
@@ -436,11 +436,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('revenue', $this->getRevenue());
         $writer->writeObjectValue('revenuePerRecipient', $this->getRevenuePerRecipient());
         $writer->writeIntegerValue('sentCount', $this->getSentCount());
-        $writer->writeIntegerValue('singleZoneCount', $this->getSingleZoneCount());
+        $writer->writeObjectValue('singleZoneCount', $this->getSingleZoneCount());
         $writer->writeCollectionOfObjectValues('skippedByReason', $this->getSkippedByReason());
         $writer->writeIntegerValue('skippedCount', $this->getSkippedCount());
         $writer->writeEnumValue('status', $this->getStatus());
-        $writer->writeIntegerValue('undeliveredCount', $this->getUndeliveredCount());
+        $writer->writeObjectValue('undeliveredCount', $this->getUndeliveredCount());
         $writer->writeIntegerValue('unsubscribedCount', $this->getUnsubscribedCount());
         $writer->writeIntegerValue('untrackedCount', $this->getUntrackedCount());
         $writer->writeCollectionOfObjectValues('waitingByCause', $this->getWaitingByCause());
@@ -465,9 +465,9 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the bouncedCount property value. Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @param int|null $value Value to set for the bouncedCount property.
+     * @param BroadcastReport_bouncedCount|null $value Value to set for the bouncedCount property.
     */
-    public function setBouncedCount(?int $value): void {
+    public function setBouncedCount(?BroadcastReport_bouncedCount $value): void {
         $this->getBackingStore()->set('bouncedCount', $value);
     }
 
@@ -481,9 +481,9 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the capturedCount property value. Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email.
-     * @param int|null $value Value to set for the capturedCount property.
+     * @param BroadcastReport_capturedCount|null $value Value to set for the capturedCount property.
     */
-    public function setCapturedCount(?int $value): void {
+    public function setCapturedCount(?BroadcastReport_capturedCount $value): void {
         $this->getBackingStore()->set('capturedCount', $value);
     }
 
@@ -505,17 +505,17 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the complainedCount property value. Messages a recipient complained about, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @param int|null $value Value to set for the complainedCount property.
+     * @param BroadcastReport_complainedCount|null $value Value to set for the complainedCount property.
     */
-    public function setComplainedCount(?int $value): void {
+    public function setComplainedCount(?BroadcastReport_complainedCount $value): void {
         $this->getBackingStore()->set('complainedCount', $value);
     }
 
     /**
      * Sets the deliveredCount property value. Messages the provider reported delivered, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @param int|null $value Value to set for the deliveredCount property.
+     * @param BroadcastReport_deliveredCount|null $value Value to set for the deliveredCount property.
     */
-    public function setDeliveredCount(?int $value): void {
+    public function setDeliveredCount(?BroadcastReport_deliveredCount $value): void {
         $this->getBackingStore()->set('deliveredCount', $value);
     }
 
@@ -537,9 +537,9 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the machineOpenedCount property value. Distinct tracked messages opened by a machine; null only on a Channel that does not report opens
-     * @param BroadcastReport_machineOpenedCount|null $value Value to set for the machineOpenedCount property.
+     * @param OpenCount|null $value Value to set for the machineOpenedCount property.
     */
-    public function setMachineOpenedCount(?BroadcastReport_machineOpenedCount $value): void {
+    public function setMachineOpenedCount(?OpenCount $value): void {
         $this->getBackingStore()->set('machineOpenedCount', $value);
     }
 
@@ -553,17 +553,17 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the openedCount property value. Tracked messages that were opened; null on a Channel that cannot tell
-     * @param BroadcastReport_openedCount|null $value Value to set for the openedCount property.
+     * @param OpenCount|null $value Value to set for the openedCount property.
     */
-    public function setOpenedCount(?BroadcastReport_openedCount $value): void {
+    public function setOpenedCount(?OpenCount $value): void {
         $this->getBackingStore()->set('openedCount', $value);
     }
 
     /**
      * Sets the openRate property value. Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens
-     * @param BroadcastReport_openRate|null $value Value to set for the openRate property.
+     * @param OpenRate|null $value Value to set for the openRate property.
     */
-    public function setOpenRate(?BroadcastReport_openRate $value): void {
+    public function setOpenRate(?OpenRate $value): void {
         $this->getBackingStore()->set('openRate', $value);
     }
 
@@ -609,9 +609,9 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the singleZoneCount property value. Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window
-     * @param int|null $value Value to set for the singleZoneCount property.
+     * @param BroadcastReport_singleZoneCount|null $value Value to set for the singleZoneCount property.
     */
-    public function setSingleZoneCount(?int $value): void {
+    public function setSingleZoneCount(?BroadcastReport_singleZoneCount $value): void {
         $this->getBackingStore()->set('singleZoneCount', $value);
     }
 
@@ -641,9 +641,9 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the undeliveredCount property value. Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @param int|null $value Value to set for the undeliveredCount property.
+     * @param BroadcastReport_undeliveredCount|null $value Value to set for the undeliveredCount property.
     */
-    public function setUndeliveredCount(?int $value): void {
+    public function setUndeliveredCount(?BroadcastReport_undeliveredCount $value): void {
         $this->getBackingStore()->set('undeliveredCount', $value);
     }
 

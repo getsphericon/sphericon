@@ -9,13 +9,11 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class ScheduleBroadcastInput(BackedModel, Parsable):
     """
-    Request body for scheduling a broadcast
+    Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # The broadcast's `revision` the schedule was made on (ADR 0119): the one of what the person scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled
-    revision: Optional[int] = None
     # When the broadcast should be sent
     scheduled_at: Optional[datetime.datetime] = None
     
@@ -36,7 +34,6 @@ class ScheduleBroadcastInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         fields: dict[str, Callable[[Any], None]] = {
-            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "scheduledAt": lambda n : setattr(self, 'scheduled_at', n.get_datetime_value()),
         }
         return fields
@@ -49,7 +46,6 @@ class ScheduleBroadcastInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_int_value("revision", self.revision)
         writer.write_datetime_value("scheduledAt", self.scheduled_at)
     
 

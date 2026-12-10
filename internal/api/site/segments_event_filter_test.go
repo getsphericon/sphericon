@@ -134,7 +134,7 @@ func TestSiteSegmentRefusesASenderItCannotName(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, otherWorkspaces, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, noAutomation, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, notAMessage, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, notAMessage, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "entry 0: filter: entry 0:", "the refusal names the path of the test")
 }
 
@@ -206,14 +206,14 @@ func TestSiteSegmentMatchesAnOpen500DaysOld(t *testing.T) {
 
 // A Rule's Condition and an Automation's Event filter take a sent-by test as a Segment's does: one
 // naming a Broadcast of the Workspace is saved, one naming a Broadcast it does not have is refused
-// (400), and so is one in the filter of an action no message sends (422).
+// (400), and so is one in the filter of an action no message sends (400).
 func TestSiteRulesAndAutomationsNameWhatSentAMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	ctx := t.Context()
 	rule := func(leaf string) error {
 		_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-			Name: siteapi.NewOptString("Clickers"), TriggerEvents: []string{"signed_up"},
+			Name: siteapi.NewOptName("Clickers"), TriggerEvents: []string{"signed_up"},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`)),
 			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker")},
 		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.DunderID})
@@ -237,7 +237,7 @@ func TestSiteRulesAndAutomationsNameWhatSentAMessage(t *testing.T) {
 	testhelper.SiteRefusal(t, unknownRule, http.StatusBadRequest)
 	require.NoError(t, knownTrigger)
 	testhelper.SiteRefusal(t, unknownTrigger, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, orderTrigger, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, orderTrigger, http.StatusBadRequest)
 }
 
 // A refusal of tracking reaches a click count that filters its Events as it reaches one that does

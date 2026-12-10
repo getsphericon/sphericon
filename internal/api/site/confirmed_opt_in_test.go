@@ -97,8 +97,8 @@ func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testin
 	for _, from := range []string{"hello@news.acme.com", "hello@elsewhere.example"} {
 		_, err := setUpConfirmationEmail(t, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: siteapi.EmailAddress(from)})
 
-		refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		assert.Contains(t, refused.Errors.Value, "fromEmail", from)
+		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/fromEmail", from)
 	}
 	got, err := owner.SiteWorkspacesGetConfirmationEmail(t.Context(),
 		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
@@ -141,7 +141,7 @@ func TestTurningConfirmedOptInOnWithoutTheConfirmationEmailIsRefused(t *testing.
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	after := grandfatheredOfAcme(t, env)
-	assert.Equal(t, siteapi.ProblemCodeConfirmationEmailRequired, refused.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodeConfirmationEmailRequired, refused.Code)
 	assert.ElementsMatch(t, before, after, "nothing is grandfathered")
 	entries := env.QueuedEvents(t, events.NameAuditEntry)
 	assert.Empty(t, entries)

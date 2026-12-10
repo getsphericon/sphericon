@@ -128,7 +128,7 @@ namespace Sphericon.Generated.AuditEntries
             /// <summary>Only entries by this kind of actor</summary>
             [QueryParameter("actorKind")]
             public global::Sphericon.Generated.Models.AuditActorKind? ActorKindAsAuditActorKind { get; set; }
-            /// <summary>Cursor from a previous page</summary>
+            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             [QueryParameter("cursor")]
@@ -151,7 +151,7 @@ namespace Sphericon.Generated.AuditEntries
             [QueryParameter("ip")]
             public string Ip { get; set; }
 #endif
-            /// <summary>Page size</summary>
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
             [QueryParameter("limit")]
             public int? Limit { get; set; }
             /// <summary>Only entries made under this request id</summary>

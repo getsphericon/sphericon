@@ -24,7 +24,7 @@ func TestStaffCanChangeTheirPasswordWithAFreshCode(t *testing.T) {
 		Code:            h.code(t, fixtures.StaffEnrolledTotpSecret),
 	}
 	_, err := actor.StaffMeChangePassword(ctx, change)
-	requireProblem(t, err, http.StatusUnprocessableEntity)
+	requireProblem(t, err, http.StatusBadRequest)
 
 	h.clock.Advance(30 * time.Second)
 	change.Code = h.code(t, fixtures.StaffEnrolledTotpSecret)
@@ -59,7 +59,7 @@ func TestStaffAuthenticatorIsReplacedOnlyAfterBothCodesAreProven(t *testing.T) {
 		NewCode:         "invalid",
 	}
 	_, err = actor.StaffMeReplaceAuthenticator(ctx, change)
-	requireProblem(t, err, http.StatusUnprocessableEntity)
+	requireProblem(t, err, http.StatusBadRequest)
 	_, err = h.me(t, cookie.Value)
 	require.NoError(t, err)
 

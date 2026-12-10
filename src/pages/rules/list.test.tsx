@@ -209,7 +209,7 @@ test('a failed publish shows the problem', async () => {
   worker.use(
     handleSiteRulesList({ body: page([WELCOME]) }),
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
-    handleSiteRulesPublish(() => problem(422, { detail: 'a Rule needs an Action' })),
+    handleSiteRulesPublish(() => problem(400, { detail: 'a Rule needs an Action' })),
   )
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)

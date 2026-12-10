@@ -3,6 +3,11 @@
 namespace Sphericon;
 
 /** Request body for creating a template */
+@example(#{
+  name: "Welcome email",
+  subject: "Welcome, {{ firstName }}",
+  previewText: "Here is how to get started",
+})
 model CreateTemplateInput {
   /** Template name */
   name: Name;
@@ -21,10 +26,8 @@ model CreateTemplateInput {
 }
 
 /** Request body for updating a template */
+@example(#{ subject: "Welcome aboard, {{ firstName }}" })
 model UpdateTemplateInput {
-  /** The template's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** Template name */
   name?: Name;
 

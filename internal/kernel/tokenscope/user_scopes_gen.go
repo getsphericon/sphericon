@@ -21,6 +21,7 @@ const (
 	GrantableScopeAutomationsRead     GrantableScope = "automations:read"
 	GrantableScopeAutomationsWrite    GrantableScope = "automations:write"
 	GrantableScopeEnrollmentsRead     GrantableScope = "enrollments:read"
+	GrantableScopeMessagesRead        GrantableScope = "messages:read"
 	GrantableScopeTemplatesRead       GrantableScope = "templates:read"
 	GrantableScopeTemplatesWrite      GrantableScope = "templates:write"
 	GrantableScopeWebhooksRead        GrantableScope = "webhooks:read"
@@ -49,6 +50,7 @@ var GrantableScopes = []GrantableScope{
 	GrantableScopeAutomationsRead,
 	GrantableScopeAutomationsWrite,
 	GrantableScopeEnrollmentsRead,
+	GrantableScopeMessagesRead,
 	GrantableScopeTemplatesRead,
 	GrantableScopeTemplatesWrite,
 	GrantableScopeWebhooksRead,
@@ -122,6 +124,7 @@ const (
 	PersonalScopeAutomationsRead      PersonalScope = "automations:read"
 	PersonalScopeAutomationsWrite     PersonalScope = "automations:write"
 	PersonalScopeEnrollmentsRead      PersonalScope = "enrollments:read"
+	PersonalScopeMessagesRead         PersonalScope = "messages:read"
 	PersonalScopeTemplatesRead        PersonalScope = "templates:read"
 	PersonalScopeTemplatesWrite       PersonalScope = "templates:write"
 	PersonalScopeWebhooksRead         PersonalScope = "webhooks:read"
@@ -159,6 +162,7 @@ var PersonalScopes = []PersonalScope{
 	PersonalScopeAutomationsRead,
 	PersonalScopeAutomationsWrite,
 	PersonalScopeEnrollmentsRead,
+	PersonalScopeMessagesRead,
 	PersonalScopeTemplatesRead,
 	PersonalScopeTemplatesWrite,
 	PersonalScopeWebhooksRead,

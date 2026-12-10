@@ -38,26 +38,26 @@ func TestExternalBroadcastsAreCreatedAsDraftsAndEditedWhileDraft(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
 
-	b, err := c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
+	b, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name:    "Spring sale",
 		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news")}),
 	})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.BroadcastStatusDraft, b.Status)
-	assert.Equal(t, "Big news", b.Content.Subject)
-	assert.True(t, b.SegmentId.IsNull(), "no Segment yet")
+	assert.Equal(t, externalapi.BroadcastStatusDraft, b.Response.Status)
+	assert.Equal(t, "Big news", b.Response.Content.Subject)
+	assert.True(t, b.Response.SegmentId.IsNull(), "no Segment yet")
 
-	_, err = c.BroadcastsEmailGet(ctx, externalapi.BroadcastsEmailGetParams{ID: b.ID})
+	_, err = testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: b.Response.ID})
 	require.NoError(t, err)
 
-	updated, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(b.ID))), Name: externalapi.NewOptName("Spring sale v2")},
-		externalapi.BroadcastsEmailUpdateParams{ID: b.ID})
+	updated, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("Spring sale v2")},
+		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(b.Response.ID))))), ID: b.Response.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "Spring sale v2", updated.Name)
 
 	// A scheduled broadcast is no longer editable.
-	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(schedBroadcast))), Name: externalapi.NewOptName("x")},
-		externalapi.BroadcastsEmailUpdateParams{ID: schedBroadcast})
+	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("x")},
+		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(schedBroadcast))))), ID: schedBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
 	listed, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
@@ -73,11 +73,12 @@ func TestExternalBroadcastsUpdateClearsANullAndKeepsAnAbsentField(t *testing.T) 
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
 	// The draft has a Segment and a From name.
-	params := externalapi.BroadcastsEmailUpdateParams{ID: entityIDString(fixtures.BroadcastProSegmentID)}
+	params := externalapi.BroadcastsUpdateParams{ID: entityIDString(fixtures.BroadcastProSegmentID)}
+	params.IfMatch = testhelper.ETag(env.BroadcastRevision(ctx, t, int64(params.ID)))
 
 	var none externalapi.OptNilString
 	none.SetToNull()
-	got, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(params.ID))), Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromName: none})}, params)
+	got, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromName: none})}, params)
 	require.NoError(t, err)
 	assert.Empty(t, got.Content.FromName.Or(""), "a null clears the From name")
 	assert.Equal(t, externalapi.NewNilEntityId(proSegment), got.SegmentId, "an absent Segment is kept")
@@ -90,20 +91,16 @@ func TestExternalBroadcastsListPaginates(t *testing.T) {
 	broadcastIDs := func(items []externalapi.BroadcastSummary) []externalapi.EntityId {
 		return lo.Map(items, func(b externalapi.BroadcastSummary, _ int) externalapi.EntityId { return b.ID })
 	}
-	firstFour, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{PageSize: externalapi.NewOptInt32(4)})
+	firstFour, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(4)})
 	require.NoError(t, err)
 	four := broadcastIDs(firstFour.Items)
 
-	page, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{
-		Page: externalapi.NewOptInt32(2), PageSize: externalapi.NewOptInt32(2),
+	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.BroadcastList, error) {
+		return c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(2)})
 	})
-	require.NoError(t, err)
-	second := broadcastIDs(page.Items)
-	assert.Equal(t, four[2:], second, "the second page of two holds the third and fourth")
-	assert.EqualValues(t, 2, page.Page)
-	assert.EqualValues(t, 2, page.PageSize)
-	assert.Greater(t, page.TotalItems, int32(4))
-	assert.Greater(t, page.TotalPages, int32(2))
+	require.NotEmpty(t, lo.Drop(pages, 2), "more than four Broadcasts")
+	assert.Equal(t, four, broadcastIDs(lo.Flatten(pages[:2])), "pages of two hold the first four, in the order a page of four does")
+	assert.Empty(t, lo.FindDuplicates(broadcastIDs(lo.Flatten(pages))), "no Broadcast is read twice")
 }
 
 func TestExternalBroadcastSegmentIsChangedToAnotherSegment(t *testing.T) {
@@ -111,25 +108,25 @@ func TestExternalBroadcastSegmentIsChangedToAnotherSegment(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
 
-	b, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: proSegment},
-		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
+	b, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: proSegment},
+		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
 	require.NoError(t, err)
 	id, ok := b.SegmentId.Get()
 	require.True(t, ok)
 	assert.Equal(t, proSegment, id)
 	assert.Equal(t, externalapi.BroadcastStatusDraft, b.Status, "setting a Segment never sends or schedules")
 
-	changed, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: fixtures.SegmentAllContactsAcmeID},
-		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
+	changed, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID},
+		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.NewNilEntityId(fixtures.SegmentAllContactsAcmeID), changed.SegmentId)
 
-	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: 999999},
-		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: 999999},
+		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(schedBroadcast))), SegmentId: proSegment},
-		externalapi.BroadcastsSetSegmentParams{ID: schedBroadcast})
+	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: proSegment},
+		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(schedBroadcast))))), ID: schedBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }
 
@@ -138,8 +135,8 @@ func TestExternalBroadcastTestSendGoesToOneAddressOnly(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
 
-	res, err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
-		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
+	res, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
+		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 	require.NoError(t, err)
 
 	assert.Equal(t, externalapi.EmailAddress("hello@codebasics.dev"), res.From, "the answer names the From it went out from")
@@ -165,13 +162,13 @@ func TestExternalBroadcastTestSendThroughATestInboxIsCaptured(t *testing.T) {
 	require.NoError(t, err)
 	var through externalapi.OptNilEntityId
 	through.SetTo(externalapi.EntityId(inbox.ID))
-	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{
-		Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)), IntegrationId: through,
-	}, externalapi.BroadcastsEmailUpdateParams{ID: draftBroadcast})
+	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{
+		IntegrationId: through,
+	}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)))), ID: draftBroadcast})
 	require.NoError(t, err)
 
-	res, err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
-		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
+	res, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
+		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 	require.NoError(t, err)
 
 	assert.True(t, res.Captured, "the Broadcast's Test inbox keeps it")
@@ -211,20 +208,20 @@ func TestExternalBroadcastsRequireScopes(t *testing.T) {
 	noScope := env.ExternalScoped(t, apitokens.ScopeContactsRead)
 
 	// read scope reads...
-	_, err := readOnly.BroadcastsEmailGet(ctx, externalapi.BroadcastsEmailGetParams{ID: draftBroadcast})
+	_, err := testhelper.GetEmailBroadcast(ctx, readOnly, externalapi.BroadcastsGetParams{ID: draftBroadcast})
 	require.NoError(t, err)
 	_, err = readOnly.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: sentBroadcast})
 	require.NoError(t, err)
 
 	// ...but cannot write, set the Segment or test-send.
-	_, err = readOnly.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{Name: "x", SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)})
+	_, err = testhelper.CreateEmailBroadcast(ctx, readOnly, &externalapi.CreateEmailBroadcastInput{Name: "x", SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = readOnly.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast)))}, externalapi.BroadcastsEmailUpdateParams{ID: draftBroadcast})
+	_, err = testhelper.UpdateEmailBroadcast(ctx, readOnly, &externalapi.UpdateEmailBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = readOnly.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: fixtures.SegmentAllContactsAcmeID},
-		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
+	_, err = readOnly.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID},
+		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = readOnly.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
+	_, err = testhelper.TestSendEmailBroadcast(ctx, readOnly, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Empty(t, env.CustomerMail.Messages())
 
@@ -239,11 +236,11 @@ func TestExternalBroadcastScheduleNeedsTheSendScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	when := time.Now().Add(48 * time.Hour).UTC().Truncate(time.Second)
-	body := &externalapi.ScheduleBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), ScheduledAt: externalapi.Timestamp(when)}
+	body := &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(when)}
 
 	// Authoring scopes are not enough to send, in either direction.
 	author := env.ExternalScoped(t, authorScopes...)
-	_, err := author.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{ID: draftBroadcast})
+	_, err := author.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = author.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: schedBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -252,12 +249,12 @@ func TestExternalBroadcastScheduleNeedsTheSendScope(t *testing.T) {
 
 	// emails:send is a different lock.
 	emailer := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
-	_, err = emailer.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{ID: draftBroadcast})
+	_, err = emailer.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(1), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	// broadcasts:send alone schedules and unschedules.
 	sender := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend)
-	b, err := sender.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{ID: draftBroadcast})
+	b, err := sender.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), ID: draftBroadcast})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastStatusScheduled, b.Status)
 	sched, ok := b.ScheduledAt.Get()
@@ -274,11 +271,11 @@ func TestExternalBroadcastScheduleRefusesWhatCannotBeScheduled(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend)
-	body := &externalapi.ScheduleBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(sentBroadcast))), ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))}
+	body := &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))}
 
-	_, err := c.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{ID: sentBroadcast})
+	_, err := c.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(sentBroadcast))))), ID: sentBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict, "a sent broadcast is history")
-	_, err = c.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{ID: 999999})
+	_, err = c.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(1), ID: 999999})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: draftBroadcast})
@@ -303,24 +300,24 @@ func TestExternalBroadcastsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 		assert.NotEqual(t, foreignID, item.ID, "another tenant's broadcast leaked")
 	}
 
-	_, err = c.BroadcastsEmailGet(ctx, externalapi.BroadcastsEmailGetParams{ID: foreignID})
+	_, err = testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(foreignID))), Name: externalapi.NewOptName("hijack")}, externalapi.BroadcastsEmailUpdateParams{ID: foreignID})
+	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("hijack")}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(foreignID))))), ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsEmailTestSendParams{ID: foreignID})
+	_, err = testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsTestSendParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	assert.Empty(t, env.CustomerMail.Messages())
-	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(foreignID))), SegmentId: fixtures.SegmentAllContactsAcmeID}, externalapi.BroadcastsSetSegmentParams{ID: foreignID})
+	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(foreignID))))), ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	// Another workspace's segment cannot be the Segment of our broadcast.
-	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: externalapi.EntityId(foreignSegID)},
-		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: externalapi.EntityId(foreignSegID)},
+		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	assert.Equal(t, fixtures.BroadcastGlobexName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastGlobexID).Name, "the foreign broadcast is untouched")
 }
@@ -334,9 +331,9 @@ func TestExternalBroadcastSegmentRefusesAnArchivedSegment(t *testing.T) {
 	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	_, err := c.BroadcastsSetSegment(ctx,
-		&externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: entityIDString(fixtures.SegmentArchivedID)},
-		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
-	problem := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+		&externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentArchivedID)},
+		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, problem.Detail.Value, fixtures.SegmentArchivedName, "the refusal names the archived Segment")
 
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
@@ -349,7 +346,7 @@ func TestExternalBroadcastKeepsShowingItsArchivedSegment(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
 	ctx := t.Context()
 
-	b, err := c.BroadcastsEmailGet(ctx, externalapi.BroadcastsEmailGetParams{ID: entityIDString(fixtures.BroadcastArchivedID)})
+	b, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: entityIDString(fixtures.BroadcastArchivedID)})
 	require.NoError(t, err)
 	segmentID, ok := b.SegmentId.Get()
 	require.True(t, ok)
@@ -362,9 +359,9 @@ func TestExternalBroadcastSegmentRefusesAForeignSegment(t *testing.T) {
 	ctx := t.Context()
 	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SegmentID
 
-	_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: entityIDString(fixtures.SegmentGlobexID)},
-		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentGlobexID)},
+		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, before, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SegmentID)
 }
 

@@ -107,7 +107,7 @@ func TestSiteTokensRename(t *testing.T) {
 	assert.Equal(t, "Deploys", res.Name)
 
 	_, err = c.SiteTokensUpdate(ctx, &siteapi.SiteUpdateTokenInput{Name: " "}, params)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteTokensUpdate(ctx, &siteapi.SiteUpdateTokenInput{Name: "late"},
 		siteapi.SiteTokensUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.RevokedTokenID})

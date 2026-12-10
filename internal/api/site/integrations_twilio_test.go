@@ -120,13 +120,13 @@ func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
 		token string
 		field string
 	}{
-		{"a wrong secret", testhelper.SiteTwilio(account.SID, key.SID, "wrongsecret", testhelper.TwilioNumber), account.AuthToken, "config.secret"},
-		{"a revoked key", testhelper.SiteTwilio(account.SID, revoked.SID, revoked.Secret, testhelper.TwilioNumber), account.AuthToken, "config.secret"},
-		{"a number the account does not have", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, "+14155552671"), account.AuthToken, "config.from"},
-		{"a Messaging Service the account does not have", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, "MG00000000000000000000000000000000"), account.AuthToken, "config.from"},
-		{"an Account SID of the wrong shape", testhelper.SiteTwilio("AC123", key.SID, key.Secret, testhelper.TwilioNumber), account.AuthToken, "config.accountSid"},
-		{"a sender that is none", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, "not a sender!"), account.AuthToken, "config.from"},
-		{"no Auth Token for the callbacks", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, testhelper.TwilioNumber), "", "params.auth_token"},
+		{"a wrong secret", testhelper.SiteTwilio(account.SID, key.SID, "wrongsecret", testhelper.TwilioNumber), account.AuthToken, "/config/secret"},
+		{"a revoked key", testhelper.SiteTwilio(account.SID, revoked.SID, revoked.Secret, testhelper.TwilioNumber), account.AuthToken, "/config/secret"},
+		{"a number the account does not have", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, "+14155552671"), account.AuthToken, "/config/from"},
+		{"a Messaging Service the account does not have", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, "MG00000000000000000000000000000000"), account.AuthToken, "/config/from"},
+		{"an Account SID of the wrong shape", testhelper.SiteTwilio("AC123", key.SID, key.Secret, testhelper.TwilioNumber), account.AuthToken, "/config/accountSid"},
+		{"a sender that is none", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, "not a sender!"), account.AuthToken, "/config/from"},
+		{"no Auth Token for the callbacks", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, testhelper.TwilioNumber), "", "/params/auth_token"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -142,7 +142,7 @@ func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
 			Preset: siteapi.NewOptNilString("generic"),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 		problem := problemOf(t, err)
-		assert.Contains(t, problem, "preset")
+		assert.Contains(t, problem, "/preset")
 	})
 
 	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: fixtures.AcmeID})
@@ -163,7 +163,7 @@ func TestSiteTwilioTheTwilioPresetIsNoOtherIntegrationsChoice(t *testing.T) {
 		Preset: siteapi.NewOptNilString("twilio"), Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken("token")),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	problem := problemOf(t, err)
-	assert.Contains(t, problem, "preset")
+	assert.Contains(t, problem, "/preset")
 }
 
 func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T) {
@@ -201,7 +201,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 		_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteTwilio(sms.Account.SID, other.SID, "", testhelper.TwilioNumber)))
 
 		problem := problemOf(t, err)
-		assert.Contains(t, problem, "config.secret")
+		assert.Contains(t, problem, "/config/secret")
 	})
 
 	t.Run("a revoked key is refused on update", func(t *testing.T) {
@@ -210,7 +210,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 		_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteTwilio(sms.Account.SID, sms.Key.SID, sms.Key.Secret, testhelper.TwilioNumber)))
 
 		problem := problemOf(t, err)
-		assert.Contains(t, problem, "config.secret")
+		assert.Contains(t, problem, "/config/secret")
 	})
 }
 

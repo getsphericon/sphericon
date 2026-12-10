@@ -9,6 +9,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
+import com.sphericon.generated.models.TrackingDomainResource;
 import com.sphericon.generated.trackingdomains.item.verify.VerifyRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
@@ -62,6 +63,28 @@ public class TrackingDomainsItemRequestBuilder extends BaseRequestBuilder {
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }
     /**
+     * Read a Tracking domain of the Workspace, with the records to publish
+     * @return a {@link TrackingDomainResource}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public TrackingDomainResource get() {
+        return get(null);
+    }
+    /**
+     * Read a Tracking domain of the Workspace, with the records to publish
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link TrackingDomainResource}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public TrackingDomainResource get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+        final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
+        final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, TrackingDomainResource::createFromDiscriminatorValue);
+    }
+    /**
      * Remove a Tracking domain by its role. The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.
      * @return a {@link RequestInformation}
      */
@@ -82,6 +105,26 @@ public class TrackingDomainsItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
+     * Read a Tracking domain of the Workspace, with the records to publish
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toGetRequestInformation() {
+        return toGetRequestInformation(null);
+    }
+    /**
+     * Read a Tracking domain of the Workspace, with the records to publish
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toGetRequestInformation(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.GET, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, GetRequestConfiguration::new);
+        requestInfo.headers.tryAdd("Accept", "application/json");
+        return requestInfo;
+    }
+    /**
      * Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
      * @param rawUrl The raw URL to use for the request builder.
      * @return a {@link TrackingDomainsItemRequestBuilder}
@@ -96,5 +139,11 @@ public class TrackingDomainsItemRequestBuilder extends BaseRequestBuilder {
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class DeleteRequestConfiguration extends BaseRequestConfiguration {
+    }
+    /**
+     * Configuration for the request such as headers, query parameters, and middleware options.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class GetRequestConfiguration extends BaseRequestConfiguration {
     }
 }

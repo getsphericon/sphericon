@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -76,13 +78,13 @@ public class CapturedMessageSummary implements AdditionalDataHolder, BackedModel
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
-        deserializerMap.put("fromName", (n) -> { this.setFromName(n.getStringValue()); });
+        deserializerMap.put("fromName", (n) -> { this.setFromName(n.getObjectValue(CapturedMessageSummaryFromName::createFromDiscriminatorValue)); });
         deserializerMap.put("fromUnverified", (n) -> { this.setFromUnverified(n.getBooleanValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getStringValue()); });
-        deserializerMap.put("outboundMessageId", (n) -> { this.setOutboundMessageId(n.getStringValue()); });
+        deserializerMap.put("outboundMessageId", (n) -> { this.setOutboundMessageId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("recipient", (n) -> { this.setRecipient(n.getStringValue()); });
-        deserializerMap.put("sendingSource", (n) -> { this.setSendingSource(n.getObjectValue(CapturedMessageSummarySendingSource::createFromDiscriminatorValue)); });
+        deserializerMap.put("sendingSource", (n) -> { this.setSendingSource(n.getObjectValue(SendingSource::createFromDiscriminatorValue)); });
         deserializerMap.put("subject", (n) -> { this.setSubject(n.getStringValue()); });
         deserializerMap.put("surface", (n) -> { this.setSurface(n.getEnumValue(CapturedMessageSurface::forValue)); });
         return deserializerMap;
@@ -97,10 +99,10 @@ public class CapturedMessageSummary implements AdditionalDataHolder, BackedModel
     }
     /**
      * Gets the fromName property value. The From name; null when the message has none
-     * @return a {@link String}
+     * @return a {@link CapturedMessageSummaryFromName}
      */
     @jakarta.annotation.Nullable
-    public String getFromName() {
+    public CapturedMessageSummaryFromName getFromName() {
         return this.backingStore.get("fromName");
     }
     /**
@@ -129,10 +131,10 @@ public class CapturedMessageSummary implements AdditionalDataHolder, BackedModel
     }
     /**
      * Gets the outboundMessageId property value. The Outbound message of the send; null for a Test send, which records none
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getOutboundMessageId() {
+    public EntityId getOutboundMessageId() {
         return this.backingStore.get("outboundMessageId");
     }
     /**
@@ -145,10 +147,10 @@ public class CapturedMessageSummary implements AdditionalDataHolder, BackedModel
     }
     /**
      * Gets the sendingSource property value. The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
-     * @return a {@link CapturedMessageSummarySendingSource}
+     * @return a {@link SendingSource}
      */
     @jakarta.annotation.Nullable
-    public CapturedMessageSummarySendingSource getSendingSource() {
+    public SendingSource getSendingSource() {
         return this.backingStore.get("sendingSource");
     }
     /**
@@ -175,11 +177,11 @@ public class CapturedMessageSummary implements AdditionalDataHolder, BackedModel
         Objects.requireNonNull(writer);
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeStringValue("from", this.getFrom());
-        writer.writeStringValue("fromName", this.getFromName());
+        writer.writeObjectValue("fromName", this.getFromName());
         writer.writeBooleanValue("fromUnverified", this.getFromUnverified());
         writer.writeStringValue("id", this.getId());
         writer.writeStringValue("integrationId", this.getIntegrationId());
-        writer.writeStringValue("outboundMessageId", this.getOutboundMessageId());
+        writer.writeObjectValue("outboundMessageId", this.getOutboundMessageId());
         writer.writeStringValue("recipient", this.getRecipient());
         writer.writeObjectValue("sendingSource", this.getSendingSource());
         writer.writeStringValue("subject", this.getSubject());
@@ -219,7 +221,7 @@ public class CapturedMessageSummary implements AdditionalDataHolder, BackedModel
      * Sets the fromName property value. The From name; null when the message has none
      * @param value Value to set for the fromName property.
      */
-    public void setFromName(@jakarta.annotation.Nullable final String value) {
+    public void setFromName(@jakarta.annotation.Nullable final CapturedMessageSummaryFromName value) {
         this.backingStore.set("fromName", value);
     }
     /**
@@ -247,7 +249,7 @@ public class CapturedMessageSummary implements AdditionalDataHolder, BackedModel
      * Sets the outboundMessageId property value. The Outbound message of the send; null for a Test send, which records none
      * @param value Value to set for the outboundMessageId property.
      */
-    public void setOutboundMessageId(@jakarta.annotation.Nullable final String value) {
+    public void setOutboundMessageId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("outboundMessageId", value);
     }
     /**
@@ -261,7 +263,7 @@ public class CapturedMessageSummary implements AdditionalDataHolder, BackedModel
      * Sets the sendingSource property value. The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
      * @param value Value to set for the sendingSource property.
      */
-    public void setSendingSource(@jakarta.annotation.Nullable final CapturedMessageSummarySendingSource value) {
+    public void setSendingSource(@jakarta.annotation.Nullable final SendingSource value) {
         this.backingStore.set("sendingSource", value);
     }
     /**
@@ -277,5 +279,107 @@ public class CapturedMessageSummary implements AdditionalDataHolder, BackedModel
      */
     public void setSurface(@jakarta.annotation.Nullable final CapturedMessageSurface value) {
         this.backingStore.set("surface", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link CapturedMessageSummaryFromNameMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class CapturedMessageSummaryFromName implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link CapturedMessageSummaryFromName} and sets the default values.
+         */
+        public CapturedMessageSummaryFromName() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link CapturedMessageSummaryFromName}
+         */
+        @jakarta.annotation.Nonnull
+        public static CapturedMessageSummaryFromName createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final CapturedMessageSummaryFromName result = new CapturedMessageSummaryFromName();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setCapturedMessageSummaryFromNameMember1(new CapturedMessageSummaryFromNameMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the CapturedMessageSummary_fromNameMember1 property value. Composed type representation for type {@link CapturedMessageSummaryFromNameMember1}
+         * @return a {@link CapturedMessageSummaryFromNameMember1}
+         */
+        @jakarta.annotation.Nullable
+        public CapturedMessageSummaryFromNameMember1 getCapturedMessageSummaryFromNameMember1() {
+            return this.backingStore.get("capturedMessageSummaryFromNameMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getCapturedMessageSummaryFromNameMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getCapturedMessageSummaryFromNameMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getCapturedMessageSummaryFromNameMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the CapturedMessageSummary_fromNameMember1 property value. Composed type representation for type {@link CapturedMessageSummaryFromNameMember1}
+         * @param value Value to set for the CapturedMessageSummary_fromNameMember1 property.
+         */
+        public void setCapturedMessageSummaryFromNameMember1(@jakarta.annotation.Nullable final CapturedMessageSummaryFromNameMember1 value) {
+            this.backingStore.set("capturedMessageSummaryFromNameMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
     }
 }

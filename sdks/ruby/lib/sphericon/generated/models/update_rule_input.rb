@@ -40,15 +40,6 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # The rule's `revision` the edit was made on (ADR 0119): the one it was read with
-        def revision
-          @backing_store.get("revision")
-        end
-
-        def revision=(value)
-          @backing_store.set("revision", value)
-        end
-
         # The Event actions that make the Rule fire; at least one
         def trigger_events
           @backing_store.get("triggerEvents")
@@ -80,7 +71,6 @@ module Sphericon
             "actions" => ->(n) { @backing_store.set("actions", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::RuleActionInput.create_from_discriminator_value(pn) })) },
             "condition" => ->(n) { @backing_store.set("condition", n.get_object_value(->(pn) { Sphericon::Generated::Models::RuleConditionInput.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "triggerEvents" => ->(n) { @backing_store.set("triggerEvents", n.get_collection_of_primitive_values(String)) }
           }
         end
@@ -94,7 +84,6 @@ module Sphericon
           writer.write_collection_of_object_values("actions", @backing_store.get("actions"))
           writer.write_object_value("condition", @backing_store.get("condition"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_collection_of_primitive_values("triggerEvents", @backing_store.get("triggerEvents"))
         end
       end

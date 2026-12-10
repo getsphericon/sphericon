@@ -12,5 +12,5 @@ import (
 // 0061). An API token of the Workspace has no User and skips them; an operation with no entry
 // needs none beyond its scopes.
 var ExternalOperationPermissions = map[externalapi.OperationName][]memberships.Permission{
-	externalapi.ContactsExportOperation: {memberships.PermContactsErase},
+	externalapi.ContactExportsCreateOperation: {memberships.PermContactsErase},
 }

@@ -30,9 +30,10 @@ func TestARefusalOfTrackingOfAPhoneIsTheContactsSMSConsent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
 
-	recorded, err := c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelSMS, "+1 415 555 0810", externalapi.EngagementTrackingStateDenied))
+	recordedAnswer, err := c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelSMS, "+1 415 555 0810", externalapi.EngagementTrackingStateDenied), externalapi.EngagementTrackingCreateParams{})
 
 	require.NoError(t, err)
+	recorded := recordedAnswer.Response
 	assert.Equal(t, fixtures.ContactTexterPhone, recorded.Consent.Destination, "the number in E.164")
 	sms := trackingOn(t, c, fixtures.ContactTexterID, externalapi.EngagementTrackingChannelSMS)
 	assert.Equal(t, fixtures.ContactTexterPhone, sms.Destination)
@@ -51,7 +52,7 @@ func TestARefusalOfTrackingOfATelegramUserIsTheContactsChatConsent(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
 
-	_, err := c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination, externalapi.EngagementTrackingStateDenied))
+	_, err := c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination, externalapi.EngagementTrackingStateDenied), externalapi.EngagementTrackingCreateParams{})
 
 	require.NoError(t, err)
 	chat := trackingOn(t, c, fixtures.ContactLiamID, externalapi.EngagementTrackingChannelTelegram)
@@ -72,12 +73,12 @@ func TestAGrantOverARefusalOfAPhoneOrAChatIsAConflict(t *testing.T) {
 		externalapi.EngagementTrackingChannelTelegram: fixtures.BindingLiamDestination,
 	}
 	for channel, destination := range destinations {
-		_, err := c.EngagementTrackingCreate(t.Context(), channelTracking(channel, destination, externalapi.EngagementTrackingStateDenied))
+		_, err := c.EngagementTrackingCreate(t.Context(), channelTracking(channel, destination, externalapi.EngagementTrackingStateDenied), externalapi.EngagementTrackingCreateParams{})
 		require.NoError(t, err)
 	}
 
-	_, onSMS := c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelSMS, fixtures.ContactTexterPhone, externalapi.EngagementTrackingStateGranted))
-	_, onTelegram := c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination, externalapi.EngagementTrackingStateGranted))
+	_, onSMS := c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelSMS, fixtures.ContactTexterPhone, externalapi.EngagementTrackingStateGranted), externalapi.EngagementTrackingCreateParams{})
+	_, onTelegram := c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination, externalapi.EngagementTrackingStateGranted), externalapi.EngagementTrackingCreateParams{})
 
 	testhelper.ExternalRefusal(t, onSMS, http.StatusConflict)
 	testhelper.ExternalRefusal(t, onTelegram, http.StatusConflict)
@@ -99,7 +100,7 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsPhone(t *testing.T) {
 	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
 		{Phone: externalapi.NewOptNilString("+14155550833"), EngagementTracking: refusal},
 		{Email: externalapi.NewOptNilEmailAddress("tracking-no-phone@example.com"), EngagementTracking: refusal},
-	}})
+	}}, externalapi.ContactsBatchUpsertParams{})
 
 	require.NoError(t, err)
 	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
@@ -115,14 +116,14 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsPhone(t *testing.T) {
 // creates it again and reads its SMS consent.
 func phoneRecordedThenRecreated(t *testing.T, c *externalapi.Client, number string, state externalapi.EngagementTrackingState) externalapi.EngagementTrackingReading {
 	t.Helper()
-	first, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)})
+	first, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	_, err = c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelSMS, number, state))
+	_, err = c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelSMS, number, state), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.ID}))
-	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)})
+	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID}))
+	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	return trackingOn(t, c, int64(again.ID), externalapi.EngagementTrackingChannelSMS).State
+	return trackingOn(t, c, int64(again.Response.ID), externalapi.EngagementTrackingChannelSMS).State
 }
 
 // Erasure keeps a refusal of a number (by its hash, as it keeps an opt-out), so a Contact made

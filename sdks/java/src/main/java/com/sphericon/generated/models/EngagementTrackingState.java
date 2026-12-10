@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Whether a Destination agreed to have its opens and clicks tracked (ADR 0120)
+ * Whether the person agreed to have their opens and clicks tracked, or refused
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum EngagementTrackingState implements ValuedEnum {

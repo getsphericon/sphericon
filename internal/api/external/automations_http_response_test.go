@@ -47,16 +47,16 @@ func call(id, name string) externalapi.HttpStepInput {
 // saveCalls creates an Automation whose root path holds the Steps given.
 func saveCalls(t *testing.T, c *externalapi.Client, steps ...any) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	return c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	return resourceOf[externalapi.AutomationResource](c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Your coupon", Trigger: testhelper.ExternalTrigger("signup"), Steps: testhelper.ExternalPathEdit(steps...),
-	})
+	}, externalapi.AutomationsCreateParams{}))
 }
 
 // editCalls writes the Steps of the Automation's draft.
 func editCalls(t *testing.T, c *externalapi.Client, a *externalapi.AutomationResource, steps ...any) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	return c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{Revision: a.Revision, Steps: testhelper.ExternalPathEdit(steps...)},
-		externalapi.AutomationsUpdateParams{ID: a.ID})
+	return resourceOf[externalapi.AutomationResource](c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(steps...)},
+		externalapi.AutomationsUpdateParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
 }
 
 // An HTTP step's name is its Step's for the Automation's life (ADR 0161): renaming it, giving two of
@@ -73,9 +73,9 @@ func TestExternalAutomationRefusesAnHTTPStepNameThatIsNotItsOwn(t *testing.T) {
 	a, err := saveCalls(t, c, call(couponCallID, "coupon"))
 	require.NoError(t, err)
 	_, renamed := editCalls(t, c, a, call(couponCallID, "voucher"))
-	published, err := c.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: a.Revision}, externalapi.AutomationsPublishParams{ID: a.ID})
+	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
 	require.NoError(t, err)
-	_, reused := editCalls(t, c, published, call(loyaltyCallID, "coupon"))
+	_, reused := editCalls(t, c, &published.Response, call(loyaltyCallID, "coupon"))
 
 	detail := refusedNaming(t, twice, loyaltyCallID, "http")
 	assert.Contains(t, detail, couponCallID)

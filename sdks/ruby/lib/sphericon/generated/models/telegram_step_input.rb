@@ -107,7 +107,7 @@ module Sphericon
             "buttons" => ->(n) { @backing_store.set("buttons", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::TelegramButtonInput.create_from_discriminator_value(pn) })) },
             "id" => ->(n) { @backing_store.set("id", n.get_guid_value) },
             "imageUrl" => ->(n) { @backing_store.set("imageUrl", n.get_string_value) },
-            "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_string_value) },
+            "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "linkPreview" => ->(n) { @backing_store.set("linkPreview", n.get_boolean_value) },
             "text" => ->(n) { @backing_store.set("text", n.get_string_value) },
             "type" => ->(n) { @backing_store.set("type", n.get_enum_value(Sphericon::Generated::Models::TelegramStepInputType)) },
@@ -124,7 +124,7 @@ module Sphericon
           writer.write_collection_of_object_values("buttons", @backing_store.get("buttons"))
           writer.write_guid_value("id", @backing_store.get("id"))
           writer.write_string_value("imageUrl", @backing_store.get("imageUrl"))
-          writer.write_string_value("integrationId", @backing_store.get("integrationId"))
+          writer.write_object_value("integrationId", @backing_store.get("integrationId"))
           writer.write_boolean_value("linkPreview", @backing_store.get("linkPreview"))
           writer.write_string_value("text", @backing_store.get("text"))
           writer.write_enum_value("type", @backing_store.get("type"))

@@ -75,7 +75,7 @@ func TestLinkIdentityTokensCannotBeOnWithoutASite(t *testing.T) {
 
 	_, err := setLinkIdentity(t, env.SiteActor(t, fixtures.OwnerJohnEmail), true)
 
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // A host that is not a domain name is refused.
@@ -86,7 +86,7 @@ func TestALinkIdentityHostMustBeADomainName(t *testing.T) {
 		t.Run(host, func(t *testing.T) {
 			_, err := setLinkIdentity(t, env.SiteActor(t, fixtures.OwnerJohnEmail), true, host)
 
-			testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		})
 	}
 }

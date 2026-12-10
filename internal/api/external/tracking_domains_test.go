@@ -13,15 +13,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A token sets, lists, verifies and removes the Workspace's Tracking domain (ADR 0071), with the
+// A token creates, lists, verifies and removes the Workspace's Tracking domain (ADR 0071), with the
 // CNAME to publish at the Instance's edge host.
 func TestExternalTrackingDomainLifecycle(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTrackingDomainsRead, apitokens.ScopeTrackingDomainsWrite)
 	ctx := t.Context()
 
-	set, err := c.TrackingDomainsSet(ctx, &externalapi.SetTrackingDomainInput{Host: "links.acme.com"})
+	created, err := c.TrackingDomainsCreate(ctx, &externalapi.SetTrackingDomainInput{Host: "links.acme.com"}, externalapi.TrackingDomainsCreateParams{})
 	require.NoError(t, err)
+	set := created.Response
 	assert.Equal(t, externalapi.TrackingDomainRoleCurrent, set.Role)
 	assert.Equal(t, externalapi.TrackingStatePending, set.State)
 	assert.Equal(t, externalapi.CnameRecordTypeCNAME, set.Record.Type)
@@ -35,6 +36,12 @@ func TestExternalTrackingDomainLifecycle(t *testing.T) {
 	hosts := lo.Map(list, func(d externalapi.TrackingDomainResource, _ int) string { return d.Host })
 	require.Equal(t, []string{"links.acme.com"}, hosts)
 
+	read, err := c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{ID: set.ID})
+	require.NoError(t, err)
+	assert.Equal(t, "links.acme.com", read.Host)
+	_, err = c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{ID: 999999})
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+
 	_, err = c.TrackingDomainsVerify(ctx, externalapi.TrackingDomainsVerifyParams{ID: set.ID})
 	require.NoError(t, err)
 
@@ -47,7 +54,7 @@ func TestExternalTrackingDomainsNeedTheirScopes(t *testing.T) {
 	ctx := t.Context()
 
 	reader := env.ExternalScoped(t, apitokens.ScopeTrackingDomainsRead)
-	_, err := reader.TrackingDomainsSet(ctx, &externalapi.SetTrackingDomainInput{Host: "links.acme.com"})
+	_, err := reader.TrackingDomainsCreate(ctx, &externalapi.SetTrackingDomainInput{Host: "links.acme.com"}, externalapi.TrackingDomainsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	writer := env.ExternalScoped(t, apitokens.ScopeTrackingDomainsWrite)

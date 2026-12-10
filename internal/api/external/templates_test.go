@@ -32,26 +32,26 @@ func TestExternalTemplatesCRUD(t *testing.T) {
 
 	tpl, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: entityIDString(fixtures.TemplateWelcomeID)})
 	require.NoError(t, err)
-	assert.Equal(t, "Welcome", tpl.Name)
-	assert.Contains(t, tpl.Body, "Start your first course today.", "the body is the render of the document")
+	assert.Equal(t, "Welcome", tpl.Response.Name)
+	assert.Contains(t, tpl.Response.Body, "Start your first course today.", "the body is the render of the document")
 
 	res, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
 		Name:    "Win-back",
 		Subject: externalapi.NewOptString("We miss you"),
-	})
+	}, externalapi.TemplatesCreateParams{})
 	require.NoError(t, err)
-	assert.Equal(t, "We miss you", res.Subject)
+	assert.Equal(t, "We miss you", res.Response.Subject)
 
-	updated, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Revision: res.Revision, Name: externalapi.NewOptName("Win-back v2")},
-		externalapi.TemplatesUpdateParams{ID: res.ID})
+	updated, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("Win-back v2")},
+		externalapi.TemplatesUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(int64(res.Response.Revision))})
 	require.NoError(t, err)
-	assert.Equal(t, "Win-back v2", updated.Name)
-	assert.Equal(t, "We miss you", updated.Subject, "unset fields are kept")
+	assert.Equal(t, "Win-back v2", updated.Response.Name)
+	assert.Equal(t, "We miss you", updated.Response.Subject, "unset fields are kept")
 
-	err = c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: res.ID})
+	err = c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: res.Response.ID})
 	require.NoError(t, err)
 
-	_, err = c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: res.ID})
+	_, err = c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: res.Response.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -72,9 +72,9 @@ func TestExternalTemplatesScopes(t *testing.T) {
 	_, err = ro.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: entityIDString(fixtures.TemplateWelcomeID)})
 	require.NoError(t, err)
 
-	_, err = ro.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: "x"})
+	_, err = ro.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: "x"}, externalapi.TemplatesCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Revision: 1}, externalapi.TemplatesUpdateParams{ID: entityIDString(fixtures.TemplateWelcomeID)})
+	_, err = ro.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{}, externalapi.TemplatesUpdateParams{ID: entityIDString(fixtures.TemplateWelcomeID), IfMatch: testhelper.ETag(int64(1))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	err = ro.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: entityIDString(fixtures.TemplateWelcomeID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -95,7 +95,7 @@ func TestExternalTemplatesAreWorkspaceScoped(t *testing.T) {
 	}
 	_, err = c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Revision: 1, Name: externalapi.NewOptName("hijack")}, externalapi.TemplatesUpdateParams{ID: id})
+	_, err = c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("hijack")}, externalapi.TemplatesUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	err = c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)

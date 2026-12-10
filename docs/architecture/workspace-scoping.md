@@ -7,7 +7,7 @@ Every Workspace-owned entity (one with `WorkspaceMixin`) is reached through
 `ent/template/scoped*.tmpl` (ADR 0017). Its `Query`/`Create`/`Get`/`UpdateOneID`/`Update`/
 `Delete`/`DeleteOneID`/`CreateBulk`/upsert wrappers apply the Workspace themselves; `Create`
 has no `SetWorkspaceID`; a reference to another Workspace's row fails with
-`ent.ErrNotInWorkspace` (422). A new Workspace-owned entity is covered on the next
+`ent.ErrNotInWorkspace` (400). A new Workspace-owned entity is covered on the next
 `mise run generate`; nothing is hand-written per entity. A Workspace-owned table may hold at most
 one row per Workspace (a unique `workspace_id`): `brand_kits`, and `send_cap_limiters`, the Send
 cap's 24-hour bucket (ADR 0067). It is scoped, erased with its Workspace and seeded by fixtures

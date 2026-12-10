@@ -322,7 +322,7 @@ test('a refused save shows the reason the server gave', async () => {
   const { screen } = await openEditor()
   worker.use(
     handleSiteTemplatesUpdate(() =>
-      problem(422, { detail: 'The heading level is not one of 1, 2 or 3' }),
+      problem(400, { detail: 'The heading level is not one of 1, 2 or 3' }),
     ),
   )
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -433,7 +433,7 @@ test('the Preview shows the server render of the unsaved message at desktop and 
 test('a refused Preview shows the reasons the server gave', async () => {
   worker.use(
     handleSiteEmailPreviewRender(() =>
-      problem(422, {
+      problem(400, {
         detail: 'The document is not valid',
         errors: {
           'doc[0].props.level': ['The heading level is not one of 1, 2 or 3.'],

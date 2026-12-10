@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>SES&apos;s status of a custom MAIL FROM domain: whether it found the domain&apos;s MX record</summary>
+    /// <summary>SES&apos;s status of it</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum MailFromStatus
     {

@@ -13,6 +13,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # The Channel of the broadcast: SMS
+        def channel
+          @backing_store.get("channel")
+        end
+
+        def channel=(value)
+          @backing_store.set("channel", value)
+        end
+
         # Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
         def phone
           @backing_store.get("phone")
@@ -41,6 +50,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::TestSendSmsBroadcastInputChannel)) },
             "phone" => ->(n) { @backing_store.set("phone", n.get_string_value) }
           }
         end
@@ -51,6 +61,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_string_value("phone", @backing_store.get("phone"))
         end
       end

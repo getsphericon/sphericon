@@ -95,15 +95,15 @@ func TestSiteTrackingDomainsSetRefusesSpacesAloneOnTheHost(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := setTrackingDomain(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, "   ")
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, problem.Errors.Value, "host")
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/host")
 }
 
 func TestSiteTrackingDomainsSetRefusesAnApexHost(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := setTrackingDomain(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, "acme.com")
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // Removing a current host that never served deletes it and the replacement takes its place;

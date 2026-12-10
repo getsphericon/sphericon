@@ -14,9 +14,9 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ....models.enrollment_list import EnrollmentList
     from ....models.enrollment_status import EnrollmentStatus
     from ....models.problem_details import ProblemDetails
-    from .enrollments_get_response import EnrollmentsGetResponse
     from .item.with_enrollment_item_request_builder import WithEnrollmentItemRequestBuilder
 
 class EnrollmentsRequestBuilder(BaseRequestBuilder):
@@ -30,12 +30,12 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?page,pageSize,status}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}", path_parameters)
     
     def by_enrollment_id(self,enrollment_id: str) -> WithEnrollmentItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.automations.item.enrollments.item collection
-        param enrollment_id: Unique identifier of the item
+        param enrollment_id: The id of the Enrollment to read
         Returns: WithEnrollmentItemRequestBuilder
         """
         if enrollment_id is None:
@@ -46,11 +46,11 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["enrollmentId"] = enrollment_id
         return WithEnrollmentItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[EnrollmentsRequestBuilderGetQueryParameters]] = None) -> Optional[EnrollmentsGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[EnrollmentsRequestBuilderGetQueryParameters]] = None) -> Optional[EnrollmentList]:
         """
         List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[EnrollmentsGetResponse]
+        Returns: Optional[EnrollmentList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -62,9 +62,9 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .enrollments_get_response import EnrollmentsGetResponse
+        from ....models.enrollment_list import EnrollmentList
 
-        return await self.request_adapter.send_async(request_info, EnrollmentsGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, EnrollmentList, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[EnrollmentsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
@@ -92,27 +92,11 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
         """
         List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
         """
-        def get_query_parameter(self,original_name: str) -> str:
-            """
-            Maps the query parameters names to their encoded names for the URI template parsing.
-            param original_name: The original query parameter name in the class.
-            Returns: str
-            """
-            if original_name is None:
-                raise TypeError("original_name cannot be null.")
-            if original_name == "page_size":
-                return "pageSize"
-            if original_name == "page":
-                return "page"
-            if original_name == "status":
-                return "status"
-            return original_name
-        
-        # Page number (1-based)
-        page: Optional[int] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
 
-        # Page size
-        page_size: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
         # Only Enrollments in this status
         status: Optional[EnrollmentStatus] = None

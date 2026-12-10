@@ -7,7 +7,11 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .contact_export_event_properties import ContactExportEvent_properties
+    from .contact_export_event_email import ContactExportEvent_email
+    from .contact_export_event_phone import ContactExportEvent_phone
+    from .contact_export_event_source_id import ContactExportEvent_sourceId
+    from .contact_export_event_visitor_id import ContactExportEvent_visitorId
+    from .json_object import JsonObject
 
 @dataclass
 class ContactExportEvent(AdditionalDataHolder, BackedModel, Parsable):
@@ -26,21 +30,21 @@ class ContactExportEvent(AdditionalDataHolder, BackedModel, Parsable):
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # Email address associated with the event
-    email: Optional[str] = None
+    email: Optional[ContactExportEvent_email] = None
     # Unique identifier
     id: Optional[str] = None
     # When the event happened: the time the source gave, or when it was published if it gave none
     occurred_at: Optional[datetime.datetime] = None
     # Phone number associated with the event
-    phone: Optional[str] = None
+    phone: Optional[ContactExportEvent_phone] = None
     # Event properties
-    properties: Optional[ContactExportEvent_properties] = None
+    properties: Optional[JsonObject] = None
     # Source identifier
-    source_id: Optional[str] = None
+    source_id: Optional[ContactExportEvent_sourceId] = None
     # Canonical subject identifier
     subject_id: Optional[str] = None
     # Visitor id the event was tracked under
-    visitor_id: Optional[str] = None
+    visitor_id: Optional[ContactExportEvent_visitorId] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ContactExportEvent:
@@ -58,22 +62,30 @@ class ContactExportEvent(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .contact_export_event_properties import ContactExportEvent_properties
+        from .contact_export_event_email import ContactExportEvent_email
+        from .contact_export_event_phone import ContactExportEvent_phone
+        from .contact_export_event_source_id import ContactExportEvent_sourceId
+        from .contact_export_event_visitor_id import ContactExportEvent_visitorId
+        from .json_object import JsonObject
 
-        from .contact_export_event_properties import ContactExportEvent_properties
+        from .contact_export_event_email import ContactExportEvent_email
+        from .contact_export_event_phone import ContactExportEvent_phone
+        from .contact_export_event_source_id import ContactExportEvent_sourceId
+        from .contact_export_event_visitor_id import ContactExportEvent_visitorId
+        from .json_object import JsonObject
 
         fields: dict[str, Callable[[Any], None]] = {
             "action": lambda n : setattr(self, 'action', n.get_str_value()),
             "backfill": lambda n : setattr(self, 'backfill', n.get_bool_value()),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
-            "email": lambda n : setattr(self, 'email', n.get_str_value()),
+            "email": lambda n : setattr(self, 'email', n.get_object_value(ContactExportEvent_email)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_datetime_value()),
-            "phone": lambda n : setattr(self, 'phone', n.get_str_value()),
-            "properties": lambda n : setattr(self, 'properties', n.get_object_value(ContactExportEvent_properties)),
-            "sourceId": lambda n : setattr(self, 'source_id', n.get_str_value()),
+            "phone": lambda n : setattr(self, 'phone', n.get_object_value(ContactExportEvent_phone)),
+            "properties": lambda n : setattr(self, 'properties', n.get_object_value(JsonObject)),
+            "sourceId": lambda n : setattr(self, 'source_id', n.get_object_value(ContactExportEvent_sourceId)),
             "subjectId": lambda n : setattr(self, 'subject_id', n.get_str_value()),
-            "visitorId": lambda n : setattr(self, 'visitor_id', n.get_str_value()),
+            "visitorId": lambda n : setattr(self, 'visitor_id', n.get_object_value(ContactExportEvent_visitorId)),
         }
         return fields
     
@@ -88,14 +100,14 @@ class ContactExportEvent(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("action", self.action)
         writer.write_bool_value("backfill", self.backfill)
         writer.write_datetime_value("createdAt", self.created_at)
-        writer.write_str_value("email", self.email)
+        writer.write_object_value("email", self.email)
         writer.write_str_value("id", self.id)
         writer.write_datetime_value("occurredAt", self.occurred_at)
-        writer.write_str_value("phone", self.phone)
+        writer.write_object_value("phone", self.phone)
         writer.write_object_value("properties", self.properties)
-        writer.write_str_value("sourceId", self.source_id)
+        writer.write_object_value("sourceId", self.source_id)
         writer.write_str_value("subjectId", self.subject_id)
-        writer.write_str_value("visitorId", self.visitor_id)
+        writer.write_object_value("visitorId", self.visitor_id)
         writer.write_additional_data_value(self.additional_data)
     
 

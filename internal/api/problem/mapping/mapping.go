@@ -10,7 +10,6 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -23,7 +22,6 @@ import (
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
-// goverter:extend externalCode collectCode staffCode staffeeCode serviceCode
 type Converter interface {
 	SoleOwnedWorkspace(source *ent.Workspace) siteapi.SoleOwnedWorkspace
 	// goverter:useEmptyOnNil:slice
@@ -60,26 +58,4 @@ type Converter interface {
 	StaffeeUsedByKind(source siteapi.UsedByKind) staffeeapi.UsedByKind
 	// goverter:enum:transform value
 	ServiceUsedByKind(source siteapi.UsedByKind) serviceapi.UsedByKind
-}
-
-// A problem's code is optional: an unset one stays unset, a set one maps member by member.
-
-func externalCode(c Converter, o siteapi.OptProblemCode) externalapi.OptProblemCode {
-	return convert.OptVia[externalapi.OptProblemCode](o.Ptr(), c.ExternalCode)
-}
-
-func collectCode(c Converter, o siteapi.OptProblemCode) collectapi.OptProblemCode {
-	return convert.OptVia[collectapi.OptProblemCode](o.Ptr(), c.CollectCode)
-}
-
-func staffCode(c Converter, o siteapi.OptProblemCode) staffapi.OptProblemCode {
-	return convert.OptVia[staffapi.OptProblemCode](o.Ptr(), c.StaffCode)
-}
-
-func staffeeCode(c Converter, o siteapi.OptProblemCode) staffeeapi.OptProblemCode {
-	return convert.OptVia[staffeeapi.OptProblemCode](o.Ptr(), c.StaffeeCode)
-}
-
-func serviceCode(c Converter, o siteapi.OptProblemCode) serviceapi.OptProblemCode {
-	return convert.OptVia[serviceapi.OptProblemCode](o.Ptr(), c.ServiceCode)
 }

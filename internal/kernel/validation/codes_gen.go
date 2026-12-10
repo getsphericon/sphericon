@@ -8,12 +8,35 @@ type Code string
 
 // The values of the contract's ProblemCode enum, in its order.
 const (
+	CodeInvalidRequest                  Code = "invalid_request"
+	CodeInvalidReference                Code = "invalid_reference"
+	CodeUnauthorized                    Code = "unauthorized"
+	CodeLicenseRequired                 Code = "license_required"
+	CodeForbidden                       Code = "forbidden"
+	CodeNotFound                        Code = "not_found"
+	CodeInvalidState                    Code = "invalid_state"
+	CodeAlreadyExists                   Code = "already_exists"
+	CodeArchived                        Code = "archived"
+	CodeInUse                           Code = "in_use"
+	CodeGone                            Code = "gone"
+	CodePayloadTooLarge                 Code = "payload_too_large"
+	CodeInputRequired                   Code = "input_required"
+	CodeRateLimited                     Code = "rate_limited"
+	CodeInternalError                   Code = "internal_error"
+	CodeUnavailable                     Code = "unavailable"
+	CodeRequired                        Code = "required"
+	CodeInvalidType                     Code = "invalid_type"
+	CodeInvalidValue                    Code = "invalid_value"
+	CodeUnknownProperty                 Code = "unknown_property"
 	CodeSecondFactorRequired            Code = "second_factor_required"
 	CodeEmailVerificationRequired       Code = "email_verification_required"
 	CodeStaffTotpReconfirmationRequired Code = "staff_totp_reconfirmation_required"
 	CodePermissionRequired              Code = "permission_required"
 	CodeMigrationsPending               Code = "migrations_pending"
 	CodeRevisionChanged                 Code = "revision_changed"
+	CodePreconditionRequired            Code = "precondition_required"
+	CodeIdempotencyKeyReused            Code = "idempotency_key_reused"
+	CodeIdempotencyKeyInUse             Code = "idempotency_key_in_use"
 	CodePostalAddressRequired           Code = "postal_address_required"
 	CodeConfirmationEmailRequired       Code = "confirmation_email_required"
 	CodeImageStorageNotConfigured       Code = "image_storage_not_configured"
@@ -21,12 +44,35 @@ const (
 
 // Codes is every Code, in the contract's order.
 var Codes = []Code{
+	CodeInvalidRequest,
+	CodeInvalidReference,
+	CodeUnauthorized,
+	CodeLicenseRequired,
+	CodeForbidden,
+	CodeNotFound,
+	CodeInvalidState,
+	CodeAlreadyExists,
+	CodeArchived,
+	CodeInUse,
+	CodeGone,
+	CodePayloadTooLarge,
+	CodeInputRequired,
+	CodeRateLimited,
+	CodeInternalError,
+	CodeUnavailable,
+	CodeRequired,
+	CodeInvalidType,
+	CodeInvalidValue,
+	CodeUnknownProperty,
 	CodeSecondFactorRequired,
 	CodeEmailVerificationRequired,
 	CodeStaffTotpReconfirmationRequired,
 	CodePermissionRequired,
 	CodeMigrationsPending,
 	CodeRevisionChanged,
+	CodePreconditionRequired,
+	CodeIdempotencyKeyReused,
+	CodeIdempotencyKeyInUse,
 	CodePostalAddressRequired,
 	CodeConfirmationEmailRequired,
 	CodeImageStorageNotConfigured,

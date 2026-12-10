@@ -102,7 +102,7 @@ module Sphericon
             "effective" => ->(n) { @backing_store.set("effective", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingDecision)) },
             "provenance" => ->(n) { @backing_store.set("provenance", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingProvenance)) },
             "state" => ->(n) { @backing_store.set("state", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingReading)) },
-            "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_string_value) }
+            "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -117,7 +117,7 @@ module Sphericon
           writer.write_enum_value("effective", @backing_store.get("effective"))
           writer.write_enum_value("provenance", @backing_store.get("provenance"))
           writer.write_enum_value("state", @backing_store.get("state"))
-          writer.write_string_value("updatedAt", @backing_store.get("updatedAt"))
+          writer.write_object_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

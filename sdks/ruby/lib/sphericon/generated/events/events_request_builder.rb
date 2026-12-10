@@ -3,7 +3,6 @@
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./actions/actions_request_builder"
-require_relative "./batch/batch_request_builder"
 
 module Sphericon
   module Generated
@@ -15,11 +14,6 @@ module Sphericon
           Sphericon::Generated::Events::Actions::ActionsRequestBuilder.new(@path_parameters, @request_adapter)
         end
 
-        # The batch property
-        def batch
-          Sphericon::Generated::Events::Batch::BatchRequestBuilder.new(@path_parameters, @request_adapter)
-        end
-
         # Instantiates a new EventsRequestBuilder and sets the default values.
         # @param path_parameters Path parameters for the request
         # @param request_adapter The request adapter to use to execute the requests.
@@ -28,20 +22,20 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/events")
         end
 
-        # Record events in batch
+        # Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
         # @param body Request body for recording events
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-        # @return a Fiber of void
+        # @return a Fiber of record_events_result
         def post(body, request_configuration = nil)
           raise StandardError, "body cannot be null" if body.nil?
 
           request_info = to_post_request_information(body, request_configuration)
           error_mapping = {}
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-          @request_adapter.send_no_response_content_async(request_info, error_mapping)
+          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::RecordEventsResult.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Record events in batch
+        # Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
         # @param body Request body for recording events
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
@@ -57,7 +51,7 @@ module Sphericon
           request_info.url_template = @url_template
           request_info.path_parameters = @path_parameters
           request_info.http_method = :POST
-          request_info.headers.try_add("Accept", "application/problem+json")
+          request_info.headers.try_add("Accept", "application/json")
           request_info
         end
 

@@ -32,7 +32,7 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(fixtures.ContactAliceEmail)}, siteapi.SiteContactsCreateParams{WorkspaceId: acme})
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, conflict.Errors.Value, "email")
+	assert.Contains(t, testhelper.FieldDetails(conflict.Errors), "/email")
 
 	// Get.
 	_, err = c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: foreign, ID: alice})
@@ -120,13 +120,13 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	const clientID, redirect = "fixture-client", "https://connector.example/callback"
 	const verifier = "0123456789012345678901234567890123456789012"
 
-	// Describe: unknown client 404, unregistered redirect 422, no usable scope 422.
+	// Describe: unknown client 404, unregistered redirect 400, no usable scope 400.
 	_, err := owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientId: "nope", RedirectUri: redirect})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientId: clientID, RedirectUri: "https://evil.example/cb"})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientId: clientID, RedirectUri: redirect, Scope: siteapi.NewOptString("bogus")})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	// Without a scope every grantable scope is offered; the send scopes list stays empty, not null.
 	d4, err := owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientId: clientID, RedirectUri: redirect})
 	require.NoError(t, err)
@@ -156,15 +156,15 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	badRedirect := in()
 	badRedirect.RedirectUri = "https://evil.example/cb"
 	_, err = owner.SiteOAuthDecide(ctx, badRedirect)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	badPKCE := in()
 	badPKCE.CodeChallenge = "short"
 	_, err = owner.SiteOAuthDecide(ctx, badPKCE)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	badScope := in()
 	badScope.Scope = siteapi.NewOptString("bogus")
 	_, err = owner.SiteOAuthDecide(ctx, badScope)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	codes, err := env.DB.OAuthCode.Query().Where(oauthcode.WorkspaceID(fixtures.AcmeID), oauthcode.IDNEQ(fixtures.OAuthCodeAcmeID)).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, codes, "rejected decisions mint no code")

@@ -79,6 +79,8 @@ func (WebhookEndpoint) Edges() []ent.Edge {
 
 func (WebhookEndpoint) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the external Webhook list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("workspace_id", "disabled_at"),
 	}
 }

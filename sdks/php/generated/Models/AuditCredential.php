@@ -60,11 +60,11 @@ class AuditCredential implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the clientHost property value. The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential
-     * @return string|null
+     * @return AuditCredential_clientHost|null
     */
-    public function getClientHost(): ?string {
+    public function getClientHost(): ?AuditCredential_clientHost {
         $val = $this->getBackingStore()->get('clientHost');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditCredential_clientHost) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'clientHost'");
@@ -72,11 +72,11 @@ class AuditCredential implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the clientName property value. An Agent connection's client name, as the client declared it when the entry was written; null for any other credential
-     * @return string|null
+     * @return AuditCredential_clientName|null
     */
-    public function getClientName(): ?string {
+    public function getClientName(): ?AuditCredential_clientName {
         $val = $this->getBackingStore()->get('clientName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditCredential_clientName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'clientName'");
@@ -89,11 +89,11 @@ class AuditCredential implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'clientHost' => fn(ParseNode $n) => $o->setClientHost($n->getStringValue()),
-            'clientName' => fn(ParseNode $n) => $o->setClientName($n->getStringValue()),
+            'clientHost' => fn(ParseNode $n) => $o->setClientHost($n->getObjectValue([AuditCredential_clientHost::class, 'createFromDiscriminatorValue'])),
+            'clientName' => fn(ParseNode $n) => $o->setClientName($n->getObjectValue([AuditCredential_clientName::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AuditCredentialKind::class)),
-            'tokenId' => fn(ParseNode $n) => $o->setTokenId($n->getStringValue()),
-            'tokenName' => fn(ParseNode $n) => $o->setTokenName($n->getStringValue()),
+            'tokenId' => fn(ParseNode $n) => $o->setTokenId($n->getObjectValue([AuditCredential_tokenId::class, 'createFromDiscriminatorValue'])),
+            'tokenName' => fn(ParseNode $n) => $o->setTokenName($n->getObjectValue([AuditCredential_tokenName::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -111,11 +111,11 @@ class AuditCredential implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the tokenId property value. The token's id; null for a session
-     * @return string|null
+     * @return AuditCredential_tokenId|null
     */
-    public function getTokenId(): ?string {
+    public function getTokenId(): ?AuditCredential_tokenId {
         $val = $this->getBackingStore()->get('tokenId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditCredential_tokenId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'tokenId'");
@@ -123,11 +123,11 @@ class AuditCredential implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the tokenName property value. Name snapshot of the token taken when the entry was written; null for a session
-     * @return string|null
+     * @return AuditCredential_tokenName|null
     */
-    public function getTokenName(): ?string {
+    public function getTokenName(): ?AuditCredential_tokenName {
         $val = $this->getBackingStore()->get('tokenName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditCredential_tokenName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'tokenName'");
@@ -138,11 +138,11 @@ class AuditCredential implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('clientHost', $this->getClientHost());
-        $writer->writeStringValue('clientName', $this->getClientName());
+        $writer->writeObjectValue('clientHost', $this->getClientHost());
+        $writer->writeObjectValue('clientName', $this->getClientName());
         $writer->writeEnumValue('kind', $this->getKind());
-        $writer->writeStringValue('tokenId', $this->getTokenId());
-        $writer->writeStringValue('tokenName', $this->getTokenName());
+        $writer->writeObjectValue('tokenId', $this->getTokenId());
+        $writer->writeObjectValue('tokenName', $this->getTokenName());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -164,17 +164,17 @@ class AuditCredential implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the clientHost property value. The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential
-     * @param string|null $value Value to set for the clientHost property.
+     * @param AuditCredential_clientHost|null $value Value to set for the clientHost property.
     */
-    public function setClientHost(?string $value): void {
+    public function setClientHost(?AuditCredential_clientHost $value): void {
         $this->getBackingStore()->set('clientHost', $value);
     }
 
     /**
      * Sets the clientName property value. An Agent connection's client name, as the client declared it when the entry was written; null for any other credential
-     * @param string|null $value Value to set for the clientName property.
+     * @param AuditCredential_clientName|null $value Value to set for the clientName property.
     */
-    public function setClientName(?string $value): void {
+    public function setClientName(?AuditCredential_clientName $value): void {
         $this->getBackingStore()->set('clientName', $value);
     }
 
@@ -188,17 +188,17 @@ class AuditCredential implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the tokenId property value. The token's id; null for a session
-     * @param string|null $value Value to set for the tokenId property.
+     * @param AuditCredential_tokenId|null $value Value to set for the tokenId property.
     */
-    public function setTokenId(?string $value): void {
+    public function setTokenId(?AuditCredential_tokenId $value): void {
         $this->getBackingStore()->set('tokenId', $value);
     }
 
     /**
      * Sets the tokenName property value. Name snapshot of the token taken when the entry was written; null for a session
-     * @param string|null $value Value to set for the tokenName property.
+     * @param AuditCredential_tokenName|null $value Value to set for the tokenName property.
     */
-    public function setTokenName(?string $value): void {
+    public function setTokenName(?AuditCredential_tokenName $value): void {
         $this->getBackingStore()->set('tokenName', $value);
     }
 

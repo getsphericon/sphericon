@@ -37,7 +37,7 @@ func (w *Workspace) ImportContactNamed(email, firstName string) {
 // returns a result per Contact, in order.
 func (w *Workspace) upsertContacts(items ...externalapi.UpsertContactInput) []externalapi.ContactBatchItemResult {
 	w.t.Helper()
-	res, err := w.api.ContactsBatchUpsert(w.t.Context(), &externalapi.UpsertContactsInput{Contacts: items})
+	res, err := w.api.ContactsBatchUpsert(w.t.Context(), &externalapi.UpsertContactsInput{Contacts: items}, externalapi.ContactsBatchUpsertParams{})
 	out := ok[externalapi.UpsertContactsResult](w.t, "upsert contacts", res, err)
 	expectedIndexes := make([]int32, len(items))
 	for i := range items {

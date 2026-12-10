@@ -12,12 +12,12 @@ import (
 // the module /site shares. Reading needs captured_messages:read, deleting captured_messages:write.
 
 // CapturedMessagesList returns the Workspace's Captured messages, newest first, without content.
-func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.CapturedMessagesListParams) (*externalapi.CapturedMessagesListOK, error) {
-	page, err := h.captured.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), "")
+func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.CapturedMessagesListParams) (*externalapi.CapturedMessageList, error) {
+	page, err := h.captured.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
-	return mapper.CapturedMessagesListPage(page), nil
+	return mapper.CapturedMessageList(page), nil
 }
 
 // CapturedMessagesGet returns one Captured message in full.
@@ -39,7 +39,8 @@ func (h *Handlers) CapturedMessagesDelete(ctx context.Context, params externalap
 	return nil
 }
 
-// CapturedMessagesDeleteAll deletes every Captured message of the Workspace.
+// CapturedMessagesDeleteAll deletes every Captured message of the Workspace: a DELETE of the
+// collection.
 func (h *Handlers) CapturedMessagesDeleteAll(ctx context.Context) error {
 	return h.captured.DeleteAll(ctx, auth.TokenScoped(ctx))
 }

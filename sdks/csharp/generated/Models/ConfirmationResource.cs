@@ -25,16 +25,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The brand the person agreed to hear from; null when the confirmation carries no evidence</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Brand
+        public global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand? Brand
         {
-            get { return BackingStore?.Get<string?>("brand"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand?>("brand"); }
             set { BackingStore?.Set("brand", value); }
         }
 #nullable restore
 #else
-        public string Brand
+        public global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand Brand
         {
-            get { return BackingStore?.Get<string>("brand"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand>("brand"); }
             set { BackingStore?.Set("brand", value); }
         }
 #endif
@@ -91,32 +91,32 @@ namespace Sphericon.Generated.Models
         /// <summary>Where the consent was collected; null when the confirmation carries no evidence</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Source
+        public global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source? Source
         {
-            get { return BackingStore?.Get<string?>("source"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source?>("source"); }
             set { BackingStore?.Set("source", value); }
         }
 #nullable restore
 #else
-        public string Source
+        public global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source Source
         {
-            get { return BackingStore?.Get<string>("source"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source>("source"); }
             set { BackingStore?.Set("source", value); }
         }
 #endif
         /// <summary>The consent wording the person was shown; null when the confirmation carries no evidence</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Wording
+        public global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording? Wording
         {
-            get { return BackingStore?.Get<string?>("wording"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording?>("wording"); }
             set { BackingStore?.Set("wording", value); }
         }
 #nullable restore
 #else
-        public string Wording
+        public global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording Wording
         {
-            get { return BackingStore?.Get<string>("wording"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording>("wording"); }
             set { BackingStore?.Set("wording", value); }
         }
 #endif
@@ -146,14 +146,14 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "brand", n => { Brand = n.GetStringValue(); } },
+                { "brand", n => { Brand = n.GetObjectValue<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand>(global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand.CreateFromDiscriminatorValue); } },
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.ConsentChannel>(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "destination", n => { Destination = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "provenance", n => { Provenance = n.GetEnumValue<global::Sphericon.Generated.Models.ConfirmationProvenance>(); } },
-                { "source", n => { Source = n.GetStringValue(); } },
-                { "wording", n => { Wording = n.GetStringValue(); } },
+                { "source", n => { Source = n.GetObjectValue<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source>(global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source.CreateFromDiscriminatorValue); } },
+                { "wording", n => { Wording = n.GetObjectValue<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording>(global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -163,15 +163,294 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("brand", Brand);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand>("brand", Brand);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConsentChannel>("channel", Channel);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("destination", Destination);
             writer.WriteStringValue("id", Id);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConfirmationProvenance>("provenance", Provenance);
-            writer.WriteStringValue("source", Source);
-            writer.WriteStringValue("wording", Wording);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source>("source", Source);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording>("wording", Wording);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConfirmationResource_brandMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ConfirmationResource_brand : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConfirmationResource_brandMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ConfirmationResource_brandMember1? ConfirmationResourceBrandMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource_brandMember1?>("ConfirmationResource_brandMember1"); }
+                set { BackingStore?.Set("ConfirmationResource_brandMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ConfirmationResource_brandMember1 ConfirmationResourceBrandMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource_brandMember1>("ConfirmationResource_brandMember1"); }
+                set { BackingStore?.Set("ConfirmationResource_brandMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand"/> and sets the default values.
+            /// </summary>
+            public ConfirmationResource_brand()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_brand();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ConfirmationResourceBrandMember1 = new global::Sphericon.Generated.Models.ConfirmationResource_brandMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ConfirmationResourceBrandMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ConfirmationResourceBrandMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ConfirmationResource_brandMember1>(null, ConfirmationResourceBrandMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConfirmationResource_sourceMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ConfirmationResource_source : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConfirmationResource_sourceMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ConfirmationResource_sourceMember1? ConfirmationResourceSourceMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource_sourceMember1?>("ConfirmationResource_sourceMember1"); }
+                set { BackingStore?.Set("ConfirmationResource_sourceMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ConfirmationResource_sourceMember1 ConfirmationResourceSourceMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource_sourceMember1>("ConfirmationResource_sourceMember1"); }
+                set { BackingStore?.Set("ConfirmationResource_sourceMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source"/> and sets the default values.
+            /// </summary>
+            public ConfirmationResource_source()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_source();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ConfirmationResourceSourceMember1 = new global::Sphericon.Generated.Models.ConfirmationResource_sourceMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ConfirmationResourceSourceMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ConfirmationResourceSourceMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ConfirmationResource_sourceMember1>(null, ConfirmationResourceSourceMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConfirmationResource_wordingMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ConfirmationResource_wording : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConfirmationResource_wordingMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ConfirmationResource_wordingMember1? ConfirmationResourceWordingMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource_wordingMember1?>("ConfirmationResource_wordingMember1"); }
+                set { BackingStore?.Set("ConfirmationResource_wordingMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ConfirmationResource_wordingMember1 ConfirmationResourceWordingMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationResource_wordingMember1>("ConfirmationResource_wordingMember1"); }
+                set { BackingStore?.Set("ConfirmationResource_wordingMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording"/> and sets the default values.
+            /// </summary>
+            public ConfirmationResource_wording()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ConfirmationResource.ConfirmationResource_wording();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ConfirmationResourceWordingMember1 = new global::Sphericon.Generated.Models.ConfirmationResource_wordingMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ConfirmationResourceWordingMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ConfirmationResourceWordingMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ConfirmationResource_wordingMember1>(null, ConfirmationResourceWordingMember1);
+                }
+            }
         }
     }
 }

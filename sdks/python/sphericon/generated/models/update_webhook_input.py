@@ -17,8 +17,6 @@ class UpdateWebhookInput(BackedModel, Parsable):
     enabled: Optional[bool] = None
     # Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
     event_types: Optional[list[str]] = None
-    # The webhook's `revision` the edit was made on (ADR 0119): the one it was read with
-    revision: Optional[int] = None
     # Destination URL (absolute http or https)
     url: Optional[str] = None
     
@@ -41,7 +39,6 @@ class UpdateWebhookInput(BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
             "eventTypes": lambda n : setattr(self, 'event_types', n.get_collection_of_primitive_values(str)),
-            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "url": lambda n : setattr(self, 'url', n.get_str_value()),
         }
         return fields
@@ -56,7 +53,6 @@ class UpdateWebhookInput(BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_bool_value("enabled", self.enabled)
         writer.write_collection_of_primitive_values("eventTypes", self.event_types)
-        writer.write_int_value("revision", self.revision)
         writer.write_str_value("url", self.url)
     
 

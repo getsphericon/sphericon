@@ -28,11 +28,11 @@ func TestRetriedBackfillAppearsTwiceInLiveEventsAndOnceOnThePurchaseDay(t *testi
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	at := noonDaysAgo(1)
 	item := orderInput("alice", "Order Completed", orderProps("receipt-2000", "19.99"))
-	item.ClientEventId = externalapi.NewOptNilString("receipt-2000")
+	item.ClientEventId = externalapi.NewOptNilClientEventId("receipt-2000")
 	item.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(at))
-	request := &externalapi.RecordEventsBatchInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{item}}
+	request := &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{item}}
 	for range 2 {
-		_, err := shop.api.EventsBatchSubmit(t.Context(), request)
+		_, err := shop.api.EventsCreate(t.Context(), request, externalapi.EventsCreateParams{})
 		require.NoError(t, err)
 	}
 
@@ -96,7 +96,7 @@ func TestLiveEventsKeepRejectedIdentifyWithoutCredentialsUntilErasure(t *testing
 	foreign := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err = foreign.SiteLiveEventsList(ctx, params)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = newShop(t, env).api.ContactsEraseBy(ctx, externalapi.ContactsEraseByParams{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)})
+	err = newShop(t, env).api.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 	result, err = member.SiteLiveEventsList(ctx, params)
 	require.NoError(t, err)
@@ -130,22 +130,18 @@ func TestLiveEventsDiscardMalformedBodyAndExpireAfterADay(t *testing.T) {
 	assert.Empty(t, kept)
 }
 
-func TestLiveEventsDistinguishAtomicAndPartialBatchFailures(t *testing.T) {
+func TestLiveEventsKeepAPartialBatchFailurePerItem(t *testing.T) {
 	env := testhelper.Setup(t)
 	shop := newShop(t, env)
 	valid := orderInput("alice", "page.view", nil)
 	invalid := orderInput("alice", "email.sent", nil)
-	err := shop.api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{valid, invalid}})
-	require.Error(t, err)
-	_, err = shop.api.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{Events: []externalapi.EventInput{valid, invalid}})
+	_, err := shop.api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{valid, invalid}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 	rows, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	attempts := lo.Map(rows.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return r.Action + " " + string(r.Outcome) })
-	require.Equal(t, []string{"email.sent rejected", "page.view accepted", "email.sent rejected", "page.view rejected"}, attempts)
+	require.Equal(t, []string{"email.sent rejected", "page.view accepted"}, attempts)
 	assert.Equal(t, rows.Items[0].RequestId, rows.Items[1].RequestId)
-	assert.Equal(t, rows.Items[2].RequestId, rows.Items[3].RequestId)
-	assert.NotEqual(t, rows.Items[0].RequestId, rows.Items[2].RequestId)
 }
 
 func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingAction(t *testing.T) {

@@ -53,7 +53,7 @@ func lacunaTelegramStats(t *testing.T, env *testhelper.TestEnv, id int64) siteap
 func lacunaOrder(t *testing.T, env *testhelper.TestEnv, phone, orderID string) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeEventsWrite))
-	err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
+	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
 		SubjectId: "shopper-" + orderID,
 		Phone:     externalapi.NewOptNilString(phone),
 		Action:    "Order Completed",

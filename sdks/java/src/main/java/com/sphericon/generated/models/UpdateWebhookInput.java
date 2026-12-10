@@ -65,20 +65,11 @@ public class UpdateWebhookInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
         deserializerMap.put("eventTypes", (n) -> { this.setEventTypes(n.getCollectionOfPrimitiveValues(String.class)); });
-        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("url", (n) -> { this.setUrl(n.getStringValue()); });
         return deserializerMap;
-    }
-    /**
-     * Gets the revision property value. The webhook&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getRevision() {
-        return this.backingStore.get("revision");
     }
     /**
      * Gets the url property value. Destination URL (absolute http or https)
@@ -96,7 +87,6 @@ public class UpdateWebhookInput implements BackedModel, Parsable {
         Objects.requireNonNull(writer);
         writer.writeBooleanValue("enabled", this.getEnabled());
         writer.writeCollectionOfPrimitiveValues("eventTypes", this.getEventTypes());
-        writer.writeIntegerValue("revision", this.getRevision());
         writer.writeStringValue("url", this.getUrl());
     }
     /**
@@ -120,13 +110,6 @@ public class UpdateWebhookInput implements BackedModel, Parsable {
      */
     public void setEventTypes(@jakarta.annotation.Nullable final java.util.List<String> value) {
         this.backingStore.set("eventTypes", value);
-    }
-    /**
-     * Sets the revision property value. The webhook&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param value Value to set for the revision property.
-     */
-    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("revision", value);
     }
     /**
      * Sets the url property value. Destination URL (absolute http or https)

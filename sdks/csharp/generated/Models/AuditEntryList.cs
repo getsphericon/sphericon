@@ -41,16 +41,16 @@ namespace Sphericon.Generated.Models
         /// <summary>Pass as `cursor` for the next page; null on the last page</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? NextCursor
+        public global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor? NextCursor
         {
-            get { return BackingStore?.Get<string?>("nextCursor"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor?>("nextCursor"); }
             set { BackingStore?.Set("nextCursor", value); }
         }
 #nullable restore
 #else
-        public string NextCursor
+        public global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor NextCursor
         {
-            get { return BackingStore?.Get<string>("nextCursor"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor>("nextCursor"); }
             set { BackingStore?.Set("nextCursor", value); }
         }
 #endif
@@ -81,7 +81,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "items", n => { Items = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AuditEntryResource>(global::Sphericon.Generated.Models.AuditEntryResource.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "nextCursor", n => { NextCursor = n.GetStringValue(); } },
+                { "nextCursor", n => { NextCursor = n.GetObjectValue<global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor>(global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -92,8 +92,101 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AuditEntryResource>("items", Items);
-            writer.WriteStringValue("nextCursor", NextCursor);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor>("nextCursor", NextCursor);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AuditEntryList_nextCursorMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class AuditEntryList_nextCursor : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AuditEntryList_nextCursorMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.AuditEntryList_nextCursorMember1? AuditEntryListNextCursorMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryList_nextCursorMember1?>("AuditEntryList_nextCursorMember1"); }
+                set { BackingStore?.Set("AuditEntryList_nextCursorMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.AuditEntryList_nextCursorMember1 AuditEntryListNextCursorMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AuditEntryList_nextCursorMember1>("AuditEntryList_nextCursorMember1"); }
+                set { BackingStore?.Set("AuditEntryList_nextCursorMember1", value); }
+            }
+#endif
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor"/> and sets the default values.
+            /// </summary>
+            public AuditEntryList_nextCursor()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.AuditEntryList.AuditEntryList_nextCursor();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.AuditEntryListNextCursorMember1 = new global::Sphericon.Generated.Models.AuditEntryList_nextCursorMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(AuditEntryListNextCursorMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(AuditEntryListNextCursorMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.AuditEntryList_nextCursorMember1>(null, AuditEntryListNextCursorMember1);
+                }
+            }
         }
     }
 }

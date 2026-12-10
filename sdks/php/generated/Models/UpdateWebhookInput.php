@@ -86,21 +86,8 @@ class UpdateWebhookInput implements BackedModel, Parsable
                 /** @var array<string>|null $val */
                 $this->setEventTypes($val);
             },
-            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'url' => fn(ParseNode $n) => $o->setUrl($n->getStringValue()),
         ];
-    }
-
-    /**
-     * Gets the revision property value. The webhook's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return int|null
-    */
-    public function getRevision(): ?int {
-        $val = $this->getBackingStore()->get('revision');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
     }
 
     /**
@@ -122,7 +109,6 @@ class UpdateWebhookInput implements BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeBooleanValue('enabled', $this->getEnabled());
         $writer->writeCollectionOfPrimitiveValues('eventTypes', $this->getEventTypes());
-        $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeStringValue('url', $this->getUrl());
     }
 
@@ -148,14 +134,6 @@ class UpdateWebhookInput implements BackedModel, Parsable
     */
     public function setEventTypes(?array $value): void {
         $this->getBackingStore()->set('eventTypes', $value);
-    }
-
-    /**
-     * Sets the revision property value. The webhook's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param int|null $value Value to set for the revision property.
-    */
-    public function setRevision(?int $value): void {
-        $this->getBackingStore()->set('revision', $value);
     }
 
     /**

@@ -63,16 +63,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Integration the Step sends through, of the Telegram Channel; null is the Channel&apos;s default</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? IntegrationId
+        public global::Sphericon.Generated.Models.EntityId? IntegrationId
         {
-            get { return BackingStore?.Get<string?>("integrationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("integrationId"); }
             set { BackingStore?.Set("integrationId", value); }
         }
 #nullable restore
 #else
-        public string IntegrationId
+        public global::Sphericon.Generated.Models.EntityId IntegrationId
         {
-            get { return BackingStore?.Get<string>("integrationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("integrationId"); }
             set { BackingStore?.Set("integrationId", value); }
         }
 #endif
@@ -149,7 +149,7 @@ namespace Sphericon.Generated.Models
                 { "buttons", n => { Buttons = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.TelegramButton>(global::Sphericon.Generated.Models.TelegramButton.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "id", n => { Id = n.GetGuidValue(); } },
                 { "imageUrl", n => { ImageUrl = n.GetStringValue(); } },
-                { "integrationId", n => { IntegrationId = n.GetStringValue(); } },
+                { "integrationId", n => { IntegrationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "linkPreview", n => { LinkPreview = n.GetBoolValue(); } },
                 { "text", n => { Text = n.GetStringValue(); } },
                 { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.TelegramStep_type>(); } },
@@ -166,7 +166,7 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.TelegramButton>("buttons", Buttons);
             writer.WriteGuidValue("id", Id);
             writer.WriteStringValue("imageUrl", ImageUrl);
-            writer.WriteStringValue("integrationId", IntegrationId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("integrationId", IntegrationId);
             writer.WriteBoolValue("linkPreview", LinkPreview);
             writer.WriteStringValue("text", Text);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.TelegramStep_type>("type", Type);

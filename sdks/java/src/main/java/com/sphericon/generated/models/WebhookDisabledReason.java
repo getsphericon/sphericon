@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (thereceiver answered 410 Gone) and `persistent_failure` (deliveries failed for longerthan the window). Absent while the endpoint is enabled.
+ * Why the endpoint is off; present exactly when `disabledAt` is
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum WebhookDisabledReason implements ValuedEnum {

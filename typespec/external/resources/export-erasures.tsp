@@ -5,8 +5,8 @@ namespace Sphericon;
 
 /**
  * One row of the Erasures stream: the keys one Erasure matched on, so a consumer deletes the
- * same rows from its copy. Match on any of them: `contact_id` on Events and Contacts,
- * `subject_id` on Events, `visitor_ids` on Events, `email_hash` and `phone_hash` against
+ * same rows from its copy. Match on any of them: `contactId` on Events and Contacts,
+ * `subjectId` on Events, `visitorIds` on Events, `emailHash` and `phoneHash` against
  * the SHA-256 (hex) of the lowercased address or of the phone number as stored. The address
  * and the phone themselves are never part of the stream. A row is never changed once written.
  */
@@ -15,28 +15,28 @@ model ExportErasureRow {
   id: EntityId;
 
   /** The erased Contact; absent when the Erasure named an address or an anonymous Visitor with no Contact */
-  contact_id: EntityId | null;
+  contactId: EntityId | null;
 
-  /** The customer's own id for the person (the Contact's `subject_id`, or its Sphericon id when it had none); empty when there was none */
-  subject_id: string;
+  /** The customer's own id for the person (the Contact's `subjectId`, or its Sphericon id when it had none); empty when there was none */
+  subjectId: string;
 
   /** The anonymous devices erased with the Contact */
-  visitor_ids: string[];
+  visitorIds: string[];
 
   /** SHA-256, as lowercase hex, of the lowercased email address; absent when there was none */
-  email_hash: string | null;
+  emailHash: string | null;
 
   /** SHA-256, as lowercase hex, of the phone number; absent when there was none */
-  phone_hash: string | null;
+  phoneHash: string | null;
 
   /** When the Erasure happened */
-  erased_at: Timestamp;
+  erasedAt: Timestamp;
 
   /** Creation timestamp */
-  created_at: Timestamp;
+  createdAt: Timestamp;
 
   /** Last change timestamp: the cursor column and the version of the row */
-  updated_at: Timestamp;
+  updatedAt: Timestamp;
 }
 
 @route("/export")

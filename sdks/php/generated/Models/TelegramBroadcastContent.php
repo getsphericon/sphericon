@@ -94,20 +94,20 @@ class TelegramBroadcastContent implements AdditionalDataHolder, BackedModel, Par
         return  [
             'buttons' => fn(ParseNode $n) => $o->setButtons($n->getCollectionOfObjectValues([TelegramButton::class, 'createFromDiscriminatorValue'])),
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(TelegramBroadcastContent_channel::class)),
-            'imageUrl' => fn(ParseNode $n) => $o->setImageUrl($n->getStringValue()),
+            'imageUrl' => fn(ParseNode $n) => $o->setImageUrl($n->getObjectValue([TelegramBroadcastContent_imageUrl::class, 'createFromDiscriminatorValue'])),
             'linkPreview' => fn(ParseNode $n) => $o->setLinkPreview($n->getBooleanValue()),
             'text' => fn(ParseNode $n) => $o->setText($n->getStringValue()),
-            'unsubscribeButton' => fn(ParseNode $n) => $o->setUnsubscribeButton($n->getStringValue()),
+            'unsubscribeButton' => fn(ParseNode $n) => $o->setUnsubscribeButton($n->getObjectValue([TelegramBroadcastContent_unsubscribeButton::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
      * Gets the imageUrl property value. The https image sent with the message, its caption being the text; null for a text message
-     * @return string|null
+     * @return TelegramBroadcastContent_imageUrl|null
     */
-    public function getImageUrl(): ?string {
+    public function getImageUrl(): ?TelegramBroadcastContent_imageUrl {
         $val = $this->getBackingStore()->get('imageUrl');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof TelegramBroadcastContent_imageUrl) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'imageUrl'");
@@ -139,11 +139,11 @@ class TelegramBroadcastContent implements AdditionalDataHolder, BackedModel, Par
 
     /**
      * Gets the unsubscribeButton property value. The label of the unsubscribe button under the message; null for none
-     * @return string|null
+     * @return TelegramBroadcastContent_unsubscribeButton|null
     */
-    public function getUnsubscribeButton(): ?string {
+    public function getUnsubscribeButton(): ?TelegramBroadcastContent_unsubscribeButton {
         $val = $this->getBackingStore()->get('unsubscribeButton');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof TelegramBroadcastContent_unsubscribeButton) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'unsubscribeButton'");
@@ -156,10 +156,10 @@ class TelegramBroadcastContent implements AdditionalDataHolder, BackedModel, Par
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfObjectValues('buttons', $this->getButtons());
         $writer->writeEnumValue('channel', $this->getChannel());
-        $writer->writeStringValue('imageUrl', $this->getImageUrl());
+        $writer->writeObjectValue('imageUrl', $this->getImageUrl());
         $writer->writeBooleanValue('linkPreview', $this->getLinkPreview());
         $writer->writeStringValue('text', $this->getText());
-        $writer->writeStringValue('unsubscribeButton', $this->getUnsubscribeButton());
+        $writer->writeObjectValue('unsubscribeButton', $this->getUnsubscribeButton());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -197,9 +197,9 @@ class TelegramBroadcastContent implements AdditionalDataHolder, BackedModel, Par
 
     /**
      * Sets the imageUrl property value. The https image sent with the message, its caption being the text; null for a text message
-     * @param string|null $value Value to set for the imageUrl property.
+     * @param TelegramBroadcastContent_imageUrl|null $value Value to set for the imageUrl property.
     */
-    public function setImageUrl(?string $value): void {
+    public function setImageUrl(?TelegramBroadcastContent_imageUrl $value): void {
         $this->getBackingStore()->set('imageUrl', $value);
     }
 
@@ -221,9 +221,9 @@ class TelegramBroadcastContent implements AdditionalDataHolder, BackedModel, Par
 
     /**
      * Sets the unsubscribeButton property value. The label of the unsubscribe button under the message; null for none
-     * @param string|null $value Value to set for the unsubscribeButton property.
+     * @param TelegramBroadcastContent_unsubscribeButton|null $value Value to set for the unsubscribeButton property.
     */
-    public function setUnsubscribeButton(?string $value): void {
+    public function setUnsubscribeButton(?TelegramBroadcastContent_unsubscribeButton $value): void {
         $this->getBackingStore()->set('unsubscribeButton', $value);
     }
 

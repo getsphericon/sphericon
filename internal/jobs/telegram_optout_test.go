@@ -470,12 +470,13 @@ func TestARecordedOptOutByHandOnTelegramCoversTheUser(t *testing.T) {
 	boundBob(t, env)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	created, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+	createdAnswer, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Channel:     externalapi.NewOptConsentChannel(externalapi.ConsentChannelTelegram),
 		Destination: strconv.Itoa(optOutUser),
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 
 	require.NoError(t, err)
+	created := createdAnswer.Response
 	assert.Equal(t, externalapi.ConsentChannelTelegram, created.Channel)
 	assert.Equal(t, externalapi.SendingSource{Kind: externalapi.SendingSourceKindEverything}, created.SendingSource)
 	stopped := optedOut(t, env, optOutUser)
@@ -488,12 +489,13 @@ func TestAManualTelegramSuppressionStopsEverySendToTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
 
-	created, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
+	createdAnswer, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
 		Channel:     externalapi.NewOptSuppressionChannel(externalapi.SuppressionChannelTelegram),
 		Destination: strconv.Itoa(optOutUser),
-	})
+	}, externalapi.SuppressionsCreateParams{})
 
 	require.NoError(t, err)
+	created := createdAnswer.Response
 	assert.Equal(t, externalapi.SuppressionChannelTelegram, created.Channel)
 	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Transactional()})
 	require.NoError(t, err)
@@ -507,9 +509,9 @@ func TestAManualTelegramDestinationThatIsNoUserIdIsRefused(t *testing.T) {
 	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
 		Channel:     externalapi.NewOptSuppressionChannel(externalapi.SuppressionChannelTelegram),
 		Destination: "@alice",
-	})
+	}, externalapi.SuppressionsCreateParams{})
 
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 // stopFrom is Bob stopping in Telegram from a message of Acme that came from broadcastID or

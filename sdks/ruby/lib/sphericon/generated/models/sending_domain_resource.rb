@@ -180,20 +180,20 @@ module Sphericon
         def get_field_deserializers
           {
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
-            "discardedAt" => ->(n) { @backing_store.set("discardedAt", n.get_string_value) },
+            "discardedAt" => ->(n) { @backing_store.set("discardedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "dkimRecord" => ->(n) { @backing_store.set("dkimRecord", n.get_object_value(->(pn) { Sphericon::Generated::Models::DnsRecord.create_from_discriminator_value(pn) })) },
             "dkimSelector" => ->(n) { @backing_store.set("dkimSelector", n.get_string_value) },
-            "dmarcCheckedAt" => ->(n) { @backing_store.set("dmarcCheckedAt", n.get_string_value) },
-            "dmarcFoundAt" => ->(n) { @backing_store.set("dmarcFoundAt", n.get_string_value) },
+            "dmarcCheckedAt" => ->(n) { @backing_store.set("dmarcCheckedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "dmarcFoundAt" => ->(n) { @backing_store.set("dmarcFoundAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "dmarcRecord" => ->(n) { @backing_store.set("dmarcRecord", n.get_object_value(->(pn) { Sphericon::Generated::Models::DnsRecord.create_from_discriminator_value(pn) })) },
             "domain" => ->(n) { @backing_store.set("domain", n.get_string_value) },
             "envelopes" => ->(n) { @backing_store.set("envelopes", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SendingDomainEnvelope.create_from_discriminator_value(pn) })) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
-            "lastCheckedAt" => ->(n) { @backing_store.set("lastCheckedAt", n.get_string_value) },
+            "lastCheckedAt" => ->(n) { @backing_store.set("lastCheckedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) },
-            "verificationLostAt" => ->(n) { @backing_store.set("verificationLostAt", n.get_string_value) },
+            "verificationLostAt" => ->(n) { @backing_store.set("verificationLostAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "verified" => ->(n) { @backing_store.set("verified", n.get_boolean_value) },
-            "verifiedAt" => ->(n) { @backing_store.set("verifiedAt", n.get_string_value) }
+            "verifiedAt" => ->(n) { @backing_store.set("verifiedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -204,20 +204,20 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
-          writer.write_string_value("discardedAt", @backing_store.get("discardedAt"))
+          writer.write_object_value("discardedAt", @backing_store.get("discardedAt"))
           writer.write_object_value("dkimRecord", @backing_store.get("dkimRecord"))
           writer.write_string_value("dkimSelector", @backing_store.get("dkimSelector"))
-          writer.write_string_value("dmarcCheckedAt", @backing_store.get("dmarcCheckedAt"))
-          writer.write_string_value("dmarcFoundAt", @backing_store.get("dmarcFoundAt"))
+          writer.write_object_value("dmarcCheckedAt", @backing_store.get("dmarcCheckedAt"))
+          writer.write_object_value("dmarcFoundAt", @backing_store.get("dmarcFoundAt"))
           writer.write_object_value("dmarcRecord", @backing_store.get("dmarcRecord"))
           writer.write_string_value("domain", @backing_store.get("domain"))
           writer.write_collection_of_object_values("envelopes", @backing_store.get("envelopes"))
           writer.write_string_value("id", @backing_store.get("id"))
-          writer.write_string_value("lastCheckedAt", @backing_store.get("lastCheckedAt"))
+          writer.write_object_value("lastCheckedAt", @backing_store.get("lastCheckedAt"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
-          writer.write_string_value("verificationLostAt", @backing_store.get("verificationLostAt"))
+          writer.write_object_value("verificationLostAt", @backing_store.get("verificationLostAt"))
           writer.write_boolean_value("verified", @backing_store.get("verified"))
-          writer.write_string_value("verifiedAt", @backing_store.get("verifiedAt"))
+          writer.write_object_value("verifiedAt", @backing_store.get("verifiedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

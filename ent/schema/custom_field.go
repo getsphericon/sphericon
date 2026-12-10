@@ -51,6 +51,8 @@ func (CustomField) Fields() []ent.Field {
 
 func (CustomField) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the external Custom field list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("workspace_id", "key").Unique().StorageKey("custom_fields_workspace_id_key"),
 	}
 }

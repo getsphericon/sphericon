@@ -83,5 +83,5 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	assert.Equal(t, "webhook_endpoint", entries[0].Target.Type)
 
 	_, err = owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: ""}, params)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

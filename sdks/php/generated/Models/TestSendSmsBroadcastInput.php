@@ -44,12 +44,25 @@ class TestSendSmsBroadcastInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the channel property value. The Channel of the broadcast: SMS
+     * @return TestSendSmsBroadcastInput_channel|null
+    */
+    public function getChannel(): ?TestSendSmsBroadcastInput_channel {
+        $val = $this->getBackingStore()->get('channel');
+        if (is_null($val) || $val instanceof TestSendSmsBroadcastInput_channel) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'channel'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(TestSendSmsBroadcastInput_channel::class)),
             'phone' => fn(ParseNode $n) => $o->setPhone($n->getStringValue()),
         ];
     }
@@ -71,6 +84,7 @@ class TestSendSmsBroadcastInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeStringValue('phone', $this->getPhone());
     }
 
@@ -80,6 +94,14 @@ class TestSendSmsBroadcastInput implements BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the channel property value. The Channel of the broadcast: SMS
+     * @param TestSendSmsBroadcastInput_channel|null $value Value to set for the channel property.
+    */
+    public function setChannel(?TestSendSmsBroadcastInput_channel $value): void {
+        $this->getBackingStore()->set('channel', $value);
     }
 
     /**

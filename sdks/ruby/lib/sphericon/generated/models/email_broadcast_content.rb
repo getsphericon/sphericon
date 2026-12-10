@@ -118,8 +118,8 @@ module Sphericon
             "body" => ->(n) { @backing_store.set("body", n.get_string_value) },
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::EmailBroadcastContentChannel)) },
             "doc" => ->(n) { @backing_store.set("doc", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EmailBlock.create_from_discriminator_value(pn) })) },
-            "fromEmail" => ->(n) { @backing_store.set("fromEmail", n.get_string_value) },
-            "fromName" => ->(n) { @backing_store.set("fromName", n.get_string_value) },
+            "fromEmail" => ->(n) { @backing_store.set("fromEmail", n.get_object_value(->(pn) { Sphericon::Generated::Models::EmailAddress.create_from_discriminator_value(pn) })) },
+            "fromName" => ->(n) { @backing_store.set("fromName", n.get_object_value(->(pn) { Sphericon::Generated::Models::EmailBroadcastContentFromName.create_from_discriminator_value(pn) })) },
             "previewText" => ->(n) { @backing_store.set("previewText", n.get_string_value) },
             "style" => ->(n) { @backing_store.set("style", n.get_object_value(->(pn) { Sphericon::Generated::Models::MessageStyle.create_from_discriminator_value(pn) })) },
             "subject" => ->(n) { @backing_store.set("subject", n.get_string_value) }
@@ -135,8 +135,8 @@ module Sphericon
           writer.write_string_value("body", @backing_store.get("body"))
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_collection_of_object_values("doc", @backing_store.get("doc"))
-          writer.write_string_value("fromEmail", @backing_store.get("fromEmail"))
-          writer.write_string_value("fromName", @backing_store.get("fromName"))
+          writer.write_object_value("fromEmail", @backing_store.get("fromEmail"))
+          writer.write_object_value("fromName", @backing_store.get("fromName"))
           writer.write_string_value("previewText", @backing_store.get("previewText"))
           writer.write_object_value("style", @backing_store.get("style"))
           writer.write_string_value("subject", @backing_store.get("subject"))

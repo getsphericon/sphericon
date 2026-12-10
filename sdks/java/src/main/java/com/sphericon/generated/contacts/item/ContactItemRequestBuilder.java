@@ -91,7 +91,7 @@ public class ContactItemRequestBuilder extends BaseRequestBuilder {
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @return a {@link ContactResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -100,7 +100,7 @@ public class ContactItemRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ContactResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -113,26 +113,26 @@ public class ContactItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ContactResource::createFromDiscriminatorValue);
     }
     /**
-     * Update a resource
-     * @param body Request body for updating a contact
+     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * @param body Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact&apos;s Revision is the request&apos;s `If-Match`, not a field.
      * @return a {@link ContactResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public ContactResource put(@jakarta.annotation.Nonnull final UpdateContactInput body) {
-        return put(body, null);
+    public ContactResource patch(@jakarta.annotation.Nonnull final UpdateContactInput body) {
+        return patch(body, null);
     }
     /**
-     * Update a resource
-     * @param body Request body for updating a contact
+     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * @param body Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact&apos;s Revision is the request&apos;s `If-Match`, not a field.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ContactResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public ContactResource put(@jakarta.annotation.Nonnull final UpdateContactInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PutRequestConfiguration> requestConfiguration) {
+    public ContactResource patch(@jakarta.annotation.Nonnull final UpdateContactInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PatchRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
-        final RequestInformation requestInfo = toPutRequestInformation(body, requestConfiguration);
+        final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, ContactResource::createFromDiscriminatorValue);
@@ -158,7 +158,7 @@ public class ContactItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -166,7 +166,7 @@ public class ContactItemRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -178,27 +178,27 @@ public class ContactItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Update a resource
-     * @param body Request body for updating a contact
+     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * @param body Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact&apos;s Revision is the request&apos;s `If-Match`, not a field.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
-    public RequestInformation toPutRequestInformation(@jakarta.annotation.Nonnull final UpdateContactInput body) {
-        return toPutRequestInformation(body, null);
+    public RequestInformation toPatchRequestInformation(@jakarta.annotation.Nonnull final UpdateContactInput body) {
+        return toPatchRequestInformation(body, null);
     }
     /**
-     * Update a resource
-     * @param body Request body for updating a contact
+     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * @param body Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact&apos;s Revision is the request&apos;s `If-Match`, not a field.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
-    public RequestInformation toPutRequestInformation(@jakarta.annotation.Nonnull final UpdateContactInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PutRequestConfiguration> requestConfiguration) {
+    public RequestInformation toPatchRequestInformation(@jakarta.annotation.Nonnull final UpdateContactInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PatchRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
-        final RequestInformation requestInfo = new RequestInformation(HttpMethod.PUT, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, PutRequestConfiguration::new);
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.PATCH, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, PatchRequestConfiguration::new);
         requestInfo.headers.tryAdd("Accept", "application/json");
-        requestInfo.setContentFromParsable(requestAdapter, "application/json", body);
+        requestInfo.setContentFromParsable(requestAdapter, "application/merge-patch+json", body);
         return requestInfo;
     }
     /**
@@ -227,6 +227,6 @@ public class ContactItemRequestBuilder extends BaseRequestBuilder {
      * Configuration for the request such as headers, query parameters, and middleware options.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
-    public class PutRequestConfiguration extends BaseRequestConfiguration {
+    public class PatchRequestConfiguration extends BaseRequestConfiguration {
     }
 }

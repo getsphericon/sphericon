@@ -49,9 +49,8 @@ public class UpdateCustomFieldInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(CustomFieldType::forValue)); });
         return deserializerMap;
     }
@@ -62,14 +61,6 @@ public class UpdateCustomFieldInput implements BackedModel, Parsable {
     @jakarta.annotation.Nullable
     public String getName() {
         return this.backingStore.get("name");
-    }
-    /**
-     * Gets the revision property value. The custom field&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getRevision() {
-        return this.backingStore.get("revision");
     }
     /**
      * Gets the type property value. Value type. Stored values are not rewritten: the leaves of the new type read them as they are
@@ -86,7 +77,6 @@ public class UpdateCustomFieldInput implements BackedModel, Parsable {
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeStringValue("name", this.getName());
-        writer.writeIntegerValue("revision", this.getRevision());
         writer.writeEnumValue("type", this.getType());
     }
     /**
@@ -103,13 +93,6 @@ public class UpdateCustomFieldInput implements BackedModel, Parsable {
      */
     public void setName(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("name", value);
-    }
-    /**
-     * Sets the revision property value. The custom field&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param value Value to set for the revision property.
-     */
-    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("revision", value);
     }
     /**
      * Sets the type property value. Value type. Stored values are not rewritten: the leaves of the new type read them as they are

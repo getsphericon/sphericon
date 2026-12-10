@@ -9,19 +9,13 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Request body for scheduling a broadcast
+    /// Request body for scheduling a broadcast. The broadcast&apos;s Revision is the request&apos;s `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ScheduleBroadcastInput : IBackedModel, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The broadcast&apos;s `revision` the schedule was made on (ADR 0119): the one of what the person scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
-        }
         /// <summary>When the broadcast should be sent</summary>
         public DateTimeOffset? ScheduledAt
         {
@@ -53,7 +47,6 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "revision", n => { Revision = n.GetIntValue(); } },
                 { "scheduledAt", n => { ScheduledAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -64,7 +57,6 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("revision", Revision);
             writer.WriteDateTimeOffsetValue("scheduledAt", ScheduledAt);
         }
     }

@@ -6,7 +6,11 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .event_input_properties import EventInput_properties
+    from .client_event_id import ClientEventId
+    from .email_address import EmailAddress
+    from .event_input_phone import EventInput_phone
+    from .json_object import JsonObject
+    from .timestamp import Timestamp
 
 @dataclass
 class EventInput(BackedModel, Parsable):
@@ -19,15 +23,15 @@ class EventInput(BackedModel, Parsable):
     # Customer Event action. System events and Instance activity actions are reserved.
     action: Optional[str] = None
     # Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by order_id, and an Order Refunded with arefund_id matches by order_id and refund_id, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency and any refund_id.An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
-    client_event_id: Optional[str] = None
+    client_event_id: Optional[ClientEventId] = None
     # Email address associated with the event
-    email: Optional[str] = None
+    email: Optional[EmailAddress] = None
     # Event occurrence timestamp
-    occurred_at: Optional[str] = None
+    occurred_at: Optional[Timestamp] = None
     # Phone number associated with the event
-    phone: Optional[str] = None
+    phone: Optional[EventInput_phone] = None
     # Event properties
-    properties: Optional[EventInput_properties] = None
+    properties: Optional[JsonObject] = None
     # Canonical subject identifier
     subject_id: Optional[str] = None
     
@@ -47,17 +51,25 @@ class EventInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .event_input_properties import EventInput_properties
+        from .client_event_id import ClientEventId
+        from .email_address import EmailAddress
+        from .event_input_phone import EventInput_phone
+        from .json_object import JsonObject
+        from .timestamp import Timestamp
 
-        from .event_input_properties import EventInput_properties
+        from .client_event_id import ClientEventId
+        from .email_address import EmailAddress
+        from .event_input_phone import EventInput_phone
+        from .json_object import JsonObject
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "action": lambda n : setattr(self, 'action', n.get_str_value()),
-            "clientEventId": lambda n : setattr(self, 'client_event_id', n.get_str_value()),
-            "email": lambda n : setattr(self, 'email', n.get_str_value()),
-            "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_str_value()),
-            "phone": lambda n : setattr(self, 'phone', n.get_str_value()),
-            "properties": lambda n : setattr(self, 'properties', n.get_object_value(EventInput_properties)),
+            "clientEventId": lambda n : setattr(self, 'client_event_id', n.get_object_value(ClientEventId)),
+            "email": lambda n : setattr(self, 'email', n.get_object_value(EmailAddress)),
+            "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_object_value(Timestamp)),
+            "phone": lambda n : setattr(self, 'phone', n.get_object_value(EventInput_phone)),
+            "properties": lambda n : setattr(self, 'properties', n.get_object_value(JsonObject)),
             "subjectId": lambda n : setattr(self, 'subject_id', n.get_str_value()),
         }
         return fields
@@ -71,10 +83,10 @@ class EventInput(BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_str_value("action", self.action)
-        writer.write_str_value("clientEventId", self.client_event_id)
-        writer.write_str_value("email", self.email)
-        writer.write_str_value("occurredAt", self.occurred_at)
-        writer.write_str_value("phone", self.phone)
+        writer.write_object_value("clientEventId", self.client_event_id)
+        writer.write_object_value("email", self.email)
+        writer.write_object_value("occurredAt", self.occurred_at)
+        writer.write_object_value("phone", self.phone)
         writer.write_object_value("properties", self.properties)
         writer.write_str_value("subjectId", self.subject_id)
     

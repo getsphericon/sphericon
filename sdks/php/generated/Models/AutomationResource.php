@@ -53,11 +53,11 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the archivedAt property value. When the automation was archived; null while it is kept
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getArchivedAt(): ?string {
+    public function getArchivedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('archivedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'archivedAt'");
@@ -85,11 +85,11 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the draft property value. Unpublished changes, the one version above live; null when there are none
-     * @return AutomationResource_draft|null
+     * @return AutomationVersion|null
     */
-    public function getDraft(): ?AutomationResource_draft {
+    public function getDraft(): ?AutomationVersion {
         $val = $this->getBackingStore()->get('draft');
-        if (is_null($val) || $val instanceof AutomationResource_draft) {
+        if (is_null($val) || $val instanceof AutomationVersion) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'draft'");
@@ -102,11 +102,11 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getStringValue()),
+            'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'draft' => fn(ParseNode $n) => $o->setDraft($n->getObjectValue([AutomationResource_draft::class, 'createFromDiscriminatorValue'])),
+            'draft' => fn(ParseNode $n) => $o->setDraft($n->getObjectValue([AutomationVersion::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'live' => fn(ParseNode $n) => $o->setLive($n->getObjectValue([AutomationResource_live::class, 'createFromDiscriminatorValue'])),
+            'live' => fn(ParseNode $n) => $o->setLive($n->getObjectValue([AutomationVersion::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(AutomationStatus::class)),
@@ -128,11 +128,11 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the live property value. What it does now: the version new enrollments begin on; null until first published
-     * @return AutomationResource_live|null
+     * @return AutomationVersion|null
     */
-    public function getLive(): ?AutomationResource_live {
+    public function getLive(): ?AutomationVersion {
         $val = $this->getBackingStore()->get('live');
-        if (is_null($val) || $val instanceof AutomationResource_live) {
+        if (is_null($val) || $val instanceof AutomationVersion) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'live'");
@@ -151,7 +151,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
      * @return int|null
     */
     public function getRevision(): ?int {
@@ -191,7 +191,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('archivedAt', $this->getArchivedAt());
+        $writer->writeObjectValue('archivedAt', $this->getArchivedAt());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeObjectValue('draft', $this->getDraft());
         $writer->writeStringValue('id', $this->getId());
@@ -213,9 +213,9 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the archivedAt property value. When the automation was archived; null while it is kept
-     * @param string|null $value Value to set for the archivedAt property.
+     * @param Timestamp|null $value Value to set for the archivedAt property.
     */
-    public function setArchivedAt(?string $value): void {
+    public function setArchivedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('archivedAt', $value);
     }
 
@@ -237,9 +237,9 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the draft property value. Unpublished changes, the one version above live; null when there are none
-     * @param AutomationResource_draft|null $value Value to set for the draft property.
+     * @param AutomationVersion|null $value Value to set for the draft property.
     */
-    public function setDraft(?AutomationResource_draft $value): void {
+    public function setDraft(?AutomationVersion $value): void {
         $this->getBackingStore()->set('draft', $value);
     }
 
@@ -253,9 +253,9 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the live property value. What it does now: the version new enrollments begin on; null until first published
-     * @param AutomationResource_live|null $value Value to set for the live property.
+     * @param AutomationVersion|null $value Value to set for the live property.
     */
-    public function setLive(?AutomationResource_live $value): void {
+    public function setLive(?AutomationVersion $value): void {
         $this->getBackingStore()->set('live', $value);
     }
 
@@ -268,7 +268,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
      * @param int|null $value Value to set for the revision property.
     */
     public function setRevision(?int $value): void {

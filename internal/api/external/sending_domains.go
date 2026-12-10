@@ -6,6 +6,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -15,24 +16,24 @@ import (
 // can set `verified`: only the live DKIM check does.
 
 // SendingDomainsList returns the Workspace's Sending domains with the DNS records to publish.
-func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.SendingDomainsListParams) (*externalapi.SendingDomainsListOK, error) {
+func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.SendingDomainsListParams) (*externalapi.SendingDomainList, error) {
 	s := auth.TokenScoped(ctx)
-	page, err := h.sendingDomains.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), "")
+	page, err := h.sendingDomains.Page(ctx, s, pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
-	return mapper.SendingDomainsListPage(page.Map(h.sendingDomainResource)), nil
+	return mapper.SendingDomainList(page.Map(h.sendingDomainResource)), nil
 }
 
 // SendingDomainsCreate adds a Sending domain; the DKIM keypair is minted and sealed.
-func (h *Handlers) SendingDomainsCreate(ctx context.Context, req *externalapi.CreateSendingDomainInput) (*externalapi.SendingDomainResource, error) {
+func (h *Handlers) SendingDomainsCreate(ctx context.Context, req *externalapi.CreateSendingDomainInput, _ externalapi.SendingDomainsCreateParams) (*externalapi.SendingDomainResourceHeaders, error) {
 	s := auth.TokenScoped(ctx)
 	row, err := h.sendingDomains.Create(ctx, s, inputs.SendingDomainCreate(req))
 	if err != nil {
 		return nil, err
 	}
 	res := h.sendingDomainResource(row)
-	return &res, nil
+	return &externalapi.SendingDomainResourceHeaders{Location: apilinks.SendingDomainsGet(idOf(res.ID)).String(), Response: res}, nil
 }
 
 // SendingDomainsGet returns one Sending domain.

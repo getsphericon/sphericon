@@ -68,15 +68,15 @@ public class PreviewSegmentInput implements BackedModel, Parsable {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(BroadcastChannel::forValue)); });
         deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(SegmentConditionInput::createFromDiscriminatorValue)); });
-        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getStringValue()); });
+        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
      * Gets the integrationId property value. The Integration the Broadcast routes through; null or absent is the Channel&apos;s default. Only read with a channel
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getIntegrationId() {
+    public EntityId getIntegrationId() {
         return this.backingStore.get("integrationId");
     }
     /**
@@ -87,7 +87,7 @@ public class PreviewSegmentInput implements BackedModel, Parsable {
         Objects.requireNonNull(writer);
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeObjectValue("condition", this.getCondition());
-        writer.writeStringValue("integrationId", this.getIntegrationId());
+        writer.writeObjectValue("integrationId", this.getIntegrationId());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -115,7 +115,7 @@ public class PreviewSegmentInput implements BackedModel, Parsable {
      * Sets the integrationId property value. The Integration the Broadcast routes through; null or absent is the Channel&apos;s default. Only read with a channel
      * @param value Value to set for the integrationId property.
      */
-    public void setIntegrationId(@jakarta.annotation.Nullable final String value) {
+    public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("integrationId", value);
     }
 }

@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)</summary>
+    /// <summary>The Channel</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum EngagementTrackingChannel
     {

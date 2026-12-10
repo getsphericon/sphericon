@@ -31,16 +31,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? DiscardedAt
+        public global::Sphericon.Generated.Models.Timestamp? DiscardedAt
         {
-            get { return BackingStore?.Get<string?>("discardedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("discardedAt"); }
             set { BackingStore?.Set("discardedAt", value); }
         }
 #nullable restore
 #else
-        public string DiscardedAt
+        public global::Sphericon.Generated.Models.Timestamp DiscardedAt
         {
-            get { return BackingStore?.Get<string>("discardedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("discardedAt"); }
             set { BackingStore?.Set("discardedAt", value); }
         }
 #endif
@@ -79,32 +79,32 @@ namespace Sphericon.Generated.Models
         /// <summary>When a DMARC lookup of the domain most recently answered, the record found or not (null = none has)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? DmarcCheckedAt
+        public global::Sphericon.Generated.Models.Timestamp? DmarcCheckedAt
         {
-            get { return BackingStore?.Get<string?>("dmarcCheckedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("dmarcCheckedAt"); }
             set { BackingStore?.Set("dmarcCheckedAt", value); }
         }
 #nullable restore
 #else
-        public string DmarcCheckedAt
+        public global::Sphericon.Generated.Models.Timestamp DmarcCheckedAt
         {
-            get { return BackingStore?.Get<string>("dmarcCheckedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("dmarcCheckedAt"); }
             set { BackingStore?.Set("dmarcCheckedAt", value); }
         }
 #endif
         /// <summary>When a lookup first found a DMARC record published for the domain, at the domain or a parentof it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).The domain is bulk-ready while it is set (ADR 0012); it never gates sending.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? DmarcFoundAt
+        public global::Sphericon.Generated.Models.Timestamp? DmarcFoundAt
         {
-            get { return BackingStore?.Get<string?>("dmarcFoundAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("dmarcFoundAt"); }
             set { BackingStore?.Set("dmarcFoundAt", value); }
         }
 #nullable restore
 #else
-        public string DmarcFoundAt
+        public global::Sphericon.Generated.Models.Timestamp DmarcFoundAt
         {
-            get { return BackingStore?.Get<string>("dmarcFoundAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("dmarcFoundAt"); }
             set { BackingStore?.Set("dmarcFoundAt", value); }
         }
 #endif
@@ -175,16 +175,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the DKIM DNS was most recently checked (null = never)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? LastCheckedAt
+        public global::Sphericon.Generated.Models.Timestamp? LastCheckedAt
         {
-            get { return BackingStore?.Get<string?>("lastCheckedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("lastCheckedAt"); }
             set { BackingStore?.Set("lastCheckedAt", value); }
         }
 #nullable restore
 #else
-        public string LastCheckedAt
+        public global::Sphericon.Generated.Models.Timestamp LastCheckedAt
         {
-            get { return BackingStore?.Get<string>("lastCheckedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("lastCheckedAt"); }
             set { BackingStore?.Set("lastCheckedAt", value); }
         }
 #endif
@@ -197,16 +197,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? VerificationLostAt
+        public global::Sphericon.Generated.Models.Timestamp? VerificationLostAt
         {
-            get { return BackingStore?.Get<string?>("verificationLostAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("verificationLostAt"); }
             set { BackingStore?.Set("verificationLostAt", value); }
         }
 #nullable restore
 #else
-        public string VerificationLostAt
+        public global::Sphericon.Generated.Models.Timestamp VerificationLostAt
         {
-            get { return BackingStore?.Get<string>("verificationLostAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("verificationLostAt"); }
             set { BackingStore?.Set("verificationLostAt", value); }
         }
 #endif
@@ -219,16 +219,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the domain most recently became verified (null = never); kept after a loss</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? VerifiedAt
+        public global::Sphericon.Generated.Models.Timestamp? VerifiedAt
         {
-            get { return BackingStore?.Get<string?>("verifiedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("verifiedAt"); }
             set { BackingStore?.Set("verifiedAt", value); }
         }
 #nullable restore
 #else
-        public string VerifiedAt
+        public global::Sphericon.Generated.Models.Timestamp VerifiedAt
         {
-            get { return BackingStore?.Get<string>("verifiedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("verifiedAt"); }
             set { BackingStore?.Set("verifiedAt", value); }
         }
 #endif
@@ -259,20 +259,20 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
-                { "discardedAt", n => { DiscardedAt = n.GetStringValue(); } },
+                { "discardedAt", n => { DiscardedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "dkimRecord", n => { DkimRecord = n.GetObjectValue<global::Sphericon.Generated.Models.DnsRecord>(global::Sphericon.Generated.Models.DnsRecord.CreateFromDiscriminatorValue); } },
                 { "dkimSelector", n => { DkimSelector = n.GetStringValue(); } },
-                { "dmarcCheckedAt", n => { DmarcCheckedAt = n.GetStringValue(); } },
-                { "dmarcFoundAt", n => { DmarcFoundAt = n.GetStringValue(); } },
+                { "dmarcCheckedAt", n => { DmarcCheckedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "dmarcFoundAt", n => { DmarcFoundAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "dmarcRecord", n => { DmarcRecord = n.GetObjectValue<global::Sphericon.Generated.Models.DnsRecord>(global::Sphericon.Generated.Models.DnsRecord.CreateFromDiscriminatorValue); } },
                 { "domain", n => { Domain = n.GetStringValue(); } },
                 { "envelopes", n => { Envelopes = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SendingDomainEnvelope>(global::Sphericon.Generated.Models.SendingDomainEnvelope.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "lastCheckedAt", n => { LastCheckedAt = n.GetStringValue(); } },
+                { "lastCheckedAt", n => { LastCheckedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
-                { "verificationLostAt", n => { VerificationLostAt = n.GetStringValue(); } },
+                { "verificationLostAt", n => { VerificationLostAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "verified", n => { Verified = n.GetBoolValue(); } },
-                { "verifiedAt", n => { VerifiedAt = n.GetStringValue(); } },
+                { "verifiedAt", n => { VerifiedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -283,20 +283,20 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
-            writer.WriteStringValue("discardedAt", DiscardedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("discardedAt", DiscardedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.DnsRecord>("dkimRecord", DkimRecord);
             writer.WriteStringValue("dkimSelector", DkimSelector);
-            writer.WriteStringValue("dmarcCheckedAt", DmarcCheckedAt);
-            writer.WriteStringValue("dmarcFoundAt", DmarcFoundAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("dmarcCheckedAt", DmarcCheckedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("dmarcFoundAt", DmarcFoundAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.DnsRecord>("dmarcRecord", DmarcRecord);
             writer.WriteStringValue("domain", Domain);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SendingDomainEnvelope>("envelopes", Envelopes);
             writer.WriteStringValue("id", Id);
-            writer.WriteStringValue("lastCheckedAt", LastCheckedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("lastCheckedAt", LastCheckedAt);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
-            writer.WriteStringValue("verificationLostAt", VerificationLostAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("verificationLostAt", VerificationLostAt);
             writer.WriteBoolValue("verified", Verified);
-            writer.WriteStringValue("verifiedAt", VerifiedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("verifiedAt", VerifiedAt);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

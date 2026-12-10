@@ -39,6 +39,10 @@ enum AutomationHttpErrorKind {
 }
 
 /** Request body for rendering an HTTP step's body for a Contact */
+@example(#{
+  body: "{\"email\": \"{{ contact.email }}\"}",
+  contactId: "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
+})
 model DryRunHttpStepInput {
   /** The Liquid JSON body to render. No Enrollment stands behind a dry run, so `event` is empty */
   body: string;
@@ -48,6 +52,7 @@ model DryRunHttpStepInput {
 }
 
 /** The body rendered for a Contact, or the kind of error that stopped it. Nothing is called. */
+@example(#{ body: "{\"email\":\"ann@example.com\"}" })
 model DryRunHttpStepResult {
   /** The rendered, valid JSON body. Absent when errorKind is set. */
   body?: string;
@@ -988,6 +993,16 @@ model AutomationVersion {
 }
 
 /** Request body for creating an automation (always created inactive) */
+@example(#{
+  name: "Welcome",
+  trigger: #{ kind: "event", action: "contact.created" },
+  steps: #{
+    steps: #[
+      #{ type: "wait", seconds: 3600 },
+      #{ type: "apply_tag", tag: "welcomed" }
+    ],
+  },
+})
 model CreateAutomationInput {
   name: Name;
 
@@ -1009,10 +1024,8 @@ model CreateAutomationInput {
 /** Request body for updating an automation. The name changes at once; the trigger, exit and
  * goal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live
  * version's, and only publishing makes the draft live. */
+@example(#{ name: "Welcome series" })
 model UpdateAutomationInput {
-  /** The automation's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   name?: Name;
 
   /** What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
@@ -1163,6 +1176,35 @@ model AutomationUnsubscribed {
 }
 
 /** An automation's engagement figures over its whole history and its results over a period */
+@example(#{
+  opens: #{ value: 120, confidence: FigureConfidence.low },
+  machineOpens: #{ value: 35, confidence: FigureConfidence.low },
+  clicks: 48,
+  delivered: 410,
+  bounced: 6,
+  complained: 1,
+  captured: 0,
+  unsubscribed: #{ email: 3, sms: 0, telegram: 0 },
+  revenue: #{ reportingCurrency: "USD", orders: 6, amount: 29400 },
+  revenuePerRecipient: #{
+    reportingCurrency: "USD",
+    amount: 29400,
+    trackedMessages: 400,
+    value: 73.5,
+    creditClosesAt: null,
+  },
+  links: #[#{ url: "https://example.com/offer", clicks: 48 }],
+  results: #{
+    period: AutomationReportPeriod.`30d`,
+    current: automationPeriodResultsExample,
+    previous: automationPeriodResultsExample,
+    series: #[],
+  },
+  steps: #[],
+  versionSteps: #[],
+  paths: #[],
+  waitUntilSteps: #[],
+})
 model AutomationReport {
   /** Human opens recorded on the automation's emails, every open counted */
   opens: OpenCount;
@@ -1316,3 +1358,63 @@ model AutomationVersionStepFigures {
    * tracked messages, as in AutomationStepFigures */
   revenuePerRecipient: RevenuePerRecipient;
 }
+
+/** One period of an automation's results, shared by the report's current and previous period */
+const automationPeriodResultsExample: AutomationPeriodResults = #{
+  entered: 40,
+  completed: 30,
+  goalReached: 5,
+  exited: 3,
+  failed: 2,
+  from: "2026-02-12",
+  to: "2026-03-13",
+  contacts: 40,
+  skipped: #{
+    cycle: 0,
+    activeEnrollment: 1,
+    once: 2,
+    cooldown: 0,
+    noEnrollmentKey: 0,
+    enrollmentCeiling: 0,
+    missed: 0,
+    sendLocked: 0,
+  },
+  averageDurationSeconds: 86400,
+  revenue: #{ reportingCurrency: "USD", orders: 6, amount: 29400 },
+  revenuePerRecipient: #{
+    reportingCurrency: "USD",
+    amount: 29400,
+    trackedMessages: 60,
+    value: 490.0,
+    creditClosesAt: null,
+  },
+};
+
+/** The version of an automation that waits an hour after a contact is created and then tags it */
+const automationVersionExample: AutomationVersion = #{
+  number: 1,
+  trigger: #{
+    kind: "event",
+    action: "contact.created",
+    entryPolicy: EntryPolicy.once,
+    cooldownHours: 1,
+    enrollmentKey: "",
+  },
+  exitEvents: #[],
+  goalEvent: null,
+  steps: #{
+    id: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    steps: #[
+      #{
+        id: "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+        type: "wait",
+        seconds: 3600,
+      },
+      #{
+        id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+        type: "apply_tag",
+        tag: "welcomed",
+      }
+    ],
+  },
+};

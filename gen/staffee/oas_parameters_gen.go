@@ -90,9 +90,9 @@ func decodeStaffSignupSurveyGetParams(args [1]string, argsEscaped bool, r *http.
 // StaffWorkspaceAuditListParams is parameters of StaffWorkspaceAudit_list operation.
 type StaffWorkspaceAuditListParams struct {
 	WorkspaceId EntityId
-	// Cursor from a previous page.
+	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
 	// Only entries recording this action.
 	Action OptString `json:",omitempty,omitzero"`

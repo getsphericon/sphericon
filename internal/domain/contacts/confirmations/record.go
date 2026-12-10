@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -20,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -43,6 +45,33 @@ func New(bus *events.Bus, unsubs *unsubscribes.Module, now func() time.Time) *Mo
 	return &Module{
 		bus: bus, unsubs: unsubs, stamps: consentstamps.New(), superseded: consentstamps.NewSuperseded(bus), locks: contactlock.New(), now: now,
 	}
+}
+
+// ErrNotFound is the refusal of a Confirmation the Workspace does not have.
+var ErrNotFound = validation.NotFound("confirmation: not found", i18n.ErrorsConfirmationNotFound)
+
+// Page returns one page of the Workspace's Confirmations read by cursor (ADR 0222), newest first
+// with the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Confirmation], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return pagination.NewestPage[*ent.Confirmation]{}, err
+	}
+	rows, err := s.Confirmation().Query().
+		Where(predicate.Confirmation(after.Before())).
+		Order(confirmation.OrderOption(pagination.NewestFirst)).
+		Limit(limit + 1).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[*ent.Confirmation]{}, err
+	}
+	return pagination.NewestPageOf(rows, limit, func(r *ent.Confirmation) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+}
+
+// Read returns the Confirmation of the Workspace with the given id; ErrNotFound when it has none.
+func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Confirmation, error) {
+	row, err := s.Confirmation().Get(ctx, id)
+	return row, db.NotFoundAs(err, ErrNotFound)
 }
 
 // strength ranks how a Confirmation was obtained, the strongest highest (ADR 0077): the person

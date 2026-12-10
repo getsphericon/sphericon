@@ -17,11 +17,13 @@ using Sphericon.Generated.CapturedMessages;
 using Sphericon.Generated.Confirmations;
 using Sphericon.Generated.Contacts;
 using Sphericon.Generated.CustomFields;
+using Sphericon.Generated.Destinations;
 using Sphericon.Generated.Emails;
 using Sphericon.Generated.EngagementTrackingConsents;
 using Sphericon.Generated.Events;
 using Sphericon.Generated.Export;
 using Sphericon.Generated.Integrations;
+using Sphericon.Generated.Messages;
 using Sphericon.Generated.Presets;
 using Sphericon.Generated.Rules;
 using Sphericon.Generated.Segments;
@@ -95,6 +97,11 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.CustomFields.CustomFieldsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The destinations property</summary>
+        public global::Sphericon.Generated.Destinations.DestinationsRequestBuilder Destinations
+        {
+            get => new global::Sphericon.Generated.Destinations.DestinationsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The emails property</summary>
         public global::Sphericon.Generated.Emails.EmailsRequestBuilder Emails
         {
@@ -119,6 +126,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder Integrations
         {
             get => new global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The messages property</summary>
+        public global::Sphericon.Generated.Messages.MessagesRequestBuilder Messages
+        {
+            get => new global::Sphericon.Generated.Messages.MessagesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The presets property</summary>
         public global::Sphericon.Generated.Presets.PresetsRequestBuilder Presets
@@ -191,7 +203,7 @@ namespace Sphericon.Generated
             ApiClientBuilder.RegisterDefaultDeserializer<FormParseNodeFactory>();
             if (string.IsNullOrEmpty(RequestAdapter.BaseUrl))
             {
-                RequestAdapter.BaseUrl = "http://localhost:3000/api";
+                RequestAdapter.BaseUrl = "http://localhost:3000/api/v1";
             }
             PathParameters.TryAdd("baseurl", RequestAdapter.BaseUrl);
             RequestAdapter.EnableBackingStore(backingStore);

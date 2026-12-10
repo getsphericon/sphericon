@@ -1,0 +1,17 @@
+# The ruleset of the external document (ADR 0222): vacuum's recommended rules, with an operation
+# or a parameter without a description an error here, where they are warnings for the documents of
+# the other surfaces. A request body or a resource without an example fails at tsp compile
+# (`@everyOperationDeclares("exemplified")`, typespec/lib), which names the model.
+extends: [[vacuum:recommended, recommended]]
+rules:
+  # The recommended rule also wants a description of each request body, which the body's schema
+  # and example already give; the operation's own is what the reference reads.
+  operation-description: off
+  external-operation-description:
+    description: Every operation carries a description
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch]
+    then:
+      field: description
+      function: truthy
+  oas3-parameter-description: error

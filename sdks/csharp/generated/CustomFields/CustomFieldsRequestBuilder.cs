@@ -19,7 +19,7 @@ namespace Sphericon.Generated.CustomFields
     public partial class CustomFieldsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Sphericon.Generated.customFields.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The id of the custom field</param>
         /// <returns>A <see cref="global::Sphericon.Generated.CustomFields.Item.CustomFieldsItemRequestBuilder"/></returns>
         public global::Sphericon.Generated.CustomFields.Item.CustomFieldsItemRequestBuilder this[string position]
         {
@@ -35,7 +35,7 @@ namespace Sphericon.Generated.CustomFields
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public CustomFieldsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/custom-fields", pathParameters)
+        public CustomFieldsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/custom-fields{?cursor,limit}", pathParameters)
         {
         }
         /// <summary>
@@ -43,23 +43,23 @@ namespace Sphericon.Generated.CustomFields
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public CustomFieldsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/custom-fields", rawUrl)
+        public CustomFieldsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/custom-fields{?cursor,limit}", rawUrl)
         {
         }
         /// <summary>
-        /// List the workspace&apos;s custom field definitions
+        /// List the workspace&apos;s custom field definitions, newest first, a page at a time
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.CustomFields.CustomFieldsGetResponse"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.CustomFieldList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.CustomFields.CustomFieldsGetResponse?> GetAsCustomFieldsGetResponseAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.CustomFieldList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.CustomFields.CustomFieldsRequestBuilder.CustomFieldsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.CustomFields.CustomFieldsGetResponse> GetAsCustomFieldsGetResponseAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.CustomFieldList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.CustomFields.CustomFieldsRequestBuilder.CustomFieldsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -67,44 +67,20 @@ namespace Sphericon.Generated.CustomFields
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.CustomFields.CustomFieldsGetResponse>(requestInfo, global::Sphericon.Generated.CustomFields.CustomFieldsGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.CustomFieldList>(requestInfo, global::Sphericon.Generated.Models.CustomFieldList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List the workspace&apos;s custom field definitions
-        /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.CustomFields.CustomFieldsResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsCustomFieldsGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Sphericon.Generated.CustomFields.CustomFieldsResponse?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Sphericon.Generated.CustomFields.CustomFieldsResponse> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.CustomFields.CustomFieldsResponse>(requestInfo, global::Sphericon.Generated.CustomFields.CustomFieldsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// List the workspace&apos;s custom field definitions
+        /// List the workspace&apos;s custom field definitions, newest first, a page at a time
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Sphericon.Generated.CustomFields.CustomFieldsRequestBuilder.CustomFieldsRequestBuilderGetQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Sphericon.Generated.CustomFields.CustomFieldsRequestBuilder.CustomFieldsRequestBuilderGetQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
@@ -122,11 +98,31 @@ namespace Sphericon.Generated.CustomFields
             return new global::Sphericon.Generated.CustomFields.CustomFieldsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
+        /// List the workspace&apos;s custom field definitions, newest first, a page at a time
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class CustomFieldsRequestBuilderGetQueryParameters 
+        {
+            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("cursor")]
+            public string? Cursor { get; set; }
+#nullable restore
+#else
+            [QueryParameter("cursor")]
+            public string Cursor { get; set; }
+#endif
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
+            [QueryParameter("limit")]
+            public int? Limit { get; set; }
+        }
+        /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class CustomFieldsRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class CustomFieldsRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Sphericon.Generated.CustomFields.CustomFieldsRequestBuilder.CustomFieldsRequestBuilderGetQueryParameters>
         {
         }
     }

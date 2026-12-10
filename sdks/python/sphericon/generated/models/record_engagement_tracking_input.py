@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .engagement_tracking_channel import EngagementTrackingChannel
     from .engagement_tracking_state import EngagementTrackingState
+    from .timestamp import Timestamp
 
 @dataclass
 class RecordEngagementTrackingInput(BackedModel, Parsable):
@@ -22,7 +23,7 @@ class RecordEngagementTrackingInput(BackedModel, Parsable):
     # The Destination that consented or refused: an email address on `email`, a phone number with its country code on `sms`, the Telegram user id a chat's Binding names on `telegram`
     destination: Optional[str] = None
     # When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now
-    occurred_at: Optional[str] = None
+    occurred_at: Optional[Timestamp] = None
     # Whether the person agreed to have their opens and clicks tracked, or refused
     state: Optional[EngagementTrackingState] = None
     
@@ -44,14 +45,16 @@ class RecordEngagementTrackingInput(BackedModel, Parsable):
         """
         from .engagement_tracking_channel import EngagementTrackingChannel
         from .engagement_tracking_state import EngagementTrackingState
+        from .timestamp import Timestamp
 
         from .engagement_tracking_channel import EngagementTrackingChannel
         from .engagement_tracking_state import EngagementTrackingState
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(EngagementTrackingChannel)),
             "destination": lambda n : setattr(self, 'destination', n.get_str_value()),
-            "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_str_value()),
+            "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_object_value(Timestamp)),
             "state": lambda n : setattr(self, 'state', n.get_enum_value(EngagementTrackingState)),
         }
         return fields
@@ -66,7 +69,7 @@ class RecordEngagementTrackingInput(BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("channel", self.channel)
         writer.write_str_value("destination", self.destination)
-        writer.write_str_value("occurredAt", self.occurred_at)
+        writer.write_object_value("occurredAt", self.occurred_at)
         writer.write_enum_value("state", self.state)
     
 

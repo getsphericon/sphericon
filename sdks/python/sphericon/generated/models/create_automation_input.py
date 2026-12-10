@@ -8,7 +8,6 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .automation_path_input import AutomationPathInput
     from .automation_trigger_input import AutomationTriggerInput
-    from .create_automation_input_goal_event import CreateAutomationInput_goalEvent
     from .event_matcher_input import EventMatcherInput
 
 @dataclass
@@ -22,7 +21,7 @@ class CreateAutomationInput(BackedModel, Parsable):
     # The Event matchers that end an active enrollment early. They may share an action with thetrigger, with each other and with the goal.
     exit_events: Optional[list[EventMatcherInput]] = None
     # The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
-    goal_event: Optional[CreateAutomationInput_goalEvent] = None
+    goal_event: Optional[EventMatcherInput] = None
     # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
     name: Optional[str] = None
     # The version's Steps: its root path
@@ -48,17 +47,15 @@ class CreateAutomationInput(BackedModel, Parsable):
         """
         from .automation_path_input import AutomationPathInput
         from .automation_trigger_input import AutomationTriggerInput
-        from .create_automation_input_goal_event import CreateAutomationInput_goalEvent
         from .event_matcher_input import EventMatcherInput
 
         from .automation_path_input import AutomationPathInput
         from .automation_trigger_input import AutomationTriggerInput
-        from .create_automation_input_goal_event import CreateAutomationInput_goalEvent
         from .event_matcher_input import EventMatcherInput
 
         fields: dict[str, Callable[[Any], None]] = {
             "exitEvents": lambda n : setattr(self, 'exit_events', n.get_collection_of_object_values(EventMatcherInput)),
-            "goalEvent": lambda n : setattr(self, 'goal_event', n.get_object_value(CreateAutomationInput_goalEvent)),
+            "goalEvent": lambda n : setattr(self, 'goal_event', n.get_object_value(EventMatcherInput)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "steps": lambda n : setattr(self, 'steps', n.get_object_value(AutomationPathInput)),
             "trigger": lambda n : setattr(self, 'trigger', n.get_object_value(AutomationTriggerInput)),

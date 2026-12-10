@@ -82,9 +82,9 @@ func TestStaffGrantAndDisableRequireRecentTOTP(t *testing.T) {
 
 	h.clock.Advance(5 * time.Minute)
 	refusedGrant := requireProblem(t, manager.StaffMembersGrant(t.Context(), grant), http.StatusForbidden)
-	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, refusedGrant.Code.Value)
+	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, refusedGrant.Code)
 	refusedDisable := requireProblem(t, manager.StaffMembersDisable(t.Context(), disable), http.StatusForbidden)
-	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, refusedDisable.Code.Value)
+	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, refusedDisable.Code)
 
 	confirmed, err := manager.StaffAuthReconfirmTOTP(t.Context(), &staffapi.StaffReconfirmTOTPInput{
 		Code: h.code(t, fixtures.StaffEnrolledTotpSecret),

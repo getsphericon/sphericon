@@ -128,9 +128,9 @@ func TestExternalContactsEraseDoesNotBlockReappearance(t *testing.T) {
 
 	created, err := initechClient(t, env, "contacts:write").ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactErasableEmail),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	assert.NotEqual(t, entityIDString(fixtures.ContactErasableID), created.ID)
+	assert.NotEqual(t, entityIDString(fixtures.ContactErasableID), created.Response.ID)
 
 	optOuts, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactErasableEmail), unsubscribe.WorkspaceID(fixtures.InitechID)).IDs(ctx)
 	require.NoError(t, err)
@@ -144,17 +144,17 @@ func TestExternalContactsEraseKeepsHowTheOptOutWasMade(t *testing.T) {
 	ctx := t.Context()
 	_, err := initechClient(t, env, "contacts:write").UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
 		Destination: fixtures.ContactErasableEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
 	eraseErasable(t, env)
 
 	created, err := initechClient(t, env, "contacts:write").ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactErasableEmail),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	read := channelOf(t, consentOf(t, initechClient(t, env, "contacts:read"), int64(created.ID)), externalapi.ChannelStateChannelEmail)
+	read := channelOf(t, consentOf(t, initechClient(t, env, "contacts:read"), int64(created.Response.ID)), externalapi.ChannelStateChannelEmail)
 	vias := lo.SliceToMap(read.OptOuts, func(o externalapi.StandingOptOut) (externalapi.SendingSourceKind, externalapi.NilOptOutVia) {
 		return o.SendingSource.Kind, o.Via
 	})

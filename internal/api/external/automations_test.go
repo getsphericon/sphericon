@@ -24,23 +24,27 @@ func TestExternalAutomationsRead(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	listed, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{PageSize: externalapi.NewOptInt32(100)})
+	listed, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	kept, err := env.DB.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ArchivedAtIsNil()).
-		Order(ent.Desc(automation.FieldID)).IDs(ctx)
+		Order(ent.Desc(automation.FieldCreatedAt), ent.Desc(automation.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 	listedIDs := lo.Map(listed.Items, func(a externalapi.AutomationResource, _ int) int64 { return int64(a.ID) })
 	assert.Equal(t, kept, listedIDs, "the kept Automations, newest first")
-	last, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{Page: externalapi.NewOptInt32(listed.TotalItems), PageSize: externalapi.NewOptInt32(1)})
-	require.NoError(t, err)
-	lastIDs := lo.Map(last.Items, func(a externalapi.AutomationResource, _ int) int64 { return int64(a.ID) })
-	assert.Equal(t, []int64{lo.LastOrEmpty(kept)}, lastIDs, "the total counts every kept Automation: its last page of one holds the oldest")
+	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.AutomationList, error) {
+		return c.AutomationsList(ctx, externalapi.AutomationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(1)})
+	})
+	pagedIDs := lo.Map(pages, func(p []externalapi.AutomationResource, _ int) []int64 {
+		return lo.Map(p, func(a externalapi.AutomationResource, _ int) int64 { return int64(a.ID) })
+	})
+	assert.Equal(t, lo.Chunk(kept, 1), pagedIDs, "a page of one for each kept Automation")
+	assert.Equal(t, lo.LastOrEmpty(kept), int64(lo.Must(lo.Last(lo.Flatten(pages))).ID), "the last page holds the oldest")
 
 	a, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
-	assert.Equal(t, "Welcome series", a.Name)
-	assert.Equal(t, externalapi.AutomationStatusActive, a.Status)
-	live, draft := a.Live.Value, a.Draft.Value
+	assert.Equal(t, "Welcome series", a.Response.Name)
+	assert.Equal(t, externalapi.AutomationStatusActive, a.Response.Status)
+	live, draft := a.Response.Live.Value, a.Response.Draft.Value
 	liveTypes := stepTypes(live.Steps.Steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.WaitStepAutomationStepSum, externalapi.EmailStepAutomationStepSum}, liveTypes)
 	assert.EqualValues(t, 1, live.Number)
@@ -52,7 +56,7 @@ func TestExternalAutomationsRead(t *testing.T) {
 
 	tagged, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: entityIDString(fixtures.AutomationTagOnEngagementID)})
 	require.NoError(t, err)
-	steps := tagged.Live.Value.Steps.Steps
+	steps := tagged.Response.Live.Value.Steps.Steps
 	taggedTypes := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.ApplyTagStepAutomationStepSum, externalapi.RemoveTagStepAutomationStepSum}, taggedTypes)
 	assert.Equal(t, "engaged", steps[0].OneOf.ApplyTagStep.Tag)
@@ -79,42 +83,39 @@ func TestExternalAutomationsCreateUpdateDelete(t *testing.T) {
 			externalapi.ApplyTagStepInput{Tag: "newcomer"},
 			externalapi.WaitStepInput{Seconds: 60},
 		),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.AutomationStatusInactive, a.Status)
-	assert.True(t, a.Live.Null, "nothing is live until it is published")
-	createdTypes := stepTypes(a.Draft.Value.Steps.Steps)
+	assert.Equal(t, externalapi.AutomationStatusInactive, a.Response.Status)
+	assert.True(t, a.Response.Live.Null, "nothing is live until it is published")
+	createdTypes := stepTypes(a.Response.Draft.Value.Steps.Steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.ApplyTagStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, createdTypes)
-	assert.Equal(t, "newcomer", a.Draft.Value.Steps.Steps[0].OneOf.ApplyTagStep.Tag)
+	assert.Equal(t, "newcomer", a.Response.Draft.Value.Steps.Steps[0].OneOf.ApplyTagStep.Tag)
 
 	_, err = c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Bad", Trigger: testhelper.ExternalTrigger("x"),
 		Steps: testhelper.ExternalPathEdit(externalapi.ApplyTagStepInput{Tag: "  "}),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	}, externalapi.AutomationsCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(a.ID))),
-		Name:  externalapi.NewOptName("Tag newcomers 2"),
+	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("Tag newcomers 2"),
 		Steps: testhelper.ExternalPathEdit(externalapi.RemoveTagStepInput{Tag: "vip"}),
-	}, externalapi.AutomationsUpdateParams{ID: a.ID})
+	}, externalapi.AutomationsUpdateParams{ID: a.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(a.Response.ID)))})
 	require.NoError(t, err)
-	assert.Equal(t, "Tag newcomers 2", updated.Name)
-	updatedTypes := stepTypes(updated.Draft.Value.Steps.Steps)
+	assert.Equal(t, "Tag newcomers 2", updated.Response.Name)
+	updatedTypes := stepTypes(updated.Response.Draft.Value.Steps.Steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.RemoveTagStepAutomationStepSum}, updatedTypes)
 
-	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(a.ID))),
-		Steps: testhelper.ExternalPathEdit(externalapi.WaitStepInput{Seconds: -1}),
-	}, externalapi.AutomationsUpdateParams{ID: a.ID})
+	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(externalapi.WaitStepInput{Seconds: -1})}, externalapi.AutomationsUpdateParams{ID: a.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(a.Response.ID)))})
 	// A negative wait is out of the contract's bound, refused as the body is read.
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	_, err = c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: a.ID})
+	_, err = c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: a.Response.ID})
 	require.NoError(t, err, "a never-published automation is archived")
-	_, err = c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: a.ID})
+	_, err = c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: a.Response.ID})
 	require.NoError(t, err, "archiving it again changes nothing")
 
 	readOnly := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-	_, err = readOnly.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "x", Trigger: testhelper.ExternalTrigger("y")})
+	_, err = readOnly.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "x", Trigger: testhelper.ExternalTrigger("y")}, externalapi.AutomationsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
@@ -126,21 +127,21 @@ func TestExternalAutomationsPublishNeedsThePublishScope(t *testing.T) {
 	id := entityIDString(fixtures.AutomationWinBackID)
 
 	authoring := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
-	_, err := authoring.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(id)))}, externalapi.AutomationsPublishParams{ID: id})
+	_, err := authoring.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	still, err := authoring.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.AutomationStatusInactive, still.Status)
+	assert.Equal(t, externalapi.AutomationStatusInactive, still.Response.Status)
 
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish)
-	on, err := c.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(id)))}, externalapi.AutomationsPublishParams{ID: id})
+	on, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(id)))})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.AutomationStatusActive, on.Status)
+	assert.Equal(t, externalapi.AutomationStatusActive, on.Response.Status)
 	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.AutomationStatusActive, read.Status)
+	assert.Equal(t, externalapi.AutomationStatusActive, read.Response.Status)
 
-	_, err = c.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(999999)))}, externalapi.AutomationsPublishParams{ID: 999999})
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: 999999, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(999999)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -158,5 +159,5 @@ func TestExternalAutomationsDeactivateNeedsOnlyTheWriteScope(t *testing.T) {
 	authoring := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
 	off, err := authoring.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.AutomationStatusInactive, off.Status)
+	assert.Equal(t, externalapi.AutomationStatusInactive, off.Response.Status)
 }

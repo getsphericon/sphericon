@@ -98,7 +98,7 @@ async function renderMapping(
           : refuse(body)
       return errors === undefined
         ? HttpResponse.json({ ...UPLOADED, state: 'ready', mapping: body })
-        : problem(422, { title: 'Unprocessable', errors })
+        : problem(400, { title: 'Unprocessable', errors })
     }),
     handleSiteContactImportsPreview({ body: PREVIEW }),
   )

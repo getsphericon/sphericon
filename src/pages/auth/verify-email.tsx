@@ -21,7 +21,11 @@ import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
-import { getApiErrorMessage, hasErrorStatus } from '../../utils/apiErrors.ts'
+import {
+  getApiErrorMessage,
+  hasErrorStatus,
+  isInvalidReferenceError,
+} from '../../utils/apiErrors.ts'
 import { oneShotTokenQuery } from '../../utils/oneShotToken.ts'
 
 function StatusCard({ children }: { children: ReactNode }) {
@@ -103,7 +107,7 @@ function PasswordForm({ token }: { token: string }) {
     },
     onError: (error) => {
       form.reset()
-      if (hasErrorStatus(error, [400])) {
+      if (isInvalidReferenceError(error)) {
         return
       }
       notify({
@@ -122,7 +126,7 @@ function PasswordForm({ token }: { token: string }) {
     mutation.mutate({ body: { token, password } })
   }
 
-  if (mutation.isError && hasErrorStatus(mutation.error, [400])) {
+  if (mutation.isError && isInvalidReferenceError(mutation.error)) {
     return <SpentLink />
   }
 

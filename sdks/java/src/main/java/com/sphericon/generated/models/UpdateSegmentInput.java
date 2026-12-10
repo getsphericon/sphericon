@@ -57,10 +57,9 @@ public class UpdateSegmentInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
         deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(SegmentConditionInput::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         return deserializerMap;
     }
     /**
@@ -72,14 +71,6 @@ public class UpdateSegmentInput implements BackedModel, Parsable {
         return this.backingStore.get("name");
     }
     /**
-     * Gets the revision property value. The segment&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getRevision() {
-        return this.backingStore.get("revision");
-    }
-    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -87,7 +78,6 @@ public class UpdateSegmentInput implements BackedModel, Parsable {
         Objects.requireNonNull(writer);
         writer.writeObjectValue("condition", this.getCondition());
         writer.writeStringValue("name", this.getName());
-        writer.writeIntegerValue("revision", this.getRevision());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -110,12 +100,5 @@ public class UpdateSegmentInput implements BackedModel, Parsable {
      */
     public void setName(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("name", value);
-    }
-    /**
-     * Sets the revision property value. The segment&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param value Value to set for the revision property.
-     */
-    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("revision", value);
     }
 }

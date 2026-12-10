@@ -5,28 +5,30 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) TemplatesList(ctx context.Context, params externalapi.TemplatesListParams) (*externalapi.TemplatesListOK, error) {
-	page, err := h.templates.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), "")
+func (h *Handlers) TemplatesList(ctx context.Context, params externalapi.TemplatesListParams) (*externalapi.TemplateList, error) {
+	page, err := h.templates.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
-	return mapper.TemplatesListPage(page), nil
+	return mapper.TemplateList(page), nil
 }
 
-func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateTemplateInput) (*externalapi.TemplateResource, error) {
+func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateTemplateInput, _ externalapi.TemplatesCreateParams) (*externalapi.TemplateResourceHeaders, error) {
 	scoped := auth.TokenScoped(ctx)
 	tpl, err := h.templates.Create(ctx, scoped, inputs.TemplateCreate(req))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.EmailTemplateToResource(tpl)
-	return &res, nil
+	return &externalapi.TemplateResourceHeaders{ETag: etagOf(res.Revision), Location: apilinks.TemplatesGet(idOf(res.ID)).String(), Response: res}, nil
 }
 
-func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.TemplatesGetParams) (*externalapi.TemplateResource, error) {
+func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.TemplatesGetParams) (*externalapi.TemplatesGetOKHeaders, error) {
 	id := int64(params.ID)
 
 	scoped := auth.TokenScoped(ctx)
@@ -35,19 +37,25 @@ func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.Template
 		return nil, err
 	}
 	res := mapper.EmailTemplateToResource(tpl)
-	return &res, nil
+	return &externalapi.TemplatesGetOKHeaders{ETag: etagOf(res.Revision), Response: res}, nil
 }
 
-func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateTemplateInput, params externalapi.TemplatesUpdateParams) (*externalapi.TemplateResource, error) {
-	id := int64(params.ID)
-
-	scoped := auth.TokenScoped(ctx)
-	tpl, err := h.templates.Update(ctx, scoped, id, inputs.TemplateUpdate(req))
+func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateTemplateInput, params externalapi.TemplatesUpdateParams) (*externalapi.TemplatesGetOKHeaders, error) {
+	revision, err := problem.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
+	id := int64(params.ID)
+
+	scoped := auth.TokenScoped(ctx)
+	in := inputs.TemplateUpdate(req)
+	in.Revision = &revision
+	tpl, err := h.templates.Update(ctx, scoped, id, in)
+	if err != nil {
+		return nil, problem.Moved(err)
+	}
 	res := mapper.EmailTemplateToResource(tpl)
-	return &res, nil
+	return &externalapi.TemplatesGetOKHeaders{ETag: etagOf(res.Revision), Response: res}, nil
 }
 
 func (h *Handlers) TemplatesDelete(ctx context.Context, params externalapi.TemplatesDeleteParams) error {

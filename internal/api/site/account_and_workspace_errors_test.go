@@ -24,16 +24,16 @@ func TestSiteContactsReadTheCustomFieldsTheAPIWrites(t *testing.T) {
 	created, err := api.ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email:        externalapi.NewOptNilEmailAddress("cf@example.com"),
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": []byte(`"gold"`)}),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	params := siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(created.ID)}
+	params := siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(created.Response.ID)}
 	res, err := c.SiteContactsGet(ctx, params)
 	require.NoError(t, err)
 	assert.JSONEq(t, `"gold"`, string(res.CustomFields.Value["plan"]))
 
-	_, err = api.ContactsUpdate(ctx, &externalapi.UpdateContactInput{Revision: externalapi.Revision(res.Revision),
+	_, err = api.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": []byte(`"platinum"`)}),
-	}, externalapi.ContactsUpdateParams{ID: created.ID})
+	}, externalapi.ContactsUpdateParams{ID: created.Response.ID, IfMatch: testhelper.ETag(int64(res.Revision))})
 	require.NoError(t, err)
 	upd, err := c.SiteContactsGet(ctx, params)
 	require.NoError(t, err)

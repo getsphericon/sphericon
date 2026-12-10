@@ -8,6 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
+use Sphericon\Generated\Models\EventActionList;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -21,7 +22,7 @@ class ActionsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/events/actions{?page,pageSize}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/events/actions{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -32,7 +33,7 @@ class ActionsRequestBuilder extends BaseRequestBuilder
     /**
      * List unique event actions
      * @param ActionsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<ActionsGetResponse|null>
+     * @return Promise<EventActionList|null>
      * @throws Exception
     */
     public function get(?ActionsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -40,7 +41,7 @@ class ActionsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [ActionsGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [EventActionList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

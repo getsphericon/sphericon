@@ -37,6 +37,7 @@ export const zApiTokenScope = z.enum([
   'automations:read',
   'automations:write',
   'enrollments:read',
+  'messages:read',
   'templates:read',
   'templates:write',
   'webhooks:read',
@@ -534,6 +535,11 @@ export const zContactAttribute = z.enum([
   'locale',
   'city'
 ]);
+
+/**
+ * A Contact's city
+ */
+export const zContactCity = z.string().max(255);
 
 /**
  * A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
@@ -1327,6 +1333,7 @@ export const zGrantableScope = z.enum([
   'automations:read',
   'automations:write',
   'enrollments:read',
+  'messages:read',
   'templates:read',
   'templates:write',
   'webhooks:read',
@@ -1956,6 +1963,7 @@ export const zPersonalScope = z.enum([
   'automations:read',
   'automations:write',
   'enrollments:read',
+  'messages:read',
   'templates:read',
   'templates:write',
   'webhooks:read',
@@ -2119,19 +2127,54 @@ export const zEmailBroadcastContentInput = z.strictObject({
 });
 
 /**
- * A machine-readable reason a client branches on, beyond the HTTP status
+ * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
+ * the catalog only grows: a client treats a value it does not know as the generic code of the
+ * problem's status.
  */
 export const zProblemCode = z.enum([
+  'invalid_request',
+  'invalid_reference',
+  'unauthorized',
+  'license_required',
+  'forbidden',
+  'not_found',
+  'invalid_state',
+  'already_exists',
+  'archived',
+  'in_use',
+  'gone',
+  'payload_too_large',
+  'input_required',
+  'rate_limited',
+  'internal_error',
+  'unavailable',
+  'required',
+  'invalid_type',
+  'invalid_value',
+  'unknown_property',
   'second_factor_required',
   'email_verification_required',
   'staff_totp_reconfirmation_required',
   'permission_required',
   'migrations_pending',
   'revision_changed',
+  'precondition_required',
+  'idempotency_key_reused',
+  'idempotency_key_in_use',
   'postal_address_required',
   'confirmation_email_required',
   'image_storage_not_configured'
 ]);
+
+/**
+ * One field of the request a problem is about (ADR 0222)
+ */
+export const zFieldProblem = z.object({
+  pointer: z.string(),
+  code: zProblemCode,
+  detail: z.string()
+});
 
 /**
  * What a development server adds to a 500 so the page can show the fault; a production
@@ -5643,7 +5686,7 @@ export const zCreateContactInput = z.object({
   country: zCountryCode.nullable().exactOptional(),
   locale: zLocaleTag.nullable().exactOptional(),
   birthday: z.iso.date().nullable().exactOptional(),
-  city: z.string().max(255).nullable().exactOptional(),
+  city: zContactCity.nullable().exactOptional(),
   avatar: zImageUrl.nullable().exactOptional(),
   customFields: zJsonObject.nullable().exactOptional()
 });
@@ -6247,10 +6290,9 @@ export const zRuleFiringResource = z.object({
 });
 
 /**
- * Request body for scheduling a broadcast
+ * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
  */
 export const zScheduleBroadcastInput = z.object({
-  revision: zRevision,
   scheduledAt: zTimestamp
 });
 
@@ -7647,10 +7689,10 @@ export const zSiteSaveIntegrationCredentialsInput = z.strictObject({
 });
 
 /**
- * Request body for updating a contact
+ * Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps
+ * its value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field.
  */
 export const zUpdateContactInput = z.object({
-  revision: zRevision,
   subjectId: z.string().nullable().exactOptional(),
   email: zEmailAddress.nullable().exactOptional(),
   phone: z.string().nullable().exactOptional(),
@@ -7660,7 +7702,7 @@ export const zUpdateContactInput = z.object({
   country: zCountryCode.nullable().exactOptional(),
   locale: zLocaleTag.nullable().exactOptional(),
   birthday: z.iso.date().nullable().exactOptional(),
-  city: z.string().max(255).nullable().exactOptional(),
+  city: zContactCity.nullable().exactOptional(),
   avatar: zImageUrl.nullable().exactOptional(),
   customFields: zJsonObject.nullable().exactOptional()
 });
@@ -7669,7 +7711,6 @@ export const zUpdateContactInput = z.object({
  * Request body for updating a custom field: its key never changes
  */
 export const zUpdateCustomFieldInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   type: zCustomFieldType.exactOptional()
 });
@@ -7678,7 +7719,6 @@ export const zUpdateCustomFieldInput = z.object({
  * Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
  */
 export const zUpdateIntegrationInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   enabled: z.boolean().exactOptional(),
   isDefault: z.boolean().exactOptional(),
@@ -7694,7 +7734,6 @@ export const zUpdateIntegrationInput = z.object({
  * Request body for updating a template
  */
 export const zUpdateTemplateInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
   previewText: zPreviewText.exactOptional(),
@@ -7706,7 +7745,6 @@ export const zUpdateTemplateInput = z.object({
  * Request body for updating a webhook endpoint
  */
 export const zUpdateWebhookInput = z.object({
-  revision: zRevision,
   url: z.string().exactOptional(),
   eventTypes: z.array(z.string()).exactOptional(),
   enabled: z.boolean().exactOptional()
@@ -7736,16 +7774,16 @@ export const zUsedBy = z.object({
 });
 
 /**
- * RFC 7807 Problem Details
+ * RFC 9457 Problem Details
  */
 export const zProblemDetails = z.object({
-  code: zProblemCode.exactOptional(),
+  code: zProblemCode,
   type: z.string().exactOptional(),
   title: z.string().exactOptional(),
   status: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   detail: z.string().exactOptional(),
   instance: z.string().exactOptional(),
-  errors: z.record(z.string(), z.array(z.string())).exactOptional(),
+  errors: z.array(zFieldProblem).exactOptional(),
   form: z.string().exactOptional(),
   fields: z.record(z.string(), z.string()).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
@@ -9140,7 +9178,6 @@ export const zSplitStepInput = z.strictObject({
  * version's, and only publishing makes the draft live.
  */
 export const zUpdateAutomationInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
   exitEvents: z.array(zEventMatcherInput).exactOptional(),
@@ -9152,7 +9189,6 @@ export const zUpdateAutomationInput = z.object({
  * Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
  */
 export const zUpdateRuleInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   triggerEvents: z.array(z.string()).min(1).exactOptional(),
   condition: zRuleConditionInput.exactOptional(),
@@ -9163,7 +9199,6 @@ export const zUpdateRuleInput = z.object({
  * Request body for updating a segment
  */
 export const zUpdateSegmentInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   condition: zSegmentConditionInput.exactOptional()
 });
@@ -9820,9 +9855,9 @@ export const zSiteAuthSigninCallbackQuery = z.object({
  * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
  * status is the response's and the body's `status`, and `code` tells apart the answers a client
  * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
- * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
- * as the `default` response (ADR 0103).
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
  */
 export const zSiteAuthSigninCallbackResponse = zProblemDetails;
 
@@ -9839,9 +9874,9 @@ export const zSiteAuthSigninStartQuery = z.object({
  * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
  * status is the response's and the body's `status`, and `code` tells apart the answers a client
  * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
- * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
- * as the `default` response (ADR 0103).
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
  */
 export const zSiteAuthSigninStartResponse = zProblemDetails;
 

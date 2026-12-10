@@ -92,7 +92,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The revision of the state this answer shows (ADR 0119): an update names it</summary>
+        /// <summary>The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`</summary>
         public int? Revision
         {
             get { return BackingStore?.Get<int?>("revision"); }

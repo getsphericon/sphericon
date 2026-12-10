@@ -66,10 +66,10 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the expiresAt property value. The expiresAt property
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getExpiresAt() {
+    public Timestamp getExpiresAt() {
         return this.backingStore.get("expiresAt");
     }
     /**
@@ -80,11 +80,11 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("expiresAt", (n) -> { this.setExpiresAt(n.getStringValue()); });
+        deserializerMap.put("expiresAt", (n) -> { this.setExpiresAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
-        deserializerMap.put("lastUsedAt", (n) -> { this.setLastUsedAt(n.getStringValue()); });
+        deserializerMap.put("lastUsedAt", (n) -> { this.setLastUsedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("revokedAt", (n) -> { this.setRevokedAt(n.getStringValue()); });
+        deserializerMap.put("revokedAt", (n) -> { this.setRevokedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("scopes", (n) -> { this.setScopes(n.getCollectionOfEnumValues(ApiTokenScope::forValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
@@ -99,10 +99,10 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the lastUsedAt property value. The lastUsedAt property
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getLastUsedAt() {
+    public Timestamp getLastUsedAt() {
         return this.backingStore.get("lastUsedAt");
     }
     /**
@@ -115,10 +115,10 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the revokedAt property value. The revokedAt property
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getRevokedAt() {
+    public Timestamp getRevokedAt() {
         return this.backingStore.get("revokedAt");
     }
     /**
@@ -144,11 +144,11 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
-        writer.writeStringValue("expiresAt", this.getExpiresAt());
+        writer.writeObjectValue("expiresAt", this.getExpiresAt());
         writer.writeStringValue("id", this.getId());
-        writer.writeStringValue("lastUsedAt", this.getLastUsedAt());
+        writer.writeObjectValue("lastUsedAt", this.getLastUsedAt());
         writer.writeStringValue("name", this.getName());
-        writer.writeStringValue("revokedAt", this.getRevokedAt());
+        writer.writeObjectValue("revokedAt", this.getRevokedAt());
         writer.writeCollectionOfEnumValues("scopes", this.getScopes());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -179,7 +179,7 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the expiresAt property value. The expiresAt property
      * @param value Value to set for the expiresAt property.
      */
-    public void setExpiresAt(@jakarta.annotation.Nullable final String value) {
+    public void setExpiresAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("expiresAt", value);
     }
     /**
@@ -193,7 +193,7 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the lastUsedAt property value. The lastUsedAt property
      * @param value Value to set for the lastUsedAt property.
      */
-    public void setLastUsedAt(@jakarta.annotation.Nullable final String value) {
+    public void setLastUsedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("lastUsedAt", value);
     }
     /**
@@ -207,7 +207,7 @@ public class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the revokedAt property value. The revokedAt property
      * @param value Value to set for the revokedAt property.
      */
-    public void setRevokedAt(@jakarta.annotation.Nullable final String value) {
+    public void setRevokedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("revokedAt", value);
     }
     /**

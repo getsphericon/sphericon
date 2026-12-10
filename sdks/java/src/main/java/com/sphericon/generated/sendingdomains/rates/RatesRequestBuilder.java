@@ -10,6 +10,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
+import com.sphericon.generated.models.SendingDomainRatesList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -37,25 +38,25 @@ public class RatesRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Complaint and bounce rates per sending domain over a trailing window
-     * @return a {@link RatesGetResponse}
+     * @return a {@link SendingDomainRatesList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public RatesGetResponse get() {
+    public SendingDomainRatesList get() {
         return get(null);
     }
     /**
      * Complaint and bounce rates per sending domain over a trailing window
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link RatesGetResponse}
+     * @return a {@link SendingDomainRatesList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public RatesGetResponse get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public SendingDomainRatesList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, RatesGetResponse::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, SendingDomainRatesList::createFromDiscriminatorValue);
     }
     /**
      * Complaint and bounce rates per sending domain over a trailing window

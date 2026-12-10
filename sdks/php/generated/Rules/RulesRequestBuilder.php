@@ -10,6 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\CreateRuleInput;
 use Sphericon\Generated\Models\ProblemDetails;
+use Sphericon\Generated\Models\RuleList;
 use Sphericon\Generated\Models\RuleResource;
 use Sphericon\Generated\Rules\Item\ItemRequestBuilder;
 
@@ -35,7 +36,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/rules{?page,pageSize}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/rules{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -44,9 +45,9 @@ class RulesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param RulesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<RulesGetResponse|null>
+     * @return Promise<RuleList|null>
      * @throws Exception
     */
     public function get(?RulesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -54,7 +55,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [RulesGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [RuleList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -73,7 +74,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param RulesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

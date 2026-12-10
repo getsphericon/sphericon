@@ -45,7 +45,10 @@ func WrapJSON(text []byte, ref *openapi3.SchemaRef) ([]byte, error) {
 // Wrap returns v, a decoded JSON value, with every value whose schema in ref carries the
 // `x-untrusted` mark replaced by its marker object. It walks objects (their properties and
 // additional properties), arrays and the allOf, oneOf and anyOf variants (of a discriminated
-// union, only the variant its discriminator names), rewriting maps and slices in place. Null stays null: there is no text to be mistaken for an instruction.
+// union, only the variant its discriminator names), rewriting maps and slices in place. An anyOf
+// of a schema and null, OpenAPI 3.2's value that may be null (ADR 0222), is walked as that schema:
+// the null member marks nothing. Null stays null: there is no text to be mistaken for an
+// instruction.
 func Wrap(v any, ref *openapi3.SchemaRef) any {
 	if v == nil || ref == nil || ref.Value == nil {
 		return v

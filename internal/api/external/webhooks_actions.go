@@ -10,13 +10,13 @@ import (
 
 // WebhooksRegenerateSecret replaces the endpoint's signing secret. The new secret is
 // not part of the response: the external API never returns it.
-func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params externalapi.WebhooksRegenerateSecretParams) (*externalapi.WebhookResource, error) {
+func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params externalapi.WebhooksRegenerateSecretParams) (*externalapi.WebhooksGetOKHeaders, error) {
 	e, err := h.webhooks.RegenerateSecret(ctx, auth.TokenScoped(ctx), int64(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := webhookResource(e)
-	return &res, nil
+	return &externalapi.WebhooksGetOKHeaders{ETag: etagOf(res.Revision), Response: res}, nil
 }
 
 // WebhooksTest sends a sample event to the endpoint and returns what the receiver

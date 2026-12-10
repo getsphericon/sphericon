@@ -142,12 +142,12 @@ func TestAWrongTypedEmailIsRefusedAtTheLinkAndAtTheDeletion(t *testing.T) {
 	linkMail := noticeHeaders(env.SystemMail.Messages())
 
 	err := pia.SiteUserDeleteUserLink(t.Context(), &siteapi.SiteDeleteUserLinkInput{Email: fixtures.OwnerJohnEmail})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	sent := noticeHeaders(env.SystemMail.Messages())
 	assert.Equal(t, linkMail, sent, "no second mail")
 
 	err = deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.OwnerJohnEmail, Token: siteapi.NewOptString(token)})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
 	assert.True(t, exists)
 }
@@ -158,7 +158,7 @@ func TestAUserWithAPasswordGetsNoLink(t *testing.T) {
 
 	err := mary.SiteUserDeleteUserLink(t.Context(), &siteapi.SiteDeleteUserLinkInput{Email: fixtures.MemberMaryEmail})
 
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -193,7 +193,7 @@ func TestAProviderOnlySoleOwnerOfALiveWorkspaceIsRefusedEvenWithTheLink(t *testi
 
 	err := deleteUser(t, pru, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyOwnerPruEmail, Token: siteapi.NewOptString(token)})
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	listed := lo.Map(refused.Workspaces, func(w siteapi.SoleOwnedWorkspace, _ int) string { return w.Name })
 	assert.Equal(t, []string{fixtures.CyberdyneName}, listed)
 	exists := userExists(t, env, fixtures.ProviderOnlyOwnerPruEmail)

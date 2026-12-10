@@ -47,10 +47,10 @@ func TestAnInvitationForANewAccountWithoutARequiredAcceptanceIsRefusedWithAField
 
 	err := setUpAccountAnswering(t, env, token, newsUnticked, termsUnticked)
 
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{
-		"signupItems[1].accepted": {"accept the Terms of service to sign up"},
-	}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{
+		"/signupItems/1/accepted": {"accept the Terms of service to sign up"},
+	}, testhelper.FieldDetails(problem.Errors))
 	exists := userExists(t, env, inviteeAddress)
 	assert.False(t, exists)
 	_, err = env.SiteAnonymous(t).SitePublicInvitationsLookup(t.Context(), siteapi.SitePublicInvitationsLookupParams{Token: token})
@@ -87,8 +87,8 @@ func TestAnInvitationForANewAccountAnsweringAStaleVersionIsRefused(t *testing.T)
 
 	err := setUpAccountAnswering(t, env, token, itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleLabel, true))
 
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, []string{"signupItems"}, lo.Keys(problem.Errors.Value))
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/signupItems"}, lo.Keys(testhelper.FieldDetails(problem.Errors)))
 	exists := userExists(t, env, inviteeAddress)
 	assert.False(t, exists)
 }
@@ -103,7 +103,7 @@ func TestAnInvitationThatCompletesAnUnverifiedUserAsksTheSignupItems(t *testing.
 	refused := setUpAccountAnswering(t, env, token)
 	accepted := setUpAccountAnswering(t, env, token, termsTicked)
 
-	testhelper.SiteRefusal(t, refused, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, refused, http.StatusBadRequest)
 	require.NoError(t, accepted)
 	member := isMemberOfAcme(t, env, inviteeAddress)
 	assert.True(t, member)

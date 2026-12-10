@@ -77,11 +77,11 @@ class CreateIntegrationInput implements BackedModel, Parsable
             'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([IntegrationConfigInput::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
-            'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getIntegerValue()),
-            'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getIntegerValue()),
+            'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([MaxPerDay::class, 'createFromDiscriminatorValue'])),
+            'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([MaxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'params' => fn(ParseNode $n) => $o->setParams($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
-            'preset' => fn(ParseNode $n) => $o->setPreset($n->getStringValue()),
+            'preset' => fn(ParseNode $n) => $o->setPreset($n->getObjectValue([CreateIntegrationInput_preset::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -99,11 +99,11 @@ class CreateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
-     * @return int|null
+     * @return MaxPerDay|null
     */
-    public function getMaxPerDay(): ?int {
+    public function getMaxPerDay(): ?MaxPerDay {
         $val = $this->getBackingStore()->get('maxPerDay');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof MaxPerDay) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerDay'");
@@ -111,11 +111,11 @@ class CreateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
-     * @return int|null
+     * @return MaxPerSecond|null
     */
-    public function getMaxPerSecond(): ?int {
+    public function getMaxPerSecond(): ?MaxPerSecond {
         $val = $this->getBackingStore()->get('maxPerSecond');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof MaxPerSecond) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerSecond'");
@@ -147,11 +147,11 @@ class CreateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Gets the preset property value. Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes
-     * @return string|null
+     * @return CreateIntegrationInput_preset|null
     */
-    public function getPreset(): ?string {
+    public function getPreset(): ?CreateIntegrationInput_preset {
         $val = $this->getBackingStore()->get('preset');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof CreateIntegrationInput_preset) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'preset'");
@@ -165,11 +165,11 @@ class CreateIntegrationInput implements BackedModel, Parsable
         $writer->writeObjectValue('config', $this->getConfig());
         $writer->writeBooleanValue('enabled', $this->getEnabled());
         $writer->writeBooleanValue('isDefault', $this->getIsDefault());
-        $writer->writeIntegerValue('maxPerDay', $this->getMaxPerDay());
-        $writer->writeIntegerValue('maxPerSecond', $this->getMaxPerSecond());
+        $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
+        $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeObjectValue('params', $this->getParams());
-        $writer->writeStringValue('preset', $this->getPreset());
+        $writer->writeObjectValue('preset', $this->getPreset());
     }
 
     /**
@@ -206,17 +206,17 @@ class CreateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
-     * @param int|null $value Value to set for the maxPerDay property.
+     * @param MaxPerDay|null $value Value to set for the maxPerDay property.
     */
-    public function setMaxPerDay(?int $value): void {
+    public function setMaxPerDay(?MaxPerDay $value): void {
         $this->getBackingStore()->set('maxPerDay', $value);
     }
 
     /**
      * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
-     * @param int|null $value Value to set for the maxPerSecond property.
+     * @param MaxPerSecond|null $value Value to set for the maxPerSecond property.
     */
-    public function setMaxPerSecond(?int $value): void {
+    public function setMaxPerSecond(?MaxPerSecond $value): void {
         $this->getBackingStore()->set('maxPerSecond', $value);
     }
 
@@ -238,9 +238,9 @@ class CreateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Sets the preset property value. Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes
-     * @param string|null $value Value to set for the preset property.
+     * @param CreateIntegrationInput_preset|null $value Value to set for the preset property.
     */
-    public function setPreset(?string $value): void {
+    public function setPreset(?CreateIntegrationInput_preset $value): void {
         $this->getBackingStore()->set('preset', $value);
     }
 

@@ -27,21 +27,20 @@ func TestExternalDateTriggerRoundTrips(t *testing.T) {
 	trialEnds := `{"kind":"date","field":{"kind":"customField","key":"trial_ends_at"},"recurrence":"once","offsetDays":0,"localTime":"09:30"}`
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Birthday",
-		Trigger: testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, birthdayTrigger)})
+		Trigger: testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, birthdayTrigger)}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		Revision: created.Revision,
-		Trigger:  externalapi.NewOptAutomationTriggerInput(testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, trialEnds)),
-	}, externalapi.AutomationsUpdateParams{ID: created.ID})
+		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, trialEnds)),
+	}, externalapi.AutomationsUpdateParams{ID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
 	require.NoError(t, err)
 
-	createdTrigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
+	createdTrigger := testhelper.JSONOf(t, &created.Response.Draft.Value.Trigger)
 	assert.JSONEq(t, birthdayTrigger, createdTrigger)
-	updatedTrigger := testhelper.JSONOf(t, &updated.Draft.Value.Trigger)
+	updatedTrigger := testhelper.JSONOf(t, &updated.Response.Draft.Value.Trigger)
 	assert.JSONEq(t, trialEnds, updatedTrigger)
 }
 
-// A date Trigger whose field holds no date it can recur on is refused (422): `once` on the
+// A date Trigger whose field holds no date it can recur on is refused (400): `once` on the
 // birthday, which is always past, a Custom field of another type than datetime, and one the
 // Workspace does not have.
 func TestExternalDateTriggerRefusesAFieldWithNoOccurrence(t *testing.T) {
@@ -55,10 +54,10 @@ func TestExternalDateTriggerRefusesAFieldWithNoOccurrence(t *testing.T) {
 			c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
 
 			_, err := c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "Dated",
-				Trigger: testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, trigger)})
+				Trigger: testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, trigger)}, externalapi.AutomationsCreateParams{})
 
-			refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-			assert.Equal(t, []string{"trigger"}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{"/trigger"}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }
@@ -84,10 +83,10 @@ func TestExternalDateTriggerRefusesWhatItDoesNotTakeByItsPath(t *testing.T) {
 			}))
 
 			_, err := edited.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "Dated",
-				Trigger: testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, birthdayTrigger)})
+				Trigger: testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, birthdayTrigger)}, externalapi.AutomationsCreateParams{})
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{"trigger." + tc.field}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{testhelper.FieldPointer("trigger." + tc.field)}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }
@@ -103,9 +102,9 @@ func TestExternalRuleSaveRefusesEnrollingIntoADateTriggeredAutomation(t *testing
 		Actions: []externalapi.RuleActionInput{{
 			Type: externalapi.RuleActionTypeEnrollAutomation, AutomationId: externalapi.NewOptEntityId(entityIDString(fixtures.AutomationBirthdayGreetingID)),
 		}},
-	})
+	}, externalapi.RulesCreateParams{})
 
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, fixtures.AutomationBirthdayGreetingName)
 }
 
@@ -118,13 +117,11 @@ func TestExternalPublishingADateTriggerAnActiveRuleEnrollsIntoIsRefusedNamingThe
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 	id := entityIDString(fixtures.AutomationJobsGreetingID)
 	_, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		Revision: externalapi.Revision(env.AutomationRevision(ctx, t, fixtures.AutomationJobsGreetingID)),
-		Trigger:  externalapi.NewOptAutomationTriggerInput(testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, birthdayTrigger)),
-	}, externalapi.AutomationsUpdateParams{ID: id})
+		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, birthdayTrigger)),
+	}, externalapi.AutomationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationJobsGreetingID))})
 	require.NoError(t, err)
 
-	_, err = c.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, fixtures.AutomationJobsGreetingID))},
-		externalapi.AutomationsPublishParams{ID: id})
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationJobsGreetingID))})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, refused.Detail.Value, fixtures.RuleEnrollGreetingName)

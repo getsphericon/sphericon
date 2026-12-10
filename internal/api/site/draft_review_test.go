@@ -87,8 +87,8 @@ func TestTheAutomationDraftReviewListsTheAgentConnectionAndTheUserWhoEditedAStep
 	id := int64(fixtures.AutomationWelcomeSeriesID)
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	_, err := env.ExternalWithToken(t, agent).AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		Revision: externalapi.Revision(env.AutomationRevision(ctx, t, id)), Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ExternalTrigger("signup_by_agent")),
-	}, externalapi.AutomationsUpdateParams{ID: externalapi.EntityId(id)})
+		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ExternalTrigger("signup_by_agent")),
+	}, externalapi.AutomationsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, id))})
 	require.NoError(t, err)
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
@@ -161,9 +161,8 @@ func TestTheRuleDraftReviewListsTheAgentConnectionAndTheUserWhoChangedTheTrigger
 	id := int64(fixtures.RuleTagClickedID)
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	_, err := env.ExternalWithToken(t, agent).RulesUpdate(ctx, &externalapi.UpdateRuleInput{
-		Revision: externalapi.Revision(env.RuleRevision(ctx, t, id)),
-		Actions:  []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("tagged-by-agent")}},
-	}, externalapi.RulesUpdateParams{ID: externalapi.EntityId(id)})
+		Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("tagged-by-agent")}},
+	}, externalapi.RulesUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, id))})
 	require.NoError(t, err)
 
 	editRuleTriggers(t, env, fixtures.OwnerJohnEmail, "rule_click", "rule_tap")

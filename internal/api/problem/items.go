@@ -7,7 +7,6 @@ import (
 	"reflect"
 	"slices"
 	"sort"
-	"strconv"
 
 	"github.com/go-faster/jx"
 )
@@ -118,6 +117,10 @@ func locate(body []byte, f failure, decode bodyDecoder) (path []step, ok bool) {
 			if len(keys) == 0 {
 				return path, true
 			}
+			if len(keys) == 1 && f.reason == FieldRequired {
+				// A missing property is not in the object: the path ends at its key.
+				return append(path, step{key: keys[0]}), true
+			}
 			value, ok := valueOf(body, at, keys[0])
 			if !ok {
 				return nil, false
@@ -218,22 +221,4 @@ func cutTo(body []byte, at span, items []span, n int) []byte {
 	}
 	closing := at.start + bytes.LastIndexByte(body[at.start:at.end], ']')
 	return slices.Concat(body[:keep], body[closing:])
-}
-
-// joinPath is path as the key of the problem's errors, the path a form names its field by (ADR
-// 0206): its keys joined by dots, each as segment quotes it, and an index in brackets after the
-// list it is an item of (`entries[1].name`).
-func joinPath(path []step) string {
-	var b bytes.Buffer
-	for i, s := range path {
-		switch {
-		case s.item:
-			b.WriteString("[" + strconv.Itoa(s.index) + "]")
-		case i > 0:
-			b.WriteString("." + segment(s.key))
-		default:
-			b.WriteString(segment(s.key))
-		}
-	}
-	return b.String()
 }

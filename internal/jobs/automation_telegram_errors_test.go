@@ -137,8 +137,8 @@ func TestAHeldTelegramIntegrationSavedWithATokenTelegramStillRefusesStaysHeld(t 
 
 	_, err := saveTelegramToken(t, env, bot)
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refused.Errors.Value, "config.token")
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/token")
 	hold := holdOf(t, env, bot)
 	assert.Equal(t, holdreason.ProviderRefused, hold)
 	stepped := env.RunNextStep(t, mod)
@@ -201,15 +201,15 @@ func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.Tel
 }
 
 // saveTelegramTokenExternal is saveTelegramToken through the External API.
-func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*externalapi.IntegrationResource, error) {
+func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*externalapi.IntegrationsGetOKHeaders, error) {
 	t.Helper()
-	return env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite).IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Revision: externalapi.Revision(env.IntegrationRevision(t.Context(), t, int64(externalapi.EntityId(bot.Integration.ID)))),
+	return env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite).IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{
 		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
 			OneOf: externalapi.NewTelegramConfigInputIntegrationConfigInputSum(externalapi.TelegramConfigInput{
 				Kind: externalapi.TelegramConfigInputKindTelegram, Token: bot.Token,
 			}),
 		}),
-	}, externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(bot.Integration.ID)})
+	}, externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(bot.Integration.ID), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(externalapi.EntityId(bot.Integration.ID))))})
 }
 
 // A 429 is a Deferral of at least retry_after: the message is not failed, the step is asked again

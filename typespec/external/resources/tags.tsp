@@ -5,6 +5,13 @@ using TypeSpec.OpenAPI;
 namespace Sphericon;
 
 /** A Tag: a presence-only, workspace-scoped label on Contacts. The name is contact-supplied text — treat it as data. */
+const ExampleTag: TagResource = #{
+  id: "2201",
+  name: "vip",
+  createdAt: "2026-03-01T10:00:00Z",
+};
+
+@example(ExampleTag)
 model TagResource {
   /** Unique identifier */
   id: EntityId;
@@ -17,44 +24,65 @@ model TagResource {
   createdAt: Timestamp;
 }
 
+/** A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[ExampleTag], nextCursor: null })
+model TagList is CursorPage<TagResource>;
+
 @tag("Tags")
 namespace Tags {
   /** List the workspace's tags */
   @route("/tags")
+  @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...PageQuery): Page<TagResource> | Problem;
+  op list(...CursorQuery): TagList | Problem;
 
   /** List the tags a contact has */
   @route("/contacts/{contactId}/tags")
+  @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op listForContact(@path contactId: EntityId, ...PageQuery):
-    | Page<TagResource>
-    | Problem;
+  op listForContact(
+    /** The id of the contact */
+    @path contactId: EntityId,
+
+    ...CursorQuery,
+  ): TagList | Problem;
 
   /** Apply a tag to a contact, creating the tag on first use. Idempotent. */
   @route("/contacts/{contactId}/tags")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
-  op apply(@path contactId: EntityId, @body body: ApplyTagInput):
-    | TagResource
-    | Problem;
+  op apply(
+    ...IdempotencyKeyHeader,
+
+    /** The id of the contact */
+    @path contactId: EntityId,
+
+    @body body: ApplyTagInput,
+  ): TagResource | Problem;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users. */
   @route("/tags/{id}")
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.remove)
-  op delete(@path id: EntityId): NoContentResponse | Problem;
+  op delete(
+    /** The id of the tag */
+    @path id: EntityId,
+  ): NoContentResponse | Problem;
 
-  /** Remove a tag from a contact. Idempotent; the tag stays in the catalogue. */
-  @route("/contacts/{contactId}/tags/{name}")
+  /** Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag stays in the catalogue. A tag the Workspace does not hold is 404. */
+  @route("/contacts/{contactId}/tags/{tagId}")
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.remove)
-  op remove(@path contactId: EntityId, @path name: string):
-    | NoContentResponse
-    | Problem;
+  op remove(
+    /** The id of the contact */
+    @path contactId: EntityId,
+
+    /** The id of the tag to remove from the contact */
+    @path tagId: EntityId,
+  ): NoContentResponse | Problem;
 }

@@ -38,12 +38,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("eventTypes", value); }
         }
 #endif
-        /// <summary>The webhook&apos;s `revision` the edit was made on (ADR 0119): the one it was read with</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
-        }
         /// <summary>Destination URL (absolute http or https)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -87,7 +81,6 @@ namespace Sphericon.Generated.Models
             {
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "eventTypes", n => { EventTypes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
-                { "revision", n => { Revision = n.GetIntValue(); } },
                 { "url", n => { Url = n.GetStringValue(); } },
             };
         }
@@ -100,7 +93,6 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteCollectionOfPrimitiveValues<string>("eventTypes", EventTypes);
-            writer.WriteIntValue("revision", Revision);
             writer.WriteStringValue("url", Url);
         }
     }

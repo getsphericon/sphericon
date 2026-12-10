@@ -23,18 +23,18 @@ func TestExternalEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 	trigger := func(hours int32) externalapi.AutomationTriggerInput {
 		return externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
 			Kind: externalapi.EventTriggerInputKindEvent, Action: "order.completed",
-			EntryPolicy:   externalapi.NewOptEventTriggerInputEntryPolicy(externalapi.EventTriggerInputEntryPolicyAgain),
-			CooldownHours: externalapi.NewOptInt32(hours),
+			EntryPolicy:   externalapi.NewOptEntryPolicy(externalapi.EntryPolicyAgain),
+			CooldownHours: externalapi.NewOptEntryCooldownHours(externalapi.EntryCooldownHours(hours)),
 		})}
 	}
 
-	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Post-purchase", Trigger: trigger(30 * 24)})
+	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Post-purchase", Trigger: trigger(30 * 24)}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: created.ID})
+	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
-	_, refused := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Too often", Trigger: trigger(0)})
+	_, refused := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Too often", Trigger: trigger(0)}, externalapi.AutomationsCreateParams{})
 
-	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
+	readTrigger := testhelper.JSONOf(t, &read.Response.Draft.Value.Trigger)
 	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"again","cooldownHours":720,"enrollmentKey":""}`, readTrigger)
 	problem := testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
 	assert.Contains(t, problem.Detail.Value, "cooldown")

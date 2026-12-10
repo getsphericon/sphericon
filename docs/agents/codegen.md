@@ -34,6 +34,7 @@ openapi/external (`ApiTokenScope` enum) ──tools/scopegen──▶ internal/d
 openapi/service (`ServiceScope` enum) ──tools/scopegen──▶ ee/domain/identity/servicecredentials/scopes_gen.go (`Scope`, its constants and the `Scopes` vocabulary, so the Service credentials module never imports gen/service)
 openapi/site (`GrantableScope`, `SendScope`, `SetupScope`, `PersonalScope` enums) ──tools/scopegen──▶ internal/kernel/tokenscope/user_scopes_gen.go (each type, its constants and its list, so a core package never imports gen/site for them)
 openapi/* (the request fields: every request body's properties and every operation's parameters) ──tools/scopegen──▶ internal/kernel/fieldname/fieldnames_gen.go (a constant per json name, which a refusal of a field is reported under; ast-grep `refused-field-is-a-constant`)
+openapi/external (`deprecated` and `x-sunset` per operation, from `#deprecated` and `@sunset`) ──tools/scopegen──▶ internal/server/external_deprecations_gen.go (`externalDeprecations`: the days each deprecated operation answers as its `Deprecation` and `Sunset` headers, ADR 0222)
 openapi/{site,staff} (`x-rate-limit` per operation, from `@rateLimited`) ──tools/scopegen──▶ internal/infra/ratelimit/{site,staff}_limits_gen.go (the ServeMux pattern of each limited operation and its `RouteLimit`)
 openapi/site (the path of every GET operation) ──tools/scopegen──▶ internal/kernel/sitelinks/links_gen.go (a link function per operation a browser follows, such as a download or a provider's callback)
 openapi/site (`SystemEventAction` enum) ──tools/scopegen──▶ internal/kernel/systemevent/actions_gen.go (an untyped constant per System event action and the `Actions` list, which the bus registry and the ent schema's retention predicate name); the files are `scopegen.Tables`
@@ -172,6 +173,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                      | `x-grant-permissions`      | `common/scopes.tsp`              |
   | `@allowedWhileWithheld`                                                                                | `x-allowed-while-withheld` | `lib/main.tsp`                   |
   | `@rateLimited("login" \| "forgot_password" \| "human")` on an operation                                | `x-rate-limit`             | `lib/main.tsp`                   |
+  | `@sunset(#{ deprecated, sunset })` on a `#deprecated` operation                                        | `x-sunset`                 | `lib/main.tsp`                   |
   | `@untrusted`                                                                                           | `x-untrusted`              | `lib/main.tsp`                   |
   | `@effect(Effect.…)`                                                                                    | `x-effect`                 | `lib/effect.tsp`                 |
   | `@mcp(#{ hidden?, name? })`                                                                            | `x-mcp`                    | `lib/main.tsp`                   |

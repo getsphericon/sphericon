@@ -33,6 +33,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # The Channel the broadcast sends on, fixed when it was created
+        def channel
+          @backing_store.get("channel")
+        end
+
+        def channel=(value)
+          @backing_store.set("channel", value)
+        end
+
         # What the broadcast says, in the shape of its Channel
         def content
           @backing_store.get("content")
@@ -152,16 +161,17 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "archivedAt" => ->(n) { @backing_store.set("archivedAt", n.get_string_value) },
+            "archivedAt" => ->(n) { @backing_store.set("archivedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::SmsBroadcastResourceChannel)) },
             "content" => ->(n) { @backing_store.set("content", n.get_object_value(->(pn) { Sphericon::Generated::Models::SmsBroadcastContent.create_from_discriminator_value(pn) })) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
-            "failedAt" => ->(n) { @backing_store.set("failedAt", n.get_string_value) },
+            "failedAt" => ->(n) { @backing_store.set("failedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "scheduledAt" => ->(n) { @backing_store.set("scheduledAt", n.get_string_value) },
-            "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_string_value) },
-            "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_string_value) },
+            "scheduledAt" => ->(n) { @backing_store.set("scheduledAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
+            "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "status" => ->(n) { @backing_store.set("status", n.get_enum_value(Sphericon::Generated::Models::BroadcastStatus)) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
@@ -173,16 +183,17 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("archivedAt", @backing_store.get("archivedAt"))
+          writer.write_object_value("archivedAt", @backing_store.get("archivedAt"))
+          writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_object_value("content", @backing_store.get("content"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
-          writer.write_string_value("failedAt", @backing_store.get("failedAt"))
+          writer.write_object_value("failedAt", @backing_store.get("failedAt"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_number_value("revision", @backing_store.get("revision"))
-          writer.write_string_value("scheduledAt", @backing_store.get("scheduledAt"))
-          writer.write_string_value("segmentId", @backing_store.get("segmentId"))
-          writer.write_string_value("sentAt", @backing_store.get("sentAt"))
+          writer.write_object_value("scheduledAt", @backing_store.get("scheduledAt"))
+          writer.write_object_value("segmentId", @backing_store.get("segmentId"))
+          writer.write_object_value("sentAt", @backing_store.get("sentAt"))
           writer.write_enum_value("status", @backing_store.get("status"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

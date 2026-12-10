@@ -65,18 +65,18 @@ class AuthorClient implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'host' => fn(ParseNode $n) => $o->setHost($n->getStringValue()),
+            'host' => fn(ParseNode $n) => $o->setHost($n->getObjectValue([AuthorClient_host::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
         ];
     }
 
     /**
      * Gets the host property value. The host of the client's id, known only when that id is the URL of a Client ID Metadata Document; null for a client that declared none (a dynamically registered one)
-     * @return string|null
+     * @return AuthorClient_host|null
     */
-    public function getHost(): ?string {
+    public function getHost(): ?AuthorClient_host {
         $val = $this->getBackingStore()->get('host');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuthorClient_host) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'host'");
@@ -99,7 +99,7 @@ class AuthorClient implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('host', $this->getHost());
+        $writer->writeObjectValue('host', $this->getHost());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -122,9 +122,9 @@ class AuthorClient implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the host property value. The host of the client's id, known only when that id is the URL of a Client ID Metadata Document; null for a client that declared none (a dynamically registered one)
-     * @param string|null $value Value to set for the host property.
+     * @param AuthorClient_host|null $value Value to set for the host property.
     */
-    public function setHost(?string $value): void {
+    public function setHost(?AuthorClient_host $value): void {
         $this->getBackingStore()->set('host', $value);
     }
 

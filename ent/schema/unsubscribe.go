@@ -96,6 +96,8 @@ func (Unsubscribe) Edges() []ent.Edge {
 
 func (Unsubscribe) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the external Unsubscribe list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 		// One opt-out per (channel, destination, sending source) per workspace;
 		// lets the unsubscribe link upsert idempotently. Its leading columns also
 		// serve the layered eligibility check and display by (channel, destination).

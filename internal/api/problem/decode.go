@@ -10,11 +10,16 @@ import (
 
 	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/ogen-go/ogen/validate"
+
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // UnknownProperty is the field error of a property the contract does not declare: a request body
 // is a closed object at every depth (ADR 0148).
 const UnknownProperty = "unknown property: the contract does not declare it"
+
+// FieldRequired is the field error of a property the contract requires and the body leaves out.
+const FieldRequired = "field required"
 
 // The messages of ogen's generated decoders: each object level wraps the error of a field it
 // decodes as `decode field "<name>"`, and a closed object refuses a key it does not know as
@@ -24,21 +29,21 @@ var (
 	unexpectedFieldMessage = regexp.MustCompile(`^unexpected field ("(?:[^"\\]|\\.)*")$`)
 )
 
-// undecodedProperty is the path of the request body property a decoding error is about, its
-// keys joined by dots and its indexes in brackets (`content.subjct`, `condition.entries[1].name`), and the reason it is
-// refused: UnknownProperty for a property the contract does not declare, the decoder's own message
-// for a value it cannot read (a wrong type). The path is empty when err is no request decoding
-// error or names no property. The decoders name the object keys only; the item of each array on
-// the way is found by decoding the body again (locate), with the decoder of the operation the
-// surface's Middleware keeps, and a failure it cannot place keeps the keys alone.
-func undecodedProperty(ctx context.Context, err error) (path, reason string) {
+// undecodedProperty is the field a decoding error is about: the JSON Pointer of the request body
+// property, the catalog's code for the failure and the reason it is refused: UnknownProperty for a
+// property the contract does not declare, FieldRequired for one it requires and the body leaves
+// out, the decoder's own message for a value it cannot read (a wrong type). It is nil when err is
+// no request decoding error or names no property. The decoders name the object keys only; the item
+// of each array on the way is found by decoding the body again (locate), with the decoder of the
+// operation the surface's Middleware keeps, and a failure it cannot place keeps the keys alone.
+func undecodedProperty(ctx context.Context, err error) *fieldFailure {
 	request, ok := errors.AsType[*ogenerrors.DecodeRequestError](err)
 	if !ok {
-		return "", ""
+		return nil
 	}
 	keys, reason, found := propertyOf(err, nil)
 	if !found {
-		return "", ""
+		return nil
 	}
 	steps := make([]step, 0, len(keys))
 	for _, key := range keys {
@@ -50,7 +55,14 @@ func undecodedProperty(ctx context.Context, err error) (path, reason string) {
 			steps = located
 		}
 	}
-	return joinPath(steps), reason
+	code := validation.CodeInvalidType
+	switch reason {
+	case UnknownProperty:
+		code = validation.CodeUnknownProperty
+	case FieldRequired:
+		code = validation.CodeRequired
+	}
+	return &fieldFailure{pointer: pointerOf(steps), code: code, detail: reason}
 }
 
 // propertyOf follows err's chain, a joined error into each of its errors, collecting the keys of
@@ -63,6 +75,15 @@ func propertyOf(err error, segments []string) (keys []string, reason string, fou
 			}
 		}
 		return nil, "", false
+	}
+	if invalid, ok := err.(*validate.Error); ok { //nolint:errorlint // this link only: errors.As would find a deeper one and skip the keys on the way
+		// The decoder of an object that lacks a required property ends its chain with the missing
+		// names. The chain is followed one link at a time, so the keys above it are not skipped.
+		for _, field := range invalid.Fields {
+			if errors.Is(field.Error, validate.ErrFieldRequired) {
+				return append(slices.Clip(segments), field.Name), FieldRequired, true
+			}
+		}
 	}
 	inner := errors.Unwrap(err)
 	own := err.Error()
@@ -79,21 +100,6 @@ func propertyOf(err error, segments []string) (keys []string, reason string, fou
 		return propertyOf(inner, segments)
 	}
 	return segments, own, len(segments) > 0
-}
-
-// segment is a key as a segment of the path: as it is, or Go-quoted when it is empty, holds a dot,
-// a bracket or a quote, or is a number, so that a refused key a client chose (`""`, `a.b`, `a[1]`,
-// `1`) cannot read as another path or as the index of an item.
-func segment(key string) string {
-	if key == "" || strings.ContainsAny(key, `."[]`) || !strconv.CanBackquote(key) || isIndex(key) {
-		return strconv.Quote(key)
-	}
-	return key
-}
-
-// isIndex reports whether key reads as the index of an item: digits only.
-func isIndex(key string) bool {
-	return strings.Trim(key, "0123456789") == ""
 }
 
 // quoted is the Go-quoted name message carries in the only group of pattern.
@@ -118,12 +124,12 @@ const unionWrapper = "OneOf"
 // itemName is how ogen's validators name the item of an array they refuse: `[<index>]`.
 var itemName = regexp.MustCompile(`^\[(\d+)\]$`)
 
-// invalidProperties is the path and the reason of each property of a decoded request body the
-// contract's validation refuses (a value outside an enum, a range or a pattern), its segments joined by dots
-// as undecodedProperty joins them (`condition.entries[1].test.operator`). Unlike a decoding error,
-// ogen's validators name every key and every array item on the way, so the body is not decoded
-// again. It is empty when err is no validation of a request body.
-func invalidProperties(err error) map[string][]string {
+// invalidProperties is the field of each property of a decoded request body the contract's
+// validation refuses (a value outside an enum, a range or a pattern), in the order the validators
+// report them, by the JSON Pointer of the property (`/condition/entries/1/test/operator`). Unlike a
+// decoding error, ogen's validators name every key and every array item on the way, so the body is
+// not decoded again. It is empty when err is no validation of a request body.
+func invalidProperties(err error) []fieldFailure {
 	if _, ok := errors.AsType[*ogenerrors.DecodeRequestError](err); !ok {
 		return nil
 	}
@@ -139,14 +145,12 @@ func invalidProperties(err error) map[string][]string {
 	if !ok {
 		return nil
 	}
-	out := map[string][]string{}
-	collectInvalid(invalid, nil, out)
-	return out
+	return collectInvalid(invalid, nil, nil)
 }
 
-// collectInvalid adds to out the path and reason of every field invalid refuses, under the path
-// steps leads to it.
-func collectInvalid(invalid *validate.Error, steps []step, out map[string][]string) {
+// collectInvalid adds to out the field of every property invalid refuses, under the path steps
+// leads to it.
+func collectInvalid(invalid *validate.Error, steps []step, out []fieldFailure) []fieldFailure {
 	for _, field := range invalid.Fields {
 		at := steps
 		if match := itemName.FindStringSubmatch(field.Name); match != nil {
@@ -159,12 +163,16 @@ func collectInvalid(invalid *validate.Error, steps []step, out map[string][]stri
 			at = append(slices.Clip(steps), step{key: field.Name})
 		}
 		if nested, ok := errors.AsType[*validate.Error](field.Error); ok {
-			collectInvalid(nested, at, out)
+			out = collectInvalid(nested, at, out)
 			continue
 		}
 		if len(at) > 0 {
-			path := joinPath(at)
-			out[path] = append(out[path], field.Error.Error())
+			code := validation.CodeInvalidValue
+			if errors.Is(field.Error, validate.ErrFieldRequired) {
+				code = validation.CodeRequired
+			}
+			out = append(out, fieldFailure{pointer: pointerOf(at), code: code, detail: field.Error.Error()})
 		}
 	}
+	return out
 }

@@ -9,6 +9,7 @@ namespace Sphericon;
 @tag("Audit")
 namespace AuditEntries {
   /** List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope) */
+  @list
   @get
   @requiresScopes(#[ApiTokenScope.auditRead])
   op list(...AuditFilter, ...CursorQuery): AuditEntryList | Problem;

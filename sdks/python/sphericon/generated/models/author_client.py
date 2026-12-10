@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .author_client_host import AuthorClient_host
+
 @dataclass
 class AuthorClient(AdditionalDataHolder, BackedModel, Parsable):
     """
@@ -16,7 +19,7 @@ class AuthorClient(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The host of the client's id, known only when that id is the URL of a Client ID Metadata Document; null for a client that declared none (a dynamically registered one)
-    host: Optional[str] = None
+    host: Optional[AuthorClient_host] = None
     # The client's self-declared name
     name: Optional[str] = None
     
@@ -36,8 +39,12 @@ class AuthorClient(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .author_client_host import AuthorClient_host
+
+        from .author_client_host import AuthorClient_host
+
         fields: dict[str, Callable[[Any], None]] = {
-            "host": lambda n : setattr(self, 'host', n.get_str_value()),
+            "host": lambda n : setattr(self, 'host', n.get_object_value(AuthorClient_host)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
         }
         return fields
@@ -50,7 +57,7 @@ class AuthorClient(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("host", self.host)
+        writer.write_object_value("host", self.host)
         writer.write_str_value("name", self.name)
         writer.write_additional_data_value(self.additional_data)
     

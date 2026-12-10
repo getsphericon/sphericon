@@ -72,11 +72,11 @@ class FrequencyCap implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the country property value. The country of the numbers it is for, on a phone Channel only; null for every Destination onthe Channel
-     * @return string|null
+     * @return CountryCode|null
     */
-    public function getCountry(): ?string {
+    public function getCountry(): ?CountryCode {
         $val = $this->getBackingStore()->get('country');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof CountryCode) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'country'");
@@ -90,19 +90,19 @@ class FrequencyCap implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(FrequencyCapChannel::class)),
-            'country' => fn(ParseNode $n) => $o->setCountry($n->getStringValue()),
-            'maxMessages' => fn(ParseNode $n) => $o->setMaxMessages($n->getIntegerValue()),
-            'periodMinutes' => fn(ParseNode $n) => $o->setPeriodMinutes($n->getIntegerValue()),
+            'country' => fn(ParseNode $n) => $o->setCountry($n->getObjectValue([CountryCode::class, 'createFromDiscriminatorValue'])),
+            'maxMessages' => fn(ParseNode $n) => $o->setMaxMessages($n->getObjectValue([FrequencyCapMaxMessages::class, 'createFromDiscriminatorValue'])),
+            'periodMinutes' => fn(ParseNode $n) => $o->setPeriodMinutes($n->getObjectValue([FrequencyCapPeriodMinutes::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
      * Gets the maxMessages property value. The most marketing messages one Destination receives in the period; null removes the cap
-     * @return int|null
+     * @return FrequencyCapMaxMessages|null
     */
-    public function getMaxMessages(): ?int {
+    public function getMaxMessages(): ?FrequencyCapMaxMessages {
         $val = $this->getBackingStore()->get('maxMessages');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof FrequencyCapMaxMessages) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'maxMessages'");
@@ -110,11 +110,11 @@ class FrequencyCap implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the periodMinutes property value. The rolling period in minutes; null exactly when the maximum is
-     * @return int|null
+     * @return FrequencyCapPeriodMinutes|null
     */
-    public function getPeriodMinutes(): ?int {
+    public function getPeriodMinutes(): ?FrequencyCapPeriodMinutes {
         $val = $this->getBackingStore()->get('periodMinutes');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof FrequencyCapPeriodMinutes) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'periodMinutes'");
@@ -126,9 +126,9 @@ class FrequencyCap implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeEnumValue('channel', $this->getChannel());
-        $writer->writeStringValue('country', $this->getCountry());
-        $writer->writeIntegerValue('maxMessages', $this->getMaxMessages());
-        $writer->writeIntegerValue('periodMinutes', $this->getPeriodMinutes());
+        $writer->writeObjectValue('country', $this->getCountry());
+        $writer->writeObjectValue('maxMessages', $this->getMaxMessages());
+        $writer->writeObjectValue('periodMinutes', $this->getPeriodMinutes());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -158,25 +158,25 @@ class FrequencyCap implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the country property value. The country of the numbers it is for, on a phone Channel only; null for every Destination onthe Channel
-     * @param string|null $value Value to set for the country property.
+     * @param CountryCode|null $value Value to set for the country property.
     */
-    public function setCountry(?string $value): void {
+    public function setCountry(?CountryCode $value): void {
         $this->getBackingStore()->set('country', $value);
     }
 
     /**
      * Sets the maxMessages property value. The most marketing messages one Destination receives in the period; null removes the cap
-     * @param int|null $value Value to set for the maxMessages property.
+     * @param FrequencyCapMaxMessages|null $value Value to set for the maxMessages property.
     */
-    public function setMaxMessages(?int $value): void {
+    public function setMaxMessages(?FrequencyCapMaxMessages $value): void {
         $this->getBackingStore()->set('maxMessages', $value);
     }
 
     /**
      * Sets the periodMinutes property value. The rolling period in minutes; null exactly when the maximum is
-     * @param int|null $value Value to set for the periodMinutes property.
+     * @param FrequencyCapPeriodMinutes|null $value Value to set for the periodMinutes property.
     */
-    public function setPeriodMinutes(?int $value): void {
+    public function setPeriodMinutes(?FrequencyCapPeriodMinutes $value): void {
         $this->getBackingStore()->set('periodMinutes', $value);
     }
 

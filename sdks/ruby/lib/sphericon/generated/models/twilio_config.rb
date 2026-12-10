@@ -98,7 +98,7 @@ module Sphericon
         def get_field_deserializers
           {
             "accountSid" => ->(n) { @backing_store.set("accountSid", n.get_string_value) },
-            "apiKeySid" => ->(n) { @backing_store.set("apiKeySid", n.get_string_value) },
+            "apiKeySid" => ->(n) { @backing_store.set("apiKeySid", n.get_object_value(->(pn) { Sphericon::Generated::Models::TwilioConfigApiKeySid.create_from_discriminator_value(pn) })) },
             "callbacksSet" => ->(n) { @backing_store.set("callbacksSet", n.get_boolean_value) },
             "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
             "fromKind" => ->(n) { @backing_store.set("fromKind", n.get_enum_value(Sphericon::Generated::Models::SmsFromKind)) },
@@ -113,7 +113,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("accountSid", @backing_store.get("accountSid"))
-          writer.write_string_value("apiKeySid", @backing_store.get("apiKeySid"))
+          writer.write_object_value("apiKeySid", @backing_store.get("apiKeySid"))
           writer.write_boolean_value("callbacksSet", @backing_store.get("callbacksSet"))
           writer.write_string_value("from", @backing_store.get("from"))
           writer.write_enum_value("fromKind", @backing_store.get("fromKind"))

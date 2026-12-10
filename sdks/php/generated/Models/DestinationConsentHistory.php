@@ -73,11 +73,11 @@ class DestinationConsentHistory implements AdditionalDataHolder, BackedModel, Pa
 
     /**
      * Gets the destination property value. The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for facts of a Telegram user the Contact has no chat with and no row names
-     * @return string|null
+     * @return DestinationConsentHistory_destination|null
     */
-    public function getDestination(): ?string {
+    public function getDestination(): ?DestinationConsentHistory_destination {
         $val = $this->getBackingStore()->get('destination');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof DestinationConsentHistory_destination) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'destination'");
@@ -105,7 +105,7 @@ class DestinationConsentHistory implements AdditionalDataHolder, BackedModel, Pa
         $o = $this;
         return  [
             'current' => fn(ParseNode $n) => $o->setCurrent($n->getBooleanValue()),
-            'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
+            'destination' => fn(ParseNode $n) => $o->setDestination($n->getObjectValue([DestinationConsentHistory_destination::class, 'createFromDiscriminatorValue'])),
             'entries' => fn(ParseNode $n) => $o->setEntries($n->getCollectionOfObjectValues([ConsentHistoryEntry::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -116,7 +116,7 @@ class DestinationConsentHistory implements AdditionalDataHolder, BackedModel, Pa
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeBooleanValue('current', $this->getCurrent());
-        $writer->writeStringValue('destination', $this->getDestination());
+        $writer->writeObjectValue('destination', $this->getDestination());
         $writer->writeCollectionOfObjectValues('entries', $this->getEntries());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -147,9 +147,9 @@ class DestinationConsentHistory implements AdditionalDataHolder, BackedModel, Pa
 
     /**
      * Sets the destination property value. The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for facts of a Telegram user the Contact has no chat with and no row names
-     * @param string|null $value Value to set for the destination property.
+     * @param DestinationConsentHistory_destination|null $value Value to set for the destination property.
     */
-    public function setDestination(?string $value): void {
+    public function setDestination(?DestinationConsentHistory_destination $value): void {
         $this->getBackingStore()->set('destination', $value);
     }
 

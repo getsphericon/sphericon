@@ -44,6 +44,14 @@ public class CreateSmsBroadcastInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
+     * Gets the channel property value. The Channel the broadcast sends on: `content` is SMS&apos;s
+     * @return a {@link CreateSmsBroadcastInputChannel}
+     */
+    @jakarta.annotation.Nullable
+    public CreateSmsBroadcastInputChannel getChannel() {
+        return this.backingStore.get("channel");
+    }
+    /**
      * Gets the content property value. What the broadcast says; omitted is an empty text with link tracking on
      * @return a {@link SmsBroadcastContentInput}
      */
@@ -57,19 +65,20 @@ public class CreateSmsBroadcastInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(CreateSmsBroadcastInputChannel::forValue)); });
         deserializerMap.put("content", (n) -> { this.setContent(n.getObjectValue(SmsBroadcastContentInput::createFromDiscriminatorValue)); });
-        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getStringValue()); });
+        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getStringValue()); });
         return deserializerMap;
     }
     /**
      * Gets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null or omitted means the Channel&apos;s default. An archived integration, or one of another Channel, is refused with 422.
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getIntegrationId() {
+    public EntityId getIntegrationId() {
         return this.backingStore.get("integrationId");
     }
     /**
@@ -94,8 +103,9 @@ public class CreateSmsBroadcastInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeEnumValue("channel", this.getChannel());
         writer.writeObjectValue("content", this.getContent());
-        writer.writeStringValue("integrationId", this.getIntegrationId());
+        writer.writeObjectValue("integrationId", this.getIntegrationId());
         writer.writeStringValue("name", this.getName());
         writer.writeStringValue("segmentId", this.getSegmentId());
     }
@@ -108,6 +118,13 @@ public class CreateSmsBroadcastInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
+     * Sets the channel property value. The Channel the broadcast sends on: `content` is SMS&apos;s
+     * @param value Value to set for the channel property.
+     */
+    public void setChannel(@jakarta.annotation.Nullable final CreateSmsBroadcastInputChannel value) {
+        this.backingStore.set("channel", value);
+    }
+    /**
      * Sets the content property value. What the broadcast says; omitted is an empty text with link tracking on
      * @param value Value to set for the content property.
      */
@@ -118,7 +135,7 @@ public class CreateSmsBroadcastInput implements BackedModel, Parsable {
      * Sets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null or omitted means the Channel&apos;s default. An archived integration, or one of another Channel, is refused with 422.
      * @param value Value to set for the integrationId property.
      */
-    public void setIntegrationId(@jakarta.annotation.Nullable final String value) {
+    public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("integrationId", value);
     }
     /**

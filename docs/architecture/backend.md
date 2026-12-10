@@ -36,7 +36,10 @@ public endpoints (the tracked links of `internal/api/tracking`, the Ingest hook 
 and auth scheme:
 
 - `/site/*` — frontend SPA API. Auth: **JWT cookie** (issued by the `login` operation through `auth.Sessions`, ADR 0020). Handlers in `internal/api/site`.
-- `/api/*` — external/public API. Auth: **Bearer api-token** (workspace-scoped). Handlers in `internal/api/external`.
+- `/api/v1/*` — external/public API, its version in the path (ADR 0222): any other path under `/api` answers 404.
+  Within `v1` the API only adds; an operation the contract marks `#deprecated` names its days with `@sunset`
+  and answers `Deprecation` (RFC 9745) and `Sunset` (RFC 8594) headers (`internal/server/deprecation.go`).
+  Auth: **Bearer api-token** (workspace-scoped). Handlers in `internal/api/external`.
   Every operation names the scopes a token needs in `auth.ExternalOperationScopes`, generated from the
   `@requiresScopes(#[ApiTokenScope.…])` on each TypeSpec operation and checked by
   `ExternalSecurityHandler.HandleBearerAuth` before the handler runs (ADR 0061): a missing declaration fails

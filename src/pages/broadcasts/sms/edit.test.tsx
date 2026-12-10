@@ -194,7 +194,7 @@ test("a refused test number shows at the Test send's field", async () => {
   serve()
   worker.use(
     handleSiteSmsBroadcastsTestSend(() =>
-      problem(422, { errors: { phone: ['Enter a phone number with its country code'] } }),
+      problem(400, { errors: { phone: ['Enter a phone number with its country code'] } }),
     ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)

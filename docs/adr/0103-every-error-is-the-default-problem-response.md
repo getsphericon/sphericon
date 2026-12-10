@@ -5,7 +5,8 @@ status: accepted
 # Every error is the default Problem response
 
 > **Amended by [[0222-the-external-api-follows-http-standards-then-stripes-practice]]:** every problem carries a `code`
-> from one catalog, and its field errors are a list of `{ pointer, code, detail }`.
+> from one catalog, and its field errors are a list of `{ pointer, code, detail }`; a 429 carries
+> `RateLimit` and `RateLimit-Policy` in place of `X-RateLimit-*`.
 
 > **Amended by [[0148-a-request-body-is-a-closed-object]]:**
 > a property a request body does not declare is a decoding error, a 400 naming its path.

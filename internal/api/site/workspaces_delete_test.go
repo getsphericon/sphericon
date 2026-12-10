@@ -57,7 +57,7 @@ func TestDeleteWithWrongNameIsUnprocessable(t *testing.T) {
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 
 	for _, typed := range []string{"initech", "Initech ", "", "Acme"} {
-		testhelper.SiteRefusal(t, tryDeleteWorkspace(t, c, fixtures.InitechID, typed), http.StatusUnprocessableEntity, "typed %q", typed)
+		testhelper.SiteRefusal(t, tryDeleteWorkspace(t, c, fixtures.InitechID, typed), http.StatusBadRequest, "typed %q", typed)
 	}
 	list, err := c.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)

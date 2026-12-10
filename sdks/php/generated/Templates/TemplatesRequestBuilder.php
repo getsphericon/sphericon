@@ -10,6 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\CreateTemplateInput;
 use Sphericon\Generated\Models\ProblemDetails;
+use Sphericon\Generated\Models\TemplateList;
 use Sphericon\Generated\Models\TemplateResource;
 use Sphericon\Generated\Templates\Item\TemplatesItemRequestBuilder;
 
@@ -35,7 +36,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/templates{?page,pageSize}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/templates{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -44,9 +45,9 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param TemplatesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<TemplatesGetResponse|null>
+     * @return Promise<TemplateList|null>
      * @throws Exception
     */
     public function get(?TemplatesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -54,7 +55,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [TemplatesGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [TemplateList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -73,7 +74,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param TemplatesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

@@ -6,6 +6,8 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .create_telegram_broadcast_input_channel import CreateTelegramBroadcastInput_channel
+    from .entity_id import EntityId
     from .telegram_broadcast_content_input import TelegramBroadcastContentInput
 
 @dataclass
@@ -16,10 +18,12 @@ class CreateTelegramBroadcastInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # The Channel the broadcast sends on: `content` is Telegram's
+    channel: Optional[CreateTelegramBroadcastInput_channel] = None
     # What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button
     content: Optional[TelegramBroadcastContentInput] = None
     # Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
-    integration_id: Optional[str] = None
+    integration_id: Optional[EntityId] = None
     # Internal broadcast name
     name: Optional[str] = None
     # The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
@@ -41,13 +45,18 @@ class CreateTelegramBroadcastInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .create_telegram_broadcast_input_channel import CreateTelegramBroadcastInput_channel
+        from .entity_id import EntityId
         from .telegram_broadcast_content_input import TelegramBroadcastContentInput
 
+        from .create_telegram_broadcast_input_channel import CreateTelegramBroadcastInput_channel
+        from .entity_id import EntityId
         from .telegram_broadcast_content_input import TelegramBroadcastContentInput
 
         fields: dict[str, Callable[[Any], None]] = {
+            "channel": lambda n : setattr(self, 'channel', n.get_enum_value(CreateTelegramBroadcastInput_channel)),
             "content": lambda n : setattr(self, 'content', n.get_object_value(TelegramBroadcastContentInput)),
-            "integrationId": lambda n : setattr(self, 'integration_id', n.get_str_value()),
+            "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
         }
@@ -61,8 +70,9 @@ class CreateTelegramBroadcastInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_enum_value("channel", self.channel)
         writer.write_object_value("content", self.content)
-        writer.write_str_value("integrationId", self.integration_id)
+        writer.write_object_value("integrationId", self.integration_id)
         writer.write_str_value("name", self.name)
         writer.write_str_value("segmentId", self.segment_id)
     

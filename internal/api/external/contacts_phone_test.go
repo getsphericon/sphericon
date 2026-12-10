@@ -34,9 +34,9 @@ func TestExternalContactsCreateStoresThePhoneInE164(t *testing.T) {
 			got, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 				Phone:   externalapi.NewOptNilString(tc.phone),
 				Country: tc.country,
-			})
+			}, externalapi.ContactsCreateParams{})
 			require.NoError(t, err)
-			assert.Equal(t, tc.want, got.Phone.Value)
+			assert.Equal(t, tc.want, got.Response.Phone.Value)
 		})
 	}
 }
@@ -47,22 +47,22 @@ func TestExternalContactsUpdateReadsALocalPhoneWithTheStoredCountry(t *testing.T
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	id := entityIDString(fixtures.ContactLiamID) // stored with the country US
 
-	got, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(ctx, t, int64(id))), Phone: externalapi.NewOptNilString("(415) 555-0101")},
-		externalapi.ContactsUpdateParams{ID: id})
+	got, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{Phone: externalapi.NewOptNilString("(415) 555-0101")},
+		externalapi.ContactsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(id)))})
 	require.NoError(t, err)
-	assert.Equal(t, "+14155550101", got.Phone.Value)
+	assert.Equal(t, "+14155550101", got.Response.Phone.Value)
 }
 
 func TestExternalContactsUpdateReadsALocalPhoneWithTheCountryItSets(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	got, err := c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(t.Context(), t, int64(entityIDString(fixtures.ContactAliceID)))),
+	got, err := c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 		Phone:   externalapi.NewOptNilString("8 999 123-45-67"),
 		Country: externalapi.NewOptNilCountryCode("RU"),
-	}, externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactAliceID)})
+	}, externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, int64(entityIDString(fixtures.ContactAliceID))))})
 	require.NoError(t, err)
-	assert.Equal(t, "+79991234567", got.Phone.Value)
+	assert.Equal(t, "+79991234567", got.Response.Phone.Value)
 }
 
 func TestExternalContactsRefuseAPhoneThatIsNoNumber(t *testing.T) {
@@ -79,14 +79,14 @@ func TestExternalContactsRefuseAPhoneThatIsNoNumber(t *testing.T) {
 			_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 				Email: externalapi.NewOptNilEmailAddress("bad.phone@example.com"),
 				Phone: externalapi.NewOptNilString(tc.phone),
-			})
-			refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-			assert.Contains(t, refused.Errors.Value, "phone")
+			}, externalapi.ContactsCreateParams{})
+			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/phone")
 
-			_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(t.Context(), t, int64(entityIDString(fixtures.ContactAliceID)))),
+			_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 				Phone: externalapi.NewOptNilString(tc.phone),
-			}, externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactAliceID)})
-			testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+			}, externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, int64(entityIDString(fixtures.ContactAliceID))))})
+			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		})
 	}
 }
@@ -102,7 +102,7 @@ func TestExternalContactsBatchUpsertReportsARowWithABadPhone(t *testing.T) {
 		{Email: externalapi.NewOptNilEmailAddress("bad.row@example.com"), Phone: externalapi.NewOptNilString("555-0103")},
 		{Email: externalapi.NewOptNilEmailAddress("local.row@example.com"), Phone: externalapi.NewOptNilString("020 7946 0958"),
 			Country: externalapi.NewOptNilCountryCode("GB")},
-	}})
+	}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 	indexes := lo.Map(got.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2}, indexes)
@@ -130,7 +130,7 @@ func TestExternalContactsBatchUpsertResolvesAPhoneInAnotherFormat(t *testing.T) 
 	got, err := c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
 		Phone:   externalapi.NewOptNilString("(415) 555-0810"),
 		Country: externalapi.NewOptNilCountryCode("US"),
-	}}})
+	}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ContactBatchStatusUpdated, got.Results[0].Status)
 	assert.Equal(t, entityIDString(fixtures.ContactTexterID), got.Results[0].ContactId.Value)

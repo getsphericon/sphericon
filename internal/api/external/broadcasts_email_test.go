@@ -2,7 +2,6 @@ package external_test
 
 import (
 	"encoding/json"
-	"net/http"
 	"slices"
 	"testing"
 
@@ -31,18 +30,18 @@ func jsonKeys(t *testing.T, v json.Marshaler) []string {
 	return keys
 }
 
-// An email Broadcast's read holds email's content only, and names no Channel beside it: its path
-// already fixes it.
+// An email Broadcast's read holds email's content only, and names its Channel beside it.
 func TestExternalEmailBroadcastReadHoldsOnlyEmailFields(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
-	read, err := c.BroadcastsEmailGet(t.Context(), externalapi.BroadcastsEmailGetParams{ID: draftBroadcast})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: draftBroadcast})
 	require.NoError(t, err)
 	resource, content := jsonKeys(t, read), jsonKeys(t, &read.Content)
 
 	assert.Equal(t, fixtures.BroadcastDraftName, read.Name)
-	assert.Empty(t, lo.Intersect(resource, []string{"channel", "recipients", "unsent"}))
+	assert.Contains(t, resource, "channel")
+	assert.Empty(t, lo.Intersect(resource, []string{"recipients", "unsent"}))
 	assert.Equal(t, []string{"body", "channel", "doc", "fromEmail", "fromName", "previewText", "style", "subject"}, content)
 }
 
@@ -52,7 +51,7 @@ func TestExternalEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testin
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
-	created, err := c.BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{Name: "Spring"})
+	created, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{Name: "Spring"})
 
 	require.NoError(t, err)
 	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(t.Context())
@@ -61,45 +60,6 @@ func TestExternalEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testin
 		Channel:  externalapi.EmailBroadcastContentChannelEmail,
 		Style:    testhelper.ExternalKitStyle(kit),
 		FromName: externalapi.NilString{Null: true}, FromEmail: externalapi.NilEmailAddress{Null: true},
-	}, created.Content)
-	assert.True(t, created.SegmentId.Null, "the audience is chosen later (ADR 0202)")
-}
-
-// A Broadcast of another Channel is not found through email's endpoints: Acme's SMS draft and its
-// Telegram draft are read, renamed and test sent through them as one that does not exist, and stay
-// as they were.
-func TestExternalEmailEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	env.AcmeTwilio(t)
-	c := env.ExternalScoped(t, authorScopes...)
-	rename := func(id int64) error {
-		_, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, id)), Name: externalapi.NewOptName("Renamed")},
-			externalapi.BroadcastsEmailUpdateParams{ID: entityIDString(id)})
-		return err
-	}
-	testSend := func(id int64) error {
-		_, err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsEmailTestSendParams{ID: entityIDString(id)})
-		return err
-	}
-
-	_, readSMS := c.BroadcastsEmailGet(ctx, externalapi.BroadcastsEmailGetParams{ID: entityIDString(fixtures.BroadcastSmsDraftID)})
-	_, readTelegram := c.BroadcastsEmailGet(ctx, externalapi.BroadcastsEmailGetParams{ID: entityIDString(fixtures.BroadcastTelegramDraftID)})
-	renamedSMS := rename(fixtures.BroadcastSmsDraftID)
-	renamedTelegram := rename(fixtures.BroadcastTelegramDraftID)
-	sentSMS := testSend(fixtures.BroadcastSmsDraftID)
-	sentTelegram := testSend(fixtures.BroadcastTelegramDraftID)
-
-	testhelper.ExternalRefusal(t, readSMS, http.StatusNotFound)
-	testhelper.ExternalRefusal(t, readTelegram, http.StatusNotFound)
-	testhelper.ExternalRefusal(t, renamedSMS, http.StatusNotFound)
-	testhelper.ExternalRefusal(t, renamedTelegram, http.StatusNotFound)
-	testhelper.ExternalRefusal(t, sentSMS, http.StatusNotFound)
-	testhelper.ExternalRefusal(t, sentTelegram, http.StatusNotFound)
-	assert.Equal(t, fixtures.BroadcastSmsDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastSmsDraftID).Name, "the SMS draft is left as it was")
-	assert.Equal(t, fixtures.BroadcastTelegramDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastTelegramDraftID).Name, "the Telegram draft is left as it was")
-	mails := env.CustomerMail.Messages()
-	assert.Empty(t, mails)
-	texts := env.Twilio.Messages()
-	assert.Empty(t, texts)
+	}, created.Response.Content)
+	assert.True(t, created.Response.SegmentId.Null, "the audience is chosen later (ADR 0202)")
 }

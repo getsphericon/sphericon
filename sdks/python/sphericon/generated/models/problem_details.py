@@ -7,9 +7,9 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .field_problem import FieldProblem
     from .problem_code import ProblemCode
     from .problem_debug import ProblemDebug
-    from .problem_details_errors import ProblemDetails_errors
     from .problem_details_fields import ProblemDetails_fields
     from .sole_owned_workspace import SoleOwnedWorkspace
     from .used_by import UsedBy
@@ -17,21 +17,21 @@ if TYPE_CHECKING:
 @dataclass
 class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
     """
-    RFC 7807 Problem Details
+    RFC 9457 Problem Details
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # Why the request was refused, when the client should act on it
+    # Why the request was refused: one value of the error catalog, on every problem
     code: Optional[ProblemCode] = None
     # Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
     debug: Optional[ProblemDebug] = None
     # A human-readable explanation specific to this occurrence
     detail: Optional[str] = None
-    # Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)
-    errors: Optional[ProblemDetails_errors] = None
+    # Each field of the request body the problem is about, with why; empty or absent when the problem is about no field
+    errors: Optional[list[FieldProblem]] = None
     # Field validation errors
     fields: Optional[ProblemDetails_fields] = None
     # Form-level validation error
@@ -67,16 +67,16 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .field_problem import FieldProblem
         from .problem_code import ProblemCode
         from .problem_debug import ProblemDebug
-        from .problem_details_errors import ProblemDetails_errors
         from .problem_details_fields import ProblemDetails_fields
         from .sole_owned_workspace import SoleOwnedWorkspace
         from .used_by import UsedBy
 
+        from .field_problem import FieldProblem
         from .problem_code import ProblemCode
         from .problem_debug import ProblemDebug
-        from .problem_details_errors import ProblemDetails_errors
         from .problem_details_fields import ProblemDetails_fields
         from .sole_owned_workspace import SoleOwnedWorkspace
         from .used_by import UsedBy
@@ -85,7 +85,7 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
             "code": lambda n : setattr(self, 'code', n.get_enum_value(ProblemCode)),
             "debug": lambda n : setattr(self, 'debug', n.get_object_value(ProblemDebug)),
             "detail": lambda n : setattr(self, 'detail', n.get_str_value()),
-            "errors": lambda n : setattr(self, 'errors', n.get_object_value(ProblemDetails_errors)),
+            "errors": lambda n : setattr(self, 'errors', n.get_collection_of_object_values(FieldProblem)),
             "fields": lambda n : setattr(self, 'fields', n.get_object_value(ProblemDetails_fields)),
             "form": lambda n : setattr(self, 'form', n.get_str_value()),
             "instance": lambda n : setattr(self, 'instance', n.get_str_value()),
@@ -109,7 +109,7 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("code", self.code)
         writer.write_object_value("debug", self.debug)
         writer.write_str_value("detail", self.detail)
-        writer.write_object_value("errors", self.errors)
+        writer.write_collection_of_object_values("errors", self.errors)
         writer.write_object_value("fields", self.fields)
         writer.write_str_value("form", self.form)
         writer.write_str_value("instance", self.instance)

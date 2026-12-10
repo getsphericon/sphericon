@@ -176,11 +176,11 @@ func TestContactCsvExportIsForOwnersAndAdmins(t *testing.T) {
 	_, err := member.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}},
 		siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmeID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
 
 	_, err = followCSVExport(t, member, token)
 	refused = testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
 }
 
 // An export of a Segment the Workspace does not have is not found; one of no column is refused.
@@ -196,7 +196,7 @@ func TestContactCsvExportRefusesAnUnknownSegmentAndNoColumn(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "another Workspace's Segment")
 
 	_, err = owner.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{}}, params)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // Following the link records one contact.export entry naming the Segment, the columns and the

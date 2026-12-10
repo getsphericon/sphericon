@@ -12,7 +12,7 @@ import {
 } from '../generated/site/@tanstack/react-query.gen.ts'
 import type { SitePublicBrand } from '../generated/site/types.gen.ts'
 import { Route as confirmRoute } from '../routes/confirm.tsx'
-import { hasErrorStatus, isRateLimitedError } from '../utils/apiErrors.ts'
+import { hasErrorStatus, isInvalidReferenceError, isRateLimitedError } from '../utils/apiErrors.ts'
 
 // Public double opt-in confirmation page (ADR 0013). The GET /e/confirm/{token} endpoint redirects
 // here and records nothing — the confirmation happens only when the person presses Confirm, which
@@ -40,7 +40,9 @@ export function ConfirmSubscription({ token }: { token?: string | undefined }) {
             errorTitle={t(($) => $.confirmSubscription.errorTitle)}
             // A token the server refuses is no link of ours; any other failure keeps the alert.
             renderError={(error) =>
-              hasErrorStatus(error, [400, 404]) ? <InvalidLink /> : undefined
+              isInvalidReferenceError(error) || hasErrorStatus(error, [404]) ? (
+                <InvalidLink />
+              ) : undefined
             }
           >
             <ConfirmLink token={token} />

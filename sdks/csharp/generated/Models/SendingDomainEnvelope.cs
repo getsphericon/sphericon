@@ -25,16 +25,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the envelope was last read; null for an SMTP relay and before the first read</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? CheckedAt
+        public global::Sphericon.Generated.Models.Timestamp? CheckedAt
         {
-            get { return BackingStore?.Get<string?>("checkedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("checkedAt"); }
             set { BackingStore?.Set("checkedAt", value); }
         }
 #nullable restore
 #else
-        public string CheckedAt
+        public global::Sphericon.Generated.Models.Timestamp CheckedAt
         {
-            get { return BackingStore?.Get<string>("checkedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("checkedAt"); }
             set { BackingStore?.Set("checkedAt", value); }
         }
 #endif
@@ -73,32 +73,32 @@ namespace Sphericon.Generated.Models
         /// <summary>The custom MAIL FROM; null unless `state` is `custom`</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.SendingDomainEnvelope_mailFrom? MailFrom
+        public global::Sphericon.Generated.Models.SendingDomainMailFrom? MailFrom
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingDomainEnvelope_mailFrom?>("mailFrom"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingDomainMailFrom?>("mailFrom"); }
             set { BackingStore?.Set("mailFrom", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.SendingDomainEnvelope_mailFrom MailFrom
+        public global::Sphericon.Generated.Models.SendingDomainMailFrom MailFrom
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingDomainEnvelope_mailFrom>("mailFrom"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingDomainMailFrom>("mailFrom"); }
             set { BackingStore?.Set("mailFrom", value); }
         }
 #endif
         /// <summary>The permission the Integration&apos;s credentials need to read the identity at SES; null unless `state` is `unknown`</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? PermissionNeeded
+        public global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded? PermissionNeeded
         {
-            get { return BackingStore?.Get<string?>("permissionNeeded"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded?>("permissionNeeded"); }
             set { BackingStore?.Set("permissionNeeded", value); }
         }
 #nullable restore
 #else
-        public string PermissionNeeded
+        public global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded PermissionNeeded
         {
-            get { return BackingStore?.Get<string>("permissionNeeded"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded>("permissionNeeded"); }
             set { BackingStore?.Set("permissionNeeded", value); }
         }
 #endif
@@ -156,11 +156,11 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "checkedAt", n => { CheckedAt = n.GetStringValue(); } },
+                { "checkedAt", n => { CheckedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "integrationId", n => { IntegrationId = n.GetStringValue(); } },
                 { "integrationName", n => { IntegrationName = n.GetStringValue(); } },
-                { "mailFrom", n => { MailFrom = n.GetObjectValue<global::Sphericon.Generated.Models.SendingDomainEnvelope_mailFrom>(global::Sphericon.Generated.Models.SendingDomainEnvelope_mailFrom.CreateFromDiscriminatorValue); } },
-                { "permissionNeeded", n => { PermissionNeeded = n.GetStringValue(); } },
+                { "mailFrom", n => { MailFrom = n.GetObjectValue<global::Sphericon.Generated.Models.SendingDomainMailFrom>(global::Sphericon.Generated.Models.SendingDomainMailFrom.CreateFromDiscriminatorValue); } },
+                { "permissionNeeded", n => { PermissionNeeded = n.GetObjectValue<global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded>(global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded.CreateFromDiscriminatorValue); } },
                 { "provider", n => { Provider = n.GetEnumValue<global::Sphericon.Generated.Models.IntegrationProvider>(); } },
                 { "records", n => { Records = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.MailFromRecord>(global::Sphericon.Generated.Models.MailFromRecord.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "state", n => { State = n.GetEnumValue<global::Sphericon.Generated.Models.SendingDomainEnvelopeState>(); } },
@@ -173,15 +173,108 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("checkedAt", CheckedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("checkedAt", CheckedAt);
             writer.WriteStringValue("integrationId", IntegrationId);
             writer.WriteStringValue("integrationName", IntegrationName);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingDomainEnvelope_mailFrom>("mailFrom", MailFrom);
-            writer.WriteStringValue("permissionNeeded", PermissionNeeded);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingDomainMailFrom>("mailFrom", MailFrom);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded>("permissionNeeded", PermissionNeeded);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.IntegrationProvider>("provider", Provider);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.MailFromRecord>("records", Records);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SendingDomainEnvelopeState>("state", State);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.SendingDomainEnvelope_permissionNeededMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class SendingDomainEnvelope_permissionNeeded : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SendingDomainEnvelope_permissionNeededMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.SendingDomainEnvelope_permissionNeededMember1? SendingDomainEnvelopePermissionNeededMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingDomainEnvelope_permissionNeededMember1?>("SendingDomainEnvelope_permissionNeededMember1"); }
+                set { BackingStore?.Set("SendingDomainEnvelope_permissionNeededMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.SendingDomainEnvelope_permissionNeededMember1 SendingDomainEnvelopePermissionNeededMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingDomainEnvelope_permissionNeededMember1>("SendingDomainEnvelope_permissionNeededMember1"); }
+                set { BackingStore?.Set("SendingDomainEnvelope_permissionNeededMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded"/> and sets the default values.
+            /// </summary>
+            public SendingDomainEnvelope_permissionNeeded()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.SendingDomainEnvelope.SendingDomainEnvelope_permissionNeeded();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.SendingDomainEnvelopePermissionNeededMember1 = new global::Sphericon.Generated.Models.SendingDomainEnvelope_permissionNeededMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(SendingDomainEnvelopePermissionNeededMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(SendingDomainEnvelopePermissionNeededMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingDomainEnvelope_permissionNeededMember1>(null, SendingDomainEnvelopePermissionNeededMember1);
+                }
+            }
         }
     }
 }

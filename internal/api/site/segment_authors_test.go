@@ -35,14 +35,13 @@ func segmentOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteSeg
 }
 
 // renameSegmentOverAPI renames the Acme Segment id through /api with the bearer.
-func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) *externalapi.SegmentResource {
+func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) {
 	t.Helper()
 	revision := segmentOf(t, env, id).Revision
-	res, err := env.ExternalWithToken(t, bearer).SegmentsUpdate(t.Context(),
-		&externalapi.UpdateSegmentInput{Revision: externalapi.Revision(revision), Name: externalapi.NewOptName(externalapi.Name(name))},
-		externalapi.SegmentsUpdateParams{ID: externalapi.EntityId(id)})
+	_, err := env.ExternalWithToken(t, bearer).SegmentsUpdate(t.Context(),
+		&externalapi.UpdateSegmentInput{Name: externalapi.NewOptName(externalapi.Name(name))},
+		externalapi.SegmentsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(int64(revision))})
 	require.NoError(t, err)
-	return res
 }
 
 // renameSegmentInApp renames the Acme Segment id in the app, as the User with email.
@@ -63,9 +62,9 @@ func TestASegmentListsTheAgentConnectionAndTheUserThatWroteIt(t *testing.T) {
 	created, err := env.ExternalWithToken(t, agent).SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 		Name:      "Agent's audience",
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	})
+	}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
-	id := int64(created.ID)
+	id := int64(created.Response.ID)
 	firstWrite := segmentOf(t, env, id).Authors[0].FirstWriteAt
 	renameSegmentOverAPI(t, env, agent, id, "Agent's audience, again")
 
@@ -96,7 +95,7 @@ func TestASegmentListsTheAgentConnectionAndTheUserThatWroteIt(t *testing.T) {
 
 	api, err := env.ExternalWithToken(t, agent).SegmentsGet(t.Context(), externalapi.SegmentsGetParams{ID: externalapi.EntityId(id)})
 	require.NoError(t, err)
-	apiKinds := lo.Map(api.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
+	apiKinds := lo.Map(api.Response.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
 	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindAgentConnection, externalapi.AuthorKindUser}, apiKinds, "/api reads the same")
 }
 

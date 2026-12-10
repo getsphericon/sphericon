@@ -41,16 +41,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Integration the Step sends through, of the email Channel; null or omitted is the Channel&apos;s default</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? IntegrationId
+        public global::Sphericon.Generated.Models.EntityId? IntegrationId
         {
-            get { return BackingStore?.Get<string?>("integrationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("integrationId"); }
             set { BackingStore?.Set("integrationId", value); }
         }
 #nullable restore
 #else
-        public string IntegrationId
+        public global::Sphericon.Generated.Models.EntityId IntegrationId
         {
-            get { return BackingStore?.Get<string>("integrationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("integrationId"); }
             set { BackingStore?.Set("integrationId", value); }
         }
 #endif
@@ -135,7 +135,7 @@ namespace Sphericon.Generated.Models
             {
                 { "doc", n => { Doc = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>(global::Sphericon.Generated.Models.EmailBlock.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "id", n => { Id = n.GetGuidValue(); } },
-                { "integrationId", n => { IntegrationId = n.GetStringValue(); } },
+                { "integrationId", n => { IntegrationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "previewText", n => { PreviewText = n.GetStringValue(); } },
                 { "style", n => { Style = n.GetObjectValue<global::Sphericon.Generated.Models.MessageStyleInput>(global::Sphericon.Generated.Models.MessageStyleInput.CreateFromDiscriminatorValue); } },
                 { "subject", n => { Subject = n.GetStringValue(); } },
@@ -151,7 +151,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>("doc", Doc);
             writer.WriteGuidValue("id", Id);
-            writer.WriteStringValue("integrationId", IntegrationId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("integrationId", IntegrationId);
             writer.WriteStringValue("previewText", PreviewText);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageStyleInput>("style", Style);
             writer.WriteStringValue("subject", Subject);

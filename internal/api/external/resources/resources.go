@@ -8,11 +8,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
@@ -37,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -334,11 +337,14 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilSuppressionReason
 // goverter:extend nilSourceToResource
 // goverter:extend nilEngagementTrackingProvenance
+// goverter:extend nilSuppressionResource
+// goverter:extend nilConfirmationResource
 // goverter:extend nilHoldReason
 // goverter:extend nilEmailAddress
 // goverter:extend nilTimeZone
 // goverter:extend nilCountry
 // goverter:extend nilLocale
+// goverter:extend nilContactCity
 // goverter:extend nilImageURL
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilDateFromPtr
 // goverter:extend nilAttentionObject
@@ -378,6 +384,9 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend eventAction
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilFloat64FromPtr
 // goverter:extend emailContentChannel
+// goverter:extend emailResourceChannel
+// goverter:extend smsResourceChannel
+// goverter:extend telegramResourceChannel
 // goverter:extend automationPath
 // goverter:extend automationStepViews
 // goverter:extend emailStepType
@@ -431,6 +440,15 @@ type Converter interface {
 	AttentionSeverityToResource(source needsattentionreport.Severity) externalapi.AttentionSeverity
 
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
+	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | etagOf
+	// goverter:map . Response
+	ContactETagged(source *ent.Contact) externalapi.ContactsGetOKHeaders
+	// A Contact a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | etagOf
+	// goverter:map . Location | contactLocation
+	// goverter:map . Response
+	ContactCreated(source *ent.Contact) externalapi.ContactResourceHeaders
 	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
 	// A Broadcast of any Channel as the list and the operations every Channel shares answer it (ADR
@@ -463,13 +481,22 @@ type Converter interface {
 	TelegramBroadcastContentToResource(source *ent.Broadcast) externalapi.TelegramBroadcastContent
 	// The SMS content of an SMS Broadcast, which its resource carries.
 	SmsBroadcastContentToResource(source *ent.Broadcast) externalapi.SmsBroadcastContent
-	// A Broadcast as its Channel's own endpoints answer it (ADR 0210): its content is that Channel's.
+	// A Broadcast as `/broadcasts/{id}` answers it: its content is its Channel's.
 	// goverter:map . Content
 	EmailBroadcastToResource(source *ent.Broadcast) externalapi.EmailBroadcastResource
 	// goverter:map . Content
 	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SmsBroadcastResource
 	// goverter:map . Content
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
+	// A Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | etagOf
+	// goverter:map . Response | broadcastResource
+	BroadcastETagged(source *ent.Broadcast) externalapi.BroadcastsGetOKHeaders
+	// A Broadcast a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | etagOf
+	// goverter:map . Location | broadcastLocation
+	// goverter:map . Response | broadcastResource
+	BroadcastCreated(source *ent.Broadcast) externalapi.BroadcastResourceHeaders
 
 	// The figures are the report's Figures, as the Broadcast's Channel reports them: one it does not
 	// report is null.
@@ -558,6 +585,9 @@ type Converter interface {
 	ApiTokenToInfo(source *ent.ApiToken) externalapi.ApiTokenInfo
 	// goverter:useEmptyOnNil:slice
 	ApiTokensToInfos(source []*ent.ApiToken) []externalapi.ApiTokenInfo
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	ApiTokenList(source pagination.NewestPage[*ent.ApiToken]) *externalapi.ApiTokenList
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (externalapi.SegmentResource, error)
@@ -680,6 +710,14 @@ type Converter interface {
 	// goverter:ignore HookUrl
 	// goverter:ignore ProviderLimit
 	IntegrationToResource(source *ent.Integration) externalapi.IntegrationResource
+
+	// A Message is the delivery record of one send: its status folds in what the provider reported.
+	// goverter:map ClaimedAt CreatedAt
+	// goverter:map TemplateID TemplateId | nilEntityID
+	// goverter:map . Status | messageStatus
+	// goverter:map . Destination | messageDestination
+	// goverter:map Failure Failure | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
+	MessageToResource(source *ent.OutboundMessage) externalapi.MessageResource
 
 	// A Captured message names its From as the contract does, and the nullable parts as null.
 	// goverter:map FromEmail From
@@ -876,7 +914,17 @@ type Converter interface {
 
 	// The Engagement tracking consent of a Destination (ADR 0120), and what an observation did.
 	EngagementTrackingConsentToResource(source engagementtracking.Consent) externalapi.EngagementTrackingConsent
-	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) externalapi.EngagementTrackingObservationResult
+	// goverter:map Consent.ID ID
+	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) externalapi.RecordedEngagementTrackingConsent
+	// The Engagement tracking consent as it is recorded, read by id and listed.
+	EngagementTrackingConsentRowToResource(source *ent.EngagementTrackingConsent) externalapi.EngagementTrackingConsentResource
+	// goverter:enum:transform value
+	EngagementTrackingStateToResource(source engagementtrackingconsent.State) externalapi.EngagementTrackingState
+	// What the app holds about one Destination (the lookup), whether or not a Contact holds it.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map OptOuts Unsubscribes
+	// goverter:map Tracking EngagementTracking
+	DestinationStateToResource(source contactconsent.Destination) externalapi.DestinationState
 	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Consent.Channels Channels
@@ -934,52 +982,82 @@ type Converter interface {
 
 	// Pages: a list response is the module's pagination.Page mapped whole, its items through
 	// the list methods above. Items the handler maps itself (an extra per item) arrive as a
-	// page of resources (Page.Map), an unpaginated list as pagination.Whole.
+	// page of resources (Page.Map).
+	// A list read newest first (ADR 0222) is the module's pagination.NewestPage, its Next the
+	// nextCursor, null on the last page.
 	// goverter:useEmptyOnNil:slice
-	ContactsListPage(source pagination.Page[*ent.Contact]) *externalapi.ContactsListOK
+	// goverter:map Next NextCursor | omitEmpty
+	ContactList(source pagination.NewestPage[*ent.Contact]) *externalapi.ContactList
 	// goverter:useEmptyOnNil:slice
-	SegmentsListPage(source pagination.Page[*ent.Segment]) (*externalapi.SegmentsListOK, error)
+	// goverter:map Next NextCursor | omitEmpty
+	SegmentList(source pagination.NewestPage[*ent.Segment]) (*externalapi.SegmentList, error)
 	// goverter:useEmptyOnNil:slice
-	TemplatesListPage(source pagination.Page[*ent.EmailTemplate]) *externalapi.TemplatesListOK
+	// goverter:map Next NextCursor | omitEmpty
+	TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *externalapi.TemplateList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	// goverter:skipCopySameType
+	BroadcastList(source pagination.NewestPage[externalapi.BroadcastSummary]) *externalapi.BroadcastList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	AutomationList(source pagination.NewestPage[*ent.Automation]) (*externalapi.AutomationList, error)
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	SkippedEntryList(source pagination.NewestPage[*ent.AutomationSkippedEntry]) *externalapi.SkippedEntryList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	EnrollmentList(source pagination.NewestPage[*ent.AutomationRun]) *externalapi.EnrollmentList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	RuleList(source pagination.NewestPage[*ent.Rule]) (*externalapi.RuleList, error)
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	RuleFiringList(source pagination.NewestPage[*ent.RuleFiring]) *externalapi.RuleFiringList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *externalapi.CapturedMessageList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	TagList(source pagination.NewestPage[*ent.Tag]) *externalapi.TagList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	SuppressionList(source pagination.NewestPage[*ent.Suppression]) *externalapi.SuppressionList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	UnsubscribeList(source pagination.NewestPage[*ent.Unsubscribe]) *externalapi.UnsubscribeList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	ConfirmationList(source pagination.NewestPage[*ent.Confirmation]) *externalapi.ConfirmationList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	EngagementTrackingConsentList(source pagination.NewestPage[*ent.EngagementTrackingConsent]) *externalapi.EngagementTrackingConsentList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	CustomFieldList(source pagination.NewestPage[*ent.CustomField]) *externalapi.CustomFieldList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	EventActionList(source pagination.NewestPage[string]) *externalapi.EventActionList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	// goverter:skipCopySameType
+	WebhookList(source pagination.NewestPage[externalapi.WebhookResource]) *externalapi.WebhookList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	// goverter:skipCopySameType
+	SendingDomainList(source pagination.NewestPage[externalapi.SendingDomainResource]) *externalapi.SendingDomainList
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	// goverter:skipCopySameType
+	IntegrationList(source pagination.NewestPage[externalapi.IntegrationResource]) *externalapi.IntegrationList
+	// A bounded set answers its items in one response (ADR 0222): no cursor, no total. Its source is
+	// a NewestPage whose Next is never set, which the target has no field for.
 	// goverter:useEmptyOnNil:slice
 	// goverter:skipCopySameType
-	BroadcastsListPage(source pagination.Page[externalapi.BroadcastSummary]) *externalapi.BroadcastsListOK
-	// goverter:useEmptyOnNil:slice
-	AutomationsListPage(source pagination.Page[*ent.Automation]) (*externalapi.AutomationsListOK, error)
-	// goverter:useEmptyOnNil:slice
-	SkippedEntriesListPage(source pagination.Page[*ent.AutomationSkippedEntry]) *externalapi.SkippedEntriesListOK
-	// goverter:useEmptyOnNil:slice
-	EnrollmentsListPage(source pagination.Page[*ent.AutomationRun]) *externalapi.EnrollmentsListOK
-	// goverter:useEmptyOnNil:slice
-	RulesListPage(source pagination.Page[*ent.Rule]) (*externalapi.RulesListOK, error)
-	// goverter:useEmptyOnNil:slice
-	RuleFiringsListPage(source pagination.Page[*ent.RuleFiring]) *externalapi.RuleFiringsListOK
-	// goverter:useEmptyOnNil:slice
-	CapturedMessagesListPage(source pagination.Page[*ent.CapturedMessage]) *externalapi.CapturedMessagesListOK
-	// goverter:useEmptyOnNil:slice
-	TagsListPage(source pagination.Page[*ent.Tag]) *externalapi.TagsListOK
-	// goverter:useEmptyOnNil:slice
-	TagsListForContactPage(source pagination.Page[*ent.Tag]) *externalapi.TagsListForContactOK
-	// goverter:useEmptyOnNil:slice
-	CustomFieldsListPage(source pagination.Page[*ent.CustomField]) *externalapi.CustomFieldsListOK
-	// goverter:useEmptyOnNil:slice
-	EventActionsListPage(source pagination.Page[string]) *externalapi.EventActionsListOK
-	// goverter:useEmptyOnNil:slice
-	// goverter:skipCopySameType
-	WebhooksListPage(source pagination.Page[externalapi.WebhookResource]) *externalapi.WebhooksListOK
-	// goverter:useEmptyOnNil:slice
-	// goverter:skipCopySameType
-	SendingDomainsListPage(source pagination.Page[externalapi.SendingDomainResource]) *externalapi.SendingDomainsListOK
-	// goverter:useEmptyOnNil:slice
-	// goverter:skipCopySameType
-	IntegrationsListPage(source pagination.Page[externalapi.IntegrationResource]) *externalapi.IntegrationsListOK
-	// goverter:useEmptyOnNil:slice
-	// goverter:skipCopySameType
-	PresetsListPage(source pagination.Page[externalapi.PresetResource]) *externalapi.PresetsListOK
+	PresetList(source pagination.NewestPage[externalapi.PresetResource]) *externalapi.PresetList
 	// The window is the one the request named, which the rates do not carry.
 	// goverter:context windowDays
 	// goverter:useEmptyOnNil:slice
-	SendingDomainRatesListPage(source pagination.Page[reputation.DomainRates], windowDays int32) *externalapi.SendingDomainRatesListOK
+	SendingDomainRatesList(source pagination.NewestPage[reputation.DomainRates], windowDays int32) *externalapi.SendingDomainRatesList
 	// goverter:context windowDays
 	// goverter:map Domain.ID SendingDomainId
 	// goverter:map Domain.Domain Domain
@@ -1073,8 +1151,6 @@ type Converter interface {
 	SkippedReasonCountToResource(source closedset.Count[skipreason.Reason]) externalapi.SkippedReasonCount
 	// goverter:map Member Cause
 	DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) externalapi.DeferralCauseCount
-	// goverter:enum:transform value
-	TransactionalSendStatusToResource(source outboundmessages.TransactionalStatus) externalapi.TransactionalSendStatus
 	// goverter:enum:transform value
 	TrackingStateToResource(source trackingdomain.State) externalapi.TrackingState
 	// goverter:enum:transform value
@@ -1195,6 +1271,38 @@ func telegramContentChannel(channels.Channel) externalapi.TelegramBroadcastConte
 	return externalapi.TelegramBroadcastContentChannelTelegram
 }
 
+// emailResourceChannel is the Channel an email Broadcast's resource names.
+func emailResourceChannel(channels.Channel) externalapi.EmailBroadcastResourceChannel {
+	return externalapi.EmailBroadcastResourceChannelEmail
+}
+
+// smsResourceChannel is the Channel an SMS Broadcast's resource names.
+func smsResourceChannel(channels.Channel) externalapi.SmsBroadcastResourceChannel {
+	return externalapi.SmsBroadcastResourceChannelSMS
+}
+
+// telegramResourceChannel is the Channel a Telegram Broadcast's resource names.
+func telegramResourceChannel(channels.Channel) externalapi.TelegramBroadcastResourceChannel {
+	return externalapi.TelegramBroadcastResourceChannelTelegram
+}
+
+// broadcastResource is a Broadcast as its Channel's resource, the shape `channel` chooses.
+func broadcastResource(c Converter, b *ent.Broadcast) externalapi.BroadcastResource {
+	switch b.Channel {
+	case channels.SMS:
+		return externalapi.BroadcastResource{OneOf: externalapi.NewSmsBroadcastResourceBroadcastResourceSum(c.SmsBroadcastToResource(b))}
+	case channels.Telegram:
+		return externalapi.BroadcastResource{OneOf: externalapi.NewTelegramBroadcastResourceBroadcastResourceSum(c.TelegramBroadcastToResource(b))}
+	case channels.Email:
+	}
+	return externalapi.BroadcastResource{OneOf: externalapi.NewEmailBroadcastResourceBroadcastResourceSum(c.EmailBroadcastToResource(b))}
+}
+
+// broadcastLocation is where the Broadcast is read.
+func broadcastLocation(b *ent.Broadcast) string {
+	return apilinks.BroadcastsGet(strconv.FormatInt(b.ID, 10)).String()
+}
+
 // emailContentChannel is the Channel email's content names.
 func emailContentChannel(channels.Channel) externalapi.EmailBroadcastContentChannel {
 	return externalapi.EmailBroadcastContentChannelEmail
@@ -1244,6 +1352,10 @@ func nilCountry(v *string) externalapi.NilCountryCode {
 
 func nilLocale(v *string) externalapi.NilLocaleTag {
 	return externalapi.NewNilLocaleTagFromPtr((*externalapi.LocaleTag)(v))
+}
+
+func nilContactCity(v *string) externalapi.NilContactCity {
+	return externalapi.NewNilContactCityFromPtr((*externalapi.ContactCity)(v))
 }
 
 func nilImageURL(v *string) externalapi.NilImageUrl {
@@ -1375,6 +1487,33 @@ func nilMailboxProvider(c Converter, v *mailboxproviders.Provider) externalapi.N
 // nilMailboxProviderRate is null on the row of a provider that reports no complaints.
 func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) externalapi.NilRateTriple {
 	return convert.NilVia[externalapi.NilRateTriple](v, c.MailboxProviderRateToResource)
+}
+
+// messageStatus is where the message is in its delivery: what the send decided (pending, skipped,
+// failed), and for a sent one what the provider reported since. A bounce is final, so it wins over a
+// delivery report that came first.
+func messageStatus(m *ent.OutboundMessage) externalapi.MessageStatus {
+	switch {
+	case m.Status == outboundmessage.StatusPending:
+		return externalapi.MessageStatusPending
+	case m.Status == outboundmessage.StatusSkipped:
+		return externalapi.MessageStatusSkipped
+	case m.Status == outboundmessage.StatusFailed:
+		return externalapi.MessageStatusFailed
+	case m.BouncedAt != nil:
+		return externalapi.MessageStatusBounced
+	case m.DeliveredAt != nil:
+		return externalapi.MessageStatusDelivered
+	}
+	return externalapi.MessageStatusSent
+}
+
+// messageDestination is null once an Erasure cleared the destination.
+func messageDestination(m *ent.OutboundMessage) externalapi.NilString {
+	if m.Destination == "" {
+		return externalapi.NilString{Null: true}
+	}
+	return externalapi.NewNilString(m.Destination)
 }
 
 // nilSkippedReason is absent on every message but a skipped one.
@@ -1605,6 +1744,16 @@ func nilSendCap(c Converter, v *providerlimit.SendCapStatus) externalapi.NilSend
 }
 
 // revision is a row's revision (ADR 0119) as the contract carries it.
+// etagOf is the ETag of a resource at revision (ADR 0222): the Revision in double quotes.
+func etagOf(revision int64) string {
+	return `"` + strconv.FormatInt(revision, 10) + `"`
+}
+
+// contactLocation is where the Contact is read.
+func contactLocation(c *ent.Contact) string {
+	return apilinks.ContactsGet(strconv.FormatInt(c.ID, 10)).String()
+}
+
 func revision(v int64) externalapi.Revision {
 	return externalapi.Revision(v)
 }
@@ -1788,6 +1937,22 @@ func outboundMessageSendingSource(c Converter, m *ent.OutboundMessage) externala
 // Transactional or Test send.
 func capturedMessageSendingSource(c Converter, m *ent.CapturedMessage) externalapi.NilSendingSource {
 	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+}
+
+// nilSuppressionResource is null exactly when no Suppression stands on the Destination.
+func nilSuppressionResource(c Converter, v *ent.Suppression) externalapi.NilSuppressionResource {
+	if v == nil {
+		return externalapi.NilSuppressionResource{Null: true}
+	}
+	return externalapi.NewNilSuppressionResource(c.SuppressionToResource(v))
+}
+
+// nilConfirmationResource is null exactly when the Destination holds no Confirmation.
+func nilConfirmationResource(c Converter, v *ent.Confirmation) externalapi.NilConfirmationResource {
+	if v == nil {
+		return externalapi.NilConfirmationResource{Null: true}
+	}
+	return externalapi.NewNilConfirmationResource(c.ConfirmationToResource(v))
 }
 
 // nilDestinationConfirmation is null exactly when the Destination holds no Confirmation.

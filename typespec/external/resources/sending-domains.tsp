@@ -10,20 +10,26 @@ namespace Sphericon;
  * record, so the domain becomes unverified until the new record is published. The app has no
  * such edit yet, so this body is /api's own.
  */
+@example(#{ dkimSelector: "s2" })
 model UpdateSendingDomainInput {
   /** New DKIM selector */
   dkimSelector?: string;
 }
 
+/** A page of the Workspace's Sending domains. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[ExampleSendingDomain], nextCursor: null })
+model SendingDomainList is CursorPage<SendingDomainResource>;
+
 @tag("Sending domains")
 interface SendingDomains {
   /** List resources with pagination */
+  @list
   @listsResource(SendingDomainResource)
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.sendingDomainsRead])
-  list(...ResourceCollectionParameters<SendingDomainResource>, ...PageQuery):
-    | Page<SendingDomainResource>
+  list(...ResourceCollectionParameters<SendingDomainResource>, ...CursorQuery):
+    | SendingDomainList
     | Problem;
 
   /** Create a resource */
@@ -33,14 +39,10 @@ interface SendingDomains {
   @requiresScopes(#[ApiTokenScope.sendingDomainsWrite])
   @effect(Effect.create)
   create(
+    ...IdempotencyKeyHeader,
     ...ResourceCollectionParameters<SendingDomainResource>,
     @body body: CreateSendingDomainInput,
-  ):
-    | {
-        @statusCode statusCode: 201;
-        @body body: SendingDomainResource;
-      }
-    | Problem;
+  ): Created<SendingDomainResource> | Problem;
 
   /** Get a resource by ID */
   @readsResource(SendingDomainResource)
@@ -77,7 +79,8 @@ interface SendingDomains {
   @autoRoute
   @requiresScopes(#[ApiTokenScope.sendingDomainsWrite])
   @effect(Effect.change)
-  verify(...ResourceParameters<SendingDomainResource>):
-    | SendingDomainResource
-    | Problem;
+  verify(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<SendingDomainResource>,
+  ): SendingDomainResource | Problem;
 }

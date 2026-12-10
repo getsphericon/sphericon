@@ -105,10 +105,10 @@ module Sphericon
         def get_field_deserializers
           {
             "accessKeyId" => ->(n) { @backing_store.set("accessKeyId", n.get_string_value) },
-            "configurationSet" => ->(n) { @backing_store.set("configurationSet", n.get_string_value) },
-            "endpoint" => ->(n) { @backing_store.set("endpoint", n.get_string_value) },
+            "configurationSet" => ->(n) { @backing_store.set("configurationSet", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigurationSetName.create_from_discriminator_value(pn) })) },
+            "endpoint" => ->(n) { @backing_store.set("endpoint", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigInputEndpoint.create_from_discriminator_value(pn) })) },
             "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
-            "fromName" => ->(n) { @backing_store.set("fromName", n.get_string_value) },
+            "fromName" => ->(n) { @backing_store.set("fromName", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigInputFromName.create_from_discriminator_value(pn) })) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SesConfigInputKind)) },
             "region" => ->(n) { @backing_store.set("region", n.get_string_value) },
             "secretAccessKey" => ->(n) { @backing_store.set("secretAccessKey", n.get_string_value) }
@@ -122,10 +122,10 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("accessKeyId", @backing_store.get("accessKeyId"))
-          writer.write_string_value("configurationSet", @backing_store.get("configurationSet"))
-          writer.write_string_value("endpoint", @backing_store.get("endpoint"))
+          writer.write_object_value("configurationSet", @backing_store.get("configurationSet"))
+          writer.write_object_value("endpoint", @backing_store.get("endpoint"))
           writer.write_string_value("from", @backing_store.get("from"))
-          writer.write_string_value("fromName", @backing_store.get("fromName"))
+          writer.write_object_value("fromName", @backing_store.get("fromName"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_string_value("region", @backing_store.get("region"))
           writer.write_string_value("secretAccessKey", @backing_store.get("secretAccessKey"))

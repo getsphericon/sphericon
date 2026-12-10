@@ -14,8 +14,8 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ..models.preset_list import PresetList
     from ..models.problem_details import ProblemDetails
-    from .presets_get_response import PresetsGetResponse
 
 class PresetsRequestBuilder(BaseRequestBuilder):
     """
@@ -30,11 +30,11 @@ class PresetsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/presets", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[PresetsGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[PresetList]:
         """
         List the Presets the Instance offers, with the params schema of each
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[PresetsGetResponse]
+        Returns: Optional[PresetList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -46,9 +46,9 @@ class PresetsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .presets_get_response import PresetsGetResponse
+        from ..models.preset_list import PresetList
 
-        return await self.request_adapter.send_async(request_info, PresetsGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, PresetList, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

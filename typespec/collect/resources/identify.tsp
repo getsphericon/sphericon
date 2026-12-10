@@ -17,17 +17,14 @@ model CollectIdentifyInput {
   /** Phone number — an alias key, stored in E.164. A number without a country code is read with
    * the `country` trait or the country of the contact the other keys find; one that does not
    * parse is refused */
-  @maxLength(32)
-  phone?: string | null;
+  phone?: IdentifyPhone | null;
 
-  @maxLength(255)
-  subjectId?: string | null;
+  subjectId?: IdentifySubjectId | null;
 
   /** An identity token: a JWT the site's server signs with HS256 under the workspace's identity
    * secret, naming the signed-in person's keys (`sub` for the subjectId, `email`, `phone`) and an
    * `exp` at most a day ahead. A token that does not verify refuses the call with 422. A key sent beside it must be the token's */
-  @maxLength(4096)
-  identityToken?: string | null;
+  identityToken?: IdentityToken | null;
 
   /** Attributes of the contact; a trait named after a core attribute (`firstName`, `timeZone`,
    * `country`, `locale`, `birthday`, `city`, `avatar`) writes it, and an invalid value of one is
@@ -47,13 +44,30 @@ model CollectIdentifyInput {
 /** The browser's own settings, sent by the tracker with an identify */
 model CollectIdentifyContext {
   /** The browser's IANA time zone */
-  @maxLength(64)
-  timeZone?: string | null;
+  timeZone?: BrowserTimeZone | null;
 
   /** The browser's language, a BCP 47 tag */
-  @maxLength(35)
-  locale?: string | null;
+  locale?: BrowserLocale | null;
 }
+
+// A bound of a value that may be null sits on a scalar of its own: OpenAPI 3.2 writes a bound on the
+// property beside its anyOf with null, where the server's decoder does not apply it (ADR 0222).
+
+@maxLength(32)
+scalar IdentifyPhone extends string;
+
+@maxLength(255)
+scalar IdentifySubjectId extends string;
+
+/** An identity token, a JWT the site's server signs; its length caps only what the server reads */
+@maxLength(4096)
+scalar IdentityToken extends string;
+
+@maxLength(64)
+scalar BrowserTimeZone extends string;
+
+@maxLength(35)
+scalar BrowserLocale extends string;
 
 model CollectOkResponse {
   ok: true;

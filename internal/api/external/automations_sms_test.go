@@ -29,22 +29,22 @@ func TestExternalAnSMSStepIsPublishedAndKeepsItsIntegrationInUse(t *testing.T) {
 			Text:          "Your cart is waiting, {{ first_name }}",
 			IntegrationId: externalapi.NewOptNilEntityId(externalapi.EntityId(twilio)),
 		}),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	types := stepTypes(a.Draft.Value.Steps.Steps)
+	types := stepTypes(a.Response.Draft.Value.Steps.Steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.SmsStepAutomationStepSum}, types)
-	read := a.Draft.Value.Steps.Steps[0].OneOf
+	read := a.Response.Draft.Value.Steps.Steps[0].OneOf
 	step := read.SmsStep
 	assert.Equal(t, "Your cart is waiting, {{ first_name }}", step.Text)
 	assert.Equal(t, externalapi.EntityId(twilio), step.IntegrationId.Value)
 	assert.True(t, step.LinkTracking, "links are tracked unless the step turns it off")
 
-	_, err = c.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(a.ID)))}, externalapi.AutomationsPublishParams{ID: a.ID})
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: a.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(a.Response.ID)))})
 	require.NoError(t, err)
 
 	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: externalapi.EntityId(twilio)})
 	users := usersOfRefusal(t, err)
-	cart := lo.Map(automationUsers(users, int64(a.ID)), func(u externalapi.UsedBy, _ int) string { return u.Name })
+	cart := lo.Map(automationUsers(users, int64(a.Response.ID)), func(u externalapi.UsedBy, _ int) string { return u.Name })
 	assert.Equal(t, []string{"Cart reminder"}, cart, "the live SMS step sends through it")
 }
 
@@ -61,9 +61,9 @@ func TestExternalAnSMSStepWithNoTextIsRefusedAtPublish(t *testing.T) {
 		Steps: testhelper.ExternalPathEdit(externalapi.SmsStepInput{
 			Text: "  ", IntegrationId: externalapi.NewOptNilEntityId(externalapi.EntityId(twilio)),
 		}),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	_, err = c.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: a.Revision}, externalapi.AutomationsPublishParams{ID: a.ID})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: a.Response.ID, IfMatch: testhelper.ETag(int64(a.Response.Revision))})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }

@@ -58,7 +58,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "expiresAt" => ->(n) { @backing_store.set("expiresAt", n.get_string_value) },
+            "expiresAt" => ->(n) { @backing_store.set("expiresAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "scopes" => ->(n) { @backing_store.set("scopes", n.get_collection_of_enum_values(Sphericon::Generated::Models::ApiTokenScope)) }
           }
@@ -70,7 +70,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("expiresAt", @backing_store.get("expiresAt"))
+          writer.write_object_value("expiresAt", @backing_store.get("expiresAt"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_collection_of_enum_values("scopes", @backing_store.get("scopes"))
         end

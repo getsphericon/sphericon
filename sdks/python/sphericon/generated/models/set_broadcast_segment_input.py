@@ -8,13 +8,11 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class SetBroadcastSegmentInput(BackedModel, Parsable):
     """
-    Request body for setting a broadcast's Segment
+    Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # The broadcast's `revision` the change was made on (ADR 0119): the one it was read with
-    revision: Optional[int] = None
     # The Segment to send to
     segment_id: Optional[str] = None
     
@@ -35,7 +33,6 @@ class SetBroadcastSegmentInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         fields: dict[str, Callable[[Any], None]] = {
-            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
         }
         return fields
@@ -48,7 +45,6 @@ class SetBroadcastSegmentInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_int_value("revision", self.revision)
         writer.write_str_value("segmentId", self.segment_id)
     
 

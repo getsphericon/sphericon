@@ -40,6 +40,10 @@ const (
 	// KindUnlicensed is a capability of the Enterprise Edition that the Instance's License does not
 	// include (ADR 0014): the Audit log without the `audit` feature.
 	KindUnlicensed
+	// KindUnprocessable is a request that is well formed and still cannot be taken as it stands:
+	// an Idempotency-Key kept for another request (CodeIdempotencyKeyReused, ADR 0222). It is the
+	// only 422 of the external API.
+	KindUnprocessable
 )
 
 // RefusalError is a sentinel domain error that carries its kind and the text to show a user.
@@ -109,7 +113,7 @@ func RefuseField(field, text string, key i18n.ID) *RefusalError {
 // ConflictField is Conflict for a subject whose state refuses one request field, named by its json
 // name: the answer lists the message under that field (an address another Contact already has).
 func ConflictField(field, text string, key i18n.ID) *RefusalError {
-	return &RefusalError{kind: KindConflict, field: field, text: text, key: key}
+	return &RefusalError{kind: KindConflict, code: CodeAlreadyExists, field: field, text: text, key: key}
 }
 
 // NotFound makes the sentinel for a subject that does not exist in this Workspace (KindNotFound).
@@ -143,6 +147,12 @@ func InvalidReference(text string, key i18n.ID) *RefusalError {
 // (KindIncomplete).
 func Incomplete(text string, key i18n.ID) *RefusalError {
 	return &RefusalError{kind: KindIncomplete, text: text, key: key}
+}
+
+// Unprocessable makes the sentinel for a request the server understands and will not take as it
+// stands (KindUnprocessable).
+func Unprocessable(text string, key i18n.ID) *RefusalError {
+	return &RefusalError{kind: KindUnprocessable, text: text, key: key}
 }
 
 // Unlicensed makes the sentinel for a capability the Instance's License does not include

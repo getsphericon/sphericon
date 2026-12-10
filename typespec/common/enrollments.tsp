@@ -100,6 +100,17 @@ model KeptResponse {
 }
 
 /** One Contact's progress through an Automation. Erased with the Contact. */
+@example(#{
+  id: "enr_01HZXA2B3C4D5E6F7G8H9J0K1M",
+  automationId: "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
+  contactId: "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
+  status: EnrollmentStatus.active,
+  ordinal: 1,
+  awaited: #[],
+  http: #[],
+  createdAt: "2026-03-14T09:30:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+})
 model EnrollmentResource {
   /** Unique identifier */
   id: EntityId;
@@ -211,3 +222,13 @@ model SkippedEntryResource {
   /** When the entry was skipped */
   createdAt: Timestamp;
 }
+
+/** A skipped entry as the API shows it: a contact refused because it was enrolled once before */
+const skippedEntryExample: SkippedEntryResource = #{
+  id: "skp_01HZXA3C4D5E6F7G8H9J0K1M2N",
+  automationId: "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
+  contactId: "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
+  reason: SkippedEntryReason.once,
+  occurredAt: "2026-03-14T09:30:00Z",
+  createdAt: "2026-03-14T09:30:01Z",
+};

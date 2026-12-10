@@ -28,12 +28,12 @@ class WebhooksRequestBuilderGetRequestConfiguration extends BaseRequestConfigura
 
     /**
      * Instantiates a new WebhooksRequestBuilderGetQueryParameters.
-     * @param int|null $page Page number (1-based)
-     * @param int|null $pageSize Page size
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
      * @return WebhooksRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?int $page = null, ?int $pageSize = null): WebhooksRequestBuilderGetQueryParameters {
-        return new WebhooksRequestBuilderGetQueryParameters($page, $pageSize);
+    public static function createQueryParameters(?string $cursor = null, ?int $limit = null): WebhooksRequestBuilderGetQueryParameters {
+        return new WebhooksRequestBuilderGetQueryParameters($cursor, $limit);
     }
 
 }

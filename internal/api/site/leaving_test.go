@@ -63,7 +63,7 @@ func TestLeavingAsTheOnlyOwnerIsRefusedAndNothingIsRemoved(t *testing.T) {
 
 	err := john.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: fixtures.AcmeID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, refused.Errors.Value["workspace"][0], "another member an owner")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors)["/workspace"][0], "another member an owner")
 
 	workspaces := workspaceIDs(t, john)
 	assert.Equal(t, []siteapi.EntityId{fixtures.AcmeID}, workspaces)

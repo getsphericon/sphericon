@@ -85,11 +85,11 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the credential property value. What the actor acted with; null for the system, a staff member and work the server does for a User
-     * @return AuditEntryResource_credential|null
+     * @return AuditCredential|null
     */
-    public function getCredential(): ?AuditEntryResource_credential {
+    public function getCredential(): ?AuditCredential {
         $val = $this->getBackingStore()->get('credential');
-        if (is_null($val) || $val instanceof AuditEntryResource_credential) {
+        if (is_null($val) || $val instanceof AuditCredential) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'credential'");
@@ -97,11 +97,11 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the diff property value. Before/after of the changed fields; secrets appear as changed only
-     * @return AuditEntryResource_diff|null
+     * @return JsonObject|null
     */
-    public function getDiff(): ?AuditEntryResource_diff {
+    public function getDiff(): ?JsonObject {
         $val = $this->getBackingStore()->get('diff');
-        if (is_null($val) || $val instanceof AuditEntryResource_diff) {
+        if (is_null($val) || $val instanceof JsonObject) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'diff'");
@@ -116,14 +116,14 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'action' => fn(ParseNode $n) => $o->setAction($n->getEnumValue(AuditAction::class)),
             'actor' => fn(ParseNode $n) => $o->setActor($n->getObjectValue([AuditActor::class, 'createFromDiscriminatorValue'])),
-            'credential' => fn(ParseNode $n) => $o->setCredential($n->getObjectValue([AuditEntryResource_credential::class, 'createFromDiscriminatorValue'])),
-            'diff' => fn(ParseNode $n) => $o->setDiff($n->getObjectValue([AuditEntryResource_diff::class, 'createFromDiscriminatorValue'])),
+            'credential' => fn(ParseNode $n) => $o->setCredential($n->getObjectValue([AuditCredential::class, 'createFromDiscriminatorValue'])),
+            'diff' => fn(ParseNode $n) => $o->setDiff($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'ip' => fn(ParseNode $n) => $o->setIp($n->getStringValue()),
+            'ip' => fn(ParseNode $n) => $o->setIp($n->getObjectValue([AuditEntryResource_ip::class, 'createFromDiscriminatorValue'])),
             'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getDateTimeValue()),
-            'requestId' => fn(ParseNode $n) => $o->setRequestId($n->getStringValue()),
+            'requestId' => fn(ParseNode $n) => $o->setRequestId($n->getObjectValue([AuditEntryResource_requestId::class, 'createFromDiscriminatorValue'])),
             'target' => fn(ParseNode $n) => $o->setTarget($n->getObjectValue([AuditTarget::class, 'createFromDiscriminatorValue'])),
-            'userAgent' => fn(ParseNode $n) => $o->setUserAgent($n->getStringValue()),
+            'userAgent' => fn(ParseNode $n) => $o->setUserAgent($n->getObjectValue([AuditEntryResource_userAgent::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -141,11 +141,11 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the ip property value. Client address of the change
-     * @return string|null
+     * @return AuditEntryResource_ip|null
     */
-    public function getIp(): ?string {
+    public function getIp(): ?AuditEntryResource_ip {
         $val = $this->getBackingStore()->get('ip');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditEntryResource_ip) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'ip'");
@@ -165,11 +165,11 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the requestId property value. Request id of the change
-     * @return string|null
+     * @return AuditEntryResource_requestId|null
     */
-    public function getRequestId(): ?string {
+    public function getRequestId(): ?AuditEntryResource_requestId {
         $val = $this->getBackingStore()->get('requestId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditEntryResource_requestId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'requestId'");
@@ -189,11 +189,11 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the userAgent property value. Client user agent of the change
-     * @return string|null
+     * @return AuditEntryResource_userAgent|null
     */
-    public function getUserAgent(): ?string {
+    public function getUserAgent(): ?AuditEntryResource_userAgent {
         $val = $this->getBackingStore()->get('userAgent');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditEntryResource_userAgent) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'userAgent'");
@@ -209,11 +209,11 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('credential', $this->getCredential());
         $writer->writeObjectValue('diff', $this->getDiff());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('ip', $this->getIp());
+        $writer->writeObjectValue('ip', $this->getIp());
         $writer->writeDateTimeValue('occurredAt', $this->getOccurredAt());
-        $writer->writeStringValue('requestId', $this->getRequestId());
+        $writer->writeObjectValue('requestId', $this->getRequestId());
         $writer->writeObjectValue('target', $this->getTarget());
-        $writer->writeStringValue('userAgent', $this->getUserAgent());
+        $writer->writeObjectValue('userAgent', $this->getUserAgent());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -251,17 +251,17 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the credential property value. What the actor acted with; null for the system, a staff member and work the server does for a User
-     * @param AuditEntryResource_credential|null $value Value to set for the credential property.
+     * @param AuditCredential|null $value Value to set for the credential property.
     */
-    public function setCredential(?AuditEntryResource_credential $value): void {
+    public function setCredential(?AuditCredential $value): void {
         $this->getBackingStore()->set('credential', $value);
     }
 
     /**
      * Sets the diff property value. Before/after of the changed fields; secrets appear as changed only
-     * @param AuditEntryResource_diff|null $value Value to set for the diff property.
+     * @param JsonObject|null $value Value to set for the diff property.
     */
-    public function setDiff(?AuditEntryResource_diff $value): void {
+    public function setDiff(?JsonObject $value): void {
         $this->getBackingStore()->set('diff', $value);
     }
 
@@ -275,9 +275,9 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the ip property value. Client address of the change
-     * @param string|null $value Value to set for the ip property.
+     * @param AuditEntryResource_ip|null $value Value to set for the ip property.
     */
-    public function setIp(?string $value): void {
+    public function setIp(?AuditEntryResource_ip $value): void {
         $this->getBackingStore()->set('ip', $value);
     }
 
@@ -291,9 +291,9 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the requestId property value. Request id of the change
-     * @param string|null $value Value to set for the requestId property.
+     * @param AuditEntryResource_requestId|null $value Value to set for the requestId property.
     */
-    public function setRequestId(?string $value): void {
+    public function setRequestId(?AuditEntryResource_requestId $value): void {
         $this->getBackingStore()->set('requestId', $value);
     }
 
@@ -307,9 +307,9 @@ class AuditEntryResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the userAgent property value. Client user agent of the change
-     * @param string|null $value Value to set for the userAgent property.
+     * @param AuditEntryResource_userAgent|null $value Value to set for the userAgent property.
     */
-    public function setUserAgent(?string $value): void {
+    public function setUserAgent(?AuditEntryResource_userAgent $value): void {
         $this->getBackingStore()->set('userAgent', $value);
     }
 

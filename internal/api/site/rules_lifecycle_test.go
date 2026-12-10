@@ -65,9 +65,9 @@ func TestSiteRulesRefuseTooManyActionsAndAnOversizedCondition(t *testing.T) {
 		actions[i] = tagAction(siteapi.RuleActionTypeApplyTag, "t"+strconv.Itoa(i))
 	}
 
-	_, tooMany := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptString("big"), TriggerEvents: []string{"a"}, Actions: actions},
+	_, tooMany := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptName("big"), TriggerEvents: []string{"a"}, Actions: actions},
 		siteapi.SiteRulesCreateParams{WorkspaceId: ws})
-	refused := testhelper.SiteRefusal(t, tooMany, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, tooMany, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "at most 20 Actions")
 
 	leaf := `{"kind":"tag","name":"vip","operator":"has"}`
@@ -78,9 +78,9 @@ func TestSiteRulesRefuseTooManyActionsAndAnOversizedCondition(t *testing.T) {
 	}
 	body.WriteString(leaf + `]}`)
 	_, bigCondition := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptString("wide"), TriggerEvents: []string{"a"},
+		Name: siteapi.NewOptName("wide"), TriggerEvents: []string{"a"},
 		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, body.String())),
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: ws})
-	refusedCondition := testhelper.SiteRefusal(t, bigCondition, http.StatusUnprocessableEntity)
+	refusedCondition := testhelper.SiteRefusal(t, bigCondition, http.StatusBadRequest)
 	assert.Contains(t, refusedCondition.Detail.Or(""), "Condition")
 }

@@ -39,11 +39,11 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the accessKeyIdLast4 property value. Last 4 chars of the access key id, for recognition
-     * @return string|null
+     * @return SesConfig_accessKeyIdLast4|null
     */
-    public function getAccessKeyIdLast4(): ?string {
+    public function getAccessKeyIdLast4(): ?SesConfig_accessKeyIdLast4 {
         $val = $this->getBackingStore()->get('accessKeyIdLast4');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SesConfig_accessKeyIdLast4) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'accessKeyIdLast4'");
@@ -72,11 +72,11 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the configurationSet property value. The SES configuration set every send names; empty when sends go through the account's default pool
-     * @return string|null
+     * @return SesConfigurationSetName|null
     */
-    public function getConfigurationSet(): ?string {
+    public function getConfigurationSet(): ?SesConfigurationSetName {
         $val = $this->getBackingStore()->get('configurationSet');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SesConfigurationSetName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'configurationSet'");
@@ -96,11 +96,11 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the endpoint property value. Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
-     * @return string|null
+     * @return SesConfig_endpoint|null
     */
-    public function getEndpoint(): ?string {
+    public function getEndpoint(): ?SesConfig_endpoint {
         $val = $this->getBackingStore()->get('endpoint');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SesConfig_endpoint) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'endpoint'");
@@ -113,12 +113,12 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'accessKeyIdLast4' => fn(ParseNode $n) => $o->setAccessKeyIdLast4($n->getStringValue()),
-            'configurationSet' => fn(ParseNode $n) => $o->setConfigurationSet($n->getStringValue()),
+            'accessKeyIdLast4' => fn(ParseNode $n) => $o->setAccessKeyIdLast4($n->getObjectValue([SesConfig_accessKeyIdLast4::class, 'createFromDiscriminatorValue'])),
+            'configurationSet' => fn(ParseNode $n) => $o->setConfigurationSet($n->getObjectValue([SesConfigurationSetName::class, 'createFromDiscriminatorValue'])),
             'configurationSetMissing' => fn(ParseNode $n) => $o->setConfigurationSetMissing($n->getBooleanValue()),
-            'endpoint' => fn(ParseNode $n) => $o->setEndpoint($n->getStringValue()),
+            'endpoint' => fn(ParseNode $n) => $o->setEndpoint($n->getObjectValue([SesConfig_endpoint::class, 'createFromDiscriminatorValue'])),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
-            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getStringValue()),
+            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([SesConfig_fromName::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SesConfig_kind::class)),
             'region' => fn(ParseNode $n) => $o->setRegion($n->getStringValue()),
         ];
@@ -138,11 +138,11 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the fromName property value. The fromName property
-     * @return string|null
+     * @return SesConfig_fromName|null
     */
-    public function getFromName(): ?string {
+    public function getFromName(): ?SesConfig_fromName {
         $val = $this->getBackingStore()->get('fromName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SesConfig_fromName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'fromName'");
@@ -177,12 +177,12 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('accessKeyIdLast4', $this->getAccessKeyIdLast4());
-        $writer->writeStringValue('configurationSet', $this->getConfigurationSet());
+        $writer->writeObjectValue('accessKeyIdLast4', $this->getAccessKeyIdLast4());
+        $writer->writeObjectValue('configurationSet', $this->getConfigurationSet());
         $writer->writeBooleanValue('configurationSetMissing', $this->getConfigurationSetMissing());
-        $writer->writeStringValue('endpoint', $this->getEndpoint());
+        $writer->writeObjectValue('endpoint', $this->getEndpoint());
         $writer->writeStringValue('from', $this->getFrom());
-        $writer->writeStringValue('fromName', $this->getFromName());
+        $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeStringValue('region', $this->getRegion());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -190,9 +190,9 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the accessKeyIdLast4 property value. Last 4 chars of the access key id, for recognition
-     * @param string|null $value Value to set for the accessKeyIdLast4 property.
+     * @param SesConfig_accessKeyIdLast4|null $value Value to set for the accessKeyIdLast4 property.
     */
-    public function setAccessKeyIdLast4(?string $value): void {
+    public function setAccessKeyIdLast4(?SesConfig_accessKeyIdLast4 $value): void {
         $this->getBackingStore()->set('accessKeyIdLast4', $value);
     }
 
@@ -214,9 +214,9 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the configurationSet property value. The SES configuration set every send names; empty when sends go through the account's default pool
-     * @param string|null $value Value to set for the configurationSet property.
+     * @param SesConfigurationSetName|null $value Value to set for the configurationSet property.
     */
-    public function setConfigurationSet(?string $value): void {
+    public function setConfigurationSet(?SesConfigurationSetName $value): void {
         $this->getBackingStore()->set('configurationSet', $value);
     }
 
@@ -230,9 +230,9 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the endpoint property value. Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
-     * @param string|null $value Value to set for the endpoint property.
+     * @param SesConfig_endpoint|null $value Value to set for the endpoint property.
     */
-    public function setEndpoint(?string $value): void {
+    public function setEndpoint(?SesConfig_endpoint $value): void {
         $this->getBackingStore()->set('endpoint', $value);
     }
 
@@ -246,9 +246,9 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the fromName property value. The fromName property
-     * @param string|null $value Value to set for the fromName property.
+     * @param SesConfig_fromName|null $value Value to set for the fromName property.
     */
-    public function setFromName(?string $value): void {
+    public function setFromName(?SesConfig_fromName $value): void {
         $this->getBackingStore()->set('fromName', $value);
     }
 

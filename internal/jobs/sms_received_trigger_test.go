@@ -26,7 +26,7 @@ func TestAnAutomationTriggeredByATextEnrollsItsSender(t *testing.T) {
 	sms := env.AcmeTwilio(t)
 	res, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString("+14155550188"),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	texter := res
 
@@ -37,11 +37,11 @@ func TestAnAutomationTriggeredByATextEnrollsItsSender(t *testing.T) {
 	onlyEnvelope(t, env, systemevent.SmsReceived)
 	triggers := triggersOn(t, env, systemevent.SmsReceived)
 	triggered := triggerContacts(triggers)
-	require.Equal(t, []int64{int64(texter.ID)}, triggered)
+	require.Equal(t, []int64{int64(texter.Response.ID)}, triggered)
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
 
 	run, err := env.DB.AutomationRun.Query().
-		Where(automationrun.AutomationID(fixtures.AutomationOnSmsReceivedID), automationrun.ContactID(int64(texter.ID))).
+		Where(automationrun.AutomationID(fixtures.AutomationOnSmsReceivedID), automationrun.ContactID(int64(texter.Response.ID))).
 		Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, systemevent.SmsReceived, *run.EventAction)

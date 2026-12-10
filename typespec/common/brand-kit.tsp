@@ -7,6 +7,21 @@ namespace Sphericon;
  * its colors, fonts and button style.
  * Its values are copied into a message when the message is authored, so saving it never changes a
  * message already written. A Workspace that has not saved one has the defaults and `saved` false. */
+@example(#{
+  saved: true,
+  accentColor: "#2563eb",
+  textColor: "#18181b",
+  backgroundColor: "#f4f4f5",
+  headingFont: "Georgia, serif",
+  bodyFont: "Arial, Helvetica, sans-serif",
+  logoUrl: "https://example.com/logo.png",
+  websiteUrl: "https://example.com",
+  buttonTextColor: "#ffffff",
+  buttonRadius: 6,
+  footerText: "Acme, 1 Main Street, Springfield",
+  updatedAt: "2026-03-14T09:30:00Z",
+  revision: 2,
+})
 model BrandKitResource {
   /** False until the Brand kit is first saved; the values are then the defaults */
   saved: boolean;

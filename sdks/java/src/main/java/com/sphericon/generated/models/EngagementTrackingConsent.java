@@ -94,7 +94,7 @@ public class EngagementTrackingConsent implements AdditionalDataHolder, BackedMo
         deserializerMap.put("effective", (n) -> { this.setEffective(n.getEnumValue(EngagementTrackingDecision::forValue)); });
         deserializerMap.put("provenance", (n) -> { this.setProvenance(n.getEnumValue(EngagementTrackingProvenance::forValue)); });
         deserializerMap.put("state", (n) -> { this.setState(n.getEnumValue(EngagementTrackingReading::forValue)); });
-        deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getStringValue()); });
+        deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -115,10 +115,10 @@ public class EngagementTrackingConsent implements AdditionalDataHolder, BackedMo
     }
     /**
      * Gets the updatedAt property value. When the consent last changed; null while none is recorded
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getUpdatedAt() {
+    public Timestamp getUpdatedAt() {
         return this.backingStore.get("updatedAt");
     }
     /**
@@ -132,7 +132,7 @@ public class EngagementTrackingConsent implements AdditionalDataHolder, BackedMo
         writer.writeEnumValue("effective", this.getEffective());
         writer.writeEnumValue("provenance", this.getProvenance());
         writer.writeEnumValue("state", this.getState());
-        writer.writeStringValue("updatedAt", this.getUpdatedAt());
+        writer.writeObjectValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -189,7 +189,7 @@ public class EngagementTrackingConsent implements AdditionalDataHolder, BackedMo
      * Sets the updatedAt property value. When the consent last changed; null while none is recorded
      * @param value Value to set for the updatedAt property.
      */
-    public void setUpdatedAt(@jakarta.annotation.Nullable final String value) {
+    public void setUpdatedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("updatedAt", value);
     }
 }

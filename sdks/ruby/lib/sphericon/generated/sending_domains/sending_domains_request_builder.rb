@@ -4,7 +4,6 @@ require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./item/sending_domains_item_request_builder"
 require_relative "./rates/rates_request_builder"
-require_relative "./sending_domains"
 
 module Sphericon
   module Generated
@@ -32,17 +31,17 @@ module Sphericon
         # @param request_adapter The request adapter to use to execute the requests.
         # @return a void
         def initialize(path_parameters, request_adapter)
-          super(path_parameters, request_adapter, "{+baseurl}/sending-domains{?page,pageSize}")
+          super(path_parameters, request_adapter, "{+baseurl}/sending-domains{?cursor,limit}")
         end
 
         # List resources with pagination
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-        # @return a Fiber of sending_domains_get_response
+        # @return a Fiber of sending_domain_list
         def get(request_configuration = nil)
           request_info = to_get_request_information(request_configuration)
           error_mapping = {}
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::SendingDomains::SendingDomainsGetResponse.create_from_discriminator_value(pn) }, error_mapping)
+          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::SendingDomainList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
         # Create a resource
@@ -106,25 +105,11 @@ module Sphericon
 
         # List resources with pagination
         class SendingDomainsRequestBuilderGetQueryParameters
-          # Page number (1-based)
-          attr_accessor :page
+          # The `nextCursor` of the page before, opaque; absent for the first page
+          attr_accessor :cursor
 
-          # Page size
-          attr_accessor :page_size
-
-          # Maps the query parameters names to their encoded names for the URI template parsing.
-          # @param original_name The original query parameter name in the class.
-          # @return a string
-          def get_query_parameter(original_name)
-            raise StandardError, "original_name cannot be null" if original_name.nil?
-
-            case original_name
-            when "page_size"
-              "pageSize"
-            else
-              original_name
-            end
-          end
+          # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+          attr_accessor :limit
         end
       end
     end

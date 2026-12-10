@@ -8,6 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
+use Sphericon\Generated\Models\ApiTokenInfo;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -30,6 +31,7 @@ class TokensItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * Revoke and delete an API token of the Workspace by id
      * @param TokensItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<void|null>
      * @throws Exception
@@ -43,6 +45,21 @@ class TokensItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret
+     * @param TokensItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return Promise<ApiTokenInfo|null>
+     * @throws Exception
+    */
+    public function get(?TokensItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toGetRequestInformation($requestConfiguration);
+        $errorMappings = [
+                'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+        ];
+        return $this->requestAdapter->sendAsync($requestInfo, [ApiTokenInfo::class, 'createFromDiscriminatorValue'], $errorMappings);
+    }
+
+    /**
+     * Revoke and delete an API token of the Workspace by id
      * @param TokensItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -56,6 +73,24 @@ class TokensItemRequestBuilder extends BaseRequestBuilder
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/problem+json");
+        return $requestInfo;
+    }
+
+    /**
+     * Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret
+     * @param TokensItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return RequestInformation
+    */
+    public function toGetRequestInformation(?TokensItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
+        $requestInfo = new RequestInformation();
+        $requestInfo->urlTemplate = $this->urlTemplate;
+        $requestInfo->pathParameters = $this->pathParameters;
+        $requestInfo->httpMethod = HttpMethod::GET;
+        if ($requestConfiguration !== null) {
+            $requestInfo->addHeaders($requestConfiguration->headers);
+            $requestInfo->addRequestOptions(...$requestConfiguration->options);
+        }
+        $requestInfo->tryAddHeader('Accept', "application/json");
         return $requestInfo;
     }
 

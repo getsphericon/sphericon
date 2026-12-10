@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * The surface that asked for the send a Captured message belongs to
+ * The surface that asked for the send
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum CapturedMessageSurface implements ValuedEnum {

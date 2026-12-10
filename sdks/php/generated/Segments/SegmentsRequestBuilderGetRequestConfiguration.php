@@ -29,12 +29,12 @@ class SegmentsRequestBuilderGetRequestConfiguration extends BaseRequestConfigura
     /**
      * Instantiates a new SegmentsRequestBuilderGetQueryParameters.
      * @param bool|null $archived true lists the archived resources instead of the kept ones; the default hides them
-     * @param int|null $page Page number (1-based)
-     * @param int|null $pageSize Page size
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
      * @return SegmentsRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?bool $archived = null, ?int $page = null, ?int $pageSize = null): SegmentsRequestBuilderGetQueryParameters {
-        return new SegmentsRequestBuilderGetQueryParameters($archived, $page, $pageSize);
+    public static function createQueryParameters(?bool $archived = null, ?string $cursor = null, ?int $limit = null): SegmentsRequestBuilderGetQueryParameters {
+        return new SegmentsRequestBuilderGetQueryParameters($archived, $cursor, $limit);
     }
 
 }

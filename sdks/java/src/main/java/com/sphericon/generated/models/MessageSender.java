@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * What sends the message a message&apos;s System event is about
+ * Whether a Broadcast or an Automation sent it
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum MessageSender implements ValuedEnum {

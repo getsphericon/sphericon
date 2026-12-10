@@ -131,7 +131,7 @@ test('shows a refused host on the field and keeps the modal open', async () => {
   serveTrackingDomains([])
   worker.use(
     handleSiteTrackingDomainsSet(() =>
-      problem(422, { title: 'Unprocessable', errors: { host: ['Use a host below your domain'] } }),
+      problem(400, { title: 'Unprocessable', errors: { host: ['Use a host below your domain'] } }),
     ),
   )
 
@@ -156,7 +156,7 @@ test('a blank host is refused on the field without asking the API', async () => 
   worker.use(
     handleSiteTrackingDomainsSet(() => {
       asked = true
-      return problem(422, { title: 'Unprocessable', errors: { host: ['not a valid host'] } })
+      return problem(400, { title: 'Unprocessable', errors: { host: ['not a valid host'] } })
     }),
   )
 

@@ -10,6 +10,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.automations.item.enrollments.item.WithEnrollmentItemRequestBuilder;
+import com.sphericon.generated.models.EnrollmentList;
 import com.sphericon.generated.models.EnrollmentStatus;
 import com.sphericon.generated.models.ProblemDetails;
 import java.util.Collection;
@@ -23,7 +24,7 @@ import java.util.Objects;
 public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.automations.item.enrollments.item collection
-     * @param enrollmentId Unique identifier of the item
+     * @param enrollmentId The id of the Enrollment to read
      * @return a {@link WithEnrollmentItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
@@ -39,7 +40,7 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public EnrollmentsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?page,pageSize,status}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}", pathParameters);
     }
     /**
      * Instantiates a new {@link EnrollmentsRequestBuilder} and sets the default values.
@@ -47,29 +48,29 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public EnrollmentsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?page,pageSize,status}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}", rawUrl);
     }
     /**
      * List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.
-     * @return a {@link EnrollmentsGetResponse}
+     * @return a {@link EnrollmentList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public EnrollmentsGetResponse get() {
+    public EnrollmentList get() {
         return get(null);
     }
     /**
      * List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link EnrollmentsGetResponse}
+     * @return a {@link EnrollmentList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public EnrollmentsGetResponse get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public EnrollmentList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, EnrollmentsGetResponse::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, EnrollmentList::createFromDiscriminatorValue);
     }
     /**
      * List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.
@@ -107,15 +108,15 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * Page number (1-based)
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public Integer page;
+        public String cursor;
         /**
-         * Page size
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Only Enrollments in this status
          */
@@ -129,8 +130,8 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
             allQueryParams.put("status", status);
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             return allQueryParams;
         }
     }

@@ -2,8 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
-require_relative "../sending_domains"
-require_relative "./rates"
 
 module Sphericon
   module Generated
@@ -21,12 +19,12 @@ module Sphericon
 
           # Complaint and bounce rates per sending domain over a trailing window
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-          # @return a Fiber of rates_get_response
+          # @return a Fiber of sending_domain_rates_list
           def get(request_configuration = nil)
             request_info = to_get_request_information(request_configuration)
             error_mapping = {}
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-            @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::SendingDomains::Rates::RatesGetResponse.create_from_discriminator_value(pn) }, error_mapping)
+            @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::SendingDomainRatesList.create_from_discriminator_value(pn) }, error_mapping)
           end
 
           # Complaint and bounce rates per sending domain over a trailing window

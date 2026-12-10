@@ -52,7 +52,7 @@ func TestSiteUserUpdateMeRejectsBlankName(t *testing.T) {
 
 	_, err := c.SiteUserUpdateMe(t.Context(),
 		&siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("   ")})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // The User time zone (ADR 0068) is set and cleared through the profile, and a change of the name
@@ -89,7 +89,7 @@ func TestSiteUserUpdateMeRejectsUnknownTimezone(t *testing.T) {
 
 	_, err := c.SiteUserUpdateMe(t.Context(),
 		&siteapi.SiteUpdateMeInput{Timezone: siteapi.NewOptNilTimeZoneName("Mars/Olympus")})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // The Regional format is set, stored in its canonical spelling and cleared through the profile, and
@@ -128,7 +128,7 @@ func TestSiteUserUpdateMeRejectsMalformedRegionalFormat(t *testing.T) {
 	for _, tag := range []string{"xx-??", "not a tag", "   "} {
 		t.Run(tag, func(t *testing.T) {
 			_, err := c.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{RegionalFormat: siteapi.NewOptNilRegionalFormat(siteapi.RegionalFormat(tag))})
-			testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		})
 	}
 	me, err := c.SiteUserGetMe(ctx)

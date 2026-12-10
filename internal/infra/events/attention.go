@@ -3,7 +3,6 @@ package events
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"time"
 )
@@ -42,15 +41,5 @@ func (e *AttentionChange) EventID() string {
 	return hex.EncodeToString(sum[:])
 }
 
-func (e *AttentionChange) webhookData() (json.RawMessage, error) {
-	type object struct {
-		Type AttentionObjectType `json:"type"`
-		ID   string              `json:"id"`
-	}
-	return json.Marshal(struct {
-		Kind       AttentionKind `json:"kind"`
-		Object     object        `json:"object"`
-		StartedAt  time.Time     `json:"startedAt"`
-		ResolvedAt *time.Time    `json:"resolvedAt,omitempty"`
-	}{Kind: e.Kind, Object: object{Type: e.ObjectType, ID: e.ObjectID}, StartedAt: e.StartedAt, ResolvedAt: e.ResolvedAt})
-}
+// webhookOptIn marks the change as an event an endpoint receives only when its filter names it.
+func (*AttentionChange) webhookOptIn() {}

@@ -67,6 +67,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
+	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
@@ -496,6 +497,7 @@ var infraPackage = do.Package(
 			Users:                   do.MustInvoke[*users.Module](i),
 			SecondFactor:            do.MustInvoke[*secondfactors.Module](i),
 			Passkeys:                do.MustInvoke[*passkeys.Module](i),
+			Idempotency:             do.MustInvoke[*idempotencykeys.Module](i),
 			Orders:                  do.MustInvoke[*orderrecording.UseCase](i),
 			ContactImports:          do.MustInvoke[*contactimports.Module](i),
 			CapturedMessages:        do.MustInvoke[*capturedmessages.Module](i),
@@ -784,6 +786,10 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*apitokens.Module, error) {
 		return apitokens.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*oauthclients.Module](i),
 			do.MustInvoke[*config.Config](i).BootstrapToken, do.MustInvoke[Clock](i)), nil
+	}),
+	// The Idempotency-Keys of the external API (ADR 0222).
+	do.Lazy(func(i do.Injector) (*idempotencykeys.Module, error) {
+		return idempotencykeys.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Sign-in providers the Instance enabled (ADR 0048).
 	do.Lazy(func(i do.Injector) (*signinprovider.Providers, error) {
@@ -1454,8 +1460,11 @@ func externalDeps(i do.Injector) (apiexternal.Deps, error) {
 	return apiexternal.Deps{
 		Shared:         do.MustInvoke[apisurface.Shared](i),
 		EventRecording: do.MustInvoke[*eventrecording.Module](i),
+		Idempotency:    do.MustInvoke[*idempotencykeys.Module](i),
 		Reputation:     do.MustInvoke[*reputation.Module](i),
 		Tokens:         do.MustInvoke[*apitokens.Module](i),
+		Unsubscribes:   do.MustInvoke[*unsubscribes.Module](i),
+		Destinations:   do.MustInvoke[*contactconsent.Module](i),
 		Export:         exportstream.New(edition.Export, edition.Audit, edition.Erasures),
 		Exports:        dataexport.New(externalresources.ExportMapper{Converter: &externalresources.ConverterImpl{}}, do.MustInvoke[*events.Bus](i)),
 	}, nil

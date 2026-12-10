@@ -186,7 +186,7 @@ func TestRegistrationIsRefusedWhenTheAuthenticatorCannotVerifyTheUser(t *testing
 	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony,
 		finishBody(t, fixtures.PasskeyPatPassword, "A key without a PIN", credential))
 
-	assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
 	listed := listPasskeys(t, env, session)
 	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(listed.Items))
 }
@@ -202,7 +202,7 @@ func TestAReplayedFinishIsRefused(t *testing.T) {
 
 	replay := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony, body)
 
-	assert.Equal(t, http.StatusUnprocessableEntity, replay.Code)
+	assert.Equal(t, http.StatusBadRequest, replay.Code)
 	listed := listPasskeys(t, env, session)
 	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName, "Pat's phone"}, names(listed.Items))
 }
@@ -217,7 +217,7 @@ func TestAnotherUserCannotSeeOrFinishAPasskeyCeremonyOfTheFirst(t *testing.T) {
 	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, john, ceremony,
 		finishBody(t, fixtures.OwnerJohnPassword, "John's phone", credential))
 
-	assert.Equal(t, http.StatusUnprocessableEntity, rec.Code, "the ceremony belongs to Pat")
+	assert.Equal(t, http.StatusBadRequest, rec.Code, "the ceremony belongs to Pat")
 	johns := listPasskeys(t, env, john)
 	assert.Empty(t, johns.Items, "John sees none of Pat's Passkeys")
 	pats := listPasskeys(t, env, pat)
@@ -248,7 +248,7 @@ func TestFinishWithoutACeremonyCookieIsRefused(t *testing.T) {
 	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, "",
 		finishBody(t, fixtures.PasskeyPatPassword, "Pat's phone", credential))
 
-	assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
 }
 
 func TestAPasskeyNeedsAName(t *testing.T) {
@@ -260,7 +260,7 @@ func TestAPasskeyNeedsAName(t *testing.T) {
 	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony,
 		finishBody(t, fixtures.PasskeyPatPassword, "  ", credential))
 
-	assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
 	assert.Contains(t, rec.Body.String(), "name")
 }
 

@@ -63,16 +63,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the host was most recently checked (null = never)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? LastCheckedAt
+        public global::Sphericon.Generated.Models.Timestamp? LastCheckedAt
         {
-            get { return BackingStore?.Get<string?>("lastCheckedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("lastCheckedAt"); }
             set { BackingStore?.Set("lastCheckedAt", value); }
         }
 #nullable restore
 #else
-        public string LastCheckedAt
+        public global::Sphericon.Generated.Models.Timestamp LastCheckedAt
         {
-            get { return BackingStore?.Get<string>("lastCheckedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("lastCheckedAt"); }
             set { BackingStore?.Set("lastCheckedAt", value); }
         }
 #endif
@@ -123,16 +123,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the host first served (null = never): only a host that served is retired rather than deleted</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ServedAt
+        public global::Sphericon.Generated.Models.Timestamp? ServedAt
         {
-            get { return BackingStore?.Get<string?>("servedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("servedAt"); }
             set { BackingStore?.Set("servedAt", value); }
         }
 #nullable restore
 #else
-        public string ServedAt
+        public global::Sphericon.Generated.Models.Timestamp ServedAt
         {
-            get { return BackingStore?.Get<string>("servedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("servedAt"); }
             set { BackingStore?.Set("servedAt", value); }
         }
 #endif
@@ -145,16 +145,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the state most recently changed (null = never)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? StateChangedAt
+        public global::Sphericon.Generated.Models.Timestamp? StateChangedAt
         {
-            get { return BackingStore?.Get<string?>("stateChangedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("stateChangedAt"); }
             set { BackingStore?.Set("stateChangedAt", value); }
         }
 #nullable restore
 #else
-        public string StateChangedAt
+        public global::Sphericon.Generated.Models.Timestamp StateChangedAt
         {
-            get { return BackingStore?.Get<string>("stateChangedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("stateChangedAt"); }
             set { BackingStore?.Set("stateChangedAt", value); }
         }
 #endif
@@ -193,14 +193,14 @@ namespace Sphericon.Generated.Models
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "host", n => { Host = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "lastCheckedAt", n => { LastCheckedAt = n.GetStringValue(); } },
+                { "lastCheckedAt", n => { LastCheckedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "ownershipRecord", n => { OwnershipRecord = n.GetObjectValue<global::Sphericon.Generated.Models.DnsRecord>(global::Sphericon.Generated.Models.DnsRecord.CreateFromDiscriminatorValue); } },
                 { "reason", n => { Reason = n.GetEnumValue<global::Sphericon.Generated.Models.TrackingReason>(); } },
                 { "record", n => { Record = n.GetObjectValue<global::Sphericon.Generated.Models.CnameRecord>(global::Sphericon.Generated.Models.CnameRecord.CreateFromDiscriminatorValue); } },
                 { "role", n => { Role = n.GetEnumValue<global::Sphericon.Generated.Models.TrackingDomainRole>(); } },
-                { "servedAt", n => { ServedAt = n.GetStringValue(); } },
+                { "servedAt", n => { ServedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "state", n => { State = n.GetEnumValue<global::Sphericon.Generated.Models.TrackingState>(); } },
-                { "stateChangedAt", n => { StateChangedAt = n.GetStringValue(); } },
+                { "stateChangedAt", n => { StateChangedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -214,14 +214,14 @@ namespace Sphericon.Generated.Models
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("host", Host);
             writer.WriteStringValue("id", Id);
-            writer.WriteStringValue("lastCheckedAt", LastCheckedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("lastCheckedAt", LastCheckedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.DnsRecord>("ownershipRecord", OwnershipRecord);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.TrackingReason>("reason", Reason);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.CnameRecord>("record", Record);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.TrackingDomainRole>("role", Role);
-            writer.WriteStringValue("servedAt", ServedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("servedAt", ServedAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.TrackingState>("state", State);
-            writer.WriteStringValue("stateChangedAt", StateChangedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("stateChangedAt", StateChangedAt);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }

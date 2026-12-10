@@ -135,7 +135,7 @@ func TestSiteHTTPStepRefusedAtSaveIsUnprocessable(t *testing.T) {
 			Body: `{"a": {{ nope }}}`,
 		}),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestSiteAutomationRefusesInfrastructureEventsAsTrigger(t *testing.T) {
@@ -146,7 +146,7 @@ func TestSiteAutomationRefusesInfrastructureEventsAsTrigger(t *testing.T) {
 
 	for _, trigger := range []string{systemevent.EmailDelivered, systemevent.EmailDelayed, systemevent.EmailDropped, systemevent.EmailBounced, systemevent.EmailComplained, systemevent.EmailSent} {
 		_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: siteapi.Name("From " + trigger), Trigger: testhelper.SiteTrigger(trigger)}, params)
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, trigger)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest, trigger)
 	}
 
 	for _, trigger := range []string{systemevent.EmailOpened, systemevent.EmailClicked, systemevent.EmailUnsubscribed} {
@@ -156,5 +156,5 @@ func TestSiteAutomationRefusesInfrastructureEventsAsTrigger(t *testing.T) {
 
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(systemevent.EmailBounced))},
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationWinBackID)})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

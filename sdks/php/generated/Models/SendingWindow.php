@@ -73,11 +73,11 @@ class SendingWindow implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the country property value. The country of the numbers it is for; null for every number on the Channel
-     * @return string|null
+     * @return CountryCode|null
     */
-    public function getCountry(): ?string {
+    public function getCountry(): ?CountryCode {
         $val = $this->getBackingStore()->get('country');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof CountryCode) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'country'");
@@ -91,7 +91,7 @@ class SendingWindow implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(SendingWindowChannel::class)),
-            'country' => fn(ParseNode $n) => $o->setCountry($n->getStringValue()),
+            'country' => fn(ParseNode $n) => $o->setCountry($n->getObjectValue([CountryCode::class, 'createFromDiscriminatorValue'])),
             'hours' => fn(ParseNode $n) => $o->setHours($n->getCollectionOfObjectValues([SendingWindowHours::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -116,7 +116,7 @@ class SendingWindow implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeEnumValue('channel', $this->getChannel());
-        $writer->writeStringValue('country', $this->getCountry());
+        $writer->writeObjectValue('country', $this->getCountry());
         $writer->writeCollectionOfObjectValues('hours', $this->getHours());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -147,9 +147,9 @@ class SendingWindow implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the country property value. The country of the numbers it is for; null for every number on the Channel
-     * @param string|null $value Value to set for the country property.
+     * @param CountryCode|null $value Value to set for the country property.
     */
-    public function setCountry(?string $value): void {
+    public function setCountry(?CountryCode $value): void {
         $this->getBackingStore()->set('country', $value);
     }
 

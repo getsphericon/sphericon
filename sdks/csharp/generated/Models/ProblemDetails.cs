@@ -10,7 +10,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// RFC 7807 Problem Details
+    /// RFC 9457 Problem Details
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ProblemDetails : ApiException, IAdditionalDataHolder, IBackedModel, IParsable
@@ -23,7 +23,7 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Why the request was refused, when the client should act on it</summary>
+        /// <summary>Why the request was refused: one value of the error catalog, on every problem</summary>
         public global::Sphericon.Generated.Models.ProblemCode? Code
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProblemCode?>("code"); }
@@ -61,19 +61,19 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("detail", value); }
         }
 #endif
-        /// <summary>Validation errors grouped by field, each keyed by the field&apos;s path in the request: its keys joined by dots and an array item&apos;s index in brackets (`entries[1].name`)</summary>
+        /// <summary>Each field of the request body the problem is about, with why; empty or absent when the problem is about no field</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ProblemDetails_errors? Errors
+        public List<global::Sphericon.Generated.Models.FieldProblem>? Errors
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProblemDetails_errors?>("errors"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.FieldProblem>?>("errors"); }
             set { BackingStore?.Set("errors", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ProblemDetails_errors Errors
+        public List<global::Sphericon.Generated.Models.FieldProblem> Errors
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProblemDetails_errors>("errors"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.FieldProblem>>("errors"); }
             set { BackingStore?.Set("errors", value); }
         }
 #endif
@@ -232,7 +232,7 @@ namespace Sphericon.Generated.Models
                 { "code", n => { Code = n.GetEnumValue<global::Sphericon.Generated.Models.ProblemCode>(); } },
                 { "debug", n => { Debug = n.GetObjectValue<global::Sphericon.Generated.Models.ProblemDebug>(global::Sphericon.Generated.Models.ProblemDebug.CreateFromDiscriminatorValue); } },
                 { "detail", n => { Detail = n.GetStringValue(); } },
-                { "errors", n => { Errors = n.GetObjectValue<global::Sphericon.Generated.Models.ProblemDetails_errors>(global::Sphericon.Generated.Models.ProblemDetails_errors.CreateFromDiscriminatorValue); } },
+                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.FieldProblem>(global::Sphericon.Generated.Models.FieldProblem.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "fields", n => { Fields = n.GetObjectValue<global::Sphericon.Generated.Models.ProblemDetails_fields>(global::Sphericon.Generated.Models.ProblemDetails_fields.CreateFromDiscriminatorValue); } },
                 { "form", n => { Form = n.GetStringValue(); } },
                 { "instance", n => { Instance = n.GetStringValue(); } },
@@ -254,7 +254,7 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ProblemCode>("code", Code);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProblemDebug>("debug", Debug);
             writer.WriteStringValue("detail", Detail);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ProblemDetails_errors>("errors", Errors);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.FieldProblem>("errors", Errors);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProblemDetails_fields>("fields", Fields);
             writer.WriteStringValue("form", Form);
             writer.WriteStringValue("instance", Instance);

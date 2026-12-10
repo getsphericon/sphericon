@@ -2,7 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
-require_relative "../sending_domains"
 require_relative "./verify/verify_request_builder"
 
 module Sphericon

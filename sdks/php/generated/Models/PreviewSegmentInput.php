@@ -76,17 +76,17 @@ class PreviewSegmentInput implements BackedModel, Parsable
         return  [
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(BroadcastChannel::class)),
             'condition' => fn(ParseNode $n) => $o->setCondition($n->getObjectValue([SegmentConditionInput::class, 'createFromDiscriminatorValue'])),
-            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getStringValue()),
+            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
      * Gets the integrationId property value. The Integration the Broadcast routes through; null or absent is the Channel's default. Only read with a channel
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getIntegrationId(): ?string {
+    public function getIntegrationId(): ?EntityId {
         $val = $this->getBackingStore()->get('integrationId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'integrationId'");
@@ -99,7 +99,7 @@ class PreviewSegmentInput implements BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeObjectValue('condition', $this->getCondition());
-        $writer->writeStringValue('integrationId', $this->getIntegrationId());
+        $writer->writeObjectValue('integrationId', $this->getIntegrationId());
     }
 
     /**
@@ -128,9 +128,9 @@ class PreviewSegmentInput implements BackedModel, Parsable
 
     /**
      * Sets the integrationId property value. The Integration the Broadcast routes through; null or absent is the Channel's default. Only read with a channel
-     * @param string|null $value Value to set for the integrationId property.
+     * @param EntityId|null $value Value to set for the integrationId property.
     */
-    public function setIntegrationId(?string $value): void {
+    public function setIntegrationId(?EntityId $value): void {
         $this->getBackingStore()->set('integrationId', $value);
     }
 

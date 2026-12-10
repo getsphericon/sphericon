@@ -9,9 +9,10 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.contacts.item.tags.item.WithNameItemRequestBuilder;
+import com.sphericon.generated.contacts.item.tags.item.WithTagItemRequestBuilder;
 import com.sphericon.generated.models.ApplyTagInput;
 import com.sphericon.generated.models.ProblemDetails;
+import com.sphericon.generated.models.TagList;
 import com.sphericon.generated.models.TagResource;
 import java.util.Collection;
 import java.util.HashMap;
@@ -24,15 +25,15 @@ import java.util.Objects;
 public class TagsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.contacts.item.tags.item collection
-     * @param name Unique identifier of the item
-     * @return a {@link WithNameItemRequestBuilder}
+     * @param tagId The id of the tag to remove from the contact
+     * @return a {@link WithTagItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public WithNameItemRequestBuilder byName(@jakarta.annotation.Nonnull final String name) {
-        Objects.requireNonNull(name);
+    public WithTagItemRequestBuilder byTagId(@jakarta.annotation.Nonnull final String tagId) {
+        Objects.requireNonNull(tagId);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("name", name);
-        return new WithNameItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("tagId", tagId);
+        return new WithTagItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link TagsRequestBuilder} and sets the default values.
@@ -40,7 +41,7 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TagsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/tags{?page,pageSize}", pathParameters);
+        super(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/tags{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link TagsRequestBuilder} and sets the default values.
@@ -48,29 +49,29 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TagsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/tags{?page,pageSize}", rawUrl);
+        super(requestAdapter, "{+baseurl}/contacts/{contact%2Did}/tags{?cursor,limit}", rawUrl);
     }
     /**
      * List the tags a contact has
-     * @return a {@link TagsGetResponse}
+     * @return a {@link TagList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public TagsGetResponse get() {
+    public TagList get() {
         return get(null);
     }
     /**
      * List the tags a contact has
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link TagsGetResponse}
+     * @return a {@link TagList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public TagsGetResponse get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public TagList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, TagsGetResponse::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, TagList::createFromDiscriminatorValue);
     }
     /**
      * Apply a tag to a contact, creating the tag on first use. Idempotent.
@@ -157,15 +158,15 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * Page number (1-based)
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public Integer page;
+        public String cursor;
         /**
-         * Page size
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -173,8 +174,8 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             return allQueryParams;
         }
     }

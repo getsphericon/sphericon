@@ -16,9 +16,9 @@ import (
 
 func createDomain(t *testing.T, c *externalapi.Client, in externalapi.CreateSendingDomainInput) *externalapi.SendingDomainResource {
 	t.Helper()
-	created, err := c.SendingDomainsCreate(t.Context(), &in)
+	created, err := c.SendingDomainsCreate(t.Context(), &in, externalapi.SendingDomainsCreateParams{})
 	require.NoError(t, err)
-	return created
+	return &created.Response
 }
 
 func TestExternalSendingDomainsWritesNeedTheWriteScope(t *testing.T) {
@@ -27,7 +27,7 @@ func TestExternalSendingDomainsWritesNeedTheWriteScope(t *testing.T) {
 	reader := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
 	id := entityIDString(fixtures.SendingDomainUnverifiedID)
 
-	_, err := reader.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: "x.example.com"})
+	_, err := reader.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: "x.example.com"}, externalapi.SendingDomainsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	_, err = reader.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")}, externalapi.SendingDomainsUpdateParams{ID: id})
@@ -84,11 +84,11 @@ func TestExternalSendingDomainsCreateValidatesAndRefusesDuplicates(t *testing.T)
 		{Domain: "10.0.0.1"},
 		{Domain: "ok.example.com", DkimSelector: externalapi.NewOptString("bad selector!")},
 	} {
-		_, err := c.SendingDomainsCreate(ctx, &in)
-		testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, "%+v", in)
+		_, err := c.SendingDomainsCreate(ctx, &in, externalapi.SendingDomainsCreateParams{})
+		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "%+v", in)
 	}
 
-	_, err := c.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: "MAIL.acme.com"})
+	_, err := c.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: "MAIL.acme.com"}, externalapi.SendingDomainsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }
 
@@ -112,7 +112,7 @@ func TestExternalSendingDomainsUpdateMovesTheSelectorAndUnverifies(t *testing.T)
 	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, updated.Domain, "the name is immutable")
 
 	_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("bad selector!")}, externalapi.SendingDomainsUpdateParams{ID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestExternalSendingDomainsVerifyRunsALiveCheckAndReportsIt(t *testing.T) {
@@ -150,7 +150,7 @@ func TestExternalSendingDomainsSayWhenTheDMARCRecordWasFound(t *testing.T) {
 
 func listedSendingDomainIDs(t *testing.T, c *externalapi.Client) []externalapi.EntityId {
 	t.Helper()
-	list, err := c.SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{PageSize: externalapi.NewOptInt32(100)})
+	list, err := c.SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	ids := make([]externalapi.EntityId, len(list.Items))
 	for i := range list.Items {
@@ -176,7 +176,7 @@ func TestExternalSendingDomainsDelete(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, deleted.DiscardedAt.IsNull())
 
-	_, err = c.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainUnverifiedDomain})
+	_, err = c.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainUnverifiedDomain}, externalapi.SendingDomainsCreateParams{})
 	require.NoError(t, err)
 }
 

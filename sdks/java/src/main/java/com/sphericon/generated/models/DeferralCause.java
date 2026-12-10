@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * What a Deferral waits for: the send is not consumed and goes through every check again when it is retried
+ * The cause, one of the closed list
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum DeferralCause implements ValuedEnum {

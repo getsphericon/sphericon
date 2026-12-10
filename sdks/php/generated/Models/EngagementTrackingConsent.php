@@ -106,7 +106,7 @@ class EngagementTrackingConsent implements AdditionalDataHolder, BackedModel, Pa
             'effective' => fn(ParseNode $n) => $o->setEffective($n->getEnumValue(EngagementTrackingDecision::class)),
             'provenance' => fn(ParseNode $n) => $o->setProvenance($n->getEnumValue(EngagementTrackingProvenance::class)),
             'state' => fn(ParseNode $n) => $o->setState($n->getEnumValue(EngagementTrackingReading::class)),
-            'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getStringValue()),
+            'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -136,11 +136,11 @@ class EngagementTrackingConsent implements AdditionalDataHolder, BackedModel, Pa
 
     /**
      * Gets the updatedAt property value. When the consent last changed; null while none is recorded
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getUpdatedAt(): ?string {
+    public function getUpdatedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('updatedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'updatedAt'");
@@ -156,7 +156,7 @@ class EngagementTrackingConsent implements AdditionalDataHolder, BackedModel, Pa
         $writer->writeEnumValue('effective', $this->getEffective());
         $writer->writeEnumValue('provenance', $this->getProvenance());
         $writer->writeEnumValue('state', $this->getState());
-        $writer->writeStringValue('updatedAt', $this->getUpdatedAt());
+        $writer->writeObjectValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -218,9 +218,9 @@ class EngagementTrackingConsent implements AdditionalDataHolder, BackedModel, Pa
 
     /**
      * Sets the updatedAt property value. When the consent last changed; null while none is recorded
-     * @param string|null $value Value to set for the updatedAt property.
+     * @param Timestamp|null $value Value to set for the updatedAt property.
     */
-    public function setUpdatedAt(?string $value): void {
+    public function setUpdatedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('updatedAt', $value);
     }
 

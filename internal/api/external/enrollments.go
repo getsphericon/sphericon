@@ -8,12 +8,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) EnrollmentsList(ctx context.Context, params externalapi.EnrollmentsListParams) (*externalapi.EnrollmentsListOK, error) {
-	page, err := h.automations.Enrollments(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.EnrollmentsFilter(params))
+func (h *Handlers) EnrollmentsList(ctx context.Context, params externalapi.EnrollmentsListParams) (*externalapi.EnrollmentList, error) {
+	page, err := h.automations.EnrollmentsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.EnrollmentsFilter(params))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.EnrollmentsListPage(page), nil
+	return mapper.EnrollmentList(page), nil
 }
 
 func (h *Handlers) EnrollmentsGet(ctx context.Context, params externalapi.EnrollmentsGetParams) (*externalapi.EnrollmentResource, error) {
@@ -25,10 +25,10 @@ func (h *Handlers) EnrollmentsGet(ctx context.Context, params externalapi.Enroll
 	return &res, nil
 }
 
-func (h *Handlers) SkippedEntriesList(ctx context.Context, params externalapi.SkippedEntriesListParams) (*externalapi.SkippedEntriesListOK, error) {
-	page, err := h.automations.SkippedEntries(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.SkippedEntriesFilter(params))
+func (h *Handlers) SkippedEntriesList(ctx context.Context, params externalapi.SkippedEntriesListParams) (*externalapi.SkippedEntryList, error) {
+	page, err := h.automations.SkippedEntriesPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.SkippedEntriesFilter(params))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.SkippedEntriesListPage(page), nil
+	return mapper.SkippedEntryList(page), nil
 }

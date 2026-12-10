@@ -74,7 +74,7 @@ public class AutomationVersion implements AdditionalDataHolder, BackedModel, Par
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(EventMatcher::createFromDiscriminatorValue)); });
-        deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(AutomationVersionGoalEvent::createFromDiscriminatorValue)); });
+        deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(EventMatcher::createFromDiscriminatorValue)); });
         deserializerMap.put("number", (n) -> { this.setNumber(n.getIntegerValue()); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPath::createFromDiscriminatorValue)); });
         deserializerMap.put("trigger", (n) -> { this.setTrigger(n.getObjectValue(AutomationTrigger::createFromDiscriminatorValue)); });
@@ -82,10 +82,10 @@ public class AutomationVersion implements AdditionalDataHolder, BackedModel, Par
     }
     /**
      * Gets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; an Event that matches it andan exit reaches the goal. Null when there is none.
-     * @return a {@link AutomationVersionGoalEvent}
+     * @return a {@link EventMatcher}
      */
     @jakarta.annotation.Nullable
-    public AutomationVersionGoalEvent getGoalEvent() {
+    public EventMatcher getGoalEvent() {
         return this.backingStore.get("goalEvent");
     }
     /**
@@ -151,7 +151,7 @@ public class AutomationVersion implements AdditionalDataHolder, BackedModel, Par
      * Sets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; an Event that matches it andan exit reaches the goal. Null when there is none.
      * @param value Value to set for the goalEvent property.
      */
-    public void setGoalEvent(@jakarta.annotation.Nullable final AutomationVersionGoalEvent value) {
+    public void setGoalEvent(@jakarta.annotation.Nullable final EventMatcher value) {
         this.backingStore.set("goalEvent", value);
     }
     /**

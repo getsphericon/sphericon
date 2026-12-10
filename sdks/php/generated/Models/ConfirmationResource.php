@@ -61,11 +61,11 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the brand property value. The brand the person agreed to hear from; null when the confirmation carries no evidence
-     * @return string|null
+     * @return ConfirmationResource_brand|null
     */
-    public function getBrand(): ?string {
+    public function getBrand(): ?ConfirmationResource_brand {
         $val = $this->getBackingStore()->get('brand');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConfirmationResource_brand) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'brand'");
@@ -114,14 +114,14 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'brand' => fn(ParseNode $n) => $o->setBrand($n->getStringValue()),
+            'brand' => fn(ParseNode $n) => $o->setBrand($n->getObjectValue([ConfirmationResource_brand::class, 'createFromDiscriminatorValue'])),
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(ConsentChannel::class)),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'provenance' => fn(ParseNode $n) => $o->setProvenance($n->getEnumValue(ConfirmationProvenance::class)),
-            'source' => fn(ParseNode $n) => $o->setSource($n->getStringValue()),
-            'wording' => fn(ParseNode $n) => $o->setWording($n->getStringValue()),
+            'source' => fn(ParseNode $n) => $o->setSource($n->getObjectValue([ConfirmationResource_source::class, 'createFromDiscriminatorValue'])),
+            'wording' => fn(ParseNode $n) => $o->setWording($n->getObjectValue([ConfirmationResource_wording::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -151,11 +151,11 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the source property value. Where the consent was collected; null when the confirmation carries no evidence
-     * @return string|null
+     * @return ConfirmationResource_source|null
     */
-    public function getSource(): ?string {
+    public function getSource(): ?ConfirmationResource_source {
         $val = $this->getBackingStore()->get('source');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConfirmationResource_source) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'source'");
@@ -163,11 +163,11 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the wording property value. The consent wording the person was shown; null when the confirmation carries no evidence
-     * @return string|null
+     * @return ConfirmationResource_wording|null
     */
-    public function getWording(): ?string {
+    public function getWording(): ?ConfirmationResource_wording {
         $val = $this->getBackingStore()->get('wording');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConfirmationResource_wording) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'wording'");
@@ -178,14 +178,14 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('brand', $this->getBrand());
+        $writer->writeObjectValue('brand', $this->getBrand());
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeStringValue('destination', $this->getDestination());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeEnumValue('provenance', $this->getProvenance());
-        $writer->writeStringValue('source', $this->getSource());
-        $writer->writeStringValue('wording', $this->getWording());
+        $writer->writeObjectValue('source', $this->getSource());
+        $writer->writeObjectValue('wording', $this->getWording());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -207,9 +207,9 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the brand property value. The brand the person agreed to hear from; null when the confirmation carries no evidence
-     * @param string|null $value Value to set for the brand property.
+     * @param ConfirmationResource_brand|null $value Value to set for the brand property.
     */
-    public function setBrand(?string $value): void {
+    public function setBrand(?ConfirmationResource_brand $value): void {
         $this->getBackingStore()->set('brand', $value);
     }
 
@@ -255,17 +255,17 @@ class ConfirmationResource implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the source property value. Where the consent was collected; null when the confirmation carries no evidence
-     * @param string|null $value Value to set for the source property.
+     * @param ConfirmationResource_source|null $value Value to set for the source property.
     */
-    public function setSource(?string $value): void {
+    public function setSource(?ConfirmationResource_source $value): void {
         $this->getBackingStore()->set('source', $value);
     }
 
     /**
      * Sets the wording property value. The consent wording the person was shown; null when the confirmation carries no evidence
-     * @param string|null $value Value to set for the wording property.
+     * @param ConfirmationResource_wording|null $value Value to set for the wording property.
     */
-    public function setWording(?string $value): void {
+    public function setWording(?ConfirmationResource_wording $value): void {
         $this->getBackingStore()->set('wording', $value);
     }
 

@@ -3,7 +3,8 @@
 module Sphericon
   module Generated
     module Broadcasts
-      autoload :BroadcastsGetResponse, ::File.expand_path("broadcasts_get_response", __dir__)
+      autoload :BroadcastResource, ::File.expand_path("broadcast_resource", __dir__)
+      autoload :CreateBroadcastInput, ::File.expand_path("create_broadcast_input", __dir__)
     end
   end
 end

@@ -133,6 +133,9 @@ func (Contact) Indexes() []ent.Index {
 		// Backs the Contacts Export stream (ADR 0045): the keyset page over (updated_at, id)
 		// inside one Workspace.
 		index.Fields("workspace_id", "updated_at", "id"),
+		// Backs the external Contact list (ADR 0222): the keyset page newest first over
+		// (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("workspace_id").
 			StorageKey("contacts_workspace_id_identified").
 			Annotations(entsql.IndexWhere("email IS NOT NULL AND email <> ''")),

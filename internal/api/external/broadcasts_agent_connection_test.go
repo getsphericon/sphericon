@@ -42,8 +42,8 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.ExternalWithToken(t, tc.bearer(env))
 
-			_, err := c.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: externalapi.EmailAddress(tc.to)},
-				externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
+			_, err := testhelper.TestSendEmailBroadcast(t.Context(), c, &externalapi.TestSendEmailBroadcastInput{Email: externalapi.EmailAddress(tc.to)},
+				externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 
 			require.NoError(t, err)
 			messages := env.CustomerMail.Messages()
@@ -53,16 +53,16 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 	}
 }
 
-// An Agent connection without mcp:send cannot Test send to an address other than its User's: a 422 that
+// An Agent connection without mcp:send cannot Test send to an address other than its User's: a 400 that
 // says why, and nothing is sent (ADR 0132).
 func TestExternalAgentConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
-	_, err := c.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: outsiderAddress},
-		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
+	_, err := testhelper.TestSendEmailBroadcast(t.Context(), c, &externalapi.TestSendEmailBroadcastInput{Email: outsiderAddress},
+		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "only to your own email address")
 	assert.Empty(t, env.CustomerMail.Messages(), "nothing is sent")
 }
@@ -74,7 +74,7 @@ func TestExternalAgentConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T
 	ctx := t.Context()
 	account := env.AcmeTwilio(t)
 	author := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
-	made, err := author.BroadcastsSmsCreate(ctx, &externalapi.CreateSmsBroadcastInput{
+	made, err := testhelper.CreateSMSBroadcast(ctx, author, &externalapi.CreateSmsBroadcastInput{
 		Name: "Flash sale", Content: testhelper.ExternalSMSContent("Hi {{ first_name }}"),
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(int64(account.Integration.ID))),
 		SegmentId:     externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
@@ -82,10 +82,10 @@ func TestExternalAgentConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T
 	require.NoError(t, err)
 	c := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
-	err = c.BroadcastsSmsTestSend(ctx, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
-		externalapi.BroadcastsSmsTestSendParams{ID: made.ID})
+	err = testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
+		externalapi.BroadcastsTestSendParams{ID: made.Response.ID})
 
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "not to a phone")
 	assert.Empty(t, env.Twilio.Messages(), "nothing is texted")
 }

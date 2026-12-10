@@ -1,6 +1,8 @@
 package testhelper
 
 import (
+	"context"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -67,4 +69,54 @@ func StaffeeRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) sta
 func ServiceRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) serviceapi.ProblemDetails {
 	tb.Helper()
 	return refusal[serviceapi.ProblemDetails, *serviceapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+}
+
+// FieldDetails is the field errors of a refused request, the details by the JSON Pointer of the
+// field they are about (`/content/subject`, `/entries/1/name`), for a test that checks where a
+// refusal is placed: errs is any surface's problem's `errors`.
+func FieldDetails[F any, P interface {
+	*F
+	GetPointer() string
+	GetDetail() string
+}](errs []F) map[string][]string {
+	details := map[string][]string{}
+	for i := range errs {
+		field := P(&errs[i])
+		details[field.GetPointer()] = append(details[field.GetPointer()], field.GetDetail())
+	}
+	return details
+}
+
+// FieldPointer is the JSON Pointer of a field a test names the way a form does (`entries[1].name`,
+// `steps.steps[1].doc[0]`), for a table whose rows name their field by suffix.
+func FieldPointer(name string) string {
+	var pointer strings.Builder
+	for part := range strings.SplitSeq(name, ".") {
+		key, indexes, _ := strings.Cut(part, "[")
+		if key != "" {
+			pointer.WriteString("/" + strings.NewReplacer("~", "~0", "/", "~1").Replace(key))
+		}
+		for index := range strings.SplitSeq(strings.TrimSuffix(indexes, "]"), "][") {
+			if index != "" {
+				pointer.WriteString("/" + index)
+			}
+		}
+	}
+	return pointer.String()
+}
+
+// RecordEvents sends req to POST /events and returns, as the error that Event alone would have been
+// refused with, the problem of the first failed item (a request refused as a whole is that error
+// already): a test of one Event reads its refusal the way it reads any other.
+func RecordEvents(ctx context.Context, c *externalapi.Client, req *externalapi.RecordEventsInput) error {
+	res, err := c.EventsCreate(ctx, req, externalapi.EventsCreateParams{})
+	if err != nil {
+		return err
+	}
+	for i := range res.Results {
+		if failure, ok := res.Results[i].Error.Get(); ok {
+			return &externalapi.ProblemDetailsStatusCode{StatusCode: int(failure.Status.Or(0)), Response: failure}
+		}
+	}
+	return nil
 }

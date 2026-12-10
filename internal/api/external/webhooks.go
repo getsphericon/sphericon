@@ -5,7 +5,9 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -15,15 +17,15 @@ func webhookResource(e webhookendpoints.Endpoint) externalapi.WebhookResource {
 	return mapper.WebhookToResource(e.WebhookEndpoint)
 }
 
-func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (*externalapi.WebhooksListOK, error) {
-	page, err := h.webhooks.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), "")
+func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (*externalapi.WebhookList, error) {
+	page, err := h.webhooks.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
-	return mapper.WebhooksListPage(page.Map(webhookResource)), nil
+	return mapper.WebhookList(page.Map(webhookResource)), nil
 }
 
-func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWebhookInput) (*externalapi.WebhookResource, error) {
+func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWebhookInput, _ externalapi.WebhooksCreateParams) (*externalapi.WebhookResourceHeaders, error) {
 	// The signing secret is generated server-side and kept sealed; it is shown
 	// only in the app, never through /api.
 	e, err := h.webhooks.Create(ctx, auth.TokenScoped(ctx), inputs.WebhookCreate(req))
@@ -31,10 +33,10 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 		return nil, err
 	}
 	res := webhookResource(e)
-	return &res, nil
+	return &externalapi.WebhookResourceHeaders{ETag: etagOf(res.Revision), Location: apilinks.WebhooksGet(idOf(res.ID)).String(), Response: res}, nil
 }
 
-func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksGetParams) (*externalapi.WebhookResource, error) {
+func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksGetParams) (*externalapi.WebhooksGetOKHeaders, error) {
 	id := int64(params.ID)
 
 	e, err := h.webhooks.Get(ctx, auth.TokenScoped(ctx), id)
@@ -42,18 +44,24 @@ func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksG
 		return nil, err
 	}
 	res := webhookResource(e)
-	return &res, nil
+	return &externalapi.WebhooksGetOKHeaders{ETag: etagOf(res.Revision), Response: res}, nil
 }
 
-func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWebhookInput, params externalapi.WebhooksUpdateParams) (*externalapi.WebhookResource, error) {
-	id := int64(params.ID)
-
-	e, err := h.webhooks.Update(ctx, auth.TokenScoped(ctx), id, inputs.WebhookUpdate(req))
+func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWebhookInput, params externalapi.WebhooksUpdateParams) (*externalapi.WebhooksGetOKHeaders, error) {
+	revision, err := problem.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
+	id := int64(params.ID)
+
+	in := inputs.WebhookUpdate(req)
+	in.Revision = &revision
+	e, err := h.webhooks.Update(ctx, auth.TokenScoped(ctx), id, in)
+	if err != nil {
+		return nil, problem.Moved(err)
+	}
 	res := webhookResource(e)
-	return &res, nil
+	return &externalapi.WebhooksGetOKHeaders{ETag: etagOf(res.Revision), Response: res}, nil
 }
 
 func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.WebhooksDeleteParams) error {

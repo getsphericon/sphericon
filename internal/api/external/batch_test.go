@@ -41,7 +41,7 @@ func TestExternalContactsBatchUpsertMixedItems(t *testing.T) {
 			{FirstName: externalapi.NewOptNilString("Nobody")}, // no alias key
 			{SubjectId: externalapi.NewOptNilString("batch-subject-1")},
 		},
-	})
+	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 	indexes := lo.Map(ok.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2, 3}, indexes)
@@ -79,7 +79,7 @@ func TestExternalContactsBatchUpsertChecksAddresses(t *testing.T) {
 			{Email: externalapi.NewOptNilEmailAddress("sales@mailinator.com")},
 			{Email: externalapi.NewOptNilEmailAddress("bob@mx.test")},
 		},
-	})
+	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 	indexes := lo.Map(ok.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2}, indexes)
@@ -104,78 +104,86 @@ func TestExternalContactsBatchUpsertLimitAndScope(t *testing.T) {
 	for i := range tooMany {
 		tooMany[i] = externalapi.UpsertContactInput{SubjectId: externalapi.NewOptNilString("limit")}
 	}
-	_, err := writer.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: tooMany})
+	_, err := writer.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: tooMany}, externalapi.ContactsBatchUpsertParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "more than 1000 items is rejected as a whole")
 
 	reader := env.ExternalScoped(t, apitokens.ScopeContactsRead)
 	_, err = reader.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{
 		Contacts: []externalapi.UpsertContactInput{{SubjectId: externalapi.NewOptNilString("x")}},
-	})
+	}, externalapi.ContactsBatchUpsertParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
-func TestExternalEventsBatchSubmitMixedItems(t *testing.T) {
+func TestExternalEventsCreateMixedItems(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
-	ok, err := c.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{
+	ok, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
 			{SubjectId: "user:" + fixtures.ContactAliceEmail, Action: "batch_a"},
 			{SubjectId: "user:" + fixtures.ContactAliceEmail, Action: "  "}, // blank action
 			{SubjectId: "", Action: "batch_c"},                              // blank subject
 			{SubjectId: "user:" + fixtures.ContactBobEmail, Action: "batch_d"},
 		},
-	})
+	}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(ok.Results, func(r externalapi.EventBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(ok.Results, func(r externalapi.EventResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2, 3}, indexes)
 
-	want := []externalapi.EventBatchStatus{
-		externalapi.EventBatchStatusAccepted, externalapi.EventBatchStatusFailed,
-		externalapi.EventBatchStatusFailed, externalapi.EventBatchStatusAccepted,
+	want := []externalapi.EventResultStatus{
+		externalapi.EventResultStatusAccepted, externalapi.EventResultStatusFailed,
+		externalapi.EventResultStatusFailed, externalapi.EventResultStatusAccepted,
 	}
-	statuses := lo.Map(ok.Results, func(r externalapi.EventBatchItemResult, _ int) externalapi.EventBatchStatus { return r.Status })
+	statuses := lo.Map(ok.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
 	assert.Equal(t, want, statuses)
-	failed := lo.Filter(ok.Results, func(r externalapi.EventBatchItemResult, _ int) bool {
-		return r.Status == externalapi.EventBatchStatusFailed
+	failed := lo.Filter(ok.Results, func(r externalapi.EventResult, _ int) bool {
+		return r.Status == externalapi.EventResultStatusFailed
 	})
-	failedIndexes := lo.Map(failed, func(r externalapi.EventBatchItemResult, _ int) int32 { return r.Index })
+	failedIndexes := lo.Map(failed, func(r externalapi.EventResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{1, 2}, failedIndexes)
 	for _, r := range failed {
-		assert.NotEmpty(t, r.Error.Or(""))
+		problem := r.Error.Value
+		assert.False(t, r.Error.Null, "a failed Event carries its error")
+		assert.Equal(t, externalapi.ProblemCodeInvalidRequest, problem.Code)
+		assert.Equal(t, int32(http.StatusBadRequest), problem.Status.Or(0))
+		assert.NotEmpty(t, problem.Detail.Or(""))
 	}
+	accepted := lo.Filter(ok.Results, func(r externalapi.EventResult, _ int) bool {
+		return r.Status == externalapi.EventResultStatusAccepted
+	})
+	assert.Equal(t, []bool{true, true}, lo.Map(accepted, func(r externalapi.EventResult, _ int) bool { return r.Error.Null }), "an accepted Event has no error")
 
 	actions := lo.Map(queuedCollected(t, env), func(r collectedRow, _ int) string { return r.event.Action })
 	assert.ElementsMatch(t, []string{"batch_a", "batch_d"}, actions, "only the valid items were published")
 }
 
-func TestExternalEventsBatchSubmitScope(t *testing.T) {
+func TestExternalEventsCreateScope(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsRead)
-	_, err := c.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{
+	_, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectId: "u", Action: "a"}},
-	})
+	}, externalapi.EventsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
 // A backfilled batch is accepted per item and stored as history, which no consumer is handed; a
 // client event id rides along as the Event's source id.
-func TestExternalEventsBatchBackfill(t *testing.T) {
+func TestExternalEventsBackfill(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
-	ok, err := c.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{
+	ok, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Backfill: externalapi.NewOptBool(true),
 		Events: []externalapi.EventInput{
 			{
-				SubjectId: "s-1", Action: "order_paid", ClientEventId: externalapi.NewOptNilString("order-1"),
+				SubjectId: "s-1", Action: "order_paid", ClientEventId: externalapi.NewOptNilClientEventId("order-1"),
 				OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow.AddDate(-2, 0, 0))),
 			},
 		},
-	})
+	}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
-	statuses := lo.Map(ok.Results, func(r externalapi.EventBatchItemResult, _ int) externalapi.EventBatchStatus { return r.Status })
-	assert.Equal(t, []externalapi.EventBatchStatus{externalapi.EventBatchStatusAccepted}, statuses)
+	statuses := lo.Map(ok.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
+	assert.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses)
 
 	dedupID := events.DedupKey(events.SourceAPI, fixtures.AcmeID, "order-1")
 	stored := env.StoredEvents(t, "order_paid")
@@ -186,45 +194,45 @@ func TestExternalEventsBatchBackfill(t *testing.T) {
 	assert.Empty(t, queued, "history reaches no consumer")
 }
 
-// The live path refuses history and the system's own actions; the all-or-nothing endpoint
-// answers 422 with the reason, and the batch reports it per item.
+// The live path refuses history and the system's own actions, and the answer reports each refusal
+// per Event, as a problem.
 func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	old := externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow.AddDate(-2, 0, 0)))
 
-	err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
+	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectId: "s-1", Action: "order_paid", OccurredAt: old}},
 	})
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, "backfill")
 
-	ok, err := c.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{
+	ok, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
 			{SubjectId: "s-1", Action: "order_paid", OccurredAt: old},
 			{SubjectId: "s-1", Action: systemevent.EmailOpened},
 			{SubjectId: "s-1", Action: "order_paid"},
 		},
-	})
+	}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(ok.Results, func(r externalapi.EventBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(ok.Results, func(r externalapi.EventResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2}, indexes)
-	assert.Equal(t, externalapi.EventBatchStatusFailed, ok.Results[0].Status)
-	stale, reserved := ok.Results[0].Error.Or(""), ok.Results[1].Error.Or("")
+	assert.Equal(t, externalapi.EventResultStatusFailed, ok.Results[0].Status)
+	stale, reserved := ok.Results[0].Error.Value.Detail.Or(""), ok.Results[1].Error.Value.Detail.Or("")
 	assert.Contains(t, stale, "backfill")
-	assert.Equal(t, externalapi.EventBatchStatusFailed, ok.Results[1].Status)
+	assert.Equal(t, externalapi.EventResultStatusFailed, ok.Results[1].Status)
 	assert.Contains(t, reserved, "reserved")
-	assert.Equal(t, externalapi.EventBatchStatusAccepted, ok.Results[2].Status)
+	assert.Equal(t, externalapi.EventResultStatusAccepted, ok.Results[2].Status)
 }
 
 // An API client cannot record one of the system's SMS actions.
 func TestExternalEventsRefuseSMSActions(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 
-	err := env.ExternalScoped(t, apitokens.ScopeEventsWrite).EventsCreate(t.Context(), &externalapi.RecordEventsInput{
+	err := testhelper.RecordEvents(t.Context(), env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectId: "s-1", Action: systemevent.SmsDelivered}},
 	})
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "reserved")
 }

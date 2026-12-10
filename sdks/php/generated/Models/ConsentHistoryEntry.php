@@ -61,11 +61,11 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the brand property value. The brand a Confirmation's evidence names, as an import or the API brought it; null without one
-     * @return string|null
+     * @return ConsentHistoryEntry_brand|null
     */
-    public function getBrand(): ?string {
+    public function getBrand(): ?ConsentHistoryEntry_brand {
         $val = $this->getBackingStore()->get('brand');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConsentHistoryEntry_brand) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'brand'");
@@ -90,18 +90,18 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'brand' => fn(ParseNode $n) => $o->setBrand($n->getStringValue()),
+            'brand' => fn(ParseNode $n) => $o->setBrand($n->getObjectValue([ConsentHistoryEntry_brand::class, 'createFromDiscriminatorValue'])),
             'changedNothing' => fn(ParseNode $n) => $o->setChangedNothing($n->getBooleanValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(ConsentHistoryKind::class)),
-            'message' => fn(ParseNode $n) => $o->setMessage($n->getObjectValue([ConsentHistoryEntry_message::class, 'createFromDiscriminatorValue'])),
+            'message' => fn(ParseNode $n) => $o->setMessage($n->getObjectValue([OptOutMessage::class, 'createFromDiscriminatorValue'])),
             'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getDateTimeValue()),
             'provenance' => fn(ParseNode $n) => $o->setProvenance($n->getEnumValue(ConfirmationProvenance::class)),
-            'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([ConsentHistoryEntry_sendingSource::class, 'createFromDiscriminatorValue'])),
-            'source' => fn(ParseNode $n) => $o->setSource($n->getStringValue()),
+            'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([SendingSource::class, 'createFromDiscriminatorValue'])),
+            'source' => fn(ParseNode $n) => $o->setSource($n->getObjectValue([ConsentHistoryEntry_source::class, 'createFromDiscriminatorValue'])),
             'suppressionReason' => fn(ParseNode $n) => $o->setSuppressionReason($n->getEnumValue(SuppressionReason::class)),
             'trackingProvenance' => fn(ParseNode $n) => $o->setTrackingProvenance($n->getEnumValue(EngagementTrackingProvenance::class)),
             'via' => fn(ParseNode $n) => $o->setVia($n->getEnumValue(OptOutVia::class)),
-            'wording' => fn(ParseNode $n) => $o->setWording($n->getStringValue()),
+            'wording' => fn(ParseNode $n) => $o->setWording($n->getObjectValue([ConsentHistoryEntry_wording::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -119,11 +119,11 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the message property value. The message whose link or button an opt-out used; null when it names none
-     * @return ConsentHistoryEntry_message|null
+     * @return OptOutMessage|null
     */
-    public function getMessage(): ?ConsentHistoryEntry_message {
+    public function getMessage(): ?OptOutMessage {
         $val = $this->getBackingStore()->get('message');
-        if (is_null($val) || $val instanceof ConsentHistoryEntry_message) {
+        if (is_null($val) || $val instanceof OptOutMessage) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'message'");
@@ -155,11 +155,11 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the sendingSource property value. The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
-     * @return ConsentHistoryEntry_sendingSource|null
+     * @return SendingSource|null
     */
-    public function getSendingSource(): ?ConsentHistoryEntry_sendingSource {
+    public function getSendingSource(): ?SendingSource {
         $val = $this->getBackingStore()->get('sendingSource');
-        if (is_null($val) || $val instanceof ConsentHistoryEntry_sendingSource) {
+        if (is_null($val) || $val instanceof SendingSource) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'sendingSource'");
@@ -167,11 +167,11 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the source property value. Where a Confirmation's consent was collected, as an import or the API brought it; null without one
-     * @return string|null
+     * @return ConsentHistoryEntry_source|null
     */
-    public function getSource(): ?string {
+    public function getSource(): ?ConsentHistoryEntry_source {
         $val = $this->getBackingStore()->get('source');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConsentHistoryEntry_source) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'source'");
@@ -215,11 +215,11 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the wording property value. The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one
-     * @return string|null
+     * @return ConsentHistoryEntry_wording|null
     */
-    public function getWording(): ?string {
+    public function getWording(): ?ConsentHistoryEntry_wording {
         $val = $this->getBackingStore()->get('wording');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConsentHistoryEntry_wording) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'wording'");
@@ -230,18 +230,18 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('brand', $this->getBrand());
+        $writer->writeObjectValue('brand', $this->getBrand());
         $writer->writeBooleanValue('changedNothing', $this->getChangedNothing());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeObjectValue('message', $this->getMessage());
         $writer->writeDateTimeValue('occurredAt', $this->getOccurredAt());
         $writer->writeEnumValue('provenance', $this->getProvenance());
         $writer->writeObjectValue('sendingSource', $this->getSendingSource());
-        $writer->writeStringValue('source', $this->getSource());
+        $writer->writeObjectValue('source', $this->getSource());
         $writer->writeEnumValue('suppressionReason', $this->getSuppressionReason());
         $writer->writeEnumValue('trackingProvenance', $this->getTrackingProvenance());
         $writer->writeEnumValue('via', $this->getVia());
-        $writer->writeStringValue('wording', $this->getWording());
+        $writer->writeObjectValue('wording', $this->getWording());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -263,9 +263,9 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the brand property value. The brand a Confirmation's evidence names, as an import or the API brought it; null without one
-     * @param string|null $value Value to set for the brand property.
+     * @param ConsentHistoryEntry_brand|null $value Value to set for the brand property.
     */
-    public function setBrand(?string $value): void {
+    public function setBrand(?ConsentHistoryEntry_brand $value): void {
         $this->getBackingStore()->set('brand', $value);
     }
 
@@ -287,9 +287,9 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the message property value. The message whose link or button an opt-out used; null when it names none
-     * @param ConsentHistoryEntry_message|null $value Value to set for the message property.
+     * @param OptOutMessage|null $value Value to set for the message property.
     */
-    public function setMessage(?ConsentHistoryEntry_message $value): void {
+    public function setMessage(?OptOutMessage $value): void {
         $this->getBackingStore()->set('message', $value);
     }
 
@@ -311,17 +311,17 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the sendingSource property value. The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
-     * @param ConsentHistoryEntry_sendingSource|null $value Value to set for the sendingSource property.
+     * @param SendingSource|null $value Value to set for the sendingSource property.
     */
-    public function setSendingSource(?ConsentHistoryEntry_sendingSource $value): void {
+    public function setSendingSource(?SendingSource $value): void {
         $this->getBackingStore()->set('sendingSource', $value);
     }
 
     /**
      * Sets the source property value. Where a Confirmation's consent was collected, as an import or the API brought it; null without one
-     * @param string|null $value Value to set for the source property.
+     * @param ConsentHistoryEntry_source|null $value Value to set for the source property.
     */
-    public function setSource(?string $value): void {
+    public function setSource(?ConsentHistoryEntry_source $value): void {
         $this->getBackingStore()->set('source', $value);
     }
 
@@ -351,9 +351,9 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the wording property value. The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one
-     * @param string|null $value Value to set for the wording property.
+     * @param ConsentHistoryEntry_wording|null $value Value to set for the wording property.
     */
-    public function setWording(?string $value): void {
+    public function setWording(?ConsentHistoryEntry_wording $value): void {
         $this->getBackingStore()->set('wording', $value);
     }
 

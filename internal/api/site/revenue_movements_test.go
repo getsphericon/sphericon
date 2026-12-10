@@ -39,9 +39,9 @@ func (s shop) at(at time.Time, action string, props map[string]string) {
 func (s shop) backfill(in externalapi.EventInput) {
 	s.t.Helper()
 	// A Backfill takes any age, so a test does not depend on the time of day it runs at.
-	got, err := s.api.EventsBatchSubmit(s.t.Context(), &externalapi.RecordEventsBatchInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}})
+	got, err := s.api.EventsCreate(s.t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(s.t, err)
-	require.Equal(s.t, []externalapi.EventBatchItemResult{{Index: 0, Status: externalapi.EventBatchStatusAccepted}}, got.Results)
+	require.Equal(s.t, []externalapi.EventResult{{Index: 0, Status: externalapi.EventResultStatusAccepted, Error: externalapi.NilProblemDetails{Null: true}}}, got.Results)
 }
 
 func orderProps(id, total string, extra ...string) map[string]string {
@@ -61,7 +61,7 @@ func byDay(t *testing.T, env *testhelper.TestEnv) (total int64, days map[string]
 // byDayOf is byDay of the Workspace with the public id ws, read by c.
 func byDayOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId) (total int64, days map[string]int64) {
 	t.Helper()
-	got := revenueOf(t, c, ws, siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange7d))
+	got := revenueOf(t, c, ws, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	days = map[string]int64{}
 	for _, p := range got.Series {
 		if p.Amount != 0 {
@@ -98,11 +98,11 @@ func TestARefundSubtractsItsTotalOnItsOwnDayAndTwoRefundsAreTwoEvents(t *testing
 func TestARefundIdThatIsNotTextOrANumberIsRefusedAtIngest(t *testing.T) {
 	_, s := setup(t)
 
-	err := s.api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
+	err := testhelper.RecordEvents(t.Context(), s.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		orderInput("alice", "Order Refunded", orderProps("A-1", "1.00", "refund_id", `{"a":1}`)),
 	}})
 
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "refund_id")
 }
 
@@ -137,7 +137,7 @@ func TestPurchaseCorrectionPreservesRefundsAcrossReportDays(t *testing.T) {
 
 	total, days := byDay(t, env)
 	assert.EqualValues(t, 11000, total)
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
+	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRange{})
 	assert.EqualValues(t, 1, got.Current.Orders)
 	assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(2): -2000, reportDay(1): 3000}, days)
 }
@@ -163,7 +163,7 @@ func TestReportingCurrencySelectsTheOrdersDailyMovements(t *testing.T) {
 	s := newShop(t, env)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	week := siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange7d)
+	week := siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)
 	chooseCurrency(t, owner, "JPY")
 	dollarDay := noonDaysAgo(4)
 	yenDay := dollarDay.AddDate(0, 0, 1)
@@ -229,7 +229,7 @@ func TestIdentifiedCorrectionsAtTheSameTimeAgreeInEitherDeliveryOrder(t *testing
 	fact := func(id string, daysAgo int, action, total string) externalapi.EventInput {
 		in := orderInput("alice", action, orderProps("A-1", total))
 		in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(noonDaysAgo(daysAgo)))
-		in.ClientEventId = externalapi.NewOptNilString(id)
+		in.ClientEventId = externalapi.NewOptNilClientEventId(externalapi.ClientEventId(id))
 		return in
 	}
 	completed := fact("purchase", 3, "Order Completed", "100")
@@ -274,11 +274,11 @@ func TestFinancialSourceTimesWithinOneMicrosecondOrderHeldAndLiveCorrections(t *
 	update := func(id string, offset time.Duration, total int) {
 		body := fmt.Sprintf(`{"events":[{"clientEventId":%q,"subjectId":"alice","action":"Order Updated","occurredAt":%q,"properties":{"order_id":"A-1","total":%d}}]}`,
 			id, at.Add(offset).Format(time.RFC3339Nano), total)
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/events", strings.NewReader(body))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/events", strings.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+bearer)
 		req.Header.Set("Content-Type", "application/json")
 		res := env.Serve(req)
-		require.Equal(t, http.StatusNoContent, res.Code, res.Body.String())
+		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 		env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	}
 	update("purchase-low", 800*time.Nanosecond, 60)

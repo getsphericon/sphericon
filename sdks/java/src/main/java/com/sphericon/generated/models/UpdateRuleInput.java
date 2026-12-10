@@ -65,11 +65,10 @@ public class UpdateRuleInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("actions", (n) -> { this.setActions(n.getCollectionOfObjectValues(RuleActionInput::createFromDiscriminatorValue)); });
         deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(RuleConditionInput::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("triggerEvents", (n) -> { this.setTriggerEvents(n.getCollectionOfPrimitiveValues(String.class)); });
         return deserializerMap;
     }
@@ -80,14 +79,6 @@ public class UpdateRuleInput implements BackedModel, Parsable {
     @jakarta.annotation.Nullable
     public String getName() {
         return this.backingStore.get("name");
-    }
-    /**
-     * Gets the revision property value. The rule&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getRevision() {
-        return this.backingStore.get("revision");
     }
     /**
      * Gets the triggerEvents property value. The Event actions that make the Rule fire; at least one
@@ -106,7 +97,6 @@ public class UpdateRuleInput implements BackedModel, Parsable {
         writer.writeCollectionOfObjectValues("actions", this.getActions());
         writer.writeObjectValue("condition", this.getCondition());
         writer.writeStringValue("name", this.getName());
-        writer.writeIntegerValue("revision", this.getRevision());
         writer.writeCollectionOfPrimitiveValues("triggerEvents", this.getTriggerEvents());
     }
     /**
@@ -137,13 +127,6 @@ public class UpdateRuleInput implements BackedModel, Parsable {
      */
     public void setName(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("name", value);
-    }
-    /**
-     * Sets the revision property value. The rule&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param value Value to set for the revision property.
-     */
-    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("revision", value);
     }
     /**
      * Sets the triggerEvents property value. The Event actions that make the Rule fire; at least one

@@ -9,13 +9,19 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Request body for updating a draft email broadcast: an omitted field keeps its value, null clears it
+    /// Request body for updating a draft email broadcast
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UpdateEmailBroadcastInput : IBackedModel, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>The broadcast&apos;s Channel, which an update cannot change: another is refused with 400</summary>
+        public global::Sphericon.Generated.Models.UpdateEmailBroadcastInput_channel? Channel
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateEmailBroadcastInput_channel?>("channel"); }
+            set { BackingStore?.Set("channel", value); }
+        }
         /// <summary>What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -35,16 +41,16 @@ namespace Sphericon.Generated.Models
         /// <summary>Sending integration, of the broadcast&apos;s Channel; null means the Channel&apos;s default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? IntegrationId
+        public global::Sphericon.Generated.Models.EntityId? IntegrationId
         {
-            get { return BackingStore?.Get<string?>("integrationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("integrationId"); }
             set { BackingStore?.Set("integrationId", value); }
         }
 #nullable restore
 #else
-        public string IntegrationId
+        public global::Sphericon.Generated.Models.EntityId IntegrationId
         {
-            get { return BackingStore?.Get<string>("integrationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("integrationId"); }
             set { BackingStore?.Set("integrationId", value); }
         }
 #endif
@@ -64,12 +70,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The broadcast&apos;s `revision` the edit was made on (ADR 0119): the one it was read with</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
-        }
         /// <summary>The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -111,10 +111,10 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.UpdateEmailBroadcastInput_channel>(); } },
                 { "content", n => { Content = n.GetObjectValue<global::Sphericon.Generated.Models.EmailBroadcastContentInput>(global::Sphericon.Generated.Models.EmailBroadcastContentInput.CreateFromDiscriminatorValue); } },
-                { "integrationId", n => { IntegrationId = n.GetStringValue(); } },
+                { "integrationId", n => { IntegrationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "revision", n => { Revision = n.GetIntValue(); } },
                 { "segmentId", n => { SegmentId = n.GetStringValue(); } },
             };
         }
@@ -125,10 +125,10 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.UpdateEmailBroadcastInput_channel>("channel", Channel);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EmailBroadcastContentInput>("content", Content);
-            writer.WriteStringValue("integrationId", IntegrationId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("integrationId", IntegrationId);
             writer.WriteStringValue("name", Name);
-            writer.WriteIntValue("revision", Revision);
             writer.WriteStringValue("segmentId", SegmentId);
         }
     }

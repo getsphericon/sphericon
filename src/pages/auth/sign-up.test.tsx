@@ -94,7 +94,7 @@ test('signs up with the name, email and password typed, then asks to check the e
 })
 
 test('shows the API error and stays on the form when the Sign-up fails', async () => {
-  worker.use(handleSiteAuthSignUp(() => problem(422, { detail: 'Name is required' })))
+  worker.use(handleSiteAuthSignUp(() => problem(400, { detail: 'Name is required' })))
   const { screen } = await openSignUp()
 
   await fillAndSubmit(screen)
@@ -108,7 +108,7 @@ test('shows a refused field under that field, and signs up once it is corrected'
   // The answers to the attempts in turn: the first is refused, the corrected one accepted.
   const answers = inTurn<Response>(
     () =>
-      problem(422, {
+      problem(400, {
         detail: 'the password must be 8 to 256 characters long',
         errors: { password: ['the password must be 8 to 256 characters long'] },
       }),
@@ -140,7 +140,7 @@ test('shows a refused field under that field, and signs up once it is corrected'
 test('still tells a refusal it cannot show at a field, next to the refused field', async () => {
   worker.use(
     handleSiteAuthSignUp(() =>
-      problem(422, {
+      problem(400, {
         detail: 'the Sign-up items changed, reload the page',
         errors: {
           password: ['the password must be 8 to 256 characters long'],
@@ -419,7 +419,7 @@ test('shows the refusal of a required acceptance under its box', async () => {
   worker.use(handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }))
   worker.use(
     handleSiteAuthSignUp(() =>
-      problem(422, {
+      problem(400, {
         detail: 'accept the Terms of service to sign up',
         errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
       }),

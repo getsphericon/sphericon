@@ -43,11 +43,11 @@ class CreateApiTokenInput implements BackedModel, Parsable
 
     /**
      * Gets the expiresAt property value. The expiresAt property
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getExpiresAt(): ?string {
+    public function getExpiresAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('expiresAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'expiresAt'");
@@ -60,7 +60,7 @@ class CreateApiTokenInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'expiresAt' => fn(ParseNode $n) => $o->setExpiresAt($n->getStringValue()),
+            'expiresAt' => fn(ParseNode $n) => $o->setExpiresAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'scopes' => fn(ParseNode $n) => $o->setScopes($n->getCollectionOfEnumValues(ApiTokenScope::class)),
         ];
@@ -97,7 +97,7 @@ class CreateApiTokenInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('expiresAt', $this->getExpiresAt());
+        $writer->writeObjectValue('expiresAt', $this->getExpiresAt());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeCollectionOfEnumValues('scopes', $this->getScopes());
     }
@@ -112,9 +112,9 @@ class CreateApiTokenInput implements BackedModel, Parsable
 
     /**
      * Sets the expiresAt property value. The expiresAt property
-     * @param string|null $value Value to set for the expiresAt property.
+     * @param Timestamp|null $value Value to set for the expiresAt property.
     */
-    public function setExpiresAt(?string $value): void {
+    public function setExpiresAt(?Timestamp $value): void {
         $this->getBackingStore()->set('expiresAt', $value);
     }
 

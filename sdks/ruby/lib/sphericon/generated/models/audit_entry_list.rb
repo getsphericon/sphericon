@@ -62,7 +62,7 @@ module Sphericon
         def get_field_deserializers
           {
             "items" => ->(n) { @backing_store.set("items", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AuditEntryResource.create_from_discriminator_value(pn) })) },
-            "nextCursor" => ->(n) { @backing_store.set("nextCursor", n.get_string_value) }
+            "nextCursor" => ->(n) { @backing_store.set("nextCursor", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuditEntryListNextCursor.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -73,7 +73,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_collection_of_object_values("items", @backing_store.get("items"))
-          writer.write_string_value("nextCursor", @backing_store.get("nextCursor"))
+          writer.write_object_value("nextCursor", @backing_store.get("nextCursor"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

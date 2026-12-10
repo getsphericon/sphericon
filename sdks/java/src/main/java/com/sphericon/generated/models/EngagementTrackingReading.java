@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * What a Destination&apos;s Engagement tracking consent reads as: `granted` or `denied` as recorded, or `default` where nothing is recorded and the Workspace&apos;s default decides
+ * The consent recorded, or `default` where none is
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum EngagementTrackingReading implements ValuedEnum {

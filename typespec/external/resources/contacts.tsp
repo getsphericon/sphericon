@@ -5,7 +5,27 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+const ExampleContact: ContactResource = #{
+  id: "1042",
+  subjectId: "user_8841",
+  email: "ann@example.com",
+  phone: "+14155550100",
+  firstName: "Ann",
+  lastName: "Lee",
+  timeZone: "America/New_York",
+  country: "US",
+  locale: "en-US",
+  birthday: plainDate.fromISO("1990-05-17"),
+  city: "New York",
+  avatar: "https://example.com/avatars/ann.png",
+  customFields: #{ plan: "pro" },
+  revision: 2,
+  createdAt: "2026-03-01T10:00:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};
+
 /** Contact resource */
+@example(ExampleContact)
 @resource("contacts")
 @segment("contacts")
 model ContactResource {
@@ -48,9 +68,8 @@ model ContactResource {
   birthday: plainDate | null;
 
   /** City */
-  @maxLength(255)
   @untrusted
-  city: string | null;
+  city: ContactCity | null;
 
   /** https URL of the contact's photo */
   @untrusted
@@ -60,7 +79,7 @@ model ContactResource {
   @untrusted
   customFields: JsonObject | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
 
   /** Creation timestamp */
@@ -70,62 +89,23 @@ model ContactResource {
   updatedAt: Timestamp;
 }
 
+/** A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It
+ * counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[ExampleContact], nextCursor: null })
+model ContactList is CursorPage<ContactResource>;
+
 @tag("Contacts")
 interface Contacts
-  extends ExternalCrud<
+  extends ExternalCrudConditional<
       ContactResource,
       CreateContactInput,
       UpdateContactInput,
       ApiTokenScope.contactsRead,
       ApiTokenScope.contactsWrite,
-      ApiTokenScope.contactsErase
-    > {
-  /**
-   * Export everything held about one contact as a streamed JSON download: the
-   * contact, its custom fields, tags, visitors, all events, its opt-outs
-   * (unsubscribes, suppressions, confirmations) and delivery metadata. Rendered
-   * message bodies are not included. Identify the contact by exactly one of
-   * `id` or `email`.
-   */
-  // The contacts:export scope needs the contacts:export Permission to be granted, and an
-  // Agent connection's User holds it on every request (ADR 0061); as `email` finds a Contact by
-  // address, the User also needs contacts:erase, as on /site.
-  @collectionAction(ContactResource, "export")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.contactsExport])
-  @requiresPermissions(#[Permission.contactsErase])
-  @effect(Effect.read)
-  export(
-    ...ResourceCollectionParameters<ContactResource>,
-
-    /** The contact's id */
-    @query id?: EntityId,
-
-    /** The contact's email address */
-    @query email?: EmailAddress,
-  ): ContactExportDownload | ContactExportTypedDownload | Problem;
-
-  /**
-   * Erase by an identifier other than the contact id (GDPR Art. 17): by `email`
-   * (also anonymizes delivery records to an address that never had a contact) or
-   * by `visitorId` (an anonymous visitor and its events). Exactly one of the two.
-   * The same rules as deleting by id apply. Requires the contacts:erase scope.
-   */
-  @collectionAction(ContactResource, "erase")
-  @delete
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.contactsErase])
-  @effect(Effect.remove)
-  eraseBy(
-    ...ResourceCollectionParameters<ContactResource>,
-
-    /** The email address to erase */
-    @query email?: EmailAddress,
-
-    /** The anonymous visitor id to erase */
-    @query visitorId?: string,
-  ): NoContentResponse | Problem;
-}
+      ApiTokenScope.contactsErase,
+      {},
+      ContactList
+    > {}
 
 /**
  * One contact to upsert, matched by its alias keys (subject id, email, phone). An alias key fills
@@ -162,8 +142,7 @@ model UpsertContactInput {
   birthday?: plainDate | null;
 
   /** City */
-  @maxLength(255)
-  city?: string | null;
+  city?: ContactCity | null;
 
   /** https URL of the contact's photo */
   avatar?: ImageUrl | null;
@@ -217,6 +196,9 @@ model EngagementTrackingObservationInput {
 }
 
 /** Request body for upserting contacts in batch */
+@example(#{
+  contacts: #[#{ email: "ann@example.com", firstName: "Ann", tags: #["vip"] }],
+})
 model UpsertContactsInput {
   /** Contacts to upsert, at most 1000 */
   @minItems(1)
@@ -262,6 +244,11 @@ model ContactBatchItemResult {
 }
 
 /** Per-item results of a contacts batch */
+@example(#{
+  results: #[
+    #{ index: 0, status: ContactBatchStatus.created, contactId: "1042" }
+  ],
+})
 model UpsertContactsResult {
   /** One result per request item, in request order */
   results: ContactBatchItemResult[];
@@ -279,10 +266,75 @@ namespace ContactsBatch {
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
-  op upsert(@body body: UpsertContactsInput): UpsertContactsResult | Problem;
+  op upsert(...IdempotencyKeyHeader, @body body: UpsertContactsInput):
+    | UpsertContactsResult
+    | Problem;
 }
 
 @@doc(
   Contacts.delete,
   "Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Requires the contacts:erase scope."
 );
+
+/** The Contact a Data export names: exactly one of `id` or `email`. */
+@example(#{ email: "ann@example.com" })
+model ContactExportInput {
+  /** The contact's id */
+  id?: EntityId;
+
+  /** The contact's email address */
+  email?: EmailAddress;
+}
+
+/** The Contact an Erasure names: exactly one of `id`, `email` or `visitorId`. */
+@example(#{ email: "ann@example.com" })
+model ContactErasureInput {
+  /** The contact's id */
+  id?: EntityId;
+
+  /** The email address to erase (also anonymizes delivery records to an address that never had a contact) */
+  email?: EmailAddress;
+
+  /** The anonymous visitor id to erase: an anonymous visitor and its events */
+  visitorId?: string;
+}
+
+@route("/contacts/exports")
+@tag("Contacts")
+namespace ContactExports {
+  /**
+   * Export everything held about one contact as a streamed JSON download: the
+   * contact, its custom fields, tags, visitors, all events, its opt-outs
+   * (unsubscribes, suppressions, confirmations) and delivery metadata. Rendered
+   * message bodies are not included. The body names the contact by exactly one of
+   * `id` or `email`: no address is ever put in a URL (ADR 0222).
+   */
+  // The contacts:export scope needs the contacts:export Permission to be granted, and an
+  // Agent connection's User holds it on every request (ADR 0061); as `email` finds a Contact by
+  // address, the User also needs contacts:erase, as on /site.
+  @post
+  @requiresScopes(#[ApiTokenScope.contactsExport])
+  @requiresPermissions(#[Permission.contactsErase])
+  @effect(Effect.read)
+  op create(@body body: ContactExportInput):
+    | ContactExportDownload
+    | ContactExportTypedDownload
+    | Problem;
+}
+
+@route("/contacts/erasures")
+@tag("Contacts")
+namespace ContactErasures {
+  /**
+   * Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that
+   * never had a contact) or by `visitorId` (an anonymous visitor and its events), exactly one of
+   * the three, named in the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id
+   * apply. Requires the contacts:erase scope.
+   */
+  @post
+  @requiresScopes(#[ApiTokenScope.contactsErase])
+  @effect(Effect.remove)
+  op create(...IdempotencyKeyHeader, @body body: ContactErasureInput):
+    | NoContentResponse
+    | Problem;
+}

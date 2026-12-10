@@ -338,7 +338,7 @@ test('a provider that live work uses is not deleted and the work is named', asyn
 test('reports a create failure', async () => {
   worker.use(
     ...list([]),
-    handleSiteIntegrationsCreate(() => problem(422, { detail: 'bad host' })),
+    handleSiteIntegrationsCreate(() => problem(400, { detail: 'bad host' })),
   )
   const screen = await render()
 
@@ -458,7 +458,7 @@ test('an SES-compatible service keeps both values: the refusal of a blank shows 
   worker.use(
     ...list([postbox]),
     handleSiteIntegrationsUpdate(() =>
-      problem(422, { errors: { maxPerDay: ['an SES-compatible service needs this limit'] } }),
+      problem(400, { errors: { maxPerDay: ['an SES-compatible service needs this limit'] } }),
     ),
   )
   const screen = await render()
@@ -776,7 +776,7 @@ test("the server's refusal of a param lands on its field", async () => {
     ...list([smtp]),
     handleSitePresetsList({ body: PRESETS }),
     handleSiteIntegrationsUpdate(() =>
-      problem(422, { errors: { 'params.user': ['the user name is taken'] } }),
+      problem(400, { errors: { 'params.user': ['the user name is taken'] } }),
     ),
   )
   const screen = await render()
@@ -797,7 +797,7 @@ test("the server's refusal of the params as a whole shows in their form", async 
     ...list([smtp]),
     handleSitePresetsList({ body: PRESETS }),
     handleSiteIntegrationsUpdate(() =>
-      problem(422, { errors: { params: ['the params do not match the Preset'] } }),
+      problem(400, { errors: { params: ['the params do not match the Preset'] } }),
     ),
   )
   const screen = await render()
@@ -818,7 +818,7 @@ test('a refusal of the Preset and of a param shows each on its field and no toas
     ...list([smtp]),
     handleSitePresetsList({ body: PRESETS }),
     handleSiteIntegrationsUpdate(() =>
-      problem(422, {
+      problem(400, {
         errors: {
           preset: ['the Preset is not offered here'],
           'params.user': ['the user name is taken'],
@@ -849,7 +849,7 @@ test('a refusal of the params goes once they change, or the Preset does', async 
     ...list([smtp]),
     handleSitePresetsList({ body: PRESETS }),
     handleSiteIntegrationsUpdate(() =>
-      problem(422, {
+      problem(400, {
         errors: {
           params: ['the params do not match the Preset'],
           'params.user': ['the user name is taken'],
@@ -1056,7 +1056,7 @@ test("a provider's refusal of the credentials shows on its field, and the form s
   worker.use(
     ...list([telegramBot]),
     handleSiteIntegrationsSaveCredentials(() =>
-      problem(422, {
+      problem(400, {
         title: 'Unprocessable Entity',
         detail: 'Telegram refused the bot token.',
         errors: { 'config.token': ['Telegram refused the bot token.'] },
@@ -1210,7 +1210,7 @@ test('a Twilio account saved again needs its Account SID', async () => {
   worker.use(
     ...list([twilioAccount]),
     handleSiteIntegrationsSaveCredentials(() =>
-      problem(422, { errors: { 'config.accountSid': ['this field is required'] } }),
+      problem(400, { errors: { 'config.accountSid': ['this field is required'] } }),
     ),
   )
   const screen = await render()
@@ -1228,7 +1228,7 @@ test("a refusal of a Twilio account's credential shows under its choice", async 
   worker.use(
     ...list([twilioAccount]),
     handleSiteIntegrationsSaveCredentials(() =>
-      problem(422, { errors: { 'config.credential': ['this credential is not taken here'] } }),
+      problem(400, { errors: { 'config.credential': ['this credential is not taken here'] } }),
     ),
   )
   const screen = await render()

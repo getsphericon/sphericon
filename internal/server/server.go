@@ -60,7 +60,7 @@ type Surfaces struct {
 	Hooks http.Handler
 	// Media serves the pictures of the Workspaces' image libraries (`/media/`, internal/api/media).
 	Media http.Handler
-	// External is the external API (`/api`, NewExternalAPI).
+	// External is the external API (`/api/v1`, NewExternalAPI).
 	External http.Handler
 	// MCP is the MCP surface (`/mcp`).
 	MCP http.Handler
@@ -123,9 +123,11 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	// here, so it never falls through to the SPA shell below either.
 	mux.Handle(paths.Service+"/", http.NotFoundHandler())
 
-	// External API — /api (Bearer token auth via ogen SecurityHandler); built by
-	// NewExternalAPI so the MCP surface dispatches through the same server.
+	// External API — /api/v1 (Bearer token auth via ogen SecurityHandler); built by
+	// NewExternalAPI so the MCP surface dispatches through the same server. Any other path under
+	// /api is a version that is not served: a 404, never the SPA shell below (ADR 0222).
 	mux.Handle(paths.API+"/", surfaces.External)
+	mux.Handle(paths.APIRoot+"/", http.NotFoundHandler())
 
 	// MCP — /mcp (ADR 0016): tools projected from the external contract and
 	// dispatched in-process through the handler above with the caller's own token.
@@ -210,9 +212,9 @@ func ExternalSecurity(client *ent.Client, admit *admission.Module, deps apiexter
 	})
 }
 
-// NewExternalAPI builds the external API (/api) ogen server: Bearer API-token
-// auth through security (ExternalSecurity, which /mcp shares), RFC 7807 errors, mounted under
-// the /api prefix.
+// NewExternalAPI builds the external API (/api/v1) ogen server: Bearer API-token
+// auth through security (ExternalSecurity, which /mcp shares), RFC 7807 errors, the Deprecation and
+// Sunset headers of a deprecated operation, mounted under the /api/v1 prefix.
 func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHandler) (http.Handler, error) {
 	observer := intakeObserver{now: deps.Clock}
 	srv, err := externalapi.NewServer(
@@ -225,7 +227,10 @@ func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHan
 	if err != nil {
 		return nil, err
 	}
-	return problem.Middleware[externalapi.Handler](srv), nil
+	// The Idempotency-Key is answered before the server runs the operation, and inside the
+	// deprecation headers so a replay carries them too.
+	keyed := apiexternal.Idempotency{Server: srv, Security: security, Keys: deps.Idempotency}
+	return DeprecationHeaders(srv, externalDeprecations, problem.Middleware[externalapi.Handler](keyed.Handler(srv))), nil
 }
 
 // staffPrefix mounts the Staff surface (ADR 0026).
@@ -347,7 +352,7 @@ func SchemaGuard(watch PendingMigrations) func(http.Handler) http.Handler {
 			body := problem.Body(http.StatusServiceUnavailable, fmt.Sprintf(
 				"The database is %d migration(s) behind this build. Run `sphericon migrate` (in development `mise run db:migrate`), then reload.",
 				pending))
-			body.Code = siteapi.NewOptProblemCode(siteapi.ProblemCodeMigrationsPending)
+			body.Code = siteapi.ProblemCodeMigrationsPending
 			problem.Write(r.Context(), w, http.StatusServiceUnavailable, body)
 		})
 	}

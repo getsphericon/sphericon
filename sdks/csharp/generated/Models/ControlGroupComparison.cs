@@ -35,11 +35,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("difference", value); }
         }
         /// <summary>The lower end of the difference&apos;s 95% confidence interval; null while either group has fewerthan two Contacts</summary>
-        public double? Lower
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower? Lower
         {
-            get { return BackingStore?.Get<double?>("lower"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower?>("lower"); }
             set { BackingStore?.Set("lower", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower Lower
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower>("lower"); }
+            set { BackingStore?.Set("lower", value); }
+        }
+#endif
         /// <summary>The figure over every other Contact</summary>
         public double? Rest
         {
@@ -47,11 +57,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("rest", value); }
         }
         /// <summary>The upper end of the difference&apos;s 95% confidence interval; null while either group has fewerthan two Contacts</summary>
-        public double? Upper
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper? Upper
         {
-            get { return BackingStore?.Get<double?>("upper"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper?>("upper"); }
             set { BackingStore?.Set("upper", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper Upper
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper>("upper"); }
+            set { BackingStore?.Set("upper", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ControlGroupComparison"/> and sets the default values.
         /// </summary>
@@ -80,9 +100,9 @@ namespace Sphericon.Generated.Models
             {
                 { "controlGroup", n => { ControlGroup = n.GetDoubleValue(); } },
                 { "difference", n => { Difference = n.GetDoubleValue(); } },
-                { "lower", n => { Lower = n.GetDoubleValue(); } },
+                { "lower", n => { Lower = n.GetObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower>(global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower.CreateFromDiscriminatorValue); } },
                 { "rest", n => { Rest = n.GetDoubleValue(); } },
-                { "upper", n => { Upper = n.GetDoubleValue(); } },
+                { "upper", n => { Upper = n.GetObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper>(global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -94,10 +114,176 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDoubleValue("controlGroup", ControlGroup);
             writer.WriteDoubleValue("difference", Difference);
-            writer.WriteDoubleValue("lower", Lower);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower>("lower", Lower);
             writer.WriteDoubleValue("rest", Rest);
-            writer.WriteDoubleValue("upper", Upper);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper>("upper", Upper);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="double"/>, <see cref="global::Sphericon.Generated.Models.ControlGroupComparison_lowerMember1"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ControlGroupComparison_lower : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ControlGroupComparison_lowerMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ControlGroupComparison_lowerMember1? ControlGroupComparisonLowerMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ControlGroupComparison_lowerMember1?>("ControlGroupComparison_lowerMember1"); }
+                set { BackingStore?.Set("ControlGroupComparison_lowerMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ControlGroupComparison_lowerMember1 ControlGroupComparisonLowerMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ControlGroupComparison_lowerMember1>("ControlGroupComparison_lowerMember1"); }
+                set { BackingStore?.Set("ControlGroupComparison_lowerMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="double"/></summary>
+            public double? Double
+            {
+                get { return BackingStore?.Get<double?>("double"); }
+                set { BackingStore?.Set("double", value); }
+            }
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower"/> and sets the default values.
+            /// </summary>
+            public ControlGroupComparison_lower()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_lower();
+                if(parseNode.GetDoubleValue() is double doubleValue)
+                {
+                    result.Double = doubleValue;
+                }
+                else {
+                    result.ControlGroupComparisonLowerMember1 = new global::Sphericon.Generated.Models.ControlGroupComparison_lowerMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ControlGroupComparisonLowerMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ControlGroupComparisonLowerMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Double != null)
+                {
+                    writer.WriteDoubleValue(null, Double);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison_lowerMember1>(null, ControlGroupComparisonLowerMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="double"/>, <see cref="global::Sphericon.Generated.Models.ControlGroupComparison_upperMember1"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ControlGroupComparison_upper : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ControlGroupComparison_upperMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ControlGroupComparison_upperMember1? ControlGroupComparisonUpperMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ControlGroupComparison_upperMember1?>("ControlGroupComparison_upperMember1"); }
+                set { BackingStore?.Set("ControlGroupComparison_upperMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ControlGroupComparison_upperMember1 ControlGroupComparisonUpperMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ControlGroupComparison_upperMember1>("ControlGroupComparison_upperMember1"); }
+                set { BackingStore?.Set("ControlGroupComparison_upperMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="double"/></summary>
+            public double? Double
+            {
+                get { return BackingStore?.Get<double?>("double"); }
+                set { BackingStore?.Set("double", value); }
+            }
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper"/> and sets the default values.
+            /// </summary>
+            public ControlGroupComparison_upper()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ControlGroupComparison.ControlGroupComparison_upper();
+                if(parseNode.GetDoubleValue() is double doubleValue)
+                {
+                    result.Double = doubleValue;
+                }
+                else {
+                    result.ControlGroupComparisonUpperMember1 = new global::Sphericon.Generated.Models.ControlGroupComparison_upperMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ControlGroupComparisonUpperMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ControlGroupComparisonUpperMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Double != null)
+                {
+                    writer.WriteDoubleValue(null, Double);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison_upperMember1>(null, ControlGroupComparisonUpperMember1);
+                }
+            }
         }
     }
 }

@@ -72,6 +72,36 @@ func DistinctActions(ctx context.Context, s *ent.Scoped) ([]string, error) {
 		Strings(ctx)
 }
 
+// ActionsPage returns one page of the Workspace's distinct Event actions read by cursor (ADR 0222):
+// in alphabetical order, since an action is a name and has no creation instant. Its Next is the
+// cursor of the page after it. A cursor no page handed out is pagination.ErrBadCursor.
+func ActionsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[string], error) {
+	if p.Limit < 1 {
+		p.Limit = pagination.DefaultPageSize
+	}
+	after, err := pagination.ParseNameCursor(p.Cursor)
+	if err != nil {
+		return pagination.NewestPage[string]{}, err
+	}
+	q := s.Event().Query()
+	if after != "" {
+		q.Where(event.ActionGT(after))
+	}
+	rows, err := q.
+		Order(ent.Asc(event.FieldAction)).
+		Limit(p.Limit + 1).
+		GroupBy(event.FieldAction).
+		Strings(ctx)
+	if err != nil {
+		return pagination.NewestPage[string]{}, err
+	}
+	page := pagination.NewestPage[string]{Items: append([]string{}, rows[:min(len(rows), p.Limit)]...)}
+	if len(rows) > p.Limit {
+		page.Next = pagination.NameCursor(page.Items[p.Limit-1])
+	}
+	return page, nil
+}
+
 // propertyKeysSample is how many of an action's most recent Events PropertyKeys reads.
 const propertyKeysSample = 50
 

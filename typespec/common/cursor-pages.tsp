@@ -10,21 +10,28 @@ namespace Sphericon;
 // model: a query parameter spread from a named model is emitted as a shared parameter named after
 // that model, and these are emitted inline in each operation.
 
-/** A page of a list read by cursor that ends: `nextCursor` is null on the last page */
+/** A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its
+ * fields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and
+ * spreads `CursorQuery` is one an SDK generator can page through. */
 model CursorPage<T> {
+  @pageItems
   items: T[];
 
   /** Pass as `cursor` for the next page; null on the last page */
+  @continuationToken
   nextCursor: string | null;
 }
 
 /** The query of a list read by `CursorPage` */
 alias CursorQuery = {
-  /** Cursor from a previous page */
-  @query cursor?: string;
-
-  /** Page size */
+  /** The `nextCursor` of the page before, opaque; absent for the first page */
   @query
+  @continuationToken
+  cursor?: string;
+
+  /** Most items on the page: 25 when absent, at most 100; a larger limit is refused */
+  @query
+  @pageSize
   @minValue(1)
   @maxValue(100)
   limit?: int32 = 25;
@@ -56,3 +63,10 @@ alias FeedQuery = {
   @maxValue(200)
   limit?: int32 = 100;
 };
+
+/** The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per
+ * Sending domain): every item in one response, no `nextCursor` and no total (ADR 0222). */
+model BoundedList<T> {
+  /** Every item of the set */
+  items: T[];
+}

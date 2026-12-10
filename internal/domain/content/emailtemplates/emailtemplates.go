@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -131,11 +132,34 @@ type UpdateInput struct {
 // List returns a page of the Workspace's Templates with their authors, ascending by id (a
 // catalogue).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.EmailTemplate], error) {
+	return pagination.List(ctx, p, listQuery(s, search).Order(ent.Asc(emailtemplate.FieldID)))
+}
+
+// Page returns one page of the Workspace's Templates with their authors, newest first with the id
+// as the tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.EmailTemplate], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return pagination.NewestPage[*ent.EmailTemplate]{}, err
+	}
+	rows, err := listQuery(s, search).
+		Where(predicate.EmailTemplate(after.Before())).
+		Order(emailtemplate.OrderOption(pagination.NewestFirst)).
+		Limit(limit + 1).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[*ent.EmailTemplate]{}, err
+	}
+	return pagination.NewestPageOf(rows, limit, func(r *ent.EmailTemplate) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+}
+
+// listQuery is the Templates a search lets through, with their authors.
+func listQuery(s *ent.Scoped, search string) *ent.EmailTemplateQuery {
 	q := s.EmailTemplate().Query()
 	if search != "" {
 		q.Where(emailtemplate.Or(emailtemplate.NameContainsFold(search), emailtemplate.SubjectContainsFold(search)))
 	}
-	return pagination.List(ctx, p, q.WithAuthors(ent.EmailTemplateAuthorsEarliestFirst).Order(ent.Asc(emailtemplate.FieldID)))
+	return q.WithAuthors(ent.EmailTemplateAuthorsEarliestFirst)
 }
 
 // Get returns one Template of the Workspace with its authors (ADR 0132).

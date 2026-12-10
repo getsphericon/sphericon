@@ -29,12 +29,12 @@ class AutomationsRequestBuilderGetRequestConfiguration extends BaseRequestConfig
     /**
      * Instantiates a new AutomationsRequestBuilderGetQueryParameters.
      * @param bool|null $archived true lists the archived automations instead of the kept ones; the default hides them
-     * @param int|null $page Page number (1-based)
-     * @param int|null $pageSize Page size
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
      * @return AutomationsRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?bool $archived = null, ?int $page = null, ?int $pageSize = null): AutomationsRequestBuilderGetQueryParameters {
-        return new AutomationsRequestBuilderGetQueryParameters($archived, $page, $pageSize);
+    public static function createQueryParameters(?bool $archived = null, ?string $cursor = null, ?int $limit = null): AutomationsRequestBuilderGetQueryParameters {
+        return new AutomationsRequestBuilderGetQueryParameters($archived, $cursor, $limit);
     }
 
 }

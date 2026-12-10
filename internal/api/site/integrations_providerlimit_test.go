@@ -135,11 +135,11 @@ func postboxInput() siteapi.SiteIntegrationConfigInput {
 	}
 }
 
-// refusedFields is the fields a 422 names.
+// refusedFields is the fields a 400 names.
 func refusedFields(t *testing.T, err error) []string {
 	t.Helper()
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	return slices.Sorted(maps.Keys(problem.Errors.Value))
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	return slices.Sorted(maps.Keys(testhelper.FieldDetails(problem.Errors)))
 }
 
 // An SES-compatible service needs both Provider limit values (ADR 0067): a create without
@@ -154,14 +154,14 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 		in      siteapi.SiteCreateIntegrationInput
 		missing []string
 	}{
-		"neither": {siteapi.SiteCreateIntegrationInput{}, []string{"maxPerDay", "maxPerSecond"}},
+		"neither": {siteapi.SiteCreateIntegrationInput{}, []string{"/maxPerDay", "/maxPerSecond"}},
 		"no daily": {siteapi.SiteCreateIntegrationInput{
 			MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
-		}, []string{"maxPerDay"}},
+		}, []string{"/maxPerDay"}},
 		"null per second": {siteapi.SiteCreateIntegrationInput{
 			MaxPerSecond: siteapi.OptNilMaxPerSecond{Set: true, Null: true},
 			MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-		}, []string{"maxPerSecond"}},
+		}, []string{"/maxPerSecond"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := tc.in
@@ -191,7 +191,7 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 
 	_, err := saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(postboxInput()))
 	bothMissing := refusedFields(t, err)
-	assert.Equal(t, []string{"maxPerDay", "maxPerSecond"}, bothMissing)
+	assert.Equal(t, []string{"/maxPerDay", "/maxPerSecond"}, bothMissing)
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
@@ -205,7 +205,7 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 		MaxPerDay: siteapi.OptNilMaxPerDay{Set: true, Null: true},
 	}, params)
 	dayMissing := refusedFields(t, err)
-	assert.Equal(t, []string{"maxPerDay"}, dayMissing)
+	assert.Equal(t, []string{"/maxPerDay"}, dayMissing)
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		Name: siteapi.NewOptName("Postbox (prod)"),

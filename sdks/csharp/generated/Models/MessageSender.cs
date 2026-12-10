@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>What sends the message a message&apos;s System event is about</summary>
+    /// <summary>Whether a Broadcast or an Automation sent it</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum MessageSender
     {

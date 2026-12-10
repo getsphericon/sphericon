@@ -67,7 +67,7 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'items' => fn(ParseNode $n) => $o->setItems($n->getCollectionOfObjectValues([AuditEntryResource::class, 'createFromDiscriminatorValue'])),
-            'nextCursor' => fn(ParseNode $n) => $o->setNextCursor($n->getStringValue()),
+            'nextCursor' => fn(ParseNode $n) => $o->setNextCursor($n->getObjectValue([AuditEntryList_nextCursor::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -87,11 +87,11 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
-     * @return string|null
+     * @return AuditEntryList_nextCursor|null
     */
-    public function getNextCursor(): ?string {
+    public function getNextCursor(): ?AuditEntryList_nextCursor {
         $val = $this->getBackingStore()->get('nextCursor');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditEntryList_nextCursor) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'nextCursor'");
@@ -103,7 +103,7 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfObjectValues('items', $this->getItems());
-        $writer->writeStringValue('nextCursor', $this->getNextCursor());
+        $writer->writeObjectValue('nextCursor', $this->getNextCursor());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -133,9 +133,9 @@ class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
-     * @param string|null $value Value to set for the nextCursor property.
+     * @param AuditEntryList_nextCursor|null $value Value to set for the nextCursor property.
     */
-    public function setNextCursor(?string $value): void {
+    public function setNextCursor(?AuditEntryList_nextCursor $value): void {
         $this->getBackingStore()->set('nextCursor', $value);
     }
 

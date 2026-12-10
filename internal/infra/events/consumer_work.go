@@ -16,15 +16,16 @@ type WebhookDispatcher interface {
 	Dispatch(ctx context.Context, s *ent.Scoped, d WebhookDelivery) error
 }
 
-// webhookPayload is the public JSON delivered to endpoints (and signed).
+// webhookPayload is the public JSON delivered to endpoints (and signed), the contract's
+// <Type>WebhookEvent: the event's type names the shape of its data (webhookShaped).
 type webhookPayload struct {
-	ID          string          `json:"id"`
-	Type        string          `json:"type"`
-	OccurredAt  time.Time       `json:"occurredAt"`
-	WorkspaceID int64           `json:"workspaceId"`
-	Subject     string          `json:"subject"`
-	ContactID   int64           `json:"contactId,omitempty"`
-	Data        json.RawMessage `json:"data,omitempty"`
+	ID          string    `json:"id"`
+	Type        string    `json:"type"`
+	OccurredAt  time.Time `json:"occurredAt"`
+	WorkspaceID string    `json:"workspaceId"`
+	Subject     *string   `json:"subject"`
+	ContactID   *string   `json:"contactId"`
+	Data        any       `json:"data"`
 }
 
 // WebhookDelivery is what a Webhook endpoint receives for an event (ADR 0039): the name an
@@ -58,10 +59,9 @@ func WebhookDeliveryOf(env Envelope) (WebhookDelivery, error) {
 }
 
 // optInWebhook is an optional DomainEvent capability of an event without an Event row that an
-// endpoint still receives when its filter names it (an Audit entry, ADR 0022): what the endpoint
-// receives of it, instead of the envelope's data.
+// endpoint still receives when its filter names it (an Audit entry, ADR 0022).
 type optInWebhook interface {
-	webhookData() (json.RawMessage, error)
+	webhookOptIn()
 }
 
 // ReachesWebhooks reports whether the published event may leave the platform through a Webhook
@@ -77,21 +77,18 @@ func ReachesWebhooks(p Published) bool {
 
 // webhookBody is the public body of a webhook delivery (webhookPayload).
 func webhookBody(env Envelope, ev DomainEvent, p Projection, name, id string) ([]byte, error) {
-	data := env.Data
-	if optIn, ok := ev.(optInWebhook); ok {
-		var err error
-		if data, err = optIn.webhookData(); err != nil {
-			return nil, err
-		}
+	shaped, ok := ev.(webhookShaped)
+	if !ok {
+		return nil, fmt.Errorf("events: %q has no webhook data", env.Name)
 	}
 	body, err := json.Marshal(webhookPayload{
 		ID:          id,
 		Type:        name,
-		OccurredAt:  env.OccurredAt,
-		WorkspaceID: env.WorkspaceID,
-		Subject:     p.Subject,
-		ContactID:   p.ContactID,
-		Data:        data,
+		OccurredAt:  env.OccurredAt.UTC(),
+		WorkspaceID: publicID(env.WorkspaceID),
+		Subject:     textOrNull(p.Subject),
+		ContactID:   publicIDOrNull(p.ContactID),
+		Data:        shaped.webhookShape(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("marshal webhook payload: %w", err)
@@ -119,4 +116,21 @@ func BoundedProperties(props map[string]any) map[string]any {
 		return nil
 	}
 	return props
+}
+
+// WebhookTypes are the event types a Webhook endpoint may receive besides a customer's own
+// actions, sorted: the System events' actions and the events an endpoint opts into. Each is a
+// variant of the contract's WebhookEvent. The Instance activity's event is kept for Event reads and
+// never delivered (journalAndQueueConsumers), so it is no type.
+func WebhookTypes() []string {
+	var types []string
+	for _, name := range Names() {
+		ev := registry[name]()
+		_, projected := ev.(Projected)
+		_, optIn := ev.(optInWebhook)
+		if (projected && name != NameCollected && name != nameActivityRecorded) || optIn {
+			types = append(types, name)
+		}
+	}
+	return types
 }

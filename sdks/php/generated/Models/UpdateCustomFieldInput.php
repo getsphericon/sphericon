@@ -51,7 +51,6 @@ class UpdateCustomFieldInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(CustomFieldType::class)),
         ];
     }
@@ -66,18 +65,6 @@ class UpdateCustomFieldInput implements BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
-    }
-
-    /**
-     * Gets the revision property value. The custom field's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return int|null
-    */
-    public function getRevision(): ?int {
-        $val = $this->getBackingStore()->get('revision');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
     }
 
     /**
@@ -98,7 +85,6 @@ class UpdateCustomFieldInput implements BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeEnumValue('type', $this->getType());
     }
 
@@ -116,14 +102,6 @@ class UpdateCustomFieldInput implements BackedModel, Parsable
     */
     public function setName(?string $value): void {
         $this->getBackingStore()->set('name', $value);
-    }
-
-    /**
-     * Sets the revision property value. The custom field's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param int|null $value Value to set for the revision property.
-    */
-    public function setRevision(?int $value): void {
-        $this->getBackingStore()->set('revision', $value);
     }
 
     /**

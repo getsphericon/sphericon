@@ -21,8 +21,8 @@ func renameContact(t *testing.T, env *testhelper.TestEnv, bearer string, contact
 	t.Helper()
 	revision := env.ContactRevision(t.Context(), t, contactID)
 	_, err := env.ExternalWithToken(t, bearer).ContactsUpdate(t.Context(),
-		&externalapi.UpdateContactInput{Revision: externalapi.Revision(revision), FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(contactID)})
+		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
+		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(contactID), IfMatch: testhelper.ETag(revision)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 }
@@ -111,9 +111,9 @@ func TestTheAuditStreamCarriesTheCredential(t *testing.T) {
 
 	row, found := lo.Find(page.rows, func(r map[string]any) bool { return r["action"] == "contact.update" })
 	require.True(t, found)
-	assert.Equal(t, "agent_connection", row["credential_kind"])
-	assert.Equal(t, testhelper.ID(fixtures.LacunaOwnerAgentConnectionID), row["credential_token_id"])
-	assert.Equal(t, fixtures.LacunaOwnerAgentConnectionName, row["credential_token_name"])
-	assert.Equal(t, "Example Agent", row["credential_client_name"])
-	assert.Equal(t, "agent.example", row["credential_client_host"])
+	assert.Equal(t, "agent_connection", row["credentialKind"])
+	assert.Equal(t, testhelper.ID(fixtures.LacunaOwnerAgentConnectionID), row["credentialTokenId"])
+	assert.Equal(t, fixtures.LacunaOwnerAgentConnectionName, row["credentialTokenName"])
+	assert.Equal(t, "Example Agent", row["credentialClientName"])
+	assert.Equal(t, "agent.example", row["credentialClientHost"])
 }

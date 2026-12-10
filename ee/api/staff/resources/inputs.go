@@ -9,6 +9,7 @@ import (
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // StaffInputs maps the Enterprise Staff API's requests onto the module's inputs: the input
@@ -27,7 +28,7 @@ import (
 // goverter:extend staffIntIn
 // goverter:extend staffMaxPerDayIn
 // goverter:extend staffTimestampIn
-// goverter:extend staffNilStringPtrIn
+// goverter:extend staffHoldActionURLIn
 type StaffInputs interface {
 	// goverter:map . Hold
 	// goverter:ignore By Key
@@ -71,8 +72,10 @@ func staffMaxPerDayIn(v staffeeapi.MaxPerDay) *int {
 	return &perDay
 }
 
-func staffTimestampIn(t staffeeapi.Timestamp) time.Time     { return time.Time(t) }
-func staffNilStringPtrIn(o staffeeapi.OptNilString) *string { return o.Ptr() }
+func staffTimestampIn(t staffeeapi.Timestamp) time.Time { return time.Time(t) }
+func staffHoldActionURLIn(o staffeeapi.OptNilHoldActionUrl) *string {
+	return convert.PtrVia(o, func(v staffeeapi.HoldActionUrl) string { return string(v) })
+}
 
 // ServiceInputs maps the service API's requests onto the module's inputs: the input direction of
 // the contract, so a handler only hands the module what the request says. The extends below bind the
@@ -88,7 +91,7 @@ func staffNilStringPtrIn(o staffeeapi.OptNilString) *string { return o.Ptr() }
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend serviceTimestampIn
-// goverter:extend serviceNilStringPtrIn
+// goverter:extend serviceHoldActionURLIn
 type ServiceInputs interface {
 	HoldSet(source *serviceapi.HoldInput) holds.Input
 	// The hold's key is the path's, which the handler assigns.
@@ -99,5 +102,7 @@ type ServiceInputs interface {
 	ClearHold(source serviceapi.ServiceHoldsClearParams) workspaceoversight.ClearHoldInput
 }
 
-func serviceTimestampIn(t serviceapi.Timestamp) time.Time     { return time.Time(t) }
-func serviceNilStringPtrIn(o serviceapi.OptNilString) *string { return o.Ptr() }
+func serviceTimestampIn(t serviceapi.Timestamp) time.Time { return time.Time(t) }
+func serviceHoldActionURLIn(o serviceapi.OptNilHoldActionUrl) *string {
+	return convert.PtrVia(o, func(v serviceapi.HoldActionUrl) string { return string(v) })
+}

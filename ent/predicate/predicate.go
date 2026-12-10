@@ -138,6 +138,9 @@ type HeldOrderEvent func(*sql.Selector)
 // Hold is the predicate function for hold builders.
 type Hold func(*sql.Selector)
 
+// IdempotencyKey is the predicate function for idempotencykey builders.
+type IdempotencyKey func(*sql.Selector)
+
 // IdentitySecret is the predicate function for identitysecret builders.
 type IdentitySecret func(*sql.Selector)
 

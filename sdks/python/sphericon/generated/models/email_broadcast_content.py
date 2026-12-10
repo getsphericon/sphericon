@@ -6,8 +6,10 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .email_address import EmailAddress
     from .email_block import EmailBlock
     from .email_broadcast_content_channel import EmailBroadcastContent_channel
+    from .email_broadcast_content_from_name import EmailBroadcastContent_fromName
     from .message_style import MessageStyle
 
 @dataclass
@@ -27,9 +29,9 @@ class EmailBroadcastContent(AdditionalDataHolder, BackedModel, Parsable):
     # The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written
     doc: Optional[list[EmailBlock]] = None
     # Sender email address (defaults to the integration's)
-    from_email: Optional[str] = None
+    from_email: Optional[EmailAddress] = None
     # Sender display name (defaults to the integration's)
-    from_name: Optional[str] = None
+    from_name: Optional[EmailBroadcastContent_fromName] = None
     # The line an inbox shows after the subject; empty for none
     preview_text: Optional[str] = None
     # The message's style, copied from the Brand kit when the broadcast was made
@@ -53,20 +55,24 @@ class EmailBroadcastContent(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .email_address import EmailAddress
         from .email_block import EmailBlock
         from .email_broadcast_content_channel import EmailBroadcastContent_channel
+        from .email_broadcast_content_from_name import EmailBroadcastContent_fromName
         from .message_style import MessageStyle
 
+        from .email_address import EmailAddress
         from .email_block import EmailBlock
         from .email_broadcast_content_channel import EmailBroadcastContent_channel
+        from .email_broadcast_content_from_name import EmailBroadcastContent_fromName
         from .message_style import MessageStyle
 
         fields: dict[str, Callable[[Any], None]] = {
             "body": lambda n : setattr(self, 'body', n.get_str_value()),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(EmailBroadcastContent_channel)),
             "doc": lambda n : setattr(self, 'doc', n.get_collection_of_object_values(EmailBlock)),
-            "fromEmail": lambda n : setattr(self, 'from_email', n.get_str_value()),
-            "fromName": lambda n : setattr(self, 'from_name', n.get_str_value()),
+            "fromEmail": lambda n : setattr(self, 'from_email', n.get_object_value(EmailAddress)),
+            "fromName": lambda n : setattr(self, 'from_name', n.get_object_value(EmailBroadcastContent_fromName)),
             "previewText": lambda n : setattr(self, 'preview_text', n.get_str_value()),
             "style": lambda n : setattr(self, 'style', n.get_object_value(MessageStyle)),
             "subject": lambda n : setattr(self, 'subject', n.get_str_value()),
@@ -84,8 +90,8 @@ class EmailBroadcastContent(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("body", self.body)
         writer.write_enum_value("channel", self.channel)
         writer.write_collection_of_object_values("doc", self.doc)
-        writer.write_str_value("fromEmail", self.from_email)
-        writer.write_str_value("fromName", self.from_name)
+        writer.write_object_value("fromEmail", self.from_email)
+        writer.write_object_value("fromName", self.from_name)
         writer.write_str_value("previewText", self.preview_text)
         writer.write_object_value("style", self.style)
         writer.write_str_value("subject", self.subject)

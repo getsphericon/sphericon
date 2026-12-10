@@ -31,16 +31,16 @@ class CustomFieldsItemRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/custom-fields/{id}", path_parameters)
     
-    async def put(self,body: UpdateCustomFieldInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CustomFieldResource]:
+    async def patch(self,body: UpdateCustomFieldInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CustomFieldResource]:
         """
-        Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).
+        Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).
         param body: Request body for updating a custom field: its key never changes
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[CustomFieldResource]
         """
         if body is None:
             raise TypeError("body cannot be null.")
-        request_info = self.to_put_request_information(
+        request_info = self.to_patch_request_information(
             body, request_configuration
         )
         from ...models.problem_details import ProblemDetails
@@ -54,19 +54,19 @@ class CustomFieldsItemRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, CustomFieldResource, error_mapping)
     
-    def to_put_request_information(self,body: UpdateCustomFieldInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_patch_request_information(self,body: UpdateCustomFieldInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).
+        Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).
         param body: Request body for updating a custom field: its key never changes
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
         if body is None:
             raise TypeError("body cannot be null.")
-        request_info = RequestInformation(Method.PUT, self.url_template, self.path_parameters)
+        request_info = RequestInformation(Method.PATCH, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
         request_info.headers.try_add("Accept", "application/json")
-        request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
+        request_info.set_content_from_parsable(self.request_adapter, "application/merge-patch+json", body)
         return request_info
     
     def with_url(self,raw_url: str) -> CustomFieldsItemRequestBuilder:
@@ -80,7 +80,7 @@ class CustomFieldsItemRequestBuilder(BaseRequestBuilder):
         return CustomFieldsItemRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class CustomFieldsItemRequestBuilderPutRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class CustomFieldsItemRequestBuilderPatchRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

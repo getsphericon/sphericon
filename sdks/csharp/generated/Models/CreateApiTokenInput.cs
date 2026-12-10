@@ -18,16 +18,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The expiresAt property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ExpiresAt
+        public global::Sphericon.Generated.Models.Timestamp? ExpiresAt
         {
-            get { return BackingStore?.Get<string?>("expiresAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("expiresAt"); }
             set { BackingStore?.Set("expiresAt", value); }
         }
 #nullable restore
 #else
-        public string ExpiresAt
+        public global::Sphericon.Generated.Models.Timestamp ExpiresAt
         {
-            get { return BackingStore?.Get<string>("expiresAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("expiresAt"); }
             set { BackingStore?.Set("expiresAt", value); }
         }
 #endif
@@ -88,7 +88,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "expiresAt", n => { ExpiresAt = n.GetStringValue(); } },
+                { "expiresAt", n => { ExpiresAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "scopes", n => { Scopes = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ApiTokenScope>()?.AsList(); } },
             };
@@ -100,7 +100,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("expiresAt", ExpiresAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("expiresAt", ExpiresAt);
             writer.WriteStringValue("name", Name);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ApiTokenScope>("scopes", Scopes);
         }

@@ -22,7 +22,7 @@ func (c *ServiceInputsImpl) HoldSet(source *service.HoldInput) holds.Input {
 	if source != nil {
 		holdsInput.ReasonCode = (*source).ReasonCode
 		holdsInput.Message = (*source).Message
-		holdsInput.ActionURL = serviceNilStringPtrIn((*source).ActionUrl)
+		holdsInput.ActionURL = serviceHoldActionURLIn((*source).ActionUrl)
 		holdsInput.ExpiresAt = serviceTimestampIn((*source).ExpiresAt)
 	}
 	return holdsInput
@@ -40,7 +40,7 @@ func (c *ServiceInputsImpl) serviceapiHoldInputToHoldsInput(source service.HoldI
 	var holdsInput holds.Input
 	holdsInput.ReasonCode = source.ReasonCode
 	holdsInput.Message = source.Message
-	holdsInput.ActionURL = serviceNilStringPtrIn(source.ActionUrl)
+	holdsInput.ActionURL = serviceHoldActionURLIn(source.ActionUrl)
 	holdsInput.ExpiresAt = serviceTimestampIn(source.ExpiresAt)
 	return holdsInput
 }

@@ -79,7 +79,7 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	orderAt(t, env, fixtures.ContactTexterID, time.Now().Add(-2*time.Hour))
 	_, err = env.ExternalScoped(t, apitokens.ScopeContactsWrite).UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
 		Destination: fixtures.ContactTexterEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Automation(created.ID)),
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
 	orderAt(t, env, fixtures.ContactTexterID, time.Now())

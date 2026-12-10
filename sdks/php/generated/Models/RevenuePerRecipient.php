@@ -72,11 +72,11 @@ class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the creditClosesAt property value. When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked.
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getCreditClosesAt(): ?string {
+    public function getCreditClosesAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('creditClosesAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'creditClosesAt'");
@@ -90,20 +90,20 @@ class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'amount' => fn(ParseNode $n) => $o->setAmount($n->getIntegerValue()),
-            'creditClosesAt' => fn(ParseNode $n) => $o->setCreditClosesAt($n->getStringValue()),
-            'reportingCurrency' => fn(ParseNode $n) => $o->setReportingCurrency($n->getStringValue()),
+            'creditClosesAt' => fn(ParseNode $n) => $o->setCreditClosesAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'reportingCurrency' => fn(ParseNode $n) => $o->setReportingCurrency($n->getObjectValue([CurrencyCode::class, 'createFromDiscriminatorValue'])),
             'trackedMessages' => fn(ParseNode $n) => $o->setTrackedMessages($n->getIntegerValue()),
-            'value' => fn(ParseNode $n) => $o->setValue($n->getFloatValue()),
+            'value' => fn(ParseNode $n) => $o->setValue($n->getObjectValue([RevenuePerRecipient_value::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
      * Gets the reportingCurrency property value. The Reporting currency, null until the first order or an owner or admin sets it
-     * @return string|null
+     * @return CurrencyCode|null
     */
-    public function getReportingCurrency(): ?string {
+    public function getReportingCurrency(): ?CurrencyCode {
         $val = $this->getBackingStore()->get('reportingCurrency');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof CurrencyCode) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'reportingCurrency'");
@@ -123,11 +123,11 @@ class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the value property value. `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message
-     * @return float|null
+     * @return RevenuePerRecipient_value|null
     */
-    public function getValue(): ?float {
+    public function getValue(): ?RevenuePerRecipient_value {
         $val = $this->getBackingStore()->get('value');
-        if (is_null($val) || is_float($val)) {
+        if (is_null($val) || $val instanceof RevenuePerRecipient_value) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'value'");
@@ -139,10 +139,10 @@ class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeIntegerValue('amount', $this->getAmount());
-        $writer->writeStringValue('creditClosesAt', $this->getCreditClosesAt());
-        $writer->writeStringValue('reportingCurrency', $this->getReportingCurrency());
+        $writer->writeObjectValue('creditClosesAt', $this->getCreditClosesAt());
+        $writer->writeObjectValue('reportingCurrency', $this->getReportingCurrency());
         $writer->writeIntegerValue('trackedMessages', $this->getTrackedMessages());
-        $writer->writeFloatValue('value', $this->getValue());
+        $writer->writeObjectValue('value', $this->getValue());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -172,17 +172,17 @@ class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the creditClosesAt property value. When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked.
-     * @param string|null $value Value to set for the creditClosesAt property.
+     * @param Timestamp|null $value Value to set for the creditClosesAt property.
     */
-    public function setCreditClosesAt(?string $value): void {
+    public function setCreditClosesAt(?Timestamp $value): void {
         $this->getBackingStore()->set('creditClosesAt', $value);
     }
 
     /**
      * Sets the reportingCurrency property value. The Reporting currency, null until the first order or an owner or admin sets it
-     * @param string|null $value Value to set for the reportingCurrency property.
+     * @param CurrencyCode|null $value Value to set for the reportingCurrency property.
     */
-    public function setReportingCurrency(?string $value): void {
+    public function setReportingCurrency(?CurrencyCode $value): void {
         $this->getBackingStore()->set('reportingCurrency', $value);
     }
 
@@ -196,9 +196,9 @@ class RevenuePerRecipient implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the value property value. `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message
-     * @param float|null $value Value to set for the value property.
+     * @param RevenuePerRecipient_value|null $value Value to set for the value property.
     */
-    public function setValue(?float $value): void {
+    public function setValue(?RevenuePerRecipient_value $value): void {
         $this->getBackingStore()->set('value', $value);
     }
 

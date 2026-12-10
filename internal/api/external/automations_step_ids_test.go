@@ -81,10 +81,10 @@ func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 			externalapi.EmailStepInput{Subject: "Hi", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))},
 			externalapi.WaitStepInput{Seconds: 60},
 		)),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	first := created.Draft.Value.Steps
+	first := created.Response.Draft.Value.Steps
 	firstTypes := stepTypes(first.Steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, firstTypes)
 	assert.NotEmpty(t, first.ID, "the root path is given an id")
@@ -102,11 +102,11 @@ func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	)
 	resent.ID = externalapi.NewOptStepId(first.ID)
 	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		Revision: created.Revision, Steps: externalapi.NewOptAutomationPathInput(resent),
-	}, externalapi.AutomationsUpdateParams{ID: created.ID})
+		Steps: externalapi.NewOptAutomationPathInput(resent),
+	}, externalapi.AutomationsUpdateParams{ID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
 	require.NoError(t, err)
 
-	second := updated.Draft.Value.Steps
+	second := updated.Response.Draft.Value.Steps
 	assert.Equal(t, first.ID, second.ID, "the path keeps its id")
 	secondTypes := stepTypes(second.Steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{
@@ -128,10 +128,10 @@ func TestExternalAutomationKeepsTheIDsAClientMints(t *testing.T) {
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Minted", Trigger: testhelper.ExternalTrigger("signup"), Steps: externalapi.NewOptAutomationPathInput(path),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	steps := created.Draft.Value.Steps
+	steps := created.Response.Draft.Value.Steps
 	assert.EqualValues(t, keptPathID, steps.ID)
 	assert.Equal(t, []string{keptStepID.String()}, stepIDs(steps))
 }
@@ -156,9 +156,9 @@ func TestExternalAutomationRefusesADuplicateStepID(t *testing.T) {
 
 			_, err := c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 				Name: "Bad ids", Trigger: testhelper.ExternalTrigger("signup"), Steps: externalapi.NewOptAutomationPathInput(path),
-			})
+			}, externalapi.AutomationsCreateParams{})
 
-			testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		})
 	}
 }
@@ -187,10 +187,10 @@ func TestExternalAutomationRefusesAFieldItsStepKindDoesNotHold(t *testing.T) {
 					externalapi.WaitStepInput{Seconds: 60},
 					externalapi.ApplyTagStepInput{Tag: "vip"},
 				)),
-			})
+			}, externalapi.AutomationsCreateParams{})
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, refused.Errors.Or(nil), "steps.steps[1]."+tc.field)
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer("steps.steps[1]."+tc.field))
 		})
 	}
 }

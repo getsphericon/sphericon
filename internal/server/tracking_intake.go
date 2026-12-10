@@ -29,7 +29,7 @@ func trackingScope(ctx context.Context, op string) (scope *ent.Scoped, source st
 	switch op {
 	case collectapi.CollectEventsCreateOperation, collectapi.CollectIdentifyCreateOperation:
 		return auth.CollectScoped(ctx), "browser"
-	case externalapi.EventsCreateOperation, externalapi.EventsBatchSubmitOperation:
+	case externalapi.EventsCreateOperation:
 		return auth.TokenScoped(ctx), "server"
 	default:
 		return nil, ""
@@ -52,7 +52,7 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 	ctx, observation := trackingintake.Observe(req.Context, len(items))
 	req.SetContext(ctx)
 	response, err := next(req)
-	batch, _ := response.Type.(*externalapi.RecordEventsBatchResult)
+	batch, _ := response.Type.(*externalapi.RecordEventsResult)
 	for i, row := range rows {
 		result := events.AttemptResult{Outcome: "accepted", Verification: observation.Verification, ContactID: observation.Items[i].ContactID}
 		switch {
@@ -61,8 +61,8 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 			if shown, ok := validation.Shown(err); ok {
 				result.Reason = shown
 			}
-		case batch != nil && i < len(batch.Results) && batch.Results[i].Status == externalapi.EventBatchStatusFailed:
-			result.Outcome, result.Reason = "rejected", batch.Results[i].Error.Or("Tracking item failed")
+		case batch != nil && i < len(batch.Results) && batch.Results[i].Status == externalapi.EventResultStatusFailed:
+			result.Outcome, result.Reason = "rejected", batch.Results[i].Error.Value.Detail.Or("Tracking item failed")
 		case observation.Items[i].Duplicate:
 			result.Outcome = "duplicate"
 		}
@@ -89,7 +89,7 @@ func (o intakeObserver) request(source, operation string, raw []byte, req *http.
 	if r.Identify {
 		return r, []map[string]any{body}
 	}
-	if backfill, _ := body["backfill"].(bool); backfill && operation == externalapi.EventsBatchSubmitOperation {
+	if backfill, _ := body["backfill"].(bool); backfill && operation == externalapi.EventsCreateOperation {
 		r.Source = "backfill"
 	}
 	values, _ := body["events"].([]any)

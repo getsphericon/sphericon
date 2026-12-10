@@ -28,12 +28,12 @@ class TemplatesRequestBuilderGetRequestConfiguration extends BaseRequestConfigur
 
     /**
      * Instantiates a new TemplatesRequestBuilderGetQueryParameters.
-     * @param int|null $page Page number (1-based)
-     * @param int|null $pageSize Page size
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
      * @return TemplatesRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?int $page = null, ?int $pageSize = null): TemplatesRequestBuilderGetQueryParameters {
-        return new TemplatesRequestBuilderGetQueryParameters($page, $pageSize);
+    public static function createQueryParameters(?string $cursor = null, ?int $limit = null): TemplatesRequestBuilderGetQueryParameters {
+        return new TemplatesRequestBuilderGetQueryParameters($cursor, $limit);
     }
 
 }

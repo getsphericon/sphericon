@@ -80,19 +80,54 @@ export const zMaxPerDay = z.int().gte(1).lte(100000000);
 export const zName = z.string().max(100);
 
 /**
- * A machine-readable reason a client branches on, beyond the HTTP status
+ * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
+ * the catalog only grows: a client treats a value it does not know as the generic code of the
+ * problem's status.
  */
 export const zProblemCode = z.enum([
+  'invalid_request',
+  'invalid_reference',
+  'unauthorized',
+  'license_required',
+  'forbidden',
+  'not_found',
+  'invalid_state',
+  'already_exists',
+  'archived',
+  'in_use',
+  'gone',
+  'payload_too_large',
+  'input_required',
+  'rate_limited',
+  'internal_error',
+  'unavailable',
+  'required',
+  'invalid_type',
+  'invalid_value',
+  'unknown_property',
   'second_factor_required',
   'email_verification_required',
   'staff_totp_reconfirmation_required',
   'permission_required',
   'migrations_pending',
   'revision_changed',
+  'precondition_required',
+  'idempotency_key_reused',
+  'idempotency_key_in_use',
   'postal_address_required',
   'confirmation_email_required',
   'image_storage_not_configured'
 ]);
+
+/**
+ * One field of the request a problem is about (ADR 0222)
+ */
+export const zFieldProblem = z.object({
+  pointer: z.string(),
+  code: zProblemCode,
+  detail: z.string()
+});
 
 /**
  * What a development server adds to a 500 so the page can show the fault; a production
@@ -516,7 +551,9 @@ export const zStaffJob = z.object({
 });
 
 /**
- * A page of a list read by cursor that ends: `nextCursor` is null on the last page
+ * A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its
+ * fields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and
+ * spreads `CursorQuery` is one an SDK generator can page through.
  */
 export const zStaffJobList = z.object({
   items: z.array(zStaffJob),
@@ -616,16 +653,16 @@ export const zUsedBy = z.object({
 });
 
 /**
- * RFC 7807 Problem Details
+ * RFC 9457 Problem Details
  */
 export const zProblemDetails = z.object({
-  code: zProblemCode.exactOptional(),
+  code: zProblemCode,
   type: z.string().exactOptional(),
   title: z.string().exactOptional(),
   status: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   detail: z.string().exactOptional(),
   instance: z.string().exactOptional(),
-  errors: z.record(z.string(), z.array(z.string())).exactOptional(),
+  errors: z.array(zFieldProblem).exactOptional(),
   form: z.string().exactOptional(),
   fields: z.record(z.string(), z.string()).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),

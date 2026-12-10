@@ -58,6 +58,23 @@ model CapturedMessageSummary {
 }
 
 /** A message a Test inbox kept instead of sending it out: what the recipient would have received */
+@example(#{
+  id: "9001",
+  integrationId: "4420",
+  outboundMessageId: "8101",
+  surface: CapturedMessageSurface.transactional,
+  sendingSource: null,
+  recipient: "ann@example.com",
+  from: "hello@example.com",
+  fromName: "Acme",
+  subject: "Welcome, Ann",
+  fromUnverified: false,
+  createdAt: "2026-03-14T09:30:00Z",
+  html: "<p>Hello Ann</p>",
+  text: "Hello Ann",
+  headers: #[#{ name: "Subject", value: "Welcome, Ann" }],
+  links: #["https://example.com/start"],
+})
 @resource("captured-messages")
 @segment("captured-messages")
 model CapturedMessageResource {
@@ -83,17 +100,40 @@ model CapturedMessageResource {
   links: string[];
 }
 
+/** A page of the Captured messages, without their content. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{
+  items: #[
+    #{
+      id: "9001",
+      integrationId: "4420",
+      outboundMessageId: "8101",
+      surface: CapturedMessageSurface.transactional,
+      sendingSource: null,
+      recipient: "ann@example.com",
+      from: "hello@example.com",
+      fromName: "Acme",
+      subject: "Welcome, Ann",
+      fromUnverified: false,
+      createdAt: "2026-03-14T09:30:00Z",
+    }
+  ],
+  nextCursor: null,
+})
+model CapturedMessageList is CursorPage<CapturedMessageSummary>;
+
 /** Captured messages: what the Workspace's Test inbox kept instead of sending out (ADR 0058). Reading needs the `captured_messages:read` scope, deleting `captured_messages:write`. */
 @tag("Captured Messages")
 interface CapturedMessages {
   /** List the Captured messages, newest first, without their content (read one for it) */
+  @list
   @listsResource(CapturedMessageResource)
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.capturedMessagesRead])
-  list(...ResourceCollectionParameters<CapturedMessageResource>, ...PageQuery):
-    | Page<CapturedMessageSummary>
-    | Problem;
+  list(
+    ...ResourceCollectionParameters<CapturedMessageResource>,
+    ...CursorQuery,
+  ): CapturedMessageList | Problem;
 
   /** Read one Captured message in full: headers, HTML, text and links */
   @readsResource(CapturedMessageResource)
@@ -115,12 +155,9 @@ interface CapturedMessages {
     | Problem;
 
   /** Delete every Captured message of the Workspace. Needs a person: hidden from MCP. */
-  @collectionAction(CapturedMessageResource, "all")
   @delete
-  @autoRoute
+  @route("/captured-messages")
   @requiresScopes(#[ApiTokenScope.capturedMessagesWrite])
   @effect(Effect.remove)
-  deleteAll(...ResourceCollectionParameters<CapturedMessageResource>):
-    | NoContentResponse
-    | Problem;
+  deleteAll(): NoContentResponse | Problem;
 }

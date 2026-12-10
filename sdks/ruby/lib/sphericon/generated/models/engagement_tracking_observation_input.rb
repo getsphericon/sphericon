@@ -50,7 +50,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_string_value) },
+            "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "state" => ->(n) { @backing_store.set("state", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingState)) }
           }
         end
@@ -61,7 +61,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("occurredAt", @backing_store.get("occurredAt"))
+          writer.write_object_value("occurredAt", @backing_store.get("occurredAt"))
           writer.write_enum_value("state", @backing_store.get("state"))
         end
       end

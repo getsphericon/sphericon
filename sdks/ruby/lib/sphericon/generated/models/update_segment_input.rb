@@ -31,15 +31,6 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # The segment's `revision` the edit was made on (ADR 0119): the one it was read with
-        def revision
-          @backing_store.get("revision")
-        end
-
-        def revision=(value)
-          @backing_store.set("revision", value)
-        end
-
         # Instantiates a new UpdateSegmentInput and sets the default values.
         # @return a void
         def initialize
@@ -60,8 +51,7 @@ module Sphericon
         def get_field_deserializers
           {
             "condition" => ->(n) { @backing_store.set("condition", n.get_object_value(->(pn) { Sphericon::Generated::Models::SegmentConditionInput.create_from_discriminator_value(pn) })) },
-            "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) }
+            "name" => ->(n) { @backing_store.set("name", n.get_string_value) }
           }
         end
 
@@ -73,7 +63,6 @@ module Sphericon
 
           writer.write_object_value("condition", @backing_store.get("condition"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_number_value("revision", @backing_store.get("revision"))
         end
       end
     end

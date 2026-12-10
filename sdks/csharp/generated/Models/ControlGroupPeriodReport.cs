@@ -31,16 +31,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When it ended; null for the period that runs now</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? EndedAt
+        public global::Sphericon.Generated.Models.Timestamp? EndedAt
         {
-            get { return BackingStore?.Get<string?>("endedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("endedAt"); }
             set { BackingStore?.Set("endedAt", value); }
         }
 #nullable restore
 #else
-        public string EndedAt
+        public global::Sphericon.Generated.Models.Timestamp EndedAt
         {
-            get { return BackingStore?.Get<string>("endedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("endedAt"); }
             set { BackingStore?.Set("endedAt", value); }
         }
 #endif
@@ -79,16 +79,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Reporting currency the revenue is in; null until the first Order or an owner or adminsets it, and every revenue figure is zero until then</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ReportingCurrency
+        public global::Sphericon.Generated.Models.CurrencyCode? ReportingCurrency
         {
-            get { return BackingStore?.Get<string?>("reportingCurrency"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CurrencyCode?>("reportingCurrency"); }
             set { BackingStore?.Set("reportingCurrency", value); }
         }
 #nullable restore
 #else
-        public string ReportingCurrency
+        public global::Sphericon.Generated.Models.CurrencyCode ReportingCurrency
         {
-            get { return BackingStore?.Get<string>("reportingCurrency"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CurrencyCode>("reportingCurrency"); }
             set { BackingStore?.Set("reportingCurrency", value); }
         }
 #endif
@@ -153,10 +153,10 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "controlGroupContacts", n => { ControlGroupContacts = n.GetIntValue(); } },
-                { "endedAt", n => { EndedAt = n.GetStringValue(); } },
+                { "endedAt", n => { EndedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "orderingShare", n => { OrderingShare = n.GetObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison>(global::Sphericon.Generated.Models.ControlGroupComparison.CreateFromDiscriminatorValue); } },
                 { "ordersPerContact", n => { OrdersPerContact = n.GetObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison>(global::Sphericon.Generated.Models.ControlGroupComparison.CreateFromDiscriminatorValue); } },
-                { "reportingCurrency", n => { ReportingCurrency = n.GetStringValue(); } },
+                { "reportingCurrency", n => { ReportingCurrency = n.GetObjectValue<global::Sphericon.Generated.Models.CurrencyCode>(global::Sphericon.Generated.Models.CurrencyCode.CreateFromDiscriminatorValue); } },
                 { "restContacts", n => { RestContacts = n.GetIntValue(); } },
                 { "revenuePerContact", n => { RevenuePerContact = n.GetObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison>(global::Sphericon.Generated.Models.ControlGroupComparison.CreateFromDiscriminatorValue); } },
                 { "share", n => { Share = n.GetIntValue(); } },
@@ -171,10 +171,10 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("controlGroupContacts", ControlGroupContacts);
-            writer.WriteStringValue("endedAt", EndedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("endedAt", EndedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison>("orderingShare", OrderingShare);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison>("ordersPerContact", OrdersPerContact);
-            writer.WriteStringValue("reportingCurrency", ReportingCurrency);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.CurrencyCode>("reportingCurrency", ReportingCurrency);
             writer.WriteIntValue("restContacts", RestContacts);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ControlGroupComparison>("revenuePerContact", RevenuePerContact);
             writer.WriteIntValue("share", Share);

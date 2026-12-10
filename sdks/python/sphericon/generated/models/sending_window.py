@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .country_code import CountryCode
     from .sending_window_channel import SendingWindowChannel
     from .sending_window_hours import SendingWindowHours
 
@@ -22,7 +23,7 @@ class SendingWindow(AdditionalDataHolder, BackedModel, Parsable):
     # The Channel it holds
     channel: Optional[SendingWindowChannel] = None
     # The country of the numbers it is for; null for every number on the Channel
-    country: Optional[str] = None
+    country: Optional[CountryCode] = None
     # The hours it is open, at most one entry per day
     hours: Optional[list[SendingWindowHours]] = None
     
@@ -42,15 +43,17 @@ class SendingWindow(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .country_code import CountryCode
         from .sending_window_channel import SendingWindowChannel
         from .sending_window_hours import SendingWindowHours
 
+        from .country_code import CountryCode
         from .sending_window_channel import SendingWindowChannel
         from .sending_window_hours import SendingWindowHours
 
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(SendingWindowChannel)),
-            "country": lambda n : setattr(self, 'country', n.get_str_value()),
+            "country": lambda n : setattr(self, 'country', n.get_object_value(CountryCode)),
             "hours": lambda n : setattr(self, 'hours', n.get_collection_of_object_values(SendingWindowHours)),
         }
         return fields
@@ -64,7 +67,7 @@ class SendingWindow(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("channel", self.channel)
-        writer.write_str_value("country", self.country)
+        writer.write_object_value("country", self.country)
         writer.write_collection_of_object_values("hours", self.hours)
         writer.write_additional_data_value(self.additional_data)
     

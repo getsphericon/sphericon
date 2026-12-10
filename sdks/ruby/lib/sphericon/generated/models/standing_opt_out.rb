@@ -80,7 +80,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "message" => ->(n) { @backing_store.set("message", n.get_object_value(->(pn) { Sphericon::Generated::Models::StandingOptOutMessage.create_from_discriminator_value(pn) })) },
+            "message" => ->(n) { @backing_store.set("message", n.get_object_value(->(pn) { Sphericon::Generated::Models::OptOutMessage.create_from_discriminator_value(pn) })) },
             "optedOutAt" => ->(n) { @backing_store.set("optedOutAt", n.get_date_time_value) },
             "sendingSource" => ->(n) { @backing_store.set("sendingSource", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingSource.create_from_discriminator_value(pn) })) },
             "via" => ->(n) { @backing_store.set("via", n.get_enum_value(Sphericon::Generated::Models::OptOutVia)) }

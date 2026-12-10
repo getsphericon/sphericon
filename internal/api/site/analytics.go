@@ -75,7 +75,7 @@ func (h *Handlers) SiteAnalyticsNewPeople(ctx context.Context, params siteapi.Si
 // operation's default range is 30 days, declared in the contract.
 func (h *Handlers) SiteAnalyticsRevenue(ctx context.Context, params siteapi.SiteAnalyticsRevenueParams) (*siteapi.SiteAnalyticsRevenue, error) {
 	s := workspaceScope(ctx)
-	report, err := h.analytics.Revenue(ctx, s, inputs.AnalyticsRevenueWindow(params.Range.Or(siteapi.SiteAnalyticsRevenueRange30d)))
+	report, err := h.analytics.Revenue(ctx, s, inputs.AnalyticsWindow(params.Range.Or(siteapi.SiteAnalyticsRange30d)))
 	if err != nil {
 		return nil, err
 	}

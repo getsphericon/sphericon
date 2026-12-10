@@ -35,16 +35,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.CreateAutomationInput_goalEvent? GoalEvent
+        public global::Sphericon.Generated.Models.EventMatcherInput? GoalEvent
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateAutomationInput_goalEvent?>("goalEvent"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventMatcherInput?>("goalEvent"); }
             set { BackingStore?.Set("goalEvent", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.CreateAutomationInput_goalEvent GoalEvent
+        public global::Sphericon.Generated.Models.EventMatcherInput GoalEvent
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateAutomationInput_goalEvent>("goalEvent"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventMatcherInput>("goalEvent"); }
             set { BackingStore?.Set("goalEvent", value); }
         }
 #endif
@@ -122,7 +122,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "exitEvents", n => { ExitEvents = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EventMatcherInput>(global::Sphericon.Generated.Models.EventMatcherInput.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "goalEvent", n => { GoalEvent = n.GetObjectValue<global::Sphericon.Generated.Models.CreateAutomationInput_goalEvent>(global::Sphericon.Generated.Models.CreateAutomationInput_goalEvent.CreateFromDiscriminatorValue); } },
+                { "goalEvent", n => { GoalEvent = n.GetObjectValue<global::Sphericon.Generated.Models.EventMatcherInput>(global::Sphericon.Generated.Models.EventMatcherInput.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "steps", n => { Steps = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationPathInput>(global::Sphericon.Generated.Models.AutomationPathInput.CreateFromDiscriminatorValue); } },
                 { "trigger", n => { Trigger = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationTriggerInput>(global::Sphericon.Generated.Models.AutomationTriggerInput.CreateFromDiscriminatorValue); } },
@@ -136,7 +136,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EventMatcherInput>("exitEvents", ExitEvents);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateAutomationInput_goalEvent>("goalEvent", GoalEvent);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EventMatcherInput>("goalEvent", GoalEvent);
             writer.WriteStringValue("name", Name);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationPathInput>("steps", Steps);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationTriggerInput>("trigger", Trigger);

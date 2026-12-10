@@ -35,15 +35,15 @@ func TestExportMessagesReadsDeliveryMetadataWithoutContent(t *testing.T) {
 	assert.Equal(t, "email", broadcast["channel"])
 	assert.Equal(t, fixtures.OutboundMessageErasableBroadcastDestination, broadcast["destination"])
 	assert.Equal(t, "sent", broadcast["status"])
-	assert.Equal(t, "mail.initech.test", broadcast["sending_domain"])
-	assert.NotNil(t, broadcast["contact_id"])
-	assert.NotNil(t, broadcast["broadcast_id"])
-	assert.NotNil(t, broadcast["sent_at"])
+	assert.Equal(t, "mail.initech.test", broadcast["sendingDomain"])
+	assert.NotNil(t, broadcast["contactId"])
+	assert.NotNil(t, broadcast["broadcastId"])
+	assert.NotNil(t, broadcast["sentAt"])
 	assert.NotContains(t, broadcast, "subject")
 	assert.NotContains(t, broadcast, "body")
 	stranger := page.row(fixtures.OutboundMessageStrangerID)
 	require.NotNil(t, stranger)
-	assert.Nil(t, stranger["contact_id"])
+	assert.Nil(t, stranger["contactId"])
 }
 
 func TestExportMessagesDeliversAStatusChangeAgain(t *testing.T) {
@@ -77,7 +77,7 @@ func TestExportMessagesDeliversAnErasedDestinationAnonymized(t *testing.T) {
 		row := after.row(id)
 		require.NotNilf(t, row, "message %d comes again", id)
 		assert.Nil(t, row["destination"])
-		assert.Nil(t, row["contact_id"])
+		assert.Nil(t, row["contactId"])
 	}
 	assert.Nil(t, after.row(fixtures.OutboundMessageBystanderID), "an unrelated message is not redelivered")
 }
@@ -132,15 +132,15 @@ func TestExportMessagesCarriesTheSkippedReasonAndTheFailureApart(t *testing.T) {
 	skipped := page.row(fixtures.OutboundMessageSkippedID)
 	require.NotNil(t, skipped)
 	assert.Equal(t, "skipped", skipped["status"])
-	assert.Equal(t, "suppressed", skipped["skipped_reason"])
+	assert.Equal(t, "suppressed", skipped["skippedReason"])
 	assert.Contains(t, skipped, "failure")
 	assert.Nil(t, skipped["failure"])
 	failed := page.row(fixtures.OutboundMessageFailedID)
 	require.NotNil(t, failed)
 	assert.Equal(t, "failed", failed["status"])
 	assert.Equal(t, "provider timeout", failed["failure"])
-	assert.Contains(t, failed, "skipped_reason")
-	assert.Nil(t, failed["skipped_reason"])
+	assert.Contains(t, failed, "skippedReason")
+	assert.Nil(t, failed["skippedReason"])
 	assert.NotContains(t, failed, "reason")
 }
 
@@ -160,11 +160,11 @@ func TestExportMessagesCarryWhetherAMessageIsTracked(t *testing.T) {
 	require.NotNil(t, withdrawn)
 	require.NotNil(t, untracked)
 	assert.Equal(t, true, tracked["tracked"])
-	assert.Nil(t, tracked["tracking_withdrawn_at"])
+	assert.Nil(t, tracked["trackingWithdrawnAt"])
 	assert.Equal(t, true, withdrawn["tracked"], "it went out tracked")
-	assert.NotNil(t, withdrawn["tracking_withdrawn_at"])
+	assert.NotNil(t, withdrawn["trackingWithdrawnAt"])
 	assert.Equal(t, false, untracked["tracked"])
-	assert.Nil(t, untracked["tracking_withdrawn_at"])
+	assert.Nil(t, untracked["trackingWithdrawnAt"])
 }
 
 // A message no render decided is not tracked and says so (ADR 0120): one skipped before its render,
@@ -179,9 +179,9 @@ func TestExportMessagesReadAMessageNoRenderDecidedAsNeither(t *testing.T) {
 	pending := globex.row(fixtures.OutboundMessageGlobexID)
 	require.NotNil(t, skipped)
 	require.NotNil(t, pending)
-	assert.Nil(t, skipped["tracking_decided_at"])
+	assert.Nil(t, skipped["trackingDecidedAt"])
 	assert.Equal(t, false, skipped["tracked"])
-	assert.Nil(t, pending["tracking_decided_at"])
+	assert.Nil(t, pending["trackingDecidedAt"])
 	assert.Equal(t, false, pending["tracked"])
 }
 
@@ -192,19 +192,19 @@ func TestExportMessagesDeliversAWithdrawnMessageAgain(t *testing.T) {
 	const usage = 901 // Globex's one Broadcast message in every analytics window, to usage@globex.test
 	c := exportClient(t, env, fixtures.GlobexID)
 	before := readExportMessages(t, c, "")
-	require.Nil(t, before.row(usage)["tracking_withdrawn_at"])
+	require.Nil(t, before.row(usage)["trackingWithdrawnAt"])
 
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeContactsWrite))
 	_, err := api.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: "usage@globex.test", State: externalapi.EngagementTrackingStateDenied,
-	})
+	}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
 	after := readExportMessages(t, c, before.cursor)
 	withdrawn := after.row(usage)
 	require.NotNil(t, withdrawn, "the withdrawn message comes again from the cursor taken before")
-	assert.NotNil(t, withdrawn["tracking_withdrawn_at"])
+	assert.NotNil(t, withdrawn["trackingWithdrawnAt"])
 }
 
 // The withdrawal of a default turned to dont_track (ADR 0120) delivers the messages it reached
@@ -214,7 +214,7 @@ func TestExportMessagesDeliversAMessageWithdrawnByTheDefaultAgain(t *testing.T) 
 	ctx := t.Context()
 	c := exportClient(t, env, fixtures.GlobexID)
 	before := readExportMessages(t, c, "")
-	require.Nil(t, before.row(fixtures.OutboundMessageGlobexUsageID)["tracking_withdrawn_at"])
+	require.Nil(t, before.row(fixtures.OutboundMessageGlobexUsageID)["trackingWithdrawnAt"])
 
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err := jane.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
@@ -227,5 +227,5 @@ func TestExportMessagesDeliversAMessageWithdrawnByTheDefaultAgain(t *testing.T) 
 	withdrawn := after.row(fixtures.OutboundMessageGlobexUsageID)
 	require.NotNil(t, withdrawn, "the withdrawn row comes again from the cursor taken before")
 	assert.Equal(t, true, withdrawn["tracked"], "it went out tracked")
-	assert.NotNil(t, withdrawn["tracking_withdrawn_at"])
+	assert.NotNil(t, withdrawn["trackingWithdrawnAt"])
 }

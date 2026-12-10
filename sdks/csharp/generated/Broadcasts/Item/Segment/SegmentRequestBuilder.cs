@@ -34,24 +34,24 @@ namespace Sphericon.Generated.Broadcasts.Item.Segment
         {
         }
         /// <summary>
-        /// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409.
+        /// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastSummary"/></returns>
-        /// <param name="body">Request body for setting a broadcast&apos;s Segment</param>
+        /// <param name="body">Request body for setting a broadcast&apos;s Segment. The broadcast&apos;s Revision is the request&apos;s `If-Match`.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.BroadcastSummary?> PutAsync(global::Sphericon.Generated.Models.SetBroadcastSegmentInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.BroadcastSummary?> PostAsync(global::Sphericon.Generated.Models.SetBroadcastSegmentInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.BroadcastSummary> PutAsync(global::Sphericon.Generated.Models.SetBroadcastSegmentInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.BroadcastSummary> PostAsync(global::Sphericon.Generated.Models.SetBroadcastSegmentInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = ToPutRequestInformation(body, requestConfiguration);
+            var requestInfo = ToPostRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
@@ -59,22 +59,22 @@ namespace Sphericon.Generated.Broadcasts.Item.Segment
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastSummary>(requestInfo, global::Sphericon.Generated.Models.BroadcastSummary.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409.
+        /// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Request body for setting a broadcast&apos;s Segment</param>
+        /// <param name="body">Request body for setting a broadcast&apos;s Segment. The broadcast&apos;s Revision is the request&apos;s `If-Match`.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPutRequestInformation(global::Sphericon.Generated.Models.SetBroadcastSegmentInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.SetBroadcastSegmentInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPutRequestInformation(global::Sphericon.Generated.Models.SetBroadcastSegmentInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::Sphericon.Generated.Models.SetBroadcastSegmentInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = new RequestInformation(Method.PUT, UrlTemplate, PathParameters);
+            var requestInfo = new RequestInformation(Method.POST, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
             requestInfo.Headers.TryAdd("Accept", "application/json");
             requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
@@ -94,7 +94,7 @@ namespace Sphericon.Generated.Broadcasts.Item.Segment
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class SegmentRequestBuilderPutRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class SegmentRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

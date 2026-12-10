@@ -25,6 +25,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
@@ -319,11 +320,34 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Rule, e
 // List returns one page of the Workspace's Rules with their live and draft versions, newest
 // first.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.Rule], error) {
+	return pagination.List(ctx, p, listQuery(s, search).Order(ent.Desc(rule.FieldID)))
+}
+
+// Page returns one page of the Workspace's Rules with their live and draft versions, newest first
+// with the id as the tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.Rule], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return pagination.NewestPage[*ent.Rule]{}, err
+	}
+	rows, err := listQuery(s, search).
+		Where(predicate.Rule(after.Before())).
+		Order(rule.OrderOption(pagination.NewestFirst)).
+		Limit(limit + 1).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[*ent.Rule]{}, err
+	}
+	return pagination.NewestPageOf(rows, limit, func(r *ent.Rule) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+}
+
+// listQuery is the Rules a search lets through, with their versions.
+func listQuery(s *ent.Scoped, search string) *ent.RuleQuery {
 	q := s.Rule().Query()
 	if search != "" {
 		q.Where(rule.NameContainsFold(search))
 	}
-	return pagination.List(ctx, p, withVersions(q).Order(ent.Desc(rule.FieldID)))
+	return withVersions(q)
 }
 
 // withVersions loads a Rule's live and draft versions with their Trigger events.
@@ -383,8 +407,40 @@ type FiringsFilter struct {
 
 // Firings returns one page of a Rule's Firings, newest first, a deleted Rule's too.
 func (m *Module) Firings(ctx context.Context, s *ent.Scoped, p pagination.Params, f FiringsFilter) (pagination.Page[*ent.RuleFiring], error) {
-	if _, err := m.Get(ctx, s, f.RuleID); err != nil {
+	q, err := m.firingsQuery(ctx, s, f)
+	if err != nil {
 		return pagination.Page[*ent.RuleFiring]{}, err
+	}
+	return pagination.List(ctx, p, q.Order(ent.Desc(rulefiring.FieldID)))
+}
+
+// FiringsPage is Firings read by cursor (ADR 0222): one page of a Rule's Firings, newest first with
+// the id as the tiebreaker, a deleted Rule's too. A cursor no page handed out is
+// pagination.ErrBadCursor.
+func (m *Module) FiringsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f FiringsFilter) (pagination.NewestPage[*ent.RuleFiring], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return pagination.NewestPage[*ent.RuleFiring]{}, err
+	}
+	q, err := m.firingsQuery(ctx, s, f)
+	if err != nil {
+		return pagination.NewestPage[*ent.RuleFiring]{}, err
+	}
+	rows, err := q.
+		Where(predicate.RuleFiring(after.Before())).
+		Order(rulefiring.OrderOption(pagination.NewestFirst)).
+		Limit(limit + 1).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[*ent.RuleFiring]{}, err
+	}
+	return pagination.NewestPageOf(rows, limit, func(r *ent.RuleFiring) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+}
+
+// firingsQuery is the Firings f lets through; the Rule's own error when it is unknown.
+func (m *Module) firingsQuery(ctx context.Context, s *ent.Scoped, f FiringsFilter) (*ent.RuleFiringQuery, error) {
+	if _, err := m.Get(ctx, s, f.RuleID); err != nil {
+		return nil, err
 	}
 	q := s.RuleFiring().Query().Where(rulefiring.RuleID(f.RuleID))
 	if f.Event != "" {
@@ -393,7 +449,7 @@ func (m *Module) Firings(ctx context.Context, s *ent.Scoped, p pagination.Params
 	if search := strings.TrimSpace(f.Search); search != "" {
 		q.Where(resultActionContains(search))
 	}
-	return pagination.List(ctx, p, q.Order(ent.Desc(rulefiring.FieldID)))
+	return q, nil
 }
 
 // Triggers returns a Rule version's Trigger event actions, in order, as Get and List load them.

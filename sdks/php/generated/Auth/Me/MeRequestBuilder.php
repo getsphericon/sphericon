@@ -31,6 +31,7 @@ class MeRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * Read the API token the call is made with: its name, scopes and when it was last used
      * @param MeRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ApiTokenInfo|null>
      * @throws Exception
@@ -44,6 +45,7 @@ class MeRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * Read the API token the call is made with: its name, scopes and when it was last used
      * @param MeRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

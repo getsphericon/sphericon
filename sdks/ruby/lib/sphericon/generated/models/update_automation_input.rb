@@ -40,15 +40,6 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # The automation's `revision` the edit was made on (ADR 0119): the one it was read with
-        def revision
-          @backing_store.get("revision")
-        end
-
-        def revision=(value)
-          @backing_store.set("revision", value)
-        end
-
         # The version's Steps: its root path
         def steps
           @backing_store.get("steps")
@@ -87,9 +78,8 @@ module Sphericon
         def get_field_deserializers
           {
             "exitEvents" => ->(n) { @backing_store.set("exitEvents", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EventMatcherInput.create_from_discriminator_value(pn) })) },
-            "goalEvent" => ->(n) { @backing_store.set("goalEvent", n.get_object_value(->(pn) { Sphericon::Generated::Models::UpdateAutomationInputGoalEvent.create_from_discriminator_value(pn) })) },
+            "goalEvent" => ->(n) { @backing_store.set("goalEvent", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventMatcherInput.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "steps" => ->(n) { @backing_store.set("steps", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationPathInput.create_from_discriminator_value(pn) })) },
             "trigger" => ->(n) { @backing_store.set("trigger", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationTriggerInput.create_from_discriminator_value(pn) })) }
           }
@@ -104,7 +94,6 @@ module Sphericon
           writer.write_collection_of_object_values("exitEvents", @backing_store.get("exitEvents"))
           writer.write_object_value("goalEvent", @backing_store.get("goalEvent"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_object_value("steps", @backing_store.get("steps"))
           writer.write_object_value("trigger", @backing_store.get("trigger"))
         end

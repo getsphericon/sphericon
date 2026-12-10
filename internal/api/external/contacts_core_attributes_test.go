@@ -28,9 +28,9 @@ func TestExternalUpsertOverwritesCoreAttributes(t *testing.T) {
 		LastName:  externalapi.OptNilString{Set: true, Null: true},
 		Locale:    externalapi.NewOptNilLocaleTag("pt-br"),
 		Birthday:  externalapi.NewOptNilDate(time.Date(1990, time.May, 1, 0, 0, 0, 0, time.UTC)),
-		City:      externalapi.NewOptNilString("Lisbon"),
+		City:      externalapi.NewOptNilContactCity("Lisbon"),
 		Avatar:    externalapi.NewOptNilImageUrl("https://example.com/alice.png"),
-	}}})
+	}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
 	stored, err := env.DB.Contact.Get(ctx, fixtures.ContactAliceID)
@@ -50,8 +50,8 @@ func TestExternalContactRefusesACustomFieldNamedAfterACoreAttribute(t *testing.T
 	_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email:        externalapi.NewOptNilEmailAddress("reserved.key@example.com"),
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"city": jx.Raw(`"Berlin"`)}),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	}, externalapi.ContactsCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestExternalContactRefusesAPhotoThatIsNotHTTPS(t *testing.T) {
@@ -61,6 +61,6 @@ func TestExternalContactRefusesAPhotoThatIsNotHTTPS(t *testing.T) {
 	_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email:  externalapi.NewOptNilEmailAddress("plain.http@example.com"),
 		Avatar: externalapi.NewOptNilImageUrl("http://example.com/a.png"),
-	})
+	}, externalapi.ContactsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "the contract's pattern refuses it")
 }

@@ -36,16 +36,37 @@ extern dec rateLimited(
 );
 
 /**
+ * The day a deprecated operation was deprecated and the day it goes, each written YYYY-MM-DD, as
+ * `x-sunset` (ADR 0222): the server answers it with `Deprecation` (RFC 9745) and `Sunset` (RFC 8594)
+ * headers. Only an operation marked `#deprecated` carries it, and every one does.
+ */
+extern dec sunset(
+  target: Reflection.Operation,
+  dates: valueof {
+    deprecated: string,
+    sunset: string,
+  }
+);
+
+/**
  * What every operation of the surface declares, checked at compile, one or more rules. `scopes`:
  * its scopes, `#[]` for none. `workspacePermissions`: an operation with `workspaceId` in its path
  * declares its Permissions, `#[]` for any member, and no other operation declares Permissions or
  * `@allowedWhileWithheld`. `problem`: it returns its success type `| Problem`, the one `default`
  * response every refusal and failure is answered with (ADR 0103). `effect`: every non-GET declares
- * its Operation effect, consistent with its method and send-class scopes (ADR 0182).
+ * its Operation effect, consistent with its method and send-class scopes (ADR 0182). `described`:
+ * the operation and each parameter carry a description. `exemplified`: the request body and each
+ * resource a success answers carry an example, on the model or as an `@opExample` (ADR 0222).
  */
 extern dec everyOperationDeclares(
   target: Reflection.Namespace,
-  ...rules: valueof ("scopes" | "workspacePermissions" | "problem" | "effect")[]
+  ...rules: valueof (
+    | "scopes"
+    | "workspacePermissions"
+    | "problem"
+    | "effect"
+    | "described"
+    | "exemplified")[]
 );
 
 /**

@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NULcharacter, which cannot be stored), it was JSON but not an object, or it weighed more than anEvent&apos;s properties may (32 KiB).
+ * Why the body was dropped; absent when it was kept
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum HttpBodyDropped implements ValuedEnum {

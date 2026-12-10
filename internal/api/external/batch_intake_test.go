@@ -43,7 +43,7 @@ func emailConsentAt(at time.Time) externalapi.OptImportedConsentEvidence {
 // upsertOne upserts the one item through c and returns its result.
 func upsertOne(t *testing.T, c *externalapi.Client, item *externalapi.UpsertContactInput) externalapi.ContactBatchItemResult {
 	t.Helper()
-	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{*item}})
+	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{*item}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0}, indexes)
@@ -55,16 +55,16 @@ func optOutOfEverything(t *testing.T, c *externalapi.Client, address string) {
 	t.Helper()
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Destination: address, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 }
 
 // exportOf is the data export of the Contact of address.
 func exportOf(t *testing.T, env *testhelper.TestEnv, address string) externalapi.ContactExportDocument {
 	t.Helper()
-	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactsExport(t.Context(), externalapi.ContactsExportParams{
+	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
 		Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(address)),
-	})
+	}, externalapi.ContactExportsCreateParams{})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, res)
 	return doc
@@ -209,7 +209,7 @@ func TestABatchItemWithAWronglyTypedCustomFieldFailsNamingTheField(t *testing.T)
 		{Email: externalapi.NewOptNilEmailAddress("typed-text@example.com"), CustomFields: fields("courses_completed", `"42"`)},
 		{Email: externalapi.NewOptNilEmailAddress("typed-number@example.com"), CustomFields: fields("courses_completed", `42`)},
 		{Email: externalapi.NewOptNilEmailAddress("typed-new@example.com"), CustomFields: fields("first_seen_key", `"anything"`)},
-	}})
+	}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 

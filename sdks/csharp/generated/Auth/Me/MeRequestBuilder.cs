@@ -33,6 +33,9 @@ namespace Sphericon.Generated.Auth.Me
         public MeRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/auth/me", rawUrl)
         {
         }
+        /// <summary>
+        /// Read the API token the call is made with: its name, scopes and when it was last used
+        /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ApiTokenInfo"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -53,6 +56,9 @@ namespace Sphericon.Generated.Auth.Me
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ApiTokenInfo>(requestInfo, global::Sphericon.Generated.Models.ApiTokenInfo.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Read the API token the call is made with: its name, scopes and when it was last used
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER

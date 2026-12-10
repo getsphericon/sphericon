@@ -4,7 +4,8 @@
       "ImageUrl": { "type": "string" },
       "Contact": {
         "properties": {
-          "avatar": { "type": "string", "allOf": [{ "$ref": "#/components/schemas/ImageUrl" }], "x-untrusted": true },
+          "avatar": { "$ref": "#/components/schemas/ImageUrl", "description": "The photo", "x-untrusted": true },
+          "banner": { "anyOf": [{ "$ref": "#/components/schemas/ImageUrl" }, { "type": "null" }], "x-untrusted": true },
           "coverImage": { "type": "string", "x-untrusted": true },
           "logo": { "$ref": "#/components/schemas/ImageUrl", "x-untrusted": true }
         }

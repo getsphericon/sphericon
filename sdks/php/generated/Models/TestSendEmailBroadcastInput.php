@@ -44,6 +44,18 @@ class TestSendEmailBroadcastInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the channel property value. The Channel of the broadcast: email
+     * @return TestSendEmailBroadcastInput_channel|null
+    */
+    public function getChannel(): ?TestSendEmailBroadcastInput_channel {
+        $val = $this->getBackingStore()->get('channel');
+        if (is_null($val) || $val instanceof TestSendEmailBroadcastInput_channel) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'channel'");
+    }
+
+    /**
      * Gets the email property value. Address to send the rendered preview to
      * @return string|null
     */
@@ -62,6 +74,7 @@ class TestSendEmailBroadcastInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(TestSendEmailBroadcastInput_channel::class)),
             'email' => fn(ParseNode $n) => $o->setEmail($n->getStringValue()),
         ];
     }
@@ -71,6 +84,7 @@ class TestSendEmailBroadcastInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeStringValue('email', $this->getEmail());
     }
 
@@ -80,6 +94,14 @@ class TestSendEmailBroadcastInput implements BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the channel property value. The Channel of the broadcast: email
+     * @param TestSendEmailBroadcastInput_channel|null $value Value to set for the channel property.
+    */
+    public function setChannel(?TestSendEmailBroadcastInput_channel $value): void {
+        $this->getBackingStore()->set('channel', $value);
     }
 
     /**

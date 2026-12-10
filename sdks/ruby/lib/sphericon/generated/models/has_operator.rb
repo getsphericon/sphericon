@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Whether a Contact has a Tag
+      # Has it or does not
       HasOperator = {
         Has: "has",
         DoesNotHave: "doesNotHave"

@@ -11,18 +11,20 @@ import (
 
 // FieldsError is a form a domain module refused: every refused field in the order the module
 // reported them, each with the failures worded for a person in the instance locale; Fields makes
-// it. A handler returns it as it is: the server's error handler answers it with a 422 that carries
+// it. A handler returns it as it is: the server's error handler answers it with a 400 that lists
 // every field (review rule 15).
 type FieldsError struct {
 	Fields []FieldRefusal
 }
 
 // FieldRefusal is one refused field of a form: its json name, the label the form words it with for
-// a person (zero when the form gives none) and its failures.
+// a person (zero when the form gives none), its failures and the Code its refusal was marked with
+// ("" when it has none: the answer then says the value is invalid).
 type FieldRefusal struct {
 	Name     string
 	Label    i18n.ID
 	Messages []string
+	Code     Code
 }
 
 func (e *FieldsError) Error() string {
@@ -33,7 +35,7 @@ func (e *FieldsError) Error() string {
 	return "validation: refused fields " + strings.Join(names, ", ")
 }
 
-// Messages is the failures by the json name of the field, as the answer lists them.
+// Messages is the failures by the json name of the field.
 func (e *FieldsError) Messages() map[string][]string {
 	byName := make(map[string][]string, len(e.Fields))
 	for _, f := range e.Fields {
@@ -91,7 +93,7 @@ func (l Labels) Fields(refusals ...error) error {
 		}
 		if inner, ok := errors.AsType[*FieldsError](err); ok {
 			for _, f := range inner.Fields {
-				form.Add(f.Name, cmpLabel(f.Label, l.of(f.Name)), f.Messages...)
+				form.add(f.Name, cmpLabel(f.Label, l.of(f.Name)), f.Code, f.Messages)
 			}
 			continue
 		}
@@ -99,7 +101,7 @@ func (l Labels) Fields(refusals ...error) error {
 		if !ok || refused.Kind() != KindRefused || refused.Field() == "" {
 			return err
 		}
-		form.Add(refused.Field(), l.of(refused.Field()), Message(err))
+		form.add(refused.Field(), l.of(refused.Field()), refused.Code(), []string{Message(err)})
 	}
 	if len(form.Fields) == 0 {
 		return nil
@@ -115,11 +117,20 @@ func Fields(refusals ...error) error { return Labels(nil).Fields(refusals...) }
 // earlier ones when it was refused already: a field is listed once, in the place of its first
 // refusal.
 func (e *FieldsError) Add(name string, label i18n.ID, messages ...string) {
+	e.add(name, label, "", messages)
+}
+
+// add is Add for a refusal marked with code, which the field keeps from its first refusal that has
+// one.
+func (e *FieldsError) add(name string, label i18n.ID, code Code, messages []string) {
 	if i := slices.IndexFunc(e.Fields, func(f FieldRefusal) bool { return f.Name == name }); i >= 0 {
 		e.Fields[i].Messages = append(e.Fields[i].Messages, messages...)
+		if e.Fields[i].Code == "" {
+			e.Fields[i].Code = code
+		}
 		return
 	}
-	e.Fields = append(e.Fields, FieldRefusal{Name: name, Label: label, Messages: slices.Clone(messages)})
+	e.Fields = append(e.Fields, FieldRefusal{Name: name, Label: label, Messages: slices.Clone(messages), Code: code})
 }
 
 // Under is the refusal with every field reported under the request field parent (Nested), each

@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -60,10 +62,10 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
     }
     /**
      * Gets the bouncedCount property value. Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @return a {@link Integer}
+     * @return a {@link BroadcastReportBouncedCount}
      */
     @jakarta.annotation.Nullable
-    public Integer getBouncedCount() {
+    public BroadcastReportBouncedCount getBouncedCount() {
         return this.backingStore.get("bouncedCount");
     }
     /**
@@ -76,10 +78,10 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
     }
     /**
      * Gets the capturedCount property value. Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email.
-     * @return a {@link Integer}
+     * @return a {@link BroadcastReportCapturedCount}
      */
     @jakarta.annotation.Nullable
-    public Integer getCapturedCount() {
+    public BroadcastReportCapturedCount getCapturedCount() {
         return this.backingStore.get("capturedCount");
     }
     /**
@@ -100,18 +102,18 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
     }
     /**
      * Gets the complainedCount property value. Messages a recipient complained about, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @return a {@link Integer}
+     * @return a {@link BroadcastReportComplainedCount}
      */
     @jakarta.annotation.Nullable
-    public Integer getComplainedCount() {
+    public BroadcastReportComplainedCount getComplainedCount() {
         return this.backingStore.get("complainedCount");
     }
     /**
      * Gets the deliveredCount property value. Messages the provider reported delivered, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @return a {@link Integer}
+     * @return a {@link BroadcastReportDeliveredCount}
      */
     @jakarta.annotation.Nullable
-    public Integer getDeliveredCount() {
+    public BroadcastReportDeliveredCount getDeliveredCount() {
         return this.backingStore.get("deliveredCount");
     }
     /**
@@ -129,29 +131,29 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(26);
-        deserializerMap.put("bouncedCount", (n) -> { this.setBouncedCount(n.getIntegerValue()); });
+        deserializerMap.put("bouncedCount", (n) -> { this.setBouncedCount(n.getObjectValue(BroadcastReportBouncedCount::createFromDiscriminatorValue)); });
         deserializerMap.put("cancelledCount", (n) -> { this.setCancelledCount(n.getIntegerValue()); });
-        deserializerMap.put("capturedCount", (n) -> { this.setCapturedCount(n.getIntegerValue()); });
+        deserializerMap.put("capturedCount", (n) -> { this.setCapturedCount(n.getObjectValue(BroadcastReportCapturedCount::createFromDiscriminatorValue)); });
         deserializerMap.put("clickedCount", (n) -> { this.setClickedCount(n.getIntegerValue()); });
         deserializerMap.put("clickRate", (n) -> { this.setClickRate(n.getFloatValue()); });
-        deserializerMap.put("complainedCount", (n) -> { this.setComplainedCount(n.getIntegerValue()); });
-        deserializerMap.put("deliveredCount", (n) -> { this.setDeliveredCount(n.getIntegerValue()); });
+        deserializerMap.put("complainedCount", (n) -> { this.setComplainedCount(n.getObjectValue(BroadcastReportComplainedCount::createFromDiscriminatorValue)); });
+        deserializerMap.put("deliveredCount", (n) -> { this.setDeliveredCount(n.getObjectValue(BroadcastReportDeliveredCount::createFromDiscriminatorValue)); });
         deserializerMap.put("failedCount", (n) -> { this.setFailedCount(n.getIntegerValue()); });
         deserializerMap.put("holdReason", (n) -> { this.setHoldReason(n.getEnumValue(HoldReason::forValue)); });
-        deserializerMap.put("machineOpenedCount", (n) -> { this.setMachineOpenedCount(n.getObjectValue(BroadcastReportMachineOpenedCount::createFromDiscriminatorValue)); });
+        deserializerMap.put("machineOpenedCount", (n) -> { this.setMachineOpenedCount(n.getObjectValue(OpenCount::createFromDiscriminatorValue)); });
         deserializerMap.put("mailboxProviders", (n) -> { this.setMailboxProviders(n.getCollectionOfObjectValues(MailboxProviderFigures::createFromDiscriminatorValue)); });
-        deserializerMap.put("openedCount", (n) -> { this.setOpenedCount(n.getObjectValue(BroadcastReportOpenedCount::createFromDiscriminatorValue)); });
-        deserializerMap.put("openRate", (n) -> { this.setOpenRate(n.getObjectValue(BroadcastReportOpenRate::createFromDiscriminatorValue)); });
+        deserializerMap.put("openedCount", (n) -> { this.setOpenedCount(n.getObjectValue(OpenCount::createFromDiscriminatorValue)); });
+        deserializerMap.put("openRate", (n) -> { this.setOpenRate(n.getObjectValue(OpenRate::createFromDiscriminatorValue)); });
         deserializerMap.put("pendingCount", (n) -> { this.setPendingCount(n.getIntegerValue()); });
         deserializerMap.put("recipientsTotal", (n) -> { this.setRecipientsTotal(n.getIntegerValue()); });
         deserializerMap.put("revenue", (n) -> { this.setRevenue(n.getObjectValue(MessageRevenue::createFromDiscriminatorValue)); });
         deserializerMap.put("revenuePerRecipient", (n) -> { this.setRevenuePerRecipient(n.getObjectValue(RevenuePerRecipient::createFromDiscriminatorValue)); });
         deserializerMap.put("sentCount", (n) -> { this.setSentCount(n.getIntegerValue()); });
-        deserializerMap.put("singleZoneCount", (n) -> { this.setSingleZoneCount(n.getIntegerValue()); });
+        deserializerMap.put("singleZoneCount", (n) -> { this.setSingleZoneCount(n.getObjectValue(BroadcastReportSingleZoneCount::createFromDiscriminatorValue)); });
         deserializerMap.put("skippedByReason", (n) -> { this.setSkippedByReason(n.getCollectionOfObjectValues(SkippedReasonCount::createFromDiscriminatorValue)); });
         deserializerMap.put("skippedCount", (n) -> { this.setSkippedCount(n.getIntegerValue()); });
         deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(BroadcastStatus::forValue)); });
-        deserializerMap.put("undeliveredCount", (n) -> { this.setUndeliveredCount(n.getIntegerValue()); });
+        deserializerMap.put("undeliveredCount", (n) -> { this.setUndeliveredCount(n.getObjectValue(BroadcastReportUndeliveredCount::createFromDiscriminatorValue)); });
         deserializerMap.put("unsubscribedCount", (n) -> { this.setUnsubscribedCount(n.getIntegerValue()); });
         deserializerMap.put("untrackedCount", (n) -> { this.setUntrackedCount(n.getIntegerValue()); });
         deserializerMap.put("waitingByCause", (n) -> { this.setWaitingByCause(n.getCollectionOfObjectValues(DeferralCauseCount::createFromDiscriminatorValue)); });
@@ -167,10 +169,10 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
     }
     /**
      * Gets the machineOpenedCount property value. Distinct tracked messages opened by a machine; null only on a Channel that does not report opens
-     * @return a {@link BroadcastReportMachineOpenedCount}
+     * @return a {@link OpenCount}
      */
     @jakarta.annotation.Nullable
-    public BroadcastReportMachineOpenedCount getMachineOpenedCount() {
+    public OpenCount getMachineOpenedCount() {
         return this.backingStore.get("machineOpenedCount");
     }
     /**
@@ -183,18 +185,18 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
     }
     /**
      * Gets the openedCount property value. Tracked messages that were opened; null on a Channel that cannot tell
-     * @return a {@link BroadcastReportOpenedCount}
+     * @return a {@link OpenCount}
      */
     @jakarta.annotation.Nullable
-    public BroadcastReportOpenedCount getOpenedCount() {
+    public OpenCount getOpenedCount() {
         return this.backingStore.get("openedCount");
     }
     /**
      * Gets the openRate property value. Unique opens  tracked messages sent (0-1); null on a Channel that reports no opens
-     * @return a {@link BroadcastReportOpenRate}
+     * @return a {@link OpenRate}
      */
     @jakarta.annotation.Nullable
-    public BroadcastReportOpenRate getOpenRate() {
+    public OpenRate getOpenRate() {
         return this.backingStore.get("openRate");
     }
     /**
@@ -239,10 +241,10 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
     }
     /**
      * Gets the singleZoneCount property value. Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window
-     * @return a {@link Integer}
+     * @return a {@link BroadcastReportSingleZoneCount}
      */
     @jakarta.annotation.Nullable
-    public Integer getSingleZoneCount() {
+    public BroadcastReportSingleZoneCount getSingleZoneCount() {
         return this.backingStore.get("singleZoneCount");
     }
     /**
@@ -271,10 +273,10 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
     }
     /**
      * Gets the undeliveredCount property value. Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
-     * @return a {@link Integer}
+     * @return a {@link BroadcastReportUndeliveredCount}
      */
     @jakarta.annotation.Nullable
-    public Integer getUndeliveredCount() {
+    public BroadcastReportUndeliveredCount getUndeliveredCount() {
         return this.backingStore.get("undeliveredCount");
     }
     /**
@@ -307,13 +309,13 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeIntegerValue("bouncedCount", this.getBouncedCount());
+        writer.writeObjectValue("bouncedCount", this.getBouncedCount());
         writer.writeIntegerValue("cancelledCount", this.getCancelledCount());
-        writer.writeIntegerValue("capturedCount", this.getCapturedCount());
+        writer.writeObjectValue("capturedCount", this.getCapturedCount());
         writer.writeIntegerValue("clickedCount", this.getClickedCount());
         writer.writeFloatValue("clickRate", this.getClickRate());
-        writer.writeIntegerValue("complainedCount", this.getComplainedCount());
-        writer.writeIntegerValue("deliveredCount", this.getDeliveredCount());
+        writer.writeObjectValue("complainedCount", this.getComplainedCount());
+        writer.writeObjectValue("deliveredCount", this.getDeliveredCount());
         writer.writeIntegerValue("failedCount", this.getFailedCount());
         writer.writeEnumValue("holdReason", this.getHoldReason());
         writer.writeObjectValue("machineOpenedCount", this.getMachineOpenedCount());
@@ -325,11 +327,11 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeObjectValue("revenue", this.getRevenue());
         writer.writeObjectValue("revenuePerRecipient", this.getRevenuePerRecipient());
         writer.writeIntegerValue("sentCount", this.getSentCount());
-        writer.writeIntegerValue("singleZoneCount", this.getSingleZoneCount());
+        writer.writeObjectValue("singleZoneCount", this.getSingleZoneCount());
         writer.writeCollectionOfObjectValues("skippedByReason", this.getSkippedByReason());
         writer.writeIntegerValue("skippedCount", this.getSkippedCount());
         writer.writeEnumValue("status", this.getStatus());
-        writer.writeIntegerValue("undeliveredCount", this.getUndeliveredCount());
+        writer.writeObjectValue("undeliveredCount", this.getUndeliveredCount());
         writer.writeIntegerValue("unsubscribedCount", this.getUnsubscribedCount());
         writer.writeIntegerValue("untrackedCount", this.getUntrackedCount());
         writer.writeCollectionOfObjectValues("waitingByCause", this.getWaitingByCause());
@@ -354,7 +356,7 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      * Sets the bouncedCount property value. Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none
      * @param value Value to set for the bouncedCount property.
      */
-    public void setBouncedCount(@jakarta.annotation.Nullable final Integer value) {
+    public void setBouncedCount(@jakarta.annotation.Nullable final BroadcastReportBouncedCount value) {
         this.backingStore.set("bouncedCount", value);
     }
     /**
@@ -368,7 +370,7 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      * Sets the capturedCount property value. Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email.
      * @param value Value to set for the capturedCount property.
      */
-    public void setCapturedCount(@jakarta.annotation.Nullable final Integer value) {
+    public void setCapturedCount(@jakarta.annotation.Nullable final BroadcastReportCapturedCount value) {
         this.backingStore.set("capturedCount", value);
     }
     /**
@@ -389,14 +391,14 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      * Sets the complainedCount property value. Messages a recipient complained about, read from the delivery result stamped on each message; null on a Channel whose provider reports none
      * @param value Value to set for the complainedCount property.
      */
-    public void setComplainedCount(@jakarta.annotation.Nullable final Integer value) {
+    public void setComplainedCount(@jakarta.annotation.Nullable final BroadcastReportComplainedCount value) {
         this.backingStore.set("complainedCount", value);
     }
     /**
      * Sets the deliveredCount property value. Messages the provider reported delivered, read from the delivery result stamped on each message; null on a Channel whose provider reports none
      * @param value Value to set for the deliveredCount property.
      */
-    public void setDeliveredCount(@jakarta.annotation.Nullable final Integer value) {
+    public void setDeliveredCount(@jakarta.annotation.Nullable final BroadcastReportDeliveredCount value) {
         this.backingStore.set("deliveredCount", value);
     }
     /**
@@ -417,7 +419,7 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      * Sets the machineOpenedCount property value. Distinct tracked messages opened by a machine; null only on a Channel that does not report opens
      * @param value Value to set for the machineOpenedCount property.
      */
-    public void setMachineOpenedCount(@jakarta.annotation.Nullable final BroadcastReportMachineOpenedCount value) {
+    public void setMachineOpenedCount(@jakarta.annotation.Nullable final OpenCount value) {
         this.backingStore.set("machineOpenedCount", value);
     }
     /**
@@ -431,14 +433,14 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      * Sets the openedCount property value. Tracked messages that were opened; null on a Channel that cannot tell
      * @param value Value to set for the openedCount property.
      */
-    public void setOpenedCount(@jakarta.annotation.Nullable final BroadcastReportOpenedCount value) {
+    public void setOpenedCount(@jakarta.annotation.Nullable final OpenCount value) {
         this.backingStore.set("openedCount", value);
     }
     /**
      * Sets the openRate property value. Unique opens  tracked messages sent (0-1); null on a Channel that reports no opens
      * @param value Value to set for the openRate property.
      */
-    public void setOpenRate(@jakarta.annotation.Nullable final BroadcastReportOpenRate value) {
+    public void setOpenRate(@jakarta.annotation.Nullable final OpenRate value) {
         this.backingStore.set("openRate", value);
     }
     /**
@@ -480,7 +482,7 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      * Sets the singleZoneCount property value. Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window
      * @param value Value to set for the singleZoneCount property.
      */
-    public void setSingleZoneCount(@jakarta.annotation.Nullable final Integer value) {
+    public void setSingleZoneCount(@jakarta.annotation.Nullable final BroadcastReportSingleZoneCount value) {
         this.backingStore.set("singleZoneCount", value);
     }
     /**
@@ -508,7 +510,7 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      * Sets the undeliveredCount property value. Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
      * @param value Value to set for the undeliveredCount property.
      */
-    public void setUndeliveredCount(@jakarta.annotation.Nullable final Integer value) {
+    public void setUndeliveredCount(@jakarta.annotation.Nullable final BroadcastReportUndeliveredCount value) {
         this.backingStore.set("undeliveredCount", value);
     }
     /**
@@ -531,5 +533,617 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setWaitingByCause(@jakarta.annotation.Nullable final java.util.List<DeferralCauseCount> value) {
         this.backingStore.set("waitingByCause", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link BroadcastReportBouncedCountMember1}, {@link Integer}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class BroadcastReportBouncedCount implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link BroadcastReportBouncedCount} and sets the default values.
+         */
+        public BroadcastReportBouncedCount() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link BroadcastReportBouncedCount}
+         */
+        @jakarta.annotation.Nonnull
+        public static BroadcastReportBouncedCount createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final BroadcastReportBouncedCount result = new BroadcastReportBouncedCount();
+            if (parseNode.getIntegerValue() != null) {
+                result.setInteger(parseNode.getIntegerValue());
+            } else {
+                result.setBroadcastReportBouncedCountMember1(new BroadcastReportBouncedCountMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the BroadcastReport_bouncedCountMember1 property value. Composed type representation for type {@link BroadcastReportBouncedCountMember1}
+         * @return a {@link BroadcastReportBouncedCountMember1}
+         */
+        @jakarta.annotation.Nullable
+        public BroadcastReportBouncedCountMember1 getBroadcastReportBouncedCountMember1() {
+            return this.backingStore.get("broadcastReportBouncedCountMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getBroadcastReportBouncedCountMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getBroadcastReportBouncedCountMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the integer property value. Composed type representation for type {@link Integer}
+         * @return a {@link Integer}
+         */
+        @jakarta.annotation.Nullable
+        public Integer getInteger() {
+            return this.backingStore.get("integer");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getInteger() != null) {
+                writer.writeIntegerValue(null, this.getInteger());
+            } else {
+                writer.writeObjectValue(null, this.getBroadcastReportBouncedCountMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the BroadcastReport_bouncedCountMember1 property value. Composed type representation for type {@link BroadcastReportBouncedCountMember1}
+         * @param value Value to set for the BroadcastReport_bouncedCountMember1 property.
+         */
+        public void setBroadcastReportBouncedCountMember1(@jakarta.annotation.Nullable final BroadcastReportBouncedCountMember1 value) {
+            this.backingStore.set("broadcastReportBouncedCountMember1", value);
+        }
+        /**
+         * Sets the integer property value. Composed type representation for type {@link Integer}
+         * @param value Value to set for the integer property.
+         */
+        public void setInteger(@jakarta.annotation.Nullable final Integer value) {
+            this.backingStore.set("integer", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link BroadcastReportCapturedCountMember1}, {@link Integer}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class BroadcastReportCapturedCount implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link BroadcastReportCapturedCount} and sets the default values.
+         */
+        public BroadcastReportCapturedCount() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link BroadcastReportCapturedCount}
+         */
+        @jakarta.annotation.Nonnull
+        public static BroadcastReportCapturedCount createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final BroadcastReportCapturedCount result = new BroadcastReportCapturedCount();
+            if (parseNode.getIntegerValue() != null) {
+                result.setInteger(parseNode.getIntegerValue());
+            } else {
+                result.setBroadcastReportCapturedCountMember1(new BroadcastReportCapturedCountMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the BroadcastReport_capturedCountMember1 property value. Composed type representation for type {@link BroadcastReportCapturedCountMember1}
+         * @return a {@link BroadcastReportCapturedCountMember1}
+         */
+        @jakarta.annotation.Nullable
+        public BroadcastReportCapturedCountMember1 getBroadcastReportCapturedCountMember1() {
+            return this.backingStore.get("broadcastReportCapturedCountMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getBroadcastReportCapturedCountMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getBroadcastReportCapturedCountMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the integer property value. Composed type representation for type {@link Integer}
+         * @return a {@link Integer}
+         */
+        @jakarta.annotation.Nullable
+        public Integer getInteger() {
+            return this.backingStore.get("integer");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getInteger() != null) {
+                writer.writeIntegerValue(null, this.getInteger());
+            } else {
+                writer.writeObjectValue(null, this.getBroadcastReportCapturedCountMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the BroadcastReport_capturedCountMember1 property value. Composed type representation for type {@link BroadcastReportCapturedCountMember1}
+         * @param value Value to set for the BroadcastReport_capturedCountMember1 property.
+         */
+        public void setBroadcastReportCapturedCountMember1(@jakarta.annotation.Nullable final BroadcastReportCapturedCountMember1 value) {
+            this.backingStore.set("broadcastReportCapturedCountMember1", value);
+        }
+        /**
+         * Sets the integer property value. Composed type representation for type {@link Integer}
+         * @param value Value to set for the integer property.
+         */
+        public void setInteger(@jakarta.annotation.Nullable final Integer value) {
+            this.backingStore.set("integer", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link BroadcastReportComplainedCountMember1}, {@link Integer}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class BroadcastReportComplainedCount implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link BroadcastReportComplainedCount} and sets the default values.
+         */
+        public BroadcastReportComplainedCount() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link BroadcastReportComplainedCount}
+         */
+        @jakarta.annotation.Nonnull
+        public static BroadcastReportComplainedCount createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final BroadcastReportComplainedCount result = new BroadcastReportComplainedCount();
+            if (parseNode.getIntegerValue() != null) {
+                result.setInteger(parseNode.getIntegerValue());
+            } else {
+                result.setBroadcastReportComplainedCountMember1(new BroadcastReportComplainedCountMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the BroadcastReport_complainedCountMember1 property value. Composed type representation for type {@link BroadcastReportComplainedCountMember1}
+         * @return a {@link BroadcastReportComplainedCountMember1}
+         */
+        @jakarta.annotation.Nullable
+        public BroadcastReportComplainedCountMember1 getBroadcastReportComplainedCountMember1() {
+            return this.backingStore.get("broadcastReportComplainedCountMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getBroadcastReportComplainedCountMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getBroadcastReportComplainedCountMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the integer property value. Composed type representation for type {@link Integer}
+         * @return a {@link Integer}
+         */
+        @jakarta.annotation.Nullable
+        public Integer getInteger() {
+            return this.backingStore.get("integer");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getInteger() != null) {
+                writer.writeIntegerValue(null, this.getInteger());
+            } else {
+                writer.writeObjectValue(null, this.getBroadcastReportComplainedCountMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the BroadcastReport_complainedCountMember1 property value. Composed type representation for type {@link BroadcastReportComplainedCountMember1}
+         * @param value Value to set for the BroadcastReport_complainedCountMember1 property.
+         */
+        public void setBroadcastReportComplainedCountMember1(@jakarta.annotation.Nullable final BroadcastReportComplainedCountMember1 value) {
+            this.backingStore.set("broadcastReportComplainedCountMember1", value);
+        }
+        /**
+         * Sets the integer property value. Composed type representation for type {@link Integer}
+         * @param value Value to set for the integer property.
+         */
+        public void setInteger(@jakarta.annotation.Nullable final Integer value) {
+            this.backingStore.set("integer", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link BroadcastReportDeliveredCountMember1}, {@link Integer}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class BroadcastReportDeliveredCount implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link BroadcastReportDeliveredCount} and sets the default values.
+         */
+        public BroadcastReportDeliveredCount() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link BroadcastReportDeliveredCount}
+         */
+        @jakarta.annotation.Nonnull
+        public static BroadcastReportDeliveredCount createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final BroadcastReportDeliveredCount result = new BroadcastReportDeliveredCount();
+            if (parseNode.getIntegerValue() != null) {
+                result.setInteger(parseNode.getIntegerValue());
+            } else {
+                result.setBroadcastReportDeliveredCountMember1(new BroadcastReportDeliveredCountMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the BroadcastReport_deliveredCountMember1 property value. Composed type representation for type {@link BroadcastReportDeliveredCountMember1}
+         * @return a {@link BroadcastReportDeliveredCountMember1}
+         */
+        @jakarta.annotation.Nullable
+        public BroadcastReportDeliveredCountMember1 getBroadcastReportDeliveredCountMember1() {
+            return this.backingStore.get("broadcastReportDeliveredCountMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getBroadcastReportDeliveredCountMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getBroadcastReportDeliveredCountMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the integer property value. Composed type representation for type {@link Integer}
+         * @return a {@link Integer}
+         */
+        @jakarta.annotation.Nullable
+        public Integer getInteger() {
+            return this.backingStore.get("integer");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getInteger() != null) {
+                writer.writeIntegerValue(null, this.getInteger());
+            } else {
+                writer.writeObjectValue(null, this.getBroadcastReportDeliveredCountMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the BroadcastReport_deliveredCountMember1 property value. Composed type representation for type {@link BroadcastReportDeliveredCountMember1}
+         * @param value Value to set for the BroadcastReport_deliveredCountMember1 property.
+         */
+        public void setBroadcastReportDeliveredCountMember1(@jakarta.annotation.Nullable final BroadcastReportDeliveredCountMember1 value) {
+            this.backingStore.set("broadcastReportDeliveredCountMember1", value);
+        }
+        /**
+         * Sets the integer property value. Composed type representation for type {@link Integer}
+         * @param value Value to set for the integer property.
+         */
+        public void setInteger(@jakarta.annotation.Nullable final Integer value) {
+            this.backingStore.set("integer", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link BroadcastReportSingleZoneCountMember1}, {@link Integer}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class BroadcastReportSingleZoneCount implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link BroadcastReportSingleZoneCount} and sets the default values.
+         */
+        public BroadcastReportSingleZoneCount() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link BroadcastReportSingleZoneCount}
+         */
+        @jakarta.annotation.Nonnull
+        public static BroadcastReportSingleZoneCount createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final BroadcastReportSingleZoneCount result = new BroadcastReportSingleZoneCount();
+            if (parseNode.getIntegerValue() != null) {
+                result.setInteger(parseNode.getIntegerValue());
+            } else {
+                result.setBroadcastReportSingleZoneCountMember1(new BroadcastReportSingleZoneCountMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the BroadcastReport_singleZoneCountMember1 property value. Composed type representation for type {@link BroadcastReportSingleZoneCountMember1}
+         * @return a {@link BroadcastReportSingleZoneCountMember1}
+         */
+        @jakarta.annotation.Nullable
+        public BroadcastReportSingleZoneCountMember1 getBroadcastReportSingleZoneCountMember1() {
+            return this.backingStore.get("broadcastReportSingleZoneCountMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getBroadcastReportSingleZoneCountMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getBroadcastReportSingleZoneCountMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the integer property value. Composed type representation for type {@link Integer}
+         * @return a {@link Integer}
+         */
+        @jakarta.annotation.Nullable
+        public Integer getInteger() {
+            return this.backingStore.get("integer");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getInteger() != null) {
+                writer.writeIntegerValue(null, this.getInteger());
+            } else {
+                writer.writeObjectValue(null, this.getBroadcastReportSingleZoneCountMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the BroadcastReport_singleZoneCountMember1 property value. Composed type representation for type {@link BroadcastReportSingleZoneCountMember1}
+         * @param value Value to set for the BroadcastReport_singleZoneCountMember1 property.
+         */
+        public void setBroadcastReportSingleZoneCountMember1(@jakarta.annotation.Nullable final BroadcastReportSingleZoneCountMember1 value) {
+            this.backingStore.set("broadcastReportSingleZoneCountMember1", value);
+        }
+        /**
+         * Sets the integer property value. Composed type representation for type {@link Integer}
+         * @param value Value to set for the integer property.
+         */
+        public void setInteger(@jakarta.annotation.Nullable final Integer value) {
+            this.backingStore.set("integer", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link BroadcastReportUndeliveredCountMember1}, {@link Integer}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class BroadcastReportUndeliveredCount implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link BroadcastReportUndeliveredCount} and sets the default values.
+         */
+        public BroadcastReportUndeliveredCount() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link BroadcastReportUndeliveredCount}
+         */
+        @jakarta.annotation.Nonnull
+        public static BroadcastReportUndeliveredCount createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final BroadcastReportUndeliveredCount result = new BroadcastReportUndeliveredCount();
+            if (parseNode.getIntegerValue() != null) {
+                result.setInteger(parseNode.getIntegerValue());
+            } else {
+                result.setBroadcastReportUndeliveredCountMember1(new BroadcastReportUndeliveredCountMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the BroadcastReport_undeliveredCountMember1 property value. Composed type representation for type {@link BroadcastReportUndeliveredCountMember1}
+         * @return a {@link BroadcastReportUndeliveredCountMember1}
+         */
+        @jakarta.annotation.Nullable
+        public BroadcastReportUndeliveredCountMember1 getBroadcastReportUndeliveredCountMember1() {
+            return this.backingStore.get("broadcastReportUndeliveredCountMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getBroadcastReportUndeliveredCountMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getBroadcastReportUndeliveredCountMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the integer property value. Composed type representation for type {@link Integer}
+         * @return a {@link Integer}
+         */
+        @jakarta.annotation.Nullable
+        public Integer getInteger() {
+            return this.backingStore.get("integer");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getInteger() != null) {
+                writer.writeIntegerValue(null, this.getInteger());
+            } else {
+                writer.writeObjectValue(null, this.getBroadcastReportUndeliveredCountMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the BroadcastReport_undeliveredCountMember1 property value. Composed type representation for type {@link BroadcastReportUndeliveredCountMember1}
+         * @param value Value to set for the BroadcastReport_undeliveredCountMember1 property.
+         */
+        public void setBroadcastReportUndeliveredCountMember1(@jakarta.annotation.Nullable final BroadcastReportUndeliveredCountMember1 value) {
+            this.backingStore.set("broadcastReportUndeliveredCountMember1", value);
+        }
+        /**
+         * Sets the integer property value. Composed type representation for type {@link Integer}
+         * @param value Value to set for the integer property.
+         */
+        public void setInteger(@jakarta.annotation.Nullable final Integer value) {
+            this.backingStore.set("integer", value);
+        }
     }
 }

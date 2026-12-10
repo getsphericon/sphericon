@@ -31,32 +31,32 @@ namespace Sphericon.Generated.Models
         /// <summary>When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? CreditClosesAt
+        public global::Sphericon.Generated.Models.Timestamp? CreditClosesAt
         {
-            get { return BackingStore?.Get<string?>("creditClosesAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("creditClosesAt"); }
             set { BackingStore?.Set("creditClosesAt", value); }
         }
 #nullable restore
 #else
-        public string CreditClosesAt
+        public global::Sphericon.Generated.Models.Timestamp CreditClosesAt
         {
-            get { return BackingStore?.Get<string>("creditClosesAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("creditClosesAt"); }
             set { BackingStore?.Set("creditClosesAt", value); }
         }
 #endif
         /// <summary>The Reporting currency, null until the first order or an owner or admin sets it</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ReportingCurrency
+        public global::Sphericon.Generated.Models.CurrencyCode? ReportingCurrency
         {
-            get { return BackingStore?.Get<string?>("reportingCurrency"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CurrencyCode?>("reportingCurrency"); }
             set { BackingStore?.Set("reportingCurrency", value); }
         }
 #nullable restore
 #else
-        public string ReportingCurrency
+        public global::Sphericon.Generated.Models.CurrencyCode ReportingCurrency
         {
-            get { return BackingStore?.Get<string>("reportingCurrency"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CurrencyCode>("reportingCurrency"); }
             set { BackingStore?.Set("reportingCurrency", value); }
         }
 #endif
@@ -67,11 +67,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("trackedMessages", value); }
         }
         /// <summary>`amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message</summary>
-        public double? Value
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value? Value
         {
-            get { return BackingStore?.Get<double?>("value"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value?>("value"); }
             set { BackingStore?.Set("value", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value Value
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value>("value"); }
+            set { BackingStore?.Set("value", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.RevenuePerRecipient"/> and sets the default values.
         /// </summary>
@@ -99,10 +109,10 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "amount", n => { Amount = n.GetLongValue(); } },
-                { "creditClosesAt", n => { CreditClosesAt = n.GetStringValue(); } },
-                { "reportingCurrency", n => { ReportingCurrency = n.GetStringValue(); } },
+                { "creditClosesAt", n => { CreditClosesAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "reportingCurrency", n => { ReportingCurrency = n.GetObjectValue<global::Sphericon.Generated.Models.CurrencyCode>(global::Sphericon.Generated.Models.CurrencyCode.CreateFromDiscriminatorValue); } },
                 { "trackedMessages", n => { TrackedMessages = n.GetIntValue(); } },
-                { "value", n => { Value = n.GetDoubleValue(); } },
+                { "value", n => { Value = n.GetObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value>(global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -113,11 +123,94 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteLongValue("amount", Amount);
-            writer.WriteStringValue("creditClosesAt", CreditClosesAt);
-            writer.WriteStringValue("reportingCurrency", ReportingCurrency);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("creditClosesAt", CreditClosesAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.CurrencyCode>("reportingCurrency", ReportingCurrency);
             writer.WriteIntValue("trackedMessages", TrackedMessages);
-            writer.WriteDoubleValue("value", Value);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value>("value", Value);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="double"/>, <see cref="global::Sphericon.Generated.Models.RevenuePerRecipient_valueMember1"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class RevenuePerRecipient_value : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="double"/></summary>
+            public double? Double
+            {
+                get { return BackingStore?.Get<double?>("double"); }
+                set { BackingStore?.Set("double", value); }
+            }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RevenuePerRecipient_valueMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.RevenuePerRecipient_valueMember1? RevenuePerRecipientValueMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.RevenuePerRecipient_valueMember1?>("RevenuePerRecipient_valueMember1"); }
+                set { BackingStore?.Set("RevenuePerRecipient_valueMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.RevenuePerRecipient_valueMember1 RevenuePerRecipientValueMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.RevenuePerRecipient_valueMember1>("RevenuePerRecipient_valueMember1"); }
+                set { BackingStore?.Set("RevenuePerRecipient_valueMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value"/> and sets the default values.
+            /// </summary>
+            public RevenuePerRecipient_value()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.RevenuePerRecipient.RevenuePerRecipient_value();
+                if(parseNode.GetDoubleValue() is double doubleValue)
+                {
+                    result.Double = doubleValue;
+                }
+                else {
+                    result.RevenuePerRecipientValueMember1 = new global::Sphericon.Generated.Models.RevenuePerRecipient_valueMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(RevenuePerRecipientValueMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(RevenuePerRecipientValueMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Double != null)
+                {
+                    writer.WriteDoubleValue(null, Double);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient_valueMember1>(null, RevenuePerRecipientValueMember1);
+                }
+            }
         }
     }
 }

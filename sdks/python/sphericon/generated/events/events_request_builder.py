@@ -16,8 +16,8 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.record_events_input import RecordEventsInput
+    from ..models.record_events_result import RecordEventsResult
     from .actions.actions_request_builder import ActionsRequestBuilder
-    from .batch.batch_request_builder import BatchRequestBuilder
 
 class EventsRequestBuilder(BaseRequestBuilder):
     """
@@ -32,12 +32,12 @@ class EventsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/events", path_parameters)
     
-    async def post(self,body: RecordEventsInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
+    async def post(self,body: RecordEventsInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RecordEventsResult]:
         """
-        Record events in batch
+        Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
         param body: Request body for recording events
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: None
+        Returns: Optional[RecordEventsResult]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -51,11 +51,13 @@ class EventsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        return await self.request_adapter.send_no_response_content_async(request_info, error_mapping)
+        from ..models.record_events_result import RecordEventsResult
+
+        return await self.request_adapter.send_async(request_info, RecordEventsResult, error_mapping)
     
     def to_post_request_information(self,body: RecordEventsInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Record events in batch
+        Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
         param body: Request body for recording events
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -64,7 +66,7 @@ class EventsRequestBuilder(BaseRequestBuilder):
             raise TypeError("body cannot be null.")
         request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
-        request_info.headers.try_add("Accept", "application/problem+json")
+        request_info.headers.try_add("Accept", "application/json")
         request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
         return request_info
     
@@ -86,15 +88,6 @@ class EventsRequestBuilder(BaseRequestBuilder):
         from .actions.actions_request_builder import ActionsRequestBuilder
 
         return ActionsRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def batch(self) -> BatchRequestBuilder:
-        """
-        The batch property
-        """
-        from .batch.batch_request_builder import BatchRequestBuilder
-
-        return BatchRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class EventsRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):

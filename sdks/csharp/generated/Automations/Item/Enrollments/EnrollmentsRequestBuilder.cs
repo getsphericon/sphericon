@@ -19,7 +19,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
     public partial class EnrollmentsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Sphericon.Generated.automations.item.enrollments.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The id of the Enrollment to read</param>
         /// <returns>A <see cref="global::Sphericon.Generated.Automations.Item.Enrollments.Item.WithEnrollmentItemRequestBuilder"/></returns>
         public global::Sphericon.Generated.Automations.Item.Enrollments.Item.WithEnrollmentItemRequestBuilder this[string position]
         {
@@ -35,7 +35,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EnrollmentsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?page,pageSize,status}", pathParameters)
+        public EnrollmentsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}", pathParameters)
         {
         }
         /// <summary>
@@ -43,23 +43,23 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EnrollmentsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?page,pageSize,status}", rawUrl)
+        public EnrollmentsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}", rawUrl)
         {
         }
         /// <summary>
         /// List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsGetResponse"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.EnrollmentList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsGetResponse?> GetAsEnrollmentsGetResponseAsync(Action<RequestConfiguration<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder.EnrollmentsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.EnrollmentList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder.EnrollmentsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsGetResponse> GetAsEnrollmentsGetResponseAsync(Action<RequestConfiguration<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder.EnrollmentsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.EnrollmentList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder.EnrollmentsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -67,31 +67,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsGetResponse>(requestInfo, global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.
-        /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsEnrollmentsGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsResponse?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder.EnrollmentsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsResponse> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder.EnrollmentsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsResponse>(requestInfo, global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.EnrollmentList>(requestInfo, global::Sphericon.Generated.Models.EnrollmentList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.
@@ -127,12 +103,19 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class EnrollmentsRequestBuilderGetQueryParameters 
         {
-            /// <summary>Page number (1-based)</summary>
-            [QueryParameter("page")]
-            public int? Page { get; set; }
-            /// <summary>Page size</summary>
-            [QueryParameter("pageSize")]
-            public int? PageSize { get; set; }
+            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("cursor")]
+            public string? Cursor { get; set; }
+#nullable restore
+#else
+            [QueryParameter("cursor")]
+            public string Cursor { get; set; }
+#endif
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
+            [QueryParameter("limit")]
+            public int? Limit { get; set; }
             /// <summary>Only Enrollments in this status</summary>
             [Obsolete("This property is deprecated, use StatusAsEnrollmentStatus instead")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER

@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 )
@@ -69,5 +70,13 @@ func (EmailTemplate) Edges() []ent.Edge {
 		// Its authors, which its reads list (ADR 0132).
 		edge.From("authors", EmailTemplateAuthor.Type).
 			Ref("email_template"),
+	}
+}
+
+func (EmailTemplate) Indexes() []ent.Index {
+	return []ent.Index{
+		// Backs the external Template list (ADR 0222): the keyset page newest first over
+		// (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 	}
 }

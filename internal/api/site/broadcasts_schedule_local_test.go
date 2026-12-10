@@ -59,8 +59,8 @@ func TestSiteScheduleRefusesADayPastItsMonthsEndAtItsField(t *testing.T) {
 
 	_, err := scheduleAcmeDraftAt(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), "2027-02-30T09:30")
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refused.Errors.Or(nil), "scheduledAt")
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/scheduledAt")
 	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
 }
 

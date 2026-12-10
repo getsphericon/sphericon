@@ -53,7 +53,7 @@ func TestExternalAuthTokensListIsWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	list, err := env.ExternalAnchor(t).AuthTokensList(ctx)
+	list, err := env.ExternalAnchor(t).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
 	require.NoError(t, err)
 
 	acme, err := env.DB.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.AcmeID)).IDs(ctx)
@@ -70,21 +70,21 @@ func TestExternalAuthTokensListIsWorkspaceScoped(t *testing.T) {
 		}
 	}
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeContactsRead).AuthTokensList(ctx)
+	_, err = env.ExternalScoped(t, apitokens.ScopeContactsRead).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
-func TestExternalAuthTokensListIsInCreationOrder(t *testing.T) {
+func TestExternalAuthTokensListIsNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	list, err := env.ExternalAnchor(t).AuthTokensList(ctx)
+	list, err := env.ExternalAnchor(t).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
 	require.NoError(t, err)
 	got := lo.Map(list.Items, func(it externalapi.ApiTokenInfo, _ int) int64 { return int64(it.ID) })
 
 	want, err := env.DB.ApiToken.Query().
 		Where(apitoken.WorkspaceID(fixtures.AcmeID)).
-		Order(ent.Asc(apitoken.FieldID)).
+		Order(ent.Desc(apitoken.FieldCreatedAt), ent.Desc(apitoken.FieldID)).
 		IDs(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, want, got)
@@ -100,11 +100,11 @@ func TestExternalAuthTokensCreate(t *testing.T) {
 		Name:      "ci",
 		Scopes:    []externalapi.ApiTokenScope{externalapi.ApiTokenScopeContactsRead},
 		ExpiresAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(expires)),
-	})
+	}, externalapi.AuthTokensCreateParams{})
 	require.NoError(t, err)
-	assert.NotEmpty(t, created.Token)
+	assert.NotEmpty(t, created.Response.Token)
 
-	row, err := env.DB.ApiToken.Get(ctx, int64(created.TokenInfo.ID))
+	row, err := env.DB.ApiToken.Get(ctx, int64(created.Response.TokenInfo.ID))
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID)
 	assert.Equal(t, []string{"contacts:read"}, row.Scopes)
@@ -112,13 +112,13 @@ func TestExternalAuthTokensCreate(t *testing.T) {
 	assert.True(t, row.ExpiresAt.Equal(expires))
 
 	// The minted secret authenticates, within its scope only.
-	minted := env.ExternalWithToken(t, created.Token)
+	minted := env.ExternalWithToken(t, created.Response.Token)
 	_, err = minted.ContactsList(ctx, externalapi.ContactsListParams{})
 	require.NoError(t, err)
-	_, err = minted.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("x@example.com")})
+	_, err = minted.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("x@example.com")}, externalapi.ContactsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).AuthTokensCreate(ctx, &externalapi.CreateApiTokenInput{Name: "n"})
+	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).AuthTokensCreate(ctx, &externalapi.CreateApiTokenInput{Name: "n"}, externalapi.AuthTokensCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
@@ -170,7 +170,7 @@ func TestExternalAuthTokensBootstrap(t *testing.T) {
 
 	created, err := c.AuthTokensBootstrap(ctx, in, externalapi.AuthTokensBootstrapParams{XBootstrapToken: "bootstrap-secret"})
 	require.NoError(t, err)
-	row, err := env.DB.ApiToken.Get(ctx, int64(created.TokenInfo.ID))
+	row, err := env.DB.ApiToken.Get(ctx, int64(created.Response.TokenInfo.ID))
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID, "the oldest workspace")
 	assert.Equal(t, []string{"tokens:write"}, row.Scopes)
@@ -194,7 +194,7 @@ func TestExternalAuthTokensCreateCannotGrantAScopeTheCallerLacks(t *testing.T) {
 	_, err := c.AuthTokensCreate(ctx, &externalapi.CreateApiTokenInput{
 		Name:   "escalate",
 		Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeContactsRead, externalapi.ApiTokenScopeEmailsSend},
-	})
+	}, externalapi.AuthTokensCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	minted, err := env.DB.ApiToken.Query().Where(apitoken.Name("escalate")).All(ctx)
@@ -207,8 +207,8 @@ func TestExternalAuthTokensCreateRefusesABlankNameWith422(t *testing.T) {
 	_, err := env.ExternalAnchor(t).AuthTokensCreate(t.Context(), &externalapi.CreateApiTokenInput{
 		Name:   "   ",
 		Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeContactsRead},
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	}, externalapi.AuthTokensCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestExternalAuthTokensDeleteTwiceIsNotFound(t *testing.T) {

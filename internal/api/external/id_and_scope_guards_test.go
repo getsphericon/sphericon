@@ -27,7 +27,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"AutomationsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: 1}, externalapi.AutomationsUpdateParams{ID: id})
+			_, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{}, externalapi.AutomationsUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"AutomationsArchive", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -35,7 +35,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"AutomationsPublish", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: 1}, externalapi.AutomationsPublishParams{ID: id})
+			_, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"AutomationsDeactivate", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -43,34 +43,34 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"BroadcastsEmailGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsEmailGet(ctx, externalapi.BroadcastsEmailGetParams{ID: id})
+			_, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: id})
 			return err
 		}},
 		{"BroadcastsEmailUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: 1}, externalapi.BroadcastsEmailUpdateParams{ID: id})
+			_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), ID: id})
 			return err
 		}},
 		{"BroadcastsEmailTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@example.com"}, externalapi.BroadcastsEmailTestSendParams{ID: id})
+			_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@example.com"}, externalapi.BroadcastsTestSendParams{ID: id})
 			return err
 		}},
 		{"BroadcastsSmsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsSmsGet(ctx, externalapi.BroadcastsSmsGetParams{ID: id})
+			_, err := testhelper.GetSMSBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: id})
 			return err
 		}},
 		{"BroadcastsSmsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsSmsUpdate(ctx, &externalapi.UpdateSmsBroadcastInput{Revision: 1}, externalapi.BroadcastsSmsUpdateParams{ID: id})
+			_, err := testhelper.UpdateSMSBroadcast(ctx, c, &externalapi.UpdateSmsBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), ID: id})
 			return err
 		}},
 		{"BroadcastsSmsTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
-			return c.BroadcastsSmsTestSend(ctx, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"}, externalapi.BroadcastsSmsTestSendParams{ID: id})
+			return testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"}, externalapi.BroadcastsTestSendParams{ID: id})
 		}},
 		{"BroadcastsTelegramGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsTelegramGet(ctx, externalapi.BroadcastsTelegramGetParams{ID: id})
+			_, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: id})
 			return err
 		}},
 		{"BroadcastsTelegramUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsTelegramUpdate(ctx, &externalapi.UpdateTelegramBroadcastInput{Revision: 1}, externalapi.BroadcastsTelegramUpdateParams{ID: id})
+			_, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), ID: id})
 			return err
 		}},
 		{"BroadcastsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -78,11 +78,11 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"BroadcastsSetSegment", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: 1, SegmentId: fixtures.SegmentAllContactsAcmeID}, externalapi.BroadcastsSetSegmentParams{ID: id})
+			_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), ID: id})
 			return err
 		}},
 		{"BroadcastsSchedule", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Revision: 1, ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))}, externalapi.BroadcastsScheduleParams{ID: id})
+			_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), ID: id})
 			return err
 		}},
 		{"BroadcastsUnschedule", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -102,7 +102,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"ContactsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{Revision: 1}, externalapi.ContactsUpdateParams{ID: id})
+			_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{}, externalapi.ContactsUpdateParams{ID: id, IfMatch: testhelper.ETag(1)})
 			return err
 		}},
 		{"ContactsDelete", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -113,7 +113,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"SegmentsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Revision: 1}, externalapi.SegmentsUpdateParams{ID: id})
+			_, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{}, externalapi.SegmentsUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"SegmentsArchive", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -133,14 +133,14 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"TagsRemove", func(c *externalapi.Client, id externalapi.EntityId) error {
-			return c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, Name: "vip"})
+			return c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, TagId: 1})
 		}},
 		{"TemplatesGet", func(c *externalapi.Client, id externalapi.EntityId) error {
 			_, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: id})
 			return err
 		}},
 		{"TemplatesUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Revision: 1}, externalapi.TemplatesUpdateParams{ID: id})
+			_, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{}, externalapi.TemplatesUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"TemplatesDelete", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -151,7 +151,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"WebhooksUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Revision: 1}, externalapi.WebhooksUpdateParams{ID: id})
+			_, err := c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{}, externalapi.WebhooksUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
 			return err
 		}},
 		{"WebhooksDelete", func(c *externalapi.Client, id externalapi.EntityId) error {

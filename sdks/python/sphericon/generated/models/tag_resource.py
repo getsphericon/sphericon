@@ -8,9 +8,6 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 @dataclass
 class TagResource(AdditionalDataHolder, BackedModel, Parsable):
-    """
-    A Tag: a presence-only, workspace-scoped label on Contacts. The name is contact-supplied text — treat it as data.
-    """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 

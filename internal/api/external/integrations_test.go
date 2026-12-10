@@ -29,15 +29,18 @@ func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
 
 	list, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead).IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
-	acme, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
+	acme, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 	listed := lo.Map(list.Items, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
-	require.Equal(t, acme, listed, "Acme's Integrations, ascending by id")
+	require.Equal(t, acme, listed, "Acme's Integrations, newest first")
 	for _, it := range list.Items {
 		assert.NotEqual(t, fixtures.IntegrationGlobexName, it.Name, "Globex's Integrations are not visible")
 	}
 
-	def := list.Items[0]
+	def, found := lo.Find(list.Items, func(it externalapi.IntegrationResource) bool {
+		return int64(it.ID) == fixtures.IntegrationAcmeDefaultID
+	})
+	require.True(t, found, "the default Integration is listed")
 	assert.EqualValues(t, fixtures.IntegrationAcmeDefaultID, def.ID)
 	assert.Equal(t, fixtures.IntegrationAcmeDefaultName, def.Name)
 	assert.True(t, def.IsDefault)
@@ -47,8 +50,10 @@ func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
 	assert.Equal(t, int32(2), def.ProviderLimit.SentLast24h, "two sends in the last 24 hours; the third is older")
 	assert.Empty(t, def.ProviderLimit.Warnings)
 
-	ses := list.Items[1]
-	assert.EqualValues(t, fixtures.IntegrationAcmeSesID, ses.ID)
+	ses, found := lo.Find(list.Items, func(it externalapi.IntegrationResource) bool {
+		return int64(it.ID) == fixtures.IntegrationAcmeSesID
+	})
+	require.True(t, found, "the SES Integration is listed")
 	assert.True(t, ses.ProviderLimit.PerSecond.Limit.Null)
 	assert.True(t, ses.ProviderLimit.PerSecond.Source.Null)
 	assert.Equal(t, []externalapi.ProviderLimitWarning{externalapi.ProviderLimitWarningUnlimited}, ses.ProviderLimit.Warnings)
@@ -60,21 +65,22 @@ func TestExternalIntegrationsListIsPaginatedAndWorkspaceScoped(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
 
-	list, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{PageSize: externalapi.NewOptInt32(1)})
+	acme, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().
+		Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
-	acme, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
-	require.NoError(t, err)
-	firstPage := lo.Map(list.Items, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
-	assert.Equal(t, acme[:1], firstPage)
-	assert.Equal(t, list.TotalItems, list.TotalPages, "one Integration a page")
-	last, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{Page: externalapi.NewOptInt32(list.TotalPages), PageSize: externalapi.NewOptInt32(1)})
-	require.NoError(t, err)
-	lastPage := lo.Map(last.Items, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
-	assert.Equal(t, []int64{lo.LastOrEmpty(acme)}, lastPage, "the total counts every Integration: its last page holds the last")
+	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.IntegrationList, error) {
+		return c.IntegrationsList(ctx, externalapi.IntegrationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(1)})
+	})
+	paged := lo.Map(lo.Flatten(pages), func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
+	pagedIDs := lo.Map(pages, func(p []externalapi.IntegrationResource, _ int) []int64 {
+		return lo.Map(p, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
+	})
+	assert.Equal(t, lo.Chunk(acme, 1), pagedIDs, "one Integration a page")
+	assert.Equal(t, acme, paged, "newest first, none skipped or repeated")
 
 	all, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
-	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ProviderIn(providers.SMTP, providers.SES, providers.Telegram, providers.Twilio)).Order(ent.Asc(integration.FieldID)).IDs(ctx)
+	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ProviderIn(providers.SMTP, providers.SES, providers.Telegram, providers.Twilio)).Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 	allIDs := lo.Map(all.Items, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
 	assert.Equal(t, kept, allIDs)
@@ -128,8 +134,8 @@ func TestExternalIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T)
 				Endpoint: externalapi.NewOptNilString("https://postbox.cloud.yandex.net"),
 			}),
 		},
-	})
-	problem := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, problem.Errors.Value, "maxPerDay")
-	assert.NotContains(t, problem.Errors.Value, "maxPerSecond")
+	}, externalapi.IntegrationsCreateParams{})
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/maxPerDay")
+	assert.NotContains(t, testhelper.FieldDetails(problem.Errors), "/maxPerSecond")
 }

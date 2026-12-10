@@ -92,6 +92,48 @@ func TestWrapFollowsOnlyTheVariantTheDiscriminatorNames(t *testing.T) {
 	assert.Equal(t, map[string]any{"channel": "sms", "text": map[string]any{"untrusted_data": injection}}, got)
 }
 
+// OpenAPI 3.2 writes a value that may be null as an anyOf of its schema and null (ADR 0222): that
+// is the one schema, not a union, and the value is wrapped by it alone, once; null stays null.
+func TestWrapReadsAnAnyOfWithNullAsTheSchemaThatMayBeNull(t *testing.T) {
+	null := openapi3.NewSchemaRef("", &openapi3.Schema{Type: &openapi3.Types{openapi3.TypeNull}})
+	tag := openapi3.NewSchemaRef("#/components/schemas/Tag", object(map[string]*openapi3.SchemaRef{"name": marked()}).Value)
+	schema := object(map[string]*openapi3.SchemaRef{
+		"tag":     openapi3.NewSchemaRef("", &openapi3.Schema{AnyOf: openapi3.SchemaRefs{tag, null}}),
+		"subject": openapi3.NewSchemaRef("", &openapi3.Schema{AnyOf: openapi3.SchemaRefs{plain(), null}, Extensions: map[string]any{"x-untrusted": true}}),
+		"note":    openapi3.NewSchemaRef("", &openapi3.Schema{AnyOf: openapi3.SchemaRefs{marked(), null}}),
+	})
+
+	got := untrusted.Wrap(map[string]any{"tag": map[string]any{"name": injection}, "subject": injection, "note": nil}, schema)
+
+	assert.Equal(t, map[string]any{
+		"tag":     map[string]any{"name": map[string]any{"untrusted_data": injection}},
+		"subject": map[string]any{"untrusted_data": injection},
+		"note":    nil,
+	}, got)
+}
+
+// A union that may be null is still walked by the variant its discriminator names, whether it is
+// a oneOf or an anyOf.
+func TestWrapChoosesTheVariantOfAnAnyOfUnionThatMayBeNull(t *testing.T) {
+	null := openapi3.NewSchemaRef("", &openapi3.Schema{Type: &openapi3.Types{openapi3.TypeNull}})
+	telegram := openapi3.NewSchemaRef("#/components/schemas/Telegram", object(map[string]*openapi3.SchemaRef{"text": marked()}).Value)
+	sms := openapi3.NewSchemaRef("#/components/schemas/Sms", object(map[string]*openapi3.SchemaRef{"text": marked()}).Value)
+	union := openapi3.NewSchemaRef("#/components/schemas/Content", &openapi3.Schema{
+		AnyOf: openapi3.SchemaRefs{telegram, sms},
+		Discriminator: &openapi3.Discriminator{PropertyName: "channel", Mapping: map[string]openapi3.MappingRef{
+			"telegram": {Ref: "#/components/schemas/Telegram"},
+			"sms":      {Ref: "#/components/schemas/Sms"},
+		}},
+	})
+	schema := object(map[string]*openapi3.SchemaRef{
+		"content": openapi3.NewSchemaRef("", &openapi3.Schema{AnyOf: openapi3.SchemaRefs{union, null}}),
+	})
+
+	got := untrusted.Wrap(map[string]any{"content": map[string]any{"channel": "sms", "text": injection}}, schema)
+
+	assert.Equal(t, map[string]any{"content": map[string]any{"channel": "sms", "text": map[string]any{"untrusted_data": injection}}}, got)
+}
+
 func TestWrapLeavesNullAndUnknownFieldsAsTheyAre(t *testing.T) {
 	schema := object(map[string]*openapi3.SchemaRef{"firstName": marked()})
 

@@ -9,18 +9,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A name the schema's validators refuse is the client's to fix: 422, never a server error (found by
+// A name the schema's validators refuse is the client's to fix: 400, never a server error (found by
 // fuzzing the contract, mise run check:contract).
-func TestExternalBlankNamesAreRefusedWith422(t *testing.T) {
+func TestExternalBlankNamesAreRefusedWith400(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite, apitokens.ScopeBroadcastsWrite)
 	const def = `{"kind":"group","combinator":"and","entries":[]}`
 
-	_, segment := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)})
-	_, broadcast := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), Name: externalapi.NewOptName("")},
-		externalapi.BroadcastsEmailUpdateParams{ID: draftBroadcast})
+	_, segment := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)}, externalapi.SegmentsCreateParams{})
+	_, broadcast := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("")},
+		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
 
-	testhelper.ExternalRefusal(t, segment, http.StatusUnprocessableEntity)
-	testhelper.ExternalRefusal(t, broadcast, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, segment, http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, broadcast, http.StatusBadRequest)
 }

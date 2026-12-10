@@ -41,7 +41,7 @@ func lacunaCartWeeks(t *testing.T, env *testhelper.TestEnv) siteapi.AutomationRe
 	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
 		WorkspaceId:  fixtures.LacunaID,
 		AutomationId: idStr(fixtures.AutomationLacunaSmsCartID),
-		Period:       siteapi.NewOptSiteAutomationReportsGetPeriod(siteapi.SiteAutomationReportsGetPeriod7d),
+		Period:       siteapi.NewOptAutomationReportPeriod(siteapi.AutomationReportPeriod7d),
 	})
 	require.NoError(t, err)
 	return report.Results

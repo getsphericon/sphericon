@@ -51,12 +51,12 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "invalid rule", want: "invalid rule: ", head: len("invalid rule: "),
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptString("x"), TriggerEvents: []string{"signup"},
+				return refusalOf(c.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptName("x"), TriggerEvents: []string{"signup"},
 					Actions: []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("  ")}}}, siteapi.SiteRulesCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
 				return refusalOf(c.RulesCreate(t.Context(), &externalapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"signup"},
-					Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("  ")}}}))
+					Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("  ")}}}, externalapi.RulesCreateParams{}))
 			},
 		},
 		{
@@ -84,7 +84,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 					siteapi.SiteAutomationsCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "x", Trigger: testhelper.ExternalTrigger(systemevent.EmailSent)}))
+				return refusalOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "x", Trigger: testhelper.ExternalTrigger(systemevent.EmailSent)}, externalapi.AutomationsCreateParams{}))
 			},
 		},
 		{
@@ -132,7 +132,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 					siteapi.SiteWebhooksCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{URL: "not a url", EventTypes: []string{systemevent.ContactCreated}}))
+				return refusalOf(c.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{URL: "not a url", EventTypes: []string{systemevent.ContactCreated}}, externalapi.WebhooksCreateParams{}))
 			},
 		},
 		{
@@ -180,11 +180,11 @@ func problemDetail(t *testing.T, err error) string {
 func problemErrors(t *testing.T, err error) map[string][]string {
 	t.Helper()
 	if site, ok := errors.AsType[*siteapi.ProblemDetailsStatusCode](err); ok {
-		return site.Response.Errors.Value
+		return testhelper.FieldDetails(site.Response.Errors)
 	}
 	ext, ok := errors.AsType[*externalapi.ProblemDetailsStatusCode](err)
 	require.Truef(t, ok, "not a refusal: %v", err)
-	return ext.Response.Errors.Value
+	return testhelper.FieldDetails(ext.Response.Errors)
 }
 
 // pairCase is one refusal asked of the site and the external handler of the same operation.
@@ -245,7 +245,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 					siteapi.SiteContactsCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)}))
+				return refusalOf(c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactsCreateParams{}))
 			},
 		},
 		{
@@ -263,7 +263,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return c.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: ws, Email: "nobody.at.all@example.com"})
 			},
 			ext: func(c *externalapi.Client) error {
-				return c.ContactsEraseBy(t.Context(), externalapi.ContactsEraseByParams{Email: externalapi.NewOptEmailAddress("nobody.at.all@example.com")})
+				return c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress("nobody.at.all@example.com")}, externalapi.ContactErasuresCreateParams{})
 			},
 		},
 		{
@@ -272,7 +272,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return refusalOf(c.SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.ContactsExport(t.Context(), externalapi.ContactsExportParams{}))
+				return refusalOf(c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{}, externalapi.ContactExportsCreateParams{}))
 			},
 		},
 		{
@@ -281,7 +281,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return refusalOf(c.SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{WorkspaceId: ws, ID: siteapi.NewOptEntityId(missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.ContactsExport(t.Context(), externalapi.ContactsExportParams{ID: externalapi.NewOptEntityId(missing)}))
+				return refusalOf(c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(missing)}, externalapi.ContactExportsCreateParams{}))
 			},
 		},
 		{
@@ -336,7 +336,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 					siteapi.SiteSendingDomainsCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.SendingDomainsCreate(t.Context(), &externalapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainCodebasicsDomain}))
+				return refusalOf(c.SendingDomainsCreate(t.Context(), &externalapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainCodebasicsDomain}, externalapi.SendingDomainsCreateParams{}))
 			},
 		},
 		{

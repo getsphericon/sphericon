@@ -2737,6 +2737,14 @@ const (
 	HooliSallyMembershipID = 17
 	// HooliStaleUnverifiedMembershipID is from fixtures/memberships.
 	HooliStaleUnverifiedMembershipID = 5700
+	// IdempotencyKeyGlobexID is from fixtures/idempotency_keys.
+	IdempotencyKeyGlobexID = 2
+	// IdempotencyKeyGlobexKey is from fixtures/idempotency_keys.
+	IdempotencyKeyGlobexKey = "fixture-key-globex"
+	// IdempotencyKeyProductionID is from fixtures/idempotency_keys.
+	IdempotencyKeyProductionID = 1
+	// IdempotencyKeyProductionKey is from fixtures/idempotency_keys.
+	IdempotencyKeyProductionKey = "fixture-key-production"
 	// IdentitySecretAcmeID is from fixtures/identity_secrets.
 	IdentitySecretAcmeID = 1
 	// IdentitySecretGlobexID is from fixtures/identity_secrets.

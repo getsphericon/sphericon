@@ -160,11 +160,9 @@ model SmsBroadcastContent {
   linkTracking: boolean;
 }
 
-/** Request body for scheduling a broadcast */
+/** Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled. */
+@example(#{ scheduledAt: "2026-04-01T08:00:00Z" })
 model ScheduleBroadcastInput {
-  /** The broadcast's `revision` the schedule was made on (ADR 0119): the one of what the person scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled */
-  revision: Revision;
-
   /** When the broadcast should be sent */
   scheduledAt: Timestamp;
 }
@@ -219,6 +217,7 @@ model BroadcastFigures {
 }
 
 /** What the Test send of an email broadcast did */
+@example(#{ from: "hello@example.com", captured: false })
 model TestSendEmailBroadcastResult {
   /**
    * The From address of the preview: the Workspace's own on a verified Sending domain, or else the
@@ -232,3 +231,67 @@ model TestSendEmailBroadcastResult {
    */
   captured: boolean;
 }
+
+/** An example message style, shared by the examples of an email broadcast */
+const EXAMPLE_MESSAGE_STYLE: MessageStyle = #{
+  backgroundColor: "#f4f4f5",
+  textColor: "#18181b",
+  accentColor: "#2563eb",
+  buttonTextColor: "#ffffff",
+  headingFont: "Georgia, serif",
+  bodyFont: "Arial, Helvetica, sans-serif",
+  buttonRadius: 6,
+};
+
+/** An example document of one paragraph, shared by the examples of an email broadcast */
+const EXAMPLE_EMAIL_DOC: EmailBlock[] = #[
+  #{
+    id: "blk-1",
+    type: "paragraph",
+    props: #{},
+    content: #[
+      #{ type: "text", text: "Spring sale starts today.", styles: #{} }
+    ],
+    children: #[],
+  }
+];
+
+/** The skipped recipients of an example report, every reason of the closed list in its order */
+const EXAMPLE_SKIPPED_BY_REASON: SkippedReasonCount[] = #[
+  #{ reason: SkippedReason.suppressed, count: 2 },
+  #{ reason: SkippedReason.unsubscribed_everything, count: 1 },
+  #{ reason: SkippedReason.unsubscribed_source, count: 0 },
+  #{ reason: SkippedReason.control_group, count: 0 },
+  #{ reason: SkippedReason.unconfirmed, count: 0 },
+  #{ reason: SkippedReason.no_destination, count: 0 },
+  #{ reason: SkippedReason.contact_erased, count: 0 },
+  #{ reason: SkippedReason.no_local_time, count: 0 },
+  #{ reason: SkippedReason.frequency_cap, count: 0 }
+];
+
+/** The waiting recipients of an example report, every cause of the closed list in its order */
+const EXAMPLE_WAITING_BY_CAUSE: DeferralCauseCount[] = #[
+  #{ cause: DeferralCause.provider_limit, count: 0 },
+  #{ cause: DeferralCause.send_cap, count: 0 },
+  #{ cause: DeferralCause.provider, count: 0 },
+  #{ cause: DeferralCause.sending_window, count: 0 },
+  #{ cause: DeferralCause.frequency_cap, count: 0 }
+];
+
+/** The delivery figures of an example sent broadcast */
+const EXAMPLE_BROADCAST_FIGURES: BroadcastFigures = #{
+  recipientsTotal: 1200,
+  sentCount: 1197,
+  skippedCount: 3,
+  skippedByReason: EXAMPLE_SKIPPED_BY_REASON,
+  waitingByCause: EXAMPLE_WAITING_BY_CAUSE,
+  failedCount: 0,
+  pendingCount: 0,
+  cancelledCount: 0,
+  clickedCount: 140,
+  untrackedCount: 0,
+  unsubscribedCount: 4,
+  clickRate: 0.117,
+  unsubscribeRate: 0.0033,
+  failureRate: 0,
+};

@@ -39,6 +39,12 @@ func (s *ApiKeyAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
+type BrowserLocale string
+
+type BrowserTimeZone string
+
+type ClientEventId string
+
 // Ref: #/components/schemas/CollectEventInput
 type CollectEventInput struct {
 	VisitorId string `json:"visitorId"`
@@ -50,9 +56,9 @@ type CollectEventInput struct {
 	// the Order, action, amount, currency and any refund_id. An explicit occurredAt must match the
 	// accepted time. Omitting it on a retry reuses that time. Conflicting financial input is refused.
 	// Other Events without an ID are recorded individually.
-	ClientEventId OptNilString     `json:"clientEventId"`
-	Properties    OptNilJsonObject `json:"properties"`
-	OccurredAt    OptNilTimestamp  `json:"occurredAt"`
+	ClientEventId OptNilClientEventId `json:"clientEventId"`
+	Properties    OptNilJsonObject    `json:"properties"`
+	OccurredAt    OptNilTimestamp     `json:"occurredAt"`
 }
 
 // GetVisitorId returns the value of VisitorId.
@@ -66,7 +72,7 @@ func (s *CollectEventInput) GetAction() string {
 }
 
 // GetClientEventId returns the value of ClientEventId.
-func (s *CollectEventInput) GetClientEventId() OptNilString {
+func (s *CollectEventInput) GetClientEventId() OptNilClientEventId {
 	return s.ClientEventId
 }
 
@@ -91,7 +97,7 @@ func (s *CollectEventInput) SetAction(val string) {
 }
 
 // SetClientEventId sets the value of ClientEventId.
-func (s *CollectEventInput) SetClientEventId(val OptNilString) {
+func (s *CollectEventInput) SetClientEventId(val OptNilClientEventId) {
 	s.ClientEventId = val
 }
 
@@ -127,28 +133,28 @@ func (s *CollectEventsInput) SetEvents(val []CollectEventInput) {
 // Ref: #/components/schemas/CollectIdentifyContext
 type CollectIdentifyContext struct {
 	// The browser's IANA time zone.
-	TimeZone OptNilString `json:"timeZone"`
+	TimeZone OptNilBrowserTimeZone `json:"timeZone"`
 	// The browser's language, a BCP 47 tag.
-	Locale OptNilString `json:"locale"`
+	Locale OptNilBrowserLocale `json:"locale"`
 }
 
 // GetTimeZone returns the value of TimeZone.
-func (s *CollectIdentifyContext) GetTimeZone() OptNilString {
+func (s *CollectIdentifyContext) GetTimeZone() OptNilBrowserTimeZone {
 	return s.TimeZone
 }
 
 // GetLocale returns the value of Locale.
-func (s *CollectIdentifyContext) GetLocale() OptNilString {
+func (s *CollectIdentifyContext) GetLocale() OptNilBrowserLocale {
 	return s.Locale
 }
 
 // SetTimeZone sets the value of TimeZone.
-func (s *CollectIdentifyContext) SetTimeZone(val OptNilString) {
+func (s *CollectIdentifyContext) SetTimeZone(val OptNilBrowserTimeZone) {
 	s.TimeZone = val
 }
 
 // SetLocale sets the value of Locale.
-func (s *CollectIdentifyContext) SetLocale(val OptNilString) {
+func (s *CollectIdentifyContext) SetLocale(val OptNilBrowserLocale) {
 	s.Locale = val
 }
 
@@ -164,13 +170,13 @@ type CollectIdentifyInput struct {
 	// Phone number — an alias key, stored in E.164. A number without a country code is read with the
 	// `country` trait or the country of the contact the other keys find; one that does not parse is
 	// refused.
-	Phone     OptNilString `json:"phone"`
-	SubjectId OptNilString `json:"subjectId"`
+	Phone     OptNilIdentifyPhone     `json:"phone"`
+	SubjectId OptNilIdentifySubjectId `json:"subjectId"`
 	// An identity token: a JWT the site's server signs with HS256 under the workspace's identity secret,
 	// naming the signed-in person's keys (`sub` for the subjectId, `email`, `phone`) and an `exp` at most
 	// a day ahead. A token that does not verify refuses the call with 422. A key sent beside it must be
 	// the token's.
-	IdentityToken OptNilString `json:"identityToken"`
+	IdentityToken OptNilIdentityToken `json:"identityToken"`
 	// Attributes of the contact; a trait named after a core attribute (`firstName`, `timeZone`, `country`,
 	// `locale`, `birthday`, `city`, `avatar`) writes it, and an invalid value of one is dropped. Any other
 	// trait writes the custom field of its key when the workspace has defined one, and is dropped
@@ -195,17 +201,17 @@ func (s *CollectIdentifyInput) GetEmail() OptNilEmailAddress {
 }
 
 // GetPhone returns the value of Phone.
-func (s *CollectIdentifyInput) GetPhone() OptNilString {
+func (s *CollectIdentifyInput) GetPhone() OptNilIdentifyPhone {
 	return s.Phone
 }
 
 // GetSubjectId returns the value of SubjectId.
-func (s *CollectIdentifyInput) GetSubjectId() OptNilString {
+func (s *CollectIdentifyInput) GetSubjectId() OptNilIdentifySubjectId {
 	return s.SubjectId
 }
 
 // GetIdentityToken returns the value of IdentityToken.
-func (s *CollectIdentifyInput) GetIdentityToken() OptNilString {
+func (s *CollectIdentifyInput) GetIdentityToken() OptNilIdentityToken {
 	return s.IdentityToken
 }
 
@@ -230,17 +236,17 @@ func (s *CollectIdentifyInput) SetEmail(val OptNilEmailAddress) {
 }
 
 // SetPhone sets the value of Phone.
-func (s *CollectIdentifyInput) SetPhone(val OptNilString) {
+func (s *CollectIdentifyInput) SetPhone(val OptNilIdentifyPhone) {
 	s.Phone = val
 }
 
 // SetSubjectId sets the value of SubjectId.
-func (s *CollectIdentifyInput) SetSubjectId(val OptNilString) {
+func (s *CollectIdentifyInput) SetSubjectId(val OptNilIdentifySubjectId) {
 	s.SubjectId = val
 }
 
 // SetIdentityToken sets the value of IdentityToken.
-func (s *CollectIdentifyInput) SetIdentityToken(val OptNilString) {
+func (s *CollectIdentifyInput) SetIdentityToken(val OptNilIdentityToken) {
 	s.IdentityToken = val
 }
 
@@ -354,7 +360,7 @@ type CollectTelegramStartLinkInput struct {
 	// naming the signed-in person's keys (`sub` for the subjectId, `email`, `phone`) and an `exp` at most
 	// a day ahead. A token that does not verify refuses the call with 422. With it the link is for the
 	// contact the token proves, when there is one.
-	IdentityToken OptNilString `json:"identityToken"`
+	IdentityToken OptNilIdentityToken `json:"identityToken"`
 }
 
 // GetVisitorId returns the value of VisitorId.
@@ -363,7 +369,7 @@ func (s *CollectTelegramStartLinkInput) GetVisitorId() string {
 }
 
 // GetIdentityToken returns the value of IdentityToken.
-func (s *CollectTelegramStartLinkInput) GetIdentityToken() OptNilString {
+func (s *CollectTelegramStartLinkInput) GetIdentityToken() OptNilIdentityToken {
 	return s.IdentityToken
 }
 
@@ -373,13 +379,61 @@ func (s *CollectTelegramStartLinkInput) SetVisitorId(val string) {
 }
 
 // SetIdentityToken sets the value of IdentityToken.
-func (s *CollectTelegramStartLinkInput) SetIdentityToken(val OptNilString) {
+func (s *CollectTelegramStartLinkInput) SetIdentityToken(val OptNilIdentityToken) {
 	s.IdentityToken = val
 }
 
 type EmailAddress string
 
 type EntityId int64
+
+// One field of the request a problem is about (ADR 0222).
+// Ref: #/components/schemas/FieldProblem
+type FieldProblem struct {
+	// A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`,
+	// `/entries/1/name`; an empty string is the body itself.
+	Pointer string `json:"pointer"`
+	// Why the field is refused: one value of the error catalog.
+	Code ProblemCode `json:"code"`
+	// A human-readable explanation of this field's refusal.
+	Detail string `json:"detail"`
+}
+
+// GetPointer returns the value of Pointer.
+func (s *FieldProblem) GetPointer() string {
+	return s.Pointer
+}
+
+// GetCode returns the value of Code.
+func (s *FieldProblem) GetCode() ProblemCode {
+	return s.Code
+}
+
+// GetDetail returns the value of Detail.
+func (s *FieldProblem) GetDetail() string {
+	return s.Detail
+}
+
+// SetPointer sets the value of Pointer.
+func (s *FieldProblem) SetPointer(val string) {
+	s.Pointer = val
+}
+
+// SetCode sets the value of Code.
+func (s *FieldProblem) SetCode(val ProblemCode) {
+	s.Code = val
+}
+
+// SetDetail sets the value of Detail.
+func (s *FieldProblem) SetDetail(val string) {
+	s.Detail = val
+}
+
+type IdentifyPhone string
+
+type IdentifySubjectId string
+
+type IdentityToken string
 
 // A JSON object whose members the contract leaves open: custom field values, event properties,
 // integration params, an audit diff. One named model, so every surface's Go code has one type for it
@@ -454,6 +508,279 @@ func NewOptInt32FromPtr(v *int32) OptInt32 {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptInt32) Ptr() *int32 {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilBrowserLocale returns new OptNilBrowserLocale with value set to v.
+func NewOptNilBrowserLocale(v BrowserLocale) OptNilBrowserLocale {
+	return OptNilBrowserLocale{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilBrowserLocale is optional nullable BrowserLocale.
+type OptNilBrowserLocale struct {
+	Value BrowserLocale
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilBrowserLocale was set.
+func (o OptNilBrowserLocale) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilBrowserLocale) Reset() {
+	var v BrowserLocale
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilBrowserLocale) SetTo(v BrowserLocale) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilBrowserLocale) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilBrowserLocale) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v BrowserLocale
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilBrowserLocale) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilBrowserLocale) Get() (v BrowserLocale, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilBrowserLocale) Or(d BrowserLocale) BrowserLocale {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilBrowserLocaleFromPtr returns new OptNilBrowserLocale with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilBrowserLocale for a value omitted from the payload.
+func NewOptNilBrowserLocaleFromPtr(v *BrowserLocale) OptNilBrowserLocale {
+	if v == nil {
+		return OptNilBrowserLocale{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilBrowserLocale(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilBrowserLocale) Ptr() *BrowserLocale {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilBrowserTimeZone returns new OptNilBrowserTimeZone with value set to v.
+func NewOptNilBrowserTimeZone(v BrowserTimeZone) OptNilBrowserTimeZone {
+	return OptNilBrowserTimeZone{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilBrowserTimeZone is optional nullable BrowserTimeZone.
+type OptNilBrowserTimeZone struct {
+	Value BrowserTimeZone
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilBrowserTimeZone was set.
+func (o OptNilBrowserTimeZone) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilBrowserTimeZone) Reset() {
+	var v BrowserTimeZone
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilBrowserTimeZone) SetTo(v BrowserTimeZone) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilBrowserTimeZone) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilBrowserTimeZone) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v BrowserTimeZone
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilBrowserTimeZone) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilBrowserTimeZone) Get() (v BrowserTimeZone, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilBrowserTimeZone) Or(d BrowserTimeZone) BrowserTimeZone {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilBrowserTimeZoneFromPtr returns new OptNilBrowserTimeZone with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilBrowserTimeZone for a value omitted from the payload.
+func NewOptNilBrowserTimeZoneFromPtr(v *BrowserTimeZone) OptNilBrowserTimeZone {
+	if v == nil {
+		return OptNilBrowserTimeZone{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilBrowserTimeZone(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilBrowserTimeZone) Ptr() *BrowserTimeZone {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilClientEventId returns new OptNilClientEventId with value set to v.
+func NewOptNilClientEventId(v ClientEventId) OptNilClientEventId {
+	return OptNilClientEventId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilClientEventId is optional nullable ClientEventId.
+type OptNilClientEventId struct {
+	Value ClientEventId
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilClientEventId was set.
+func (o OptNilClientEventId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilClientEventId) Reset() {
+	var v ClientEventId
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilClientEventId) SetTo(v ClientEventId) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilClientEventId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilClientEventId) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v ClientEventId
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilClientEventId) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilClientEventId) Get() (v ClientEventId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilClientEventId) Or(d ClientEventId) ClientEventId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilClientEventIdFromPtr returns new OptNilClientEventId with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilClientEventId for a value omitted from the payload.
+func NewOptNilClientEventIdFromPtr(v *ClientEventId) OptNilClientEventId {
+	if v == nil {
+		return OptNilClientEventId{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilClientEventId(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilClientEventId) Ptr() *ClientEventId {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -643,6 +970,279 @@ func (o OptNilEmailAddress) Ptr() *EmailAddress {
 	return &v
 }
 
+// NewOptNilIdentifyPhone returns new OptNilIdentifyPhone with value set to v.
+func NewOptNilIdentifyPhone(v IdentifyPhone) OptNilIdentifyPhone {
+	return OptNilIdentifyPhone{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilIdentifyPhone is optional nullable IdentifyPhone.
+type OptNilIdentifyPhone struct {
+	Value IdentifyPhone
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilIdentifyPhone was set.
+func (o OptNilIdentifyPhone) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilIdentifyPhone) Reset() {
+	var v IdentifyPhone
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilIdentifyPhone) SetTo(v IdentifyPhone) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilIdentifyPhone) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilIdentifyPhone) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v IdentifyPhone
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilIdentifyPhone) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilIdentifyPhone) Get() (v IdentifyPhone, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilIdentifyPhone) Or(d IdentifyPhone) IdentifyPhone {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilIdentifyPhoneFromPtr returns new OptNilIdentifyPhone with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilIdentifyPhone for a value omitted from the payload.
+func NewOptNilIdentifyPhoneFromPtr(v *IdentifyPhone) OptNilIdentifyPhone {
+	if v == nil {
+		return OptNilIdentifyPhone{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilIdentifyPhone(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilIdentifyPhone) Ptr() *IdentifyPhone {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilIdentifySubjectId returns new OptNilIdentifySubjectId with value set to v.
+func NewOptNilIdentifySubjectId(v IdentifySubjectId) OptNilIdentifySubjectId {
+	return OptNilIdentifySubjectId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilIdentifySubjectId is optional nullable IdentifySubjectId.
+type OptNilIdentifySubjectId struct {
+	Value IdentifySubjectId
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilIdentifySubjectId was set.
+func (o OptNilIdentifySubjectId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilIdentifySubjectId) Reset() {
+	var v IdentifySubjectId
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilIdentifySubjectId) SetTo(v IdentifySubjectId) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilIdentifySubjectId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilIdentifySubjectId) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v IdentifySubjectId
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilIdentifySubjectId) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilIdentifySubjectId) Get() (v IdentifySubjectId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilIdentifySubjectId) Or(d IdentifySubjectId) IdentifySubjectId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilIdentifySubjectIdFromPtr returns new OptNilIdentifySubjectId with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilIdentifySubjectId for a value omitted from the payload.
+func NewOptNilIdentifySubjectIdFromPtr(v *IdentifySubjectId) OptNilIdentifySubjectId {
+	if v == nil {
+		return OptNilIdentifySubjectId{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilIdentifySubjectId(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilIdentifySubjectId) Ptr() *IdentifySubjectId {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilIdentityToken returns new OptNilIdentityToken with value set to v.
+func NewOptNilIdentityToken(v IdentityToken) OptNilIdentityToken {
+	return OptNilIdentityToken{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilIdentityToken is optional nullable IdentityToken.
+type OptNilIdentityToken struct {
+	Value IdentityToken
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilIdentityToken was set.
+func (o OptNilIdentityToken) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilIdentityToken) Reset() {
+	var v IdentityToken
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilIdentityToken) SetTo(v IdentityToken) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilIdentityToken) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilIdentityToken) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v IdentityToken
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilIdentityToken) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilIdentityToken) Get() (v IdentityToken, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilIdentityToken) Or(d IdentityToken) IdentityToken {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilIdentityTokenFromPtr returns new OptNilIdentityToken with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilIdentityToken for a value omitted from the payload.
+func NewOptNilIdentityTokenFromPtr(v *IdentityToken) OptNilIdentityToken {
+	if v == nil {
+		return OptNilIdentityToken{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilIdentityToken(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilIdentityToken) Ptr() *IdentityToken {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilJsonObject returns new OptNilJsonObject with value set to v.
 func NewOptNilJsonObject(v JsonObject) OptNilJsonObject {
 	return OptNilJsonObject{
@@ -727,97 +1327,6 @@ func NewOptNilJsonObjectFromPtr(v *JsonObject) OptNilJsonObject {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilJsonObject) Ptr() *JsonObject {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptNilString returns new OptNilString with value set to v.
-func NewOptNilString(v string) OptNilString {
-	return OptNilString{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilString is optional nullable string.
-type OptNilString struct {
-	Value string
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilString was set.
-func (o OptNilString) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilString) Reset() {
-	var v string
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilString) SetTo(v string) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilString) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilString) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v string
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilString) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilString) Get() (v string, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilString) Or(d string) string {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilStringFromPtr returns new OptNilString with value set to *v.
-//
-// A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilString for a value omitted from the payload.
-func NewOptNilStringFromPtr(v *string) OptNilString {
-	if v == nil {
-		return OptNilString{
-			Set:  true,
-			Null: true,
-		}
-	}
-	return NewOptNilString(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilString) Ptr() *string {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -916,71 +1425,6 @@ func (o OptNilTimestamp) Ptr() *Timestamp {
 	return &v
 }
 
-// NewOptProblemCode returns new OptProblemCode with value set to v.
-func NewOptProblemCode(v ProblemCode) OptProblemCode {
-	return OptProblemCode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemCode is optional ProblemCode.
-type OptProblemCode struct {
-	Value ProblemCode
-	Set   bool
-}
-
-// IsSet returns true if OptProblemCode was set.
-func (o OptProblemCode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemCode) Reset() {
-	var v ProblemCode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemCode) SetTo(v ProblemCode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemCode) Get() (v ProblemCode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemCode) Or(d ProblemCode) ProblemCode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemCodeFromPtr returns new OptProblemCode with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemCodeFromPtr(v *ProblemCode) OptProblemCode {
-	if v == nil {
-		return OptProblemCode{}
-	}
-	return NewOptProblemCode(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemCode) Ptr() *ProblemCode {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptProblemDebug returns new OptProblemDebug with value set to v.
 func NewOptProblemDebug(v ProblemDebug) OptProblemDebug {
 	return OptProblemDebug{
@@ -1039,71 +1483,6 @@ func NewOptProblemDebugFromPtr(v *ProblemDebug) OptProblemDebug {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptProblemDebug) Ptr() *ProblemDebug {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptProblemDetailsErrors returns new OptProblemDetailsErrors with value set to v.
-func NewOptProblemDetailsErrors(v ProblemDetailsErrors) OptProblemDetailsErrors {
-	return OptProblemDetailsErrors{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemDetailsErrors is optional ProblemDetailsErrors.
-type OptProblemDetailsErrors struct {
-	Value ProblemDetailsErrors
-	Set   bool
-}
-
-// IsSet returns true if OptProblemDetailsErrors was set.
-func (o OptProblemDetailsErrors) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemDetailsErrors) Reset() {
-	var v ProblemDetailsErrors
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemDetailsErrors) SetTo(v ProblemDetailsErrors) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemDetailsErrors) Get() (v ProblemDetailsErrors, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemDetailsErrors) Or(d ProblemDetailsErrors) ProblemDetailsErrors {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemDetailsErrorsFromPtr returns new OptProblemDetailsErrors with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemDetailsErrorsFromPtr(v *ProblemDetailsErrors) OptProblemDetailsErrors {
-	if v == nil {
-		return OptProblemDetailsErrors{}
-	}
-	return NewOptProblemDetailsErrors(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemDetailsErrors) Ptr() *ProblemDetailsErrors {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -1241,17 +1620,43 @@ func (o OptString) Ptr() *string {
 	return &v
 }
 
-// A machine-readable reason a client branches on, beyond the HTTP status.
+// The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
+// status. Every problem carries one `code`, and so does each of its field errors. Within `v1` the
+// catalog only grows: a client treats a value it does not know as the generic code of the problem's
+// status.
 // Ref: #/components/schemas/ProblemCode
 type ProblemCode string
 
 const (
+	ProblemCodeInvalidRequest                  ProblemCode = "invalid_request"
+	ProblemCodeInvalidReference                ProblemCode = "invalid_reference"
+	ProblemCodeUnauthorized                    ProblemCode = "unauthorized"
+	ProblemCodeLicenseRequired                 ProblemCode = "license_required"
+	ProblemCodeForbidden                       ProblemCode = "forbidden"
+	ProblemCodeNotFound                        ProblemCode = "not_found"
+	ProblemCodeInvalidState                    ProblemCode = "invalid_state"
+	ProblemCodeAlreadyExists                   ProblemCode = "already_exists"
+	ProblemCodeArchived                        ProblemCode = "archived"
+	ProblemCodeInUse                           ProblemCode = "in_use"
+	ProblemCodeGone                            ProblemCode = "gone"
+	ProblemCodePayloadTooLarge                 ProblemCode = "payload_too_large"
+	ProblemCodeInputRequired                   ProblemCode = "input_required"
+	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
+	ProblemCodeInternalError                   ProblemCode = "internal_error"
+	ProblemCodeUnavailable                     ProblemCode = "unavailable"
+	ProblemCodeRequired                        ProblemCode = "required"
+	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
+	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
+	ProblemCodeUnknownProperty                 ProblemCode = "unknown_property"
 	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
 	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
 	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
 	ProblemCodePermissionRequired              ProblemCode = "permission_required"
 	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
 	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
+	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
+	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
+	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
@@ -1260,12 +1665,35 @@ const (
 // AllValues returns all ProblemCode values.
 func (ProblemCode) AllValues() []ProblemCode {
 	return []ProblemCode{
+		ProblemCodeInvalidRequest,
+		ProblemCodeInvalidReference,
+		ProblemCodeUnauthorized,
+		ProblemCodeLicenseRequired,
+		ProblemCodeForbidden,
+		ProblemCodeNotFound,
+		ProblemCodeInvalidState,
+		ProblemCodeAlreadyExists,
+		ProblemCodeArchived,
+		ProblemCodeInUse,
+		ProblemCodeGone,
+		ProblemCodePayloadTooLarge,
+		ProblemCodeInputRequired,
+		ProblemCodeRateLimited,
+		ProblemCodeInternalError,
+		ProblemCodeUnavailable,
+		ProblemCodeRequired,
+		ProblemCodeInvalidType,
+		ProblemCodeInvalidValue,
+		ProblemCodeUnknownProperty,
 		ProblemCodeSecondFactorRequired,
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
+		ProblemCodePreconditionRequired,
+		ProblemCodeIdempotencyKeyReused,
+		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
@@ -1275,6 +1703,46 @@ func (ProblemCode) AllValues() []ProblemCode {
 // MarshalText implements encoding.TextMarshaler.
 func (s ProblemCode) MarshalText() ([]byte, error) {
 	switch s {
+	case ProblemCodeInvalidRequest:
+		return []byte(s), nil
+	case ProblemCodeInvalidReference:
+		return []byte(s), nil
+	case ProblemCodeUnauthorized:
+		return []byte(s), nil
+	case ProblemCodeLicenseRequired:
+		return []byte(s), nil
+	case ProblemCodeForbidden:
+		return []byte(s), nil
+	case ProblemCodeNotFound:
+		return []byte(s), nil
+	case ProblemCodeInvalidState:
+		return []byte(s), nil
+	case ProblemCodeAlreadyExists:
+		return []byte(s), nil
+	case ProblemCodeArchived:
+		return []byte(s), nil
+	case ProblemCodeInUse:
+		return []byte(s), nil
+	case ProblemCodeGone:
+		return []byte(s), nil
+	case ProblemCodePayloadTooLarge:
+		return []byte(s), nil
+	case ProblemCodeInputRequired:
+		return []byte(s), nil
+	case ProblemCodeRateLimited:
+		return []byte(s), nil
+	case ProblemCodeInternalError:
+		return []byte(s), nil
+	case ProblemCodeUnavailable:
+		return []byte(s), nil
+	case ProblemCodeRequired:
+		return []byte(s), nil
+	case ProblemCodeInvalidType:
+		return []byte(s), nil
+	case ProblemCodeInvalidValue:
+		return []byte(s), nil
+	case ProblemCodeUnknownProperty:
+		return []byte(s), nil
 	case ProblemCodeSecondFactorRequired:
 		return []byte(s), nil
 	case ProblemCodeEmailVerificationRequired:
@@ -1286,6 +1754,12 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeMigrationsPending:
 		return []byte(s), nil
 	case ProblemCodeRevisionChanged:
+		return []byte(s), nil
+	case ProblemCodePreconditionRequired:
+		return []byte(s), nil
+	case ProblemCodeIdempotencyKeyReused:
+		return []byte(s), nil
+	case ProblemCodeIdempotencyKeyInUse:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
 		return []byte(s), nil
@@ -1301,6 +1775,66 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ProblemCode) UnmarshalText(data []byte) error {
 	switch ProblemCode(data) {
+	case ProblemCodeInvalidRequest:
+		*s = ProblemCodeInvalidRequest
+		return nil
+	case ProblemCodeInvalidReference:
+		*s = ProblemCodeInvalidReference
+		return nil
+	case ProblemCodeUnauthorized:
+		*s = ProblemCodeUnauthorized
+		return nil
+	case ProblemCodeLicenseRequired:
+		*s = ProblemCodeLicenseRequired
+		return nil
+	case ProblemCodeForbidden:
+		*s = ProblemCodeForbidden
+		return nil
+	case ProblemCodeNotFound:
+		*s = ProblemCodeNotFound
+		return nil
+	case ProblemCodeInvalidState:
+		*s = ProblemCodeInvalidState
+		return nil
+	case ProblemCodeAlreadyExists:
+		*s = ProblemCodeAlreadyExists
+		return nil
+	case ProblemCodeArchived:
+		*s = ProblemCodeArchived
+		return nil
+	case ProblemCodeInUse:
+		*s = ProblemCodeInUse
+		return nil
+	case ProblemCodeGone:
+		*s = ProblemCodeGone
+		return nil
+	case ProblemCodePayloadTooLarge:
+		*s = ProblemCodePayloadTooLarge
+		return nil
+	case ProblemCodeInputRequired:
+		*s = ProblemCodeInputRequired
+		return nil
+	case ProblemCodeRateLimited:
+		*s = ProblemCodeRateLimited
+		return nil
+	case ProblemCodeInternalError:
+		*s = ProblemCodeInternalError
+		return nil
+	case ProblemCodeUnavailable:
+		*s = ProblemCodeUnavailable
+		return nil
+	case ProblemCodeRequired:
+		*s = ProblemCodeRequired
+		return nil
+	case ProblemCodeInvalidType:
+		*s = ProblemCodeInvalidType
+		return nil
+	case ProblemCodeInvalidValue:
+		*s = ProblemCodeInvalidValue
+		return nil
+	case ProblemCodeUnknownProperty:
+		*s = ProblemCodeUnknownProperty
+		return nil
 	case ProblemCodeSecondFactorRequired:
 		*s = ProblemCodeSecondFactorRequired
 		return nil
@@ -1318,6 +1852,15 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
+		return nil
+	case ProblemCodePreconditionRequired:
+		*s = ProblemCodePreconditionRequired
+		return nil
+	case ProblemCodeIdempotencyKeyReused:
+		*s = ProblemCodeIdempotencyKeyReused
+		return nil
+	case ProblemCodeIdempotencyKeyInUse:
+		*s = ProblemCodeIdempotencyKeyInUse
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
@@ -1399,11 +1942,11 @@ func (s *ProblemDebug) SetPath(val string) {
 	s.Path = val
 }
 
-// RFC 7807 Problem Details.
+// RFC 9457 Problem Details.
 // Ref: #/components/schemas/ProblemDetails
 type ProblemDetails struct {
-	// Why the request was refused, when the client should act on it.
-	Code OptProblemCode `json:"code"`
+	// Why the request was refused: one value of the error catalog, on every problem.
+	Code ProblemCode `json:"code"`
 	// A URI reference that identifies the problem type.
 	Type OptString `json:"type"`
 	// A short, human-readable summary of the problem type.
@@ -1414,9 +1957,9 @@ type ProblemDetails struct {
 	Detail OptString `json:"detail"`
 	// A URI reference that identifies the specific occurrence.
 	Instance OptString `json:"instance"`
-	// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
-	// by dots and an array item's index in brackets (`entries[1].name`).
-	Errors OptProblemDetailsErrors `json:"errors"`
+	// Each field of the request body the problem is about, with why; empty or absent when the problem is
+	// about no field.
+	Errors []FieldProblem `json:"errors"`
 	// Form-level validation error.
 	Form OptString `json:"form"`
 	// Field validation errors.
@@ -1434,7 +1977,7 @@ type ProblemDetails struct {
 }
 
 // GetCode returns the value of Code.
-func (s *ProblemDetails) GetCode() OptProblemCode {
+func (s *ProblemDetails) GetCode() ProblemCode {
 	return s.Code
 }
 
@@ -1464,7 +2007,7 @@ func (s *ProblemDetails) GetInstance() OptString {
 }
 
 // GetErrors returns the value of Errors.
-func (s *ProblemDetails) GetErrors() OptProblemDetailsErrors {
+func (s *ProblemDetails) GetErrors() []FieldProblem {
 	return s.Errors
 }
 
@@ -1499,7 +2042,7 @@ func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
 }
 
 // SetCode sets the value of Code.
-func (s *ProblemDetails) SetCode(val OptProblemCode) {
+func (s *ProblemDetails) SetCode(val ProblemCode) {
 	s.Code = val
 }
 
@@ -1529,7 +2072,7 @@ func (s *ProblemDetails) SetInstance(val OptString) {
 }
 
 // SetErrors sets the value of Errors.
-func (s *ProblemDetails) SetErrors(val OptProblemDetailsErrors) {
+func (s *ProblemDetails) SetErrors(val []FieldProblem) {
 	s.Errors = val
 }
 
@@ -1561,19 +2104,6 @@ func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
 // SetWorkspaces sets the value of Workspaces.
 func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
-}
-
-// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
-// by dots and an array item's index in brackets (`entries[1].name`).
-type ProblemDetailsErrors map[string][]string
-
-func (s *ProblemDetailsErrors) init() ProblemDetailsErrors {
-	m := *s
-	if m == nil {
-		m = map[string][]string{}
-		*s = m
-	}
-	return m
 }
 
 // Field validation errors.

@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Why a Tracking domain is held back although its records may be right: `host_taken` means another Workspace already has this host verified (ADR 0038)
+ * Why the host is not advancing; absent when nothing holds it back
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum TrackingReason implements ValuedEnum {

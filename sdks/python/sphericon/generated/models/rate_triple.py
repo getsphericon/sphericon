@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .rate_triple_rate import RateTriple_rate
+
 @dataclass
 class RateTriple(AdditionalDataHolder, BackedModel, Parsable):
     """
@@ -20,7 +23,7 @@ class RateTriple(AdditionalDataHolder, BackedModel, Parsable):
     # Events counted against the rate
     numerator: Optional[int] = None
     # numerator / denominator, null when the rate is undefined, never reported as 0
-    rate: Optional[float] = None
+    rate: Optional[RateTriple_rate] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> RateTriple:
@@ -38,10 +41,14 @@ class RateTriple(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .rate_triple_rate import RateTriple_rate
+
+        from .rate_triple_rate import RateTriple_rate
+
         fields: dict[str, Callable[[Any], None]] = {
             "denominator": lambda n : setattr(self, 'denominator', n.get_int_value()),
             "numerator": lambda n : setattr(self, 'numerator', n.get_int_value()),
-            "rate": lambda n : setattr(self, 'rate', n.get_float_value()),
+            "rate": lambda n : setattr(self, 'rate', n.get_object_value(RateTriple_rate)),
         }
         return fields
     
@@ -55,7 +62,7 @@ class RateTriple(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_int_value("denominator", self.denominator)
         writer.write_int_value("numerator", self.numerator)
-        writer.write_float_value("rate", self.rate)
+        writer.write_object_value("rate", self.rate)
         writer.write_additional_data_value(self.additional_data)
     
 

@@ -6,6 +6,7 @@ using TypeSpec.Rest;
 namespace Sphericon;
 
 /** Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish. */
+@example(#{ domain: "mail.example.com", dkimSelector: "sphericon" })
 model CreateSendingDomainInput {
   /** The domain to authenticate, e.g. "mail.acme.com" (normalized to lowercase ASCII) */
   domain: string;
@@ -126,11 +127,38 @@ model SendingDomainEnvelope {
   checkedAt: Timestamp | null;
 }
 
+const ExampleSendingDomain: SendingDomainResource = #{
+  id: "6001",
+  domain: "mail.example.com",
+  dkimSelector: "sphericon",
+  verified: true,
+  dkimRecord: #{
+    type: "TXT",
+    host: "sphericon._domainkey.mail.example.com",
+    value: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A",
+  },
+  envelopes: #[],
+  dmarcRecord: #{
+    type: "TXT",
+    host: "_dmarc.mail.example.com",
+    value: "v=DMARC1; p=none",
+  },
+  dmarcCheckedAt: "2026-03-14T09:30:00Z",
+  dmarcFoundAt: "2026-03-10T08:00:00Z",
+  lastCheckedAt: "2026-03-14T09:30:00Z",
+  verifiedAt: "2026-03-02T12:00:00Z",
+  verificationLostAt: null,
+  discardedAt: null,
+  createdAt: "2026-03-01T10:00:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};
+
 /**
  * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the
  * DKIM TXT record. The private key is never returned. `verified` is re-checked in the
  * background: the domain loses it (`verificationLostAt`) if the DNS record disappears.
  */
+@example(ExampleSendingDomain)
 @resource("sending-domains")
 @segment("sending-domains")
 model SendingDomainResource {

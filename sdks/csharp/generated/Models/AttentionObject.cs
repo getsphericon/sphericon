@@ -9,115 +9,54 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AttentionAutomationObject"/>, <see cref="global::Sphericon.Generated.Models.AttentionBroadcastObject"/>, <see cref="global::Sphericon.Generated.Models.AttentionIntegrationObject"/>, <see cref="global::Sphericon.Generated.Models.AttentionSendingDomainEnvelopeObject"/>, <see cref="global::Sphericon.Generated.Models.AttentionSendingDomainObject"/>, <see cref="global::Sphericon.Generated.Models.AttentionWebhookEndpointObject"/>
+    /// The object that needs attention, by `type`.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class AttentionObject : IBackedModel, IComposedTypeWrapper, IParsable
+    public partial class AttentionObject : IAdditionalDataHolder, IBackedModel, IParsable
     {
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AttentionAutomationObject"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.AttentionAutomationObject? AttentionAutomationObject
+        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
+        public IDictionary<string, object> AdditionalData
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionAutomationObject?>("AttentionAutomationObject"); }
-            set { BackingStore?.Set("AttentionAutomationObject", value); }
+            get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
+            set { BackingStore.Set("AdditionalData", value); }
         }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.AttentionAutomationObject AttentionAutomationObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionAutomationObject>("AttentionAutomationObject"); }
-            set { BackingStore?.Set("AttentionAutomationObject", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AttentionBroadcastObject"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.AttentionBroadcastObject? AttentionBroadcastObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionBroadcastObject?>("AttentionBroadcastObject"); }
-            set { BackingStore?.Set("AttentionBroadcastObject", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.AttentionBroadcastObject AttentionBroadcastObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionBroadcastObject>("AttentionBroadcastObject"); }
-            set { BackingStore?.Set("AttentionBroadcastObject", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AttentionIntegrationObject"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.AttentionIntegrationObject? AttentionIntegrationObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionIntegrationObject?>("AttentionIntegrationObject"); }
-            set { BackingStore?.Set("AttentionIntegrationObject", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.AttentionIntegrationObject AttentionIntegrationObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionIntegrationObject>("AttentionIntegrationObject"); }
-            set { BackingStore?.Set("AttentionIntegrationObject", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AttentionSendingDomainEnvelopeObject"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.AttentionSendingDomainEnvelopeObject? AttentionSendingDomainEnvelopeObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionSendingDomainEnvelopeObject?>("AttentionSendingDomainEnvelopeObject"); }
-            set { BackingStore?.Set("AttentionSendingDomainEnvelopeObject", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.AttentionSendingDomainEnvelopeObject AttentionSendingDomainEnvelopeObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionSendingDomainEnvelopeObject>("AttentionSendingDomainEnvelopeObject"); }
-            set { BackingStore?.Set("AttentionSendingDomainEnvelopeObject", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AttentionSendingDomainObject"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.AttentionSendingDomainObject? AttentionSendingDomainObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionSendingDomainObject?>("AttentionSendingDomainObject"); }
-            set { BackingStore?.Set("AttentionSendingDomainObject", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.AttentionSendingDomainObject AttentionSendingDomainObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionSendingDomainObject>("AttentionSendingDomainObject"); }
-            set { BackingStore?.Set("AttentionSendingDomainObject", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AttentionWebhookEndpointObject"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.AttentionWebhookEndpointObject? AttentionWebhookEndpointObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionWebhookEndpointObject?>("AttentionWebhookEndpointObject"); }
-            set { BackingStore?.Set("AttentionWebhookEndpointObject", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.AttentionWebhookEndpointObject AttentionWebhookEndpointObject
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionWebhookEndpointObject>("AttentionWebhookEndpointObject"); }
-            set { BackingStore?.Set("AttentionWebhookEndpointObject", value); }
-        }
-#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>The Channel the Broadcast sends on.</summary>
+        public global::Sphericon.Generated.Models.BroadcastChannel? Channel
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastChannel?>("channel"); }
+            set { BackingStore?.Set("channel", value); }
+        }
+        /// <summary>A primary key, written as a decimal string so JavaScript never rounds it. The formatmakes the Go servers parse it into an int64: a malformed id is refused as a 400 beforea handler runs. The pattern says the same in the contract, so a client (or a fuzzer) cantell a malformed id from a valid one without trying it: a key is positive and writtenwithout leading zeros, and eighteen digits is the most it reaches, so every id the schemaadmits fits an int64.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Id
+        {
+            get { return BackingStore?.Get<string?>("id"); }
+            set { BackingStore?.Set("id", value); }
+        }
+#nullable restore
+#else
+        public string Id
+        {
+            get { return BackingStore?.Get<string>("id"); }
+            set { BackingStore?.Set("id", value); }
+        }
+#endif
+        /// <summary>The type property</summary>
+        public global::Sphericon.Generated.Models.AttentionObject_type? Type
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionObject_type?>("type"); }
+            set { BackingStore?.Set("type", value); }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AttentionObject"/> and sets the default values.
         /// </summary>
         public AttentionObject()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -127,33 +66,7 @@ namespace Sphericon.Generated.Models
         public static global::Sphericon.Generated.Models.AttentionObject CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            var mappingValue = parseNode.GetChildNode("type")?.GetStringValue();
-            var result = new global::Sphericon.Generated.Models.AttentionObject();
-            if("automation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.AttentionAutomationObject = new global::Sphericon.Generated.Models.AttentionAutomationObject();
-            }
-            else if("broadcast".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.AttentionBroadcastObject = new global::Sphericon.Generated.Models.AttentionBroadcastObject();
-            }
-            else if("integration".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.AttentionIntegrationObject = new global::Sphericon.Generated.Models.AttentionIntegrationObject();
-            }
-            else if("sendingDomainEnvelope".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.AttentionSendingDomainEnvelopeObject = new global::Sphericon.Generated.Models.AttentionSendingDomainEnvelopeObject();
-            }
-            else if("sendingDomain".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.AttentionSendingDomainObject = new global::Sphericon.Generated.Models.AttentionSendingDomainObject();
-            }
-            else if("webhookEndpoint".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.AttentionWebhookEndpointObject = new global::Sphericon.Generated.Models.AttentionWebhookEndpointObject();
-            }
-            return result;
+            return new global::Sphericon.Generated.Models.AttentionObject();
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -161,31 +74,12 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            if(AttentionAutomationObject != null)
+            return new Dictionary<string, Action<IParseNode>>
             {
-                return AttentionAutomationObject.GetFieldDeserializers();
-            }
-            else if(AttentionBroadcastObject != null)
-            {
-                return AttentionBroadcastObject.GetFieldDeserializers();
-            }
-            else if(AttentionIntegrationObject != null)
-            {
-                return AttentionIntegrationObject.GetFieldDeserializers();
-            }
-            else if(AttentionSendingDomainEnvelopeObject != null)
-            {
-                return AttentionSendingDomainEnvelopeObject.GetFieldDeserializers();
-            }
-            else if(AttentionSendingDomainObject != null)
-            {
-                return AttentionSendingDomainObject.GetFieldDeserializers();
-            }
-            else if(AttentionWebhookEndpointObject != null)
-            {
-                return AttentionWebhookEndpointObject.GetFieldDeserializers();
-            }
-            return new Dictionary<string, Action<IParseNode>>();
+                { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastChannel>(); } },
+                { "id", n => { Id = n.GetStringValue(); } },
+                { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.AttentionObject_type>(); } },
+            };
         }
         /// <summary>
         /// Serializes information the current object
@@ -194,30 +88,10 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(AttentionAutomationObject != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionAutomationObject>(null, AttentionAutomationObject);
-            }
-            else if(AttentionBroadcastObject != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionBroadcastObject>(null, AttentionBroadcastObject);
-            }
-            else if(AttentionIntegrationObject != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionIntegrationObject>(null, AttentionIntegrationObject);
-            }
-            else if(AttentionSendingDomainEnvelopeObject != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionSendingDomainEnvelopeObject>(null, AttentionSendingDomainEnvelopeObject);
-            }
-            else if(AttentionSendingDomainObject != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionSendingDomainObject>(null, AttentionSendingDomainObject);
-            }
-            else if(AttentionWebhookEndpointObject != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionWebhookEndpointObject>(null, AttentionWebhookEndpointObject);
-            }
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastChannel>("channel", Channel);
+            writer.WriteStringValue("id", Id);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.AttentionObject_type>("type", Type);
+            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

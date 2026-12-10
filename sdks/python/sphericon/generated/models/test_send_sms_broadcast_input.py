@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import Parsable, ParseNode, SerializationW
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .test_send_sms_broadcast_input_channel import TestSendSmsBroadcastInput_channel
+
 @dataclass
 class TestSendSmsBroadcastInput(BackedModel, Parsable):
     """
@@ -13,6 +16,8 @@ class TestSendSmsBroadcastInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # The Channel of the broadcast: SMS
+    channel: Optional[TestSendSmsBroadcastInput_channel] = None
     # Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
     phone: Optional[str] = None
     
@@ -32,7 +37,12 @@ class TestSendSmsBroadcastInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .test_send_sms_broadcast_input_channel import TestSendSmsBroadcastInput_channel
+
+        from .test_send_sms_broadcast_input_channel import TestSendSmsBroadcastInput_channel
+
         fields: dict[str, Callable[[Any], None]] = {
+            "channel": lambda n : setattr(self, 'channel', n.get_enum_value(TestSendSmsBroadcastInput_channel)),
             "phone": lambda n : setattr(self, 'phone', n.get_str_value()),
         }
         return fields
@@ -45,6 +55,7 @@ class TestSendSmsBroadcastInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_enum_value("channel", self.channel)
         writer.write_str_value("phone", self.phone)
     
 

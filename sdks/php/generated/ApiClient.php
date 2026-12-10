@@ -24,11 +24,13 @@ use Sphericon\Generated\CapturedMessages\CapturedMessagesRequestBuilder;
 use Sphericon\Generated\Confirmations\ConfirmationsRequestBuilder;
 use Sphericon\Generated\Contacts\ContactsRequestBuilder;
 use Sphericon\Generated\CustomFields\CustomFieldsRequestBuilder;
+use Sphericon\Generated\Destinations\DestinationsRequestBuilder;
 use Sphericon\Generated\Emails\EmailsRequestBuilder;
 use Sphericon\Generated\EngagementTrackingConsents\EngagementTrackingConsentsRequestBuilder;
 use Sphericon\Generated\Events\EventsRequestBuilder;
 use Sphericon\Generated\Export\ExportRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
+use Sphericon\Generated\Messages\MessagesRequestBuilder;
 use Sphericon\Generated\Presets\PresetsRequestBuilder;
 use Sphericon\Generated\Rules\RulesRequestBuilder;
 use Sphericon\Generated\Segments\SegmentsRequestBuilder;
@@ -117,6 +119,13 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The destinations property
+    */
+    public function destinations(): DestinationsRequestBuilder {
+        return new DestinationsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The emails property
     */
     public function emails(): EmailsRequestBuilder {
@@ -149,6 +158,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function integrations(): IntegrationsRequestBuilder {
         return new IntegrationsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The messages property
+    */
+    public function messages(): MessagesRequestBuilder {
+        return new MessagesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -243,7 +259,7 @@ class ApiClient extends BaseRequestBuilder
         ApiClientBuilder::registerDefaultDeserializer(TextParseNodeFactory::class);
         ApiClientBuilder::registerDefaultDeserializer(FormParseNodeFactory::class);
         if (empty($this->requestAdapter->getBaseUrl())) {
-            $this->requestAdapter->setBaseUrl('http://localhost:3000/api');
+            $this->requestAdapter->setBaseUrl('http://localhost:3000/api/v1');
         }
         $this->pathParameters['baseurl'] = $this->requestAdapter->getBaseUrl();
         $this->requestAdapter->enableBackingStore($backingStore ?? BackingStoreFactorySingleton::getInstance());

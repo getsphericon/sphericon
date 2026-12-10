@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
@@ -271,12 +272,47 @@ type SkippedEntriesFilter struct {
 // SkippedEntries returns one page of an Automation's skipped entries, newest first, optionally only
 // those of one Contact. ErrNotFound when the Workspace has no such Automation.
 func (m *Module) SkippedEntries(ctx context.Context, s *ent.Scoped, p pagination.Params, f SkippedEntriesFilter) (pagination.Page[*ent.AutomationSkippedEntry], error) {
+	q, err := m.skippedEntriesQuery(ctx, s, f)
+	if err != nil {
+		return pagination.Page[*ent.AutomationSkippedEntry]{}, err
+	}
+	return pagination.List(ctx, p, q.Order(ent.Desc(automationskippedentry.FieldOccurredAt), ent.Desc(automationskippedentry.FieldID)))
+}
+
+// SkippedEntriesPage is SkippedEntries read by cursor (ADR 0222): one page of an Automation's
+// skipped entries, newest first by the instant each was recorded, with the id as the tiebreaker. A
+// cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) SkippedEntriesPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f SkippedEntriesFilter) (pagination.NewestPage[*ent.AutomationSkippedEntry], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return pagination.NewestPage[*ent.AutomationSkippedEntry]{}, err
+	}
+	q, err := m.skippedEntriesQuery(ctx, s, f)
+	if err != nil {
+		return pagination.NewestPage[*ent.AutomationSkippedEntry]{}, err
+	}
+	rows, err := q.
+		Where(predicate.AutomationSkippedEntry(after.Before())).
+		Order(automationskippedentry.OrderOption(pagination.NewestFirst)).
+		Limit(limit + 1).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[*ent.AutomationSkippedEntry]{}, err
+	}
+	return pagination.NewestPageOf(rows, limit, func(r *ent.AutomationSkippedEntry) pagination.Newest {
+		return pagination.NewestOf(r.CreatedAt, r.ID)
+	}), nil
+}
+
+// skippedEntriesQuery is the skipped entries f lets through. ErrNotFound when the Workspace has no
+// such Automation.
+func (m *Module) skippedEntriesQuery(ctx context.Context, s *ent.Scoped, f SkippedEntriesFilter) (*ent.AutomationSkippedEntryQuery, error) {
 	if _, err := s.Automation().Get(ctx, f.AutomationID); err != nil {
-		return pagination.Page[*ent.AutomationSkippedEntry]{}, db.NotFoundAs(err, ErrNotFound)
+		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	q := s.AutomationSkippedEntry().Query().Where(automationskippedentry.AutomationID(f.AutomationID))
 	if f.ContactID != 0 {
 		q = q.Where(automationskippedentry.ContactID(f.ContactID))
 	}
-	return pagination.List(ctx, p, q.Order(ent.Desc(automationskippedentry.FieldOccurredAt), ent.Desc(automationskippedentry.FieldID)))
+	return q, nil
 }

@@ -7,8 +7,10 @@ build: [2323]
 
 > Amends [[0119-an-edit-names-the-revision-it-was-made-on]] (the revision travels as `ETag` and
 > `If-Match`), [[0103-every-error-is-the-default-problem-response]] (every problem carries a code;
-> field errors are a list) and [[0045-export-streams-are-a-pull-api-with-a-time-cursor]] (rows are
-> camelCase). `/site`, `/staff` and the other surfaces keep their design; only their documents move
+> field errors are a list), [[0045-export-streams-are-a-pull-api-with-a-time-cursor]] (rows are
+> camelCase) and [[0025-rate-limiting-hybrid-store-workspace-key]] (`RateLimit` and
+> `RateLimit-Policy` replace `X-RateLimit-*`) and [[0210-a-broadcasts-pages-and-contract-are-per-channel]]
+> (the external contract has one `/broadcasts` resource; the console's per-Channel contract stays). `/site`, `/staff` and the other surfaces keep their design; only their documents move
 > to OpenAPI 3.2.
 
 The external `/api` grew one operation at a time, each shaped by the decision of its day, and graded
@@ -44,7 +46,9 @@ the baseline at once, not adapted.
 - **A create answers `201` with `Location`** and the resource.
 - **An action is `POST /{id}/<verb>`** (`publish`, `archive`, `cancel`); `status` is read-only.
 - **Every list pages by cursor**: `limit` and an opaque `cursor` in, `items` and `nextCursor` (null on
-  the last page) out, newest first with the id as the tiebreaker, no total. A list filters by named
+  the last page) out, newest first with the id as the tiebreaker, no total. A bounded set (an
+  Instance catalog, an aggregate with a row per Sending domain) is no list that grows with a
+  Workspace's data: it answers `items` in one response, with no cursor and no total. A list filters by named
   parameters of its own (`status`, `channel`, `createdAfter`); there is no filter language, no
   `sort`, no `expand` and no field selection.
 - **Every problem carries a `code`** from one catalog, and its field errors are a list of

@@ -19,7 +19,7 @@ namespace Sphericon.Generated.TrackingDomains
     public partial class TrackingDomainsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Sphericon.Generated.trackingDomains.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The id of the Tracking domain</param>
         /// <returns>A <see cref="global::Sphericon.Generated.TrackingDomains.Item.TrackingDomainsItemRequestBuilder"/></returns>
         public global::Sphericon.Generated.TrackingDomains.Item.TrackingDomainsItemRequestBuilder this[string position]
         {
@@ -71,7 +71,7 @@ namespace Sphericon.Generated.TrackingDomains
             return collectionResult?.AsList();
         }
         /// <summary>
-        /// Set the Workspace&apos;s Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is 422; 404 when the Instance offers no Tracking domains.
+        /// Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is refused; 404 when the Instance offers no Tracking domains.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TrackingDomainResource"/></returns>
         /// <param name="body">Set the Workspace&apos;s Tracking domain</param>
@@ -115,7 +115,7 @@ namespace Sphericon.Generated.TrackingDomains
             return requestInfo;
         }
         /// <summary>
-        /// Set the Workspace&apos;s Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is 422; 404 when the Instance offers no Tracking domains.
+        /// Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is refused; 404 when the Instance offers no Tracking domains.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Set the Workspace&apos;s Tracking domain</param>

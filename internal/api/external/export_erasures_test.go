@@ -34,7 +34,7 @@ func hexSHA256(s string) string {
 // rowWithEmailHash finds the row that matched on an address, by its hash.
 func rowWithEmailHash(p exportPage, address string) map[string]any {
 	for _, r := range p.rows {
-		if r["email_hash"] == hexSHA256(address) {
+		if r["emailHash"] == hexSHA256(address) {
 			return r
 		}
 	}
@@ -50,11 +50,11 @@ func TestExportErasuresAnnouncesAnErasureByContact(t *testing.T) {
 
 	row := rowWithEmailHash(page, fixtures.ContactErasableEmail)
 	require.NotNil(t, row, "the Erasure left a row")
-	assert.Equal(t, testhelper.ID(300), row["contact_id"])
-	assert.Equal(t, "user-erin-300", row["subject_id"])
-	assert.Equal(t, []any{"vis-erasable-laptop"}, row["visitor_ids"])
-	assert.Equal(t, hexSHA256("+14155550300"), row["phone_hash"])
-	assert.NotEmpty(t, row["erased_at"])
+	assert.Equal(t, testhelper.ID(300), row["contactId"])
+	assert.Equal(t, "user-erin-300", row["subjectId"])
+	assert.Equal(t, []any{"vis-erasable-laptop"}, row["visitorIds"])
+	assert.Equal(t, hexSHA256("+14155550300"), row["phoneHash"])
+	assert.NotEmpty(t, row["erasedAt"])
 }
 
 func TestExportErasuresNeverCarryTheAddressOrThePhone(t *testing.T) {
@@ -85,10 +85,10 @@ func TestExportErasuresAnnouncesAnErasureByAddressAlone(t *testing.T) {
 
 	row := rowWithEmailHash(page, fixtures.OutboundMessageStrangerDestination)
 	require.NotNil(t, row, "an address that matched no Contact still yields a row")
-	assert.Nil(t, row["contact_id"])
-	assert.Nil(t, row["phone_hash"])
-	assert.Empty(t, row["subject_id"], "the address is not echoed as a subject id")
-	assert.Equal(t, []any{}, row["visitor_ids"])
+	assert.Nil(t, row["contactId"])
+	assert.Nil(t, row["phoneHash"])
+	assert.Empty(t, row["subjectId"], "the address is not echoed as a subject id")
+	assert.Equal(t, []any{}, row["visitorIds"])
 }
 
 func TestExportErasuresRedeliveryWritesOneRow(t *testing.T) {

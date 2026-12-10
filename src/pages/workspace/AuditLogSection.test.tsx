@@ -546,7 +546,7 @@ test('a failed retention save is reported', async () => {
   worker.use(
     handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
     handleSiteAuditGetRetention({ body: { retentionDays: null, revision: 1 } }),
-    handleSiteAuditSetRetention(() => problem(422, { detail: 'bad window' })),
+    handleSiteAuditSetRetention(() => problem(400, { detail: 'bad window' })),
   )
   const { screen } = await renderWithRouter(
     <AuditLogSection

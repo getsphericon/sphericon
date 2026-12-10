@@ -16,14 +16,14 @@ const ErasuresSchema = "ExportErasureRow"
 // phone themselves are never stored, so they cannot be here.
 type ErasureRow struct {
 	ID         int64     `json:"id,string"`
-	ContactID  *int64    `json:"contact_id,string"`
-	SubjectID  string    `json:"subject_id"`
-	VisitorIDs []string  `json:"visitor_ids"`
-	EmailHash  *string   `json:"email_hash"`
-	PhoneHash  *string   `json:"phone_hash"`
-	ErasedAt   time.Time `json:"erased_at"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	ContactID  *int64    `json:"contactId,string"`
+	SubjectID  string    `json:"subjectId"`
+	VisitorIDs []string  `json:"visitorIds"`
+	EmailHash  *string   `json:"emailHash"`
+	PhoneHash  *string   `json:"phoneHash"`
+	ErasedAt   time.Time `json:"erasedAt"`
+	CreatedAt  time.Time `json:"createdAt"`
+	UpdatedAt  time.Time `json:"updatedAt"`
 }
 
 // Position is the row's (updated_at, id).

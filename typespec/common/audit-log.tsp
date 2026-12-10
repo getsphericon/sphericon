@@ -32,6 +32,29 @@ model AuditActor {
 model AuditEntryResource is AuditEntryOf<AuditActor>;
 
 /** A page of Audit entries, newest first */
+@example(#{
+  items: #[
+    #{
+      id: "9501",
+      occurredAt: "2026-03-14T09:30:00Z",
+      actor: #{ kind: AuditActorKind.user, id: "11", name: "Ann Lee" },
+      credential: #{
+        kind: AuditCredentialKind.session,
+        tokenId: null,
+        tokenName: null,
+        clientName: null,
+        clientHost: null,
+      },
+      action: AuditAction.contactCreate,
+      target: #{ type: "contact", id: "1042", name: null },
+      diff: null,
+      requestId: "req_01",
+      ip: "203.0.113.7",
+      userAgent: "Mozilla/5.0",
+    }
+  ],
+  nextCursor: null,
+})
 model AuditEntryList is CursorPage<AuditEntryResource>;
 
 /** Filters of an Audit log read; every one is optional and they combine with AND */

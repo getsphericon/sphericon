@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/samber/lo"
@@ -12,6 +13,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -94,4 +96,22 @@ func TestExternalCapturedMessageOfAnotherWorkspaceIsNeitherListedNorDeleted(t *t
 	}
 	testhelper.ExternalRefusal(t, deleted, http.StatusNotFound)
 	assert.True(t, env.DB.CapturedMessage.Query().Where(capturedmessage.ID(int64(foreign))).ExistX(t.Context()), "and it survives")
+}
+
+// The captured messages are cleared by a DELETE of their collection; `/captured-messages/all` is
+// no address of the API, and a DELETE of it clears nothing.
+func TestExternalCapturedMessagesHaveNoAllAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	bearer := env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeCapturedMessagesRead, apitokens.ScopeCapturedMessagesWrite)
+	c := env.ExternalWithToken(t, bearer)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodDelete, paths.API+"/captured-messages/all", nil)
+	req.Header.Set("Authorization", "Bearer "+bearer)
+
+	rec := env.Serve(req)
+	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
+	require.NoError(t, err)
+
+	assert.NotEqual(t, http.StatusNoContent, rec.Code)
+	listed := lo.Map(list.Items, func(m externalapi.CapturedMessageSummary, _ int) int64 { return int64(m.ID) })
+	assert.Equal(t, []int64{fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID}, listed)
 }

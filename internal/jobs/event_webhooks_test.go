@@ -86,9 +86,9 @@ func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	assert.ElementsMatch(t, []string{"id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"}, lo.Keys(body))
 	assert.Equal(t, published[0].ID, body["id"])
 	assert.Equal(t, systemevent.ContactCreated, body["type"])
-	assert.EqualValues(t, fixtures.AcmeID, body["workspaceId"])
+	assert.Equal(t, testhelper.ID(fixtures.AcmeID), body["workspaceId"])
 	assert.Equal(t, fixtures.ContactAliceEmail, body["subject"])
-	assert.EqualValues(t, fixtures.ContactAliceID, body["contactId"])
+	assert.Equal(t, testhelper.ID(fixtures.ContactAliceID), body["contactId"])
 }
 
 // A provider notification keeps its semantic source identity across redelivery, so a receiver
@@ -206,7 +206,7 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 		body := bodyOf(t, d)
 		assert.Equal(t, d.DeliveryID, body["id"])
 		assert.Equal(t, d.EventName, body["type"])
-		assert.EqualValues(t, fixtures.InitechID, body["workspaceId"])
+		assert.Equal(t, testhelper.ID(fixtures.InitechID), body["workspaceId"])
 		byName[d.EventName] = append(byName[d.EventName], body["data"])
 	}
 	assert.Equal(t, []any{map[string]any{
@@ -214,7 +214,7 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 		"startedAt": start.Format(time.RFC3339), "resolvedAt": resolved.Format(time.RFC3339),
 	}}, byName["needs_attention.resolved"])
 	assert.ElementsMatch(t, []any{
-		map[string]any{"kind": "workspaceSuspended", "object": object, "startedAt": start.Format(time.RFC3339)},
-		map[string]any{"kind": "workspaceSuspended", "object": object, "startedAt": reopened.Format(time.RFC3339)},
+		map[string]any{"kind": "workspaceSuspended", "object": object, "startedAt": start.Format(time.RFC3339), "resolvedAt": nil},
+		map[string]any{"kind": "workspaceSuspended", "object": object, "startedAt": reopened.Format(time.RFC3339), "resolvedAt": nil},
 	}, byName["needs_attention.opened"])
 }

@@ -19,14 +19,14 @@ type EventRow struct {
 	ID         int64          `json:"id,string"`
 	Action     string         `json:"action"`
 	Properties map[string]any `json:"properties"`
-	ContactID  *int64         `json:"contact_id,string"`
-	VisitorID  *string        `json:"visitor_id"`
-	SubjectID  string         `json:"subject_id"`
+	ContactID  *int64         `json:"contactId,string"`
+	VisitorID  *string        `json:"visitorId"`
+	SubjectID  string         `json:"subjectId"`
 	Email      *string        `json:"email"`
 	Phone      *string        `json:"phone"`
-	OccurredAt time.Time      `json:"occurred_at"`
-	CreatedAt  time.Time      `json:"created_at"`
-	UpdatedAt  time.Time      `json:"updated_at"`
+	OccurredAt time.Time      `json:"occurredAt"`
+	CreatedAt  time.Time      `json:"createdAt"`
+	UpdatedAt  time.Time      `json:"updatedAt"`
 }
 
 // Position is the row's (updated_at, id).

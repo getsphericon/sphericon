@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // Automation is a workspace-scoped, event-triggered workflow and a Versioned definition
@@ -50,5 +51,13 @@ func (Automation) Edges() []ent.Edge {
 		edge.To("occurrence_cursor", AutomationOccurrenceCursor.Type).
 			Unique().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+	}
+}
+
+func (Automation) Indexes() []ent.Index {
+	return []ent.Index{
+		// Backs the external Automation list (ADR 0222): the keyset page newest first over
+		// (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 	}
 }

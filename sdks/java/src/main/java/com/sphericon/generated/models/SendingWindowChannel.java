@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at anyhour
+ * The Channel it holds
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum SendingWindowChannel implements ValuedEnum {

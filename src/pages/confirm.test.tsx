@@ -117,7 +117,7 @@ test('a page without a token says the link is not valid', async () => {
 })
 
 test('a token the server refuses says the link is not valid', async () => {
-  worker.use(handleSitePublicConfirmationsRead(() => problem(400, 'Bad Request')))
+  worker.use(handleSitePublicConfirmationsRead(() => problem(400, { code: 'invalid_reference' })))
   const { screen } = await renderWithRouter(<ConfirmSubscription token="garbage" />)
 
   await expect.element(screen.getByText('Link not valid')).toBeInTheDocument()

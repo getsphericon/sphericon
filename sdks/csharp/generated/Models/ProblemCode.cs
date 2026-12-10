@@ -3,10 +3,90 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>A machine-readable reason a client branches on, beyond the HTTP status</summary>
+    /// <summary>Why the request was refused: one value of the error catalog, on every problem</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum ProblemCode
     {
+        [EnumMember(Value = "invalid_request")]
+        #pragma warning disable CS1591
+        Invalid_request,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "invalid_reference")]
+        #pragma warning disable CS1591
+        Invalid_reference,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "unauthorized")]
+        #pragma warning disable CS1591
+        Unauthorized,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "license_required")]
+        #pragma warning disable CS1591
+        License_required,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "forbidden")]
+        #pragma warning disable CS1591
+        Forbidden,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "not_found")]
+        #pragma warning disable CS1591
+        Not_found,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "invalid_state")]
+        #pragma warning disable CS1591
+        Invalid_state,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "already_exists")]
+        #pragma warning disable CS1591
+        Already_exists,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "archived")]
+        #pragma warning disable CS1591
+        Archived,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "in_use")]
+        #pragma warning disable CS1591
+        In_use,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "gone")]
+        #pragma warning disable CS1591
+        Gone,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "payload_too_large")]
+        #pragma warning disable CS1591
+        Payload_too_large,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "input_required")]
+        #pragma warning disable CS1591
+        Input_required,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "rate_limited")]
+        #pragma warning disable CS1591
+        Rate_limited,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "internal_error")]
+        #pragma warning disable CS1591
+        Internal_error,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "unavailable")]
+        #pragma warning disable CS1591
+        Unavailable,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "required")]
+        #pragma warning disable CS1591
+        Required,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "invalid_type")]
+        #pragma warning disable CS1591
+        Invalid_type,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "invalid_value")]
+        #pragma warning disable CS1591
+        Invalid_value,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "unknown_property")]
+        #pragma warning disable CS1591
+        Unknown_property,
+        #pragma warning restore CS1591
         [EnumMember(Value = "second_factor_required")]
         #pragma warning disable CS1591
         Second_factor_required,
@@ -30,6 +110,18 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "revision_changed")]
         #pragma warning disable CS1591
         Revision_changed,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "precondition_required")]
+        #pragma warning disable CS1591
+        Precondition_required,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "idempotency_key_reused")]
+        #pragma warning disable CS1591
+        Idempotency_key_reused,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "idempotency_key_in_use")]
+        #pragma warning disable CS1591
+        Idempotency_key_in_use,
         #pragma warning restore CS1591
         [EnumMember(Value = "postal_address_required")]
         #pragma warning disable CS1591

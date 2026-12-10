@@ -10,7 +10,7 @@ module Sphericon
       # Builds and executes requests for operations under #tracking-domains
       class TrackingDomainsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.trackingDomains.item collection
-        # @param id Unique identifier of the item
+        # @param id The id of the Tracking domain
         # @return a tracking_domains_item_request_builder
         def by_id(id)
           raise StandardError, "id cannot be null" if id.nil?
@@ -38,7 +38,7 @@ module Sphericon
           @request_adapter.send_collection_async(request_info, ->(pn) { Sphericon::Generated::Models::TrackingDomainResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Set the Workspace's Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 422; 404 when the Instance offers no Tracking domains.
+        # Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains.
         # @param body Set the Workspace's Tracking domain
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of tracking_domain_resource
@@ -67,7 +67,7 @@ module Sphericon
           request_info
         end
 
-        # Set the Workspace's Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 422; 404 when the Instance offers no Tracking domains.
+        # Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains.
         # @param body Set the Workspace's Tracking domain
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information

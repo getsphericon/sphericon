@@ -96,11 +96,11 @@ module Sphericon
         def get_field_deserializers
           {
             "action" => ->(n) { @backing_store.set("action", n.get_string_value) },
-            "clientEventId" => ->(n) { @backing_store.set("clientEventId", n.get_string_value) },
-            "email" => ->(n) { @backing_store.set("email", n.get_string_value) },
-            "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_string_value) },
-            "phone" => ->(n) { @backing_store.set("phone", n.get_string_value) },
-            "properties" => ->(n) { @backing_store.set("properties", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventInputProperties.create_from_discriminator_value(pn) })) },
+            "clientEventId" => ->(n) { @backing_store.set("clientEventId", n.get_object_value(->(pn) { Sphericon::Generated::Models::ClientEventId.create_from_discriminator_value(pn) })) },
+            "email" => ->(n) { @backing_store.set("email", n.get_object_value(->(pn) { Sphericon::Generated::Models::EmailAddress.create_from_discriminator_value(pn) })) },
+            "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "phone" => ->(n) { @backing_store.set("phone", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventInputPhone.create_from_discriminator_value(pn) })) },
+            "properties" => ->(n) { @backing_store.set("properties", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
             "subjectId" => ->(n) { @backing_store.set("subjectId", n.get_string_value) }
           }
         end
@@ -112,10 +112,10 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("action", @backing_store.get("action"))
-          writer.write_string_value("clientEventId", @backing_store.get("clientEventId"))
-          writer.write_string_value("email", @backing_store.get("email"))
-          writer.write_string_value("occurredAt", @backing_store.get("occurredAt"))
-          writer.write_string_value("phone", @backing_store.get("phone"))
+          writer.write_object_value("clientEventId", @backing_store.get("clientEventId"))
+          writer.write_object_value("email", @backing_store.get("email"))
+          writer.write_object_value("occurredAt", @backing_store.get("occurredAt"))
+          writer.write_object_value("phone", @backing_store.get("phone"))
           writer.write_object_value("properties", @backing_store.get("properties"))
           writer.write_string_value("subjectId", @backing_store.get("subjectId"))
         end

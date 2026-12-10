@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Request body for updating a draft Telegram broadcast: an omitted field keeps its value, null clears it
+ * Request body for updating a draft Telegram broadcast
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class UpdateTelegramBroadcastInput implements BackedModel, Parsable {
@@ -44,6 +44,14 @@ public class UpdateTelegramBroadcastInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
+     * Gets the channel property value. The broadcast&apos;s Channel, which an update cannot change: another is refused with 400
+     * @return a {@link UpdateTelegramBroadcastInputChannel}
+     */
+    @jakarta.annotation.Nullable
+    public UpdateTelegramBroadcastInputChannel getChannel() {
+        return this.backingStore.get("channel");
+    }
+    /**
      * Gets the content property value. What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
      * @return a {@link TelegramBroadcastContentInput}
      */
@@ -58,19 +66,19 @@ public class UpdateTelegramBroadcastInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(UpdateTelegramBroadcastInputChannel::forValue)); });
         deserializerMap.put("content", (n) -> { this.setContent(n.getObjectValue(TelegramBroadcastContentInput::createFromDiscriminatorValue)); });
-        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getStringValue()); });
+        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getStringValue()); });
         return deserializerMap;
     }
     /**
      * Gets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null means the Channel&apos;s default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getIntegrationId() {
+    public EntityId getIntegrationId() {
         return this.backingStore.get("integrationId");
     }
     /**
@@ -80,14 +88,6 @@ public class UpdateTelegramBroadcastInput implements BackedModel, Parsable {
     @jakarta.annotation.Nullable
     public String getName() {
         return this.backingStore.get("name");
-    }
-    /**
-     * Gets the revision property value. The broadcast&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getRevision() {
-        return this.backingStore.get("revision");
     }
     /**
      * Gets the segmentId property value. The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
@@ -103,10 +103,10 @@ public class UpdateTelegramBroadcastInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeEnumValue("channel", this.getChannel());
         writer.writeObjectValue("content", this.getContent());
-        writer.writeStringValue("integrationId", this.getIntegrationId());
+        writer.writeObjectValue("integrationId", this.getIntegrationId());
         writer.writeStringValue("name", this.getName());
-        writer.writeIntegerValue("revision", this.getRevision());
         writer.writeStringValue("segmentId", this.getSegmentId());
     }
     /**
@@ -116,6 +116,13 @@ public class UpdateTelegramBroadcastInput implements BackedModel, Parsable {
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the channel property value. The broadcast&apos;s Channel, which an update cannot change: another is refused with 400
+     * @param value Value to set for the channel property.
+     */
+    public void setChannel(@jakarta.annotation.Nullable final UpdateTelegramBroadcastInputChannel value) {
+        this.backingStore.set("channel", value);
     }
     /**
      * Sets the content property value. What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
@@ -128,7 +135,7 @@ public class UpdateTelegramBroadcastInput implements BackedModel, Parsable {
      * Sets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null means the Channel&apos;s default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
      * @param value Value to set for the integrationId property.
      */
-    public void setIntegrationId(@jakarta.annotation.Nullable final String value) {
+    public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("integrationId", value);
     }
     /**
@@ -137,13 +144,6 @@ public class UpdateTelegramBroadcastInput implements BackedModel, Parsable {
      */
     public void setName(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("name", value);
-    }
-    /**
-     * Sets the revision property value. The broadcast&apos;s `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param value Value to set for the revision property.
-     */
-    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("revision", value);
     }
     /**
      * Sets the segmentId property value. The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.

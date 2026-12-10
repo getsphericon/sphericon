@@ -40,15 +40,6 @@ module Sphericon
           @backing_store.set("previewText", value)
         end
 
-        # The template's `revision` the edit was made on (ADR 0119): the one it was read with
-        def revision
-          @backing_store.get("revision")
-        end
-
-        def revision=(value)
-          @backing_store.set("revision", value)
-        end
-
         # The message's style; left out, the stored style stays
         def style
           @backing_store.get("style")
@@ -89,7 +80,6 @@ module Sphericon
             "doc" => ->(n) { @backing_store.set("doc", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EmailBlock.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "previewText" => ->(n) { @backing_store.set("previewText", n.get_string_value) },
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "style" => ->(n) { @backing_store.set("style", n.get_object_value(->(pn) { Sphericon::Generated::Models::MessageStyleInput.create_from_discriminator_value(pn) })) },
             "subject" => ->(n) { @backing_store.set("subject", n.get_string_value) }
           }
@@ -104,7 +94,6 @@ module Sphericon
           writer.write_collection_of_object_values("doc", @backing_store.get("doc"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_string_value("previewText", @backing_store.get("previewText"))
-          writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_object_value("style", @backing_store.get("style"))
           writer.write_string_value("subject", @backing_store.get("subject"))
         end

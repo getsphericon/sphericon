@@ -9,6 +9,7 @@ from uuid import UUID
 if TYPE_CHECKING:
     from .email_block import EmailBlock
     from .email_step_type import EmailStep_type
+    from .entity_id import EntityId
     from .message_style import MessageStyle
 
 @dataclass
@@ -28,7 +29,7 @@ class EmailStep(AdditionalDataHolder, BackedModel, Parsable):
     # The Step's id
     id: Optional[UUID] = None
     # The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081).
-    integration_id: Optional[str] = None
+    integration_id: Optional[EntityId] = None
     # The line an inbox shows after the subject; empty for none
     preview_text: Optional[str] = None
     # The message's style, copied from the Brand kit when the Step was written without one
@@ -56,17 +57,19 @@ class EmailStep(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .email_block import EmailBlock
         from .email_step_type import EmailStep_type
+        from .entity_id import EntityId
         from .message_style import MessageStyle
 
         from .email_block import EmailBlock
         from .email_step_type import EmailStep_type
+        from .entity_id import EntityId
         from .message_style import MessageStyle
 
         fields: dict[str, Callable[[Any], None]] = {
             "body": lambda n : setattr(self, 'body', n.get_str_value()),
             "doc": lambda n : setattr(self, 'doc', n.get_collection_of_object_values(EmailBlock)),
             "id": lambda n : setattr(self, 'id', n.get_uuid_value()),
-            "integrationId": lambda n : setattr(self, 'integration_id', n.get_str_value()),
+            "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "previewText": lambda n : setattr(self, 'preview_text', n.get_str_value()),
             "style": lambda n : setattr(self, 'style', n.get_object_value(MessageStyle)),
             "subject": lambda n : setattr(self, 'subject', n.get_str_value()),
@@ -85,7 +88,7 @@ class EmailStep(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("body", self.body)
         writer.write_collection_of_object_values("doc", self.doc)
         writer.write_uuid_value("id", self.id)
-        writer.write_str_value("integrationId", self.integration_id)
+        writer.write_object_value("integrationId", self.integration_id)
         writer.write_str_value("previewText", self.preview_text)
         writer.write_object_value("style", self.style)
         writer.write_str_value("subject", self.subject)

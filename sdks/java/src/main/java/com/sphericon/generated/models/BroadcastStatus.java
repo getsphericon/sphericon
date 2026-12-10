@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Broadcast lifecycle status
+ * Lifecycle status. Broadcasts created here are always drafts.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum BroadcastStatus implements ValuedEnum {

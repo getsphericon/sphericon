@@ -15,12 +15,11 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ..models.broadcast_channel import BroadcastChannel
+    from ..models.broadcast_list import BroadcastList
     from ..models.problem_details import ProblemDetails
-    from .broadcasts_get_response import BroadcastsGetResponse
-    from .email.email_request_builder import EmailRequestBuilder
+    from .broadcast_resource import BroadcastResource
+    from .create_broadcast_input import CreateBroadcastInput
     from .item.broadcasts_item_request_builder import BroadcastsItemRequestBuilder
-    from .sms.sms_request_builder import SmsRequestBuilder
-    from .telegram.telegram_request_builder import TelegramRequestBuilder
 
 class BroadcastsRequestBuilder(BaseRequestBuilder):
     """
@@ -33,7 +32,7 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/broadcasts{?archived,channel,page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/broadcasts{?archived,channel,cursor,limit}", path_parameters)
     
     def by_id(self,id: str) -> BroadcastsItemRequestBuilder:
         """
@@ -49,11 +48,11 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["id"] = id
         return BroadcastsItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[BroadcastsRequestBuilderGetQueryParameters]] = None) -> Optional[BroadcastsGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[BroadcastsRequestBuilderGetQueryParameters]] = None) -> Optional[BroadcastList]:
         """
         List the broadcasts of every Channel, each as its summary
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[BroadcastsGetResponse]
+        Returns: Optional[BroadcastList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -65,9 +64,32 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .broadcasts_get_response import BroadcastsGetResponse
+        from ..models.broadcast_list import BroadcastList
 
-        return await self.request_adapter.send_async(request_info, BroadcastsGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, BroadcastList, error_mapping)
+    
+    async def post(self,body: CreateBroadcastInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastResource]:
+        """
+        Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
+        param body: Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it.
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: Optional[BroadcastResource]
+        """
+        if body is None:
+            raise TypeError("body cannot be null.")
+        request_info = self.to_post_request_information(
+            body, request_configuration
+        )
+        from ..models.problem_details import ProblemDetails
+
+        error_mapping: dict[str, type[ParsableFactory]] = {
+            "XXX": ProblemDetails,
+        }
+        if not self.request_adapter:
+            raise Exception("Http core is null") 
+        from .broadcast_resource import BroadcastResource
+
+        return await self.request_adapter.send_async(request_info, BroadcastResource, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[BroadcastsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
@@ -80,6 +102,21 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
         request_info.headers.try_add("Accept", "application/json")
         return request_info
     
+    def to_post_request_information(self,body: CreateBroadcastInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+        """
+        Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
+        param body: Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it.
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: RequestInformation
+        """
+        if body is None:
+            raise TypeError("body cannot be null.")
+        request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
+        request_info.configure(request_configuration)
+        request_info.headers.try_add("Accept", "application/json")
+        request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
+        return request_info
+    
     def with_url(self,raw_url: str) -> BroadcastsRequestBuilder:
         """
         Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
@@ -90,71 +127,33 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
             raise TypeError("raw_url cannot be null.")
         return BroadcastsRequestBuilder(self.request_adapter, raw_url)
     
-    @property
-    def email(self) -> EmailRequestBuilder:
-        """
-        The email property
-        """
-        from .email.email_request_builder import EmailRequestBuilder
-
-        return EmailRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def sms(self) -> SmsRequestBuilder:
-        """
-        The sms property
-        """
-        from .sms.sms_request_builder import SmsRequestBuilder
-
-        return SmsRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def telegram(self) -> TelegramRequestBuilder:
-        """
-        The telegram property
-        """
-        from .telegram.telegram_request_builder import TelegramRequestBuilder
-
-        return TelegramRequestBuilder(self.request_adapter, self.path_parameters)
-    
     @dataclass
     class BroadcastsRequestBuilderGetQueryParameters():
         """
         List the broadcasts of every Channel, each as its summary
         """
-        def get_query_parameter(self,original_name: str) -> str:
-            """
-            Maps the query parameters names to their encoded names for the URI template parsing.
-            param original_name: The original query parameter name in the class.
-            Returns: str
-            """
-            if original_name is None:
-                raise TypeError("original_name cannot be null.")
-            if original_name == "page_size":
-                return "pageSize"
-            if original_name == "archived":
-                return "archived"
-            if original_name == "channel":
-                return "channel"
-            if original_name == "page":
-                return "page"
-            return original_name
-        
         # true lists the archived broadcasts instead of the kept ones; the default hides them
         archived: Optional[bool] = None
 
         # Only the broadcasts on this Channel; every Channel when absent
         channel: Optional[BroadcastChannel] = None
 
-        # Page number (1-based)
-        page: Optional[int] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
 
-        # Page size
-        page_size: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
     
     @dataclass
     class BroadcastsRequestBuilderGetRequestConfiguration(RequestConfiguration[BroadcastsRequestBuilderGetQueryParameters]):
+        """
+        Configuration for the request such as headers, query parameters, and middleware options.
+        """
+        warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
+    
+    @dataclass
+    class BroadcastsRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

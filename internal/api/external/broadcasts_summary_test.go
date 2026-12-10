@@ -15,10 +15,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// What every Channel shares of a Broadcast stays on /broadcasts (ADR 0210): the list and its read
-// answer a summary that names the Channel, carries the figures every Channel reports and no
-// content, and the Segment, Schedule, Unschedule, Cancel, the review and archiving work on a
-// Broadcast of every Channel alike.
+// What every Channel shares of a Broadcast is on /broadcasts (ADR 0222): the list answers a summary
+// that names the Channel, carries the figures every Channel reports and no content, the read answers
+// the Broadcast with its content, and the Segment, Schedule, Unschedule, Cancel, the review and
+// archiving work on a Broadcast of every Channel alike.
 
 // channelDrafts are one draft of Acme on each Channel, ready to go out.
 var channelDrafts = []externalapi.EntityId{fixtures.BroadcastDraftID, fixtures.BroadcastTelegramDraftID, fixtures.BroadcastSmsDraftID}
@@ -32,11 +32,11 @@ func summaryKeys(t *testing.T, b *externalapi.BroadcastSummary) map[string]json.
 	return keys
 }
 
-func TestExternalBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
+func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
-	listed, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{PageSize: externalapi.NewOptInt32(100)})
+	listed, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	inList := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityId { return b.ID })
 
@@ -47,17 +47,19 @@ func TestExternalBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
 		listedOne, ok := inList[id]
 		require.True(t, ok, "broadcast %d is listed", id)
 
-		assert.Equal(t, read.Channel, listedOne.Channel, "broadcast %d", id)
-		assert.Equal(t, read.Stats.RecipientsTotal, listedOne.Stats.RecipientsTotal, "broadcast %d", id)
-		keys := summaryKeys(t, read)
+		var readKeys map[string]json.RawMessage
+		readJSON := testhelper.JSONOf(t, &read.Response)
+		require.NoError(t, json.Unmarshal([]byte(readJSON), &readKeys))
+		var channel string
+		require.NoError(t, json.Unmarshal(readKeys["channel"], &channel))
 		listedKeys := summaryKeys(t, &listedOne)
+		assert.EqualValues(t, listedOne.Channel, channel, "broadcast %d", id)
+		assert.Contains(t, readKeys, "content", "broadcast %d", id)
 		for _, present := range []string{"channel", "holdReason", "stats"} {
-			assert.Contains(t, keys, present, "broadcast %d", id)
 			assert.Contains(t, listedKeys, present, "broadcast %d listed", id)
 		}
-		assert.NotContains(t, keys, "content", "broadcast %d", id)
 		assert.NotContains(t, listedKeys, "content", "broadcast %d listed", id)
-		seen = append(seen, read.Channel)
+		seen = append(seen, listedOne.Channel)
 	}
 	assert.ElementsMatch(t, externalapi.BroadcastChannel("").AllValues(), seen, "a draft of every Channel")
 }
@@ -73,8 +75,8 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	for _, id := range channelDrafts {
 		read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: id})
 		require.NoError(t, err, "read %d", id)
-		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: read.Revision, SegmentId: fixtures.SegmentAllContactsAcmeID},
-			externalapi.BroadcastsSetSegmentParams{ID: id})
+		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID},
+			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(revisionOf(t, &read.Response))), ID: id})
 		require.NoError(t, err, "segment %d", id)
 		assert.EqualValues(t, fixtures.SegmentAllContactsAcmeID, targeted.SegmentId.Value, "broadcast %d", id)
 
@@ -82,8 +84,8 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 		require.NoError(t, err, "review %d", id)
 
 		scheduled, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{
-			Revision: review.Revision, ScheduledAt: externalapi.Timestamp(time.Now().Add(24 * time.Hour)),
-		}, externalapi.BroadcastsScheduleParams{ID: id})
+			ScheduledAt: externalapi.Timestamp(time.Now().Add(24 * time.Hour)),
+		}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(review.Revision)), ID: id})
 		require.NoError(t, err, "schedule %d", id)
 		assert.Equal(t, externalapi.BroadcastStatusScheduled, scheduled.Status, "broadcast %d", id)
 		assert.True(t, scheduled.Recipients.Set, "schedule of %d counts its recipients", id)
@@ -101,4 +103,17 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 		assert.True(t, restored.ArchivedAt.IsNull(), "broadcast %d is kept again", id)
 		assert.Equal(t, externalapi.BroadcastStatusDraft, restored.Status, "broadcast %d keeps its status", id)
 	}
+}
+
+// revisionOf is the Revision of a Broadcast of any Channel, as its read answers it.
+func revisionOf(t *testing.T, b *externalapi.BroadcastResource) externalapi.Revision {
+	t.Helper()
+	switch sum := b.OneOf; sum.Type {
+	case externalapi.SmsBroadcastResourceBroadcastResourceSum:
+		return sum.SmsBroadcastResource.Revision
+	case externalapi.TelegramBroadcastResourceBroadcastResourceSum:
+		return sum.TelegramBroadcastResource.Revision
+	case externalapi.EmailBroadcastResourceBroadcastResourceSum:
+	}
+	return b.OneOf.EmailBroadcastResource.Revision
 }

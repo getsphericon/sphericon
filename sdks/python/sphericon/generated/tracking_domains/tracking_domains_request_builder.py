@@ -35,7 +35,7 @@ class TrackingDomainsRequestBuilder(BaseRequestBuilder):
     def by_id(self,id: str) -> TrackingDomainsItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.trackingDomains.item collection
-        param id: Unique identifier of the item
+        param id: The id of the Tracking domain
         Returns: TrackingDomainsItemRequestBuilder
         """
         if id is None:
@@ -68,7 +68,7 @@ class TrackingDomainsRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: SetTrackingDomainInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[TrackingDomainResource]:
         """
-        Set the Workspace's Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 422; 404 when the Instance offers no Tracking domains.
+        Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains.
         param body: Set the Workspace's Tracking domain
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[TrackingDomainResource]
@@ -102,7 +102,7 @@ class TrackingDomainsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: SetTrackingDomainInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Set the Workspace's Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 422; 404 when the Instance offers no Tracking domains.
+        Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains.
         param body: Set the Workspace's Tracking domain
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

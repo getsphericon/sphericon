@@ -18,7 +18,7 @@ import (
 func listedSegmentIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityId {
 	t.Helper()
 	list, err := c.SegmentsList(t.Context(), externalapi.SegmentsListParams{
-		PageSize: externalapi.NewOptInt32(100),
+		Limit:    externalapi.NewOptInt32(100),
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
@@ -34,7 +34,7 @@ func TestExternalSegmentsArchiveAndRestore(t *testing.T) {
 	id := entityIDString(fixtures.SegmentRetiredID)
 	archived, err := c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{ID: id})
 	require.NoError(t, err)
-	assert.False(t, archived.ArchivedAt.IsNull())
+	assert.False(t, archived.Response.ArchivedAt.IsNull())
 	live := listedSegmentIDs(t, c, false)
 	assert.NotContains(t, live, id)
 	archivedIDs := listedSegmentIDs(t, c, true)
@@ -45,13 +45,13 @@ func TestExternalSegmentsArchiveAndRestore(t *testing.T) {
 
 	restored, err := c.SegmentsUnarchive(ctx, externalapi.SegmentsUnarchiveParams{ID: id})
 	require.NoError(t, err)
-	assert.True(t, restored.ArchivedAt.IsNull())
+	assert.True(t, restored.Response.ArchivedAt.IsNull())
 	relisted := listedSegmentIDs(t, c, false)
 	assert.Contains(t, relisted, id)
 }
 
 // A draft is not Live use (ADR 0099): /api archives a Segment only a draft names, and scheduling
-// that draft is then refused with 422 naming the Segment.
+// that draft is then refused with 400 naming the Segment.
 func TestExternalSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite, apitokens.ScopeBroadcastsSend)
@@ -59,11 +59,11 @@ func TestExternalSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *te
 
 	archived, err := c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{ID: entityIDString(fixtures.SegmentProPlanID)})
 	require.NoError(t, err)
-	_, err = c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(entityIDString(fixtures.BroadcastProSegmentID)))), ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{ID: entityIDString(fixtures.BroadcastProSegmentID)})
+	_, err = c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastProSegmentID)), ID: entityIDString(fixtures.BroadcastProSegmentID)})
 
-	assert.False(t, archived.ArchivedAt.IsNull())
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	assert.False(t, archived.Response.ArchivedAt.IsNull())
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, fixtures.SegmentProPlanName)
 }
 
@@ -72,8 +72,8 @@ func TestExternalArchivedSegmentIsReadOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
 
-	_, err := c.SegmentsUpdate(t.Context(), &externalapi.UpdateSegmentInput{Revision: externalapi.Revision(env.SegmentRevision(t.Context(), t, fixtures.SegmentArchivedID)), Name: externalapi.NewOptName("Renamed")},
-		externalapi.SegmentsUpdateParams{ID: entityIDString(fixtures.SegmentArchivedID)})
+	_, err := c.SegmentsUpdate(t.Context(), &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Renamed")},
+		externalapi.SegmentsUpdateParams{ID: entityIDString(fixtures.SegmentArchivedID), IfMatch: testhelper.ETag(env.SegmentRevision(t.Context(), t, fixtures.SegmentArchivedID))})
 
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }

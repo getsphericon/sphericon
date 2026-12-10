@@ -5,13 +5,22 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Request body for updating a draft Telegram broadcast: an omitted field keeps its value, null clears it
+      # Request body for updating a draft Telegram broadcast
       class UpdateTelegramBroadcastInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
         # Stores model information.
         attr_accessor :backing_store
+
+        # The broadcast's Channel, which an update cannot change: another is refused with 400
+        def channel
+          @backing_store.get("channel")
+        end
+
+        def channel=(value)
+          @backing_store.set("channel", value)
+        end
 
         # What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
         def content
@@ -38,15 +47,6 @@ module Sphericon
 
         def name=(value)
           @backing_store.set("name", value)
-        end
-
-        # The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
-        def revision
-          @backing_store.get("revision")
-        end
-
-        def revision=(value)
-          @backing_store.set("revision", value)
         end
 
         # The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
@@ -77,10 +77,10 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::UpdateTelegramBroadcastInputChannel)) },
             "content" => ->(n) { @backing_store.set("content", n.get_object_value(->(pn) { Sphericon::Generated::Models::TelegramBroadcastContentInput.create_from_discriminator_value(pn) })) },
-            "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_string_value) },
+            "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_string_value) }
           }
         end
@@ -91,10 +91,10 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_object_value("content", @backing_store.get("content"))
-          writer.write_string_value("integrationId", @backing_store.get("integrationId"))
+          writer.write_object_value("integrationId", @backing_store.get("integrationId"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_string_value("segmentId", @backing_store.get("segmentId"))
         end
       end

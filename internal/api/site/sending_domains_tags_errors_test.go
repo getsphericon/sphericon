@@ -27,9 +27,9 @@ func TestSiteSendingDomainsErrorBranches(t *testing.T) {
 	_, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: "new.example.com"}, siteapi.SiteSendingDomainsCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: "localhost"}, siteapi.SiteSendingDomainsCreateParams{WorkspaceId: acme})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: "a..example.com"}, siteapi.SiteSendingDomainsCreateParams{WorkspaceId: acme})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "an empty label is invalid")
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an empty label is invalid")
 	_, err = c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainVerifiedDomain}, siteapi.SiteSendingDomainsCreateParams{WorkspaceId: acme})
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "a duplicate domain is a conflict")
 
@@ -96,7 +96,7 @@ func TestSiteTagsErrorBranches(t *testing.T) {
 	_, err = c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "t"}, siteapi.SiteTagsApplyParams{WorkspaceId: acme, ContactId: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "   "}, siteapi.SiteTagsApplyParams{WorkspaceId: acme, ContactId: alice})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	// Applying then removing a tag round-trips through the contact's tag list.
 	_, err = c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "round-trip"}, siteapi.SiteTagsApplyParams{WorkspaceId: acme, ContactId: alice})

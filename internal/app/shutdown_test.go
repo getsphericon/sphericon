@@ -60,17 +60,17 @@ func TestCloseGivesARunningJobItsAttemptBack(t *testing.T) {
 	require.NoError(t, err)
 	for _, w := range others.Items {
 		_, err := client.WebhooksUpdate(t.Context(), &externalapi.UpdateWebhookInput{
-			Revision: w.Revision, Enabled: externalapi.NewOptBool(false),
-		}, externalapi.WebhooksUpdateParams{ID: w.ID})
+			Enabled: externalapi.NewOptBool(false),
+		}, externalapi.WebhooksUpdateParams{ID: w.ID, IfMatch: testhelper.ETag(int64(w.Revision))})
 		require.NoError(t, err)
 	}
 	_, err = client.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{
 		URL: endpoint.URL, EventTypes: []string{systemevent.ContactCreated},
-	})
+	}, externalapi.WebhooksCreateParams{})
 	require.NoError(t, err)
 	_, err = client.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email: externalapi.NewOptNilEmailAddress("interrupted@example.com"),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	held := testhelper.Receive(t, reached, "the delivery never reached the endpoint")
 

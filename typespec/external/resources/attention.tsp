@@ -62,6 +62,16 @@ model AttentionItem {
   since: Timestamp | null;
 }
 
+@example(#{
+  items: #[
+    #{
+      kind: AttentionKind.sendingDomainVerificationLost,
+      severity: AttentionSeverity.blocked,
+      object: #{ type: AttentionObjectType.sendingDomain, id: "6001" },
+      since: "2026-03-13T18:00:00Z",
+    }
+  ],
+})
 model AttentionList {
   items: AttentionItem[];
 }
@@ -102,6 +112,6 @@ model AttentionWebhookData {
   /** When the source became blocked, or when first observed blocked if the source has no start time. */
   startedAt: Timestamp;
 
-  /** When the observer first found the item clear. Present only on needs_attention.resolved. */
-  resolvedAt?: Timestamp;
+  /** When the observer first found the item clear; null on needs_attention.opened. */
+  resolvedAt: Timestamp | null;
 }

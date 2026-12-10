@@ -174,6 +174,29 @@ model ConsentBroadcast {
 }
 
 /** A Contact's consent on every Channel it has, or had, a Destination on */
+@example(#{
+  channels: #[
+    #{
+      channel: ChannelStateChannel.email,
+      destination: "ann@example.com",
+      state: ChannelState.may_receive,
+      confirmation: #{
+        provenance: ConfirmationProvenance.double_opt_in,
+        wording: null,
+        source: null,
+        brand: null,
+        confirmedAt: "2026-03-14T09:30:00Z",
+      },
+      suppression: null,
+      optOuts: #[],
+      optedOutBy: null,
+      engagementTracking: #[],
+      history: #[],
+    }
+  ],
+  automations: #[],
+  broadcasts: #[],
+})
 model ContactConsent {
   /** One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history */
   channels: ChannelConsent[];

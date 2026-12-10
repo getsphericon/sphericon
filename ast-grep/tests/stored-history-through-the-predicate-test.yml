@@ -21,7 +21,7 @@ valid:
     	return ctx
     }
   - |
-    func submit(req *externalapi.RecordEventsBatchInput) bool { return req.Backfill.Or(false) }
+    func submit(req *externalapi.RecordEventsInput) bool { return req.Backfill.Or(false) }
   - |
     func backfilled(res DryRun) bool { return res.Outcome == rules.Backfill }
 invalid:

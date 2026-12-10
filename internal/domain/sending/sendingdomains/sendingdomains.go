@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -257,11 +258,7 @@ func (m *Module) row(ctx context.Context, s *ent.Scoped, id int64) (*ent.Sending
 // List returns one page of the Workspace's kept Sending domains, ascending by id, each with its
 // envelopes.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[View], error) {
-	q := s.SendingDomain().Query()
-	if search != "" {
-		q.Where(sendingdomain.DomainContainsFold(search))
-	}
-	page, err := pagination.List(ctx, p, q.Order(ent.Asc(sendingdomain.FieldID)))
+	page, err := pagination.List(ctx, p, listQuery(s, search).Order(ent.Asc(sendingdomain.FieldID)))
 	if err != nil {
 		return pagination.Page[View]{}, err
 	}
@@ -272,4 +269,39 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 	return page.Map(func(d *ent.SendingDomain) View {
 		return View{Domain: d, Envelopes: envelopes[d.ID]}
 	}), nil
+}
+
+// Page returns one page of the Workspace's kept Sending domains read by cursor (ADR 0222), newest
+// first with the id as the tiebreaker, each with its envelopes. A cursor no page handed out is
+// pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[View], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return pagination.NewestPage[View]{}, err
+	}
+	rows, err := listQuery(s, search).
+		Where(predicate.SendingDomain(after.Before())).
+		Order(sendingdomain.OrderOption(pagination.NewestFirst)).
+		Limit(limit + 1).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[View]{}, err
+	}
+	page := pagination.NewestPageOf(rows, limit, func(r *ent.SendingDomain) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+	envelopes, err := m.envelopes(ctx, s, page.Items)
+	if err != nil {
+		return pagination.NewestPage[View]{}, err
+	}
+	return page.Map(func(d *ent.SendingDomain) View {
+		return View{Domain: d, Envelopes: envelopes[d.ID]}
+	}), nil
+}
+
+// listQuery is the kept Sending domains a search lets through.
+func listQuery(s *ent.Scoped, search string) *ent.SendingDomainQuery {
+	q := s.SendingDomain().Query()
+	if search != "" {
+		q.Where(sendingdomain.DomainContainsFold(search))
+	}
+	return q
 }

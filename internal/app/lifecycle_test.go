@@ -57,7 +57,7 @@ func TestStartServesEveryAPISurfaceOnACallerProvidedListener(t *testing.T) {
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
 	t.Cleanup(func() { cleanup.Report("close the app", a.Close(closeCtx(t))) })
 
-	for _, path := range []string{"/healthz", "/api/auth/me", "/site/workspaces", "/collect/events"} {
+	for _, path := range []string{"/healthz", "/api/v1/auth/me", "/site/workspaces", "/collect/events"} {
 		require.Eventually(t, func() bool {
 			code, _, err := testhelper.TryHTTPGet(t.Context(), base+path)
 			return err == nil && code != http.StatusNotFound

@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -77,18 +79,18 @@ public class AuditEntryResource implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the credential property value. What the actor acted with; null for the system, a staff member and work the server does for a User
-     * @return a {@link AuditEntryResourceCredential}
+     * @return a {@link AuditCredential}
      */
     @jakarta.annotation.Nullable
-    public AuditEntryResourceCredential getCredential() {
+    public AuditCredential getCredential() {
         return this.backingStore.get("credential");
     }
     /**
      * Gets the diff property value. Before/after of the changed fields; secrets appear as changed only
-     * @return a {@link AuditEntryResourceDiff}
+     * @return a {@link JsonObject}
      */
     @jakarta.annotation.Nullable
-    public AuditEntryResourceDiff getDiff() {
+    public JsonObject getDiff() {
         return this.backingStore.get("diff");
     }
     /**
@@ -100,14 +102,14 @@ public class AuditEntryResource implements AdditionalDataHolder, BackedModel, Pa
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
         deserializerMap.put("action", (n) -> { this.setAction(n.getEnumValue(AuditAction::forValue)); });
         deserializerMap.put("actor", (n) -> { this.setActor(n.getObjectValue(AuditActor::createFromDiscriminatorValue)); });
-        deserializerMap.put("credential", (n) -> { this.setCredential(n.getObjectValue(AuditEntryResourceCredential::createFromDiscriminatorValue)); });
-        deserializerMap.put("diff", (n) -> { this.setDiff(n.getObjectValue(AuditEntryResourceDiff::createFromDiscriminatorValue)); });
+        deserializerMap.put("credential", (n) -> { this.setCredential(n.getObjectValue(AuditCredential::createFromDiscriminatorValue)); });
+        deserializerMap.put("diff", (n) -> { this.setDiff(n.getObjectValue(JsonObject::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
-        deserializerMap.put("ip", (n) -> { this.setIp(n.getStringValue()); });
+        deserializerMap.put("ip", (n) -> { this.setIp(n.getObjectValue(AuditEntryResourceIp::createFromDiscriminatorValue)); });
         deserializerMap.put("occurredAt", (n) -> { this.setOccurredAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("requestId", (n) -> { this.setRequestId(n.getStringValue()); });
+        deserializerMap.put("requestId", (n) -> { this.setRequestId(n.getObjectValue(AuditEntryResourceRequestId::createFromDiscriminatorValue)); });
         deserializerMap.put("target", (n) -> { this.setTarget(n.getObjectValue(AuditTarget::createFromDiscriminatorValue)); });
-        deserializerMap.put("userAgent", (n) -> { this.setUserAgent(n.getStringValue()); });
+        deserializerMap.put("userAgent", (n) -> { this.setUserAgent(n.getObjectValue(AuditEntryResourceUserAgent::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -120,10 +122,10 @@ public class AuditEntryResource implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the ip property value. Client address of the change
-     * @return a {@link String}
+     * @return a {@link AuditEntryResourceIp}
      */
     @jakarta.annotation.Nullable
-    public String getIp() {
+    public AuditEntryResourceIp getIp() {
         return this.backingStore.get("ip");
     }
     /**
@@ -136,10 +138,10 @@ public class AuditEntryResource implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the requestId property value. Request id of the change
-     * @return a {@link String}
+     * @return a {@link AuditEntryResourceRequestId}
      */
     @jakarta.annotation.Nullable
-    public String getRequestId() {
+    public AuditEntryResourceRequestId getRequestId() {
         return this.backingStore.get("requestId");
     }
     /**
@@ -152,10 +154,10 @@ public class AuditEntryResource implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the userAgent property value. Client user agent of the change
-     * @return a {@link String}
+     * @return a {@link AuditEntryResourceUserAgent}
      */
     @jakarta.annotation.Nullable
-    public String getUserAgent() {
+    public AuditEntryResourceUserAgent getUserAgent() {
         return this.backingStore.get("userAgent");
     }
     /**
@@ -169,11 +171,11 @@ public class AuditEntryResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeObjectValue("credential", this.getCredential());
         writer.writeObjectValue("diff", this.getDiff());
         writer.writeStringValue("id", this.getId());
-        writer.writeStringValue("ip", this.getIp());
+        writer.writeObjectValue("ip", this.getIp());
         writer.writeOffsetDateTimeValue("occurredAt", this.getOccurredAt());
-        writer.writeStringValue("requestId", this.getRequestId());
+        writer.writeObjectValue("requestId", this.getRequestId());
         writer.writeObjectValue("target", this.getTarget());
-        writer.writeStringValue("userAgent", this.getUserAgent());
+        writer.writeObjectValue("userAgent", this.getUserAgent());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -209,14 +211,14 @@ public class AuditEntryResource implements AdditionalDataHolder, BackedModel, Pa
      * Sets the credential property value. What the actor acted with; null for the system, a staff member and work the server does for a User
      * @param value Value to set for the credential property.
      */
-    public void setCredential(@jakarta.annotation.Nullable final AuditEntryResourceCredential value) {
+    public void setCredential(@jakarta.annotation.Nullable final AuditCredential value) {
         this.backingStore.set("credential", value);
     }
     /**
      * Sets the diff property value. Before/after of the changed fields; secrets appear as changed only
      * @param value Value to set for the diff property.
      */
-    public void setDiff(@jakarta.annotation.Nullable final AuditEntryResourceDiff value) {
+    public void setDiff(@jakarta.annotation.Nullable final JsonObject value) {
         this.backingStore.set("diff", value);
     }
     /**
@@ -230,7 +232,7 @@ public class AuditEntryResource implements AdditionalDataHolder, BackedModel, Pa
      * Sets the ip property value. Client address of the change
      * @param value Value to set for the ip property.
      */
-    public void setIp(@jakarta.annotation.Nullable final String value) {
+    public void setIp(@jakarta.annotation.Nullable final AuditEntryResourceIp value) {
         this.backingStore.set("ip", value);
     }
     /**
@@ -244,7 +246,7 @@ public class AuditEntryResource implements AdditionalDataHolder, BackedModel, Pa
      * Sets the requestId property value. Request id of the change
      * @param value Value to set for the requestId property.
      */
-    public void setRequestId(@jakarta.annotation.Nullable final String value) {
+    public void setRequestId(@jakarta.annotation.Nullable final AuditEntryResourceRequestId value) {
         this.backingStore.set("requestId", value);
     }
     /**
@@ -258,7 +260,313 @@ public class AuditEntryResource implements AdditionalDataHolder, BackedModel, Pa
      * Sets the userAgent property value. Client user agent of the change
      * @param value Value to set for the userAgent property.
      */
-    public void setUserAgent(@jakarta.annotation.Nullable final String value) {
+    public void setUserAgent(@jakarta.annotation.Nullable final AuditEntryResourceUserAgent value) {
         this.backingStore.set("userAgent", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link AuditEntryResourceIpMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class AuditEntryResourceIp implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link AuditEntryResourceIp} and sets the default values.
+         */
+        public AuditEntryResourceIp() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link AuditEntryResourceIp}
+         */
+        @jakarta.annotation.Nonnull
+        public static AuditEntryResourceIp createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final AuditEntryResourceIp result = new AuditEntryResourceIp();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setAuditEntryResourceIpMember1(new AuditEntryResourceIpMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the AuditEntryResource_ipMember1 property value. Composed type representation for type {@link AuditEntryResourceIpMember1}
+         * @return a {@link AuditEntryResourceIpMember1}
+         */
+        @jakarta.annotation.Nullable
+        public AuditEntryResourceIpMember1 getAuditEntryResourceIpMember1() {
+            return this.backingStore.get("auditEntryResourceIpMember1");
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getAuditEntryResourceIpMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getAuditEntryResourceIpMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getAuditEntryResourceIpMember1());
+            }
+        }
+        /**
+         * Sets the AuditEntryResource_ipMember1 property value. Composed type representation for type {@link AuditEntryResourceIpMember1}
+         * @param value Value to set for the AuditEntryResource_ipMember1 property.
+         */
+        public void setAuditEntryResourceIpMember1(@jakarta.annotation.Nullable final AuditEntryResourceIpMember1 value) {
+            this.backingStore.set("auditEntryResourceIpMember1", value);
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link AuditEntryResourceRequestIdMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class AuditEntryResourceRequestId implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link AuditEntryResourceRequestId} and sets the default values.
+         */
+        public AuditEntryResourceRequestId() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link AuditEntryResourceRequestId}
+         */
+        @jakarta.annotation.Nonnull
+        public static AuditEntryResourceRequestId createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final AuditEntryResourceRequestId result = new AuditEntryResourceRequestId();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setAuditEntryResourceRequestIdMember1(new AuditEntryResourceRequestIdMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the AuditEntryResource_requestIdMember1 property value. Composed type representation for type {@link AuditEntryResourceRequestIdMember1}
+         * @return a {@link AuditEntryResourceRequestIdMember1}
+         */
+        @jakarta.annotation.Nullable
+        public AuditEntryResourceRequestIdMember1 getAuditEntryResourceRequestIdMember1() {
+            return this.backingStore.get("auditEntryResourceRequestIdMember1");
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getAuditEntryResourceRequestIdMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getAuditEntryResourceRequestIdMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getAuditEntryResourceRequestIdMember1());
+            }
+        }
+        /**
+         * Sets the AuditEntryResource_requestIdMember1 property value. Composed type representation for type {@link AuditEntryResourceRequestIdMember1}
+         * @param value Value to set for the AuditEntryResource_requestIdMember1 property.
+         */
+        public void setAuditEntryResourceRequestIdMember1(@jakarta.annotation.Nullable final AuditEntryResourceRequestIdMember1 value) {
+            this.backingStore.set("auditEntryResourceRequestIdMember1", value);
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link AuditEntryResourceUserAgentMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class AuditEntryResourceUserAgent implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link AuditEntryResourceUserAgent} and sets the default values.
+         */
+        public AuditEntryResourceUserAgent() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link AuditEntryResourceUserAgent}
+         */
+        @jakarta.annotation.Nonnull
+        public static AuditEntryResourceUserAgent createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final AuditEntryResourceUserAgent result = new AuditEntryResourceUserAgent();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setAuditEntryResourceUserAgentMember1(new AuditEntryResourceUserAgentMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the AuditEntryResource_userAgentMember1 property value. Composed type representation for type {@link AuditEntryResourceUserAgentMember1}
+         * @return a {@link AuditEntryResourceUserAgentMember1}
+         */
+        @jakarta.annotation.Nullable
+        public AuditEntryResourceUserAgentMember1 getAuditEntryResourceUserAgentMember1() {
+            return this.backingStore.get("auditEntryResourceUserAgentMember1");
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getAuditEntryResourceUserAgentMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getAuditEntryResourceUserAgentMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getAuditEntryResourceUserAgentMember1());
+            }
+        }
+        /**
+         * Sets the AuditEntryResource_userAgentMember1 property value. Composed type representation for type {@link AuditEntryResourceUserAgentMember1}
+         * @param value Value to set for the AuditEntryResource_userAgentMember1 property.
+         */
+        public void setAuditEntryResourceUserAgentMember1(@jakarta.annotation.Nullable final AuditEntryResourceUserAgentMember1 value) {
+            this.backingStore.set("auditEntryResourceUserAgentMember1", value);
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
     }
 }

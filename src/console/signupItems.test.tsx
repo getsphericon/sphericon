@@ -195,7 +195,7 @@ test('a title the server refuses shows under the field', async () => {
   worker.use(
     handleStaffSignupItemsList({ body: { items: [] } }),
     handleStaffSignupItemsCreate(() =>
-      problem(422, {
+      problem(400, {
         detail: 'The title is blank',
         errors: { title: ['Enter a title'] },
       }),
@@ -294,7 +294,7 @@ test('a label the item already has is refused with the reason', async () => {
   serveItem(item({ kind: SignupItemKind.NOTICE, draft: '# Terms' }))
   worker.use(
     handleStaffSignupItemsPublish(() =>
-      problem(422, {
+      problem(400, {
         detail: 'this item already has a version with this label',
         errors: { label: ['this item already has a version with this label'] },
       }),

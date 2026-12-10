@@ -98,7 +98,7 @@ func (env *TestEnv) shopEvent(t *testing.T, workspaceID int64, phone, action str
 		raw[k] = jx.Raw(v)
 	}
 	shop := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeEventsWrite))
-	err := shop.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
+	err := RecordEvents(t.Context(), shop, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
 		SubjectId:  "shopper-" + phone,
 		Phone:      externalapi.NewOptNilString(phone),
 		Action:     action,
@@ -115,7 +115,7 @@ func (env *TestEnv) GrantTextTracking(t *testing.T, workspaceID int64, phones ..
 	for _, phone := range phones {
 		_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 			Channel: externalapi.EngagementTrackingChannelSMS, Destination: phone, State: externalapi.EngagementTrackingStateGranted,
-		})
+		}, externalapi.EngagementTrackingCreateParams{})
 		require.NoError(t, err)
 	}
 }

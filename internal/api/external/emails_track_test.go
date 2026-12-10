@@ -31,7 +31,7 @@ var (
 	openSrc   = regexp.MustCompile(`/e/o/[A-Za-z0-9._-]+`)
 )
 
-func sendLinked(t *testing.T, env *testhelper.TestEnv, dest string, track externalapi.OptBool) *externalapi.SendTransactionalEmailResponse {
+func sendLinked(t *testing.T, env *testhelper.TestEnv, dest string, track externalapi.OptBool) *externalapi.MessageResource {
 	t.Helper()
 	res, err := env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId:  externalapi.EntityId(fixtures.TemplateWithLinkID),
@@ -115,7 +115,7 @@ func TestTrackedTransactionalSendToASuppressedAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	res := sendLinked(t, env, fixtures.SuppressionGhostBounceDestination, externalapi.NewOptBool(true))
-	assert.Equal(t, externalapi.TransactionalSendStatusSuppressed, res.Status)
+	assert.Equal(t, externalapi.MessageStatusSkipped, res.Status)
 	assert.Empty(t, env.CustomerMail.Messages())
 }
 
@@ -124,7 +124,7 @@ func TestTrackedTransactionalSendToASuppressedAddressIsRefused(t *testing.T) {
 func TestATrackedTransactionalSendToADestinationThatRefusedTrackingGoesOutUntracked(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).EngagementTrackingCreate(t.Context(),
-		trackingOf(fixtures.ContactLiamEmail, externalapi.EngagementTrackingStateDenied, time.Time{}))
+		trackingOf(fixtures.ContactLiamEmail, externalapi.EngagementTrackingStateDenied, time.Time{}), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 
 	sendLinked(t, env, fixtures.ContactLiamEmail, externalapi.NewOptBool(true))

@@ -30,16 +30,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The expiresAt property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ExpiresAt
+        public global::Sphericon.Generated.Models.Timestamp? ExpiresAt
         {
-            get { return BackingStore?.Get<string?>("expiresAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("expiresAt"); }
             set { BackingStore?.Set("expiresAt", value); }
         }
 #nullable restore
 #else
-        public string ExpiresAt
+        public global::Sphericon.Generated.Models.Timestamp ExpiresAt
         {
-            get { return BackingStore?.Get<string>("expiresAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("expiresAt"); }
             set { BackingStore?.Set("expiresAt", value); }
         }
 #endif
@@ -62,16 +62,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The lastUsedAt property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? LastUsedAt
+        public global::Sphericon.Generated.Models.Timestamp? LastUsedAt
         {
-            get { return BackingStore?.Get<string?>("lastUsedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("lastUsedAt"); }
             set { BackingStore?.Set("lastUsedAt", value); }
         }
 #nullable restore
 #else
-        public string LastUsedAt
+        public global::Sphericon.Generated.Models.Timestamp LastUsedAt
         {
-            get { return BackingStore?.Get<string>("lastUsedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("lastUsedAt"); }
             set { BackingStore?.Set("lastUsedAt", value); }
         }
 #endif
@@ -94,16 +94,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The revokedAt property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? RevokedAt
+        public global::Sphericon.Generated.Models.Timestamp? RevokedAt
         {
-            get { return BackingStore?.Get<string?>("revokedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("revokedAt"); }
             set { BackingStore?.Set("revokedAt", value); }
         }
 #nullable restore
 #else
-        public string RevokedAt
+        public global::Sphericon.Generated.Models.Timestamp RevokedAt
         {
-            get { return BackingStore?.Get<string>("revokedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("revokedAt"); }
             set { BackingStore?.Set("revokedAt", value); }
         }
 #endif
@@ -156,11 +156,11 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
-                { "expiresAt", n => { ExpiresAt = n.GetStringValue(); } },
+                { "expiresAt", n => { ExpiresAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "lastUsedAt", n => { LastUsedAt = n.GetStringValue(); } },
+                { "lastUsedAt", n => { LastUsedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "revokedAt", n => { RevokedAt = n.GetStringValue(); } },
+                { "revokedAt", n => { RevokedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "scopes", n => { Scopes = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ApiTokenScope>()?.AsList(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -173,11 +173,11 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
-            writer.WriteStringValue("expiresAt", ExpiresAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("expiresAt", ExpiresAt);
             writer.WriteStringValue("id", Id);
-            writer.WriteStringValue("lastUsedAt", LastUsedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("lastUsedAt", LastUsedAt);
             writer.WriteStringValue("name", Name);
-            writer.WriteStringValue("revokedAt", RevokedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("revokedAt", RevokedAt);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ApiTokenScope>("scopes", Scopes);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);

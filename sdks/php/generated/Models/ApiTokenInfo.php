@@ -71,11 +71,11 @@ class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the expiresAt property value. The expiresAt property
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getExpiresAt(): ?string {
+    public function getExpiresAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('expiresAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'expiresAt'");
@@ -89,11 +89,11 @@ class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'expiresAt' => fn(ParseNode $n) => $o->setExpiresAt($n->getStringValue()),
+            'expiresAt' => fn(ParseNode $n) => $o->setExpiresAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'lastUsedAt' => fn(ParseNode $n) => $o->setLastUsedAt($n->getStringValue()),
+            'lastUsedAt' => fn(ParseNode $n) => $o->setLastUsedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'revokedAt' => fn(ParseNode $n) => $o->setRevokedAt($n->getStringValue()),
+            'revokedAt' => fn(ParseNode $n) => $o->setRevokedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'scopes' => fn(ParseNode $n) => $o->setScopes($n->getCollectionOfEnumValues(ApiTokenScope::class)),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
@@ -113,11 +113,11 @@ class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the lastUsedAt property value. The lastUsedAt property
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getLastUsedAt(): ?string {
+    public function getLastUsedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('lastUsedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'lastUsedAt'");
@@ -137,11 +137,11 @@ class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the revokedAt property value. The revokedAt property
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getRevokedAt(): ?string {
+    public function getRevokedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('revokedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'revokedAt'");
@@ -179,11 +179,11 @@ class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
-        $writer->writeStringValue('expiresAt', $this->getExpiresAt());
+        $writer->writeObjectValue('expiresAt', $this->getExpiresAt());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('lastUsedAt', $this->getLastUsedAt());
+        $writer->writeObjectValue('lastUsedAt', $this->getLastUsedAt());
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeStringValue('revokedAt', $this->getRevokedAt());
+        $writer->writeObjectValue('revokedAt', $this->getRevokedAt());
         $writer->writeCollectionOfEnumValues('scopes', $this->getScopes());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -215,9 +215,9 @@ class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the expiresAt property value. The expiresAt property
-     * @param string|null $value Value to set for the expiresAt property.
+     * @param Timestamp|null $value Value to set for the expiresAt property.
     */
-    public function setExpiresAt(?string $value): void {
+    public function setExpiresAt(?Timestamp $value): void {
         $this->getBackingStore()->set('expiresAt', $value);
     }
 
@@ -231,9 +231,9 @@ class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the lastUsedAt property value. The lastUsedAt property
-     * @param string|null $value Value to set for the lastUsedAt property.
+     * @param Timestamp|null $value Value to set for the lastUsedAt property.
     */
-    public function setLastUsedAt(?string $value): void {
+    public function setLastUsedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('lastUsedAt', $value);
     }
 
@@ -247,9 +247,9 @@ class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the revokedAt property value. The revokedAt property
-     * @param string|null $value Value to set for the revokedAt property.
+     * @param Timestamp|null $value Value to set for the revokedAt property.
     */
-    public function setRevokedAt(?string $value): void {
+    public function setRevokedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('revokedAt', $value);
     }
 

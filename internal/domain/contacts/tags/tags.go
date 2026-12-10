@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/tagname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -47,6 +48,38 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, search string) ([]*ent
 		q.Where(tag.NameContainsFold(search))
 	}
 	return q.Order(ent.Asc(tag.FieldName)).All(ctx)
+}
+
+// Page returns one page of the Workspace's Tags read by cursor (ADR 0222), newest first with the id
+// as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Tag], error) {
+	return pageOf(ctx, s.Tag().Query(), p)
+}
+
+// PageForContact is Page of the Tags a Contact has. ErrNotFound when the Workspace has no such
+// Contact.
+func (m *Module) PageForContact(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.NewestParams) (pagination.NewestPage[*ent.Tag], error) {
+	if err := requireContact(ctx, s, contactID); err != nil {
+		return pagination.NewestPage[*ent.Tag]{}, err
+	}
+	return pageOf(ctx, s.Tag().Query().Where(tag.HasContactsWith(contact.ID(contactID))), p)
+}
+
+// pageOf is the page of the Tags q reads, newest first.
+func pageOf(ctx context.Context, q *ent.TagQuery, p pagination.NewestParams) (pagination.NewestPage[*ent.Tag], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return pagination.NewestPage[*ent.Tag]{}, err
+	}
+	rows, err := q.
+		Where(predicate.Tag(after.Before())).
+		Order(tag.OrderOption(pagination.NewestFirst)).
+		Limit(limit + 1).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[*ent.Tag]{}, err
+	}
+	return pagination.NewestPageOf(rows, limit, func(r *ent.Tag) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
 }
 
 // ForContact returns the Tags a Contact has, ordered by name.

@@ -324,6 +324,34 @@ model ContactExportBroadcastRecipient {
  * download is this document streamed member by member; rendered message bodies
  * are never part of it.
  */
+@example(#{
+  contact: #{
+    id: "1042",
+    subjectId: "user_8841",
+    email: "ann@example.com",
+    phone: "+14155550100",
+    firstName: "Ann",
+    lastName: "Lee",
+    timeZone: "America/New_York",
+    country: "US",
+    locale: "en-US",
+    birthday: plainDate.fromISO("1990-05-17"),
+    city: "New York",
+    avatar: null,
+    customFields: #{ plan: "pro" },
+    source: ContactExportSource.api,
+    createdAt: "2026-03-01T10:00:00Z",
+    updatedAt: "2026-03-14T09:30:00Z",
+  },
+  tags: #[],
+  visitors: #[],
+  unsubscribes: #[],
+  suppressions: #[],
+  confirmations: #[],
+  events: #[],
+  outboundMessages: #[],
+  broadcastRecipients: #[],
+})
 model ContactExportDocument {
   /** The contact */
   contact: ContactExportContact;

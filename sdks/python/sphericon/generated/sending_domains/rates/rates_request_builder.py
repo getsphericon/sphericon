@@ -15,7 +15,7 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
-    from .rates_get_response import RatesGetResponse
+    from ...models.sending_domain_rates_list import SendingDomainRatesList
 
 class RatesRequestBuilder(BaseRequestBuilder):
     """
@@ -30,11 +30,11 @@ class RatesRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/sending-domains/rates{?windowDays}", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[RatesRequestBuilderGetQueryParameters]] = None) -> Optional[RatesGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[RatesRequestBuilderGetQueryParameters]] = None) -> Optional[SendingDomainRatesList]:
         """
         Complaint and bounce rates per sending domain over a trailing window
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[RatesGetResponse]
+        Returns: Optional[SendingDomainRatesList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -46,9 +46,9 @@ class RatesRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .rates_get_response import RatesGetResponse
+        from ...models.sending_domain_rates_list import SendingDomainRatesList
 
-        return await self.request_adapter.send_async(request_info, RatesGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, SendingDomainRatesList, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[RatesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """

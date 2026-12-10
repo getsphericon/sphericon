@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // CollectRetryAfter is the Retry-After (seconds) of a /collect 503: long enough for a restarting
@@ -113,7 +114,7 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 	// counted and logged here, where the request's writer is.
 	wait, timedRefusal := errors.AsType[*ratelimit.WaitError](err)
 	if timedRefusal {
-		err = ratelimit.FromContext(ctx).Delay(ctx, wait.Policy, wait.Limit, wait.Wait, wait.At)
+		err = ratelimit.FromContext(ctx).Delay(ctx, wait.Policy, wait.Limit, wait.Wait)
 	}
 	// A rate limit rejection already set its headers on the shared writer and was counted and
 	// logged where it was decided (ratelimit.LimitedError); the body repeats the wait.
@@ -136,6 +137,13 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 	if known, ok := errors.AsType[*Error](err); ok {
 		return known.Status, Body(known.Status, known.Detail)
 	}
+	// A write that requires If-Match and has none: the contract declares the header, so ogen refuses
+	// the request before a handler runs (ADR 0222).
+	if missingIfMatch(err) {
+		p := Body(http.StatusPreconditionRequired, "this write is conditional: send the ETag of the resource as you read it in If-Match")
+		p.Code = mapper.Code(validation.CodePreconditionRequired)
+		return http.StatusPreconditionRequired, p
+	}
 	// A refusal of a module that every surface answers alike (review rule 15).
 	if status, body, ok := refusal(err); ok {
 		return status, body
@@ -152,15 +160,14 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 		// A move the entity's lifecycle refuses, or lost to a concurrent writer (ADR 0046).
 		code = http.StatusConflict
 	case errors.Is(err, ent.ErrNotInWorkspace):
-		// A reference id from another Workspace (the scoped client's ErrNotInWorkspace, ADR 0017).
-		code = http.StatusUnprocessableEntity
+		// A reference id from another Workspace (the scoped client's ErrNotInWorkspace, ADR 0017):
+		// an input the request holds that does not stand.
+		code = http.StatusBadRequest
 	}
 	// A value ent's validators refuse is not here: they are a backstop behind the module's own
 	// checks (ADR 0107), so one that fires is a missed check, a fault.
-	p := &siteapi.ProblemDetails{
-		Status: siteapi.NewOptInt32(narrow.Int32(code)),
-		Title:  siteapi.NewOptString(http.StatusText(code)),
-	}
+	p := Body(code, "")
+	p.Detail = siteapi.OptString{}
 	if code < http.StatusInternalServerError {
 		// The client gets this text as the problem's detail; the log keeps it beside the access line.
 		p.Detail = siteapi.NewOptString(err.Error())
@@ -170,12 +177,12 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 			p.Detail = siteapi.NewOptString(fmt.Sprintf("the request body is larger than the limit of %d bytes", mbe.Limit))
 		}
 		// A body that does not decode names the property it fails at (ADR 0148).
-		if path, reason := undecodedProperty(ctx, err); path != "" && code == http.StatusBadRequest {
-			p.Errors = siteapi.NewOptProblemDetailsErrors(siteapi.ProblemDetailsErrors{path: {reason}})
+		if bad := undecodedProperty(ctx, err); bad != nil && code == http.StatusBadRequest {
+			p.Errors = fieldProblems([]fieldFailure{*bad})
 		}
 		// A body that decodes but holds a value the contract does not take names it the same way.
 		if invalid := invalidProperties(err); len(invalid) > 0 && code == http.StatusBadRequest {
-			p.Errors = siteapi.NewOptProblemDetailsErrors(invalid)
+			p.Errors = fieldProblems(invalid)
 		}
 	} else if ex != nil {
 		// The client is told nothing about a server fault, so the log is the only place it shows.
@@ -186,9 +193,11 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 	return code, p
 }
 
-// Body is the plain problem of status: the status, its text as title, and detail.
+// Body is the plain problem of status: the status, its generic code (StatusCode), its text as
+// title, and detail.
 func Body(status int, detail string) *siteapi.ProblemDetails {
 	return &siteapi.ProblemDetails{
+		Code:   mapper.Code(StatusCode(status)),
 		Status: siteapi.NewOptInt32(narrow.Int32(status)),
 		Title:  siteapi.NewOptString(http.StatusText(status)),
 		Detail: siteapi.NewOptString(detail),
@@ -238,6 +247,17 @@ func Site(ctx context.Context, err error) *siteapi.ProblemDetailsStatusCode {
 func External(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCode {
 	status, body := Of(ctx, err)
 	return &externalapi.ProblemDetailsStatusCode{StatusCode: status, Response: mapper.External(body)}
+}
+
+// ExternalItem is the problem a failed item of a batch of /api carries (ADR 0222): the one the item
+// alone would have been answered with, and its field pointers, which the answer makes into the
+// request's, put under at, the JSON Pointer of the item in the request body (`/events/3`).
+func ExternalItem(ctx context.Context, err error, at string) externalapi.ProblemDetails {
+	_, body := Of(ctx, err)
+	for i := range body.Errors {
+		body.Errors[i].Pointer = at + body.Errors[i].Pointer
+	}
+	return mapper.External(body)
 }
 
 // Collect is the NewError of /collect, which also tells its client to retry: a database that

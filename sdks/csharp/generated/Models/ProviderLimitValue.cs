@@ -23,11 +23,21 @@ namespace Sphericon.Generated.Models
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>The ceiling in messages; null means this window is not limited</summary>
-        public int? Limit
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit? Limit
         {
-            get { return BackingStore?.Get<int?>("limit"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit?>("limit"); }
             set { BackingStore?.Set("limit", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit Limit
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit>("limit"); }
+            set { BackingStore?.Set("limit", value); }
+        }
+#endif
         /// <summary>Where the ceiling comes from; null when there is none</summary>
         public global::Sphericon.Generated.Models.ProviderLimitSource? Source
         {
@@ -60,7 +70,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "limit", n => { Limit = n.GetIntValue(); } },
+                { "limit", n => { Limit = n.GetObjectValue<global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit>(global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit.CreateFromDiscriminatorValue); } },
                 { "source", n => { Source = n.GetEnumValue<global::Sphericon.Generated.Models.ProviderLimitSource>(); } },
             };
         }
@@ -71,9 +81,92 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("limit", Limit);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit>("limit", Limit);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ProviderLimitSource>("source", Source);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ProviderLimitValue_limitMember1"/>, <see cref="int"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ProviderLimitValue_limit : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="int"/></summary>
+            public int? Integer
+            {
+                get { return BackingStore?.Get<int?>("integer"); }
+                set { BackingStore?.Set("integer", value); }
+            }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ProviderLimitValue_limitMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ProviderLimitValue_limitMember1? ProviderLimitValueLimitMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderLimitValue_limitMember1?>("ProviderLimitValue_limitMember1"); }
+                set { BackingStore?.Set("ProviderLimitValue_limitMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ProviderLimitValue_limitMember1 ProviderLimitValueLimitMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderLimitValue_limitMember1>("ProviderLimitValue_limitMember1"); }
+                set { BackingStore?.Set("ProviderLimitValue_limitMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit"/> and sets the default values.
+            /// </summary>
+            public ProviderLimitValue_limit()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ProviderLimitValue.ProviderLimitValue_limit();
+                if(parseNode.GetIntValue() is int integerValue)
+                {
+                    result.Integer = integerValue;
+                }
+                else {
+                    result.ProviderLimitValueLimitMember1 = new global::Sphericon.Generated.Models.ProviderLimitValue_limitMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ProviderLimitValueLimitMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ProviderLimitValueLimitMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Integer != null)
+                {
+                    writer.WriteIntValue(null, Integer);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderLimitValue_limitMember1>(null, ProviderLimitValueLimitMember1);
+                }
+            }
         }
     }
 }

@@ -53,7 +53,7 @@ func capture(got *answer) func(ht.Client) ht.Client {
 	return func(inner ht.Client) ht.Client { return answerCapture{inner: inner, got: got} }
 }
 
-func TestARefusedInputAnswers422AlikeOnBothSurfaces(t *testing.T) {
+func TestARefusedInputAnswers400AlikeOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	var site, ext answer
 	siteClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&site))
@@ -61,14 +61,14 @@ func TestARefusedInputAnswers422AlikeOnBothSurfaces(t *testing.T) {
 
 	_, err := siteClient.SiteTokensCreate(t.Context(), &siteapi.SiteCreateTokenInput{Name: "   ", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead}},
 		siteapi.SiteTokensCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	_, err = extClient.AuthTokensCreate(t.Context(), &externalapi.CreateApiTokenInput{Name: "   ", Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeContactsRead}})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	_, err = extClient.AuthTokensCreate(t.Context(), &externalapi.CreateApiTokenInput{Name: "   ", Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeContactsRead}}, externalapi.AuthTokensCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	want := `{"status":422,"title":"Unprocessable Entity","detail":"name must not be empty","errors":{"name":["name must not be empty"]}}`
-	assert.Equal(t, http.StatusUnprocessableEntity, site.status)
+	want := `{"code":"invalid_request","status":400,"title":"Bad Request","detail":"name must not be empty","errors":[{"pointer":"/name","code":"invalid_value","detail":"name must not be empty"}]}`
+	assert.Equal(t, http.StatusBadRequest, site.status)
 	assert.JSONEq(t, want, site.body)
-	assert.Equal(t, http.StatusUnprocessableEntity, ext.status)
+	assert.Equal(t, http.StatusBadRequest, ext.status)
 	assert.JSONEq(t, want, ext.body)
 }
 
@@ -103,7 +103,7 @@ func TestAWorkspaceTheCallerCannotReachAnswers404AlikeOnEveryOperation(t *testin
 	_, err = foreignClient.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: fixtures.GlobexID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	want := `{"status":404,"title":"Not Found","detail":"workspace not found"}`
+	want := `{"code":"not_found","status":404,"title":"Not Found","detail":"workspace not found"}`
 	assert.Equal(t, http.StatusNotFound, unknown.status)
 	assert.JSONEq(t, want, unknown.body)
 	assert.Equal(t, http.StatusNotFound, foreign.status)
@@ -150,7 +150,7 @@ func newKindSurfaces(t *testing.T) kindSurfaces {
 }
 
 // A module's sentinel refusal carries its kind, and the error handler answers the kind: not found
-// 404, refused 422 (under its field when it names one, with the detail it was made With), conflict
+// 404, refused 400 (under its field when it names one, with the detail it was made With), conflict
 // 409. /site and /api answer the same status and body.
 func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 	const missing = 99999
@@ -183,7 +183,7 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			status: http.StatusNotFound,
-			want:   `{"status":404,"title":"Not Found","detail":"template not found"}`,
+			want:   `{"code":"not_found","status":404,"title":"Not Found","detail":"template not found"}`,
 		},
 		{
 			name: "in conflict with its state",
@@ -195,26 +195,26 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
-				_, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: 1, Name: externalapi.NewOptName("x")},
-					externalapi.BroadcastsEmailUpdateParams{ID: fixtures.BroadcastSentID})
+				_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("x")},
+					externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), ID: fixtures.BroadcastSentID})
 				return err
 			},
 			status: http.StatusConflict,
-			want:   `{"status":409,"title":"Conflict","detail":"only draft broadcasts can be changed"}`,
+			want:   `{"code":"invalid_state","status":409,"title":"Conflict","detail":"only draft broadcasts can be changed"}`,
 		},
 		{
 			name: "refused with a detail",
 			site: func(ctx context.Context, c *siteapi.Client) error {
-				_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptString("x"), TriggerEvents: []string{"a"}, Actions: hooks},
+				_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptName("x"), TriggerEvents: []string{"a"}, Actions: hooks},
 					siteapi.SiteRulesCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
-				_, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"a"}, Actions: hooksExt})
+				_, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"a"}, Actions: hooksExt}, externalapi.RulesCreateParams{})
 				return err
 			},
-			status: http.StatusUnprocessableEntity,
-			want:   `{"status":422,"title":"Unprocessable Entity","detail":"invalid rule: a Rule has at most 5 http Actions"}`,
+			status: http.StatusBadRequest,
+			want:   `{"code":"invalid_request","status":400,"title":"Bad Request","detail":"invalid rule: a Rule has at most 5 http Actions"}`,
 		},
 		{
 			name: "refused on a field",
@@ -224,12 +224,12 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
-				_, err := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "not-a-url"})
+				_, err := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "not-a-url"}, externalapi.WebhooksCreateParams{})
 				return err
 			},
-			status: http.StatusUnprocessableEntity,
-			want: `{"status":422,"title":"Unprocessable Entity","detail":"url must be an absolute http or https URL",` +
-				`"errors":{"url":["url must be an absolute http or https URL"]}}`,
+			status: http.StatusBadRequest,
+			want: `{"code":"invalid_request","status":400,"title":"Bad Request","detail":"url must be an absolute http or https URL",` +
+				`"errors":[{"pointer":"/url","code":"invalid_value","detail":"url must be an absolute http or https URL"}]}`,
 		},
 	}
 	for _, tc := range cases {
@@ -262,29 +262,29 @@ func TestAConflictRefusalAnswers409AlikeOnBothSurfaces(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	_, err = k.ext.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "Second inbox", Config: externalapi.IntegrationConfigInput{
 		OneOf: externalapi.NewInboxConfigInputIntegrationConfigInputSum(externalapi.InboxConfigInput{Kind: externalapi.InboxConfigInputKindInbox}),
-	}})
+	}}, externalapi.IntegrationsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
-	want := `{"status":409,"title":"Conflict","detail":"a workspace has at most one Test inbox: use the one it has, or archive it first"}`
+	want := `{"code":"invalid_state","status":409,"title":"Conflict","detail":"a workspace has at most one Test inbox: use the one it has, or archive it first"}`
 	assert.Equal(t, http.StatusConflict, k.siteAnswer.status)
 	assert.JSONEq(t, want, k.siteAnswer.body)
 	assert.Equal(t, http.StatusConflict, k.extAnswer.status)
 	assert.JSONEq(t, want, k.extAnswer.body)
 }
 
-// Content that cannot render is the author's to fix: 422 with the reason, alike on both surfaces.
-func TestContentThatCannotRenderAnswers422AlikeOnBothSurfaces(t *testing.T) {
+// Content that cannot render is the author's to fix: 400 with the reason, alike on both surfaces.
+func TestContentThatCannotRenderAnswers400AlikeOnBothSurfaces(t *testing.T) {
 	k := newKindSurfaces(t)
 	broken := testhelper.ParagraphBlocks("{% if %}")
 
 	_, err := k.site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: "Broken", Doc: testhelper.SiteBlocks(t, broken)},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	_, err = k.ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: "Broken", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, broken)})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	_, err = k.ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: "Broken", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, broken)}, externalapi.TemplatesCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	assert.Equal(t, http.StatusUnprocessableEntity, k.siteAnswer.status)
-	assert.Equal(t, http.StatusUnprocessableEntity, k.extAnswer.status)
+	assert.Equal(t, http.StatusBadRequest, k.siteAnswer.status)
+	assert.Equal(t, http.StatusBadRequest, k.extAnswer.status)
 	assert.JSONEq(t, k.siteAnswer.body, k.extAnswer.body)
 	assert.Contains(t, k.siteAnswer.body, `"detail":"the message content cannot be rendered: `)
 }
@@ -295,17 +295,17 @@ func TestABlankWorkspaceNameIsRefusedOnItsField(t *testing.T) {
 	k := newKindSurfaces(t)
 
 	_, err := k.site.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "   "})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	created := *k.siteAnswer
 	_, err = k.site.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Name: "   "},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	renamed := *k.siteAnswer
 
-	want := `{"status":422,"title":"Unprocessable Entity","detail":"name must not be empty","errors":{"name":["name must not be empty"]}}`
-	assert.Equal(t, http.StatusUnprocessableEntity, created.status)
+	want := `{"code":"invalid_request","status":400,"title":"Bad Request","detail":"name must not be empty","errors":[{"pointer":"/name","code":"invalid_value","detail":"name must not be empty"}]}`
+	assert.Equal(t, http.StatusBadRequest, created.status)
 	assert.JSONEq(t, want, created.body)
-	assert.Equal(t, http.StatusUnprocessableEntity, renamed.status)
+	assert.Equal(t, http.StatusBadRequest, renamed.status)
 	assert.JSONEq(t, want, renamed.body)
 }
 
@@ -320,19 +320,19 @@ func TestAConflictOnAFieldAnswers409UnderTheFieldAlikeOnBothSurfaces(t *testing.
 	_, err := siteClient.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(fixtures.ContactAliceEmail)},
 		siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = extClient.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)})
+	_, err = extClient.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
-	want := `{"status":409,"title":"Conflict","detail":"email already exists","errors":{"email":["email already exists"]}}`
+	want := `{"code":"already_exists","status":409,"title":"Conflict","detail":"email already exists","errors":[{"pointer":"/email","code":"already_exists","detail":"email already exists"}]}`
 	assert.Equal(t, http.StatusConflict, site.status)
 	assert.JSONEq(t, want, site.body)
 	assert.Equal(t, http.StatusConflict, ext.status)
 	assert.JSONEq(t, want, ext.body)
 }
 
-// A Test send of a Workspace whose sending is held is refused with the hold's reason (422), alike
+// A Test send of a Workspace whose sending is held is refused with the hold's reason (400), alike
 // on both surfaces: the outbound module refuses it and the error handler renders it.
-func TestAHeldTestSendAnswers422AlikeOnBothSurfaces(t *testing.T) {
+func TestAHeldTestSendAnswers400AlikeOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.SuspendWorkspace(t.Context(), fixtures.AcmeID, time.Now())
 	var site, ext answer
@@ -342,14 +342,14 @@ func TestAHeldTestSendAnswers422AlikeOnBothSurfaces(t *testing.T) {
 
 	_, err := siteClient.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastDraftID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	_, err = extClient.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
-		externalapi.BroadcastsEmailTestSendParams{ID: fixtures.BroadcastDraftID})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	_, err = testhelper.TestSendEmailBroadcast(t.Context(), extClient, &externalapi.TestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
+		externalapi.BroadcastsTestSendParams{ID: fixtures.BroadcastDraftID})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	want := `{"status":422,"title":"Unprocessable Entity","detail":"the message was not sent: sending is suspended for this workspace"}`
-	assert.Equal(t, http.StatusUnprocessableEntity, site.status)
+	want := `{"code":"invalid_request","status":400,"title":"Bad Request","detail":"the message was not sent: sending is suspended for this workspace"}`
+	assert.Equal(t, http.StatusBadRequest, site.status)
 	assert.JSONEq(t, want, site.body)
-	assert.Equal(t, http.StatusUnprocessableEntity, ext.status)
+	assert.Equal(t, http.StatusBadRequest, ext.status)
 	assert.JSONEq(t, want, ext.body)
 }

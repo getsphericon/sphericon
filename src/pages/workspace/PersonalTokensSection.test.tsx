@@ -111,7 +111,7 @@ test('a refused scope shows its message under the scopes', async () => {
     handleSitePersonalTokensList({ body: [] }),
     handleSitePersonalTokensGrantableScopes({ body: ['contacts:read'] }),
     handleSitePersonalTokensCreate(() =>
-      problem(422, { errors: { scopes: ['unknown scope contacts:launch'] } }),
+      problem(400, { errors: { scopes: ['unknown scope contacts:launch'] } }),
     ),
   )
 

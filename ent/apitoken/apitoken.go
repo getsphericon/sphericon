@@ -44,6 +44,8 @@ const (
 	EdgeMembership = "membership"
 	// EdgeOauthClient holds the string denoting the oauth_client edge name in mutations.
 	EdgeOauthClient = "oauth_client"
+	// EdgeIdempotencyKeys holds the string denoting the idempotency_keys edge name in mutations.
+	EdgeIdempotencyKeys = "idempotency_keys"
 	// Table holds the table name of the apitoken in the database.
 	Table = "api_tokens"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -67,6 +69,13 @@ const (
 	OauthClientInverseTable = "oauth_clients"
 	// OauthClientColumn is the table column denoting the oauth_client relation/edge.
 	OauthClientColumn = "oauth_client_id"
+	// IdempotencyKeysTable is the table that holds the idempotency_keys relation/edge.
+	IdempotencyKeysTable = "idempotency_keys"
+	// IdempotencyKeysInverseTable is the table name for the IdempotencyKey entity.
+	// It exists in this package in order to avoid circular dependency with the "idempotencykey" package.
+	IdempotencyKeysInverseTable = "idempotency_keys"
+	// IdempotencyKeysColumn is the table column denoting the idempotency_keys relation/edge.
+	IdempotencyKeysColumn = "api_token_id"
 )
 
 // Columns holds all SQL columns for apitoken fields.
@@ -196,6 +205,20 @@ func ByOauthClientField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newOauthClientStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByIdempotencyKeysCount orders the results by idempotency_keys count.
+func ByIdempotencyKeysCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newIdempotencyKeysStep(), opts...)
+	}
+}
+
+// ByIdempotencyKeys orders the results by idempotency_keys terms.
+func ByIdempotencyKeys(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newIdempotencyKeysStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -217,17 +240,28 @@ func newOauthClientStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, OauthClientTable, OauthClientColumn),
 	)
 }
+func newIdempotencyKeysStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(IdempotencyKeysInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, IdempotencyKeysTable, IdempotencyKeysColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace       = ""
-	ReadsOf_HasWorkspaceWith   = "Workspace"
-	ReadsOf_ByWorkspaceField   = "Workspace"
-	ReadsOf_HasMembership      = ""
-	ReadsOf_HasMembershipWith  = "Membership"
-	ReadsOf_ByMembershipField  = "Membership"
-	ReadsOf_HasOauthClient     = ""
-	ReadsOf_HasOauthClientWith = "OAuthClient"
-	ReadsOf_ByOauthClientField = "OAuthClient"
+	ReadsOf_HasWorkspace           = ""
+	ReadsOf_HasWorkspaceWith       = "Workspace"
+	ReadsOf_ByWorkspaceField       = "Workspace"
+	ReadsOf_HasMembership          = ""
+	ReadsOf_HasMembershipWith      = "Membership"
+	ReadsOf_ByMembershipField      = "Membership"
+	ReadsOf_HasOauthClient         = ""
+	ReadsOf_HasOauthClientWith     = "OAuthClient"
+	ReadsOf_ByOauthClientField     = "OAuthClient"
+	ReadsOf_HasIdempotencyKeys     = "IdempotencyKey"
+	ReadsOf_HasIdempotencyKeysWith = "IdempotencyKey"
+	ReadsOf_ByIdempotencyKeysCount = "IdempotencyKey"
+	ReadsOf_ByIdempotencyKeys      = "IdempotencyKey"
 )

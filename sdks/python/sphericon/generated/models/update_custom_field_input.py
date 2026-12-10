@@ -18,8 +18,6 @@ class UpdateCustomFieldInput(BackedModel, Parsable):
 
     # Display name
     name: Optional[str] = None
-    # The custom field's `revision` the edit was made on (ADR 0119): the one it was read with
-    revision: Optional[int] = None
     # Value type. Stored values are not rewritten: the leaves of the new type read them as they are
     type: Optional[CustomFieldType] = None
     
@@ -45,7 +43,6 @@ class UpdateCustomFieldInput(BackedModel, Parsable):
 
         fields: dict[str, Callable[[Any], None]] = {
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
-            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "type": lambda n : setattr(self, 'type', n.get_enum_value(CustomFieldType)),
         }
         return fields
@@ -59,7 +56,6 @@ class UpdateCustomFieldInput(BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_str_value("name", self.name)
-        writer.write_int_value("revision", self.revision)
         writer.write_enum_value("type", self.type)
     
 

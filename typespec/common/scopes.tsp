@@ -48,6 +48,7 @@ enum GrantableScope {
   automationsRead: "automations:read",
   automationsWrite: "automations:write",
   enrollmentsRead: "enrollments:read",
+  messagesRead: "messages:read",
   templatesRead: "templates:read",
   templatesWrite: "templates:write",
 

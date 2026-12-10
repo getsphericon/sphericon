@@ -22,15 +22,6 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # The custom field's `revision` the edit was made on (ADR 0119): the one it was read with
-        def revision
-          @backing_store.get("revision")
-        end
-
-        def revision=(value)
-          @backing_store.set("revision", value)
-        end
-
         # Value type. Stored values are not rewritten: the leaves of the new type read them as they are
         def type
           @backing_store.get("type")
@@ -60,7 +51,6 @@ module Sphericon
         def get_field_deserializers
           {
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "type" => ->(n) { @backing_store.set("type", n.get_enum_value(Sphericon::Generated::Models::CustomFieldType)) }
           }
         end
@@ -72,7 +62,6 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_enum_value("type", @backing_store.get("type"))
         end
       end

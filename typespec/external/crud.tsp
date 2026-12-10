@@ -10,28 +10,95 @@ using TypeSpec.OpenAPI;
 namespace Sphericon;
 
 /**
+ * The optional key that makes a retry of an operation that creates or acts safe (ADR 0222). It is
+ * kept 24 hours per API token with a hash of the request body: a repeat answers the stored status
+ * and body, the same key with another body answers `422` (`idempotency_key_reused`), and a repeat
+ * while the first request still runs answers `409` (`idempotency_key_in_use`). An operation that
+ * only reads takes none.
+ */
+model IdempotencyKeyHeader {
+  /** A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400` */
+  @header("Idempotency-Key")
+  idempotencyKey?: string;
+}
+
+/** The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read. */
+model Created<Resource> {
+  @statusCode statusCode: 201;
+
+  /** The address of the new resource: a `GET` of it reads what this answers */
+  @header("Location") location: string;
+
+  @body body: Resource;
+}
+
+/** The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+ * the Revision as its `ETag`. */
+model ETagged<Resource> {
+  /** The Revision of the state this answer shows, in double quotes (`"3"`): send it as `If-Match`
+   * to edit what you read */
+  @header("ETag") etag: string;
+
+  @body body: Resource;
+}
+
+/** The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
+ * where it is read in `Location` and its Revision in `ETag`. */
+model CreatedETagged<Resource> {
+  @statusCode statusCode: 201;
+
+  /** The address of the new resource: a `GET` of it reads what this answer shows */
+  @header("Location") location: string;
+
+  /** The Revision of the new resource, in double quotes */
+  @header("ETag") etag: string;
+
+  @body body: Resource;
+}
+
+/** The precondition of a write that names a Revision (ADR 0222, amending ADR 0119). */
+model IfMatch {
+  /** The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since */
+  @header("If-Match") ifMatch: string;
+}
+
+/** The body of an update (RFC 7396, JSON Merge Patch): a field it leaves out keeps its value and
+ * `null` clears it. */
+model MergePatchBody<Input> {
+  @header contentType: "application/merge-patch+json";
+  @body body: Input;
+}
+
+/**
  * Flat, token-scoped CRUD for the external (public) API. No parent nesting —
  * `/<segment>` and `/<segment>/{id}`. Every operation can be refused with 401
  * (bearer-token auth) and 403 (a token without the scope the operation declares,
  * ADR 0061), answered with the `Problem` default response. `ReadScope` gates list and get,
- * `WriteScope` create and update.
+ * `WriteScope` create and update. Every list reads by cursor (ADR 0222): it takes `CursorQuery` and
+ * answers `ListPage`, a named `CursorPage` of the resource.
  */
-interface ExternalCrudKept<
+interface ExternalListCreate<
   Resource extends {},
   CreateInput,
-  UpdateInput,
   ReadScope extends valueof ApiTokenScope,
   WriteScope extends valueof ApiTokenScope,
-  ListFilter extends {} = {}
+  ListFilter extends {} = {},
+  ListPage extends {} = CursorPage<Resource>,
+  CreateAnswer extends {} = Created<Resource>
 > {
-  /** List resources with pagination */
+  /** List resources, newest first, a page at a time (ADR 0222) */
+  @list
   @listsResource(Resource)
   @get
   @autoRoute
   @requiresScopes(#[ReadScope])
-  list(...ResourceCollectionParameters<Resource>, ...PageQuery, ...ListFilter):
-    | Page<Resource>
-    | Problem;
+  list(
+    ...ResourceCollectionParameters<Resource>,
+    ...CursorQuery,
+    ...ListFilter,
+  ): ListPage | Problem;
 
   /** Create a resource */
   @createsResource(Resource)
@@ -39,84 +106,75 @@ interface ExternalCrudKept<
   @autoRoute
   @requiresScopes(#[WriteScope])
   @effect(Effect.create)
-  create(...ResourceCollectionParameters<Resource>, @body body: CreateInput):
-    | {
-        @statusCode statusCode: 201;
-        @body body: Resource;
-      }
-    | Problem;
-
-  /** Get a resource by ID */
-  @readsResource(Resource)
-  @get
-  @autoRoute
-  @requiresScopes(#[ReadScope])
-  get(...ResourceParameters<Resource>): Resource | Problem;
-
-  /** Update a resource */
-  @updatesResource(Resource)
-  @put
-  @autoRoute
-  @requiresScopes(#[WriteScope])
-  @effect(Effect.change)
-  update(...ResourceParameters<Resource>, @body body: UpdateInput):
-    | Resource
-    | Problem;
+  create(
+    ...IdempotencyKeyHeader,
+    ...ResourceCollectionParameters<Resource>,
+    @body body: CreateInput,
+  ): CreateAnswer | Problem;
 }
 
-/** Flat external CRUD of a resource that is archived instead of deleted (ADR 0100).
- * Archiving and restoring need `WriteScope`; an update of an archived resource is refused with
- * 409 until it is unarchived. A `ListFilter` declares `archived` itself, as in
- * WorkspaceCrudArchivable. */
-interface ExternalCrudArchivable<
+/** The list, create, get and conditional update of a resource whose Revision is its `ETag` (ADR
+ * 0222): a read and every write that answers it carry the `ETag`, and its update is a merge `PATCH`
+ * conditional on `If-Match` (`428` without it, `412` when the resource has moved). */
+interface ExternalConditionalCrud<
   Resource extends {},
   CreateInput,
   UpdateInput,
   ReadScope extends valueof ApiTokenScope,
   WriteScope extends valueof ApiTokenScope,
-  ListFilter extends ArchivedFilter = ArchivedFilter
+  ListFilter extends {} = {},
+  ListPage extends {} = CursorPage<Resource>
 >
-  extends ExternalCrudKept<
+  extends ExternalListCreate<
       Resource,
       CreateInput,
-      UpdateInput,
       ReadScope,
       WriteScope,
-      ListFilter
+      ListFilter,
+      ListPage,
+      CreatedETagged<Resource>
     > {
-  /** Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it. */
-  @action("archive")
+  /** Get a resource by ID. The answer's `ETag` is its Revision */
+  @readsResource(Resource)
+  @get
   @autoRoute
-  @requiresScopes(#[WriteScope])
-  @effect(Effect.change)
-  archive(...ResourceParameters<Resource>): Resource | Problem;
+  @requiresScopes(#[ReadScope])
+  get(...ResourceParameters<Resource>): ETagged<Resource> | Problem;
 
-  /** Restore an archived resource */
-  @action("unarchive")
+  /** Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+   * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision */
+  @updatesResource(Resource)
+  @patch
   @autoRoute
   @requiresScopes(#[WriteScope])
   @effect(Effect.change)
-  unarchive(...ResourceParameters<Resource>): Resource | Problem;
+  update(
+    ...ResourceParameters<Resource>,
+    ...IfMatch,
+    ...MergePatchBody<UpdateInput>,
+  ): ETagged<Resource> | Problem;
 }
 
-/** Flat external CRUD with a delete, which needs `DeleteScope` (the write scope of most
- * resources; deleting a Contact erases it and needs contacts:erase). */
-interface ExternalCrud<
+/** Flat external CRUD of a resource whose Revision is its `ETag` (ADR 0222), with a delete that
+ * needs `DeleteScope`. */
+interface ExternalCrudConditional<
   Resource extends {},
   CreateInput,
   UpdateInput,
   ReadScope extends valueof ApiTokenScope,
   WriteScope extends valueof ApiTokenScope,
   DeleteScope extends valueof ApiTokenScope,
-  ListFilter extends {} = {}
+  ListFilter extends {} = {},
+  ListPage extends {} = CursorPage<Resource>
 >
-  extends ExternalCrudKept<
+  extends ExternalConditionalCrud<
       Resource,
       CreateInput,
       UpdateInput,
       ReadScope,
       WriteScope,
-      ListFilter
+      ListFilter,
+      ListPage
     > {
   /** Delete a resource */
   @deletesResource(Resource)
@@ -125,4 +183,44 @@ interface ExternalCrud<
   @requiresScopes(#[DeleteScope])
   @effect(Effect.remove)
   delete(...ResourceParameters<Resource>): NoContentResponse | Problem;
+}
+
+/** Flat external CRUD of a resource that has an `ETag` (ADR 0222) and is archived instead of
+ * deleted (ADR 0100): archiving and restoring need `WriteScope` and answer the new `ETag`; an
+ * update of an archived resource is refused with 409 until it is unarchived. */
+interface ExternalCrudArchivableConditional<
+  Resource extends {},
+  CreateInput,
+  UpdateInput,
+  ReadScope extends valueof ApiTokenScope,
+  WriteScope extends valueof ApiTokenScope,
+  ListFilter extends ArchivedFilter = ArchivedFilter,
+  ListPage extends {} = CursorPage<Resource>
+>
+  extends ExternalConditionalCrud<
+      Resource,
+      CreateInput,
+      UpdateInput,
+      ReadScope,
+      WriteScope,
+      ListFilter,
+      ListPage
+    > {
+  /** Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it. */
+  @action("archive")
+  @autoRoute
+  @requiresScopes(#[WriteScope])
+  @effect(Effect.change)
+  archive(...IdempotencyKeyHeader, ...ResourceParameters<Resource>):
+    | ETagged<Resource>
+    | Problem;
+
+  /** Restore an archived resource */
+  @action("unarchive")
+  @autoRoute
+  @requiresScopes(#[WriteScope])
+  @effect(Effect.change)
+  unarchive(...IdempotencyKeyHeader, ...ResourceParameters<Resource>):
+    | ETagged<Resource>
+    | Problem;
 }

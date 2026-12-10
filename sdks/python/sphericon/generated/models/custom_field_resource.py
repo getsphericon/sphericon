@@ -30,7 +30,7 @@ class CustomFieldResource(AdditionalDataHolder, BackedModel, Parsable):
     key: Optional[str] = None
     # Display name
     name: Optional[str] = None
-    # The revision of the state this answer shows (ADR 0119): an update names it
+    # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
     revision: Optional[int] = None
     # Value type: inferred from the first value, changed by an owner or admin
     type: Optional[CustomFieldType] = None

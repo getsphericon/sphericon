@@ -35,13 +35,13 @@ func TestExportContactsRowCarriesColumnsCustomFieldsAndTags(t *testing.T) {
 	alice := page.row(fixtures.ContactAliceID)
 	require.NotNil(t, alice)
 	assert.Equal(t, fixtures.ContactAliceEmail, alice["email"])
-	assert.Equal(t, "Alice", alice["first_name"])
+	assert.Equal(t, "Alice", alice["firstName"])
 	assert.Nil(t, alice["phone"])
 	assert.Equal(t, []any{"newsletter", "vip"}, alice["tags"])
-	assert.Equal(t, map[string]any{}, alice["custom_fields"])
+	assert.Equal(t, map[string]any{}, alice["customFields"])
 	liam := page.row(fixtures.ContactLiamID)
 	require.NotNil(t, liam)
-	assert.Equal(t, "pro", liam["custom_fields"].(map[string]any)["plan"])
+	assert.Equal(t, "pro", liam["customFields"].(map[string]any)["plan"])
 	assert.Equal(t, []any{}, liam["tags"])
 }
 
@@ -50,15 +50,15 @@ func TestExportContactsDeliversAContactAgainOnACustomFieldEdit(t *testing.T) {
 	c := exportContactsClient(t, env, fixtures.AcmeID)
 	before := readExportContacts(t, c, "", 0)
 
-	_, err := c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(t.Context(), t, int64(entityIDString(fixtures.ContactLiamID)))),
+	_, err := c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"team"`)}),
-	}, externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactLiamID)})
+	}, externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactLiamID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, int64(entityIDString(fixtures.ContactLiamID))))})
 	require.NoError(t, err)
 
 	after := readExportContacts(t, c, before.cursor, 0)
 	liam := after.row(fixtures.ContactLiamID)
 	require.NotNil(t, liam, "the edited Contact comes again from the cursor taken before")
-	assert.Equal(t, "team", liam["custom_fields"].(map[string]any)["plan"])
+	assert.Equal(t, "team", liam["customFields"].(map[string]any)["plan"])
 }
 
 func TestExportContactsDeliversAContactAgainOnATagChange(t *testing.T) {
@@ -67,7 +67,7 @@ func TestExportContactsDeliversAContactAgainOnATagChange(t *testing.T) {
 	c := exportContactsClient(t, env, fixtures.AcmeID)
 	before := readExportContacts(t, c, "", 0)
 
-	_, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "churn-risk"},
+	tag, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "churn-risk"},
 		externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactBobID)})
 	require.NoError(t, err)
 
@@ -76,7 +76,7 @@ func TestExportContactsDeliversAContactAgainOnATagChange(t *testing.T) {
 	require.NotNil(t, bob, "attaching a Tag re-delivers the Contact")
 	assert.Equal(t, []any{"churn-risk"}, bob["tags"])
 
-	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactBobID), Name: "churn-risk"})
+	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactBobID), TagId: tag.ID})
 	require.NoError(t, err)
 
 	detached := readExportContacts(t, c, attached.cursor, 0)

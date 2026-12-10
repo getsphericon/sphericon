@@ -115,6 +115,10 @@ await test('a raw @extension of a decorator key or additionalProperties is refus
   assert.equal(extension(program, 'Fixture.Contact.email', 'x-something-else'), true)
 })
 
+await test('every operation and parameter is described, and every request body and resource has an example', async () => {
+  await assertDiagnostics('documented.tsp')
+})
+
 await test('a description that names the code behind the contract is refused once, where it is written', async () => {
   await assertDiagnostics('descriptions.tsp')
 })
@@ -128,18 +132,22 @@ await test('@grantable lists every member with its @grantedWith, only in a @gran
   assert.equal(extension(program, 'Fixture.Every', 'x-grant-permissions'), undefined)
 })
 
-/**
- * The `additionalProperties` of a component schema of the fixture's emitted OpenAPI document (of
- * its one version, as /api is emitted from a versioned copy of every type).
- */
-async function emittedAdditionalProperties(program: Program): Promise<(name: string) => unknown> {
-  const schema = await emittedSchema(program)
-  return (name) => schema(name).additionalProperties
-}
+await test('@sunset dates a deprecated operation, and every deprecated operation carries one', async () => {
+  const program = await assertDiagnostics('sunset.tsp')
+  assert.deepEqual(extension(program, 'Fixture.retiring', 'x-sunset'), {
+    deprecated: '2027-01-15',
+    sunset: '2027-07-01',
+  })
+  assert.equal(extension(program, 'Fixture.current', 'x-sunset'), undefined)
+})
+
+await test('@sunset takes two days of the calendar, the sunset after the deprecation', async () => {
+  await assertDiagnostics('sunset-dates.tsp')
+})
 
 /** A component schema of the fixture's emitted OpenAPI document, of its one version. */
 async function emittedSchema(program: Program) {
-  const [record] = await getOpenAPI3(program)
+  const [record] = await getOpenAPI3(program, { 'openapi-versions': ['3.2.0'] })
   assert.ok(record, 'no service emitted')
   const document = record.versioned ? record.versions[0]?.document : record.document
   assert.ok(document, 'no document emitted')
@@ -157,12 +165,12 @@ await test('a response carries every property it has: optional and nullable is r
 
 await test('every model of a request body is closed at every depth, an @openMap left open', async () => {
   const program = await assertDiagnostics('bodies.tsp')
-  const additionalProperties = await emittedAdditionalProperties(program)
+  const schema = await emittedSchema(program)
   for (const name of ['Input', 'Content', 'Leaf', 'Group', 'Spread']) {
-    assert.equal(additionalProperties(name), false, `${name} is not closed`)
+    assert.equal(schema(name).additionalProperties, false, `${name} is not closed`)
   }
-  assert.deepEqual(additionalProperties('Properties'), {})
-  assert.equal(additionalProperties('Output'), undefined, 'a response model is closed')
+  assert.deepEqual(schema('Properties').additionalProperties, {})
+  assert.equal(schema('Output').additionalProperties, undefined, 'a response model is closed')
 })
 
 await test('@takesTheRead takes the read members an update does not declare, of any value, and stays closed', async () => {
@@ -210,4 +218,8 @@ await test('the console and contract use the same open figure names', () => {
     'utf8',
   )
   assert.equal(/open-name:\s*regex: '([^']+)'/.exec(rule)?.[1], openFigureName.source)
+})
+
+await test('a bound on a property that may be null is refused: it goes on a named type', async () => {
+  await assertDiagnostics('nullable-bounds.tsp')
 })

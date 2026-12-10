@@ -22,3 +22,16 @@ func TestGenerateSiteLinksBuildsALinkOfEachGetOperationUnderTheSurfacePrefix(t *
 	require.Regexp(t, `func UserGetMe\(\) applink\.Link \{\n\s+return applink\.NewEndpoint\(paths\.Site ?\+ ?"/me"\)\.Link\(\)`, out)
 	require.NotContains(t, out, "UserUpdateMe", "a link is followed with GET")
 }
+
+func TestGenerateAPILinksBuildsALinkOfEachGetOperationUnderTheAPIPrefix(t *testing.T) {
+	src, err := scopegen.APILinks.Generate([]byte(`{"paths":{
+	 "/contacts/{id}":{"get":{"operationId":"Contacts_get"},"delete":{"operationId":"Contacts_delete"}},
+	 "/auth/tokens/{id}":{"get":{"operationId":"Auth_tokensGet"}}}}`))
+	require.NoError(t, err)
+
+	out := string(src)
+	require.Contains(t, out, "package apilinks")
+	require.Regexp(t, `func ContactsGet\(id string\) applink\.Link \{\n\s+return applink\.NewEndpoint\(paths\.API ?\+ ?"/contacts/\{id\}"\)\.Link\(id\)`, out)
+	require.Regexp(t, `func AuthTokensGet\(id string\) applink\.Link`, out)
+	require.NotContains(t, out, "ContactsDelete", "a link is followed with GET")
+}

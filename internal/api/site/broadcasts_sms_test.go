@@ -181,7 +181,7 @@ func TestSiteSMSBroadcastIsRefusedWithoutAnSMSIntegration(t *testing.T) {
 	_, err := c.SiteSmsBroadcastsCreate(t.Context(), &siteapi.SiteCreateSmsBroadcastInput{Name: "Flash sale", Content: testhelper.SiteSMSContent("Hi")},
 		siteapi.SiteSmsBroadcastsCreateParams{WorkspaceId: fixtures.GlobexID})
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "no integration of this channel")
 }
 
@@ -209,8 +209,8 @@ func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testi
 		outboundmessage.BroadcastID(fixtures.BroadcastLacunaSmsStopID), outboundmessage.Destination("+14155550199"),
 	)).IDsX(ctx)
 	assert.Empty(t, messages, "a Test send leaves no Outbound message")
-	refused := testhelper.SiteRefusal(t, invalid, http.StatusUnprocessableEntity, "a number without its country code is refused")
-	assert.Equal(t, []string{"phone"}, slices.Collect(maps.Keys(refused.Errors.Or(nil))), "at the phone field")
+	refused := testhelper.SiteRefusal(t, invalid, http.StatusBadRequest, "a number without its country code is refused")
+	assert.Equal(t, []string{"/phone"}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))), "at the phone field")
 }
 
 // Twilio's refusal of a Test send is the author's to read: a typed number that reaches no handset
@@ -234,11 +234,11 @@ func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *tes
 	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: draft})
 
-	refused := testhelper.SiteRefusal(t, deadNumber, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, deadNumber, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "not a valid mobile number (error 21614)")
 	suppressed := env.DB.Suppression.Query().Where(entsuppression.Destination("+14155550199")).ExistX(ctx)
 	assert.False(t, suppressed, "a typed number is not suppressed")
-	testhelper.SiteRefusal(t, refusedAccount, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, refusedAccount, http.StatusBadRequest)
 	assert.NoError(t, scheduled, "the Integration is not held by a Test send")
 }
 
@@ -258,10 +258,10 @@ func TestSiteSMSBroadcastSaveRefusesATextOverTheLengthLimit(t *testing.T) {
 	_, fits := c.SiteSmsBroadcastsUpdate(ctx, text(strings.Repeat("я", 700)), draft)
 	_, edited := c.SiteSmsBroadcastsUpdate(ctx, text(strings.Repeat("я", 701)), draft)
 
-	refused := testhelper.SiteRefusal(t, created, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, created, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "1601 characters in GSM-7")
 	require.NoError(t, fits, "700 UCS-2 characters, eleven segments, go")
-	testhelper.SiteRefusal(t, edited, http.StatusUnprocessableEntity, "701 UCS-2 characters are too long")
+	testhelper.SiteRefusal(t, edited, http.StatusBadRequest, "701 UCS-2 characters are too long")
 }
 
 // The length limit counts each link of a tracked text as the Workspace's short link (ADR 0083), the
@@ -290,7 +290,7 @@ func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 	assert.Equal(t, siteapi.SiteSmsLengthLimit{Gsm7: 1600, Ucs2: 700}, acme.SmsMaxLength, "Twilio's limit, for the counter")
 	assert.Greater(t, linkLength, 22, "longer than https://x/c/ and a token of ten")
 	assert.True(t, b.Content.LinkTracking, "tracking is on by default")
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "1622 characters in GSM-7", "as written")
 }
 
@@ -305,7 +305,7 @@ func TestSiteSMSBroadcastScheduleRefusesABlankText(t *testing.T) {
 	}
 
 	blank := schedule(fixtures.BroadcastSmsBlankDraftID)
-	testhelper.SiteRefusal(t, blank, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, blank, http.StatusBadRequest)
 	written := schedule(fixtures.BroadcastSmsDraftID)
 	assert.NoError(t, written)
 }

@@ -6,7 +6,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+      # A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which `GET /broadcasts/{id}` answers.
       class BroadcastSummary
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -33,7 +33,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel's
+        # The Channel the broadcast sends on, fixed when it was created
         def channel
           @backing_store.get("channel")
         end
@@ -188,18 +188,18 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "archivedAt" => ->(n) { @backing_store.set("archivedAt", n.get_string_value) },
+            "archivedAt" => ->(n) { @backing_store.set("archivedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::BroadcastChannel)) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
-            "failedAt" => ->(n) { @backing_store.set("failedAt", n.get_string_value) },
+            "failedAt" => ->(n) { @backing_store.set("failedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "holdReason" => ->(n) { @backing_store.set("holdReason", n.get_enum_value(Sphericon::Generated::Models::HoldReason)) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "recipients" => ->(n) { @backing_store.set("recipients", n.get_number_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "scheduledAt" => ->(n) { @backing_store.set("scheduledAt", n.get_string_value) },
-            "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_string_value) },
-            "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_string_value) },
+            "scheduledAt" => ->(n) { @backing_store.set("scheduledAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
+            "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "stats" => ->(n) { @backing_store.set("stats", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastFigures.create_from_discriminator_value(pn) })) },
             "status" => ->(n) { @backing_store.set("status", n.get_enum_value(Sphericon::Generated::Models::BroadcastStatus)) },
             "unsent" => ->(n) { @backing_store.set("unsent", n.get_number_value) },
@@ -213,18 +213,18 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("archivedAt", @backing_store.get("archivedAt"))
+          writer.write_object_value("archivedAt", @backing_store.get("archivedAt"))
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
-          writer.write_string_value("failedAt", @backing_store.get("failedAt"))
+          writer.write_object_value("failedAt", @backing_store.get("failedAt"))
           writer.write_enum_value("holdReason", @backing_store.get("holdReason"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_number_value("recipients", @backing_store.get("recipients"))
           writer.write_number_value("revision", @backing_store.get("revision"))
-          writer.write_string_value("scheduledAt", @backing_store.get("scheduledAt"))
-          writer.write_string_value("segmentId", @backing_store.get("segmentId"))
-          writer.write_string_value("sentAt", @backing_store.get("sentAt"))
+          writer.write_object_value("scheduledAt", @backing_store.get("scheduledAt"))
+          writer.write_object_value("segmentId", @backing_store.get("segmentId"))
+          writer.write_object_value("sentAt", @backing_store.get("sentAt"))
           writer.write_object_value("stats", @backing_store.get("stats"))
           writer.write_enum_value("status", @backing_store.get("status"))
           writer.write_number_value("unsent", @backing_store.get("unsent"))

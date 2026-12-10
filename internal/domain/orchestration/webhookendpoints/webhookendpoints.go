@@ -13,7 +13,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -26,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
@@ -126,8 +126,8 @@ func (m *Module) RegenerateSecret(ctx context.Context, s *ent.Scoped, id int64) 
 	return m.open(ctx, s, e)
 }
 
-// TestSend delivers a sample event of the given type to the endpoint, signed as a real
-// delivery, and returns what the receiver answered. It is synchronous, works on a
+// TestSend delivers a sample event of the given type to the endpoint, shaped and signed as a real
+// delivery of that type (events.SampleWebhook), and returns what the receiver answered. It is synchronous, works on a
 // disabled endpoint and never touches the failure state. Its delivery is also
 // recorded as an explicit Audit entry (webhook_endpoint.test).
 func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventType string) (TestResult, error) {
@@ -140,18 +140,15 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventTyp
 		return TestResult{}, err
 	}
 	deliveryID := "evt_test_" + strings.ToLower(rand.Text())
-	body, err := json.Marshal(map[string]any{
-		"id":          deliveryID,
-		"type":        eventType,
-		"occurredAt":  m.now().UTC(),
-		"workspaceId": s.WorkspaceID(),
-		"subject":     "Sphericon test event",
-		"data":        map[string]any{"test": true},
-	})
+	sample, err := events.SampleWebhook(s.WorkspaceID(), deliveryID, eventType, m.now().UTC())
 	if err != nil {
 		return TestResult{}, err
 	}
-	res, err := m.send(ctx, e.WebhookEndpoint.URL, e.Secret, eventType, deliveryID, body)
+	body, err := sample.Body(ctx)
+	if err != nil {
+		return TestResult{}, err
+	}
+	res, err := m.send(ctx, e.WebhookEndpoint.URL, e.Secret, deliveryID, body)
 	if err != nil && res.Kind == "" {
 		return TestResult{}, err
 	}
@@ -176,9 +173,9 @@ func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, id int64, deliv
 	return create.Exec(ctx)
 }
 
-func (m *Module) send(ctx context.Context, destination, secret, eventType, deliveryID string, body []byte) (TestResult, error) {
+func (m *Module) send(ctx context.Context, destination, secret, deliveryID string, body []byte) (TestResult, error) {
 	rec := &statusRecorder{Doer: m.client}
-	err := webhook.Send(ctx, rec, destination, secret, eventType, deliveryID, body, m.now())
+	err := webhook.Send(ctx, rec, destination, secret, deliveryID, body, m.now())
 	if err == nil {
 		return TestResult{Delivered: true, Status: rec.status}, nil
 	}
@@ -363,15 +360,39 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (Endpoint, er
 
 // List returns one page of the Workspace's endpoints, ascending by id.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[Endpoint], error) {
-	q := s.WebhookEndpoint().Query().WithHealth()
-	if search != "" {
-		q.Where(webhookendpoint.URLContainsFold(search))
-	}
-	page, err := pagination.List(ctx, p, q.Order(ent.Asc(webhookendpoint.FieldID)))
+	page, err := pagination.List(ctx, p, listQuery(s, search).Order(ent.Asc(webhookendpoint.FieldID)))
 	if err != nil {
 		return pagination.Page[Endpoint]{}, err
 	}
 	return page.MapErr(func(e *ent.WebhookEndpoint) (Endpoint, error) { return m.open(ctx, s, e) })
+}
+
+// Page returns one page of the Workspace's endpoints read by cursor (ADR 0222), newest first with
+// the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[Endpoint], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return pagination.NewestPage[Endpoint]{}, err
+	}
+	rows, err := listQuery(s, search).
+		Where(predicate.WebhookEndpoint(after.Before())).
+		Order(webhookendpoint.OrderOption(pagination.NewestFirst)).
+		Limit(limit + 1).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[Endpoint]{}, err
+	}
+	return pagination.NewestPageOf(rows, limit, func(r *ent.WebhookEndpoint) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }).
+		MapErr(func(e *ent.WebhookEndpoint) (Endpoint, error) { return m.open(ctx, s, e) })
+}
+
+// listQuery is the endpoints a search lets through, with their health.
+func listQuery(s *ent.Scoped, search string) *ent.WebhookEndpointQuery {
+	q := s.WebhookEndpoint().Query().WithHealth()
+	if search != "" {
+		q.Where(webhookendpoint.URLContainsFold(search))
+	}
+	return q
 }
 
 // generateSecret returns a Standard Webhooks signing secret: the "whsec_" prefix

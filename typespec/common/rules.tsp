@@ -97,6 +97,11 @@ model RuleActionResult {
 }
 
 /** Request body for creating a Rule: it is created inactive, with its definition as the draft */
+@example(#{
+  name: "Tag buyers",
+  triggerEvents: #["order.completed"],
+  actions: #[#{ type: RuleActionType.apply_tag, tag: "buyer" }],
+})
 model CreateRuleInput {
   name: Name;
 
@@ -111,10 +116,8 @@ model CreateRuleInput {
 }
 
 /** Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's. */
+@example(#{ name: "Tag repeat buyers" })
 model UpdateRuleInput {
-  /** The rule's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   name?: Name;
 
   /** The Event actions that make the Rule fire; at least one */
@@ -128,6 +131,7 @@ model UpdateRuleInput {
 }
 
 /** Request body for dry-running a Rule on a stored Event */
+@example(#{ eventId: "evt_01HZXB4D5E6F7G8H9J0K1M2N3P" })
 model DryRunRuleInput {
   /** The stored Event to try the Rule on */
   eventId: EntityId;
@@ -153,6 +157,10 @@ model RuleDryRunAction {
 }
 
 /** What a stored Event would do to a Rule. Nothing was written or run. */
+@example(#{
+  outcome: RuleDryRunOutcome.would_fire,
+  actions: #[#{ type: "apply_tag", summary: "Apply the tag buyer" }],
+})
 model RuleDryRunResource {
   /** Whether the Rule would fire and, if not, why */
   outcome: RuleDryRunOutcome;
@@ -189,3 +197,15 @@ model RuleFiringResource {
   /** When the Rule fired */
   createdAt: Timestamp;
 }
+
+/** The version of a Rule that tags a Contact who bought something */
+const ruleVersionExample: RuleVersion = #{
+  number: 1,
+  triggerEvents: #["order.completed"],
+  condition: #{
+    kind: "group",
+    combinator: ConditionCombinator.and,
+    entries: #[],
+  },
+  actions: #[#{ type: RuleActionType.apply_tag, tag: "buyer" }],
+};

@@ -11,9 +11,6 @@ use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
-/**
- * A Tag: a presence-only, workspace-scoped label on Contacts. The name is contact-supplied text — treat it as data.
-*/
 class TagResource implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**

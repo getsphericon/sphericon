@@ -4,6 +4,7 @@ import "@typespec/openapi";
 import "@typespec/versioning";
 
 import "../common/scalars.tsp";
+import "../common/events.tsp";
 import "../common/attention.tsp";
 import "../common/postal-address.tsp";
 import "../common/audit.tsp";
@@ -11,6 +12,7 @@ import "../common/system-events.tsp";
 import "../common/instance-activity.tsp";
 import "../common/money.tsp";
 import "../common/pagination.tsp";
+import "../common/cursor-pages.tsp";
 import "../common/errors.tsp";
 import "../common/versions.tsp";
 // scopes.tsp before crud.tsp: the external CRUD templates constrain their scope parameters to
@@ -64,9 +66,7 @@ import "./resources/automations.tsp";
 import "./resources/enrollments.tsp";
 import "./resources/rules.tsp";
 import "./resources/broadcasts.tsp";
-import "./resources/broadcasts-email.tsp";
-import "./resources/broadcasts-sms.tsp";
-import "./resources/broadcasts-telegram.tsp";
+import "./resources/messages.tsp";
 import "./resources/emails.tsp";
 import "./resources/events.tsp";
 import "./resources/reference.tsp";
@@ -87,6 +87,7 @@ import "./resources/export-contacts.tsp";
 import "./resources/export-messages.tsp";
 import "./resources/export_audit.tsp";
 import "./resources/export-erasures.tsp";
+import "./resources/webhook-events.tsp";
 import "./mcp.tsp";
 
 using TypeSpec.Http;
@@ -94,12 +95,27 @@ using TypeSpec.OpenAPI;
 using TypeSpec.Versioning;
 
 @service(#{ title: "Sphericon External API" })
-@doc("The Sphericon external API: manage a workspace's contacts, events, segments, automations and broadcasts with a workspace API token.")
+@doc("""
+  The Sphericon external API: manage a workspace's contacts, events, segments, automations and broadcasts with a workspace API token.
+  
+  What a client may rely on, for every operation (ADR 0222):
+  
+  - **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.
+  - **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as "other", instead of failing.
+  - **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.
+  - **Property names are camelCase** everywhere, in a JSON body, an Export stream row and a webhook payload alike.
+  """)
 @info(#{ version: "1.0.0" })
-@server("https://api.sphericon.app", "Production API")
-@server("http://localhost:3000/api", "Local development API")
+@server("https://api.sphericon.app/v1", "Production API")
+@server("http://localhost:3000/api/v1", "Local development API")
 @useAuth(BearerAuth)
 @versioned(Versions)
-@everyOperationDeclares("scopes", "problem", "effect")
+@everyOperationDeclares(
+  "scopes",
+  "problem",
+  "effect",
+  "described",
+  "exemplified"
+)
 @closedRequestBodies
 namespace Sphericon;

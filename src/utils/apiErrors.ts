@@ -28,6 +28,13 @@ function isProblem(error: unknown, status: number, code: ProblemCode) {
   return problem?.status === status && problem.code === code
 }
 
+// A 400 problem with code invalid_reference: a reference the request carries does not stand (a
+// mailed link that is forged, expired or spent, a pending sign-up that is gone), unlike an input a
+// rule refused, which is a 400 with another code and its fields in `errors` (ADR 0222).
+export function isInvalidReferenceError(error: unknown) {
+  return isProblem(error, 400, ProblemCode.INVALID_REFERENCE)
+}
+
 // A 403 problem with code second_factor_required: the Workspace requires a Second
 // factor and the User's grace is over (ADR 0020). Any request to that Workspace
 // answers it until the User enrolls one.
@@ -106,22 +113,47 @@ export function getUsedBy(error: unknown) {
   return problem.usedBy
 }
 
-// The Workspaces a refused User deletion named (the `workspaces` member of its 422, ADR 0050):
+// The Workspaces a refused User deletion named (the `workspaces` member of its 400, ADR 0050):
 // the ones the User is the only Owner of. Undefined when the error is not such a refusal.
 export function getSoleOwnedWorkspaces(error: unknown) {
   const problem = asProblem(error)
-  if (problem?.status !== 422 || !problem.workspaces?.length) {
+  if (problem?.status !== 400 || !problem.workspaces?.length) {
     return undefined
   }
   return problem.workspaces
 }
 
-// Every message a problem lists, by field (its `errors` member); undefined when it lists none. A
-// 422 lists the inputs a rule refused, a 409 the field whose value the subject's state refuses (a
-// taken key, ADR 0106). The keys are the paths as the server writes them, an index in brackets
-// (`entries[1].name`, ADR 0206): a TanStack form names its fields the same way (ADR 0205).
+// Every message a problem lists, by field (its `errors` member, a list of `{ pointer, code,
+// detail }`, ADR 0222); undefined when it lists none. A 400 lists the inputs a rule refused, a 409
+// the field whose value the subject's state refuses (a taken key, ADR 0106). The keys are the
+// field's name as a TanStack form writes it, an index in brackets (`entries[1].name`, ADR 0205): the
+// server's JSON Pointer (`/entries/1/name`) read back.
 export function getProblemFieldErrors(error: unknown) {
-  return asProblem(error)?.errors
+  const listed = asProblem(error)?.errors
+  if (listed === undefined || listed.length === 0) {
+    return undefined
+  }
+  const byField: Record<string, string[]> = {}
+  for (const { pointer, detail } of listed) {
+    const name = fieldNameOf(pointer)
+    byField[name] = [...(byField[name] ?? []), detail]
+  }
+  return byField
+}
+
+// The form's name of the field a JSON Pointer (RFC 6901) points at: `/entries/1/name` is
+// `entries[1].name`. An all-digit segment is an array index; the body itself ('') has no field.
+export function fieldNameOf(pointer: string) {
+  let name = ''
+  for (const raw of pointer.split('/').slice(1)) {
+    const segment = raw.replaceAll('~1', '/').replaceAll('~0', '~')
+    if (/^\d+$/.test(segment)) {
+      name += `[${segment}]`
+    } else {
+      name += name === '' ? segment : `.${segment}`
+    }
+  }
+  return name
 }
 
 // A 409 problem with code postal_address_required: marketing email was not armed because the

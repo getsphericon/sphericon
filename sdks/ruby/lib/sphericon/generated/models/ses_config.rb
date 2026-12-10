@@ -115,12 +115,12 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "accessKeyIdLast4" => ->(n) { @backing_store.set("accessKeyIdLast4", n.get_string_value) },
-            "configurationSet" => ->(n) { @backing_store.set("configurationSet", n.get_string_value) },
+            "accessKeyIdLast4" => ->(n) { @backing_store.set("accessKeyIdLast4", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigAccessKeyIdLast4.create_from_discriminator_value(pn) })) },
+            "configurationSet" => ->(n) { @backing_store.set("configurationSet", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigurationSetName.create_from_discriminator_value(pn) })) },
             "configurationSetMissing" => ->(n) { @backing_store.set("configurationSetMissing", n.get_boolean_value) },
-            "endpoint" => ->(n) { @backing_store.set("endpoint", n.get_string_value) },
+            "endpoint" => ->(n) { @backing_store.set("endpoint", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigEndpoint.create_from_discriminator_value(pn) })) },
             "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
-            "fromName" => ->(n) { @backing_store.set("fromName", n.get_string_value) },
+            "fromName" => ->(n) { @backing_store.set("fromName", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigFromName.create_from_discriminator_value(pn) })) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SesConfigKind)) },
             "region" => ->(n) { @backing_store.set("region", n.get_string_value) }
           }
@@ -132,12 +132,12 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("accessKeyIdLast4", @backing_store.get("accessKeyIdLast4"))
-          writer.write_string_value("configurationSet", @backing_store.get("configurationSet"))
+          writer.write_object_value("accessKeyIdLast4", @backing_store.get("accessKeyIdLast4"))
+          writer.write_object_value("configurationSet", @backing_store.get("configurationSet"))
           writer.write_boolean_value("configurationSetMissing", @backing_store.get("configurationSetMissing"))
-          writer.write_string_value("endpoint", @backing_store.get("endpoint"))
+          writer.write_object_value("endpoint", @backing_store.get("endpoint"))
           writer.write_string_value("from", @backing_store.get("from"))
-          writer.write_string_value("fromName", @backing_store.get("fromName"))
+          writer.write_object_value("fromName", @backing_store.get("fromName"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_string_value("region", @backing_store.get("region"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

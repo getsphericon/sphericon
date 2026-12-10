@@ -17,7 +17,7 @@ module Sphericon
           end
 
           # Gets an item from the Sphericon::Generated.auth.tokens.item collection
-          # @param id Unique identifier of the item
+          # @param id The id of the API token
           # @return a tokens_item_request_builder
           def by_id(id)
             raise StandardError, "id cannot be null" if id.nil?
@@ -32,18 +32,20 @@ module Sphericon
           # @param request_adapter The request adapter to use to execute the requests.
           # @return a void
           def initialize(path_parameters, request_adapter)
-            super(path_parameters, request_adapter, "{+baseurl}/auth/tokens")
+            super(path_parameters, request_adapter, "{+baseurl}/auth/tokens{?cursor,limit}")
           end
 
+          # List the Workspace's API tokens, newest first, a page at a time
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-          # @return a Fiber of api_token_list_response
+          # @return a Fiber of api_token_list
           def get(request_configuration = nil)
             request_info = to_get_request_information(request_configuration)
             error_mapping = {}
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-            @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ApiTokenListResponse.create_from_discriminator_value(pn) }, error_mapping)
+            @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ApiTokenList.create_from_discriminator_value(pn) }, error_mapping)
           end
 
+          # Create an API token for the Workspace; its secret is shown once, in this answer
           # @param body The request body
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of create_api_token_response
@@ -56,12 +58,14 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::CreateApiTokenResponse.create_from_discriminator_value(pn) }, error_mapping)
           end
 
+          # List the Workspace's API tokens, newest first, a page at a time
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_get_request_information(request_configuration = nil)
             request_info = MicrosoftKiotaAbstractions::RequestInformation.new
             unless request_configuration.nil?
               request_info.add_headers_from_raw_object(request_configuration.headers)
+              request_info.set_query_string_parameters_from_raw_object(request_configuration.query_parameters)
               request_info.add_request_options(request_configuration.options)
             end
             request_info.url_template = @url_template
@@ -71,6 +75,7 @@ module Sphericon
             request_info
           end
 
+          # Create an API token for the Workspace; its secret is shown once, in this answer
           # @param body The request body
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
@@ -97,6 +102,15 @@ module Sphericon
             raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
             TokensRequestBuilder.new(raw_url, @request_adapter)
+          end
+
+          # List the Workspace's API tokens, newest first, a page at a time
+          class TokensRequestBuilderGetQueryParameters
+            # The `nextCursor` of the page before, opaque; absent for the first page
+            attr_accessor :cursor
+
+            # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+            attr_accessor :limit
           end
         end
       end

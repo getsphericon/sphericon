@@ -59,7 +59,7 @@ public class CreateAutomationInput implements BackedModel, Parsable {
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(EventMatcherInput::createFromDiscriminatorValue)); });
-        deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(CreateAutomationInputGoalEvent::createFromDiscriminatorValue)); });
+        deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(EventMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPathInput::createFromDiscriminatorValue)); });
         deserializerMap.put("trigger", (n) -> { this.setTrigger(n.getObjectValue(AutomationTriggerInput::createFromDiscriminatorValue)); });
@@ -67,10 +67,10 @@ public class CreateAutomationInput implements BackedModel, Parsable {
     }
     /**
      * Gets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
-     * @return a {@link CreateAutomationInputGoalEvent}
+     * @return a {@link EventMatcherInput}
      */
     @jakarta.annotation.Nullable
-    public CreateAutomationInputGoalEvent getGoalEvent() {
+    public EventMatcherInput getGoalEvent() {
         return this.backingStore.get("goalEvent");
     }
     /**
@@ -128,7 +128,7 @@ public class CreateAutomationInput implements BackedModel, Parsable {
      * Sets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
      * @param value Value to set for the goalEvent property.
      */
-    public void setGoalEvent(@jakarta.annotation.Nullable final CreateAutomationInputGoalEvent value) {
+    public void setGoalEvent(@jakarta.annotation.Nullable final EventMatcherInput value) {
         this.backingStore.set("goalEvent", value);
     }
     /**

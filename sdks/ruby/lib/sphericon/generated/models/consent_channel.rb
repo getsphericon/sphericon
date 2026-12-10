@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # A Channel a destination can opt out on or confirm on
+      # The Channel the confirmation is on
       ConsentChannel = {
         Email: "email",
         Telegram: "telegram",

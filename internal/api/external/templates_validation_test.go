@@ -14,8 +14,8 @@ func TestExternalTemplatesMapABlankNameTo422(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 
-	_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: ""})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: ""}, externalapi.TemplatesCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestExternalTemplatesUpdateMapsABlankNameTo422(t *testing.T) {
@@ -23,7 +23,7 @@ func TestExternalTemplatesUpdateMapsABlankNameTo422(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 	tmpl := variablesTemplate(env.DB)
 
-	_, err := c.TemplatesUpdate(t.Context(), &externalapi.UpdateTemplateInput{Revision: externalapi.Revision(tmpl.Revision), Name: externalapi.NewOptName("")},
-		externalapi.TemplatesUpdateParams{ID: templateID(tmpl)})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err := c.TemplatesUpdate(t.Context(), &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("")},
+		externalapi.TemplatesUpdateParams{ID: templateID(tmpl), IfMatch: testhelper.ETag(tmpl.Revision)})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }

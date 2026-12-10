@@ -93,6 +93,8 @@ func (AutomationSkippedEntry) Edges() []ent.Edge {
 
 func (AutomationSkippedEntry) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the external skipped entry list (ADR 0222): the keyset page newest first over (created_at, id) inside one Automation, which costs the same on every page.
+		index.Fields("workspace_id", "automation_id", "created_at", "id"),
 		// One skipped entry per Automation and Event, and per Automation and Firing.
 		index.Fields("workspace_id", "automation_id", "source_id").
 			Unique().

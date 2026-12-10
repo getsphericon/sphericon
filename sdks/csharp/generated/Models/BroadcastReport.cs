@@ -23,11 +23,21 @@ namespace Sphericon.Generated.Models
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none</summary>
-        public int? BouncedCount
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount? BouncedCount
         {
-            get { return BackingStore?.Get<int?>("bouncedCount"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount?>("bouncedCount"); }
             set { BackingStore?.Set("bouncedCount", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount BouncedCount
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount>("bouncedCount"); }
+            set { BackingStore?.Set("bouncedCount", value); }
+        }
+#endif
         /// <summary>Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.</summary>
         public int? CancelledCount
         {
@@ -35,11 +45,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("cancelledCount", value); }
         }
         /// <summary>Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email.</summary>
-        public int? CapturedCount
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount? CapturedCount
         {
-            get { return BackingStore?.Get<int?>("capturedCount"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount?>("capturedCount"); }
             set { BackingStore?.Set("capturedCount", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount CapturedCount
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount>("capturedCount"); }
+            set { BackingStore?.Set("capturedCount", value); }
+        }
+#endif
         /// <summary>Tracked messages that were clicked</summary>
         public int? ClickedCount
         {
@@ -53,17 +73,37 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("clickRate", value); }
         }
         /// <summary>Messages a recipient complained about, read from the delivery result stamped on each message; null on a Channel whose provider reports none</summary>
-        public int? ComplainedCount
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount? ComplainedCount
         {
-            get { return BackingStore?.Get<int?>("complainedCount"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount?>("complainedCount"); }
             set { BackingStore?.Set("complainedCount", value); }
         }
-        /// <summary>Messages the provider reported delivered, read from the delivery result stamped on each message; null on a Channel whose provider reports none</summary>
-        public int? DeliveredCount
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount ComplainedCount
         {
-            get { return BackingStore?.Get<int?>("deliveredCount"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount>("complainedCount"); }
+            set { BackingStore?.Set("complainedCount", value); }
+        }
+#endif
+        /// <summary>Messages the provider reported delivered, read from the delivery result stamped on each message; null on a Channel whose provider reports none</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount? DeliveredCount
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount?>("deliveredCount"); }
             set { BackingStore?.Set("deliveredCount", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount DeliveredCount
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount>("deliveredCount"); }
+            set { BackingStore?.Set("deliveredCount", value); }
+        }
+#endif
         /// <summary>Messages that failed to send</summary>
         public int? FailedCount
         {
@@ -79,16 +119,16 @@ namespace Sphericon.Generated.Models
         /// <summary>Distinct tracked messages opened by a machine; null only on a Channel that does not report opens</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.BroadcastReport_machineOpenedCount? MachineOpenedCount
+        public global::Sphericon.Generated.Models.OpenCount? MachineOpenedCount
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_machineOpenedCount?>("machineOpenedCount"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OpenCount?>("machineOpenedCount"); }
             set { BackingStore?.Set("machineOpenedCount", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.BroadcastReport_machineOpenedCount MachineOpenedCount
+        public global::Sphericon.Generated.Models.OpenCount MachineOpenedCount
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_machineOpenedCount>("machineOpenedCount"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OpenCount>("machineOpenedCount"); }
             set { BackingStore?.Set("machineOpenedCount", value); }
         }
 #endif
@@ -111,32 +151,32 @@ namespace Sphericon.Generated.Models
         /// <summary>Tracked messages that were opened; null on a Channel that cannot tell</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.BroadcastReport_openedCount? OpenedCount
+        public global::Sphericon.Generated.Models.OpenCount? OpenedCount
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_openedCount?>("openedCount"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OpenCount?>("openedCount"); }
             set { BackingStore?.Set("openedCount", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.BroadcastReport_openedCount OpenedCount
+        public global::Sphericon.Generated.Models.OpenCount OpenedCount
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_openedCount>("openedCount"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OpenCount>("openedCount"); }
             set { BackingStore?.Set("openedCount", value); }
         }
 #endif
         /// <summary>Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.BroadcastReport_openRate? OpenRate
+        public global::Sphericon.Generated.Models.OpenRate? OpenRate
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_openRate?>("openRate"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OpenRate?>("openRate"); }
             set { BackingStore?.Set("openRate", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.BroadcastReport_openRate OpenRate
+        public global::Sphericon.Generated.Models.OpenRate OpenRate
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_openRate>("openRate"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OpenRate>("openRate"); }
             set { BackingStore?.Set("openRate", value); }
         }
 #endif
@@ -191,11 +231,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("sentCount", value); }
         }
         /// <summary>Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window</summary>
-        public int? SingleZoneCount
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount? SingleZoneCount
         {
-            get { return BackingStore?.Get<int?>("singleZoneCount"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount?>("singleZoneCount"); }
             set { BackingStore?.Set("singleZoneCount", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount SingleZoneCount
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount>("singleZoneCount"); }
+            set { BackingStore?.Set("singleZoneCount", value); }
+        }
+#endif
         /// <summary>The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -225,11 +275,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("status", value); }
         }
         /// <summary>Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none</summary>
-        public int? UndeliveredCount
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount? UndeliveredCount
         {
-            get { return BackingStore?.Get<int?>("undeliveredCount"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount?>("undeliveredCount"); }
             set { BackingStore?.Set("undeliveredCount", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount UndeliveredCount
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount>("undeliveredCount"); }
+            set { BackingStore?.Set("undeliveredCount", value); }
+        }
+#endif
         /// <summary>Recipients that unsubscribed via this broadcast</summary>
         public int? UnsubscribedCount
         {
@@ -284,29 +344,29 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "bouncedCount", n => { BouncedCount = n.GetIntValue(); } },
+                { "bouncedCount", n => { BouncedCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount.CreateFromDiscriminatorValue); } },
                 { "cancelledCount", n => { CancelledCount = n.GetIntValue(); } },
-                { "capturedCount", n => { CapturedCount = n.GetIntValue(); } },
+                { "capturedCount", n => { CapturedCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount.CreateFromDiscriminatorValue); } },
                 { "clickRate", n => { ClickRate = n.GetFloatValue(); } },
                 { "clickedCount", n => { ClickedCount = n.GetIntValue(); } },
-                { "complainedCount", n => { ComplainedCount = n.GetIntValue(); } },
-                { "deliveredCount", n => { DeliveredCount = n.GetIntValue(); } },
+                { "complainedCount", n => { ComplainedCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount.CreateFromDiscriminatorValue); } },
+                { "deliveredCount", n => { DeliveredCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount.CreateFromDiscriminatorValue); } },
                 { "failedCount", n => { FailedCount = n.GetIntValue(); } },
                 { "holdReason", n => { HoldReason = n.GetEnumValue<global::Sphericon.Generated.Models.HoldReason>(); } },
-                { "machineOpenedCount", n => { MachineOpenedCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport_machineOpenedCount>(global::Sphericon.Generated.Models.BroadcastReport_machineOpenedCount.CreateFromDiscriminatorValue); } },
+                { "machineOpenedCount", n => { MachineOpenedCount = n.GetObjectValue<global::Sphericon.Generated.Models.OpenCount>(global::Sphericon.Generated.Models.OpenCount.CreateFromDiscriminatorValue); } },
                 { "mailboxProviders", n => { MailboxProviders = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.MailboxProviderFigures>(global::Sphericon.Generated.Models.MailboxProviderFigures.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "openRate", n => { OpenRate = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport_openRate>(global::Sphericon.Generated.Models.BroadcastReport_openRate.CreateFromDiscriminatorValue); } },
-                { "openedCount", n => { OpenedCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport_openedCount>(global::Sphericon.Generated.Models.BroadcastReport_openedCount.CreateFromDiscriminatorValue); } },
+                { "openRate", n => { OpenRate = n.GetObjectValue<global::Sphericon.Generated.Models.OpenRate>(global::Sphericon.Generated.Models.OpenRate.CreateFromDiscriminatorValue); } },
+                { "openedCount", n => { OpenedCount = n.GetObjectValue<global::Sphericon.Generated.Models.OpenCount>(global::Sphericon.Generated.Models.OpenCount.CreateFromDiscriminatorValue); } },
                 { "pendingCount", n => { PendingCount = n.GetIntValue(); } },
                 { "recipientsTotal", n => { RecipientsTotal = n.GetIntValue(); } },
                 { "revenue", n => { Revenue = n.GetObjectValue<global::Sphericon.Generated.Models.MessageRevenue>(global::Sphericon.Generated.Models.MessageRevenue.CreateFromDiscriminatorValue); } },
                 { "revenuePerRecipient", n => { RevenuePerRecipient = n.GetObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient>(global::Sphericon.Generated.Models.RevenuePerRecipient.CreateFromDiscriminatorValue); } },
                 { "sentCount", n => { SentCount = n.GetIntValue(); } },
-                { "singleZoneCount", n => { SingleZoneCount = n.GetIntValue(); } },
+                { "singleZoneCount", n => { SingleZoneCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount.CreateFromDiscriminatorValue); } },
                 { "skippedByReason", n => { SkippedByReason = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>(global::Sphericon.Generated.Models.SkippedReasonCount.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "skippedCount", n => { SkippedCount = n.GetIntValue(); } },
                 { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastStatus>(); } },
-                { "undeliveredCount", n => { UndeliveredCount = n.GetIntValue(); } },
+                { "undeliveredCount", n => { UndeliveredCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount.CreateFromDiscriminatorValue); } },
                 { "unsubscribedCount", n => { UnsubscribedCount = n.GetIntValue(); } },
                 { "untrackedCount", n => { UntrackedCount = n.GetIntValue(); } },
                 { "waitingByCause", n => { WaitingByCause = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.DeferralCauseCount>(global::Sphericon.Generated.Models.DeferralCauseCount.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -319,33 +379,531 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("bouncedCount", BouncedCount);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount>("bouncedCount", BouncedCount);
             writer.WriteIntValue("cancelledCount", CancelledCount);
-            writer.WriteIntValue("capturedCount", CapturedCount);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount>("capturedCount", CapturedCount);
             writer.WriteIntValue("clickedCount", ClickedCount);
             writer.WriteFloatValue("clickRate", ClickRate);
-            writer.WriteIntValue("complainedCount", ComplainedCount);
-            writer.WriteIntValue("deliveredCount", DeliveredCount);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount>("complainedCount", ComplainedCount);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount>("deliveredCount", DeliveredCount);
             writer.WriteIntValue("failedCount", FailedCount);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.HoldReason>("holdReason", HoldReason);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport_machineOpenedCount>("machineOpenedCount", MachineOpenedCount);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenCount>("machineOpenedCount", MachineOpenedCount);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.MailboxProviderFigures>("mailboxProviders", MailboxProviders);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport_openedCount>("openedCount", OpenedCount);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport_openRate>("openRate", OpenRate);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenCount>("openedCount", OpenedCount);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenRate>("openRate", OpenRate);
             writer.WriteIntValue("pendingCount", PendingCount);
             writer.WriteIntValue("recipientsTotal", RecipientsTotal);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageRevenue>("revenue", Revenue);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient>("revenuePerRecipient", RevenuePerRecipient);
             writer.WriteIntValue("sentCount", SentCount);
-            writer.WriteIntValue("singleZoneCount", SingleZoneCount);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount>("singleZoneCount", SingleZoneCount);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>("skippedByReason", SkippedByReason);
             writer.WriteIntValue("skippedCount", SkippedCount);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastStatus>("status", Status);
-            writer.WriteIntValue("undeliveredCount", UndeliveredCount);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount>("undeliveredCount", UndeliveredCount);
             writer.WriteIntValue("unsubscribedCount", UnsubscribedCount);
             writer.WriteIntValue("untrackedCount", UntrackedCount);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.DeferralCauseCount>("waitingByCause", WaitingByCause);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.BroadcastReport_bouncedCountMember1"/>, <see cref="int"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class BroadcastReport_bouncedCount : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.BroadcastReport_bouncedCountMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.BroadcastReport_bouncedCountMember1? BroadcastReportBouncedCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_bouncedCountMember1?>("BroadcastReport_bouncedCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_bouncedCountMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.BroadcastReport_bouncedCountMember1 BroadcastReportBouncedCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_bouncedCountMember1>("BroadcastReport_bouncedCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_bouncedCountMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="int"/></summary>
+            public int? Integer
+            {
+                get { return BackingStore?.Get<int?>("integer"); }
+                set { BackingStore?.Set("integer", value); }
+            }
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount"/> and sets the default values.
+            /// </summary>
+            public BroadcastReport_bouncedCount()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_bouncedCount();
+                if(parseNode.GetIntValue() is int integerValue)
+                {
+                    result.Integer = integerValue;
+                }
+                else {
+                    result.BroadcastReportBouncedCountMember1 = new global::Sphericon.Generated.Models.BroadcastReport_bouncedCountMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(BroadcastReportBouncedCountMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(BroadcastReportBouncedCountMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Integer != null)
+                {
+                    writer.WriteIntValue(null, Integer);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport_bouncedCountMember1>(null, BroadcastReportBouncedCountMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.BroadcastReport_capturedCountMember1"/>, <see cref="int"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class BroadcastReport_capturedCount : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.BroadcastReport_capturedCountMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.BroadcastReport_capturedCountMember1? BroadcastReportCapturedCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_capturedCountMember1?>("BroadcastReport_capturedCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_capturedCountMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.BroadcastReport_capturedCountMember1 BroadcastReportCapturedCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_capturedCountMember1>("BroadcastReport_capturedCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_capturedCountMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="int"/></summary>
+            public int? Integer
+            {
+                get { return BackingStore?.Get<int?>("integer"); }
+                set { BackingStore?.Set("integer", value); }
+            }
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount"/> and sets the default values.
+            /// </summary>
+            public BroadcastReport_capturedCount()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_capturedCount();
+                if(parseNode.GetIntValue() is int integerValue)
+                {
+                    result.Integer = integerValue;
+                }
+                else {
+                    result.BroadcastReportCapturedCountMember1 = new global::Sphericon.Generated.Models.BroadcastReport_capturedCountMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(BroadcastReportCapturedCountMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(BroadcastReportCapturedCountMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Integer != null)
+                {
+                    writer.WriteIntValue(null, Integer);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport_capturedCountMember1>(null, BroadcastReportCapturedCountMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.BroadcastReport_complainedCountMember1"/>, <see cref="int"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class BroadcastReport_complainedCount : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.BroadcastReport_complainedCountMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.BroadcastReport_complainedCountMember1? BroadcastReportComplainedCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_complainedCountMember1?>("BroadcastReport_complainedCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_complainedCountMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.BroadcastReport_complainedCountMember1 BroadcastReportComplainedCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_complainedCountMember1>("BroadcastReport_complainedCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_complainedCountMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="int"/></summary>
+            public int? Integer
+            {
+                get { return BackingStore?.Get<int?>("integer"); }
+                set { BackingStore?.Set("integer", value); }
+            }
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount"/> and sets the default values.
+            /// </summary>
+            public BroadcastReport_complainedCount()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount();
+                if(parseNode.GetIntValue() is int integerValue)
+                {
+                    result.Integer = integerValue;
+                }
+                else {
+                    result.BroadcastReportComplainedCountMember1 = new global::Sphericon.Generated.Models.BroadcastReport_complainedCountMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(BroadcastReportComplainedCountMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(BroadcastReportComplainedCountMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Integer != null)
+                {
+                    writer.WriteIntValue(null, Integer);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport_complainedCountMember1>(null, BroadcastReportComplainedCountMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.BroadcastReport_deliveredCountMember1"/>, <see cref="int"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class BroadcastReport_deliveredCount : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.BroadcastReport_deliveredCountMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.BroadcastReport_deliveredCountMember1? BroadcastReportDeliveredCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_deliveredCountMember1?>("BroadcastReport_deliveredCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_deliveredCountMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.BroadcastReport_deliveredCountMember1 BroadcastReportDeliveredCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_deliveredCountMember1>("BroadcastReport_deliveredCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_deliveredCountMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="int"/></summary>
+            public int? Integer
+            {
+                get { return BackingStore?.Get<int?>("integer"); }
+                set { BackingStore?.Set("integer", value); }
+            }
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount"/> and sets the default values.
+            /// </summary>
+            public BroadcastReport_deliveredCount()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount();
+                if(parseNode.GetIntValue() is int integerValue)
+                {
+                    result.Integer = integerValue;
+                }
+                else {
+                    result.BroadcastReportDeliveredCountMember1 = new global::Sphericon.Generated.Models.BroadcastReport_deliveredCountMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(BroadcastReportDeliveredCountMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(BroadcastReportDeliveredCountMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Integer != null)
+                {
+                    writer.WriteIntValue(null, Integer);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport_deliveredCountMember1>(null, BroadcastReportDeliveredCountMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.BroadcastReport_singleZoneCountMember1"/>, <see cref="int"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class BroadcastReport_singleZoneCount : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.BroadcastReport_singleZoneCountMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.BroadcastReport_singleZoneCountMember1? BroadcastReportSingleZoneCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_singleZoneCountMember1?>("BroadcastReport_singleZoneCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_singleZoneCountMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.BroadcastReport_singleZoneCountMember1 BroadcastReportSingleZoneCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_singleZoneCountMember1>("BroadcastReport_singleZoneCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_singleZoneCountMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="int"/></summary>
+            public int? Integer
+            {
+                get { return BackingStore?.Get<int?>("integer"); }
+                set { BackingStore?.Set("integer", value); }
+            }
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount"/> and sets the default values.
+            /// </summary>
+            public BroadcastReport_singleZoneCount()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount();
+                if(parseNode.GetIntValue() is int integerValue)
+                {
+                    result.Integer = integerValue;
+                }
+                else {
+                    result.BroadcastReportSingleZoneCountMember1 = new global::Sphericon.Generated.Models.BroadcastReport_singleZoneCountMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(BroadcastReportSingleZoneCountMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(BroadcastReportSingleZoneCountMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Integer != null)
+                {
+                    writer.WriteIntValue(null, Integer);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport_singleZoneCountMember1>(null, BroadcastReportSingleZoneCountMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.BroadcastReport_undeliveredCountMember1"/>, <see cref="int"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class BroadcastReport_undeliveredCount : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.BroadcastReport_undeliveredCountMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.BroadcastReport_undeliveredCountMember1? BroadcastReportUndeliveredCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_undeliveredCountMember1?>("BroadcastReport_undeliveredCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_undeliveredCountMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.BroadcastReport_undeliveredCountMember1 BroadcastReportUndeliveredCountMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastReport_undeliveredCountMember1>("BroadcastReport_undeliveredCountMember1"); }
+                set { BackingStore?.Set("BroadcastReport_undeliveredCountMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="int"/></summary>
+            public int? Integer
+            {
+                get { return BackingStore?.Get<int?>("integer"); }
+                set { BackingStore?.Set("integer", value); }
+            }
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount"/> and sets the default values.
+            /// </summary>
+            public BroadcastReport_undeliveredCount()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount();
+                if(parseNode.GetIntValue() is int integerValue)
+                {
+                    result.Integer = integerValue;
+                }
+                else {
+                    result.BroadcastReportUndeliveredCountMember1 = new global::Sphericon.Generated.Models.BroadcastReport_undeliveredCountMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(BroadcastReportUndeliveredCountMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(BroadcastReportUndeliveredCountMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Integer != null)
+                {
+                    writer.WriteIntValue(null, Integer);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport_undeliveredCountMember1>(null, BroadcastReportUndeliveredCountMember1);
+                }
+            }
         }
     }
 }

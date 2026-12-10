@@ -6,6 +6,11 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .contact_export_confirmation_brand import ContactExportConfirmation_brand
+    from .contact_export_confirmation_source import ContactExportConfirmation_source
+    from .contact_export_confirmation_wording import ContactExportConfirmation_wording
+
 @dataclass
 class ContactExportConfirmation(AdditionalDataHolder, BackedModel, Parsable):
     """
@@ -17,7 +22,7 @@ class ContactExportConfirmation(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The brand the person agreed to hear from, on a confirmation recorded with its evidence
-    brand: Optional[str] = None
+    brand: Optional[ContactExportConfirmation_brand] = None
     # Channel the confirmation applies to
     channel: Optional[str] = None
     # Creation timestamp
@@ -29,9 +34,9 @@ class ContactExportConfirmation(AdditionalDataHolder, BackedModel, Parsable):
     # How the confirmation was obtained
     provenance: Optional[str] = None
     # Where the consent was collected, on a confirmation recorded with its evidence
-    source: Optional[str] = None
+    source: Optional[ContactExportConfirmation_source] = None
     # The consent wording the person was shown, on a confirmation recorded with its evidence
-    wording: Optional[str] = None
+    wording: Optional[ContactExportConfirmation_wording] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ContactExportConfirmation:
@@ -49,15 +54,23 @@ class ContactExportConfirmation(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .contact_export_confirmation_brand import ContactExportConfirmation_brand
+        from .contact_export_confirmation_source import ContactExportConfirmation_source
+        from .contact_export_confirmation_wording import ContactExportConfirmation_wording
+
+        from .contact_export_confirmation_brand import ContactExportConfirmation_brand
+        from .contact_export_confirmation_source import ContactExportConfirmation_source
+        from .contact_export_confirmation_wording import ContactExportConfirmation_wording
+
         fields: dict[str, Callable[[Any], None]] = {
-            "brand": lambda n : setattr(self, 'brand', n.get_str_value()),
+            "brand": lambda n : setattr(self, 'brand', n.get_object_value(ContactExportConfirmation_brand)),
             "channel": lambda n : setattr(self, 'channel', n.get_str_value()),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "destination": lambda n : setattr(self, 'destination', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "provenance": lambda n : setattr(self, 'provenance', n.get_str_value()),
-            "source": lambda n : setattr(self, 'source', n.get_str_value()),
-            "wording": lambda n : setattr(self, 'wording', n.get_str_value()),
+            "source": lambda n : setattr(self, 'source', n.get_object_value(ContactExportConfirmation_source)),
+            "wording": lambda n : setattr(self, 'wording', n.get_object_value(ContactExportConfirmation_wording)),
         }
         return fields
     
@@ -69,14 +82,14 @@ class ContactExportConfirmation(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("brand", self.brand)
+        writer.write_object_value("brand", self.brand)
         writer.write_str_value("channel", self.channel)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_str_value("destination", self.destination)
         writer.write_str_value("id", self.id)
         writer.write_str_value("provenance", self.provenance)
-        writer.write_str_value("source", self.source)
-        writer.write_str_value("wording", self.wording)
+        writer.write_object_value("source", self.source)
+        writer.write_object_value("wording", self.wording)
         writer.write_additional_data_value(self.additional_data)
     
 

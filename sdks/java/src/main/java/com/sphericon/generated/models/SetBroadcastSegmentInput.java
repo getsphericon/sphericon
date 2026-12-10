@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Request body for setting a broadcast&apos;s Segment
+ * Request body for setting a broadcast&apos;s Segment. The broadcast&apos;s Revision is the request&apos;s `If-Match`.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SetBroadcastSegmentInput implements BackedModel, Parsable {
@@ -49,18 +49,9 @@ public class SetBroadcastSegmentInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
-        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(1);
         deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getStringValue()); });
         return deserializerMap;
-    }
-    /**
-     * Gets the revision property value. The broadcast&apos;s `revision` the change was made on (ADR 0119): the one it was read with
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getRevision() {
-        return this.backingStore.get("revision");
     }
     /**
      * Gets the segmentId property value. The Segment to send to
@@ -76,7 +67,6 @@ public class SetBroadcastSegmentInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeIntegerValue("revision", this.getRevision());
         writer.writeStringValue("segmentId", this.getSegmentId());
     }
     /**
@@ -86,13 +76,6 @@ public class SetBroadcastSegmentInput implements BackedModel, Parsable {
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
-    }
-    /**
-     * Sets the revision property value. The broadcast&apos;s `revision` the change was made on (ADR 0119): the one it was read with
-     * @param value Value to set for the revision property.
-     */
-    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("revision", value);
     }
     /**
      * Sets the segmentId property value. The Segment to send to

@@ -9,6 +9,7 @@ use GuzzleHttp\Psr7\Uri;
 use Microsoft\Kiota\Http\GuzzleRequestAdapter;
 use Sphericon\Generated\ApiClient;
 use Sphericon\Generated\Contacts\ContactsRequestBuilderGetRequestConfiguration as ListContacts;
+use Sphericon\Generated\Contacts\Item\ContactItemRequestBuilderPatchRequestConfiguration;
 use Sphericon\Generated\Models\ContactResource;
 use Sphericon\Generated\Models\UpdateContactInput;
 
@@ -45,8 +46,15 @@ final class Client
         } while ($page <= $result->getTotalPages());
     }
 
-    public function updateContact(string $id, UpdateContactInput $input): ContactResource
+    /**
+     * Applies a JSON Merge Patch to a Contact. $etag is the ETag of the Contact as you last read it
+     * (its revision in double quotes, such as `"7"`): the update is refused with 412 when the
+     * Contact has moved since.
+     */
+    public function updateContact(string $id, UpdateContactInput $input, string $etag): ContactResource
     {
-        return $this->api->contacts()->byContactId($id)->put($input)->wait();
+        $configuration = new ContactItemRequestBuilderPatchRequestConfiguration(['If-Match' => $etag]);
+
+        return $this->api->contacts()->byContactId($id)->patch($input, $configuration)->wait();
     }
 }

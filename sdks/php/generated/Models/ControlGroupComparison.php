@@ -91,19 +91,19 @@ class ControlGroupComparison implements AdditionalDataHolder, BackedModel, Parsa
         return  [
             'controlGroup' => fn(ParseNode $n) => $o->setControlGroup($n->getFloatValue()),
             'difference' => fn(ParseNode $n) => $o->setDifference($n->getFloatValue()),
-            'lower' => fn(ParseNode $n) => $o->setLower($n->getFloatValue()),
+            'lower' => fn(ParseNode $n) => $o->setLower($n->getObjectValue([ControlGroupComparison_lower::class, 'createFromDiscriminatorValue'])),
             'rest' => fn(ParseNode $n) => $o->setRest($n->getFloatValue()),
-            'upper' => fn(ParseNode $n) => $o->setUpper($n->getFloatValue()),
+            'upper' => fn(ParseNode $n) => $o->setUpper($n->getObjectValue([ControlGroupComparison_upper::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
      * Gets the lower property value. The lower end of the difference's 95% confidence interval; null while either group has fewerthan two Contacts
-     * @return float|null
+     * @return ControlGroupComparison_lower|null
     */
-    public function getLower(): ?float {
+    public function getLower(): ?ControlGroupComparison_lower {
         $val = $this->getBackingStore()->get('lower');
-        if (is_null($val) || is_float($val)) {
+        if (is_null($val) || $val instanceof ControlGroupComparison_lower) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'lower'");
@@ -123,11 +123,11 @@ class ControlGroupComparison implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Gets the upper property value. The upper end of the difference's 95% confidence interval; null while either group has fewerthan two Contacts
-     * @return float|null
+     * @return ControlGroupComparison_upper|null
     */
-    public function getUpper(): ?float {
+    public function getUpper(): ?ControlGroupComparison_upper {
         $val = $this->getBackingStore()->get('upper');
-        if (is_null($val) || is_float($val)) {
+        if (is_null($val) || $val instanceof ControlGroupComparison_upper) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'upper'");
@@ -140,9 +140,9 @@ class ControlGroupComparison implements AdditionalDataHolder, BackedModel, Parsa
     public function serialize(SerializationWriter $writer): void {
         $writer->writeFloatValue('controlGroup', $this->getControlGroup());
         $writer->writeFloatValue('difference', $this->getDifference());
-        $writer->writeFloatValue('lower', $this->getLower());
+        $writer->writeObjectValue('lower', $this->getLower());
         $writer->writeFloatValue('rest', $this->getRest());
-        $writer->writeFloatValue('upper', $this->getUpper());
+        $writer->writeObjectValue('upper', $this->getUpper());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -180,9 +180,9 @@ class ControlGroupComparison implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Sets the lower property value. The lower end of the difference's 95% confidence interval; null while either group has fewerthan two Contacts
-     * @param float|null $value Value to set for the lower property.
+     * @param ControlGroupComparison_lower|null $value Value to set for the lower property.
     */
-    public function setLower(?float $value): void {
+    public function setLower(?ControlGroupComparison_lower $value): void {
         $this->getBackingStore()->set('lower', $value);
     }
 
@@ -196,9 +196,9 @@ class ControlGroupComparison implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Sets the upper property value. The upper end of the difference's 95% confidence interval; null while either group has fewerthan two Contacts
-     * @param float|null $value Value to set for the upper property.
+     * @param ControlGroupComparison_upper|null $value Value to set for the upper property.
     */
-    public function setUpper(?float $value): void {
+    public function setUpper(?ControlGroupComparison_upper $value): void {
         $this->getBackingStore()->set('upper', $value);
     }
 

@@ -54,6 +54,8 @@ func (Tag) Edges() []ent.Edge {
 
 func (Tag) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the external Tag list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("workspace_id", "name_key").Unique().StorageKey("tags_workspace_id_name_key"),
 	}
 }

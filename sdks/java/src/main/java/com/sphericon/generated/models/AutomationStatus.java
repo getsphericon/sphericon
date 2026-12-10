@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody
+ * Lifecycle status
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum AutomationStatus implements ValuedEnum {

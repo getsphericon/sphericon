@@ -1,12 +1,11 @@
 # frozen_string_literal: true
 
-require "date"
 require "microsoft_kiota_abstractions"
 
 module Sphericon
   module Generated
     module Models
-      # Request body for updating a contact
+      # Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field.
       class UpdateContactInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -104,15 +103,6 @@ module Sphericon
           @backing_store.set("phone", value)
         end
 
-        # The contact's `revision` the edit was made on (ADR 0119): the one it was read with
-        def revision
-          @backing_store.get("revision")
-        end
-
-        def revision=(value)
-          @backing_store.set("revision", value)
-        end
-
         # The customer's own user id — an alias key
         def subject_id
           @backing_store.get("subjectId")
@@ -150,19 +140,18 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "avatar" => ->(n) { @backing_store.set("avatar", n.get_string_value) },
-            "birthday" => ->(n) { @backing_store.set("birthday", n.get_date_value) },
-            "city" => ->(n) { @backing_store.set("city", n.get_string_value) },
-            "country" => ->(n) { @backing_store.set("country", n.get_string_value) },
-            "customFields" => ->(n) { @backing_store.set("customFields", n.get_object_value(->(pn) { Sphericon::Generated::Models::UpdateContactInputCustomFields.create_from_discriminator_value(pn) })) },
-            "email" => ->(n) { @backing_store.set("email", n.get_string_value) },
-            "firstName" => ->(n) { @backing_store.set("firstName", n.get_string_value) },
-            "lastName" => ->(n) { @backing_store.set("lastName", n.get_string_value) },
-            "locale" => ->(n) { @backing_store.set("locale", n.get_string_value) },
-            "phone" => ->(n) { @backing_store.set("phone", n.get_string_value) },
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "subjectId" => ->(n) { @backing_store.set("subjectId", n.get_string_value) },
-            "timeZone" => ->(n) { @backing_store.set("timeZone", n.get_string_value) }
+            "avatar" => ->(n) { @backing_store.set("avatar", n.get_object_value(->(pn) { Sphericon::Generated::Models::ImageUrl.create_from_discriminator_value(pn) })) },
+            "birthday" => ->(n) { @backing_store.set("birthday", n.get_object_value(->(pn) { Sphericon::Generated::Models::UpdateContactInputBirthday.create_from_discriminator_value(pn) })) },
+            "city" => ->(n) { @backing_store.set("city", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactCity.create_from_discriminator_value(pn) })) },
+            "country" => ->(n) { @backing_store.set("country", n.get_object_value(->(pn) { Sphericon::Generated::Models::CountryCode.create_from_discriminator_value(pn) })) },
+            "customFields" => ->(n) { @backing_store.set("customFields", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
+            "email" => ->(n) { @backing_store.set("email", n.get_object_value(->(pn) { Sphericon::Generated::Models::EmailAddress.create_from_discriminator_value(pn) })) },
+            "firstName" => ->(n) { @backing_store.set("firstName", n.get_object_value(->(pn) { Sphericon::Generated::Models::UpdateContactInputFirstName.create_from_discriminator_value(pn) })) },
+            "lastName" => ->(n) { @backing_store.set("lastName", n.get_object_value(->(pn) { Sphericon::Generated::Models::UpdateContactInputLastName.create_from_discriminator_value(pn) })) },
+            "locale" => ->(n) { @backing_store.set("locale", n.get_object_value(->(pn) { Sphericon::Generated::Models::LocaleTag.create_from_discriminator_value(pn) })) },
+            "phone" => ->(n) { @backing_store.set("phone", n.get_object_value(->(pn) { Sphericon::Generated::Models::UpdateContactInputPhone.create_from_discriminator_value(pn) })) },
+            "subjectId" => ->(n) { @backing_store.set("subjectId", n.get_object_value(->(pn) { Sphericon::Generated::Models::UpdateContactInputSubjectId.create_from_discriminator_value(pn) })) },
+            "timeZone" => ->(n) { @backing_store.set("timeZone", n.get_object_value(->(pn) { Sphericon::Generated::Models::TimeZoneName.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -172,19 +161,18 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("avatar", @backing_store.get("avatar"))
-          writer.write_date_value("birthday", @backing_store.get("birthday"))
-          writer.write_string_value("city", @backing_store.get("city"))
-          writer.write_string_value("country", @backing_store.get("country"))
+          writer.write_object_value("avatar", @backing_store.get("avatar"))
+          writer.write_object_value("birthday", @backing_store.get("birthday"))
+          writer.write_object_value("city", @backing_store.get("city"))
+          writer.write_object_value("country", @backing_store.get("country"))
           writer.write_object_value("customFields", @backing_store.get("customFields"))
-          writer.write_string_value("email", @backing_store.get("email"))
-          writer.write_string_value("firstName", @backing_store.get("firstName"))
-          writer.write_string_value("lastName", @backing_store.get("lastName"))
-          writer.write_string_value("locale", @backing_store.get("locale"))
-          writer.write_string_value("phone", @backing_store.get("phone"))
-          writer.write_number_value("revision", @backing_store.get("revision"))
-          writer.write_string_value("subjectId", @backing_store.get("subjectId"))
-          writer.write_string_value("timeZone", @backing_store.get("timeZone"))
+          writer.write_object_value("email", @backing_store.get("email"))
+          writer.write_object_value("firstName", @backing_store.get("firstName"))
+          writer.write_object_value("lastName", @backing_store.get("lastName"))
+          writer.write_object_value("locale", @backing_store.get("locale"))
+          writer.write_object_value("phone", @backing_store.get("phone"))
+          writer.write_object_value("subjectId", @backing_store.get("subjectId"))
+          writer.write_object_value("timeZone", @backing_store.get("timeZone"))
         end
       end
     end

@@ -20,17 +20,17 @@ func TestExternalTelegramConnectsABot(t *testing.T) {
 	res, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
 		Name: "Bot", Config: externalapi.IntegrationConfigInput{OneOf: externalapi.NewTelegramConfigInputIntegrationConfigInputSum(
 			externalapi.TelegramConfigInput{Kind: externalapi.TelegramConfigInputKindTelegram, Token: token})},
-	})
+	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
 
 	created := res
-	cfg, ok := created.Config.OneOf.GetTelegramConfig()
+	cfg, ok := created.Response.Config.OneOf.GetTelegramConfig()
 	require.True(t, ok)
 	assert.Equal(t, "acme_api_bot", cfg.Username)
-	assert.Equal(t, externalapi.IntegrationChannelTelegram, created.Channel)
+	assert.Equal(t, externalapi.IntegrationChannelTelegram, created.Response.Channel)
 	hook, ok := env.Telegram.Last(telegramtest.SetWebhook)
 	require.True(t, ok)
-	assert.Equal(t, created.HookUrl, hook.String("url"))
+	assert.Equal(t, created.Response.HookUrl, hook.String("url"))
 }
 
 func TestExternalPresetsLeaveOutTheFixedTelegramPreset(t *testing.T) {

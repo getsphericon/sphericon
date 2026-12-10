@@ -19,7 +19,7 @@ func TestASegmentsReadOverMCPListsItsAuthorsWithTheClientWrapped(t *testing.T) {
 	id := testhelper.ID(fixtures.SegmentNewsletterID)
 	read := call(t, s, "segments_get", map[string]any{"id": id})
 	require.False(t, read.IsError, read.Text)
-	renamed := call(t, s, "segments_update", map[string]any{"id": id, "revision": decode(t, read.Text)["revision"], "name": "Renamed by an agent"})
+	renamed := call(t, s, "segments_update", map[string]any{"id": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "name": "Renamed by an agent"})
 	require.False(t, renamed.IsError, renamed.Text)
 
 	res := call(t, s, "segments_get", map[string]any{"id": id})
@@ -41,7 +41,7 @@ func TestATemplatesReadOverMCPListsItsAuthorsWithTheClientWrapped(t *testing.T) 
 	id := testhelper.ID(fixtures.TemplateAuthoredID)
 	read := call(t, s, "templates_get", map[string]any{"id": id})
 	require.False(t, read.IsError, read.Text)
-	edited := call(t, s, "templates_update", map[string]any{"id": id, "revision": decode(t, read.Text)["revision"], "name": "Edited by an agent"})
+	edited := call(t, s, "templates_update", map[string]any{"id": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "name": "Edited by an agent"})
 	require.False(t, edited.IsError, edited.Text)
 
 	res := call(t, s, "templates_get", map[string]any{"id": id})

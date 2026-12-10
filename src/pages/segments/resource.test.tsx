@@ -132,7 +132,7 @@ test('a blank name the server refuses shows under the name, and the form stays',
   worker.use(
     handleSiteSegmentsCreate(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(422, { errors: { name: ['Name must not be empty'] } })
+      return problem(400, { errors: { name: ['Name must not be empty'] } })
     }),
   )
 

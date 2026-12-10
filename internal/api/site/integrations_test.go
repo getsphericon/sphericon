@@ -153,7 +153,7 @@ func TestSiteIntegrationsRejectsWrongProviderOnUpdate(t *testing.T) {
 
 	// Swapping an SMTP relay's config to a different provider kind is rejected.
 	_, err := saveCredentials(t, c, fixtures.IntegrationAcmeGenericAID, new(sesInput("eu-west-1", "AKIA", "secret")))
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestSiteIntegrationsSingleDefaultPerChannel(t *testing.T) {
@@ -256,7 +256,7 @@ func TestSiteIntegrationsBlankSecretIsKeptOnlyForTheSameDestination(t *testing.T
 
 	// A new host with a blank password is refused rather than sent the stored secret.
 	_, err = saveCredentials(t, c, id, new(smtpInput("attacker.example", "")))
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	// Supplying the password again is how a destination changes.
 	_, err = saveCredentials(t, c, id, new(smtpInput("smtp2.example.com", "new-pass")))
@@ -283,7 +283,7 @@ func TestSiteIntegrationsSesBlankSecretFollowsRegionAndKey(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := saveCredentials(t, c, id, &cfg)
-			testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		})
 	}
 }
@@ -301,5 +301,5 @@ func TestSiteIntegrationsRefuseAnInsecureSesEndpoint(t *testing.T) {
 			}),
 		},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

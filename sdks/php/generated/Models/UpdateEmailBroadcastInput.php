@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Request body for updating a draft email broadcast: an omitted field keeps its value, null clears it
+ * Request body for updating a draft email broadcast
 */
 class UpdateEmailBroadcastInput implements BackedModel, Parsable 
 {
@@ -44,6 +44,18 @@ class UpdateEmailBroadcastInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the channel property value. The broadcast's Channel, which an update cannot change: another is refused with 400
+     * @return UpdateEmailBroadcastInput_channel|null
+    */
+    public function getChannel(): ?UpdateEmailBroadcastInput_channel {
+        $val = $this->getBackingStore()->get('channel');
+        if (is_null($val) || $val instanceof UpdateEmailBroadcastInput_channel) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'channel'");
+    }
+
+    /**
      * Gets the content property value. What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
      * @return EmailBroadcastContentInput|null
     */
@@ -62,21 +74,21 @@ class UpdateEmailBroadcastInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(UpdateEmailBroadcastInput_channel::class)),
             'content' => fn(ParseNode $n) => $o->setContent($n->getObjectValue([EmailBroadcastContentInput::class, 'createFromDiscriminatorValue'])),
-            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getStringValue()),
+            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getStringValue()),
         ];
     }
 
     /**
      * Gets the integrationId property value. Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getIntegrationId(): ?string {
+    public function getIntegrationId(): ?EntityId {
         $val = $this->getBackingStore()->get('integrationId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'integrationId'");
@@ -92,18 +104,6 @@ class UpdateEmailBroadcastInput implements BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
-    }
-
-    /**
-     * Gets the revision property value. The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return int|null
-    */
-    public function getRevision(): ?int {
-        $val = $this->getBackingStore()->get('revision');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
     }
 
     /**
@@ -123,10 +123,10 @@ class UpdateEmailBroadcastInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeObjectValue('content', $this->getContent());
-        $writer->writeStringValue('integrationId', $this->getIntegrationId());
+        $writer->writeObjectValue('integrationId', $this->getIntegrationId());
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeStringValue('segmentId', $this->getSegmentId());
     }
 
@@ -139,6 +139,14 @@ class UpdateEmailBroadcastInput implements BackedModel, Parsable
     }
 
     /**
+     * Sets the channel property value. The broadcast's Channel, which an update cannot change: another is refused with 400
+     * @param UpdateEmailBroadcastInput_channel|null $value Value to set for the channel property.
+    */
+    public function setChannel(?UpdateEmailBroadcastInput_channel $value): void {
+        $this->getBackingStore()->set('channel', $value);
+    }
+
+    /**
      * Sets the content property value. What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
      * @param EmailBroadcastContentInput|null $value Value to set for the content property.
     */
@@ -148,9 +156,9 @@ class UpdateEmailBroadcastInput implements BackedModel, Parsable
 
     /**
      * Sets the integrationId property value. Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
-     * @param string|null $value Value to set for the integrationId property.
+     * @param EntityId|null $value Value to set for the integrationId property.
     */
-    public function setIntegrationId(?string $value): void {
+    public function setIntegrationId(?EntityId $value): void {
         $this->getBackingStore()->set('integrationId', $value);
     }
 
@@ -160,14 +168,6 @@ class UpdateEmailBroadcastInput implements BackedModel, Parsable
     */
     public function setName(?string $value): void {
         $this->getBackingStore()->set('name', $value);
-    }
-
-    /**
-     * Sets the revision property value. The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param int|null $value Value to set for the revision property.
-    */
-    public function setRevision(?int $value): void {
-        $this->getBackingStore()->set('revision', $value);
     }
 
     /**

@@ -52,11 +52,11 @@ class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the automationId property value. The Automation whose message the person answered; null when the message was a Broadcast's
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getAutomationId(): ?string {
+    public function getAutomationId(): ?EntityId {
         $val = $this->getBackingStore()->get('automationId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'automationId'");
@@ -72,11 +72,11 @@ class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the broadcastId property value. The Broadcast whose message the person answered; null when the message was an Automation's
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getBroadcastId(): ?string {
+    public function getBroadcastId(): ?EntityId {
         $val = $this->getBackingStore()->get('broadcastId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'broadcastId'");
@@ -89,8 +89,8 @@ class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'automationId' => fn(ParseNode $n) => $o->setAutomationId($n->getStringValue()),
-            'broadcastId' => fn(ParseNode $n) => $o->setBroadcastId($n->getStringValue()),
+            'automationId' => fn(ParseNode $n) => $o->setAutomationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
+            'broadcastId' => fn(ParseNode $n) => $o->setBroadcastId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -99,8 +99,8 @@ class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('automationId', $this->getAutomationId());
-        $writer->writeStringValue('broadcastId', $this->getBroadcastId());
+        $writer->writeObjectValue('automationId', $this->getAutomationId());
+        $writer->writeObjectValue('broadcastId', $this->getBroadcastId());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -114,9 +114,9 @@ class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the automationId property value. The Automation whose message the person answered; null when the message was a Broadcast's
-     * @param string|null $value Value to set for the automationId property.
+     * @param EntityId|null $value Value to set for the automationId property.
     */
-    public function setAutomationId(?string $value): void {
+    public function setAutomationId(?EntityId $value): void {
         $this->getBackingStore()->set('automationId', $value);
     }
 
@@ -130,9 +130,9 @@ class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the broadcastId property value. The Broadcast whose message the person answered; null when the message was an Automation's
-     * @param string|null $value Value to set for the broadcastId property.
+     * @param EntityId|null $value Value to set for the broadcastId property.
     */
-    public function setBroadcastId(?string $value): void {
+    public function setBroadcastId(?EntityId $value): void {
         $this->getBackingStore()->set('broadcastId', $value);
     }
 

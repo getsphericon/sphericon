@@ -37,16 +37,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ReportingCurrency
+        public global::Sphericon.Generated.Models.CurrencyCode? ReportingCurrency
         {
-            get { return BackingStore?.Get<string?>("reportingCurrency"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CurrencyCode?>("reportingCurrency"); }
             set { BackingStore?.Set("reportingCurrency", value); }
         }
 #nullable restore
 #else
-        public string ReportingCurrency
+        public global::Sphericon.Generated.Models.CurrencyCode ReportingCurrency
         {
-            get { return BackingStore?.Get<string>("reportingCurrency"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CurrencyCode>("reportingCurrency"); }
             set { BackingStore?.Set("reportingCurrency", value); }
         }
 #endif
@@ -78,7 +78,7 @@ namespace Sphericon.Generated.Models
             {
                 { "amount", n => { Amount = n.GetLongValue(); } },
                 { "orders", n => { Orders = n.GetIntValue(); } },
-                { "reportingCurrency", n => { ReportingCurrency = n.GetStringValue(); } },
+                { "reportingCurrency", n => { ReportingCurrency = n.GetObjectValue<global::Sphericon.Generated.Models.CurrencyCode>(global::Sphericon.Generated.Models.CurrencyCode.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -90,7 +90,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteLongValue("amount", Amount);
             writer.WriteIntValue("orders", Orders);
-            writer.WriteStringValue("reportingCurrency", ReportingCurrency);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.CurrencyCode>("reportingCurrency", ReportingCurrency);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

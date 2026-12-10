@@ -209,11 +209,11 @@ func (op *operation) request(ctx context.Context, args map[string]any, extra *mc
 	query := url.Values{}
 	headers := http.Header{}
 	for _, p := range op.params {
-		v, ok := rest[p.name]
+		v, ok := rest[p.argument]
 		if !ok || v == nil {
 			continue
 		}
-		delete(rest, p.name)
+		delete(rest, p.argument)
 		values := scalars(v)
 		switch p.in {
 		case "path":
@@ -268,7 +268,7 @@ func (op *operation) request(ctx context.Context, args map[string]any, extra *mc
 	}
 	maps.Copy(httpReq.Header, headers)
 	if body != nil {
-		httpReq.Header.Set("Content-Type", "application/json")
+		httpReq.Header.Set("Content-Type", op.bodyType)
 	}
 	httpReq.Header.Set("Accept", "application/json")
 	// The caller's own token: the /api security handler authenticates and scopes it.

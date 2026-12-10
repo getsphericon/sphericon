@@ -54,11 +54,11 @@ class SegmentResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the archivedAt property value. When the segment was archived; null while it is kept
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getArchivedAt(): ?string {
+    public function getArchivedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('archivedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'archivedAt'");
@@ -117,7 +117,7 @@ class SegmentResource implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getStringValue()),
+            'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'authors' => fn(ParseNode $n) => $o->setAuthors($n->getCollectionOfObjectValues([Author::class, 'createFromDiscriminatorValue'])),
             'condition' => fn(ParseNode $n) => $o->setCondition($n->getObjectValue([SegmentCondition::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
@@ -153,7 +153,7 @@ class SegmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
      * @return int|null
     */
     public function getRevision(): ?int {
@@ -181,7 +181,7 @@ class SegmentResource implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('archivedAt', $this->getArchivedAt());
+        $writer->writeObjectValue('archivedAt', $this->getArchivedAt());
         $writer->writeCollectionOfObjectValues('authors', $this->getAuthors());
         $writer->writeObjectValue('condition', $this->getCondition());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
@@ -202,9 +202,9 @@ class SegmentResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the archivedAt property value. When the segment was archived; null while it is kept
-     * @param string|null $value Value to set for the archivedAt property.
+     * @param Timestamp|null $value Value to set for the archivedAt property.
     */
-    public function setArchivedAt(?string $value): void {
+    public function setArchivedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('archivedAt', $value);
     }
 
@@ -257,7 +257,7 @@ class SegmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
      * @param int|null $value Value to set for the revision property.
     */
     public function setRevision(?int $value): void {

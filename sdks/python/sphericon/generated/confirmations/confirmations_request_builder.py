@@ -14,9 +14,11 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ..models.confirmation_list import ConfirmationList
     from ..models.confirmation_resource import ConfirmationResource
     from ..models.create_confirmation_input import CreateConfirmationInput
     from ..models.problem_details import ProblemDetails
+    from .item.confirmations_item_request_builder import ConfirmationsItemRequestBuilder
 
 class ConfirmationsRequestBuilder(BaseRequestBuilder):
     """
@@ -29,7 +31,41 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/confirmations", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/confirmations{?cursor,limit}", path_parameters)
+    
+    def by_id(self,id: str) -> ConfirmationsItemRequestBuilder:
+        """
+        Gets an item from the sphericon.generated.confirmations.item collection
+        param id: The id of the confirmation
+        Returns: ConfirmationsItemRequestBuilder
+        """
+        if id is None:
+            raise TypeError("id cannot be null.")
+        from .item.confirmations_item_request_builder import ConfirmationsItemRequestBuilder
+
+        url_tpl_params = get_path_parameters(self.path_parameters)
+        url_tpl_params["id"] = id
+        return ConfirmationsItemRequestBuilder(self.request_adapter, url_tpl_params)
+    
+    async def get(self,request_configuration: Optional[RequestConfiguration[ConfirmationsRequestBuilderGetQueryParameters]] = None) -> Optional[ConfirmationList]:
+        """
+        List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: Optional[ConfirmationList]
+        """
+        request_info = self.to_get_request_information(
+            request_configuration
+        )
+        from ..models.problem_details import ProblemDetails
+
+        error_mapping: dict[str, type[ParsableFactory]] = {
+            "XXX": ProblemDetails,
+        }
+        if not self.request_adapter:
+            raise Exception("Http core is null") 
+        from ..models.confirmation_list import ConfirmationList
+
+        return await self.request_adapter.send_async(request_info, ConfirmationList, error_mapping)
     
     async def post(self,body: CreateConfirmationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConfirmationResource]:
         """
@@ -53,6 +89,17 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
         from ..models.confirmation_resource import ConfirmationResource
 
         return await self.request_adapter.send_async(request_info, ConfirmationResource, error_mapping)
+    
+    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ConfirmationsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
+        """
+        List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: RequestInformation
+        """
+        request_info = RequestInformation(Method.GET, self.url_template, self.path_parameters)
+        request_info.configure(request_configuration)
+        request_info.headers.try_add("Accept", "application/json")
+        return request_info
     
     def to_post_request_information(self,body: CreateConfirmationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
@@ -78,6 +125,25 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
         return ConfirmationsRequestBuilder(self.request_adapter, raw_url)
+    
+    @dataclass
+    class ConfirmationsRequestBuilderGetQueryParameters():
+        """
+        List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        """
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
+
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
+
+    
+    @dataclass
+    class ConfirmationsRequestBuilderGetRequestConfiguration(RequestConfiguration[ConfirmationsRequestBuilderGetQueryParameters]):
+        """
+        Configuration for the request such as headers, query parameters, and middleware options.
+        """
+        warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
     
     @dataclass
     class ConfirmationsRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):

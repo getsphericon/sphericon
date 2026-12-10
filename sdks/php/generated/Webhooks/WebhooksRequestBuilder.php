@@ -10,6 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\CreateWebhookInput;
 use Sphericon\Generated\Models\ProblemDetails;
+use Sphericon\Generated\Models\WebhookList;
 use Sphericon\Generated\Models\WebhookResource;
 use Sphericon\Generated\Webhooks\Item\WebhooksItemRequestBuilder;
 
@@ -35,7 +36,7 @@ class WebhooksRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/webhooks{?page,pageSize}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/webhooks{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -44,9 +45,9 @@ class WebhooksRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param WebhooksRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<WebhooksGetResponse|null>
+     * @return Promise<WebhookList|null>
      * @throws Exception
     */
     public function get(?WebhooksRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -54,7 +55,7 @@ class WebhooksRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [WebhooksGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [WebhookList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -73,7 +74,7 @@ class WebhooksRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param WebhooksRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

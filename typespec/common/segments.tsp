@@ -4,6 +4,14 @@
 namespace Sphericon;
 
 /** Request body for creating a segment */
+@example(#{
+  name: "VIP customers",
+  condition: #{
+    kind: "group",
+    combinator: ConditionCombinator.and,
+    entries: #[#{ kind: "tag", name: "vip", operator: HasOperator.has }],
+  },
+})
 model CreateSegmentInput {
   /** Segment name */
   name: Name;
@@ -13,10 +21,8 @@ model CreateSegmentInput {
 }
 
 /** Request body for updating a segment */
+@example(#{ name: "Loyal customers" })
 model UpdateSegmentInput {
-  /** The segment's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** Segment name */
   name?: Name;
 

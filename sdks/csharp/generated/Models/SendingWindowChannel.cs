@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at anyhour</summary>
+    /// <summary>The Channel it holds</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum SendingWindowChannel
     {

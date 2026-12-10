@@ -49,11 +49,11 @@ class TwilioConfigInput implements BackedModel, Parsable
 
     /**
      * Gets the apiKeySid property value. An API key's SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth Token
-     * @return string|null
+     * @return TwilioConfigInput_apiKeySid|null
     */
-    public function getApiKeySid(): ?string {
+    public function getApiKeySid(): ?TwilioConfigInput_apiKeySid {
         $val = $this->getBackingStore()->get('apiKeySid');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof TwilioConfigInput_apiKeySid) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'apiKeySid'");
@@ -75,7 +75,7 @@ class TwilioConfigInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'accountSid' => fn(ParseNode $n) => $o->setAccountSid($n->getStringValue()),
-            'apiKeySid' => fn(ParseNode $n) => $o->setApiKeySid($n->getStringValue()),
+            'apiKeySid' => fn(ParseNode $n) => $o->setApiKeySid($n->getObjectValue([TwilioConfigInput_apiKeySid::class, 'createFromDiscriminatorValue'])),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(TwilioConfigInput_kind::class)),
             'secret' => fn(ParseNode $n) => $o->setSecret($n->getStringValue()),
@@ -124,7 +124,7 @@ class TwilioConfigInput implements BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('accountSid', $this->getAccountSid());
-        $writer->writeStringValue('apiKeySid', $this->getApiKeySid());
+        $writer->writeObjectValue('apiKeySid', $this->getApiKeySid());
         $writer->writeStringValue('from', $this->getFrom());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeStringValue('secret', $this->getSecret());
@@ -140,9 +140,9 @@ class TwilioConfigInput implements BackedModel, Parsable
 
     /**
      * Sets the apiKeySid property value. An API key's SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth Token
-     * @param string|null $value Value to set for the apiKeySid property.
+     * @param TwilioConfigInput_apiKeySid|null $value Value to set for the apiKeySid property.
     */
-    public function setApiKeySid(?string $value): void {
+    public function setApiKeySid(?TwilioConfigInput_apiKeySid $value): void {
         $this->getBackingStore()->set('apiKeySid', $value);
     }
 

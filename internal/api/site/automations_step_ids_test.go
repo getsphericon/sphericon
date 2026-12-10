@@ -99,7 +99,7 @@ func TestSiteAutomationRefusesADuplicateStepID(t *testing.T) {
 				Name: "Bad ids", Trigger: testhelper.SiteTrigger("signup"), Steps: siteapi.NewOptAutomationPathInput(tc.path),
 			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
-			refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, refused.Detail.Value, tc.names)
 		})
 	}
@@ -132,7 +132,7 @@ func TestSiteAutomationRefusesAFieldItsStepKindDoesNotHold(t *testing.T) {
 			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, refused.Errors.Or(nil), "steps.steps[1]."+tc.field)
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer("steps.steps[1]."+tc.field))
 		})
 	}
 }

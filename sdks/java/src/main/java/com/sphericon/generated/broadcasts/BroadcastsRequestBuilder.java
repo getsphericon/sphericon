@@ -9,11 +9,11 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.broadcasts.email.EmailRequestBuilder;
 import com.sphericon.generated.broadcasts.item.BroadcastsItemRequestBuilder;
-import com.sphericon.generated.broadcasts.sms.SmsRequestBuilder;
-import com.sphericon.generated.broadcasts.telegram.TelegramRequestBuilder;
 import com.sphericon.generated.models.BroadcastChannel;
+import com.sphericon.generated.models.BroadcastList;
+import com.sphericon.generated.models.BroadcastResource;
+import com.sphericon.generated.models.CreateBroadcastInput;
 import com.sphericon.generated.models.ProblemDetails;
 import java.util.Collection;
 import java.util.HashMap;
@@ -24,30 +24,6 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class BroadcastsRequestBuilder extends BaseRequestBuilder {
-    /**
-     * The email property
-     * @return a {@link EmailRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public EmailRequestBuilder email() {
-        return new EmailRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The sms property
-     * @return a {@link SmsRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public SmsRequestBuilder sms() {
-        return new SmsRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The telegram property
-     * @return a {@link TelegramRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public TelegramRequestBuilder telegram() {
-        return new TelegramRequestBuilder(pathParameters, requestAdapter);
-    }
     /**
      * Gets an item from the com.sphericon.generated.broadcasts.item collection
      * @param id Unique identifier
@@ -66,7 +42,7 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public BroadcastsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts{?archived,channel,page,pageSize}", pathParameters);
+        super(requestAdapter, "{+baseurl}/broadcasts{?archived,channel,cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link BroadcastsRequestBuilder} and sets the default values.
@@ -74,29 +50,54 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public BroadcastsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/broadcasts{?archived,channel,page,pageSize}", rawUrl);
+        super(requestAdapter, "{+baseurl}/broadcasts{?archived,channel,cursor,limit}", rawUrl);
     }
     /**
      * List the broadcasts of every Channel, each as its summary
-     * @return a {@link BroadcastsGetResponse}
+     * @return a {@link BroadcastList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public BroadcastsGetResponse get() {
+    public BroadcastList get() {
         return get(null);
     }
     /**
      * List the broadcasts of every Channel, each as its summary
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link BroadcastsGetResponse}
+     * @return a {@link BroadcastList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public BroadcastsGetResponse get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public BroadcastList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, BroadcastsGetResponse::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, BroadcastList::createFromDiscriminatorValue);
+    }
+    /**
+     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
+     * @param body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel&apos;s is refused with 400 and a pointer to it.
+     * @return a {@link BroadcastResource}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public BroadcastResource post(@jakarta.annotation.Nonnull final CreateBroadcastInput body) {
+        return post(body, null);
+    }
+    /**
+     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
+     * @param body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel&apos;s is refused with 400 and a pointer to it.
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link BroadcastResource}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public BroadcastResource post(@jakarta.annotation.Nonnull final CreateBroadcastInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
+        Objects.requireNonNull(body);
+        final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
+        final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, BroadcastResource::createFromDiscriminatorValue);
     }
     /**
      * List the broadcasts of every Channel, each as its summary
@@ -116,6 +117,30 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
         final RequestInformation requestInfo = new RequestInformation(HttpMethod.GET, urlTemplate, pathParameters);
         requestInfo.configure(requestConfiguration, GetRequestConfiguration::new, x -> x.queryParameters);
         requestInfo.headers.tryAdd("Accept", "application/json");
+        return requestInfo;
+    }
+    /**
+     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
+     * @param body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel&apos;s is refused with 400 and a pointer to it.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final CreateBroadcastInput body) {
+        return toPostRequestInformation(body, null);
+    }
+    /**
+     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
+     * @param body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel&apos;s is refused with 400 and a pointer to it.
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final CreateBroadcastInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
+        Objects.requireNonNull(body);
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.POST, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, PostRequestConfiguration::new);
+        requestInfo.headers.tryAdd("Accept", "application/json");
+        requestInfo.setContentFromParsable(requestAdapter, "application/json", body);
         return requestInfo;
     }
     /**
@@ -144,15 +169,15 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public BroadcastChannel channel;
         /**
-         * Page number (1-based)
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public Integer page;
+        public String cursor;
         /**
-         * Page size
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -162,8 +187,8 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
             final Map<String, Object> allQueryParams = new HashMap();
             allQueryParams.put("channel", channel);
             allQueryParams.put("archived", archived);
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             return allQueryParams;
         }
     }
@@ -177,5 +202,11 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
          */
         @jakarta.annotation.Nullable
         public GetQueryParameters queryParameters = new GetQueryParameters();
+    }
+    /**
+     * Configuration for the request such as headers, query parameters, and middleware options.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class PostRequestConfiguration extends BaseRequestConfiguration {
     }
 }

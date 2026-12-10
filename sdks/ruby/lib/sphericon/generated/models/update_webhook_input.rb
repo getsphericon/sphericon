@@ -31,15 +31,6 @@ module Sphericon
           @backing_store.set("eventTypes", value)
         end
 
-        # The webhook's `revision` the edit was made on (ADR 0119): the one it was read with
-        def revision
-          @backing_store.get("revision")
-        end
-
-        def revision=(value)
-          @backing_store.set("revision", value)
-        end
-
         # Destination URL (absolute http or https)
         def url
           @backing_store.get("url")
@@ -70,7 +61,6 @@ module Sphericon
           {
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
             "eventTypes" => ->(n) { @backing_store.set("eventTypes", n.get_collection_of_primitive_values(String)) },
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "url" => ->(n) { @backing_store.set("url", n.get_string_value) }
           }
         end
@@ -83,7 +73,6 @@ module Sphericon
 
           writer.write_boolean_value("enabled", @backing_store.get("enabled"))
           writer.write_collection_of_primitive_values("eventTypes", @backing_store.get("eventTypes"))
-          writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_string_value("url", @backing_store.get("url"))
         end
       end

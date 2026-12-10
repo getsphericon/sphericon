@@ -50,15 +50,15 @@ public class IssueTelegramStartLinkInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(1);
-        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getStringValue()); });
+        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
      * Gets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace&apos;s default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getIntegrationId() {
+    public EntityId getIntegrationId() {
         return this.backingStore.get("integrationId");
     }
     /**
@@ -67,7 +67,7 @@ public class IssueTelegramStartLinkInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("integrationId", this.getIntegrationId());
+        writer.writeObjectValue("integrationId", this.getIntegrationId());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -81,7 +81,7 @@ public class IssueTelegramStartLinkInput implements BackedModel, Parsable {
      * Sets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace&apos;s default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
      * @param value Value to set for the integrationId property.
      */
-    public void setIntegrationId(@jakarta.annotation.Nullable final String value) {
+    public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("integrationId", value);
     }
 }

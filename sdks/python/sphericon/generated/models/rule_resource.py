@@ -7,9 +7,9 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .rule_resource_draft import RuleResource_draft
-    from .rule_resource_live import RuleResource_live
     from .rule_status import RuleStatus
+    from .rule_version import RuleVersion
+    from .timestamp import Timestamp
 
 @dataclass
 class RuleResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -22,20 +22,20 @@ class RuleResource(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # When the Rule last became active by Publish. It acts only on Events recorded after it.
-    activated_at: Optional[str] = None
+    activated_at: Optional[Timestamp] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept.
-    discarded_at: Optional[str] = None
+    discarded_at: Optional[Timestamp] = None
     # Unpublished changes, the one version above live; null when there are none
-    draft: Optional[RuleResource_draft] = None
+    draft: Optional[RuleVersion] = None
     # Unique identifier
     id: Optional[str] = None
     # What the Rule does now; null until it is first published
-    live: Optional[RuleResource_live] = None
+    live: Optional[RuleVersion] = None
     # Rule name
     name: Optional[str] = None
-    # The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+    # The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
     revision: Optional[int] = None
     # Lifecycle status
     status: Optional[RuleStatus] = None
@@ -58,21 +58,21 @@ class RuleResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .rule_resource_draft import RuleResource_draft
-        from .rule_resource_live import RuleResource_live
         from .rule_status import RuleStatus
+        from .rule_version import RuleVersion
+        from .timestamp import Timestamp
 
-        from .rule_resource_draft import RuleResource_draft
-        from .rule_resource_live import RuleResource_live
         from .rule_status import RuleStatus
+        from .rule_version import RuleVersion
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
-            "activatedAt": lambda n : setattr(self, 'activated_at', n.get_str_value()),
+            "activatedAt": lambda n : setattr(self, 'activated_at', n.get_object_value(Timestamp)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
-            "discardedAt": lambda n : setattr(self, 'discarded_at', n.get_str_value()),
-            "draft": lambda n : setattr(self, 'draft', n.get_object_value(RuleResource_draft)),
+            "discardedAt": lambda n : setattr(self, 'discarded_at', n.get_object_value(Timestamp)),
+            "draft": lambda n : setattr(self, 'draft', n.get_object_value(RuleVersion)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
-            "live": lambda n : setattr(self, 'live', n.get_object_value(RuleResource_live)),
+            "live": lambda n : setattr(self, 'live', n.get_object_value(RuleVersion)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "status": lambda n : setattr(self, 'status', n.get_enum_value(RuleStatus)),
@@ -88,9 +88,9 @@ class RuleResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("activatedAt", self.activated_at)
+        writer.write_object_value("activatedAt", self.activated_at)
         writer.write_datetime_value("createdAt", self.created_at)
-        writer.write_str_value("discardedAt", self.discarded_at)
+        writer.write_object_value("discardedAt", self.discarded_at)
         writer.write_object_value("draft", self.draft)
         writer.write_str_value("id", self.id)
         writer.write_object_value("live", self.live)

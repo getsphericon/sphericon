@@ -31,32 +31,32 @@ namespace Sphericon.Generated.Models
         /// <summary>The Destination&apos;s Confirmation; null when it holds none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ChannelConsent_confirmation? Confirmation
+        public global::Sphericon.Generated.Models.DestinationConfirmation? Confirmation
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ChannelConsent_confirmation?>("confirmation"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.DestinationConfirmation?>("confirmation"); }
             set { BackingStore?.Set("confirmation", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ChannelConsent_confirmation Confirmation
+        public global::Sphericon.Generated.Models.DestinationConfirmation Confirmation
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ChannelConsent_confirmation>("confirmation"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.DestinationConfirmation>("confirmation"); }
             set { BackingStore?.Set("confirmation", value); }
         }
 #endif
         /// <summary>The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best; null when the Contact has none on the Channel now and only its history is read</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Destination
+        public global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination? Destination
         {
-            get { return BackingStore?.Get<string?>("destination"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination?>("destination"); }
             set { BackingStore?.Set("destination", value); }
         }
 #nullable restore
 #else
-        public string Destination
+        public global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination Destination
         {
-            get { return BackingStore?.Get<string>("destination"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination>("destination"); }
             set { BackingStore?.Set("destination", value); }
         }
 #endif
@@ -95,16 +95,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in every other state</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ChannelConsent_optedOutBy? OptedOutBy
+        public global::Sphericon.Generated.Models.StandingOptOut? OptedOutBy
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ChannelConsent_optedOutBy?>("optedOutBy"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StandingOptOut?>("optedOutBy"); }
             set { BackingStore?.Set("optedOutBy", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ChannelConsent_optedOutBy OptedOutBy
+        public global::Sphericon.Generated.Models.StandingOptOut OptedOutBy
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ChannelConsent_optedOutBy>("optedOutBy"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StandingOptOut>("optedOutBy"); }
             set { BackingStore?.Set("optedOutBy", value); }
         }
 #endif
@@ -133,16 +133,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Suppression standing on the Destination; null when none stands</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ChannelConsent_suppression? Suppression
+        public global::Sphericon.Generated.Models.DestinationSuppression? Suppression
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ChannelConsent_suppression?>("suppression"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.DestinationSuppression?>("suppression"); }
             set { BackingStore?.Set("suppression", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ChannelConsent_suppression Suppression
+        public global::Sphericon.Generated.Models.DestinationSuppression Suppression
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ChannelConsent_suppression>("suppression"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.DestinationSuppression>("suppression"); }
             set { BackingStore?.Set("suppression", value); }
         }
 #endif
@@ -173,14 +173,14 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.ChannelStateChannel>(); } },
-                { "confirmation", n => { Confirmation = n.GetObjectValue<global::Sphericon.Generated.Models.ChannelConsent_confirmation>(global::Sphericon.Generated.Models.ChannelConsent_confirmation.CreateFromDiscriminatorValue); } },
-                { "destination", n => { Destination = n.GetStringValue(); } },
+                { "confirmation", n => { Confirmation = n.GetObjectValue<global::Sphericon.Generated.Models.DestinationConfirmation>(global::Sphericon.Generated.Models.DestinationConfirmation.CreateFromDiscriminatorValue); } },
+                { "destination", n => { Destination = n.GetObjectValue<global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination>(global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination.CreateFromDiscriminatorValue); } },
                 { "engagementTracking", n => { EngagementTracking = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EngagementTrackingConsent>(global::Sphericon.Generated.Models.EngagementTrackingConsent.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "history", n => { History = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.DestinationConsentHistory>(global::Sphericon.Generated.Models.DestinationConsentHistory.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "optOuts", n => { OptOuts = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.StandingOptOut>(global::Sphericon.Generated.Models.StandingOptOut.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "optedOutBy", n => { OptedOutBy = n.GetObjectValue<global::Sphericon.Generated.Models.ChannelConsent_optedOutBy>(global::Sphericon.Generated.Models.ChannelConsent_optedOutBy.CreateFromDiscriminatorValue); } },
+                { "optedOutBy", n => { OptedOutBy = n.GetObjectValue<global::Sphericon.Generated.Models.StandingOptOut>(global::Sphericon.Generated.Models.StandingOptOut.CreateFromDiscriminatorValue); } },
                 { "state", n => { State = n.GetEnumValue<global::Sphericon.Generated.Models.ChannelState>(); } },
-                { "suppression", n => { Suppression = n.GetObjectValue<global::Sphericon.Generated.Models.ChannelConsent_suppression>(global::Sphericon.Generated.Models.ChannelConsent_suppression.CreateFromDiscriminatorValue); } },
+                { "suppression", n => { Suppression = n.GetObjectValue<global::Sphericon.Generated.Models.DestinationSuppression>(global::Sphericon.Generated.Models.DestinationSuppression.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -191,15 +191,108 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ChannelStateChannel>("channel", Channel);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ChannelConsent_confirmation>("confirmation", Confirmation);
-            writer.WriteStringValue("destination", Destination);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.DestinationConfirmation>("confirmation", Confirmation);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination>("destination", Destination);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EngagementTrackingConsent>("engagementTracking", EngagementTracking);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.DestinationConsentHistory>("history", History);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ChannelConsent_optedOutBy>("optedOutBy", OptedOutBy);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.StandingOptOut>("optedOutBy", OptedOutBy);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.StandingOptOut>("optOuts", OptOuts);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ChannelState>("state", State);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ChannelConsent_suppression>("suppression", Suppression);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.DestinationSuppression>("suppression", Suppression);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ChannelConsent_destinationMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ChannelConsent_destination : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ChannelConsent_destinationMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ChannelConsent_destinationMember1? ChannelConsentDestinationMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ChannelConsent_destinationMember1?>("ChannelConsent_destinationMember1"); }
+                set { BackingStore?.Set("ChannelConsent_destinationMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ChannelConsent_destinationMember1 ChannelConsentDestinationMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ChannelConsent_destinationMember1>("ChannelConsent_destinationMember1"); }
+                set { BackingStore?.Set("ChannelConsent_destinationMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination"/> and sets the default values.
+            /// </summary>
+            public ChannelConsent_destination()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ChannelConsent.ChannelConsent_destination();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ChannelConsentDestinationMember1 = new global::Sphericon.Generated.Models.ChannelConsent_destinationMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ChannelConsentDestinationMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ChannelConsentDestinationMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ChannelConsent_destinationMember1>(null, ChannelConsentDestinationMember1);
+                }
+            }
         }
     }
 }

@@ -5,12 +5,12 @@ package externalapi
 // setDefaults set default value of fields.
 func (s *EventTriggerInput) setDefaults() {
 	{
-		val := EventTriggerInputEntryPolicy("once")
+		val := EntryPolicy("once")
 		s.EntryPolicy.SetTo(val)
 	}
 	{
 		val := int32(1)
-		s.CooldownHours.SetTo(val)
+		s.CooldownHours.SetTo(EntryCooldownHours(val))
 	}
 }
 

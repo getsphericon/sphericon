@@ -61,7 +61,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "host" => ->(n) { @backing_store.set("host", n.get_string_value) },
+            "host" => ->(n) { @backing_store.set("host", n.get_object_value(->(pn) { Sphericon::Generated::Models::AuthorClientHost.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) }
           }
         end
@@ -72,7 +72,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("host", @backing_store.get("host"))
+          writer.write_object_value("host", @backing_store.get("host"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

@@ -142,7 +142,7 @@ func TestTheConsentReadNamesNoMessageForAnAutomationOptOutRecordedByHand(t *test
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Destination:   fixtures.VantageReachableEmail,
 		SendingSource: testhelper.SendingSourceIn(sendingsource.Automation(fixtures.AutomationVantageWelcomeID)),
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
 	email := channelOf(t, consentOf(t, c, fixtures.VantageReachableID), externalapi.ChannelStateChannelEmail)
@@ -204,7 +204,7 @@ func TestTheReadsTheConsentReadReplacesAreGone(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := env.ScopedBearer(t, apitokens.ScopeContactsRead)
 	status := func(read string) int {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, fmt.Sprintf("/api/contacts/%d/%s", fixtures.ContactAliceID, read), nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, fmt.Sprintf("/api/v1/contacts/%d/%s", fixtures.ContactAliceID, read), nil)
 		req.Header.Set("Authorization", "Bearer "+token)
 		return env.Serve(req).Code
 	}

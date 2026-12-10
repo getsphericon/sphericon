@@ -63,32 +63,32 @@ namespace Sphericon.Generated.Models
         /// <summary>Sender email address (defaults to the integration&apos;s)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? FromEmail
+        public global::Sphericon.Generated.Models.EmailAddress? FromEmail
         {
-            get { return BackingStore?.Get<string?>("fromEmail"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailAddress?>("fromEmail"); }
             set { BackingStore?.Set("fromEmail", value); }
         }
 #nullable restore
 #else
-        public string FromEmail
+        public global::Sphericon.Generated.Models.EmailAddress FromEmail
         {
-            get { return BackingStore?.Get<string>("fromEmail"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailAddress>("fromEmail"); }
             set { BackingStore?.Set("fromEmail", value); }
         }
 #endif
         /// <summary>Sender display name (defaults to the integration&apos;s)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? FromName
+        public global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName? FromName
         {
-            get { return BackingStore?.Get<string?>("fromName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName?>("fromName"); }
             set { BackingStore?.Set("fromName", value); }
         }
 #nullable restore
 #else
-        public string FromName
+        public global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName FromName
         {
-            get { return BackingStore?.Get<string>("fromName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName>("fromName"); }
             set { BackingStore?.Set("fromName", value); }
         }
 #endif
@@ -169,8 +169,8 @@ namespace Sphericon.Generated.Models
                 { "body", n => { Body = n.GetStringValue(); } },
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.EmailBroadcastContent_channel>(); } },
                 { "doc", n => { Doc = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>(global::Sphericon.Generated.Models.EmailBlock.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "fromEmail", n => { FromEmail = n.GetStringValue(); } },
-                { "fromName", n => { FromName = n.GetStringValue(); } },
+                { "fromEmail", n => { FromEmail = n.GetObjectValue<global::Sphericon.Generated.Models.EmailAddress>(global::Sphericon.Generated.Models.EmailAddress.CreateFromDiscriminatorValue); } },
+                { "fromName", n => { FromName = n.GetObjectValue<global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName>(global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName.CreateFromDiscriminatorValue); } },
                 { "previewText", n => { PreviewText = n.GetStringValue(); } },
                 { "style", n => { Style = n.GetObjectValue<global::Sphericon.Generated.Models.MessageStyle>(global::Sphericon.Generated.Models.MessageStyle.CreateFromDiscriminatorValue); } },
                 { "subject", n => { Subject = n.GetStringValue(); } },
@@ -186,12 +186,105 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("body", Body);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EmailBroadcastContent_channel>("channel", Channel);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>("doc", Doc);
-            writer.WriteStringValue("fromEmail", FromEmail);
-            writer.WriteStringValue("fromName", FromName);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EmailAddress>("fromEmail", FromEmail);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName>("fromName", FromName);
             writer.WriteStringValue("previewText", PreviewText);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageStyle>("style", Style);
             writer.WriteStringValue("subject", Subject);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.EmailBroadcastContent_fromNameMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class EmailBroadcastContent_fromName : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.EmailBroadcastContent_fromNameMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.EmailBroadcastContent_fromNameMember1? EmailBroadcastContentFromNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailBroadcastContent_fromNameMember1?>("EmailBroadcastContent_fromNameMember1"); }
+                set { BackingStore?.Set("EmailBroadcastContent_fromNameMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.EmailBroadcastContent_fromNameMember1 EmailBroadcastContentFromNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailBroadcastContent_fromNameMember1>("EmailBroadcastContent_fromNameMember1"); }
+                set { BackingStore?.Set("EmailBroadcastContent_fromNameMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName"/> and sets the default values.
+            /// </summary>
+            public EmailBroadcastContent_fromName()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.EmailBroadcastContent.EmailBroadcastContent_fromName();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.EmailBroadcastContentFromNameMember1 = new global::Sphericon.Generated.Models.EmailBroadcastContent_fromNameMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(EmailBroadcastContentFromNameMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(EmailBroadcastContentFromNameMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.EmailBroadcastContent_fromNameMember1>(null, EmailBroadcastContentFromNameMember1);
+                }
+            }
         }
     }
 }

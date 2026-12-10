@@ -37,50 +37,50 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/broadcasts/{id}/segment", rawUrl);
     }
     /**
-     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409.
-     * @param body Request body for setting a broadcast&apos;s Segment
+     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+     * @param body Request body for setting a broadcast&apos;s Segment. The broadcast&apos;s Revision is the request&apos;s `If-Match`.
      * @return a {@link BroadcastSummary}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public BroadcastSummary put(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body) {
-        return put(body, null);
+    public BroadcastSummary post(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body) {
+        return post(body, null);
     }
     /**
-     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409.
-     * @param body Request body for setting a broadcast&apos;s Segment
+     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+     * @param body Request body for setting a broadcast&apos;s Segment. The broadcast&apos;s Revision is the request&apos;s `If-Match`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link BroadcastSummary}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public BroadcastSummary put(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PutRequestConfiguration> requestConfiguration) {
+    public BroadcastSummary post(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
-        final RequestInformation requestInfo = toPutRequestInformation(body, requestConfiguration);
+        final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, BroadcastSummary::createFromDiscriminatorValue);
     }
     /**
-     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409.
-     * @param body Request body for setting a broadcast&apos;s Segment
+     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+     * @param body Request body for setting a broadcast&apos;s Segment. The broadcast&apos;s Revision is the request&apos;s `If-Match`.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
-    public RequestInformation toPutRequestInformation(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body) {
-        return toPutRequestInformation(body, null);
+    public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body) {
+        return toPostRequestInformation(body, null);
     }
     /**
-     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409.
-     * @param body Request body for setting a broadcast&apos;s Segment
+     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+     * @param body Request body for setting a broadcast&apos;s Segment. The broadcast&apos;s Revision is the request&apos;s `If-Match`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
-    public RequestInformation toPutRequestInformation(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PutRequestConfiguration> requestConfiguration) {
+    public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final SetBroadcastSegmentInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
-        final RequestInformation requestInfo = new RequestInformation(HttpMethod.PUT, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, PutRequestConfiguration::new);
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.POST, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, PostRequestConfiguration::new);
         requestInfo.headers.tryAdd("Accept", "application/json");
         requestInfo.setContentFromParsable(requestAdapter, "application/json", body);
         return requestInfo;
@@ -99,6 +99,6 @@ public class SegmentRequestBuilder extends BaseRequestBuilder {
      * Configuration for the request such as headers, query parameters, and middleware options.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
-    public class PutRequestConfiguration extends BaseRequestConfiguration {
+    public class PostRequestConfiguration extends BaseRequestConfiguration {
     }
 }

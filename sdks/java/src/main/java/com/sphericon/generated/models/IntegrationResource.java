@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -85,10 +87,10 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
     }
     /**
      * Gets the discardedAt property value. When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider&apos;s callbacks.
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getDiscardedAt() {
+    public Timestamp getDiscardedAt() {
         return this.backingStore.get("discardedAt");
     }
     /**
@@ -109,16 +111,16 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(IntegrationChannel::forValue)); });
         deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(IntegrationConfig::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("discardedAt", (n) -> { this.setDiscardedAt(n.getStringValue()); });
+        deserializerMap.put("discardedAt", (n) -> { this.setDiscardedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
         deserializerMap.put("hookUrl", (n) -> { this.setHookUrl(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("isDefault", (n) -> { this.setIsDefault(n.getBooleanValue()); });
-        deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getIntegerValue()); });
-        deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getIntegerValue()); });
+        deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(IntegrationResourceMaxPerDay::createFromDiscriminatorValue)); });
+        deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getObjectValue(IntegrationResourceMaxPerSecond::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("params", (n) -> { this.setParams(n.getObjectValue(JsonObject::createFromDiscriminatorValue)); });
-        deserializerMap.put("preset", (n) -> { this.setPreset(n.getStringValue()); });
+        deserializerMap.put("preset", (n) -> { this.setPreset(n.getObjectValue(IntegrationResourcePreset::createFromDiscriminatorValue)); });
         deserializerMap.put("provider", (n) -> { this.setProvider(n.getEnumValue(IntegrationProvider::forValue)); });
         deserializerMap.put("providerLimit", (n) -> { this.setProviderLimit(n.getObjectValue(ProviderLimitStatus::createFromDiscriminatorValue)); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
@@ -152,18 +154,18 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
     }
     /**
      * Gets the maxPerDay property value. Provider limit set on the Integration: most messages per rolling 24 hours; null means none
-     * @return a {@link Integer}
+     * @return a {@link IntegrationResourceMaxPerDay}
      */
     @jakarta.annotation.Nullable
-    public Integer getMaxPerDay() {
+    public IntegrationResourceMaxPerDay getMaxPerDay() {
         return this.backingStore.get("maxPerDay");
     }
     /**
      * Gets the maxPerSecond property value. Provider limit set on the Integration: most messages per second; null means none
-     * @return a {@link Integer}
+     * @return a {@link IntegrationResourceMaxPerSecond}
      */
     @jakarta.annotation.Nullable
-    public Integer getMaxPerSecond() {
+    public IntegrationResourceMaxPerSecond getMaxPerSecond() {
         return this.backingStore.get("maxPerSecond");
     }
     /**
@@ -184,10 +186,10 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
     }
     /**
      * Gets the preset property value. The Preset this Integration&apos;s provider callbacks are read with; null when it receives none
-     * @return a {@link String}
+     * @return a {@link IntegrationResourcePreset}
      */
     @jakarta.annotation.Nullable
-    public String getPreset() {
+    public IntegrationResourcePreset getPreset() {
         return this.backingStore.get("preset");
     }
     /**
@@ -207,7 +209,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("providerLimit");
     }
     /**
-     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it. A provider&apos;s reading of the integration (its quota, standing and refusal) does not move it
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`. A provider&apos;s reading of the integration (its quota, standing and refusal) does not move it
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
@@ -239,16 +241,16 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeObjectValue("config", this.getConfig());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
-        writer.writeStringValue("discardedAt", this.getDiscardedAt());
+        writer.writeObjectValue("discardedAt", this.getDiscardedAt());
         writer.writeBooleanValue("enabled", this.getEnabled());
         writer.writeStringValue("hookUrl", this.getHookUrl());
         writer.writeStringValue("id", this.getId());
         writer.writeBooleanValue("isDefault", this.getIsDefault());
-        writer.writeIntegerValue("maxPerDay", this.getMaxPerDay());
-        writer.writeIntegerValue("maxPerSecond", this.getMaxPerSecond());
+        writer.writeObjectValue("maxPerDay", this.getMaxPerDay());
+        writer.writeObjectValue("maxPerSecond", this.getMaxPerSecond());
         writer.writeStringValue("name", this.getName());
         writer.writeObjectValue("params", this.getParams());
-        writer.writeStringValue("preset", this.getPreset());
+        writer.writeObjectValue("preset", this.getPreset());
         writer.writeEnumValue("provider", this.getProvider());
         writer.writeObjectValue("providerLimit", this.getProviderLimit());
         writer.writeIntegerValue("revision", this.getRevision());
@@ -296,7 +298,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
      * Sets the discardedAt property value. When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider&apos;s callbacks.
      * @param value Value to set for the discardedAt property.
      */
-    public void setDiscardedAt(@jakarta.annotation.Nullable final String value) {
+    public void setDiscardedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("discardedAt", value);
     }
     /**
@@ -331,14 +333,14 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
      * Sets the maxPerDay property value. Provider limit set on the Integration: most messages per rolling 24 hours; null means none
      * @param value Value to set for the maxPerDay property.
      */
-    public void setMaxPerDay(@jakarta.annotation.Nullable final Integer value) {
+    public void setMaxPerDay(@jakarta.annotation.Nullable final IntegrationResourceMaxPerDay value) {
         this.backingStore.set("maxPerDay", value);
     }
     /**
      * Sets the maxPerSecond property value. Provider limit set on the Integration: most messages per second; null means none
      * @param value Value to set for the maxPerSecond property.
      */
-    public void setMaxPerSecond(@jakarta.annotation.Nullable final Integer value) {
+    public void setMaxPerSecond(@jakarta.annotation.Nullable final IntegrationResourceMaxPerSecond value) {
         this.backingStore.set("maxPerSecond", value);
     }
     /**
@@ -359,7 +361,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
      * Sets the preset property value. The Preset this Integration&apos;s provider callbacks are read with; null when it receives none
      * @param value Value to set for the preset property.
      */
-    public void setPreset(@jakarta.annotation.Nullable final String value) {
+    public void setPreset(@jakarta.annotation.Nullable final IntegrationResourcePreset value) {
         this.backingStore.set("preset", value);
     }
     /**
@@ -377,7 +379,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         this.backingStore.set("providerLimit", value);
     }
     /**
-     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it. A provider&apos;s reading of the integration (its quota, standing and refusal) does not move it
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`. A provider&apos;s reading of the integration (its quota, standing and refusal) does not move it
      * @param value Value to set for the revision property.
      */
     public void setRevision(@jakarta.annotation.Nullable final Integer value) {
@@ -396,5 +398,311 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
      */
     public void setUpdatedAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("updatedAt", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link Integer}, {@link IntegrationResourceMaxPerDayMember1}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class IntegrationResourceMaxPerDay implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link IntegrationResourceMaxPerDay} and sets the default values.
+         */
+        public IntegrationResourceMaxPerDay() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link IntegrationResourceMaxPerDay}
+         */
+        @jakarta.annotation.Nonnull
+        public static IntegrationResourceMaxPerDay createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final IntegrationResourceMaxPerDay result = new IntegrationResourceMaxPerDay();
+            if (parseNode.getIntegerValue() != null) {
+                result.setInteger(parseNode.getIntegerValue());
+            } else {
+                result.setIntegrationResourceMaxPerDayMember1(new IntegrationResourceMaxPerDayMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getIntegrationResourceMaxPerDayMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getIntegrationResourceMaxPerDayMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the integer property value. Composed type representation for type {@link Integer}
+         * @return a {@link Integer}
+         */
+        @jakarta.annotation.Nullable
+        public Integer getInteger() {
+            return this.backingStore.get("integer");
+        }
+        /**
+         * Gets the IntegrationResource_maxPerDayMember1 property value. Composed type representation for type {@link IntegrationResourceMaxPerDayMember1}
+         * @return a {@link IntegrationResourceMaxPerDayMember1}
+         */
+        @jakarta.annotation.Nullable
+        public IntegrationResourceMaxPerDayMember1 getIntegrationResourceMaxPerDayMember1() {
+            return this.backingStore.get("integrationResourceMaxPerDayMember1");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getInteger() != null) {
+                writer.writeIntegerValue(null, this.getInteger());
+            } else {
+                writer.writeObjectValue(null, this.getIntegrationResourceMaxPerDayMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the integer property value. Composed type representation for type {@link Integer}
+         * @param value Value to set for the integer property.
+         */
+        public void setInteger(@jakarta.annotation.Nullable final Integer value) {
+            this.backingStore.set("integer", value);
+        }
+        /**
+         * Sets the IntegrationResource_maxPerDayMember1 property value. Composed type representation for type {@link IntegrationResourceMaxPerDayMember1}
+         * @param value Value to set for the IntegrationResource_maxPerDayMember1 property.
+         */
+        public void setIntegrationResourceMaxPerDayMember1(@jakarta.annotation.Nullable final IntegrationResourceMaxPerDayMember1 value) {
+            this.backingStore.set("integrationResourceMaxPerDayMember1", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link Integer}, {@link IntegrationResourceMaxPerSecondMember1}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class IntegrationResourceMaxPerSecond implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link IntegrationResourceMaxPerSecond} and sets the default values.
+         */
+        public IntegrationResourceMaxPerSecond() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link IntegrationResourceMaxPerSecond}
+         */
+        @jakarta.annotation.Nonnull
+        public static IntegrationResourceMaxPerSecond createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final IntegrationResourceMaxPerSecond result = new IntegrationResourceMaxPerSecond();
+            if (parseNode.getIntegerValue() != null) {
+                result.setInteger(parseNode.getIntegerValue());
+            } else {
+                result.setIntegrationResourceMaxPerSecondMember1(new IntegrationResourceMaxPerSecondMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getIntegrationResourceMaxPerSecondMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getIntegrationResourceMaxPerSecondMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the integer property value. Composed type representation for type {@link Integer}
+         * @return a {@link Integer}
+         */
+        @jakarta.annotation.Nullable
+        public Integer getInteger() {
+            return this.backingStore.get("integer");
+        }
+        /**
+         * Gets the IntegrationResource_maxPerSecondMember1 property value. Composed type representation for type {@link IntegrationResourceMaxPerSecondMember1}
+         * @return a {@link IntegrationResourceMaxPerSecondMember1}
+         */
+        @jakarta.annotation.Nullable
+        public IntegrationResourceMaxPerSecondMember1 getIntegrationResourceMaxPerSecondMember1() {
+            return this.backingStore.get("integrationResourceMaxPerSecondMember1");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getInteger() != null) {
+                writer.writeIntegerValue(null, this.getInteger());
+            } else {
+                writer.writeObjectValue(null, this.getIntegrationResourceMaxPerSecondMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the integer property value. Composed type representation for type {@link Integer}
+         * @param value Value to set for the integer property.
+         */
+        public void setInteger(@jakarta.annotation.Nullable final Integer value) {
+            this.backingStore.set("integer", value);
+        }
+        /**
+         * Sets the IntegrationResource_maxPerSecondMember1 property value. Composed type representation for type {@link IntegrationResourceMaxPerSecondMember1}
+         * @param value Value to set for the IntegrationResource_maxPerSecondMember1 property.
+         */
+        public void setIntegrationResourceMaxPerSecondMember1(@jakarta.annotation.Nullable final IntegrationResourceMaxPerSecondMember1 value) {
+            this.backingStore.set("integrationResourceMaxPerSecondMember1", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link IntegrationResourcePresetMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class IntegrationResourcePreset implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link IntegrationResourcePreset} and sets the default values.
+         */
+        public IntegrationResourcePreset() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link IntegrationResourcePreset}
+         */
+        @jakarta.annotation.Nonnull
+        public static IntegrationResourcePreset createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final IntegrationResourcePreset result = new IntegrationResourcePreset();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setIntegrationResourcePresetMember1(new IntegrationResourcePresetMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getIntegrationResourcePresetMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getIntegrationResourcePresetMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the IntegrationResource_presetMember1 property value. Composed type representation for type {@link IntegrationResourcePresetMember1}
+         * @return a {@link IntegrationResourcePresetMember1}
+         */
+        @jakarta.annotation.Nullable
+        public IntegrationResourcePresetMember1 getIntegrationResourcePresetMember1() {
+            return this.backingStore.get("integrationResourcePresetMember1");
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getIntegrationResourcePresetMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the IntegrationResource_presetMember1 property value. Composed type representation for type {@link IntegrationResourcePresetMember1}
+         * @param value Value to set for the IntegrationResource_presetMember1 property.
+         */
+        public void setIntegrationResourcePresetMember1(@jakarta.annotation.Nullable final IntegrationResourcePresetMember1 value) {
+            this.backingStore.set("integrationResourcePresetMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
     }
 }

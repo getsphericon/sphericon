@@ -32,6 +32,7 @@ class MeRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ApiTokenInfo]:
         """
+        Read the API token the call is made with: its name, scopes and when it was last used
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[ApiTokenInfo]
         """
@@ -51,6 +52,7 @@ class MeRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
+        Read the API token the call is made with: its name, scopes and when it was last used
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

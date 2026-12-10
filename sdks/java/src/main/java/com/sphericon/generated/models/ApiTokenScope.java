@@ -22,6 +22,7 @@ public enum ApiTokenScope implements ValuedEnum {
     AutomationsRead("automations:read"),
     AutomationsWrite("automations:write"),
     EnrollmentsRead("enrollments:read"),
+    MessagesRead("messages:read"),
     TemplatesRead("templates:read"),
     TemplatesWrite("templates:write"),
     WebhooksRead("webhooks:read"),
@@ -72,6 +73,7 @@ public enum ApiTokenScope implements ValuedEnum {
             case "automations:read": return AutomationsRead;
             case "automations:write": return AutomationsWrite;
             case "enrollments:read": return EnrollmentsRead;
+            case "messages:read": return MessagesRead;
             case "templates:read": return TemplatesRead;
             case "templates:write": return TemplatesWrite;
             case "webhooks:read": return WebhooksRead;

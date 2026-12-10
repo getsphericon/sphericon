@@ -14,9 +14,15 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class RecordEventsInput : IBackedModel, IParsable
     {
+        /// <summary>Load history: the events are only recorded, so segments see them but no Automationenrolls on them and no webhook endpoint receives them. Use it to bring the events ofan earlier system into a new setup. Defaults to false.</summary>
+        public bool? Backfill
+        {
+            get { return BackingStore?.Get<bool?>("backfill"); }
+            set { BackingStore?.Set("backfill", value); }
+        }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Events to record</summary>
+        /// <summary>Events to record, at most 1000</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Sphericon.Generated.Models.EventInput>? Events
@@ -57,6 +63,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "backfill", n => { Backfill = n.GetBoolValue(); } },
                 { "events", n => { Events = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EventInput>(global::Sphericon.Generated.Models.EventInput.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -67,6 +74,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("backfill", Backfill);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EventInput>("events", Events);
         }
     }

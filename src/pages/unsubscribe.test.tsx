@@ -45,7 +45,7 @@ test('pressing Unsubscribe performs the opt-out through the contract and offers 
 })
 
 test('shows the error state when the token is rejected', async () => {
-  worker.use(handleSitePublicUnsubscribesPerform(() => problem(400, 'Bad Request')))
+  worker.use(handleSitePublicUnsubscribesPerform(() => problem(400, { code: 'invalid_reference' })))
   const { screen } = await renderWithRouter(<Unsubscribe token="tok-1" />, mount)
 
   await screen.getByRole('button', { name: 'Unsubscribe' }).click()

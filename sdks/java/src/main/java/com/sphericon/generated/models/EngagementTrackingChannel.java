@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)
+ * The Channel
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum EngagementTrackingChannel implements ValuedEnum {

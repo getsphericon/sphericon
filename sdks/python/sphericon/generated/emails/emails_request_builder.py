@@ -14,9 +14,9 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ..models.message_resource import MessageResource
     from ..models.problem_details import ProblemDetails
     from ..models.send_transactional_email_input import SendTransactionalEmailInput
-    from ..models.send_transactional_email_response import SendTransactionalEmailResponse
     from .lint.lint_request_builder import LintRequestBuilder
     from .schema.schema_request_builder import SchemaRequestBuilder
 
@@ -33,12 +33,12 @@ class EmailsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/emails", path_parameters)
     
-    async def post(self,body: SendTransactionalEmailInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SendTransactionalEmailResponse]:
+    async def post(self,body: SendTransactionalEmailInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[MessageResource]:
         """
-        Send a transactional email. The referenced Template's current content isrendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination returns status `suppressed`) butnot marketing Unsubscribe — transactional mail carries no sending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal result without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different request(another template, destination, variables or tracking) returns 422.
+        Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template's currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 422.
         param body: Send a single transactional email by rendering a referenced template.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[SendTransactionalEmailResponse]
+        Returns: Optional[MessageResource]
         """
         if body is None:
             raise TypeError("body cannot be null.")
@@ -52,13 +52,13 @@ class EmailsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.send_transactional_email_response import SendTransactionalEmailResponse
+        from ..models.message_resource import MessageResource
 
-        return await self.request_adapter.send_async(request_info, SendTransactionalEmailResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, MessageResource, error_mapping)
     
     def to_post_request_information(self,body: SendTransactionalEmailInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Send a transactional email. The referenced Template's current content isrendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination returns status `suppressed`) butnot marketing Unsubscribe — transactional mail carries no sending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal result without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different request(another template, destination, variables or tracking) returns 422.
+        Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template's currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 422.
         param body: Send a single transactional email by rendering a referenced template.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -35,7 +36,7 @@ func TestSiteAnonymousIsRejected(t *testing.T) {
 func TestExternalAnchorToken(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.ExternalAnchor(t).AuthTokensList(t.Context())
+	_, err := env.ExternalAnchor(t).AuthTokensList(t.Context(), externalapi.AuthTokensListParams{})
 	require.NoError(t, err)
 }
 
@@ -43,10 +44,10 @@ func TestExternalScopedTokenEnforcesExactlyItsScopes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).AuthTokensList(ctx)
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "contacts:read does not grant tokens:read")
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).AuthTokensList(ctx)
+	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
 	require.NoError(t, err)
 }
 
@@ -54,10 +55,10 @@ func TestExternalWrongOrMissingCredentialIsRejected(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.ExternalAnonymous(t).AuthTokensList(ctx)
+	_, err := env.ExternalAnonymous(t).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 
-	_, err = env.ExternalWithToken(t, "omtk_nope_wrong").AuthTokensList(ctx)
+	_, err = env.ExternalWithToken(t, "omtk_nope_wrong").AuthTokensList(ctx, externalapi.AuthTokensListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 }
 

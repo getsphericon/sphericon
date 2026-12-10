@@ -36,14 +36,14 @@ func editGreeting(t *testing.T, c *externalapi.Client) {
 	t.Helper()
 	read, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: externalapi.EntityId(fixtures.AutomationJobsGreetingID)})
 	require.NoError(t, err)
-	_, err = c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{Revision: read.Revision,
+	_, err = c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
 		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ExternalTrigger("job_hijacked")),
 		Steps: testhelper.ExternalPathEdit(externalapi.EmailStepInput{
 			Subject:       "Hijacked",
 			Doc:           testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hijacked")),
 			IntegrationId: externalapi.NewOptNilEntityId(externalapi.EntityId(fixtures.IntegrationAcmeMailgunID)),
 		}),
-	}, externalapi.AutomationsUpdateParams{ID: externalapi.EntityId(fixtures.AutomationJobsGreetingID)})
+	}, externalapi.AutomationsUpdateParams{ID: externalapi.EntityId(fixtures.AutomationJobsGreetingID), IfMatch: read.ETag})
 	require.NoError(t, err)
 }
 
@@ -81,7 +81,7 @@ func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 	editGreeting(t, env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 
 	publisher := env.ExternalScoped(t, apitokens.ScopeAutomationsPublish)
-	_, err := publisher.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(externalapi.EntityId(fixtures.AutomationJobsGreetingID))))}, externalapi.AutomationsPublishParams{ID: externalapi.EntityId(fixtures.AutomationJobsGreetingID)})
+	_, err := publisher.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: externalapi.EntityId(fixtures.AutomationJobsGreetingID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(externalapi.EntityId(fixtures.AutomationJobsGreetingID))))})
 	require.NoError(t, err)
 
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: "job_hijacked", OccurredAt: time.Now()}}))

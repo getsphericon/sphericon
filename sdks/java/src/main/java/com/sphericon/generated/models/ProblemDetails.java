@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * RFC 7807 Problem Details
+ * RFC 9457 Problem Details
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ProblemDetails extends ApiException implements AdditionalDataHolder, BackedModel, Parsable {
@@ -60,7 +60,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         return this.backingStore;
     }
     /**
-     * Gets the code property value. Why the request was refused, when the client should act on it
+     * Gets the code property value. Why the request was refused: one value of the error catalog, on every problem
      * @return a {@link ProblemCode}
      */
     @jakarta.annotation.Nullable
@@ -84,11 +84,11 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         return this.backingStore.get("detail");
     }
     /**
-     * Gets the errors property value. Validation errors grouped by field, each keyed by the field&apos;s path in the request: its keys joined by dots and an array item&apos;s index in brackets (`entries[1].name`)
-     * @return a {@link ProblemDetailsErrors}
+     * Gets the errors property value. Each field of the request body the problem is about, with why; empty or absent when the problem is about no field
+     * @return a {@link java.util.List<FieldProblem>}
      */
     @jakarta.annotation.Nullable
-    public ProblemDetailsErrors getErrors() {
+    public java.util.List<FieldProblem> getErrors() {
         return this.backingStore.get("errors");
     }
     /**
@@ -101,7 +101,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         deserializerMap.put("code", (n) -> { this.setCode(n.getEnumValue(ProblemCode::forValue)); });
         deserializerMap.put("debug", (n) -> { this.setDebug(n.getObjectValue(ProblemDebug::createFromDiscriminatorValue)); });
         deserializerMap.put("detail", (n) -> { this.setDetail(n.getStringValue()); });
-        deserializerMap.put("errors", (n) -> { this.setErrors(n.getObjectValue(ProblemDetailsErrors::createFromDiscriminatorValue)); });
+        deserializerMap.put("errors", (n) -> { this.setErrors(n.getCollectionOfObjectValues(FieldProblem::createFromDiscriminatorValue)); });
         deserializerMap.put("fields", (n) -> { this.setFields(n.getObjectValue(ProblemDetailsFields::createFromDiscriminatorValue)); });
         deserializerMap.put("form", (n) -> { this.setForm(n.getStringValue()); });
         deserializerMap.put("instance", (n) -> { this.setInstance(n.getStringValue()); });
@@ -203,7 +203,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         writer.writeEnumValue("code", this.getCode());
         writer.writeObjectValue("debug", this.getDebug());
         writer.writeStringValue("detail", this.getDetail());
-        writer.writeObjectValue("errors", this.getErrors());
+        writer.writeCollectionOfObjectValues("errors", this.getErrors());
         writer.writeObjectValue("fields", this.getFields());
         writer.writeStringValue("form", this.getForm());
         writer.writeStringValue("instance", this.getInstance());
@@ -231,7 +231,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         this.backingStore = value;
     }
     /**
-     * Sets the code property value. Why the request was refused, when the client should act on it
+     * Sets the code property value. Why the request was refused: one value of the error catalog, on every problem
      * @param value Value to set for the code property.
      */
     public void setCode(@jakarta.annotation.Nullable final ProblemCode value) {
@@ -252,10 +252,10 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         this.backingStore.set("detail", value);
     }
     /**
-     * Sets the errors property value. Validation errors grouped by field, each keyed by the field&apos;s path in the request: its keys joined by dots and an array item&apos;s index in brackets (`entries[1].name`)
+     * Sets the errors property value. Each field of the request body the problem is about, with why; empty or absent when the problem is about no field
      * @param value Value to set for the errors property.
      */
-    public void setErrors(@jakarta.annotation.Nullable final ProblemDetailsErrors value) {
+    public void setErrors(@jakarta.annotation.Nullable final java.util.List<FieldProblem> value) {
         this.backingStore.set("errors", value);
     }
     /**

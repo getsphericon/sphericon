@@ -110,7 +110,7 @@ func TestAContactImportIsForMembersHoldingContactsImport(t *testing.T) {
 
 	for _, err := range []error{upload, get, save, preview, run, link, report} {
 		refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-		assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code.Value)
+		assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
 	}
 }
 
@@ -151,9 +151,9 @@ func TestAContactImportRefusesAFileNotUTF8OrTooWide(t *testing.T) {
 	_, latin1 := uploadCSV(t, owner, "email\nfran\xe7ois@example.com\n")
 	_, wide := uploadCSV(t, owner, strings.Repeat("c,", 200)+"c\n")
 
-	notUTF8 := testhelper.SiteRefusal(t, latin1, http.StatusUnprocessableEntity)
+	notUTF8 := testhelper.SiteRefusal(t, latin1, http.StatusBadRequest)
 	assert.Contains(t, notUTF8.Detail.Value, "UTF-8")
-	tooWide := testhelper.SiteRefusal(t, wide, http.StatusUnprocessableEntity)
+	tooWide := testhelper.SiteRefusal(t, wide, http.StatusBadRequest)
 	assert.Contains(t, tooWide.Detail.Value, "200 columns")
 }
 
@@ -218,7 +218,7 @@ func TestAnAmbiguousDateColumnBlocksTheRunUntilAFormatIsChosen(t *testing.T) {
 	ann := contactByEmail(t, env, "ann@example.com")
 
 	assert.True(t, imp.Mapping.Columns[1].OneOf.ContactImportAttributeColumn.DateFormat.Null, "no format is proposed")
-	testhelper.SiteRefusal(t, unsaved, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, unsaved, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, notReady, http.StatusConflict)
 	assert.Equal(t, siteapi.ContactImportStateDone, done.State)
 	require.NotNil(t, ann)

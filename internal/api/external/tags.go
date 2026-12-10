@@ -8,24 +8,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) TagsList(ctx context.Context, params externalapi.TagsListParams) (*externalapi.TagsListOK, error) {
-	scoped := auth.TokenScoped(ctx)
-	all, err := h.tags.List(ctx, scoped, "")
+func (h *Handlers) TagsList(ctx context.Context, params externalapi.TagsListParams) (*externalapi.TagList, error) {
+	page, err := h.tags.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.TagsListPage(pagination.Paginate(all, pagination.ParamsOf(params.Page, params.PageSize))), nil
+	return mapper.TagList(page), nil
 }
 
-func (h *Handlers) TagsListForContact(ctx context.Context, params externalapi.TagsListForContactParams) (*externalapi.TagsListForContactOK, error) {
-	id := int64(params.ContactId)
-
-	scoped := auth.TokenScoped(ctx)
-	mine, err := h.tags.ForContact(ctx, scoped, id)
+func (h *Handlers) TagsListForContact(ctx context.Context, params externalapi.TagsListForContactParams) (*externalapi.TagList, error) {
+	page, err := h.tags.PageForContact(ctx, auth.TokenScoped(ctx), int64(params.ContactId), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.TagsListForContactPage(pagination.Paginate(mine, pagination.ParamsOf(params.Page, params.PageSize))), nil
+	return mapper.TagList(page), nil
 }
 
 func (h *Handlers) TagsApply(ctx context.Context, req *externalapi.ApplyTagInput, params externalapi.TagsApplyParams) (*externalapi.TagResource, error) {
@@ -40,11 +36,10 @@ func (h *Handlers) TagsApply(ctx context.Context, req *externalapi.ApplyTagInput
 	return &resource, nil
 }
 
+// TagsRemove takes a Tag off a Contact by the Tag's id; the Tag stays in the catalogue.
 func (h *Handlers) TagsRemove(ctx context.Context, params externalapi.TagsRemoveParams) error {
-	id := int64(params.ContactId)
-
 	scoped := auth.TokenScoped(ctx)
-	err := h.contacts.RemoveTag(ctx, scoped, id, params.Name)
+	err := h.contacts.RemoveTagByID(ctx, scoped, int64(params.ContactId), int64(params.TagId))
 	if err != nil {
 		return err
 	}

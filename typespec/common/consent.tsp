@@ -62,6 +62,7 @@ enum ConfirmationRequestStatus {
 }
 
 /** The answer to a Confirmation request */
+@example(#{ status: ConfirmationRequestStatus.accepted })
 model ConfirmationRequestResult {
   /** Whether a confirmation email is on its way or the address is confirmed already */
   status: ConfirmationRequestStatus;

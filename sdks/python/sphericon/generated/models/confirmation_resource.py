@@ -8,6 +8,9 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .confirmation_provenance import ConfirmationProvenance
+    from .confirmation_resource_brand import ConfirmationResource_brand
+    from .confirmation_resource_source import ConfirmationResource_source
+    from .confirmation_resource_wording import ConfirmationResource_wording
     from .consent_channel import ConsentChannel
 
 @dataclass
@@ -21,7 +24,7 @@ class ConfirmationResource(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The brand the person agreed to hear from; null when the confirmation carries no evidence
-    brand: Optional[str] = None
+    brand: Optional[ConfirmationResource_brand] = None
     # The Channel the confirmation is on
     channel: Optional[ConsentChannel] = None
     # When the consent was recorded
@@ -33,9 +36,9 @@ class ConfirmationResource(AdditionalDataHolder, BackedModel, Parsable):
     # How the consent was obtained
     provenance: Optional[ConfirmationProvenance] = None
     # Where the consent was collected; null when the confirmation carries no evidence
-    source: Optional[str] = None
+    source: Optional[ConfirmationResource_source] = None
     # The consent wording the person was shown; null when the confirmation carries no evidence
-    wording: Optional[str] = None
+    wording: Optional[ConfirmationResource_wording] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ConfirmationResource:
@@ -54,20 +57,26 @@ class ConfirmationResource(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .confirmation_provenance import ConfirmationProvenance
+        from .confirmation_resource_brand import ConfirmationResource_brand
+        from .confirmation_resource_source import ConfirmationResource_source
+        from .confirmation_resource_wording import ConfirmationResource_wording
         from .consent_channel import ConsentChannel
 
         from .confirmation_provenance import ConfirmationProvenance
+        from .confirmation_resource_brand import ConfirmationResource_brand
+        from .confirmation_resource_source import ConfirmationResource_source
+        from .confirmation_resource_wording import ConfirmationResource_wording
         from .consent_channel import ConsentChannel
 
         fields: dict[str, Callable[[Any], None]] = {
-            "brand": lambda n : setattr(self, 'brand', n.get_str_value()),
+            "brand": lambda n : setattr(self, 'brand', n.get_object_value(ConfirmationResource_brand)),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(ConsentChannel)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "destination": lambda n : setattr(self, 'destination', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "provenance": lambda n : setattr(self, 'provenance', n.get_enum_value(ConfirmationProvenance)),
-            "source": lambda n : setattr(self, 'source', n.get_str_value()),
-            "wording": lambda n : setattr(self, 'wording', n.get_str_value()),
+            "source": lambda n : setattr(self, 'source', n.get_object_value(ConfirmationResource_source)),
+            "wording": lambda n : setattr(self, 'wording', n.get_object_value(ConfirmationResource_wording)),
         }
         return fields
     
@@ -79,14 +88,14 @@ class ConfirmationResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("brand", self.brand)
+        writer.write_object_value("brand", self.brand)
         writer.write_enum_value("channel", self.channel)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_str_value("destination", self.destination)
         writer.write_str_value("id", self.id)
         writer.write_enum_value("provenance", self.provenance)
-        writer.write_str_value("source", self.source)
-        writer.write_str_value("wording", self.wording)
+        writer.write_object_value("source", self.source)
+        writer.write_object_value("wording", self.wording)
         writer.write_additional_data_value(self.additional_data)
     
 

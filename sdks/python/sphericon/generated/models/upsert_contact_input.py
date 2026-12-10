@@ -1,5 +1,4 @@
 from __future__ import annotations
-import datetime
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.serialization import Parsable, ParseNode, SerializationWriter
@@ -7,9 +6,20 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .contact_city import ContactCity
     from .contact_engagement_tracking_input import ContactEngagementTrackingInput
+    from .country_code import CountryCode
+    from .email_address import EmailAddress
+    from .image_url import ImageUrl
     from .imported_consent_evidence import ImportedConsentEvidence
-    from .upsert_contact_input_custom_fields import UpsertContactInput_customFields
+    from .json_object import JsonObject
+    from .locale_tag import LocaleTag
+    from .time_zone_name import TimeZoneName
+    from .upsert_contact_input_birthday import UpsertContactInput_birthday
+    from .upsert_contact_input_first_name import UpsertContactInput_firstName
+    from .upsert_contact_input_last_name import UpsertContactInput_lastName
+    from .upsert_contact_input_phone import UpsertContactInput_phone
+    from .upsert_contact_input_subject_id import UpsertContactInput_subjectId
 
 @dataclass
 class UpsertContactInput(BackedModel, Parsable):
@@ -20,37 +30,37 @@ class UpsertContactInput(BackedModel, Parsable):
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # https URL of the contact's photo
-    avatar: Optional[str] = None
+    avatar: Optional[ImageUrl] = None
     # Date of birth
-    birthday: Optional[datetime.date] = None
+    birthday: Optional[UpsertContactInput_birthday] = None
     # City
-    city: Optional[str] = None
+    city: Optional[ContactCity] = None
     # ISO 3166-1 alpha-2 country code
-    country: Optional[str] = None
+    country: Optional[CountryCode] = None
     # Typed custom field values keyed by the field's machine key, merged into the contact's. A newkey's first value sets the field's type: a boolean, a number, a date (an ISO string:`2026-01-15T10:00:00Z`, `2026-01-15T10:00:00` or `2026-01-15`, the last two read in theWorkspace time zone) or text. Send a date without time as a `YYYY-MM-DD` string, not aJavaScript `Date`: that serializes as UTC and lands on the previous day east of UTC. A valueof a field the workspace has whose type does not read it (`"42"` for a number field, anyobject, list or null) fails the item, naming the field
-    custom_fields: Optional[UpsertContactInput_customFields] = None
+    custom_fields: Optional[JsonObject] = None
     # Email address — an alias key
-    email: Optional[str] = None
+    email: Optional[EmailAddress] = None
     # The evidence of the email consent the contact's address gave outside sphericon: records an`imported` email confirmation for the address, as `POST /confirmations` does, which a workspacerequiring confirmed opt-in needs to mail it. It lifts no opt-out, and a confirmation alreadystanding that is stronger stays. An item with it and no email fails
     email_consent: Optional[ImportedConsentEvidence] = None
     # The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as`imported`, as `POST /engagement-tracking-consents` does. An item with consent for its emailand no email fails, and so does one with consent for its phone and no phone
     engagement_tracking: Optional[ContactEngagementTrackingInput] = None
     # First name
-    first_name: Optional[str] = None
+    first_name: Optional[UpsertContactInput_firstName] = None
     # Last name
-    last_name: Optional[str] = None
+    last_name: Optional[UpsertContactInput_lastName] = None
     # BCP 47 language tag
-    locale: Optional[str] = None
+    locale: Optional[LocaleTag] = None
     # Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country codeis read with the contact's `country`; one that does not parse is refused on `phone`
-    phone: Optional[str] = None
+    phone: Optional[UpsertContactInput_phone] = None
     # The evidence of the SMS consent the contact's phone gave outside sphericon: records an`imported` SMS confirmation for the phone, as `POST /confirmations` does. Without it a phonestays unreachable on SMS. An item with it and no phone fails
     sms_consent: Optional[ImportedConsentEvidence] = None
     # The customer's own user id — an alias key
-    subject_id: Optional[str] = None
+    subject_id: Optional[UpsertContactInput_subjectId] = None
     # Names of Tags to add to the contact, each created on first use. A Tag the contact has stays asit is, and none is removed
     tags: Optional[list[str]] = None
     # IANA time zone identifier
-    time_zone: Optional[str] = None
+    time_zone: Optional[TimeZoneName] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> UpsertContactInput:
@@ -68,31 +78,53 @@ class UpsertContactInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .contact_city import ContactCity
         from .contact_engagement_tracking_input import ContactEngagementTrackingInput
+        from .country_code import CountryCode
+        from .email_address import EmailAddress
+        from .image_url import ImageUrl
         from .imported_consent_evidence import ImportedConsentEvidence
-        from .upsert_contact_input_custom_fields import UpsertContactInput_customFields
+        from .json_object import JsonObject
+        from .locale_tag import LocaleTag
+        from .time_zone_name import TimeZoneName
+        from .upsert_contact_input_birthday import UpsertContactInput_birthday
+        from .upsert_contact_input_first_name import UpsertContactInput_firstName
+        from .upsert_contact_input_last_name import UpsertContactInput_lastName
+        from .upsert_contact_input_phone import UpsertContactInput_phone
+        from .upsert_contact_input_subject_id import UpsertContactInput_subjectId
 
+        from .contact_city import ContactCity
         from .contact_engagement_tracking_input import ContactEngagementTrackingInput
+        from .country_code import CountryCode
+        from .email_address import EmailAddress
+        from .image_url import ImageUrl
         from .imported_consent_evidence import ImportedConsentEvidence
-        from .upsert_contact_input_custom_fields import UpsertContactInput_customFields
+        from .json_object import JsonObject
+        from .locale_tag import LocaleTag
+        from .time_zone_name import TimeZoneName
+        from .upsert_contact_input_birthday import UpsertContactInput_birthday
+        from .upsert_contact_input_first_name import UpsertContactInput_firstName
+        from .upsert_contact_input_last_name import UpsertContactInput_lastName
+        from .upsert_contact_input_phone import UpsertContactInput_phone
+        from .upsert_contact_input_subject_id import UpsertContactInput_subjectId
 
         fields: dict[str, Callable[[Any], None]] = {
-            "avatar": lambda n : setattr(self, 'avatar', n.get_str_value()),
-            "birthday": lambda n : setattr(self, 'birthday', n.get_date_value()),
-            "city": lambda n : setattr(self, 'city', n.get_str_value()),
-            "country": lambda n : setattr(self, 'country', n.get_str_value()),
-            "customFields": lambda n : setattr(self, 'custom_fields', n.get_object_value(UpsertContactInput_customFields)),
-            "email": lambda n : setattr(self, 'email', n.get_str_value()),
+            "avatar": lambda n : setattr(self, 'avatar', n.get_object_value(ImageUrl)),
+            "birthday": lambda n : setattr(self, 'birthday', n.get_object_value(UpsertContactInput_birthday)),
+            "city": lambda n : setattr(self, 'city', n.get_object_value(ContactCity)),
+            "country": lambda n : setattr(self, 'country', n.get_object_value(CountryCode)),
+            "customFields": lambda n : setattr(self, 'custom_fields', n.get_object_value(JsonObject)),
+            "email": lambda n : setattr(self, 'email', n.get_object_value(EmailAddress)),
             "emailConsent": lambda n : setattr(self, 'email_consent', n.get_object_value(ImportedConsentEvidence)),
             "engagementTracking": lambda n : setattr(self, 'engagement_tracking', n.get_object_value(ContactEngagementTrackingInput)),
-            "firstName": lambda n : setattr(self, 'first_name', n.get_str_value()),
-            "lastName": lambda n : setattr(self, 'last_name', n.get_str_value()),
-            "locale": lambda n : setattr(self, 'locale', n.get_str_value()),
-            "phone": lambda n : setattr(self, 'phone', n.get_str_value()),
+            "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(UpsertContactInput_firstName)),
+            "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(UpsertContactInput_lastName)),
+            "locale": lambda n : setattr(self, 'locale', n.get_object_value(LocaleTag)),
+            "phone": lambda n : setattr(self, 'phone', n.get_object_value(UpsertContactInput_phone)),
             "smsConsent": lambda n : setattr(self, 'sms_consent', n.get_object_value(ImportedConsentEvidence)),
-            "subjectId": lambda n : setattr(self, 'subject_id', n.get_str_value()),
+            "subjectId": lambda n : setattr(self, 'subject_id', n.get_object_value(UpsertContactInput_subjectId)),
             "tags": lambda n : setattr(self, 'tags', n.get_collection_of_primitive_values(str)),
-            "timeZone": lambda n : setattr(self, 'time_zone', n.get_str_value()),
+            "timeZone": lambda n : setattr(self, 'time_zone', n.get_object_value(TimeZoneName)),
         }
         return fields
     
@@ -104,21 +136,21 @@ class UpsertContactInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("avatar", self.avatar)
-        writer.write_date_value("birthday", self.birthday)
-        writer.write_str_value("city", self.city)
-        writer.write_str_value("country", self.country)
+        writer.write_object_value("avatar", self.avatar)
+        writer.write_object_value("birthday", self.birthday)
+        writer.write_object_value("city", self.city)
+        writer.write_object_value("country", self.country)
         writer.write_object_value("customFields", self.custom_fields)
-        writer.write_str_value("email", self.email)
+        writer.write_object_value("email", self.email)
         writer.write_object_value("emailConsent", self.email_consent)
         writer.write_object_value("engagementTracking", self.engagement_tracking)
-        writer.write_str_value("firstName", self.first_name)
-        writer.write_str_value("lastName", self.last_name)
-        writer.write_str_value("locale", self.locale)
-        writer.write_str_value("phone", self.phone)
+        writer.write_object_value("firstName", self.first_name)
+        writer.write_object_value("lastName", self.last_name)
+        writer.write_object_value("locale", self.locale)
+        writer.write_object_value("phone", self.phone)
         writer.write_object_value("smsConsent", self.sms_consent)
-        writer.write_str_value("subjectId", self.subject_id)
+        writer.write_object_value("subjectId", self.subject_id)
         writer.write_collection_of_primitive_values("tags", self.tags)
-        writer.write_str_value("timeZone", self.time_zone)
+        writer.write_object_value("timeZone", self.time_zone)
     
 

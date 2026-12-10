@@ -66,7 +66,7 @@ class CreateAutomationInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
-            'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([CreateAutomationInput_goalEvent::class, 'createFromDiscriminatorValue'])),
+            'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPathInput::class, 'createFromDiscriminatorValue'])),
             'trigger' => fn(ParseNode $n) => $o->setTrigger($n->getObjectValue([AutomationTriggerInput::class, 'createFromDiscriminatorValue'])),
@@ -75,11 +75,11 @@ class CreateAutomationInput implements BackedModel, Parsable
 
     /**
      * Gets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
-     * @return CreateAutomationInput_goalEvent|null
+     * @return EventMatcherInput|null
     */
-    public function getGoalEvent(): ?CreateAutomationInput_goalEvent {
+    public function getGoalEvent(): ?EventMatcherInput {
         $val = $this->getBackingStore()->get('goalEvent');
-        if (is_null($val) || $val instanceof CreateAutomationInput_goalEvent) {
+        if (is_null($val) || $val instanceof EventMatcherInput) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'goalEvent'");
@@ -151,9 +151,9 @@ class CreateAutomationInput implements BackedModel, Parsable
 
     /**
      * Sets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
-     * @param CreateAutomationInput_goalEvent|null $value Value to set for the goalEvent property.
+     * @param EventMatcherInput|null $value Value to set for the goalEvent property.
     */
-    public function setGoalEvent(?CreateAutomationInput_goalEvent $value): void {
+    public function setGoalEvent(?EventMatcherInput $value): void {
         $this->getBackingStore()->set('goalEvent', $value);
     }
 

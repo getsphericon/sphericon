@@ -37,6 +37,7 @@ public class BootstrapRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/auth/tokens/bootstrap", rawUrl);
     }
     /**
+     * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential
      * @param body The request body
      * @return a {@link CreateApiTokenResponse}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -46,6 +47,7 @@ public class BootstrapRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
+     * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential
      * @param body The request body
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link CreateApiTokenResponse}
@@ -60,6 +62,7 @@ public class BootstrapRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, CreateApiTokenResponse::createFromDiscriminatorValue);
     }
     /**
+     * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential
      * @param body The request body
      * @return a {@link RequestInformation}
      */
@@ -68,6 +71,7 @@ public class BootstrapRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
+     * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential
      * @param body The request body
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
