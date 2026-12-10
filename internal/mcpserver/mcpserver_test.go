@@ -75,7 +75,7 @@ var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review",
-		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_list",
+		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "events_actions_list",
 		"integrations_get", "integrations_list", "messages_get", "presets_list", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
@@ -94,19 +94,16 @@ var (
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
 		"tracking_domains_verify", "webhooks_regenerate_secret",
 	}
-	changeViaPut = []string{
-		"sending_domains_update",
-	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
 	changeViaPatch = []string{
 		"automations_update", "broadcasts_update", "contacts_update", "custom_fields_update", "integrations_update",
-		"rules_update", "segments_update", "templates_update", "webhooks_update",
+		"rules_update", "segments_update", "sending_domains_update", "templates_update", "webhooks_update",
 	}
 	removeTools = []string{
 		"captured_messages_delete", "contacts_delete", "integrations_delete", "rules_delete",
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "webhooks_delete",
 	}
-	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)
+	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, removeTools)
 	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
 )
 
@@ -290,7 +287,6 @@ func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 		{createTools, mcp.ToolAnnotations{DestructiveHint: new(false), OpenWorldHint: new(false)}},
 		{changeViaPost, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)}},
 		{changeViaPatch, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)}},
-		{changeViaPut, mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}},
 		{removeTools, mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}},
 		{sendTools, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(true)}},
 	} {
