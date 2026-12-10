@@ -1,9 +1,8 @@
-import { ActionIcon, Box, Button, DataList, Group, Modal } from '@mantine/core'
+import { ActionIcon, Box, DataList, Group, Modal } from '@mantine/core'
 import type { ModalProps } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPencil } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -66,21 +65,5 @@ export function Setting({
         </Modal>
       )}
     </SettingItem>
-  )
-}
-
-// SettingActions ends a setting's form: Cancel, which closes the modal and drops the edit, and the
-// filled Save that submits it.
-export function SettingActions({ onCancel, pending }: { onCancel: () => void; pending: boolean }) {
-  const { t } = useTranslation()
-  return (
-    <Group justify="flex-end">
-      <Button variant="default" onClick={onCancel}>
-        {t(($) => $.actions.cancel)}
-      </Button>
-      <Button type="submit" loading={pending}>
-        {t(($) => $.actions.save)}
-      </Button>
-    </Group>
   )
 }

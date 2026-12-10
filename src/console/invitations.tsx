@@ -9,7 +9,7 @@ import { DataTable } from '../components/DataTable.tsx'
 import { DetailsBadge } from '../components/DetailsBadge.tsx'
 import { AddButton, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
+import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
@@ -212,9 +212,7 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
             cell: ({ row: { original: invitation } }) => {
               const reissuable = canReissue(invitation)
               return canCancel || reissuable ? (
-                <ResourceActionsMenu
-                  label={t(($) => $.console.invitations.rowActions, { email: invitation.email })}
-                >
+                <RowActionsMenu>
                   {reissuable && (
                     <Menu.Item
                       disabled={reissue.isPending}
@@ -232,7 +230,7 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
                       {t(($) => $.console.invitations.cancel)}
                     </Menu.Item>
                   )}
-                </ResourceActionsMenu>
+                </RowActionsMenu>
               ) : null
             },
           },

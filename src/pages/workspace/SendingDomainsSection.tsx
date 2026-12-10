@@ -73,8 +73,6 @@ function SendingDomainsTable({
         options={{ ...grid.options, ...serverPage(page, grid.setPage) }}
         striped
         withColumnBorders
-        tableLayout="auto"
-        textOverflow="wrap"
         attributes={{ table: { 'aria-label': t(($) => $.settings.sendingDomains.title) } }}
         rowClick={{ open: (record) => onShowRecords(record) }}
         data={records}

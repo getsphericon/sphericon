@@ -18,6 +18,8 @@ const order: ('label' | 'input' | 'error' | 'description')[] = [
 interface Props {
   label: string
   hideLabel?: boolean
+  // description is a hint under the field, above the recovery link when there is one.
+  description?: ReactNode
   value?: string
   onChange: (value: string) => void
   onComplete?: (value: string) => void
@@ -36,6 +38,7 @@ interface Props {
 export function OneTimeCodeInput({
   label,
   hideLabel,
+  description,
   value = '',
   onChange,
   onComplete,
@@ -66,6 +69,14 @@ export function OneTimeCodeInput({
     </Anchor>
   ) : null
 
+  const hint =
+    description || toggle ? (
+      <>
+        {description}
+        {toggle}
+      </>
+    ) : null
+
   if (byRecoveryCode) {
     return (
       <TextInput
@@ -88,7 +99,7 @@ export function OneTimeCodeInput({
       onBlur={onBlur}
       label={hideLabel ? null : label}
       id={`${id}-1`}
-      description={toggle}
+      description={hint}
       inputWrapperOrder={order}
       error={error}
       required

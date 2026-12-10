@@ -84,7 +84,6 @@ function ClicksByLinkReport() {
         refreshQueryKey={options.queryKey}
         rowClick="none"
         data={report.links}
-        tableLayout="auto"
         emptyState={<EmptyState title={t(($) => $.analytics.clicksByLink.empty)} />}
         getRowId={(link) => link.url}
         columns={[

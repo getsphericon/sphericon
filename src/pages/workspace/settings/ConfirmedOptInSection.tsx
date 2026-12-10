@@ -7,6 +7,7 @@ import type * as z from 'zod'
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -22,7 +23,7 @@ import { zSiteUpdateConfirmationEmailInput } from '../../../generated/site/zod.g
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { can } from '../../../utils/permissions.ts'
-import { Setting, SettingActions } from './Setting.tsx'
+import { Setting } from './Setting.tsx'
 
 // The confirmation email as the form holds it: its update's input, which the read is (ADR 0206).
 // A blank name, subject or intro shows, and goes out as, its default.
@@ -104,7 +105,7 @@ function ConfirmationEmailForm({
               />
             )}
           </form.AppField>
-          <SettingActions onCancel={onClose} pending={mutation.isPending} />
+          <FormActions onCancel={onClose} loading={mutation.isPending} />
         </Stack>
       </SaveForm>
       {/* A pending Save carries the changes: leaving then loses nothing. */}

@@ -7,6 +7,7 @@ import type * as z from 'zod'
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -21,7 +22,7 @@ import {
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
 import { can } from '../../../utils/permissions.ts'
-import { Setting, SettingActions } from './Setting.tsx'
+import { Setting } from './Setting.tsx'
 
 // The bounds the contract declares, read off its generated schema.
 const WINDOW_DAYS = boundsOf(zAttributionWindowDays)
@@ -98,7 +99,7 @@ function RevenueForm({
               )}
             </form.AppField>
           )}
-          <SettingActions onCancel={onClose} pending={mutation.isPending} />
+          <FormActions onCancel={onClose} loading={mutation.isPending} />
         </Stack>
       </SaveForm>
       {/* A pending Save carries the changes: leaving then loses nothing. */}

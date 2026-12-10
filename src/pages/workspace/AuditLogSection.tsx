@@ -303,8 +303,6 @@ function AuditEntries({
           so the list stays scannable. Its actor and target narrow the log to their entries. */}
       <DataTable
         striped
-        // Each column as wide as its values, so a time or an action is not cut off.
-        tableLayout="auto"
         loading={query.isFetching && !query.isFetchingNextPage}
         loadingVariant="bar"
         data={items}

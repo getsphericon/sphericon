@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { Button, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconCircleCheck } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { FormActions } from '../../forms/FormActions.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -181,14 +182,11 @@ function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
             />
           )}
         </form.AppField>
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onDone}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={confirm.isPending}>
-            {t(($) => $.contacts.smsRecordConsent)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.contacts.smsRecordConsent)}
+          loading={confirm.isPending}
+          onCancel={onDone}
+        />
       </Stack>
     </SaveForm>
   )

@@ -10,6 +10,7 @@ import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -28,7 +29,7 @@ import { zSetTrackingDomainInput } from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { can } from '../../../utils/permissions.ts'
-import { Setting, SettingActions } from './Setting.tsx'
+import { Setting } from './Setting.tsx'
 
 const stateColor: Record<TrackingStateValue, string> = {
   pending: 'gray',
@@ -126,7 +127,7 @@ function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () =
               />
             )}
           </form.AppField>
-          <SettingActions onCancel={onClose} pending={setMutation.isPending} />
+          <FormActions onCancel={onClose} loading={setMutation.isPending} />
         </Stack>
       </SaveForm>
       {/* A pending Save carries the changes: leaving then loses nothing. */}

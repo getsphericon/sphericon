@@ -1,4 +1,3 @@
-import { CodeHighlightAdapterProvider } from '@mantine/code-highlight'
 import { MantineProvider } from '@mantine/core'
 import { ModalsProvider } from '@mantine/modals'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -7,7 +6,6 @@ import { RouterProvider } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
 import { I18nextProvider } from 'react-i18next'
 
-import { codeHighlightAdapter } from './codeHighlight.ts'
 import { NotificationsProvider } from './components/NotificationsProvider.tsx'
 import { RegionalDates } from './components/RegionalDates.tsx'
 import { RegionalNumberInputs } from './components/RegionalNumberInputs.tsx'
@@ -30,17 +28,15 @@ export function App({ queryClient, router }: { queryClient: QueryClient; router:
           defaultColorScheme="auto"
           cssVariablesResolver={cssVariablesResolver}
         >
-          <CodeHighlightAdapterProvider adapter={codeHighlightAdapter}>
-            <RegionalDates>
-              <RegionalNumberInputs>
-                <ModalsProvider>
-                  <NotificationsProvider>
-                    <RouterProvider router={router} />
-                  </NotificationsProvider>
-                </ModalsProvider>
-              </RegionalNumberInputs>
-            </RegionalDates>
-          </CodeHighlightAdapterProvider>
+          <RegionalDates>
+            <RegionalNumberInputs>
+              <ModalsProvider>
+                <NotificationsProvider>
+                  <RouterProvider router={router} />
+                </NotificationsProvider>
+              </ModalsProvider>
+            </RegionalNumberInputs>
+          </RegionalDates>
         </MantineProvider>
       </I18nextProvider>
       {Devtools ? (

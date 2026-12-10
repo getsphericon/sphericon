@@ -4,8 +4,8 @@
 // the server would drop the tags and run the lines together. These two functions turn one into the
 // other: a line is a paragraph, a quote a blockquote of lines, a pre a code block.
 
-// Telegram's escapes for text: only these three (it reads no named entity but &quot;).
-const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
+import { ESCAPES } from '../../utils/telegramContent.ts'
+
 const escapeAttribute = (text: string) => text.replace(/[&<>"]/g, (c) => ESCAPES[c] ?? c)
 
 // splitLiquid cuts text at its Liquid tags and outputs ({% if a > b %}, {{ x | default: "<none>" }}),

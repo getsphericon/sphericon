@@ -8,6 +8,7 @@ import type * as z from 'zod'
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -38,7 +39,7 @@ import { PostalAddressFields, postalCodeAdvice } from './PostalAddressFields.tsx
 import type { GeneralValues } from './PostalAddressFields.tsx'
 import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
-import { Setting, SettingActions } from './Setting.tsx'
+import { Setting } from './Setting.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 type TimezoneValues = z.input<typeof zSiteWorkspaceTimezoneInput>
@@ -103,7 +104,7 @@ function WorkspaceForm({
           ) : (
             <PostalAddressFields form={form} saved={saved} />
           )}
-          <SettingActions onCancel={onClose} pending={mutation.isPending} />
+          <FormActions onCancel={onClose} loading={mutation.isPending} />
         </Stack>
       </SaveForm>
       {/* A pending Save carries the changes: leaving then loses nothing. */}
@@ -151,7 +152,7 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
               />
             )}
           </form.AppField>
-          <SettingActions onCancel={onClose} pending={mutation.isPending} />
+          <FormActions onCancel={onClose} loading={mutation.isPending} />
         </Stack>
       </SaveForm>
       <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />

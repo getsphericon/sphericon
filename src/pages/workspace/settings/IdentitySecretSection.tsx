@@ -1,9 +1,9 @@
-import { CodeHighlight } from '@mantine/code-highlight'
 import { Box, Button, Code, Group, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
+import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
 import {
   siteIdentitySecretGetOptions,
   siteIdentitySecretRegenerateMutation,
@@ -61,7 +61,7 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
           {t(($) => $.settings.identitySecret.none)}
         </Text>
       )}
-      <CodeHighlight code={IDENTIFY_SNIPPET} language="js" />
+      <HighlightedCode code={IDENTIFY_SNIPPET} language="js" />
       <Button
         mt="sm"
         variant={secret ? 'default' : 'filled'}

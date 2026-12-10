@@ -35,7 +35,6 @@ export function CapturedMessagesListPage() {
 
   return (
     <PagedTable
-      tableLayout="auto"
       onPageChange={(next) => void navigate({ search: withPage(next) })}
       options={capturedMessagesListQuery(workspaceId, listSearch)}
       search={listSearch}

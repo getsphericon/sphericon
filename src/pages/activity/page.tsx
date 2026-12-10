@@ -139,8 +139,6 @@ export function ActivityPage() {
       ) : (
         <DataTable<SiteEventResource>
           striped
-          // An Event's summary is a sentence with its links: it wraps rather than being cut off.
-          textOverflow="wrap"
           data={records}
           getRowId={(record) => record.id}
           loading={eventsQuery.isFetching}

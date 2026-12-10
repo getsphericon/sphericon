@@ -1367,7 +1367,6 @@ export default interface Resources {
         "reissueDescription": "The current link for {{email}} and any activation in progress will stop working.",
         "reissueError": "Could not reissue the Staff invitation",
         "reissueTitle": "Reissue Staff invitation?",
-        "rowActions": "Invitation for {{email}}",
         "title": "Staff invitations"
       },
       "jobs": {
@@ -1436,7 +1435,6 @@ export default interface Resources {
         "revokeError": "Could not revoke the Staff permission",
         "revokeTitle": "Revoke Staff permission?",
         "revoked": "Staff permission revoked",
-        "rowActions": "Actions for {{email}}",
         "status": "Status",
         "title": "Staff members"
       },
@@ -2843,7 +2841,6 @@ export default interface Resources {
         "revokeConfirmDescription": "The agent loses access at once and has to be approved again to reconnect",
         "revokeConfirmTitle": "Revoke this agent connection?",
         "revokeError": "Failed to revoke the agent connection",
-        "revokeLabel": "Revoke {{name}}",
         "scopes": "Permissions",
         "title": "Agent connections",
         "user": "Member"

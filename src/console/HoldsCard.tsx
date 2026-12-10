@@ -1,6 +1,5 @@
 import { Button, Card, EmptyState, Menu, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { modals } from '@mantine/modals'
 import type { QueryKey } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +9,7 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { staffWorkspacesClearHoldMutation } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffHold } from '../generated/staffee/types.gen.ts'
+import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { formatDateTime } from './format.ts'
 import { HoldForm } from './HoldForm.tsx'
@@ -29,6 +29,7 @@ export function HoldsCard({
 }) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<StaffHold | null>(null)
+  const ask = useConfirmation()
   const [opened, { open, close }] = useDisclosure(false)
   const cleared = useChangeNotice(
     t(($) => $.console.workspace.holds.cleared),
@@ -46,13 +47,11 @@ export function HoldsCard({
   }
 
   function clear(key: string) {
-    void modals.openConfirmModal({
+    ask({
       title: t(($) => $.console.workspace.holds.clear),
-      children: t(($) => $.console.workspace.holds.clearDescription, { key }),
-      labels: {
-        cancel: t(($) => $.actions.cancel),
-        confirm: t(($) => $.console.workspace.holds.clear),
-      },
+      description: t(($) => $.console.workspace.holds.clearDescription, { key }),
+      confirmLabel: t(($) => $.console.workspace.holds.clear),
+      destructive: true,
       onConfirm: () => clearing.mutate({ path: { workspaceId, key } }),
     })
   }
@@ -74,8 +73,6 @@ export function HoldsCard({
         <DataTable
           refreshQueryKey={refreshQueryKey}
           rowClick="none"
-          tableLayout="auto"
-          textOverflow="wrap"
           data={holds}
           getRowId={(hold) => hold.id}
           emptyState={<EmptyState title={t(($) => $.console.workspace.holds.empty)} />}

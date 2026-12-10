@@ -8,6 +8,7 @@ import * as z from 'zod'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { TableRefresh } from '../../../components/TableRefresh.tsx'
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -99,14 +100,7 @@ function ShareForm({
             />
           )}
         </form.AppField>
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onDone}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={mutation.isPending}>
-            {submitLabel}
-          </Button>
-        </Group>
+        <FormActions submitLabel={submitLabel} loading={mutation.isPending} onCancel={onDone} />
       </Stack>
     </SaveForm>
   )
