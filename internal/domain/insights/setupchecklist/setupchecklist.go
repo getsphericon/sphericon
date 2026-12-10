@@ -1,5 +1,5 @@
 // Package setupchecklist reads the Workspace's Setup checklist (GLOSSARY "Setup checklist"):
-// four steps, each read off rows the Workspace already has, never ticked by hand; no step blocks
+// two steps, each read off rows the Workspace already has, never ticked by hand; no step blocks
 // another. The steps are read now, every time. Its one state is the moment the checklist was first
 // found complete: from then on it is done for good, so a step that later regresses does not bring
 // the onboarding back (the overview lists that as an item that needs attention).
@@ -11,25 +11,21 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
-// Status is where one step stands. Only the Sending domain step is ever Pending.
+// Status is where one step stands.
 type Status string
 
 const (
-	Todo    Status = "todo"
-	Pending Status = "pending"
-	Done    Status = "done"
+	Todo Status = "todo"
+	Done Status = "done"
 )
 
 // Steps are the checklist's steps, in the order it shows them.
 type Steps struct {
-	Integration, SendingDomain, Contact, SentEmail Status
+	Integration, Contact Status
 }
 
 // Checklist is the read model for one Workspace.
@@ -41,7 +37,7 @@ type Checklist struct {
 
 // allDone reports whether every step is done now.
 func (s Steps) allDone() bool {
-	return s.Integration == Done && s.SendingDomain == Done && s.Contact == Done && s.SentEmail == Done
+	return s.Integration == Done && s.Contact == Done
 }
 
 // Module reads checklists and has the Workspaces module stamp the first complete one: the
@@ -82,25 +78,12 @@ func steps(ctx context.Context, s *ent.Scoped) (Checklist, error) {
 	var c Checklist
 	var err error
 
-	// The step is an email provider: a Telegram bot sends no mail, and a Test inbox delivers nothing
-	// outside, so only a real email provider completes it. Archived Integrations are out of the
-	// default query.
-	provider := s.Integration().Query().Where(
-		integration.ChannelEQ(channels.Email),
-		integration.ProviderNEQ(providers.Inbox),
-	)
+	// A Test inbox delivers only inside Sphericon. The scoped query already excludes archived Integrations.
+	provider := s.Integration().Query().Where(integration.ProviderNEQ(providers.Inbox))
 	if c.Steps.Integration, err = exists(provider.Exist(ctx)); err != nil {
 		return Checklist{}, err
 	}
-	if c.Steps.SendingDomain, err = sendingDomain(ctx, s); err != nil {
-		return Checklist{}, err
-	}
 	if c.Steps.Contact, err = exists(s.Contact().Query().Exist(ctx)); err != nil {
-		return Checklist{}, err
-	}
-	// A Test send writes no Outbound message, so only a real send of any surface counts.
-	sent := s.OutboundMessage().Query().Where(outboundmessage.StatusEQ(outboundmessage.StatusSent))
-	if c.Steps.SentEmail, err = exists(sent.Exist(ctx)); err != nil {
 		return Checklist{}, err
 	}
 	return c, nil
@@ -112,24 +95,6 @@ func exists(found bool, err error) (Status, error) {
 	}
 	if found {
 		return Done, nil
-	}
-	return Todo, nil
-}
-
-func sendingDomain(ctx context.Context, s *ent.Scoped) (Status, error) {
-	verified, err := s.SendingDomain().Query().Where(sendingdomains.Verified()).Exist(ctx)
-	if err != nil {
-		return "", err
-	}
-	if verified {
-		return Done, nil
-	}
-	waiting, err := s.SendingDomain().Query().Exist(ctx)
-	if err != nil {
-		return "", err
-	}
-	if waiting {
-		return Pending, nil
 	}
 	return Todo, nil
 }

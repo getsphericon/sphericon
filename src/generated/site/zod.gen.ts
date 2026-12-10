@@ -4263,20 +4263,14 @@ export const zSiteSetLinkIdentityInput = z.strictObject({
 /**
  * Where one Setup checklist step stands, read off the Workspace's own data
  */
-export const zSiteSetupStepStatus = z.enum([
-  'todo',
-  'pending',
-  'done'
-]);
+export const zSiteSetupStepStatus = z.enum(['todo', 'done']);
 
 /**
  * The Setup checklist steps, in the order the checklist shows them; none blocks another
  */
 export const zSiteSetupSteps = z.object({
   integration: zSiteSetupStepStatus,
-  sendingDomain: zSiteSetupStepStatus,
-  contact: zSiteSetupStepStatus,
-  sentEmail: zSiteSetupStepStatus
+  contact: zSiteSetupStepStatus
 });
 
 /**

@@ -4,6 +4,9 @@ status: accepted
 
 # A test send falls back to the System sender while a Workspace has no verified Sending domain
 
+> **Amended by [ADR 0227](0227-the-setup-checklist-covers-basic-workspace-setup.md):**
+> the Setup checklist tracks an Integration and a Contact.
+
 ADR 0010 makes a verified Sending domain the only way to send and ADR 0015 puts the Test send behind
 that gate, so a new Workspace cannot see one email until its DNS has propagated, which no one in
 sphericon controls. Resend lets a new account send from a shared test address to its owner first, and

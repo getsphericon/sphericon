@@ -566,8 +566,7 @@
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 3}}'
 
-# Hooli (workspace 5): a draft, the only row besides its owner, for a Test send that must leave the
-# Setup checklist's last step todo.
+# Hooli (workspace 5): a draft in a Workspace with no Integration.
 - id: 910 # fixture: BroadcastHooli
   channel: email
   revision: 1

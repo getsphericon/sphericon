@@ -7,7 +7,6 @@ import {
   handleSiteAnalyticsRevenue,
   handleSiteAttentionGet,
   handleSiteBroadcastsList,
-  handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
 } from '../../generated/site/msw.gen.ts'
 import { BroadcastChannel, SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
@@ -35,9 +34,7 @@ import { OverviewPage } from './overview.tsx'
 const finished = {
   steps: {
     integration: 'done',
-    sendingDomain: 'done',
     contact: 'done',
-    sentEmail: 'done',
   },
   completedAt: '2026-10-01T10:00:00Z',
 } as const
@@ -232,34 +229,24 @@ test('a failed read of what needs attention leaves the overview as it is', async
   await expect.element(screen.getByText(/attention/)).not.toBeInTheDocument()
 })
 
-test('an unfinished checklist is shown with its steps', async () => {
+test('an unfinished checklist shows the progress and the completed channel', async () => {
   worker.use(
-    handleSiteSendingDomainsList({
-      body: page([]),
-    }),
     handleSiteSetupChecklistGet({
-      body: {
-        completedAt: null,
-        steps: {
-          integration: 'done',
-          sendingDomain: 'pending',
-          contact: 'todo',
-          sentEmail: 'todo',
-        },
-      },
+      body: { completedAt: null, steps: { integration: 'done', contact: 'todo' } },
     }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText('Set up Sphericon')).toBeInTheDocument()
-  await expect.element(screen.getByText('Waiting for DNS')).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Set up your workspace' })).toBeVisible()
   await expect
-    .element(screen.getByRole('link', { name: 'Open Sending domains' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/domains')
+    .element(screen.getByRole('progressbar', { name: 'Workspace setup progress' }))
+    .toHaveAttribute('aria-valuetext', '1 of 2 complete')
+  await expect.element(screen.getByText('Connect a channel')).toBeVisible()
+  await expect.element(screen.getByText('A contact added from any source counts.')).toBeVisible()
   await expect
-    .element(screen.getByRole('link', { name: 'Connect Twilio' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/sms')
+    .element(screen.getByRole('button', { name: 'Connect', exact: true }))
+    .not.toBeInTheDocument()
 })
 
 test('a finished checklist is not shown', async () => {
@@ -267,7 +254,7 @@ test('a finished checklist is not shown', async () => {
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText('Set up Sphericon')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Set up your workspace')).not.toBeInTheDocument()
 })
 
 test('one table lists what is going out soonest first, then what went out last with its click rate', async () => {
@@ -350,67 +337,37 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
 
   await expect.element(screen.getByText(/Nothing has gone out yet/)).toBeInTheDocument()
   await expect.element(screen.getByRole('table')).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Create', exact: true }).click()
   await expect
-    .element(screen.getByRole('link', { name: 'Add broadcast' }))
+    .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
     .toHaveAttribute('href', '/workspaces/101/broadcasts')
   await expect
-    .element(screen.getByRole('link', { name: 'Add automation' }))
+    .element(screen.getByRole('menuitem', { name: 'Add automation' }))
     .toHaveAttribute('href', '/workspaces/101/automations')
   await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Channels', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Contacts', { exact: true })).not.toBeInTheDocument()
 })
 
-test('the contact step offers every way to add one and no single page', async () => {
+test('the channel step offers Email, SMS and Telegram after a Contact has been added', async () => {
   worker.use(
     handleSiteSetupChecklistGet({
-      body: {
-        completedAt: null,
-        steps: {
-          integration: 'done',
-          sendingDomain: 'done',
-          contact: 'todo',
-          sentEmail: 'todo',
-        },
-      },
+      body: { completedAt: null, steps: { integration: 'todo', contact: 'done' } },
     }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText('Add your first Contact')).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Connect', exact: true }).click()
   await expect
-    .element(screen.getByRole('link', { name: 'Install the tracker' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/tracking')
+    .element(screen.getByRole('menuitem', { name: 'Email' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/email')
   await expect
-    .element(screen.getByRole('link', { name: 'Use the API' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
+    .element(screen.getByRole('menuitem', { name: 'SMS' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/sms')
   await expect
-    .element(screen.getByRole('link', { name: 'Add one by hand' }))
-    .toHaveAttribute('href', '/workspaces/101/contacts')
-})
-
-test('a done contact step offers no action', async () => {
-  worker.use(
-    handleSiteSetupChecklistGet({
-      body: {
-        completedAt: null,
-        steps: {
-          integration: 'todo',
-          sendingDomain: 'todo',
-          contact: 'done',
-          sentEmail: 'todo',
-        },
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByText('Add your first Contact')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Install the tracker' }))
-    .not.toBeInTheDocument()
+    .element(screen.getByRole('menuitem', { name: 'Telegram' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/telegram')
 })
 
 // Emailed and texted: a row each, linked to its report, with the totals of the counts.
@@ -721,9 +678,7 @@ test('revenue is shown beside an unfinished checklist too', async () => {
         completedAt: null,
         steps: {
           integration: 'done',
-          sendingDomain: 'done',
           contact: 'todo',
-          sentEmail: 'todo',
         },
       },
     }),
@@ -731,6 +686,6 @@ test('revenue is shown beside an unfinished checklist too', async () => {
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText('Set up Sphericon')).toBeInTheDocument()
+  await expect.element(screen.getByText('Set up your workspace')).toBeInTheDocument()
   await expect.element(screen.getByText('Revenue', { exact: true })).toBeInTheDocument()
 })

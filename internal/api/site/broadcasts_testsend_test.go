@@ -140,26 +140,6 @@ func TestSiteTestSendFromTheSystemSenderIsCappedPerWorkspacePerDay(t *testing.T)
 	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJaneEmail}, throttle.TestSendPerWorkspaceDay), recipients, "the refused one sent nothing")
 }
 
-func TestSiteTestSendLeavesTheSentEmailStepTodo(t *testing.T) {
-	env := testhelper.Setup(t)
-	_, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.HooliID, suspension.CLI)
-	require.NoError(t, err)
-	c := env.SiteActor(t, fixtures.OwnerSallyEmail)
-
-	_, err = c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(fixtures.OwnerSallyEmail)},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.HooliID, ID: idStr(fixtures.BroadcastHooliID)})
-	require.NoError(t, err)
-
-	sent := env.SystemMail.Messages()
-	recipients := testhelper.MailRecipients(sent)
-	require.Equal(t, []string{fixtures.OwnerSallyEmail}, recipients)
-
-	checklist, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.HooliID})
-	require.NoError(t, err)
-	progress := checklist
-	assert.Equal(t, todo, progress.Steps.SentEmail, "a Test send is not a sent email")
-}
-
 func TestSiteTestSendFromASuspendedWorkspaceIsRefusedWithItsReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)

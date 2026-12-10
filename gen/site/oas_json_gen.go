@@ -93089,8 +93089,6 @@ func (s *SiteSetupStepStatus) Decode(d *jx.Decoder) error {
 	switch SiteSetupStepStatus(v) {
 	case SiteSetupStepStatusTodo:
 		*s = SiteSetupStepStatusTodo
-	case SiteSetupStepStatusPending:
-		*s = SiteSetupStepStatusPending
 	case SiteSetupStepStatusDone:
 		*s = SiteSetupStepStatusDone
 	default:
@@ -93127,24 +93125,14 @@ func (s *SiteSetupSteps) encodeFields(e *jx.Encoder) {
 		s.Integration.Encode(e)
 	}
 	{
-		e.FieldStart("sendingDomain")
-		s.SendingDomain.Encode(e)
-	}
-	{
 		e.FieldStart("contact")
 		s.Contact.Encode(e)
 	}
-	{
-		e.FieldStart("sentEmail")
-		s.SentEmail.Encode(e)
-	}
 }
 
-var jsonFieldsNameOfSiteSetupSteps = [4]string{
+var jsonFieldsNameOfSiteSetupSteps = [2]string{
 	0: "integration",
-	1: "sendingDomain",
-	2: "contact",
-	3: "sentEmail",
+	1: "contact",
 }
 
 // Decode decodes SiteSetupSteps from json.
@@ -93166,18 +93154,8 @@ func (s *SiteSetupSteps) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"integration\"")
 			}
-		case "sendingDomain":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.SendingDomain.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"sendingDomain\"")
-			}
 		case "contact":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				if err := s.Contact.Decode(d); err != nil {
 					return err
@@ -93185,16 +93163,6 @@ func (s *SiteSetupSteps) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contact\"")
-			}
-		case "sentEmail":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				if err := s.SentEmail.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"sentEmail\"")
 			}
 		default:
 			return d.Skip()
@@ -93206,7 +93174,7 @@ func (s *SiteSetupSteps) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -5,6 +5,9 @@ build: [2298]
 
 # The settings sidebar is flat and ordered by first setup
 
+> **Amended by [ADR 0227](0227-the-setup-checklist-covers-basic-workspace-setup.md):**
+> the Setup checklist offers every Channel and drops the Sending domain step.
+
 [ADR 0221](0221-channel-settings-share-one-sidebar-group.md) revises the sidebar grouping.
 
 ## Context

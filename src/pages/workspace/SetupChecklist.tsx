@@ -1,102 +1,72 @@
-import { Badge, Flex, Grid, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core'
-import { IconCheck, IconCircle, IconClock } from '@tabler/icons-react'
+import {
+  Badge,
+  Button,
+  Group,
+  Menu,
+  Paper,
+  Progress,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import {
+  IconCheck,
+  IconChevronDown,
+  IconCircle,
+  IconMail,
+  IconMessage,
+  IconPlug,
+  IconSend,
+} from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
-import { ButtonLink } from '../../components/RouterLink.tsx'
-import type { WorkspacePage } from '../../components/RouterLink.tsx'
-import type { SiteSetupProgress, SiteSetupStepStatus } from '../../generated/site/types.gen.ts'
-import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
-import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
-import { Route as apiKeysRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { headerControl } from '../../components/headerControl.ts'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
+import type { SiteSetupProgress } from '../../generated/site/types.gen.ts'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as smsRoute } from '../../routes/workspaces/$workspaceId/settings/sms.tsx'
-import { Route as trackingRoute } from '../../routes/workspaces/$workspaceId/settings/tracking.tsx'
+import { Route as telegramRoute } from '../../routes/workspaces/$workspaceId/settings/telegram.tsx'
 
-type StepKey = keyof SiteSetupProgress['steps']
-type LinkedStepKey = Exclude<StepKey, 'contact' | 'sentEmail'>
-
-// The steps in the order the checklist shows them, each with the existing page where it is done.
-// A step with no single page (`to: null`) renders its own actions.
-const STEPS = [
-  { key: 'integration', to: emailRoute.to },
-  { key: 'sendingDomain', to: domainsRoute.to },
-  { key: 'contact', to: null },
-  { key: 'sentEmail', to: null },
-] as const satisfies readonly { key: StepKey; to: WorkspacePage | null }[]
-
-const STATUS_ICON = {
-  done: { color: 'teal', variant: 'filled', Icon: IconCheck },
-  pending: { color: 'yellow', variant: 'filled', Icon: IconClock },
-  todo: { color: 'gray', variant: 'light', Icon: IconCircle },
-} as const satisfies Record<SiteSetupStepStatus, unknown>
-
-function StatusIcon({ status }: { status: SiteSetupStepStatus }) {
-  const { color, variant, Icon } = STATUS_ICON[status]
-  return (
-    <ThemeIcon color={color} variant={variant} radius="xl">
-      <Icon size={14} />
-    </ThemeIcon>
-  )
-}
-
-function StepLink({
-  step,
-  to,
-  workspaceId,
-}: {
-  step: LinkedStepKey
-  to: WorkspacePage
-  workspaceId: string
-}) {
+function ConnectChannelMenu({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
+  const choices = [
+    { to: emailRoute.to, label: t(($) => $.settings.integrations.channels.email), Icon: IconMail },
+    { to: smsRoute.to, label: t(($) => $.settings.integrations.channels.sms), Icon: IconMessage },
+    {
+      to: telegramRoute.to,
+      label: t(($) => $.settings.integrations.channels.telegram),
+      Icon: IconSend,
+    },
+  ]
+
   return (
-    <ButtonLink to={to} params={{ workspaceId }} variant="default">
-      {t(($) => $.setupChecklist.steps[step].action)}
-    </ButtonLink>
+    <Menu position="bottom-end">
+      <Menu.Target>
+        <Button
+          {...headerControl}
+          leftSection={<IconPlug size={14} aria-hidden />}
+          rightSection={<IconChevronDown size={14} aria-hidden />}
+        >
+          {t(($) => $.setupChecklist.connect)}
+        </Button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        {choices.map(({ to, label, Icon }) => (
+          <MenuItemLink
+            key={to}
+            to={to}
+            params={{ workspaceId }}
+            leftSection={<Icon size={14} aria-hidden />}
+          >
+            {label}
+          </MenuItemLink>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
   )
 }
 
-// ContactActions offers every way a Contact gets into the Workspace: any one of them completes the
-// step, which the server reads off the Contacts themselves, so none is marked here.
-function ContactActions({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation()
-  return (
-    <Group gap="xs" wrap="wrap">
-      <ButtonLink to={trackingRoute.to} params={{ workspaceId }} variant="default">
-        {t(($) => $.setupChecklist.steps.contact.actions.tracker)}
-      </ButtonLink>
-      <ButtonLink to={apiKeysRoute.to} params={{ workspaceId }} variant="default">
-        {t(($) => $.setupChecklist.steps.contact.actions.api)}
-      </ButtonLink>
-      <ButtonLink to={contactsRoute.to} params={{ workspaceId }} variant="default">
-        {t(($) => $.setupChecklist.steps.contact.actions.manual)}
-      </ButtonLink>
-    </Group>
-  )
-}
-
-// SendActions offers every surface that sends email: a real send from any of them completes the
-// step, which the server reads off the Outbound messages themselves.
-function SendActions({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation()
-  return (
-    <Group gap="xs" wrap="wrap">
-      {/* A broadcast is created in a modal of its list (easement.yml, web-pages). */}
-      <ButtonLink to={broadcastsRoute.to} params={{ workspaceId }} variant="default">
-        {t(($) => $.setupChecklist.steps.sentEmail.actions.broadcast)}
-      </ButtonLink>
-      <ButtonLink to={automationsRoute.to} params={{ workspaceId }} variant="default">
-        {t(($) => $.setupChecklist.steps.sentEmail.actions.automation)}
-      </ButtonLink>
-    </Group>
-  )
-}
-
-// SetupChecklist shows the steps of the Workspace's path to its first sent email, each
-// with its status as the server read it and a link to the page where it is done. No step
-// blocks another, so every undone step keeps its link.
 export function SetupChecklist({
   workspaceId,
   checklist,
@@ -105,74 +75,78 @@ export function SetupChecklist({
   checklist: SiteSetupProgress
 }) {
   const { t } = useTranslation()
+  const steps = [
+    {
+      title: t(($) => $.setupChecklist.steps.integration.title),
+      description: t(($) => $.setupChecklist.steps.integration.description),
+      done: checklist.steps.integration === 'done',
+      action: <ConnectChannelMenu workspaceId={workspaceId} />,
+    },
+    {
+      title: t(($) => $.setupChecklist.steps.contact.title),
+      description: t(($) => $.setupChecklist.steps.contact.description),
+      done: checklist.steps.contact === 'done',
+    },
+  ]
+  const completed = steps.filter((step) => step.done).length
+  const progress = t(($) => $.setupChecklist.progress, { completed, total: steps.length })
+
   return (
-    <Stack component="section" gap="md">
-      <Stack gap={2}>
-        <Title order={3}>{t(($) => $.setupChecklist.title)}</Title>
-        <Text size="sm" c="dimmed">
-          {t(($) => $.setupChecklist.description)}
-        </Text>
-      </Stack>
-      {STEPS.map(({ key: step, to }) => {
-        const status = checklist.steps[step]
-        return (
-          <Grid key={step} align="center" gap="sm">
-            <Grid.Col span={{ base: 12, md: 7 }}>
+    <Paper component="section" withBorder radius="md" p={{ base: 'md', sm: 'lg' }}>
+      <Stack gap="lg">
+        <Stack gap="xs">
+          <Group justify="space-between" align="baseline" gap="xs">
+            <Title order={3}>{t(($) => $.setupChecklist.title)}</Title>
+            <Text size="sm" c="dimmed" aria-hidden>
+              {progress}
+            </Text>
+          </Group>
+          <Progress
+            aria-label={t(($) => $.setupChecklist.progressLabel)}
+            aria-valuetext={progress}
+            value={(completed / steps.length) * 100}
+            color="teal"
+            size="sm"
+          />
+        </Stack>
+        <Stack component="ul" gap="sm" m={0} p={0}>
+          {steps.map(({ title, description, done, action }) => (
+            <Group
+              component="li"
+              key={title}
+              justify="space-between"
+              wrap="nowrap"
+              gap="xs"
+              mih={42}
+            >
               <Group gap="sm" wrap="nowrap" align="flex-start">
-                <StatusIcon status={status} />
-                <Stack gap={0} flex={1} miw={0}>
-                  <Group gap="xs">
-                    <Text fw={500}>{t(($) => $.setupChecklist.steps[step].title)}</Text>
-                    {status === 'pending' && (
-                      <Badge color="yellow" variant="light">
-                        {t(($) => $.setupChecklist.waitingForDns)}
-                      </Badge>
-                    )}
-                    {status === 'done' && (
-                      <Badge color="teal" variant="light">
-                        {t(($) => $.setupChecklist.done)}
-                      </Badge>
-                    )}
-                  </Group>
+                <ThemeIcon variant="light" color={done ? 'teal' : 'gray'} size="sm" radius="xl">
+                  {done ? (
+                    <IconCheck size={13} aria-hidden />
+                  ) : (
+                    <IconCircle size={13} aria-hidden />
+                  )}
+                </ThemeIcon>
+                <Stack gap={2}>
+                  <Text size="sm" fw={500}>
+                    {title}
+                  </Text>
                   <Text size="sm" c="dimmed">
-                    {t(($) => $.setupChecklist.steps[step].description)}
+                    {description}
                   </Text>
                 </Stack>
               </Group>
-            </Grid.Col>
-            <Grid.Col span={{ base: 12, md: 5 }}>
-              <Flex justify={{ base: 'flex-start', md: 'flex-end' }}>
-                {status !== 'done' && to === null && step === 'contact' ? (
-                  <ContactActions workspaceId={workspaceId} />
-                ) : null}
-                {status !== 'done' && to === null && step !== 'contact' ? (
-                  <SendActions workspaceId={workspaceId} />
-                ) : null}
-                {status !== 'done' && to !== null ? (
-                  <StepLink step={step} to={to} workspaceId={workspaceId} />
-                ) : null}
-              </Flex>
-            </Grid.Col>
-          </Grid>
-        )
-      })}
-      <SMSOffer workspaceId={workspaceId} />
-    </Stack>
-  )
-}
-
-// SMSOffer points at the other way to reach Contacts: a Twilio account connected as the SMS
-// Integration, on the SMS settings page. It is no step: the path is to the first email.
-function SMSOffer({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation()
-  return (
-    <Group justify="space-between" gap="sm">
-      <Text size="sm" c="dimmed">
-        {t(($) => $.setupChecklist.sms.description)}
-      </Text>
-      <ButtonLink to={smsRoute.to} params={{ workspaceId }} variant="subtle">
-        {t(($) => $.setupChecklist.sms.action)}
-      </ButtonLink>
-    </Group>
+              {!done && action ? (
+                action
+              ) : (
+                <Badge variant="light" color={done ? 'teal' : 'gray'}>
+                  {done ? t(($) => $.setupChecklist.done) : t(($) => $.setupChecklist.todo)}
+                </Badge>
+              )}
+            </Group>
+          ))}
+        </Stack>
+      </Stack>
+    </Paper>
   )
 }

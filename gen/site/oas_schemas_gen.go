@@ -54147,16 +54147,14 @@ func (s *SiteSetupProgress) SetCompletedAt(val NilTimestamp) {
 type SiteSetupStepStatus string
 
 const (
-	SiteSetupStepStatusTodo    SiteSetupStepStatus = "todo"
-	SiteSetupStepStatusPending SiteSetupStepStatus = "pending"
-	SiteSetupStepStatusDone    SiteSetupStepStatus = "done"
+	SiteSetupStepStatusTodo SiteSetupStepStatus = "todo"
+	SiteSetupStepStatusDone SiteSetupStepStatus = "done"
 )
 
 // AllValues returns all SiteSetupStepStatus values.
 func (SiteSetupStepStatus) AllValues() []SiteSetupStepStatus {
 	return []SiteSetupStepStatus{
 		SiteSetupStepStatusTodo,
-		SiteSetupStepStatusPending,
 		SiteSetupStepStatusDone,
 	}
 }
@@ -54165,8 +54163,6 @@ func (SiteSetupStepStatus) AllValues() []SiteSetupStepStatus {
 func (s SiteSetupStepStatus) MarshalText() ([]byte, error) {
 	switch s {
 	case SiteSetupStepStatusTodo:
-		return []byte(s), nil
-	case SiteSetupStepStatusPending:
 		return []byte(s), nil
 	case SiteSetupStepStatusDone:
 		return []byte(s), nil
@@ -54181,9 +54177,6 @@ func (s *SiteSetupStepStatus) UnmarshalText(data []byte) error {
 	case SiteSetupStepStatusTodo:
 		*s = SiteSetupStepStatusTodo
 		return nil
-	case SiteSetupStepStatusPending:
-		*s = SiteSetupStepStatusPending
-		return nil
 	case SiteSetupStepStatusDone:
 		*s = SiteSetupStepStatusDone
 		return nil
@@ -54195,14 +54188,10 @@ func (s *SiteSetupStepStatus) UnmarshalText(data []byte) error {
 // The Setup checklist steps, in the order the checklist shows them; none blocks another.
 // Ref: #/components/schemas/SiteSetupSteps
 type SiteSetupSteps struct {
-	// At least one real Integration exists; a Test inbox delivers nothing outside, so it does not count.
+	// At least one non-archived Integration other than a Test inbox exists, on any Channel.
 	Integration SiteSetupStepStatus `json:"integration"`
-	// At least one Sending domain is verified; pending while one exists unverified.
-	SendingDomain SiteSetupStepStatus `json:"sendingDomain"`
 	// At least one Contact exists, from any source.
 	Contact SiteSetupStepStatus `json:"contact"`
-	// At least one Outbound message was sent, from any surface (a Test send is not one).
-	SentEmail SiteSetupStepStatus `json:"sentEmail"`
 }
 
 // GetIntegration returns the value of Integration.
@@ -54210,19 +54199,9 @@ func (s *SiteSetupSteps) GetIntegration() SiteSetupStepStatus {
 	return s.Integration
 }
 
-// GetSendingDomain returns the value of SendingDomain.
-func (s *SiteSetupSteps) GetSendingDomain() SiteSetupStepStatus {
-	return s.SendingDomain
-}
-
 // GetContact returns the value of Contact.
 func (s *SiteSetupSteps) GetContact() SiteSetupStepStatus {
 	return s.Contact
-}
-
-// GetSentEmail returns the value of SentEmail.
-func (s *SiteSetupSteps) GetSentEmail() SiteSetupStepStatus {
-	return s.SentEmail
 }
 
 // SetIntegration sets the value of Integration.
@@ -54230,19 +54209,9 @@ func (s *SiteSetupSteps) SetIntegration(val SiteSetupStepStatus) {
 	s.Integration = val
 }
 
-// SetSendingDomain sets the value of SendingDomain.
-func (s *SiteSetupSteps) SetSendingDomain(val SiteSetupStepStatus) {
-	s.SendingDomain = val
-}
-
 // SetContact sets the value of Contact.
 func (s *SiteSetupSteps) SetContact(val SiteSetupStepStatus) {
 	s.Contact = val
-}
-
-// SetSentEmail sets the value of SentEmail.
-func (s *SiteSetupSteps) SetSentEmail(val SiteSetupStepStatus) {
-	s.SentEmail = val
 }
 
 // Sign up with a name, an email and a password. The User stays Unverified until the address is proven
