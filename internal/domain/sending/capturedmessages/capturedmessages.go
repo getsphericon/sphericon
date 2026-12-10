@@ -15,7 +15,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -186,19 +185,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 // Page returns one page of the Workspace's Captured messages read by cursor (ADR 0222), newest first
 // with the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.CapturedMessage], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.CapturedMessage]{}, err
-	}
-	rows, err := listQuery(s, search).
-		Where(predicate.CapturedMessage(after.Before())).
-		Order(capturedmessage.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.CapturedMessage]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.CapturedMessage) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.CapturedMessage) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // listQuery is the Captured messages a search lets through.

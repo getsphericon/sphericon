@@ -25,7 +25,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
@@ -326,19 +325,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 // Page returns one page of the Workspace's Rules with their live and draft versions, newest first
 // with the id as the tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.Rule], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.Rule]{}, err
-	}
-	rows, err := listQuery(s, search).
-		Where(predicate.Rule(after.Before())).
-		Order(rule.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.Rule]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.Rule) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.Rule) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // listQuery is the Rules a search lets through, with their versions.
@@ -418,23 +405,11 @@ func (m *Module) Firings(ctx context.Context, s *ent.Scoped, p pagination.Params
 // the id as the tiebreaker, a deleted Rule's too. A cursor no page handed out is
 // pagination.ErrBadCursor.
 func (m *Module) FiringsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f FiringsFilter) (pagination.NewestPage[*ent.RuleFiring], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.RuleFiring]{}, err
-	}
 	q, err := m.firingsQuery(ctx, s, f)
 	if err != nil {
 		return pagination.NewestPage[*ent.RuleFiring]{}, err
 	}
-	rows, err := q.
-		Where(predicate.RuleFiring(after.Before())).
-		Order(rulefiring.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.RuleFiring]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.RuleFiring) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, q, p, func(r *ent.RuleFiring) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // firingsQuery is the Firings f lets through; the Rule's own error when it is unknown.

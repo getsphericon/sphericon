@@ -13,7 +13,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -53,19 +52,7 @@ var ErrNotFound = validation.NotFound("confirmation: not found", i18n.ErrorsConf
 // Page returns one page of the Workspace's Confirmations read by cursor (ADR 0222), newest first
 // with the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Confirmation], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.Confirmation]{}, err
-	}
-	rows, err := s.Confirmation().Query().
-		Where(predicate.Confirmation(after.Before())).
-		Order(confirmation.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.Confirmation]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.Confirmation) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, s.Confirmation().Query(), p, func(r *ent.Confirmation) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // Read returns the Confirmation of the Workspace with the given id; ErrNotFound when it has none.

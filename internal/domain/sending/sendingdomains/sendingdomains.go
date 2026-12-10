@@ -24,7 +24,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -275,19 +274,10 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 // first with the id as the tiebreaker, each with its envelopes. A cursor no page handed out is
 // pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[View], error) {
-	after, limit, err := p.Window()
+	page, err := pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.SendingDomain) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 	if err != nil {
 		return pagination.NewestPage[View]{}, err
 	}
-	rows, err := listQuery(s, search).
-		Where(predicate.SendingDomain(after.Before())).
-		Order(sendingdomain.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[View]{}, err
-	}
-	page := pagination.NewestPageOf(rows, limit, func(r *ent.SendingDomain) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 	envelopes, err := m.envelopes(ctx, s, page.Items)
 	if err != nil {
 		return pagination.NewestPage[View]{}, err

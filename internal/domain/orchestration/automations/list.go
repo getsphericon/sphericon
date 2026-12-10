@@ -98,19 +98,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 // as the tiebreaker (ADR 0222); f's sort is not read. A cursor no page handed out is
 // pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f ListFilter) (pagination.NewestPage[*ent.Automation], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.Automation]{}, err
-	}
-	rows, err := listQuery(s, f).
-		Where(predicate.Automation(after.Before())).
-		Order(automation.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.Automation]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.Automation) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, listQuery(s, f), p, func(r *ent.Automation) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // listQuery is the Automations f lets through, with their versions.

@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -174,19 +173,7 @@ func (m *Module) CustomField(ctx context.Context, s *ent.Scoped, id int64) (*ent
 // newest first with the id as the tiebreaker. A cursor no page handed out is
 // pagination.ErrBadCursor.
 func (m *Module) CustomFieldsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.CustomField], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.CustomField]{}, err
-	}
-	rows, err := s.CustomField().Query().
-		Where(predicate.CustomField(after.Before())).
-		Order(customfield.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.CustomField]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.CustomField) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, s.CustomField().Query(), p, func(r *ent.CustomField) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // CustomFields returns the Workspace's whole Custom field catalogue, ascending by key. The site's

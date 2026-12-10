@@ -1,6 +1,7 @@
 package pagination
 
 import (
+	"context"
 	"encoding/base64"
 	"strconv"
 	"strings"
@@ -104,6 +105,33 @@ func NewestPageOf[T any](rows []T, limit int, positionOf func(T) Newest) NewestP
 		page.Next = positionOf(items[limit-1]).Cursor()
 	}
 	return page
+}
+
+// NewestQuery is the query of an ent entity a list read newest first runs: its Where, Order and Limit
+// answer the query itself, and All reads the rows. P is the entity's predicate and O its order
+// option, both `func(*sql.Selector)`; every generated query has these methods.
+type NewestQuery[Q any, P ~func(*sql.Selector), O ~func(*sql.Selector), T any] interface {
+	Where(...P) Q
+	Order(...O) Q
+	Limit(int) Q
+	All(context.Context) ([]T, error)
+}
+
+// ReadNewest is the page p names of the rows q selects, newest first (ADR 0222): the rows after the
+// cursor, ordered by creation and id, one past the limit to tell whether another page follows.
+// positionOf is where a row stands in the list. A cursor no page handed out is ErrBadCursor.
+func ReadNewest[Q NewestQuery[Q, P, O, T], P ~func(*sql.Selector), O ~func(*sql.Selector), T any](
+	ctx context.Context, q Q, p NewestParams, positionOf func(T) Newest,
+) (NewestPage[T], error) {
+	after, limit, err := p.Window()
+	if err != nil {
+		return NewestPage[T]{}, err
+	}
+	rows, err := q.Where(P(after.Before())).Order(O(NewestFirst)).Limit(limit + 1).All(ctx)
+	if err != nil {
+		return NewestPage[T]{}, err
+	}
+	return NewestPageOf(rows, limit, positionOf), nil
 }
 
 // NewestParams names a page of a list read newest first: the cursor the page before handed out,

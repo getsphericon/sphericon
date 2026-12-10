@@ -67,19 +67,7 @@ func (m *Module) PageForContact(ctx context.Context, s *ent.Scoped, contactID in
 
 // pageOf is the page of the Tags q reads, newest first.
 func pageOf(ctx context.Context, q *ent.TagQuery, p pagination.NewestParams) (pagination.NewestPage[*ent.Tag], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.Tag]{}, err
-	}
-	rows, err := q.
-		Where(predicate.Tag(after.Before())).
-		Order(tag.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.Tag]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.Tag) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, q, p, func(r *ent.Tag) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // ForContact returns the Tags a Contact has, ordered by name.

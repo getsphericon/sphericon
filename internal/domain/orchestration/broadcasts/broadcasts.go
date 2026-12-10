@@ -27,7 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -614,19 +613,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 // as the tiebreaker (ADR 0222); f's order is not read. A cursor no page handed out is
 // pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f ListFilter) (pagination.NewestPage[*ent.Broadcast], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.Broadcast]{}, err
-	}
-	rows, err := listQuery(s, f).
-		Where(predicate.Broadcast(after.Before())).
-		Order(broadcast.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.Broadcast]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.Broadcast) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, listQuery(s, f), p, func(r *ent.Broadcast) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // listQuery is the Broadcasts f lets through.

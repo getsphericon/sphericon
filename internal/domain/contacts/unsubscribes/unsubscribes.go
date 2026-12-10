@@ -203,19 +203,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, k Key) (*ent.Unsubscrib
 // Page returns one page of the Workspace's Unsubscribes read by cursor (ADR 0222), newest first with
 // the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Unsubscribe], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.Unsubscribe]{}, err
-	}
-	rows, err := s.Unsubscribe().Query().
-		Where(predicate.Unsubscribe(after.Before())).
-		Order(unsubscribe.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.Unsubscribe]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.Unsubscribe) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, s.Unsubscribe().Query(), p, func(r *ent.Unsubscribe) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // Read returns the Unsubscribe of the Workspace with the given id; ErrNotFound when it has none.

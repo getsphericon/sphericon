@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -72,19 +71,10 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (
 // Page reads one page of the Workspace's kept Integrations as Views, newest first with the id as the
 // tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[View], error) {
-	after, limit, err := p.Window()
+	page, err := pagination.ReadNewest(ctx, withState(s), p, func(r *ent.Integration) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 	if err != nil {
 		return pagination.NewestPage[View]{}, err
 	}
-	rows, err := withState(s).
-		Where(predicate.Integration(after.Before())).
-		Order(integration.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[View]{}, err
-	}
-	page := pagination.NewestPageOf(rows, limit, func(r *ent.Integration) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 	views, err := m.views(ctx, s, page.Items)
 	if err != nil {
 		return pagination.NewestPage[View]{}, err

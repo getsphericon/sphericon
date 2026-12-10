@@ -915,26 +915,10 @@ type PageInput struct {
 // the tiebreaker (ADR 0222): a keyset read after the cursor, so a page costs the same however
 // deep it is, and counts no total. A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, in PageInput) (pagination.NewestPage[*ent.Contact], error) {
-	after, err := pagination.ParseNewest(in.Cursor)
-	if err != nil {
-		return pagination.NewestPage[*ent.Contact]{}, err
-	}
-	limit := in.Limit
-	if limit < 1 {
-		limit = pagination.DefaultPageSize
-	}
-	rows, err := s.Contact().Query().
-		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).
-		Where(predicate.Contact(after.Before())).
-		Order(contact.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.Contact]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(c *ent.Contact) pagination.Newest {
-		return pagination.NewestOf(c.CreatedAt, c.ID)
-	}), nil
+	return pagination.ReadNewest(ctx,
+		s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }),
+		pagination.NewestParams{Cursor: in.Cursor, Limit: in.Limit},
+		func(c *ent.Contact) pagination.Newest { return pagination.NewestOf(c.CreatedAt, c.ID) })
 }
 
 // Listed is a Contact as the console's list shows it: with its State on each Channel (ADR 0213).

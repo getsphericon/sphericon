@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
@@ -283,25 +282,13 @@ func (m *Module) SkippedEntries(ctx context.Context, s *ent.Scoped, p pagination
 // skipped entries, newest first by the instant each was recorded, with the id as the tiebreaker. A
 // cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) SkippedEntriesPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f SkippedEntriesFilter) (pagination.NewestPage[*ent.AutomationSkippedEntry], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.AutomationSkippedEntry]{}, err
-	}
 	q, err := m.skippedEntriesQuery(ctx, s, f)
 	if err != nil {
 		return pagination.NewestPage[*ent.AutomationSkippedEntry]{}, err
 	}
-	rows, err := q.
-		Where(predicate.AutomationSkippedEntry(after.Before())).
-		Order(automationskippedentry.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.AutomationSkippedEntry]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.AutomationSkippedEntry) pagination.Newest {
+	return pagination.ReadNewest(ctx, q, p, func(r *ent.AutomationSkippedEntry) pagination.Newest {
 		return pagination.NewestOf(r.CreatedAt, r.ID)
-	}), nil
+	})
 }
 
 // skippedEntriesQuery is the skipped entries f lets through. ErrNotFound when the Workspace has no

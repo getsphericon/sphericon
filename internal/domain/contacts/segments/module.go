@@ -349,19 +349,7 @@ func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, 
 // the tiebreaker (ADR 0222): the kept ones, or with archived the archived ones. A cursor no page
 // handed out is pagination.ErrBadCursor.
 func (s *Module) Page(ctx context.Context, ws *ent.Scoped, p pagination.NewestParams, filter ListFilter) (pagination.NewestPage[*ent.Segment], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.Segment]{}, err
-	}
-	rows, err := listQuery(ws, filter).
-		Where(predicate.Segment(after.Before())).
-		Order(segment.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.Segment]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.Segment) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, listQuery(ws, filter), p, func(r *ent.Segment) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // listQuery is the Segments filter lets through, with their authors.

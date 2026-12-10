@@ -25,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
@@ -370,19 +369,11 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 // Page returns one page of the Workspace's endpoints read by cursor (ADR 0222), newest first with
 // the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[Endpoint], error) {
-	after, limit, err := p.Window()
+	page, err := pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.WebhookEndpoint) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 	if err != nil {
 		return pagination.NewestPage[Endpoint]{}, err
 	}
-	rows, err := listQuery(s, search).
-		Where(predicate.WebhookEndpoint(after.Before())).
-		Order(webhookendpoint.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[Endpoint]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.WebhookEndpoint) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }).
+	return page.
 		MapErr(func(e *ent.WebhookEndpoint) (Endpoint, error) { return m.open(ctx, s, e) })
 }
 

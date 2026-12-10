@@ -13,7 +13,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -138,19 +137,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 // Page returns one page of the Workspace's Templates with their authors, newest first with the id
 // as the tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.EmailTemplate], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.EmailTemplate]{}, err
-	}
-	rows, err := listQuery(s, search).
-		Where(predicate.EmailTemplate(after.Before())).
-		Order(emailtemplate.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.EmailTemplate]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.EmailTemplate) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.EmailTemplate) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // listQuery is the Templates a search lets through, with their authors.

@@ -25,7 +25,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -160,19 +159,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.ApiToken, erro
 // the id as the tiebreaker; Agent connections are not among them, a revoked token stays. A cursor
 // no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.ApiToken], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.ApiToken]{}, err
-	}
-	rows, err := s.ApiToken().Query().
-		Where(isWorkspaceToken(), predicate.ApiToken(after.Before())).
-		Order(apitoken.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.ApiToken]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.ApiToken) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, s.ApiToken().Query().Where(isWorkspaceToken()), p, func(r *ent.ApiToken) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // Get returns the Workspace's token with the id, revoked or not and Agent connection or not (the

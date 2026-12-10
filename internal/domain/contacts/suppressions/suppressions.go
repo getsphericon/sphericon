@@ -15,7 +15,6 @@ import (
 	entsql "entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -197,19 +196,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 // Page returns one page of the Workspace's active Suppressions read by cursor (ADR 0222), newest
 // first with the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Suppression], error) {
-	after, limit, err := p.Window()
-	if err != nil {
-		return pagination.NewestPage[*ent.Suppression]{}, err
-	}
-	rows, err := query(s, false).
-		Where(predicate.Suppression(after.Before())).
-		Order(entsuppression.OrderOption(pagination.NewestFirst)).
-		Limit(limit + 1).
-		All(ctx)
-	if err != nil {
-		return pagination.NewestPage[*ent.Suppression]{}, err
-	}
-	return pagination.NewestPageOf(rows, limit, func(r *ent.Suppression) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) }), nil
+	return pagination.ReadNewest(ctx, query(s, false), p, func(r *ent.Suppression) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // Get returns the active Suppression of the scoped Workspace with the given id; ErrNotFound for one
