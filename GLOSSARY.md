@@ -1440,8 +1440,8 @@ send. Derived from the `email.complained` / `email.delivered` Events (source of 
 stored status — a core, user-facing number computed live; the automated-suspension _thresholds_ that
 read it are EE (ADR 0007). Always exposed as the triple `(numerator, denominator, rate)`; the rate is
 **undefined** below a volume floor of counted deliveries, never a scary ratio off a handful of sends,
-and so for a Preset that reports no delivery; mail through a Preset that declares no complaint is not
-counted.
+and so for a source that reports no delivery; mail through a source that reported no complaints when
+its notice arrived (its Preset, or for `generic` what the source declared) is not counted.
 _Avoid_: Spam score, sender score, reputation score (we expose honest ratios, not a black-box score)
 
 **Bounce rate**:
@@ -1696,7 +1696,10 @@ says; what a fact means is read by the core, by the Channel of the Integration t
 to, the same for every provider (a `/start` token, a STOP keyword), never by the Preset. How a
 provider is sent through is built into the binary. Presets are built into the binary (ses,
 postmark, mailgun, generic) or supplied by the Self-hoster for the whole Instance, never by a
-Workspace.
+Workspace. `generic` is the one for a source with no Preset of its own (a provider that only
+publishes its events to a stream, a mail server of one's own): it reads Delivery notices already in
+the app's shape, signed with Standard Webhooks, so whatever forwards them converts them first. An
+Integration may have no Preset; nothing of its mail then comes back.
 _Avoid_: Adapter, plugin, provider (alone)
 
 **Delivery notice**:
@@ -1757,6 +1760,7 @@ _Avoid_: Transient bounce, temporary failure (the industry says soft; one word f
 At least five **Soft bounces** to one Destination about its address or its mailbox (not the message,
 the network or the sender), with no delivery between them, the first and the latest at least seven
 days apart. It suppresses the Destination; a delivery ends it, and so does lifting the Suppression.
+Only a soft bounce from a source that reported deliveries when it arrived counts.
 _Avoid_: Soft bounce limit, soft bounce threshold
 
 **Mailbox provider**:
@@ -2018,7 +2022,8 @@ of its own, an active Automation whose email steps a send would hold now, a Work
 postal address); degraded, mail goes out later, in part or at risk (the abuse detector's warning
 tier, a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
 limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
-sandbox, a Sending domain without DMARC); notice, sending is not hurt now (what failed without a
+sandbox, a Sending domain without DMARC, an email Integration without a Preset, so no bounce or
+complaint of its mail comes back); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, and a disabled Webhook endpoint, turned off by its
 deliveries or by a member). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
 none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a
