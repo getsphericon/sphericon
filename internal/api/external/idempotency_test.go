@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -198,6 +199,12 @@ func TestAnEmptyOrTooLongKeyIsRefused(t *testing.T) {
 		rec := env.Serve(req)
 
 		assert.Equal(t, http.StatusBadRequest, rec.Code, name)
+		// A header is no part of the body a JSON Pointer points into: the problem names no field.
+		var problem map[string]any
+		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &problem), name)
+		assert.Equal(t, "invalid_request", problem["code"], name)
+		assert.NotEmpty(t, problem["detail"], name)
+		assert.Nil(t, problem["errors"], name)
 	}
 	found := contactsWith(t, env, "never@example.com")
 	assert.Empty(t, found)

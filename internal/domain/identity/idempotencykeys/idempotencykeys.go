@@ -126,7 +126,7 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, req Request, run func(c
 // begin claims the key for the request. It answers nil when the request is the first one with the
 // key, and the stored Answer when the key's first request finished with the same request.
 func (m *Module) begin(ctx context.Context, s *ent.Scoped, req Request) (*Answer, error) {
-	if err := validation.Length(fieldname.IdempotencyKey, req.Key, bounds.IdempotencyKeyMinLength, bounds.IdempotencyKeyMaxLength); err != nil {
+	if err := validation.HeaderLength(fieldname.IdempotencyKey, req.Key, bounds.IdempotencyKeyMinLength, bounds.IdempotencyKeyMaxLength); err != nil {
 		return nil, err
 	}
 	now := m.now()
