@@ -20,6 +20,13 @@ async function openSignUp() {
   return renderApp('/sign-up')
 }
 
+// With fake timers on, every retry of expect.element() (and expect.poll) advances the fake clock by
+// its interval, so the clock has moved by the real time a wait took (more on a slow runner) when it
+// resolves. A countdown is therefore asserted as a range of seconds, never one exact value, and an
+// exact boundary is asserted without a retry.
+const FIRST_WAIT = /^(Resend|Sign up) in (3[1-9]|40)s$/
+const SECOND_WAIT = /^Resend in (4[1-9]|5\d|60)s$/
+
 async function fillAndSubmit(screen: Screen) {
   await screen.getByLabelText(/^Name/).fill('  Ada Lovelace ')
   await screen.getByLabelText(/^Email/).fill(' ada@example.com ')
@@ -258,15 +265,15 @@ test('keeps the server countdown and confirmation on refresh, then allows anothe
     const first = await openSignUp()
     await fillAndSubmit(first.screen)
 
-    await expect.element(first.screen.getByRole('button', { name: 'Resend in 40s' })).toBeDisabled()
+    await expect.element(first.screen.getByRole('button', { name: FIRST_WAIT })).toBeDisabled()
     await first.screen.unmount()
 
     const { screen } = await renderApp('/sign-up/check-email')
-    await expect.element(screen.getByRole('button', { name: 'Resend in 40s' })).toBeDisabled()
+    await expect.element(screen.getByRole('button', { name: FIRST_WAIT })).toBeDisabled()
     await vi.advanceTimersByTimeAsync(40_000)
     await screen.getByRole('button', { name: 'Resend verification email' }).click()
 
-    await expect.element(screen.getByRole('button', { name: 'Resend in 60s' })).toBeDisabled()
+    await expect.element(screen.getByRole('button', { name: SECOND_WAIT })).toBeDisabled()
     expect(bodies).toEqual([{ email: 'ada@example.com' }])
   } finally {
     vi.useRealTimers()
@@ -305,7 +312,7 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
       ),
     )
 
-    await expect.element(screen.getByRole('button', { name: 'Sign up in 40s' })).toBeDisabled()
+    await expect.element(screen.getByRole('button', { name: FIRST_WAIT })).toBeDisabled()
     await expect.element(screen.getByLabelText(/^Email/)).toBeEnabled()
     await vi.advanceTimersByTimeAsync(40_000)
     await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeEnabled()
@@ -349,8 +356,10 @@ test('shows the local time when Sign-up spends the last request and keeps it on 
     vi.setSystemTime(new Date('2026-03-01T15:01:59.123Z'))
     const { screen } = await renderApp('/sign-up/check-email')
     await expect.element(screen.getByRole('button', { name })).toBeDisabled()
-    await vi.advanceTimersByTimeAsync(1_000)
-    await expect.element(screen.getByRole('button', { name })).toBeDisabled()
+    // The clock is where the retries left it: stop at the header's millisecond, which is 1ms short
+    // of the deadline (the sub-millisecond part rounds up).
+    await vi.advanceTimersByTimeAsync(Date.parse(deadline) - Date.now())
+    expect(screen.getByRole('button', { name }).element()).toBeDisabled()
     await vi.advanceTimersByTimeAsync(1)
     await expect
       .element(screen.getByRole('button', { name: 'Resend verification email' }))
