@@ -112,6 +112,8 @@ func externalPermissionRows(doc Document) ([]string, error) {
 type enumSchema struct {
 	Enum   []any        `json:"enum"`
 	Grants *[]scopeRule `json:"x-grant-permissions"`
+	// Statuses is the HTTP status of each code of the ProblemCode enum.
+	Statuses *[]statusRule `json:"x-statuses"`
 }
 
 // values are the string values of the enum.

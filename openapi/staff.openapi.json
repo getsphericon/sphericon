@@ -3107,7 +3107,102 @@
           "confirmation_email_required",
           "image_storage_not_configured"
         ],
-        "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`\nthe catalog only grows: a client treats a value it does not know as the generic code of the\nproblem's status."
+        "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`\nthe catalog only grows: a client treats a value it does not know as the generic code of the\nproblem's status.",
+        "x-statuses": [
+          {
+            "code": "invalid_request",
+            "status": 400,
+            "generic": true
+          },
+          {
+            "code": "invalid_reference",
+            "status": 400
+          },
+          {
+            "code": "unauthorized",
+            "status": 401,
+            "generic": true
+          },
+          {
+            "code": "license_required",
+            "status": 402,
+            "generic": true
+          },
+          {
+            "code": "forbidden",
+            "status": 403,
+            "generic": true
+          },
+          {
+            "code": "not_found",
+            "status": 404,
+            "generic": true
+          },
+          {
+            "code": "invalid_state",
+            "status": 409,
+            "generic": true
+          },
+          {
+            "code": "already_exists",
+            "status": 409
+          },
+          {
+            "code": "archived",
+            "status": 409
+          },
+          {
+            "code": "in_use",
+            "status": 409
+          },
+          {
+            "code": "gone",
+            "status": 410,
+            "generic": true
+          },
+          {
+            "code": "payload_too_large",
+            "status": 413,
+            "generic": true
+          },
+          {
+            "code": "input_required",
+            "status": 428,
+            "generic": true
+          },
+          {
+            "code": "rate_limited",
+            "status": 429,
+            "generic": true
+          },
+          {
+            "code": "internal_error",
+            "status": 500,
+            "generic": true
+          },
+          {
+            "code": "unavailable",
+            "status": 503,
+            "generic": true
+          },
+          {
+            "code": "revision_changed",
+            "status": 412,
+            "generic": true
+          },
+          {
+            "code": "precondition_required",
+            "status": 428
+          },
+          {
+            "code": "idempotency_key_reused",
+            "status": 422
+          },
+          {
+            "code": "idempotency_key_in_use",
+            "status": 409
+          }
+        ]
       },
       "ProblemDebug": {
         "type": "object",

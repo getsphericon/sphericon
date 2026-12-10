@@ -6,65 +6,97 @@ namespace Sphericon;
  * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
  * the catalog only grows: a client treats a value it does not know as the generic code of the
  * problem's status. */
+// To add a code: add a member here, with @status(<HTTP status>) when one status answers it (a
+// field's code has none), @generic when it is the code of that status for a refusal that names none
+// (one per status), then `mise run generate`. The status is stated only here: `x-statuses` carries
+// it to the Go catalog (internal/api/problem/status_gen.go).
+@problemStatuses
 enum ProblemCode {
   // Why a request was refused as a whole: the status's generic code, which a refusal without a code
   // of its own answers with.
 
   /** The request is refused as a client error: its input does not hold. Any field it names is in
-   * `errors`. The generic code of a 400 */
+   * `errors` */
+  @status(400)
+  @generic
   invalidRequest: "invalid_request",
 
   /** A reference the request carries does not stand: a link that is forged, expired or spent, a
-   * cursor the server never handed out. A 400 */
+   * cursor the server never handed out */
+  @status(400)
   invalidReference: "invalid_reference",
 
-  /** The credential does not hold: it is missing, wrong, revoked or expired. A 401 */
+  /** The credential does not hold: it is missing, wrong, revoked or expired */
+  @status(401)
+  @generic
   unauthorized: "unauthorized",
 
-  /** The Instance's License does not include the capability. A 402 */
+  /** The Instance's License does not include the capability */
+  @status(402)
+  @generic
   licenseRequired: "license_required",
 
   /** The caller may not take this step, though the credential holds (a token without the scope the
-   * operation needs). A 403; a Role without a Permission is `permission_required` */
+   * operation needs). A Role without a Permission is `permission_required` */
+  @status(403)
+  @generic
   forbidden: "forbidden",
 
   /** The resource does not exist in the caller's Workspace; a resource of another Workspace reads
-   * the same. A 404 */
+   * the same */
+  @status(404)
+  @generic
   notFound: "not_found",
 
-  /** The resource's state does not allow the action now (publishing a published Automation). The
-   * generic code of a 409 */
+  /** The resource's state does not allow the action now (publishing a published Automation) */
+  @status(409)
+  @generic
   invalidState: "invalid_state",
 
   /** The request would make a second resource where the value of a field must be unique (an
-   * address another Contact already has); the field is in `errors`. A 409 */
+   * address another Contact already has); the field is in `errors` */
+  @status(409)
   alreadyExists: "already_exists",
 
-  /** The resource is archived, so it is read-only until it is unarchived (ADR 0100). A 409 */
+  /** The resource is archived, so it is read-only until it is unarchived (ADR 0100) */
+  @status(409)
   archived: "archived",
 
   /** Live work still uses the resource, so it cannot be removed or archived; `usedBy` lists the
-   * work (ADR 0049). A 409 */
+   * work (ADR 0049) */
+  @status(409)
   inUse: "in_use",
 
-  /** The answer's resource is gone for good (an expired confirmation link). A 410 */
+  /** The answer's resource is gone for good (an expired confirmation link) */
+  @status(410)
+  @generic
   gone: "gone",
 
-  /** The request body is larger than the limit. A 413 */
+  /** The request body is larger than the limit */
+  @status(413)
+  @generic
   payloadTooLarge: "payload_too_large",
 
   /** The request lacks an input this case alone needs, which the client sends once it is refused
-   * (a password for a link opened in another browser). A 428 */
+   * (a password for a link opened in another browser) */
+  @status(428)
+  @generic
   inputRequired: "input_required",
 
   /** The client sent more requests than its limit allows; `Retry-After` says how long to wait
-   * (ADR 0025). A 429 */
+   * (ADR 0025) */
+  @status(429)
+  @generic
   rateLimited: "rate_limited",
 
-  /** The server failed on a request that was right; the log has the cause, the answer none. A 500 */
+  /** The server failed on a request that was right; the log has the cause, the answer none */
+  @status(500)
+  @generic
   internalError: "internal_error",
 
-  /** The server cannot answer now (a database that restarts); the request may be sent again. A 503 */
+  /** The server cannot answer now (a database that restarts); the request may be sent again */
+  @status(503)
+  @generic
   unavailable: "unavailable",
 
   // Why one field of a request was refused: the code of an entry of `errors`.
@@ -107,20 +139,24 @@ enum ProblemCode {
   /** The edit names a `revision` of the resource that is no longer the stored one (ADR 0119):
    * someone changed the resource since it was read. Nothing was written; the client reads the
    * resource again and decides */
+  @status(412)
+  @generic
   revisionChanged: "revision_changed",
 
   /** The operation changes a resource only on the Revision the client read, and the request has no
-   * `If-Match` (ADR 0222): nothing was written. Read the resource, send its `ETag` as `If-Match`.
-   * A 428 */
+   * `If-Match` (ADR 0222): nothing was written. Read the resource, send its `ETag` as `If-Match` */
+  @status(428)
   preconditionRequired: "precondition_required",
 
   /** The `Idempotency-Key` was used by an earlier request with another body or another operation
    * (ADR 0222): a key stands for one request. Nothing was done; send the request again under a new
-   * key. A 422 */
+   * key */
+  @status(422)
   idempotencyKeyReused: "idempotency_key_reused",
 
   /** The first request that carried this `Idempotency-Key` has not finished (ADR 0222): wait and
-   * send the same request again, which answers what the first one answered. A 409 */
+   * send the same request again, which answers what the first one answered */
+  @status(409)
   idempotencyKeyInUse: "idempotency_key_in_use",
 
   /** The Workspace has no postal address, which every marketing email carries in its footer (ADR

@@ -36,6 +36,21 @@ extern dec rateLimited(
 );
 
 /**
+ * The problem code enum: its `x-statuses` lists each member that carries `@status`, with its status
+ * and `generic: true` where it is also `@generic`.
+ */
+extern dec problemStatuses(target: Reflection.Enum);
+
+/** The HTTP status a problem code answers with, stated once, here */
+extern dec status(target: Reflection.EnumMember, status: valueof int32);
+
+/**
+ * The code a problem answers its status with when a refusal names none: one per status. A code
+ * with a status of its own that is not it carries `@status` alone.
+ */
+extern dec generic(target: Reflection.EnumMember);
+
+/**
  * The day a deprecated operation was deprecated and the day it goes, each written YYYY-MM-DD, as
  * `x-sunset` (ADR 0222): the server answers it with `Deprecation` (RFC 9745) and `Sunset` (RFC 8594)
  * headers. Only an operation marked `#deprecated` carries it, and every one does.
