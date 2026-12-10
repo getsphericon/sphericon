@@ -21,6 +21,21 @@ import type {
 import { zStaffActivityDestinationInput } from '../generated/staff/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 
+function useActivityWorkspaceSearch(search: string, opened: boolean) {
+  const [term] = useDebouncedValue(search, 250)
+  const ready = Boolean(search) && search === term
+  const query = useQuery({
+    ...staffInstanceListActivityWorkspacesOptions({ query: { search: term } }),
+    enabled: opened && ready,
+  })
+
+  return {
+    query,
+    items: ready ? (query.data?.items ?? []) : [],
+    loading: !ready || query.isFetching,
+  }
+}
+
 export function ActivityDestinationCard({
   current,
 }: {
@@ -30,11 +45,11 @@ export function ActivityDestinationCard({
   const [selected, setSelected] = useState<StaffActivityWorkspace | undefined>(current)
   const [search, setSearch] = useState('')
   const [opened, setOpened] = useState(false)
-  const [term] = useDebouncedValue(search.trim(), 250)
-  const workspaces = useQuery({
-    ...staffInstanceListActivityWorkspacesOptions({ query: { search: term } }),
-    enabled: opened,
-  })
+  const label = (item: StaffActivityWorkspace) =>
+    t(($) => $.console.instance.activity.workspace, { name: item.name, id: item.id })
+  const selectedLabel = selected ? label(selected) : ''
+  const searchText = search === selectedLabel ? '' : search.trim()
+  const { query: workspaces, items, loading } = useActivityWorkspaceSearch(searchText, opened)
   const form = useAppForm({
     defaultValues: { workspaceId: current?.id ?? '' },
     validators: { onBlur: zStaffActivityDestinationInput },
@@ -64,12 +79,13 @@ export function ActivityDestinationCard({
     save.mutate({ body })
   }
 
-  const items = workspaces.data?.items ?? []
-  const label = (item: StaffActivityWorkspace) =>
-    t(($) => $.console.instance.activity.workspace, { name: item.name, id: item.id })
-  const options =
-    selected && !items.some((item) => item.id === selected.id) ? [selected, ...items] : items
+  // Seed the field with the current selection while closed. Select retains its label
+  // when the option is absent from the server's results.
+  const options = opened ? items : [selected].filter((item) => item !== undefined)
   const data = options.map((item) => ({ value: item.id, label: label(item) }))
+  const searchMessage = loading
+    ? t(($) => $.console.instance.activity.loading)
+    : t(($) => $.table.noSearchResults)
   const pending = save.isPending || clear.isPending
   const changed = workspaceId !== (current?.id ?? '')
   const currentLabel = current
@@ -93,6 +109,8 @@ export function ActivityDestinationCard({
                 placeholder={t(($) => $.console.instance.activity.search)}
                 searchable
                 data={data}
+                // The server matches Workspace names and exact numeric IDs.
+                filter={({ options: suggestions }) => suggestions}
                 toOption={(id) => id || null}
                 fromOption={(id) => {
                   setSelected(options.find((item) => item.id === id))
@@ -102,11 +120,7 @@ export function ActivityDestinationCard({
                 onSearchChange={setSearch}
                 onDropdownOpen={() => setOpened(true)}
                 onDropdownClose={() => setOpened(false)}
-                nothingFoundMessage={
-                  workspaces.isFetching
-                    ? t(($) => $.console.instance.activity.loading)
-                    : t(($) => $.table.noSearchResults)
-                }
+                nothingFoundMessage={searchText && searchMessage}
               />
             )}
           </form.AppField>
