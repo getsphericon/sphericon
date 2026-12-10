@@ -247,6 +247,7 @@ export default interface Resources {
         "channel": "Open channel settings",
         "credentials": "Save its credentials",
         "domains": "Open domains",
+        "inbound": "Set its preset",
         "postalAddress": "Set the postal address",
         "suppressions": "Review suppressions",
         "webhooks": "Open webhook endpoints"

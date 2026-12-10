@@ -20,6 +20,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
@@ -184,6 +185,19 @@ const ACTIONS = {
         params: { workspaceId, integrationId: subject?.id ?? '' },
       }),
   },
+  // inbound opens the inbound settings of the Integration an item is about, where its Preset is
+  // set, on its Channel's page; only an email Integration takes a Preset of the member's choice.
+  inbound: {
+    object: true,
+    link: ({ workspaceId, subject }: Subject) =>
+      subject?.type === 'integration'
+        ? linkOptions({
+            to: emailRoute.to,
+            params: { workspaceId },
+            search: { inbound: subject.id },
+          })
+        : undefined,
+  },
   // broadcast opens the Broadcast's report, its Channel's; an item of a Broadcast kind is always
   // about a Broadcast, so any other subject has no link.
   broadcast: {
@@ -240,7 +254,7 @@ const ACTION = {
   providerLimitSpent: 'channel',
   integrationProviderProbation: 'channel',
   integrationProviderSandbox: 'channel',
-  integrationNoPreset: 'channel',
+  integrationNoPreset: 'inbound',
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhooks',

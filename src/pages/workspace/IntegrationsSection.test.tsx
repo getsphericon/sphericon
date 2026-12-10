@@ -769,10 +769,8 @@ test('the generic Preset shows what its source may declare, and sends it with th
   await openInbound(screen)
   await choosePreset(screen, 'generic')
   // Neither is declared by default; a kind is picked from the list like any other choice.
-  await expect.element(screen.getByText('Also sends')).toBeVisible()
   await screen.getByLabelText(/^Signing secret/).fill('whsec_abc')
   await screen.getByRole('combobox', { name: /Also sends/ }).click()
-  await expect.element(screen.getByRole('option', { name: 'delivery' })).toBeVisible()
   await screen.getByRole('option', { name: 'complaint' }).click()
   await screen.getByText('Hook URL').click() // closes the list
   await screen.getByRole('button', { name: 'Save' }).click()

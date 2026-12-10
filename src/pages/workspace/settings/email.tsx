@@ -15,6 +15,8 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 // which the page links to.
 export function EmailSettingsPage() {
   const { workspaceId } = route.useParams()
+  const { inbound } = route.useSearch()
+  const navigate = route.useNavigate()
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
   return (
@@ -33,6 +35,10 @@ export function EmailSettingsPage() {
             workspace={workspace}
             channelFilter="email"
             create={{ opened, close }}
+            inbound={{
+              id: inbound,
+              onChange: (id) => void navigate({ search: { inbound: id }, replace: true }),
+            }}
           />
           <DomainsNote workspaceId={workspaceId} note={t(($) => $.settings.domainsNote.sending)} />
           <ConfirmedOptInSection workspace={workspace} />
