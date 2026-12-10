@@ -1324,12 +1324,12 @@
     },
     "login": {
       "codeLabel": "Authentication code",
-      "confirmButton": "Confirm and sign in",
       "emailLabel": "Email",
       "enrolmentDescription": "Scan the QR code with an authenticator app, or enter the key by hand, then type the code the app shows",
       "enrolmentTitle": "Set up two-step verification",
       "errorMessage": "Sign in failed. Check your details and try again.",
       "errorTitle": "Sign in failed",
+      "expired": "The verification step expired. Enter your password again.",
       "passwordLabel": "Password",
       "qrAlt": "QR code for the authenticator app",
       "secondStepDescription": "Enter the code from your authenticator app",
@@ -1338,7 +1338,7 @@
       "startOver": "Start over",
       "submitButton": "Sign in",
       "title": "Staff sign in",
-      "verifyButton": "Verify"
+      "verifying": "Verifying…"
     },
     "menu": {
       "logout": "Sign out",

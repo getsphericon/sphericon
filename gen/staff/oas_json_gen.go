@@ -3520,6 +3520,10 @@ func (s *StaffLoginResult) encodeFields(e *jx.Encoder) {
 		e.Str(s.Challenge)
 	}
 	{
+		e.FieldStart("challengeLifetimeSeconds")
+		e.Int32(s.ChallengeLifetimeSeconds)
+	}
+	{
 		if s.Enrolment.Set {
 			e.FieldStart("enrolment")
 			s.Enrolment.Encode(e)
@@ -3527,10 +3531,11 @@ func (s *StaffLoginResult) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfStaffLoginResult = [3]string{
+var jsonFieldsNameOfStaffLoginResult = [4]string{
 	0: "outcome",
 	1: "challenge",
-	2: "enrolment",
+	2: "challengeLifetimeSeconds",
+	3: "enrolment",
 }
 
 // Decode decodes StaffLoginResult from json.
@@ -3564,6 +3569,18 @@ func (s *StaffLoginResult) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"challenge\"")
 			}
+		case "challengeLifetimeSeconds":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.ChallengeLifetimeSeconds = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"challengeLifetimeSeconds\"")
+			}
 		case "enrolment":
 			if err := func() error {
 				s.Enrolment.Reset()
@@ -3584,7 +3601,7 @@ func (s *StaffLoginResult) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

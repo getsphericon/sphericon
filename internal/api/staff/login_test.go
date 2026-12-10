@@ -238,12 +238,13 @@ func TestAReplayedCodeAndAnExpiredChallengeAreRejected(t *testing.T) {
 	_, err := h.secondStep(t, first, code)
 	require.NoError(t, err)
 
-	replay := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword).Challenge
-	requireProblem(t, errOf(h.secondStep(t, replay, code)), http.StatusUnauthorized)
+	replay := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
+	assert.EqualValues(t, 300, replay.ChallengeLifetimeSeconds)
+	requireProblem(t, errOf(h.secondStep(t, replay.Challenge, code)), http.StatusUnauthorized)
 	requireProblem(t, errOf(h.secondStep(t, first, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
 
-	h.clock.Advance(5*time.Minute + time.Second)
-	requireProblem(t, errOf(h.secondStep(t, replay, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
+	h.clock.Advance(time.Duration(replay.ChallengeLifetimeSeconds)*time.Second + time.Second)
+	requireProblem(t, errOf(h.secondStep(t, replay.Challenge, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
 }
 
 func TestAFirstLoginEnrolsATOTPAndOnlyTheConfirmingCodeStartsASession(t *testing.T) {

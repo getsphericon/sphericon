@@ -10,6 +10,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"time"
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -81,7 +82,11 @@ func (h *Handlers) StaffAuthLogin(ctx context.Context, req *staffapi.StaffLoginI
 	}
 	switch res.Outcome {
 	case login.SecondFactor:
-		out := &staffapi.StaffLoginResult{Outcome: staffapi.StaffLoginOutcomeChallenge, Challenge: res.Challenge}
+		out := &staffapi.StaffLoginResult{
+			Outcome:                  staffapi.StaffLoginOutcomeChallenge,
+			Challenge:                res.Challenge,
+			ChallengeLifetimeSeconds: int32(staffmembers.ChallengeLifetime / time.Second),
+		}
 		if key := res.Enrolment; key != nil {
 			out.Outcome = staffapi.StaffLoginOutcomeEnrolment
 			out.Enrolment = staffapi.NewOptStaffEnrolment(staffapi.StaffEnrolment{Secret: key.Secret, URI: key.URI})

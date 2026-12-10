@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { handleStaffAuthLogin, handleStaffAuthSecondFactor } from '../generated/staff/msw.gen.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
@@ -17,10 +17,12 @@ const staff = { id: testId(1), email: 'ops@example.com' }
 const START = '/workspaces/101'
 const CONSOLE_HOME = routeMount(consoleHomeRoute).initialPath
 
-test('a TOTP challenge asks for a code and opens the console', async () => {
+test('a complete TOTP code opens the console automatically', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleStaffAuthLogin({ body: { outcome: 'challenge', challenge: 'signed' } }),
+    handleStaffAuthLogin({
+      body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
+    }),
     handleStaffAuthSecondFactor(recording(bodies, staff)),
   )
   const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
@@ -28,9 +30,11 @@ test('a TOTP challenge asks for a code and opens the console', async () => {
   await screen.getByLabelText(/^Email/).fill('ops@example.com')
   await screen.getByLabelText(/^Password/).fill('secret')
   await screen.getByRole('button', { name: 'Sign in' }).click()
-  await screen.getByLabelText(/^Authentication code/).fill('123456')
+  const firstDigit = screen.getByLabelText(/^Authentication code/)
+  await firstDigit.fill('12345')
   expect(router.state.location.pathname).toBe(START)
-  await screen.getByRole('button', { name: 'Verify' }).click()
+  expect(bodies).toEqual([])
+  await screen.getByLabelText('Digit 6').fill('6')
 
   await expect.poll(() => router.state.location.pathname).toBe(CONSOLE_HOME)
   expect(bodies).toEqual([{ challenge: 'signed', code: '123456' }])
@@ -42,6 +46,7 @@ test('first login shows the enrolment secret and confirms it with the first code
       body: {
         outcome: 'enrolment',
         challenge: 'signed',
+        challengeLifetimeSeconds: 300,
         enrolment: {
           secret: 'JBSWY3DPEHPK3PXP',
           uri: 'otpauth://totp/x',
@@ -56,12 +61,61 @@ test('first login shows the enrolment secret and confirms it with the first code
   await screen.getByLabelText(/^Password/).fill('secret')
   await screen.getByRole('button', { name: 'Sign in' }).click()
 
-  await expect.element(screen.getByText('JBSWY3DPEHPK3PXP')).toBeInTheDocument()
+  await expect.element(screen.getByLabelText('Or enter this key')).toHaveValue('JBSWY3DPEHPK3PXP')
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
+  try {
+    await screen.getByRole('button', { name: 'Copy Or enter this key' }).click()
+    expect(copy).toHaveBeenCalledWith('JBSWY3DPEHPK3PXP')
+  } finally {
+    copy.mockRestore()
+  }
   await expectAccessible()
   await screen.getByLabelText(/^Authentication code/).fill('654321')
-  await screen.getByRole('button', { name: 'Confirm and sign in' }).click()
 
   await expect.poll(() => router.state.location.pathname).toBe(CONSOLE_HOME)
+})
+
+test('a rejected code clears and refocuses the input for an automatic retry', async () => {
+  worker.use(
+    handleStaffAuthLogin({
+      body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
+    }),
+    handleStaffAuthSecondFactor(() => problem(401, { detail: 'Invalid code' })),
+  )
+  const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
+
+  await screen.getByLabelText(/^Email/).fill('ops@example.com')
+  await screen.getByLabelText(/^Password/).fill('secret')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+
+  const firstDigit = screen.getByLabelText(/^Authentication code/)
+  await firstDigit.fill('123456')
+  await expect.element(screen.getByText('Invalid code')).toBeInTheDocument()
+  await expect.element(firstDigit).toHaveValue('')
+  await expect.element(firstDigit).toHaveFocus()
+
+  worker.use(handleStaffAuthSecondFactor({ body: staff }))
+  await firstDigit.fill('654321')
+  await expect.poll(() => router.state.location.pathname).toBe(CONSOLE_HOME)
+})
+
+test('an expired verification step asks for the password again', async () => {
+  worker.use(
+    handleStaffAuthLogin({
+      body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 1 },
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleLoginPage />)
+
+  await screen.getByLabelText(/^Email/).fill('ops@example.com')
+  await screen.getByLabelText(/^Password/).fill('secret')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('The verification step expired. Enter your password again.')
+  await expect.element(screen.getByLabelText(/^Email/)).toHaveValue('ops@example.com')
+  await expect.element(screen.getByLabelText(/^Password/)).toHaveValue('')
 })
 
 test('a wrong password shows the error and stays on the password step', async () => {

@@ -481,10 +481,13 @@ export type StaffLoginOutcome = typeof StaffLoginOutcome[keyof typeof StaffLogin
 export type StaffLoginResult = {
   outcome: StaffLoginOutcome;
   /**
-   * The signed challenge for the second step: bound to the Staff member, valid for 5
-   * minutes, working for one successful second step.
+   * The signed challenge for one successful second step, bound to the Staff member.
    */
   challenge: string;
+  /**
+   * How long the second-step challenge is valid, in seconds.
+   */
+  challengeLifetimeSeconds: number;
   /**
    * Present when the outcome is `enrolment`
    */

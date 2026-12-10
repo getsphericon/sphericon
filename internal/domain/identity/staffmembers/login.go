@@ -116,7 +116,7 @@ func (m *Module) mintChallenge(ctx context.Context, op *ent.StaffMember) (string
 			return "", err
 		}
 	}
-	return m.challenges.Mint(authtoken.PurposeStaffLoginChallenge, op.ID, binding(op), challengeTTL, nil)
+	return m.challenges.Mint(authtoken.PurposeStaffLoginChallenge, op.ID, binding(op), ChallengeLifetime, nil)
 }
 
 // pendingEnrolment is the Staff member's unconfirmed TOTP key, minted on first use. The
