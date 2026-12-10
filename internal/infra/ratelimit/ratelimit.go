@@ -128,6 +128,10 @@ func (p *Policy) Reject(w http.ResponseWriter, r *http.Request, key string) erro
 // of the IETF RateLimit and RateLimit-Policy headers (ADR 0222): the quota left and the seconds
 // until the window resets. httprate cannot write that format itself, so its headers are read and
 // removed here, and no X-RateLimit-* header leaves the server.
+//
+// Temporary (review rule 3, a workaround of a library): httprate can rename its headers but not
+// write the draft's structured fields. It goes when go-chi/httprate writes them (to propose upstream,
+// next to its ResponseHeaders option); until then the one place is here.
 func (p *Policy) report(h http.Header, now time.Time) {
 	available, err := strconv.Atoi(h.Get(httprateRemaining))
 	if err != nil {
