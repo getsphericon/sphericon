@@ -16,7 +16,8 @@ or `AGENTS.md`.
 - A rule that code cannot check is left to the reviewer, who reads this catalog through the Standards
   axis of the `code-review` skill (`CODING_STANDARDS.md` and `AGENTS.md` both point here). A rule with a check is still reviewed: a check finds the form, a
   reviewer finds the intent.
-- Every check's message names the rule number and says how to fix the violation.
+- Every check's message and every review finding names its rule by number and title ("rule 6,
+  Knowledge has one place") and says how to fix the violation.
 
 ## AUTO: automation over hand-rolling
 
