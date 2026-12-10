@@ -53,9 +53,9 @@ What `generic` carries is known only to whoever forwards it.
   event publishing, so a forwarder would only sign and post them; but it ties the core to one
   vendor's format a second vendor follows unstated. A forwarder converts to Delivery notices
   instead.
-- **`generic` declares every kind.** A source that sends deliveries but no complaints (Postbox
-  publishes no complaint events) shows a Complaint rate of zero, and one that sends no deliveries
-  lets five soft bounces suppress a Destination its mail reaches.
+- **`generic` declares every kind.** A source that sends deliveries but no complaints shows a
+  Complaint rate of zero, and one that sends no deliveries lets five soft bounces suppress a
+  Destination its mail reaches.
 - **The declaration as a field of the Integration.** It means something only with `generic`, needs
   a column, a contract field and a form control, while params already have all three.
 - **The declaration read when a figure is read.** Turning deliveries on would count a month of
