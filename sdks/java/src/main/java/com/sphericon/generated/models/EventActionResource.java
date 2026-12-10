@@ -38,7 +38,7 @@ public class EventActionResource implements AdditionalDataHolder, BackedModel, P
         return new EventActionResource();
     }
     /**
-     * Gets the action property value. Event action
+     * Gets the action property value. Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer&apos;s own
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -86,7 +86,7 @@ public class EventActionResource implements AdditionalDataHolder, BackedModel, P
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
-     * Sets the action property value. Event action
+     * Sets the action property value. Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer&apos;s own
      * @param value Value to set for the action property.
      */
     public void setAction(@jakarta.annotation.Nullable final String value) {

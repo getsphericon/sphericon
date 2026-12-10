@@ -76,6 +76,9 @@ var (
 	ErrSubjectIDTaken = validation.ConflictField(FieldSubjectID, "contacts: subject_id already exists", i18n.ErrorsSubjectIdExists)
 )
 
+// ErrActivitySubjectID protects the User ID used to correlate Instance activity facts.
+var ErrActivitySubjectID = validation.RefuseField(FieldSubjectID, "contacts: an Instance activity Contact keeps its User ID", i18n.ErrorsActivitySubjectId)
+
 // A phone that cannot be stored in E.164 (ADR 0075), refused like an invalid email.
 var (
 	ErrPhoneInvalid         = validation.RefuseField(FieldPhone, "contacts: phone is not a phone number", i18n.ErrorsPhoneInvalid)
@@ -268,6 +271,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return err
 		}
 		before := locked.Contact()
+		if before.ActivityUserID != nil && in.SubjectID.Changes() && lo.FromPtr(in.SubjectID.Ptr()) != lo.FromPtr(before.SubjectID) {
+			return ErrActivitySubjectID
+		}
 		if in.Revision != nil && before.Revision != *in.Revision {
 			return ErrRevisionChanged
 		}
@@ -688,7 +694,7 @@ func matches(ctx context.Context, s *ent.Scoped, by AliasKeys) ([]*ent.Contact, 
 		return nil, a, nil
 	}
 	// One query for all the keys: each is unique in the Workspace, so it matches a row at most.
-	rows, err := s.Contact().Query().Where(contact.Or(keys...)).All(ctx)
+	rows, err := s.Contact().Query().Where(contact.ActivityUserIDIsNil(), contact.Or(keys...)).All(ctx)
 	return rows, a, err
 }
 

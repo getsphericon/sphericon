@@ -1225,6 +1225,7 @@ var usecasePackage = do.Package(
 		return workspaceview.New(do.MustInvoke[*events.Bus](i), workspaceview.Modules{
 			Users: do.MustInvoke[*users.Module](i), Workspaces: do.MustInvoke[*workspaces.Module](i), Memberships: do.MustInvoke[*memberships.Module](i),
 			DefaultSendCap: do.MustInvoke[*suspension.DefaultSendCap](i),
+			Instance:       do.MustInvoke[*instancestates.Module](i),
 			SecondFactors:  do.MustInvoke[*secondfactors.Module](i), Holds: do.MustInvoke[*holds.Holds](i),
 			Outbound: do.MustInvoke[*outboundmessages.Module](i), TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
 			RemovalCheck: do.MustInvoke[*removalcheck.Module](i), Confirmations: do.MustInvoke[*confirmations.Module](i),

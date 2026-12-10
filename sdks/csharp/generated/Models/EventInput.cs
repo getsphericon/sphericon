@@ -14,7 +14,7 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EventInput : IBackedModel, IParsable
     {
-        /// <summary>Event action</summary>
+        /// <summary>Customer Event action. System events and Instance activity actions are reserved.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Action

@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -138,6 +139,7 @@ type UseCase struct {
 	workspaces      *workspaces.Module
 	memberships     *memberships.Module
 	defaultSendCap  *suspension.DefaultSendCap
+	instance        *instancestates.Module
 	secondFactors   *secondfactors.Module
 	holds           *holds.Holds
 	outbound        *outboundmessages.Module
@@ -156,6 +158,7 @@ type Modules struct {
 	Workspaces      *workspaces.Module
 	Memberships     *memberships.Module
 	DefaultSendCap  *suspension.DefaultSendCap
+	Instance        *instancestates.Module
 	SecondFactors   *secondfactors.Module
 	Holds           *holds.Holds
 	Outbound        *outboundmessages.Module
@@ -171,7 +174,7 @@ type Modules struct {
 func New(bus *events.Bus, mods Modules, now func() time.Time) *UseCase {
 	return &UseCase{
 		bus: bus, users: mods.Users, workspaces: mods.Workspaces, memberships: mods.Memberships,
-		defaultSendCap: mods.DefaultSendCap, secondFactors: mods.SecondFactors,
+		defaultSendCap: mods.DefaultSendCap, instance: mods.Instance, secondFactors: mods.SecondFactors,
 		holds: mods.Holds, outbound: mods.Outbound, trackingDomains: mods.TrackingDomains,
 		removalCheck: mods.RemovalCheck, confirmations: mods.Confirmations, unchecked: workspacesunchecked.New(bus, now), now: now,
 	}

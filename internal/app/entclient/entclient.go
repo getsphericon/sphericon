@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/usertombstones"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
+	"github.com/getsphericon/sphericon/internal/usecase/useractivityerasure"
 )
 
 // Clients builds the ent clients of one Instance: the core's recorded logs, then the Enterprise
@@ -37,7 +38,7 @@ type recordedLog struct{ hook, guard ent.Hook }
 // coreLogs are the core's recorded logs: the Workspace and User feeds and the Tracking host log.
 var coreLogs = []recordedLog{
 	{workspacefeed.Hook, workspacefeed.Guard},
-	{usertombstones.Hook(scrubActivityIdentity), usertombstones.Guard},
+	{usertombstones.Hook(useractivityerasure.New().Erase), usertombstones.Guard},
 	{trackinghostchanges.Hook, trackinghostchanges.Guard},
 }
 

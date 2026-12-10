@@ -16,7 +16,7 @@ class EventInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Event action
+    # Customer Event action. System events and Instance activity actions are reserved.
     action: Optional[str] = None
     # Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by order_id, and an Order Refunded with arefund_id matches by order_id and refund_id, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency and any refund_id.An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
     client_event_id: Optional[str] = None

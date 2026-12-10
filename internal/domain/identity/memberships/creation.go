@@ -59,7 +59,7 @@ func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in Crea
 		return nil, err
 	}
 	if err := ms.bus.RecordActivityIn(ctx, tx, events.Activity{
-		Kind: events.ActivityWorkspaceCreated, OccurredAt: ws.CreatedAt, WorkspaceID: ws.ID, UserID: creator.ID,
+		Kind: events.InstanceActivityWorkspaceCreated, OccurredAt: ws.CreatedAt, WorkspaceID: ws.ID, UserID: creator.ID,
 	}); err != nil {
 		return nil, err
 	}

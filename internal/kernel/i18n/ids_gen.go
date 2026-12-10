@@ -115,6 +115,7 @@ var (
 	EmailWorkspaceSuspendedBody                           = ID{key: "email.workspace_suspended.body"}
 	EmailWorkspaceSuspendedSubject                        = ID{key: "email.workspace_suspended.subject"}
 	ErrorsAccountLinkNotConfigured                        = ID{key: "errors.account_link_not_configured"}
+	ErrorsActivitySubjectId                               = ID{key: "errors.activity_subject_id"}
 	ErrorsAgentConnectionNotFound                         = ID{key: "errors.agent_connection_not_found"}
 	ErrorsAlreadyMember                                   = ID{key: "errors.already_member"}
 	ErrorsAuditCursorInvalid                              = ID{key: "errors.audit_cursor_invalid"}

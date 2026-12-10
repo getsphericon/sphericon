@@ -168,7 +168,7 @@ func fire(ctx context.Context, s *ent.Scoped, bus *events.Bus, id int64, c chang
 				return n > 0, err
 			}
 			return true, bus.RecordActivityIn(ctx, s, events.Activity{
-				Kind: events.ActivityBroadcastSendingStarted, OccurredAt: at,
+				Kind: events.InstanceActivityBroadcastSendingStarted, OccurredAt: at,
 				WorkspaceID: b.WorkspaceID, ObjectID: b.ID,
 			}.WithActor(s.Actor()))
 		},

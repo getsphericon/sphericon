@@ -1412,6 +1412,22 @@ export const zInboxConfigInput = z.strictObject({
 });
 
 /**
+ * Instance activity actions recorded in the Workspace selected by Staff.
+ * These actions are available for Event reads. They cannot be submitted as Events and do not
+ * run Rules or Automations or send Webhooks.
+ */
+export const zInstanceActivityAction = z.enum([
+  'instance_activity.signup_started',
+  'instance_activity.email_confirmed',
+  'instance_activity.workspace_created',
+  'instance_activity.sending_domain_verified',
+  'instance_activity.automation_created',
+  'instance_activity.automation_published',
+  'instance_activity.broadcast_created',
+  'instance_activity.broadcast_sending_started'
+]);
+
+/**
  * Delivery channel an integration belongs to
  */
 export const zIntegrationChannel = z.enum([

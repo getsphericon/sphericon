@@ -1282,6 +1282,9 @@ var (
 				Name:    "contacts_subject_id_workspace_id",
 				Unique:  true,
 				Columns: []*schema.Column{ContactsColumns[4], ContactsColumns[18]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "activity_user_id IS NULL",
+				},
 			},
 			{
 				Name:    "contacts_phone_workspace_id",

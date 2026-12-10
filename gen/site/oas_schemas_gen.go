@@ -45851,7 +45851,8 @@ type SiteEventResource struct {
 	SubjectId string `json:"subjectId"`
 	// Email associated with the event, if known.
 	Email NilString `json:"email"`
-	// Event action: a System event's (`SystemEventAction`) or the customer's own.
+	// Event action: a System event (`SystemEventAction`), an Instance activity Event
+	// (`InstanceActivityAction`), or the customer's own.
 	Action string `json:"action"`
 	// Arbitrary event properties.
 	Properties NilJsonObject `json:"properties"`

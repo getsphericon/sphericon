@@ -36,9 +36,9 @@ func TestEveryEventSaysWhetherErasureKeepsIt(t *testing.T) {
 
 func TestInstanceActivityFactsAreKeptAnonymousOnContactErasure(t *testing.T) {
 	for _, fact := range []events.ActivityKind{
-		events.ActivitySignupStarted, events.ActivityEmailConfirmed, events.ActivityWorkspaceCreated,
-		events.ActivitySendingDomainVerified, events.ActivityAutomationCreated, events.ActivityAutomationPublished,
-		events.ActivityBroadcastCreated, events.ActivityBroadcastSendingStarted,
+		events.InstanceActivitySignupStarted, events.InstanceActivityEmailConfirmed, events.InstanceActivityWorkspaceCreated,
+		events.InstanceActivitySendingDomainVerified, events.InstanceActivityAutomationCreated, events.InstanceActivityAutomationPublished,
+		events.InstanceActivityBroadcastCreated, events.InstanceActivityBroadcastSendingStarted,
 	} {
 		assert.True(t, events.KeptOnErasure(string(fact)), "%s survives Contact erasure", fact)
 	}

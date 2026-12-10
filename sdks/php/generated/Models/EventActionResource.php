@@ -38,7 +38,7 @@ class EventActionResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the action property value. Event action
+     * Gets the action property value. Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own
      * @return string|null
     */
     public function getAction(): ?string {
@@ -91,7 +91,7 @@ class EventActionResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the action property value. Event action
+     * Sets the action property value. Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own
      * @param string|null $value Value to set for the action property.
     */
     public function setAction(?string $value): void {

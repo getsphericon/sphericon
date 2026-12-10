@@ -268,20 +268,3 @@ func TestDeletedSaysWhichWorkspacesHaveOneOwner(t *testing.T) {
 	require.Equal(t, []int64{fixtures.InitechID}, olgasWorkspaces)
 	assert.False(t, olgas[0].OnlyOwner)
 }
-
-// A deletion answers the deleted Workspace with whether its Owner is its only one.
-func TestDeleteWorkspaceAnswersWhetherTheOwnerIsTheOnlyOne(t *testing.T) {
-	env := testhelper.Setup(t)
-	ms := atDeletionNow(env)
-	actor := events.Actor{Kind: events.ActorUser}
-
-	aviato, err := ms.DeleteWorkspace(t.Context(), env.DB.Scoped(fixtures.AviatoID), actor, fixtures.AviatoName)
-	require.NoError(t, err)
-	initechName := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).Name
-	initechDeleted, err := ms.DeleteWorkspace(t.Context(), env.DB.Scoped(fixtures.InitechID), actor, initechName)
-	require.NoError(t, err)
-
-	assert.NotNil(t, aviato.Workspace.DiscardedAt)
-	assert.True(t, aviato.OnlyOwner, "Aviato is Dora's alone")
-	assert.False(t, initechDeleted.OnlyOwner, "Initech has two Owners")
-}

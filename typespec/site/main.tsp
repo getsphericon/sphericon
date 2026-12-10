@@ -7,6 +7,7 @@ import "../common/attention.tsp";
 import "../common/postal-address.tsp";
 import "../common/audit.tsp";
 import "../common/system-events.tsp";
+import "../common/instance-activity.tsp";
 import "../common/money.tsp";
 import "../common/pagination.tsp";
 import "../common/sort.tsp";

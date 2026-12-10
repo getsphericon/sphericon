@@ -5395,6 +5395,29 @@ export type InboxConfigInput = {
 };
 
 /**
+ * Instance activity actions recorded in the Workspace selected by Staff.
+ * These actions are available for Event reads. They cannot be submitted as Events and do not
+ * run Rules or Automations or send Webhooks.
+ */
+export const InstanceActivityAction = {
+  INSTANCE_ACTIVITY_SIGNUP_STARTED: 'instance_activity.signup_started',
+  INSTANCE_ACTIVITY_EMAIL_CONFIRMED: 'instance_activity.email_confirmed',
+  INSTANCE_ACTIVITY_WORKSPACE_CREATED: 'instance_activity.workspace_created',
+  INSTANCE_ACTIVITY_SENDING_DOMAIN_VERIFIED: 'instance_activity.sending_domain_verified',
+  INSTANCE_ACTIVITY_AUTOMATION_CREATED: 'instance_activity.automation_created',
+  INSTANCE_ACTIVITY_AUTOMATION_PUBLISHED: 'instance_activity.automation_published',
+  INSTANCE_ACTIVITY_BROADCAST_CREATED: 'instance_activity.broadcast_created',
+  INSTANCE_ACTIVITY_BROADCAST_SENDING_STARTED: 'instance_activity.broadcast_sending_started'
+} as const;
+
+/**
+ * Instance activity actions recorded in the Workspace selected by Staff.
+ * These actions are available for Event reads. They cannot be submitted as Events and do not
+ * run Rules or Automations or send Webhooks.
+ */
+export type InstanceActivityAction = typeof InstanceActivityAction[keyof typeof InstanceActivityAction];
+
+/**
  * Delivery channel an integration belongs to
  */
 export const IntegrationChannel = {
@@ -10987,7 +11010,7 @@ export type SiteEventResource = {
    */
   email: string | null;
   /**
-   * Event action: a System event's (`SystemEventAction`) or the customer's own
+   * Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own
    */
   action: string;
   /**

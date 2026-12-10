@@ -206,7 +206,7 @@ func (h *Handlers) SiteWorkspacesListDeleted(ctx context.Context) ([]siteapi.Sit
 
 // SiteWorkspacesDelete deletes a Workspace (Owner only) after the typed name matches.
 func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, req *siteapi.SiteDeleteWorkspaceInput, _ siteapi.SiteWorkspacesDeleteParams) (*siteapi.SiteDeletedWorkspaceResource, error) {
-	d, err := h.memberships.DeleteWorkspace(ctx, workspaceScope(ctx), h.actor(ctx), req.Name)
+	d, err := h.workspaceView.Delete(ctx, workspaceScope(ctx), h.actor(ctx), req.Name)
 	if err != nil {
 		return nil, err
 	}

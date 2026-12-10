@@ -36,7 +36,7 @@ public class EventInput implements BackedModel, Parsable {
         return new EventInput();
     }
     /**
-     * Gets the action property value. Event action
+     * Gets the action property value. Customer Event action. System events and Instance activity actions are reserved.
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -130,7 +130,7 @@ public class EventInput implements BackedModel, Parsable {
         writer.writeStringValue("subjectId", this.getSubjectId());
     }
     /**
-     * Sets the action property value. Event action
+     * Sets the action property value. Customer Event action. System events and Instance activity actions are reserved.
      * @param value Value to set for the action property.
      */
     public void setAction(@jakarta.annotation.Nullable final String value) {

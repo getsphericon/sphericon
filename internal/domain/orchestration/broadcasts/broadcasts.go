@@ -479,7 +479,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 			return err
 		}
 		return m.bus.RecordActivityIn(ctx, ts, events.Activity{
-			Kind: events.ActivityBroadcastCreated, OccurredAt: created.CreatedAt,
+			Kind: events.InstanceActivityBroadcastCreated, OccurredAt: created.CreatedAt,
 			WorkspaceID: created.WorkspaceID, ObjectID: created.ID,
 		}.WithActor(ts.Actor()))
 	})

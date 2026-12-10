@@ -4,12 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/instancestate"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
@@ -20,8 +18,6 @@ import (
 )
 
 var _ = db.Declare(db.Fault("instance_state_workspaces_activity_workspace", "the setting selects only a live Workspace held through the change's transaction"))
-
-const diffActivityWorkspace = "activity_workspace_id"
 
 var errActivityWorkspaceNotFound = validation.NotFound("instance: activity destination is not a live workspace", i18n.ErrorsWorkspaceNotFound)
 
@@ -51,11 +47,7 @@ func (m *Module) ActivityWorkspaces(ctx context.Context, search string) ([]*ent.
 	q := m.ent.Workspace.Query().Where(workspaces.Live()).Order(ent.Asc(workspace.FieldName), ent.Asc(workspace.FieldID))
 	search = strings.TrimSpace(search)
 	if search != "" {
-		match := []predicate.Workspace{workspace.NameContainsFold(search)}
-		if id, err := strconv.ParseInt(search, 10, 64); err == nil {
-			match = append(match, workspace.ID(id))
-		}
-		q.Where(workspace.Or(match...))
+		q.Where(workspaces.NameOrID(search))
 	}
 	return q.Limit(25).All(ctx)
 }
@@ -100,6 +92,6 @@ func (m *Module) setActivityDestinationIn(ctx context.Context, tx *ent.Client, b
 	return m.audit.Record(ctx, tx, instanceauditentries.RecordInput{
 		StaffMemberID: by.ID,
 		Action:        instanceauditentries.ActionActivityDestinationChange,
-		Diff:          map[string]any{diffActivityWorkspace: diff},
+		Diff:          map[string]any{instancestate.FieldActivityWorkspaceID: diff},
 	})
 }

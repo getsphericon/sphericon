@@ -1066,7 +1066,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 			return 0, err
 		}
 		err = m.bus.RecordActivityIn(ctx, ts, events.Activity{
-			Kind: events.ActivityAutomationCreated, OccurredAt: a.CreatedAt,
+			Kind: events.InstanceActivityAutomationCreated, OccurredAt: a.CreatedAt,
 			WorkspaceID: ts.WorkspaceID(), ObjectID: a.ID,
 		}.WithActor(ts.Actor()))
 		return a.ID, err
@@ -1486,7 +1486,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 		}
 	}
 	return v.m.bus.RecordActivityIn(ctx, s, events.Activity{
-		Kind: events.ActivityAutomationPublished, OccurredAt: now,
+		Kind: events.InstanceActivityAutomationPublished, OccurredAt: now,
 		WorkspaceID: s.WorkspaceID(), ObjectID: version.AutomationID, WasActive: wasActive,
 	}.WithActor(s.Actor()))
 }

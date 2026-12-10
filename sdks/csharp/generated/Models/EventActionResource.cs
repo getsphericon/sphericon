@@ -14,7 +14,7 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EventActionResource : IAdditionalDataHolder, IBackedModel, IParsable
     {
-        /// <summary>Event action</summary>
+        /// <summary>Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer&apos;s own</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Action

@@ -36,7 +36,7 @@ class EventInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the action property value. Event action
+     * Gets the action property value. Customer Event action. System events and Instance activity actions are reserved.
      * @return string|null
     */
     public function getAction(): ?string {
@@ -159,7 +159,7 @@ class EventInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the action property value. Event action
+     * Sets the action property value. Customer Event action. System events and Instance activity actions are reserved.
      * @param string|null $value Value to set for the action property.
     */
     public function setAction(?string $value): void {

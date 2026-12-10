@@ -5,7 +5,8 @@
 // the Erasure. It also holds the deletion of the opens and clicks a refusal's reach-back takes
 // back. Only a use case may
 // import this one, or an unchecked operation of orchestration that only a use case imports in
-// turn, the reach-back (ADR 0110). The events module does not import it.
+// turn, the reach-back (ADR 0110). User activity erasure also applies the Event step to projected
+// Contacts (ADR 0225). The events module does not import it.
 package eventsunchecked
 
 import (
@@ -67,7 +68,7 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 		attempts = append(attempts, trackingattempt.ContactID(contactID))
 	}
 	if subj.SubjectID != "" {
-		attempts = append(attempts, trackingattempt.SubjectID(subj.SubjectID))
+		attempts = append(attempts, trackingattempt.And(trackingattempt.ContactIDIsNil(), trackingattempt.SubjectID(subj.SubjectID)))
 	}
 	if phone != "" {
 		attempts = append(attempts, trackingattempt.Phone(phone))

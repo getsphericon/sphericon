@@ -116,6 +116,7 @@
   "errors.phone_country_required": "phone has no country code: enter it with + and the code, or set the contact's country",
   "errors.phone_extension": "phone has an extension, which a text cannot reach: enter the number without it",
   "errors.subject_id_exists": "subject id already exists",
+  "errors.activity_subject_id": "An Instance activity Contact keeps its User ID as the subject ID.",
   "errors.reset_link_invalid": "invalid or expired reset link",
   "errors.verify_link_invalid": "invalid or expired verification link",
   "errors.verify_link_bad": "invalid verification link",

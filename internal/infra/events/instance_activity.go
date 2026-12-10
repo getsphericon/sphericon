@@ -18,20 +18,6 @@ import (
 const activityActionPrefix = systemevent.InstanceActivityPrefix
 const nameActivityRecorded = activityActionPrefix + "recorded"
 
-// ActivityKind is a fact that the Instance activity projection records (ADR 0225).
-type ActivityKind string
-
-const (
-	ActivitySignupStarted           ActivityKind = activityActionPrefix + "signup_started"
-	ActivityEmailConfirmed          ActivityKind = activityActionPrefix + "email_confirmed"
-	ActivityWorkspaceCreated        ActivityKind = activityActionPrefix + "workspace_created"
-	ActivitySendingDomainVerified   ActivityKind = activityActionPrefix + "sending_domain_verified"
-	ActivityAutomationCreated       ActivityKind = activityActionPrefix + "automation_created"
-	ActivityAutomationPublished     ActivityKind = activityActionPrefix + "automation_published"
-	ActivityBroadcastCreated        ActivityKind = activityActionPrefix + "broadcast_created"
-	ActivityBroadcastSendingStarted ActivityKind = activityActionPrefix + "broadcast_sending_started"
-)
-
 // Activity is an occurrence recorded in the same transaction as its successful source change.
 // ObjectID is the Sending domain, Automation or Broadcast according to Kind. WasActive applies
 // to an Automation Publish. A zero UserID is a Workspace or Instance action without a User.
@@ -56,7 +42,6 @@ func (a Activity) WithActor(actor Actor) Activity {
 
 // ActivityDestination supplies the Instance setting to the source transaction.
 type ActivityDestination interface {
-	ReadActivityDestinationIn(ctx context.Context, tx *ent.Client) (*int64, error)
 	HoldActivityDestinationIn(ctx context.Context, tx *ent.Client) (*int64, error)
 }
 
@@ -66,19 +51,9 @@ func (b *Bus) UseActivityDestination(setting ActivityDestination) {
 }
 
 // UseActivityContact installs the owner of the projected Contact. Its result is zero when the
-// User no longer exists or the alias belongs to an ordinary Contact. Register during composition.
+// User no longer exists. Register during composition.
 func (b *Bus) UseActivityContact(resolve func(context.Context, *ent.Client, *ent.Scoped, int64) (int64, error)) {
 	b.activityContact = resolve
-}
-
-// ActivityDestinationIn reads the selection for a Workspace deletion. The caller holds the
-// Workspace row against a concurrent selection of that Workspace.
-func (b *Bus) ActivityDestinationIn(ctx context.Context, in InTx) (*int64, error) {
-	p, err := b.publisherOf(in)
-	if err != nil || b.activityDestination == nil {
-		return nil, err
-	}
-	return b.activityDestination.ReadActivityDestinationIn(ctx, p.client)
 }
 
 // RecordActivityIn materializes the occurrence in the destination chosen now, inside the source
@@ -126,15 +101,15 @@ func activityProperties(fact Activity) map[string]any {
 	}
 	objectID := strconv.FormatInt(fact.ObjectID, 10)
 	switch fact.Kind {
-	case ActivitySignupStarted, ActivityEmailConfirmed, ActivityWorkspaceCreated:
-	case ActivitySendingDomainVerified:
+	case InstanceActivitySignupStarted, InstanceActivityEmailConfirmed, InstanceActivityWorkspaceCreated:
+	case InstanceActivitySendingDomainVerified:
 		properties["sendingDomainId"] = objectID
-	case ActivityAutomationCreated, ActivityAutomationPublished:
+	case InstanceActivityAutomationCreated, InstanceActivityAutomationPublished:
 		properties["automationId"] = objectID
-		if fact.Kind == ActivityAutomationPublished {
+		if fact.Kind == InstanceActivityAutomationPublished {
 			properties["wasActive"] = fact.WasActive
 		}
-	case ActivityBroadcastCreated, ActivityBroadcastSendingStarted:
+	case InstanceActivityBroadcastCreated, InstanceActivityBroadcastSendingStarted:
 		properties["broadcastId"] = objectID
 	}
 	return properties
@@ -167,6 +142,23 @@ func (e *activityRecorded) Project() Projection {
 
 // IsInstanceActivity reports whether action belongs to the Instance activity projection.
 func IsInstanceActivity(action string) bool { return strings.HasPrefix(action, activityActionPrefix) }
+
+// PurgeActivityContactJobsIn removes ordinary Event jobs and Webhook deliveries that refer to
+// the Contact owned by the activity projection. Only the User deletion hook calls it.
+func PurgeActivityContactJobsIn(ctx context.Context, s *ent.Scoped, id int64) error {
+	driver, ok := s.TxDriver()
+	if !ok {
+		return ErrNotInBusTx
+	}
+	tx, ok := driver.(*txDriver)
+	if !ok || tx.pub == nil {
+		return ErrNotInBusTx
+	}
+	if err := tx.pub.PurgeEventJobs(ctx, s.WorkspaceID(), id, nil); err != nil {
+		return err
+	}
+	return tx.pub.PurgeWebhookJobs(ctx, s.WorkspaceID(), id, nil)
+}
 
 // EraseActivityIdentityIn clears identifying snapshots in every destination of the deleted Users,
 // even if their Contacts were already erased. Their facts and source IDs remain readable.

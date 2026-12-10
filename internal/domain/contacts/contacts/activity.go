@@ -22,8 +22,7 @@ type ActivityContacts struct{}
 func NewActivityContacts() *ActivityContacts { return &ActivityContacts{} }
 
 // ResolveIn finds or creates a Contact owned by the Instance activity projection.
-// The caller holds the User's projection fence. An ordinary Contact occupying the same alias
-// leaves the fact unlinked.
+// The caller holds the User's projection fence.
 func (*ActivityContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID int64) (int64, error) {
 	// Contact erasure takes the same lock before selecting the Events to anonymize.
 	c, err := s.Contact().Query().Where(contact.ActivityUserID(userID)).
@@ -34,22 +33,25 @@ func (*ActivityContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID in
 	if !ent.IsNotFound(err) {
 		return 0, err
 	}
-	id, err := s.Contact().Create().
+	c, err = s.Contact().Create().
 		SetSubjectID(strconv.FormatInt(userID, 10)).
 		SetActivityUserID(userID).
 		SetSource(contact.SourceManual).
-		OnConflictColumns(contact.FieldSubjectID, contact.FieldWorkspaceID).
-		DoNothing().ID(ctx)
-	inserted, err := db.Inserted(err)
-	if err != nil || !inserted {
+		Save(ctx)
+	if err != nil {
 		return 0, err
 	}
-	return id, nil
+	return c.ID, nil
 }
 
-// DeleteIn deletes the Contacts created by the activity projection in every
-// Workspace for these deleted Users. The caller holds their projection locks.
-func (*ActivityContacts) DeleteIn(ctx context.Context, tx *ent.Client, userIDs []int64) error {
-	_, err := tx.Contact.Delete().Where(contact.ActivityUserIDIn(userIDs...)).Exec(ctx)
-	return err
+// LockOwnedIn locks the projection-owned Contacts of deleted Users across all destinations.
+func (*ActivityContacts) LockOwnedIn(ctx context.Context, tx *ent.Client, userIDs []int64) ([]*ent.Contact, error) {
+	// Also fence foreign-key references so ordinary Events cannot acquire fresh snapshots while
+	// User deletion erases the existing ones. The caller holds the Users' projection locks.
+	return tx.Contact.Query().Where(contact.ActivityUserIDIn(userIDs...)).Order(contact.ByID()).ForUpdate().All(ctx)
+}
+
+// DeleteIn deletes the projection-owned Contact after erasing its associated data.
+func (*ActivityContacts) DeleteIn(ctx context.Context, s *ent.Scoped, id int64) error {
+	return s.Contact().DeleteOneID(id).Exec(ctx)
 }

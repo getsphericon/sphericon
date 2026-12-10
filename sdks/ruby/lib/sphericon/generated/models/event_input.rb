@@ -10,7 +10,7 @@ module Sphericon
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
-        # Event action
+        # Customer Event action. System events and Instance activity actions are reserved.
         def action
           @backing_store.get("action")
         end

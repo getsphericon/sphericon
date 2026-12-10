@@ -9,7 +9,7 @@ model EventInput {
   /** Canonical subject identifier */
   subjectId: string;
 
-  /** Event action */
+  /** Customer Event action. System events and Instance activity actions are reserved. */
   @untrusted
   action: string;
 
@@ -86,7 +86,7 @@ model RecordEventsBatchResult {
 
 /** Distinct event action */
 model EventActionResource {
-  /** Event action */
+  /** Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own */
   @untrusted
   action: string;
 }

@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-faster/jx"
 	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -249,7 +250,7 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 
 	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
 		return env.Bus.RecordActivityIn(t.Context(), tx, events.Activity{
-			Kind: events.ActivityWorkspaceCreated, OccurredAt: clock.Now(), WorkspaceID: int64(first), UserID: userID,
+			Kind: events.InstanceActivityWorkspaceCreated, OccurredAt: clock.Now(), WorkspaceID: int64(first), UserID: userID,
 		})
 	})
 	require.NoError(t, err)
@@ -266,40 +267,112 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	}
 }
 
-func TestInstanceActivityLeavesAnOrdinaryContactWithTheSameSubjectAlone(t *testing.T) {
+func TestInstanceActivityKeepsTheUserAndOrdinaryAliasSeparate(t *testing.T) {
+	for _, order := range []struct {
+		name          string
+		ordinaryFirst bool
+	}{{"ordinary first", true}, {"projection first", false}} {
+		t.Run(order.name, func(t *testing.T) {
+			clock := testhelper.NewClock(time.Now())
+			env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+			acme := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			staff := activityStaff(t, env, clock.Now())
+			external := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+			const address = "instance-user@example.com"
+			const ordinaryAddress = "workspace-contact@example.com"
+
+			token := signUpLink(t, env, "Instance User", address)
+			alias := strconv.FormatInt(userByEmail(t, env, address).ID, 10)
+			upsert := func() externalapi.EntityId {
+				result, err := external.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
+					Contacts: []externalapi.UpsertContactInput{{
+						SubjectId: externalapi.NewOptNilString(alias),
+						Email:     externalapi.NewOptNilEmailAddress(ordinaryAddress),
+					}},
+				})
+				require.NoError(t, err)
+				id, ok := result.Results[0].ContactId.Get()
+				require.True(t, ok, "ordinary Contact upsert succeeded")
+				return id
+			}
+			project := func() siteapi.SiteEventResource {
+				setActivityDestination(t, staff, fixtures.AcmeID)
+				verify(t, env, token, formPassword)
+				return soleActivityEvent(t, acme, fixtures.AcmeID, "instance_activity.email_confirmed")
+			}
+			ordinary, proof := createContactsInOrder(order.ordinaryFirst, upsert, project)
+			id, linked := proof.ContactId.Get()
+			require.True(t, linked)
+			assert.Equal(t, alias, proof.SubjectId)
+			projected, err := acme.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
+			require.NoError(t, err)
+			assert.Equal(t, alias, projected.SubjectId.Or(""))
+			assert.Empty(t, projected.Email)
+
+			upserted := upsert()
+			assert.Equal(t, ordinary, upserted)
+			assert.NotEqual(t, id, siteapi.EntityId(upserted))
+			deleteActivityUser(t, env, address)
+			assertActivityIdentityErased(t, acme, fixtures.AcmeID, proof)
+
+			preserved, err := acme.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
+				WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(upserted),
+			})
+			require.NoError(t, err)
+			assert.Equal(t, ordinaryAddress, preserved.Email)
+			assert.Equal(t, alias, preserved.SubjectId.Or(""))
+		})
+	}
+}
+
+func createContactsInOrder(ordinaryFirst bool, upsert func() externalapi.EntityId, project func() siteapi.SiteEventResource) (externalapi.EntityId, siteapi.SiteEventResource) {
+	if ordinaryFirst {
+		ordinary := upsert()
+		return ordinary, project()
+	}
+	proof := project()
+	return upsert(), proof
+}
+
+func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	acme := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	const address = "instance-user@example.com"
-	const ordinaryAddress = "workspace-contact@example.com"
-
-	token := signUpLink(t, env, "Instance User", address)
-	alias := strconv.FormatInt(userByEmail(t, env, address).ID, 10)
-	ordinary, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsCreate(t.Context(), &externalapi.CreateContactInput{
-		SubjectId: externalapi.NewOptNilString(alias),
-		Email:     externalapi.NewOptNilEmailAddress(ordinaryAddress),
-	})
-	require.NoError(t, err)
 	setActivityDestination(t, activityStaff(t, env, clock.Now()), fixtures.AcmeID)
-
+	const address = "instance-user-with-events@example.com"
+	token := signUpLink(t, env, "Instance User", address)
 	verify(t, env, token, formPassword)
 	proof := soleActivityEvent(t, acme, fixtures.AcmeID, "instance_activity.email_confirmed")
-	assert.Empty(t, proof.SubjectId)
-	assert.True(t, proof.ContactId.IsNull())
+	id, linked := proof.ContactId.Get()
+	require.True(t, linked)
 
+	const fieldAction = "contact.field_changed"
+	before := activityEvents(t, acme, fixtures.AcmeID, fieldAction)
+	_, err := env.ExternalAnchor(t).ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
+		Revision:     externalapi.Revision(env.ContactRevision(t.Context(), t, int64(id))),
+		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"private value"`)}),
+	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id)})
+	require.NoError(t, err)
+	recorded, err := acme.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+		WorkspaceId: fixtures.AcmeID, Action: siteapi.NewOptString(fieldAction), ContactId: siteapi.NewOptEntityId(id),
+	})
+	require.NoError(t, err)
+	require.NotEmpty(t, recorded.Items)
+
+	deleteActivityUser(t, env, address)
+	assertActivityIdentityErased(t, acme, fixtures.AcmeID, proof)
+	after := activityEvents(t, acme, fixtures.AcmeID, fieldAction)
+	assert.Equal(t, before, after)
+}
+
+func deleteActivityUser(t *testing.T, env *testhelper.TestEnv, address string) {
+	t.Helper()
 	owner := env.SiteActor(t, address)
 	deleteWorkspace(t, owner, int64(firstWorkspaceID(t, env, address)), users.FirstWorkspaceName)
-	err = deleteUser(t, owner, &siteapi.SiteDeleteUserInput{
-		Email: address, CurrentPassword: siteapi.NewOptString(formPassword),
+	err := deleteUser(t, owner, &siteapi.SiteDeleteUserInput{
+		Email: siteapi.EmailAddress(address), CurrentPassword: siteapi.NewOptString(formPassword),
 	})
 	require.NoError(t, err)
-
-	preserved, err := acme.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(ordinary.ID),
-	})
-	require.NoError(t, err)
-	assert.Equal(t, ordinaryAddress, preserved.Email)
-	assert.Equal(t, alias, preserved.SubjectId.Or(""))
 }
 
 func assertActivityIdentityErased(t *testing.T, reader *siteapi.Client, workspaceID int64, before siteapi.SiteEventResource) {

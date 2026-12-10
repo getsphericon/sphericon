@@ -38,6 +38,7 @@ func TestOwnerDeletesWorkspaceByTypingItsName(t *testing.T) {
 
 	deleted := deleteWorkspace(t, c, fixtures.InitechID, "Initech")
 	assert.EqualValues(t, fixtures.InitechID, deleted.ID)
+	assert.False(t, deleted.OnlyOwner, "Initech has two Owners")
 	assert.WithinDuration(t, time.Now(), time.Time(deleted.DiscardedAt), time.Minute)
 	assert.Equal(t, time.Time(deleted.DiscardedAt).Add(testhelper.DeletionWindow), time.Time(deleted.EraseAt),
 		"the data is erased 30 days after the deletion")
@@ -120,7 +121,8 @@ func TestDeletingOneWorkspaceLeavesTheOthers(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	dora := env.SiteActor(t, fixtures.SoleOwnerDoraEmail)
-	deleteWorkspace(t, dora, fixtures.AviatoID, fixtures.AviatoName)
+	deleted := deleteWorkspace(t, dora, fixtures.AviatoID, fixtures.AviatoName)
+	assert.True(t, deleted.OnlyOwner, "Aviato has one Owner")
 
 	list, err := dora.SiteWorkspacesList(ctx)
 	require.NoError(t, err)

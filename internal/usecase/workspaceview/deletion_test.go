@@ -1,4 +1,4 @@
-package workspaces_test
+package workspaceview_test
 
 import (
 	"testing"
@@ -12,28 +12,28 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
 var deletedBy = events.Actor{Kind: events.ActorUser}
 
 func TestDeletingTwiceKeepsTheFirstDeletionTime(t *testing.T) {
-	env := testhelper.Setup(t)
-	at := time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC)
-	m := workspaces.New(env.DB, env.Bus, func() time.Time { return at })
+	testClock := testhelper.NewClock(time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC))
+	env := testhelper.Setup(t, testhelper.WithClock(testClock.Now))
+	m := testhelper.Module[*workspaceview.UseCase](env)
 	s := env.DB.Scoped(fixtures.InitechID)
-	name := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).Name
 
-	first, err := m.Delete(t.Context(), s, deletedBy, name)
+	first, err := m.Delete(t.Context(), s, deletedBy, fixtures.InitechName)
 	require.NoError(t, err)
 	recorded := deleteEntries(t, env)
 	require.NotEmpty(t, recorded, "the first delete is recorded")
-	at = at.Add(24 * time.Hour)
-	second, err := m.Delete(t.Context(), s, deletedBy, name)
+	testClock.Advance(24 * time.Hour)
+	second, err := m.Delete(t.Context(), s, deletedBy, fixtures.InitechName)
 	require.NoError(t, err)
 
-	require.NotNil(t, first.DiscardedAt)
-	require.NotNil(t, second.DiscardedAt)
-	assert.True(t, first.DiscardedAt.Equal(*second.DiscardedAt), "the window does not restart")
+	require.NotNil(t, first.Workspace.DiscardedAt)
+	require.NotNil(t, second.Workspace.DiscardedAt)
+	assert.True(t, first.Workspace.DiscardedAt.Equal(*second.Workspace.DiscardedAt), "the window does not restart")
 	after := deleteEntries(t, env)
 	assert.Equal(t, recorded, after, "the second delete moves nothing, so it records nothing")
 }
@@ -51,10 +51,13 @@ func deleteEntries(t *testing.T, env *testhelper.TestEnv) []int64 {
 
 func TestDeleteRefusesAWrongName(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := testhelper.Module[*workspaces.Module](env)
+	m := testhelper.Module[*workspaceview.UseCase](env)
 
-	_, err := m.Delete(t.Context(), env.DB.Scoped(fixtures.InitechID), deletedBy, "not the name")
-
+	s := env.DB.Scoped(fixtures.InitechID)
+	_, err := m.Delete(t.Context(), s, deletedBy, "not the name")
 	require.ErrorIs(t, err, workspaces.ErrNameMismatch)
-	assert.Nil(t, env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).DiscardedAt)
+
+	active, err := m.Of(t.Context(), s)
+	require.NoError(t, err)
+	assert.Nil(t, active.Workspace.DiscardedAt)
 }

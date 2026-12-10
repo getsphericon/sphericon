@@ -221,7 +221,7 @@ func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, er
 			return err
 		}
 		return a.bus.RecordActivityIn(ctx, tx, events.Activity{
-			Kind: events.ActivitySignupStarted, OccurredAt: created.CreatedAt, UserID: created.ID,
+			Kind: events.InstanceActivitySignupStarted, OccurredAt: created.CreatedAt, UserID: created.ID,
 		})
 	})
 	return created, err
