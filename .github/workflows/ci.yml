@@ -21,6 +21,72 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Which test suites a pull request needs, from the files it changes: the Go suites (test,
+  # test-e2e) skip a change that touches only the frontend or the docs, and the frontend suite skips
+  # one that touches only Go or the docs. A file in neither list (the contract, the workflows, mise,
+  # anything new) runs both, and a push to main runs everything, as it seeds the caches. lint, arch
+  # and checks run on every change: they guard both sides and the contract between them. A filter
+  # that keeps a file is a file outside the paths listed after it: each changed file is tested
+  # against every pattern (predicate-quantifier: every).
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      backend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.backend == 'true' }}
+      frontend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.frontend == 'true' }}
+
+    steps:
+      - name: Find the changed sides
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          predicate-quantifier: every
+          filters: |
+            backend:
+              - '**'
+              - '!**/*.md'
+              - '!docs/**'
+              - '!src/**'
+              - '!locales/**'
+              - '!public/**'
+              - '!packages/**'
+              - '!patches/**'
+              - '!index.html'
+              - '!package.json'
+              - '!pnpm-lock.yaml'
+              - '!pnpm-workspace.yaml'
+              - '!tsconfig.json'
+              - '!vite.config.ts'
+              - '!knip.ts'
+              - '!oxlint.config.ts'
+              - '!oxfmt.config.ts'
+              - '!i18next.config.ts'
+              - '!openapi-ts.config.ts'
+              - '!tsr.config.json'
+            frontend:
+              - '**'
+              - '!**/*.md'
+              - '!docs/**'
+              - '!**/*.go'
+              - '!go.mod'
+              - '!go.sum'
+              - '!cmd/**'
+              - '!config/**'
+              - '!e2e/**'
+              - '!ee/**'
+              - '!ent/**'
+              - '!gen/**'
+              - '!internal/**'
+              - '!migrations/**'
+              - '!tools/**'
+              - '!ogen.yml'
+              - '!ogen.telemetry.yml'
+              - '!schemalens.yml'
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -249,6 +315,8 @@ jobs:
   # nothing.
   test:
     name: test (${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -293,7 +361,10 @@ jobs:
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save
 
+  # The suite drives the API in-process and serves no page of the SPA: a Go-side job.
   test-e2e:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -326,6 +397,8 @@ jobs:
   # uploads a blob report that carries its coverage; test-frontend-coverage joins them and enforces
   # the thresholds.
   test-frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Vitest Browser Mode needs a real Chromium and its system libraries. The Playwright image has
@@ -413,20 +486,27 @@ jobs:
         run: mise run test:frontend:merge
 
   # The one check branch protection requires of this workflow: jobs can be split, merged or renamed
-  # without touching the ruleset. `always()` makes it report a failure rather than be skipped.
+  # without touching the ruleset. `always()` makes it report a failure rather than be skipped. A job
+  # the changed paths skip passes; the changes job itself must succeed, so that a filter that failed
+  # never reads as "nothing to run" (its dependents are skipped then, not failed).
   ci:
     if: always()
-    needs: [lint, arch, checks, test, test-e2e, test-frontend, test-frontend-coverage]
+    needs: [changes, lint, arch, checks, test, test-e2e, test-frontend, test-frontend-coverage]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
     steps:
-      - name: Every job passed
+      - name: Every job passed or was skipped by its paths
         env:
+          CHANGES: ${{ needs.changes.result }}
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
+          if [ "$CHANGES" != success ]; then
+            echo "the changes job ended in: $CHANGES"
+            exit 1
+          fi
           for result in $RESULTS; do
-            if [ "$result" != success ]; then
+            if [ "$result" != success ] && [ "$result" != skipped ]; then
               echo "a required job ended in: $result"
               exit 1
             fi
