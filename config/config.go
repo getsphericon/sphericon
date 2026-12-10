@@ -41,9 +41,8 @@ type Config struct {
 	// Telemetry is false in the saas Mode, which sends no Telemetry report and locks the setting
 	// off (ADR 0032, 0060). Nil in selfhosted leaves the decision to the Instance's Owner.
 	Telemetry *bool
-	// ReleaseCheck is the daily Release check for a newer release (ADR 0032): on in selfhosted,
-	// off in saas (ADR 0060). It sends nothing about the Instance and is independent of the
-	// Telemetry report and DO_NOT_TRACK.
+	// ReleaseCheck is the Mode's default for the daily Release check (ADR 0032): on in
+	// selfhosted and off in saas (ADR 0060). SPHERICON_DO_NOT_TRACK overrides it.
 	ReleaseCheck bool
 	// GitHubAPIURL is the API root the Release check asks; empty is api.github.com. It has
 	// no environment variable: tests point it at a server of their own.
@@ -220,12 +219,13 @@ type Environment struct {
 	OutboundAllow webhook.Allowlist `env:"SPHERICON_OUTBOUND_ALLOW"`
 	// The Instance's language for the UI and its own mail. `en` is the only one.
 	Locale string `env:"SPHERICON_APP_LOCALE" envDefault:"en"`
-	// `true` (or `1`) switches the Telemetry report off and locks the Owner's setting; it never
-	// switches the report on (ADR 0032).
-	DoNotTrack bool `env:"DO_NOT_TRACK"`
-	// The kind of deployment, `selfhosted` or `saas` (ADR 0060): it alone decides the Release check,
-	// the Telemetry report, the email verification gate and the Sign-up survey. Any other value
-	// stops the start.
+	// `true` (or `1`) turns off the Telemetry report and automatic Release checks. It also
+	// locks the Telemetry setting in the Staff console (ADR 0032).
+	// When upgrading a deployment that sets `DO_NOT_TRACK`, rename it to `SPHERICON_DO_NOT_TRACK`.
+	DoNotTrack bool `env:"SPHERICON_DO_NOT_TRACK"`
+	// The kind of deployment, `selfhosted` or `saas` (ADR 0060). It sets the defaults for the
+	// Release check and the Telemetry report, and decides the email verification gate and the
+	// Sign-up survey. Any other value stops the start.
 	Mode Mode `env:"SPHERICON_MODE" envDefault:"selfhosted"`
 	// The Sentry-compatible DSN the browser app reports its errors to, handed to the page when it is
 	// served. Empty leaves the browser reporting off.

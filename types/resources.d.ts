@@ -1290,7 +1290,7 @@ export default interface Resources {
         "telemetry": {
           "description": "Send the project one anonymous report a day with the version, deployment and rough size of this instance. It never contains names, addresses or exact numbers.",
           "errorTitle": "Could not update the usage report",
-          "lockedDoNotTrack": "Switched off by the DO_NOT_TRACK environment variable",
+          "lockedDoNotTrack": "Switched off by the SPHERICON_DO_NOT_TRACK environment variable",
           "lockedEnvironment": "Set by this instance's deployment, which decides for it",
           "saved": "Usage report setting saved",
           "switchLabel": "Send the anonymous usage report",

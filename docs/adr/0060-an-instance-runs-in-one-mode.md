@@ -36,8 +36,9 @@ other value stops the start.
   ([[0042-sign-up-can-be-closed-and-the-first-owner-is-created-deliberately]]). Email
   verification is not required there, since the only sign-up is the first Owner's and an
   Invitation link already proves its address ([[0030-email-verification-gates-access]]). There is
-  no Sign-up survey. The Release check is on. The Telemetry report is the Owner's choice in the app,
-  and `DO_NOT_TRACK=1` still switches it off ([[0032-instance-telemetry-report-and-release-check]]).
+  no Sign-up survey. The Release check is on by default. The Telemetry report is configurable in
+  the Staff console. `SPHERICON_DO_NOT_TRACK=1` switches off both the automatic Release check and the
+  Telemetry report ([[0032-instance-telemetry-report-and-release-check]]).
 - **The Staff surface needs both** the `saas` Mode and the `staff` feature of the License key
   ([[0026-operator-console-and-abuse-detector]]). Audit log, Export streams and advanced retention
   depend on the key alone.

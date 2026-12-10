@@ -9,7 +9,7 @@ enum StaffInstanceTelemetryLock {
   /** The Instance's Mode keeps the report off (the saas Mode) */
   environment: "environment",
 
-  /** `DO_NOT_TRACK=1` switches the report off */
+  /** `SPHERICON_DO_NOT_TRACK=1` switches the report off */
   doNotTrack: "do_not_track",
 }
 

@@ -14,7 +14,7 @@ import { TelemetryReportActions } from './TelemetryReportActions.tsx'
 // InstanceNotice tells the Staff member, once, that the Instance sends an anonymous Telemetry
 // report (ADR 0032) and lets them decide; the first report waits for the acknowledgement. It shows
 // on every page of the console until acknowledged, and not at all while the environment keeps the
-// report off (the saas Mode, DO_NOT_TRACK): nothing is sent, so there is nothing to tell.
+// report off (the saas Mode, SPHERICON_DO_NOT_TRACK): nothing is sent, so there is nothing to tell.
 export function InstanceNotice() {
   const { t } = useTranslation()
   const state = useQuery({ ...staffInstanceGetStateOptions(), retry: false })

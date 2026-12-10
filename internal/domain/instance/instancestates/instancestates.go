@@ -42,13 +42,12 @@ const stateID int64 = 1
 // decides.
 var ErrTelemetryLocked = validation.Conflict("instance: the telemetry setting is decided by the environment", i18n.ErrorsTelemetryLocked)
 
-// Environment is what the deployment says about the Instance: its Mode's say over the Telemetry
-// report (ADR 0060), DO_NOT_TRACK=1, whether the Mode makes the Release check and the version that
-// runs.
+// Environment holds the deployment's Telemetry and Release check defaults, its
+// SPHERICON_DO_NOT_TRACK setting and the running version.
 type Environment struct {
 	Telemetry  *bool
 	DoNotTrack bool
-	// ReleaseCheck is whether the Mode makes the Release check; it never depends on the two above.
+	// ReleaseCheck is whether the Mode enables the Release check by default.
 	ReleaseCheck bool
 	// Dev is a development or test environment: neither the Telemetry report nor the
 	// Release check ever runs there.
@@ -76,7 +75,7 @@ const (
 	LockNone Lock = ""
 	// LockEnvironment means the deployment (the saas Mode) decides.
 	LockEnvironment Lock = "environment"
-	// LockDoNotTrack means DO_NOT_TRACK=1 decides (always off).
+	// LockDoNotTrack means SPHERICON_DO_NOT_TRACK=1 decides (always off).
 	LockDoNotTrack Lock = "do_not_track"
 )
 
@@ -88,10 +87,9 @@ type Setting struct {
 	LockedBy Lock
 }
 
-// Effective applies ADR 0032 to the environment and the stored setting (on until a Staff
-// member switches it off in the console): off if the Mode says so (saas) or DO_NOT_TRACK=1; on and
-// locked if the Mode says so; otherwise the stored setting decides. DO_NOT_TRACK
-// only ever switches off. The send of the report (SendTelemetryReport) reuses it.
+// Effective applies ADR 0032. The Mode and SPHERICON_DO_NOT_TRACK can lock the report off.
+// The Mode can also lock it on. Otherwise the stored setting decides. SendTelemetryReport
+// uses the same decision.
 func Effective(env Environment, stored bool) Setting {
 	switch {
 	case env.Telemetry != nil && !*env.Telemetry:
@@ -331,10 +329,10 @@ func (m *Module) markReportSent(ctx context.Context, at time.Time) error {
 	return m.ent.InstanceState.UpdateOneID(stateID).SetLastReportSentAt(at).Exec(ctx)
 }
 
-// ChecksReleases is whether the Release check runs at all: it is switched on, this is not a
-// development or test environment and the running build is a release.
+// ChecksReleases is whether the Mode permits the Release check, SPHERICON_DO_NOT_TRACK is off and the
+// Instance runs a release build in production.
 func (m *Module) ChecksReleases() bool {
-	return m.env.ReleaseCheck && !m.env.Dev && buildinfo.IsRelease(m.env.Version)
+	return m.env.ReleaseCheck && !m.env.DoNotTrack && !m.env.Dev && buildinfo.IsRelease(m.env.Version)
 }
 
 // isNewer is whether latest is a stable release strictly newer than the running version.

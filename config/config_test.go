@@ -45,6 +45,22 @@ func TestConfigLoadModeTypoStopsTheStart(t *testing.T) {
 	require.Equal(t, config.ModeSaaS, cfg.Mode)
 }
 
+func TestConfigLoadReadsTheSphericonDoNotTrackFlag(t *testing.T) {
+	t.Setenv("DO_NOT_TRACK", "0")
+	t.Setenv("SPHERICON_DO_NOT_TRACK", "1")
+
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.True(t, cfg.DoNotTrack)
+
+	t.Setenv("DO_NOT_TRACK", "1")
+	unset(t, "SPHERICON_DO_NOT_TRACK")
+
+	cfg, err = config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.False(t, cfg.DoNotTrack)
+}
+
 func TestConfigLoadModeDecidesWhatDiffers(t *testing.T) {
 	unset(t, "SPHERICON_MODE")
 

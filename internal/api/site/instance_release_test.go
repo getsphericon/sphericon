@@ -111,32 +111,33 @@ func TestReleaseCheckKeepsThePreviousResultWhenTheSourceIsDown(t *testing.T) {
 }
 
 func TestReleaseCheckSwitchedOffAsksNobodyAndShowsNothing(t *testing.T) {
-	var asked atomic.Bool
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		asked.Store(true)
-		assert.NoError(t, json.NewEncoder(w).Encode(map[string]any{"tag_name": "v0.2.0", "assets": []any{}}))
-	}))
-	t.Cleanup(srv.Close)
-	env, _ := releaseEnv(t, "0.1.0", srv.URL, func(c *config.Config) {
-		c.ReleaseCheck = false
-		on := true
-		c.Telemetry = &on
-	})
+	for name, configure := range map[string]func(*config.Config){
+		"mode disables release check": func(c *config.Config) { c.ReleaseCheck = false },
+		"do not track":                func(c *config.Config) { c.DoNotTrack = true },
+	} {
+		t.Run(name, func(t *testing.T) {
+			var asked atomic.Bool
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				asked.Store(true)
+				assert.NoError(t, json.NewEncoder(w).Encode(map[string]any{"tag_name": "v0.2.0", "assets": []any{}}))
+			}))
+			t.Cleanup(srv.Close)
+			env, _ := releaseEnv(t, "0.1.0", srv.URL, configure)
 
-	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+			require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
 
-	row, err := testhelper.Module[*instancestates.Module](env).Ensure(t.Context())
-	require.NoError(t, err)
-	assert.Nil(t, row.LatestRelease)
-	assert.False(t, asked.Load())
+			release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+			assert.False(t, release.Set)
+			assert.False(t, asked.Load())
+		})
+	}
 }
 
-func TestReleaseCheckIgnoresTheTelemetrySwitches(t *testing.T) {
+func TestReleaseCheckRunsWithTelemetryOff(t *testing.T) {
 	_, url := newReleases(t, "v0.2.0")
 	env, _ := releaseEnv(t, "0.1.0", url, func(c *config.Config) {
 		off := false
 		c.Telemetry = &off
-		c.DoNotTrack = true
 	})
 
 	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))

@@ -2,9 +2,10 @@
 
 > **Amended by [[0060-an-instance-runs-in-one-mode]]:** `SPHERICON_TELEMETRY` and
 > `SPHERICON_RELEASE_CHECK` are gone. In `saas` the report and the Release check are off and the
-> setting shows as locked; in `selfhosted` the Release check is always on and the report is the
-> owner's choice in the app, or off with `DO_NOT_TRACK=1`. The "this is the SaaS flag" rejected below
-> is accepted in 0060. The text below is the decision as first taken.
+> setting shows as locked. In `selfhosted` the Release check is on by default, and the Staff
+> member controls the report in the console. `SPHERICON_DO_NOT_TRACK=1` turns off both the Telemetry report
+> and the automatic Release check. The "this is the SaaS flag" rejected below is accepted in 0060.
+> The text below is the decision as first taken.
 
 > **Amended by [[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]]:** the
 > Instance's settings belong to the Staff member, not to the Owners of the oldest Workspace, a rule
