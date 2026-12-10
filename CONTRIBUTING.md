@@ -28,7 +28,7 @@ Project Owner.
 
 - Commit messages and the pull request title follow
   [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...);
-  release notes are generated from them, and the `pr-title` check fails a title that does not parse.
+  release notes are generated from them, and the `pull-request` check fails a title that does not parse.
 - Before you push, run the checks and tests that cover your change (`mise run check:fe` or
   `check:be`, `mise run test -- ./internal/<package>/...`); CI runs the full `mise run check` and
   `mise run test` on the pull request.
@@ -38,7 +38,7 @@ Project Owner.
 - A bug fix needs no issue when its description says what was broken, how to reproduce it and how
   the fix was checked (a test that fails before the fix and passes after it). A typo or a doc line
   needs none either.
-- Fill in the pull request template. The `pr-body` check fails until exactly one option of its
+- Fill in the pull request template. The `pull-request` check fails until exactly one option of its
   "AI assistance" section is checked.
 
 ## AI-assisted contributions

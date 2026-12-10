@@ -851,13 +851,8 @@ go run ./tools/upgradecheck immutable --base "$base" ${SPHERICON_PR_BODY_FILE:+-
 '''
 
 ["check:pr-body"]
-description = "What a pull request body must say: the AI assistance option is checked (tools/prcheck; SPHERICON_PR_BODY comes from the pull request)"
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-: "${SPHERICON_PR_BODY?set SPHERICON_PR_BODY to the pull request body}"
-go run ./tools/prcheck disclosure
-'''
+description = "What a pull request body must say: the AI assistance option is checked (SPHERICON_PR_BODY comes from the pull request)"
+run = "node mise/scripts/check-pr-body.ts"
 
 ["check:pr-title"]
 description = "The pull request title parses as a Conventional Commit under commitlint.config.ts: the repository squashes with it and release-please reads it (SPHERICON_PR_TITLE comes from the pull request)"

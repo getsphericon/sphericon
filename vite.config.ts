@@ -253,7 +253,7 @@ export default defineConfig({
         test: {
           // The logic tests: plain calls in Node, with no page to start.
           name: 'logic',
-          include: ['src/**/*.test.ts', 'packages/**/*.test.ts'],
+          include: ['src/**/*.test.ts', 'packages/**/*.test.ts', 'mise/scripts/**/*.test.ts'],
           exclude: BROWSER_LOGIC,
           environment: 'node',
         },
