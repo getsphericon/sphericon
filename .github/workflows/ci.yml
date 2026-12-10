@@ -103,6 +103,11 @@ jobs:
       # jactionlint, zizmor, ... all pinned in .mise.toml.
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        # Saved on main only, as the Go cache is (.github/actions/go-cache): the repository's cache is
+        # capped at 10 GB, and an entry a pull request saved evicted main's Go build caches, which every
+        # pull request reads. A pull request without them compiled every package from scratch.
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -186,6 +191,8 @@ jobs:
 
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       # easement keeps each SCIP index under a key of the files its indexer reads, so a run that
       # changes no Go file reads scip-go's output from an earlier one instead of running it. Saved
@@ -252,6 +259,8 @@ jobs:
 
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -308,11 +317,12 @@ jobs:
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save
 
-  # The Go suite over three runners. internal/api/site runs its tests one after another (they ride
-  # one database in transactions, so they do not call t.Parallel: .golangci.yml, paralleltest) and
-  # finished last when it shared a runner; the other packages alternate between two shards by their
-  # place in `go list`. Each package process leases a database of its own, so the shards share
-  # nothing.
+  # The Go suite over two runners: the packages alternate between the shards by their place in
+  # `go list`. Each package process leases a database of its own, so the shards share nothing.
+  # internal/api/site runs its tests one after another (they ride one database in transactions, so
+  # they do not call t.Parallel: .golangci.yml, paralleltest), about a minute that starts early in
+  # its shard. With a warm Go build cache a shard takes 4 to 6 minutes, under test-e2e and
+  # test-frontend: a third shard would cost a setup and a build cache entry and shorten nothing.
   test:
     name: test (${{ matrix.shard }})
     needs: changes
@@ -322,7 +332,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [site, rest-1, rest-2]
+        shard: [1, 2]
 
     steps:
       - name: Checkout repository
@@ -332,30 +342,26 @@ jobs:
 
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
         uses: $/.github/actions/go-cache
         with:
           scope: test-${{ matrix.shard }}
-          fallback: test-rest
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Run tests
         env:
           SHARD: ${{ matrix.shard }}
         run: |
-          site=github.com/getsphericon/sphericon/internal/api/site
-          if [ "$SHARD" = site ]; then
-            mise run test -- "$site"
-          else
-            # rest-1 takes the odd lines, rest-2 the even ones.
-            # shellcheck disable=SC2046 # one argument per package
-            mise run test -- $(go list ./... | grep -vxF "$site" | awk -v n="${SHARD#rest-}" 'NR % 2 == n % 2')
-          fi
+          # Shard 1 takes the odd lines, shard 2 the even ones.
+          # shellcheck disable=SC2046 # one argument per package
+          mise run test -- $(go list ./... | awk -v n="$SHARD" 'NR % 2 == n % 2')
 
       # Needs the migrated database the tests' Postgres provides, so it is not part of `check`.
       - name: Check the schema against the models
-        if: matrix.shard == 'rest-1'
+        if: matrix.shard == 1
         run: mise run check:schema
 
       - name: Save the Go build cache
@@ -377,6 +383,8 @@ jobs:
       # The toolchain also provides the mailpit binary the suite starts.
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
         uses: $/.github/actions/go-cache
@@ -419,6 +427,8 @@ jobs:
 
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -471,6 +481,8 @@ jobs:
 
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
