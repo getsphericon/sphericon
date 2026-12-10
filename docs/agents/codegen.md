@@ -16,6 +16,7 @@ typespec/{site,external,collect,staff,staffee,service,telemetry}   ──tsp com
   openapi/telemetry ──ogen──▶ gen/telemetry   (Go client only, `ogen.telemetry.yml`; embedded in `spec.go`, checked by `internal/telemetryschema`)
 src/routes/**       ──tsr generate──▶ src/routeTree.gen.ts   (TanStack Router file-based route tree)
 src/routeTree.gen.ts (`FileRoutesByTo`)  ──tools/pagegen──▶ internal/kernel/pagelinks/pages_gen.go (a link function per page of the app, named after its path, which the Instance's mails and redirects call)
+internal/kernel/paths (server-rendered pages linked from the SPA) ──tools/pagegen──▶ src/generated/serverPages.ts
 ent/schema/*.go     ──entc──▶ ent/*           (Go ORM)
 ent/schema/*.go + ent/template/*.tmpl  ──entc + internal/entgen──▶ ent/scoped*.go (scoped client: `client.Scoped(ws)`), ent/kinds.go (the manifest of kinds), ent/roles.go (the manifest of roles), ent/stateform.go, ent/revision.go, ent/unchanged.go (ent.IfChanged, the condition the Revision hook puts on an update)
 ent + gen/{site,external,staff,staffee,service}  ──goverter (tools/goverter)──▶ internal/api/{site,external,staff}/resources/converter_gen.go, ee/api/staff/resources/{staff,service}_converter_gen.go

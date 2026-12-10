@@ -29,6 +29,9 @@ const (
 // Staff, so the Staff member cookie reaches it.
 const StaffJobs = Staff + "/jobs"
 
+// StaffJobsRoot is the entry URL of the mounted job queue UI.
+const StaffJobsRoot = StaffJobs + "/"
+
 // Service is the prefix of the service endpoints of the Staff surface, served only
 // by the internal listener (ADR 0026).
 const Service = "/service"

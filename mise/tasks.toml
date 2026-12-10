@@ -622,7 +622,7 @@ description = "src/routes -> src/routeTree.gen.ts (TanStack Router file-based ro
 run = "pnpm exec tsr generate"
 
 ["generate:pages"]
-description = "src/routeTree.gen.ts (FileRoutesByTo) -> Go (internal/kernel/pagelinks: a link function per page of the app, which the Instance's mails and redirects call)"
+description = "Share SPA page links with Go and server page links with the SPA"
 run = "go run ./tools/pagegen"
 
 ["generate:i18n-types"]

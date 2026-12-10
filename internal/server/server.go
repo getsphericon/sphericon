@@ -274,7 +274,7 @@ func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *
 		return nil, err
 	}
 	mux := http.NewServeMux()
-	mux.Handle(paths.StaffJobs+"/", apistaff.RequireSession(members.Sessions(), ui))
+	mux.Handle(paths.StaffJobsRoot, apistaff.RequireSession(members.Sessions(), ui))
 	mux.Handle("/", api)
 	return mux, nil
 }

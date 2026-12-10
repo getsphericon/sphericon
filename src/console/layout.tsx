@@ -5,6 +5,7 @@ import { useNavigate, useRouteContext } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { NavLinkLink } from '../components/RouterLink.tsx'
+import { STAFF_JOBS_URL } from '../generated/serverPages.ts'
 import { staffAuthLogoutMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { DashboardShell } from '../layouts/DashboardShell.tsx'
@@ -101,9 +102,8 @@ export function ConsoleLayout() {
     <DashboardShell
       sidebar={<ConsoleNavbar />}
       sidebarBottom={
-        // River UI serves its own pages under /staff/jobs.
         <NavLink
-          href="/staff/jobs/"
+          href={STAFF_JOBS_URL}
           label={t(($) => $.console.nav.jobs)}
           leftSection={<IconStack2 size={18} />}
         />
