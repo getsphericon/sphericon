@@ -31,8 +31,8 @@ function jsonResponse(array $body): Response
 $first = ['id' => '101', 'revision' => 7];
 $second = ['id' => '202', 'revision' => 3];
 $transport = HandlerStack::create(new MockHandler([
-    jsonResponse(['items' => [$first], 'page' => 1, 'totalPages' => 2]),
-    jsonResponse(['items' => [$second], 'page' => 2, 'totalPages' => 2]),
+    jsonResponse(['items' => [$first], 'nextCursor' => 'c2']),
+    jsonResponse(['items' => [$second], 'nextCursor' => null]),
     jsonResponse(['id' => '101', 'firstName' => null, 'revision' => 8]),
 ]));
 $requests = [];
@@ -43,7 +43,7 @@ $adapter = new GuzzleRequestAdapter($auth, guzzleClient: new HttpClient(['handle
 $adapter->setBaseUrl($base);
 $client = new Client(new ApiClient($adapter));
 
-$contacts = iterator_to_array($client->contacts(pageSize: 1));
+$contacts = iterator_to_array($client->contacts(limit: 1));
 $ids = array_map(fn ($contact) => $contact->getId(), $contacts);
 expect($ids, ['101', '202']);
 
@@ -60,8 +60,8 @@ foreach ($requests as $entry) {
     $actual[] = [$request->getMethod(), (string) $request->getUri()];
 }
 expect($actual, [
-    ['GET', $base . '/contacts?page=1&pageSize=1'],
-    ['GET', $base . '/contacts?page=2&pageSize=1'],
+    ['GET', $base . '/contacts?limit=1'],
+    ['GET', $base . '/contacts?cursor=c2&limit=1'],
     ['PATCH', $base . '/contacts/101'],
 ]);
 $body = json_decode((string) $requests[2]['request']->getBody(), true, flags: JSON_THROW_ON_ERROR);

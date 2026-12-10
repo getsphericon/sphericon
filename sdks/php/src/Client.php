@@ -32,18 +32,19 @@ final class Client
     }
 
     /** @return Generator<int, ContactResource> */
-    public function contacts(int $pageSize = 25): Generator
+    public function contacts(int $limit = 25): Generator
     {
         $contacts = $this->api->contacts();
-        $page = 1;
+        $cursor = null;
         do {
-            $query = ListContacts::createQueryParameters(page: $page, pageSize: $pageSize);
+            $query = ListContacts::createQueryParameters(cursor: $cursor, limit: $limit);
             $result = $contacts->get(new ListContacts(queryParameters: $query))->wait();
             foreach ($result->getItems() as $contact) {
                 yield $contact;
             }
-            $page++;
-        } while ($page <= $result->getTotalPages());
+            // The next page's cursor, or null on the last page.
+            $cursor = $result->getNextCursor()?->getString();
+        } while ($cursor !== null);
     }
 
     /**

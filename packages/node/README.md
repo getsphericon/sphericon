@@ -50,7 +50,7 @@ await eventsCreate({
   throwOnError: true,
 })
 
-const { data, error } = await contactsList({ query: { page: 1, pageSize: 50 } })
+const { data, error } = await contactsList({ query: { limit: 50 } })
 ```
 
 An error is an RFC 7807 problem (`status`, `title`, `detail`). The request and response types of
