@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import { beforeEach, expect, test } from 'vitest'
+import { expect, test } from 'vitest'
 
 import {
   handleStaffWorkspaceAuditList,
@@ -71,11 +71,6 @@ const BELOW_FLOOR = {
   bounceRate: { numerator: 1, denominator: 8, rate: null },
 }
 
-// The page always reads the Audit log; tests that care override it.
-beforeEach(() => {
-  worker.use(handleStaffWorkspaceAuditList({ body: { nextCursor: null, items: [] } }))
-})
-
 test('lists the audit log with a staff member shown as Sphericon staff, and loads more', async () => {
   // The answer to each cursor: the first page asks with an empty one.
   const pages = new Map<string | null, () => Response>([
@@ -118,6 +113,7 @@ test('lists the audit log with a staff member shown as Sphericon staff, and load
     ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Audit log' }).click()
 
   await expect.element(screen.getByText('Sphericon staff')).toBeInTheDocument()
   await expectAccessible()
@@ -153,6 +149,7 @@ test('a hold change in the audit log names the credential', async () => {
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Audit log' }).click()
 
   await expect.element(screen.getByText('hold-service')).toBeInTheDocument()
 })
@@ -205,6 +202,7 @@ test('the audit log names a system actor and an API token by its name or its id'
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Audit log' }).click()
 
   await expect.element(screen.getByText('System', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText(`API token #${testId(7)}`)).toBeInTheDocument()
@@ -263,16 +261,28 @@ test('the audit log names the Agent connection or Personal token a User acted wi
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Audit log' }).click()
 
   await expect.element(screen.getByText('via Example Agent (agent.example)')).toBeInTheDocument()
   await expect.element(screen.getByText('via Personal token deploy script')).toBeInTheDocument()
 })
 
-test('an empty audit log says so', async () => {
-  worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
+test('an empty audit log says so when its tab is opened', async () => {
+  const requests: string[] = []
+  worker.use(
+    handleStaffWorkspacesGet({ body: HOOLI }),
+    handleStaffWorkspaceAuditList(({ params }) => {
+      requests.push(params.workspaceId)
+      return HttpResponse.json({ nextCursor: null, items: [] })
+    }),
+  )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await expect.element(screen.getByRole('tabpanel', { name: 'Overview' })).toBeVisible()
+  expect(requests).toEqual([])
+  await screen.getByRole('tab', { name: 'Audit log' }).click()
 
   await expect.element(screen.getByText('No recorded changes')).toBeInTheDocument()
+  expect(requests).toEqual(['5'])
 })
 
 test('shows the metadata and who suspended the workspace, and why', async () => {
@@ -330,6 +340,7 @@ test('shows the send volume and the rates with their counts per sending domain',
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Sending' }).click()
 
   await expect.element(screen.getByText('mail.soylent.test')).toBeInTheDocument()
   await expect.element(screen.getByText('0.25%')).toBeInTheDocument()
@@ -356,6 +367,7 @@ test('a rate below its floor shows the notice and its counts, never a percentage
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Sending' }).click()
 
   await expect.element(screen.getByText('promo.soylent.test')).toBeInTheDocument()
   await expect
@@ -375,6 +387,7 @@ test('a rate below its floor shows the notice and its counts, never a percentage
 test('a workspace with no sending domains says so', async () => {
   worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Sending' }).click()
 
   await expect.element(screen.getByText('No sending domains')).toBeInTheDocument()
 })
@@ -452,6 +465,7 @@ test('shows that a workspace has no Send cap and sets one', async () => {
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Sending' }).click()
 
   await expect
     .element(screen.getByText('No Send cap: only its Provider limits bound its sending'))
@@ -476,6 +490,7 @@ test('a Send cap outside the bounds is refused before anything is sent', async (
     ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Sending' }).click()
 
   await screen.getByRole('button', { name: 'Set Send cap' }).click()
   const dialog = screen.getByRole('dialog')
@@ -502,6 +517,7 @@ test('shows a workspace Send cap and removes it only after the confirm button', 
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Sending' }).click()
 
   await expect.element(screen.getByText('5,000 messages per 24 hours')).toBeInTheDocument()
   await expect
@@ -522,6 +538,7 @@ test('shows a workspace Send cap and removes it only after the confirm button', 
 test('an instance without Send caps shows no Send cap', async () => {
   worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Sending' }).click()
 
   await expect.element(screen.getByText('Hooli')).toBeInTheDocument()
   await expect.element(screen.getByText('Send cap', { exact: true })).not.toBeInTheDocument()
@@ -557,6 +574,7 @@ test('lists the active holds with key, reason code, message, since, expiry and s
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
 
   await expect.element(screen.getByRole('heading', { name: 'Staff holds' })).toBeInTheDocument()
   await expect.element(screen.getByText('k1', { exact: true })).toBeInTheDocument()
@@ -569,6 +587,7 @@ test('lists the active holds with key, reason code, message, since, expiry and s
 test('a workspace without holds says so', async () => {
   worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
 
   await expect.element(screen.getByText('No active holds')).toBeInTheDocument()
 })
@@ -592,6 +611,7 @@ test('shows the warning the detector computes now and when the owners were last 
   )
 
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
 
   await expect
     .element(screen.getByText('Complaint rate 0.15% on mail.hooli.test'))
@@ -610,6 +630,7 @@ test('exempting asks for confirmation first, then calls the API', async () => {
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
 
   await screen.getByRole('button', { name: 'Exempt from detector' }).click()
   await expect
@@ -645,6 +666,7 @@ test('an exempt workspace offers to police it again', async () => {
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
 
   await expect.element(screen.getByText('Exempt', { exact: true })).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Police again' }).click()

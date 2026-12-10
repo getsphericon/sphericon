@@ -1,4 +1,4 @@
-import { Card, EmptyState, Stack, Title } from '@mantine/core'
+import { Card, EmptyState, Stack } from '@mantine/core'
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -122,7 +122,6 @@ export function AuditLogCard({ workspaceId }: { workspaceId: string }) {
   return (
     <Card withBorder>
       <Stack>
-        <Title order={4}>{t(($) => $.console.workspace.auditLog.title)}</Title>
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.console.workspace.auditLog.loadError)}

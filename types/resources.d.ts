@@ -1514,6 +1514,11 @@ export default interface Resources {
         "suspendedAt": "Suspended at",
         "suspendedBy": "Suspended by",
         "suspensionTitle": "Suspension",
+        "tabs": {
+          "abuse": "Abuse & holds",
+          "overview": "Overview",
+          "sending": "Sending"
+        },
         "unsuspend": {
           "button": "Lift suspension",
           "confirm": "Lift suspension",

@@ -1,4 +1,4 @@
-import { Badge, Card, Group, Stack, Text, Title } from '@mantine/core'
+import { Badge, Card, Group, Stack, Tabs, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -131,8 +131,7 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
   )
 }
 
-// The cards of the Workspace; the page's boundary shows the load and its failure.
-function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
+function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const options = staffWorkspacesGetOptions({ path: { workspaceId } })
   const workspace = useSuspenseQuery(options).data
@@ -141,31 +140,53 @@ function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
   return (
     <>
       <PageHeader title={workspace.name} kind={kind} />
-      <Card withBorder>
-        <Title order={4} mb="sm">
-          {t(($) => $.console.workspace.detailsTitle)}
-        </Title>
-        <Stack gap="xs">
-          <Field label={t(($) => $.console.workspace.id)}>{workspace.id}</Field>
-          <Field label={t(($) => $.console.workspaces.createdAt)}>
-            {formatDateTime(workspace.createdAt)}
-          </Field>
-        </Stack>
-      </Card>
-      <SuspensionCard workspaceId={workspace.id} suspension={workspace.suspension} />
-      {workspace.sendCap ? (
-        <WorkspaceSendCapCard workspaceId={workspace.id} sendCap={workspace.sendCap} />
-      ) : null}
-      <AbuseCard workspaceId={workspace.id} abuse={workspace.abuse} />
-      <HoldsCard holds={workspace.holds} refreshQueryKey={options.queryKey} />
-      <DeliverabilityCard deliverability={workspace.deliverability} />
-      <AuditLogCard workspaceId={workspace.id} />
+      {/* Mount the Audit log when its tab opens to defer its separate request. */}
+      <Tabs key={workspace.id} defaultValue="overview" keepMounted={false}>
+        <Tabs.List aria-label={workspace.name}>
+          <Tabs.Tab value="overview">{t(($) => $.console.workspace.tabs.overview)}</Tabs.Tab>
+          <Tabs.Tab value="sending">{t(($) => $.console.workspace.tabs.sending)}</Tabs.Tab>
+          <Tabs.Tab value="abuse">{t(($) => $.console.workspace.tabs.abuse)}</Tabs.Tab>
+          <Tabs.Tab value="audit">{t(($) => $.console.workspace.auditLog.title)}</Tabs.Tab>
+        </Tabs.List>
+
+        <Tabs.Panel value="overview" pt="md">
+          <Stack>
+            <Card withBorder>
+              <Title order={4} mb="sm">
+                {t(($) => $.console.workspace.detailsTitle)}
+              </Title>
+              <Stack gap="xs">
+                <Field label={t(($) => $.console.workspace.id)}>{workspace.id}</Field>
+                <Field label={t(($) => $.console.workspaces.createdAt)}>
+                  {formatDateTime(workspace.createdAt)}
+                </Field>
+              </Stack>
+            </Card>
+            <SuspensionCard workspaceId={workspace.id} suspension={workspace.suspension} />
+          </Stack>
+        </Tabs.Panel>
+        <Tabs.Panel value="sending" pt="md">
+          <Stack>
+            {workspace.sendCap ? (
+              <WorkspaceSendCapCard workspaceId={workspace.id} sendCap={workspace.sendCap} />
+            ) : null}
+            <DeliverabilityCard deliverability={workspace.deliverability} />
+          </Stack>
+        </Tabs.Panel>
+        <Tabs.Panel value="abuse" pt="md">
+          <Stack>
+            <AbuseCard workspaceId={workspace.id} abuse={workspace.abuse} />
+            <HoldsCard holds={workspace.holds} refreshQueryKey={options.queryKey} />
+          </Stack>
+        </Tabs.Panel>
+        <Tabs.Panel value="audit" pt="md">
+          <AuditLogCard workspaceId={workspace.id} />
+        </Tabs.Panel>
+      </Tabs>
     </>
   )
 }
 
-// One Workspace: metadata and suspension state, as stacked cards so a later slice
-// (rates, Audit log, suspend actions) adds a card without reshaping the page.
 export function ConsoleWorkspacePage() {
   const { t } = useTranslation()
   const { workspaceId } = consoleWorkspaceRoute.useParams()
@@ -176,7 +197,7 @@ export function ConsoleWorkspacePage() {
         fallback={<BlockSkeleton />}
         errorTitle={t(($) => $.console.workspace.loadError)}
       >
-        <WorkspaceCards workspaceId={workspaceId} />
+        <WorkspaceTabs workspaceId={workspaceId} />
       </QueryBoundary>
     </Stack>
   )
