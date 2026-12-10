@@ -155,6 +155,10 @@ or `AGENTS.md`.
     wording prescribe the interface and are prohibited. Using a control's accessible name to
     perform an action is fine. A rendered result can prove a decision, such as a filter returning
     the matching contact. Page and dialog tests also check accessibility under rule 17.
+    A frontend test does not assert the absence of what a change removes from the interface (a
+    control, a field, a column, a section or copy): the diff is the removal, and nothing in the code
+    decides to leave it out. Delete the tests of the removed thing and add none in their place.
+    Absence that the code decides, such as a control a role hides, is a decision and is tested.
 
 ## Process
 
