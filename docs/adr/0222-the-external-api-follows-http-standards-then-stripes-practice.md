@@ -10,7 +10,8 @@ build: [2323]
 > field errors are a list), [[0045-export-streams-are-a-pull-api-with-a-time-cursor]] (rows are
 > camelCase) and [[0025-rate-limiting-hybrid-store-workspace-key]] (`RateLimit` and
 > `RateLimit-Policy` replace `X-RateLimit-*`) and [[0210-a-broadcasts-pages-and-contract-are-per-channel]]
-> (the external contract has one `/broadcasts` resource; the console's per-Channel contract stays). `/site`, `/staff` and the other surfaces keep their design; only their documents move
+> (the external contract has one `/broadcasts` resource; the console's per-Channel contract stays).
+> The API's version travels in the `Sphericon-Version` header, not in the path (see Decisions). `/site`, `/staff` and the other surfaces keep their design; only their documents move
 > to OpenAPI 3.2.
 
 The external `/api` grew one operation at a time, each shaped by the decision of its day, and graded
@@ -35,8 +36,21 @@ the baseline at once, not adapted.
   disagree with the order above, the order wins.
 - **OpenAPI 3.2** for every document of the contract. TypeSpec emits it, and ogen, kin-openapi,
   openapi-ts and vacuum read it. The switch lands first and alone, changing no behavior.
-- **`/api/v1`.** Within `v1` the API only adds; a removal is marked `deprecated` in the contract and
-  answered with `Deprecation` and `Sunset` headers before a `v2` drops it.
+- **The version is a `Sphericon-Version: YYYY-MM-DD` request header, pinned per credential, and the
+  path names none: `/api`.** An API token and an Agent connection pin the current version when they
+  are created, a Webhook endpoint too (each delivery carries the header; payloads will be shaped by
+  it once a second version exists). A request without the header is answered at its credential's
+  pin, so a client that never sends it does not break when the instance upgrades; every response
+  carries the version it was answered at; an unknown or retired version is `400` with the code
+  `unknown_api_version`. The versions are the contract's `ApiVersion` enum, the one place a
+  version is stated, and the generated SDKs send the one they were built against. A removal is
+  marked `deprecated` in the contract and answered with `Deprecation` and `Sunset` headers before a
+  later version drops it; they belong to the operation, not to a path.
+  _Reason:_ the first draft put a version segment in the path, which cannot reach clients one at a time:
+  the API ships to integrations, generated SDKs and MCP clients of self-hosted instances on
+  different releases, and a breaking change after a release must not break the ones that never
+  chose to move. A path version moves every client at once or forks the whole surface; a pinned
+  date moves each credential when its owner chooses, as Stripe's does.
 - **Updates are `PATCH` with `application/merge-patch+json`**: an absent field keeps its value,
   `null` clears it. The external API has no `PUT`.
 - **The revision is the `ETag`.** A read and every write that answers a resource carry it. Every
