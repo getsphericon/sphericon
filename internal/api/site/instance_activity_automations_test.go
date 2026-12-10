@@ -124,7 +124,8 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 		assert.Equal(t, workspaceID, source)
 		assert.Equal(t, automationID, string(record.Properties.Value["automationId"]))
 		assert.Equal(t, userID, record.SubjectId)
-		occurrences = append(occurrences, occurrence{time.Time(record.OccurredAt), *wasActive})
+		at := time.Time(record.OccurredAt).UTC()
+		occurrences = append(occurrences, occurrence{at, *wasActive})
 	}
 	assert.ElementsMatch(t, []occurrence{
 		{firstAt, false},
