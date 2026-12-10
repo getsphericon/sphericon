@@ -1,8 +1,11 @@
-import { Alert, Button, Group, Modal, Stack } from '@mantine/core'
+import { Alert, Button, Group, Menu, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
+import { IconPlayerPause, IconPlayerPlay, IconShield, IconShieldOff } from '@tabler/icons-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
@@ -11,6 +14,7 @@ import {
   staffWorkspacesUnexemptMutation,
   staffWorkspacesUnsuspendMutation,
 } from '../generated/staffee/@tanstack/react-query.gen.ts'
+import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { zStaffSuspendInput } from '../generated/staffee/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { useChangeNotice } from './useChangeNotice.ts'
@@ -75,13 +79,7 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
 // Suspend (reason form, then a red confirm button) or unsuspend (confirmation) one
 // Workspace's outbound sending (ADR 0007). Login, the dashboard, API reads and /collect
 // are unaffected, so the copy says only that sending stops.
-export function SuspensionActions({
-  workspaceId,
-  suspended,
-}: {
-  workspaceId: string
-  suspended: boolean
-}) {
+function useSuspensionAction(workspaceId: string, suspended: boolean) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
   const notifyUnchanged = useChangeNotice(
@@ -95,42 +93,62 @@ export function SuspensionActions({
   })
 
   if (suspended) {
-    return (
-      <Button
-        variant="light"
-        loading={unsuspend.isPending}
-        onClick={() =>
-          void modals.openConfirmModal({
-            title: t(($) => $.console.workspace.unsuspend.title),
-            children: t(($) => $.console.workspace.unsuspend.description),
-            labels: {
-              cancel: t(($) => $.console.workspace.suspend.cancel),
-              confirm: t(($) => $.console.workspace.unsuspend.confirm),
-            },
-            onConfirm: () => unsuspend.mutate({ path: { workspaceId } }),
-          })
-        }
-      >
-        {t(($) => $.console.workspace.unsuspend.button)}
-      </Button>
-    )
+    return {
+      label: t(($) => $.console.workspace.unsuspend.button),
+      pending: unsuspend.isPending,
+      onClick: () =>
+        void modals.openConfirmModal({
+          title: t(($) => $.console.workspace.unsuspend.title),
+          children: t(($) => $.console.workspace.unsuspend.description),
+          labels: {
+            cancel: t(($) => $.console.workspace.suspend.cancel),
+            confirm: t(($) => $.console.workspace.unsuspend.confirm),
+          },
+          onConfirm: () => unsuspend.mutate({ path: { workspaceId } }),
+        }),
+      dialog: null,
+    }
   }
 
-  return (
-    <>
-      <Button color="red" variant="light" onClick={open}>
-        {t(($) => $.console.workspace.suspend.button)}
-      </Button>
+  return {
+    label: t(($) => $.console.workspace.suspend.button),
+    pending: false,
+    onClick: open,
+    dialog: (
       <Modal opened={opened} onClose={close} title={t(($) => $.console.workspace.suspend.title)}>
         <SuspendForm workspaceId={workspaceId} onClose={close} />
       </Modal>
+    ),
+  }
+}
+
+export function SuspensionActions({
+  workspaceId,
+  suspended,
+}: {
+  workspaceId: string
+  suspended: boolean
+}) {
+  const { label, pending, onClick, dialog } = useSuspensionAction(workspaceId, suspended)
+
+  return (
+    <>
+      <Button
+        {...(!suspended && { color: 'red' })}
+        variant="light"
+        loading={pending}
+        onClick={onClick}
+      >
+        {label}
+      </Button>
+      {dialog}
     </>
   )
 }
 
 // Exempt a Workspace from the abuse detector, or police it again (ADR 0026). An exempt
 // Workspace is neither warned nor frozen automatically but can still be suspended by hand.
-export function ExemptionAction({ workspaceId, exempt }: { workspaceId: string; exempt: boolean }) {
+function useExemptionAction(workspaceId: string, exempt: boolean) {
   const { t } = useTranslation()
   const notifyUnchanged = useChangeNotice(
     exempt
@@ -149,32 +167,73 @@ export function ExemptionAction({ workspaceId, exempt }: { workspaceId: string; 
     onDone: notifyUnchanged,
   })
   const mutation = exempt ? unexemptMutation : exemptMutation
+  const label = exempt
+    ? t(($) => $.console.workspace.abuse.unexemptButton)
+    : t(($) => $.console.workspace.abuse.exemptButton)
+
+  return {
+    label,
+    pending: mutation.isPending,
+    onClick: () =>
+      void modals.openConfirmModal({
+        title: exempt
+          ? t(($) => $.console.workspace.abuse.unexemptTitle)
+          : t(($) => $.console.workspace.abuse.exemptTitle),
+        children: exempt
+          ? t(($) => $.console.workspace.abuse.unexemptDescription)
+          : t(($) => $.console.workspace.abuse.exemptDescription),
+        labels: {
+          cancel: t(($) => $.console.workspace.suspend.cancel),
+          confirm: label,
+        },
+        onConfirm: () => mutation.mutate({ path: { workspaceId } }),
+      }),
+  }
+}
+
+export function ExemptionAction({ workspaceId, exempt }: { workspaceId: string; exempt: boolean }) {
+  const { label, pending, onClick } = useExemptionAction(workspaceId, exempt)
 
   return (
-    <Button
-      variant="light"
-      loading={mutation.isPending}
-      onClick={() =>
-        void modals.openConfirmModal({
-          title: exempt
-            ? t(($) => $.console.workspace.abuse.unexemptTitle)
-            : t(($) => $.console.workspace.abuse.exemptTitle),
-          children: exempt
-            ? t(($) => $.console.workspace.abuse.unexemptDescription)
-            : t(($) => $.console.workspace.abuse.exemptDescription),
-          labels: {
-            cancel: t(($) => $.console.workspace.suspend.cancel),
-            confirm: exempt
-              ? t(($) => $.console.workspace.abuse.unexemptButton)
-              : t(($) => $.console.workspace.abuse.exemptButton),
-          },
-          onConfirm: () => mutation.mutate({ path: { workspaceId } }),
-        })
-      }
-    >
-      {exempt
-        ? t(($) => $.console.workspace.abuse.unexemptButton)
-        : t(($) => $.console.workspace.abuse.exemptButton)}
+    <Button variant="light" loading={pending} onClick={onClick}>
+      {label}
     </Button>
+  )
+}
+
+export function WorkspaceActionsMenu({
+  record,
+  children,
+}: {
+  record: StaffWorkspaceResource
+  children: ReactNode
+}) {
+  const suspended = Boolean(record.suspension)
+  const suspension = useSuspensionAction(record.id, suspended)
+  const exemption = useExemptionAction(record.id, record.exempt)
+  const SuspensionIcon = suspended ? IconPlayerPlay : IconPlayerPause
+  const ExemptionIcon = record.exempt ? IconShield : IconShieldOff
+
+  return (
+    <>
+      <RowActionsMenu>
+        {children}
+        <Menu.Item
+          leftSection={<SuspensionIcon size={16} />}
+          disabled={suspension.pending}
+          onClick={suspension.onClick}
+        >
+          {suspension.label}
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<ExemptionIcon size={16} />}
+          disabled={exemption.pending}
+          onClick={exemption.onClick}
+        >
+          {exemption.label}
+        </Menu.Item>
+      </RowActionsMenu>
+      {suspension.dialog}
+    </>
   )
 }

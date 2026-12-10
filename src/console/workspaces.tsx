@@ -1,9 +1,11 @@
 import { Badge, Group, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
+import { IconEye } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../components/PagedTable.tsx'
+import { MenuItemLink } from '../components/RouterLink.tsx'
 import { RowLink } from '../components/RowLink.tsx'
 import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { zStaffWorkspaceReview } from '../generated/staffee/zod.gen.ts'
@@ -12,6 +14,7 @@ import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_ente
 import { withPage } from '../searchSchemas.ts'
 import { staffWorkspacesListQuery } from '../utils/listQueries.ts'
 import { formatDateTime } from './format.ts'
+import { WorkspaceActionsMenu } from './SuspensionActions.tsx'
 
 const REVIEWS = zStaffWorkspaceReview.options
 
@@ -72,6 +75,18 @@ export function ConsoleWorkspacesPage() {
           header: t(($) => $.console.workspaces.createdAt),
           cell: ({ row: { original: record } }) => (
             <Text size="sm">{formatDateTime(record.createdAt)}</Text>
+          ),
+        },
+        {
+          id: 'actions',
+          header: t(($) => $.table.actions),
+          meta: { type: 'actions' },
+          cell: ({ row: { original: record } }) => (
+            <WorkspaceActionsMenu record={record}>
+              <MenuItemLink {...consoleWorkspace(record)} leftSection={<IconEye size={16} />}>
+                {t(($) => $.actions.view)}
+              </MenuItemLink>
+            </WorkspaceActionsMenu>
           ),
         },
       ]}

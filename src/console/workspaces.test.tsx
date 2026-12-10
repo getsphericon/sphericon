@@ -1,7 +1,10 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleStaffWorkspacesList } from '../generated/staffee/msw.gen.ts'
+import {
+  handleStaffWorkspacesList,
+  handleStaffWorkspacesSuspend,
+} from '../generated/staffee/msw.gen.ts'
 import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
@@ -116,6 +119,47 @@ test('opening a row navigates to the workspace', async () => {
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(consoleWorkspaceRoute, { workspaceId: 'Seven007' }).initialPath)
+})
+
+test('the row menu suspends the selected workspace after confirmation', async () => {
+  const selected = workspace({ id: '5', name: 'Hooli', exempt: true })
+  const suspension = {
+    at: '2026-02-01T00:00:00Z',
+    actor: { kind: 'staff', id: 'op-fixture' },
+    reason: 'abuse report',
+  } as const
+  let record = selected
+  const suspended: unknown[] = []
+  worker.use(
+    handleStaffWorkspacesList(() => HttpResponse.json(page([workspace(), record]))),
+    handleStaffWorkspacesSuspend(async ({ params, request }) => {
+      suspended.push({ id: params.workspaceId, body: await request.json() })
+      record = { ...selected, suspension }
+      return HttpResponse.json({ changed: true, workspace: record })
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
+  const row = screen.getByRole('row', { name: /Hooli/ })
+
+  await row.getByRole('button', { name: 'More actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'View' }))
+    .toHaveAttribute('href', routeMount(consoleWorkspaceRoute, { workspaceId: '5' }).initialPath)
+  await expect.element(screen.getByRole('menuitem', { name: 'Police again' })).toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Suspend sending' }).click()
+
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('textbox', { name: /Reason/ }).fill('abuse report')
+  await expectAccessible()
+  expect(suspended).toEqual([])
+  await dialog.getByRole('button', { name: 'Suspend sending' }).click()
+
+  await expect.poll(() => suspended).toEqual([{ id: '5', body: { reason: 'abuse report' } }])
+  await expect.element(row.getByText('Suspended', { exact: true })).toBeInTheDocument()
+  await row.getByRole('button', { name: 'More actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Lift suspension' }))
+    .toBeInTheDocument()
 })
 
 test('a failed load shows the error', async () => {
