@@ -315,7 +315,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `validation.Conflict` 409, `validation.Denied` 403, `validation.Unauthorized` 401,
   `validation.InvalidReference` 400 (a mailed link that does not stand, a pending sign-up that is
   gone, a cursor never handed out), `validation.Incomplete` 428, `validation.Unlicensed` 402 (a
-  capability the License does not include)), with the code the sentinel is marked with
+  capability the License does not include), `validation.Unprocessable` 422 (an `Idempotency-Key` kept for
+  another request, ADR 0222: the one 422 there is)), with the code the sentinel is marked with
   (`.Coded(validation.CodeRevisionChanged)`; `validation.Code` is generated from the contract's
   `ProblemCode` enum, the error catalog, which `internal/api/problem/catalog.go` describes) as `code`
   (the kind's generic code where it has none), the message as `detail` and, for a sentinel that names a

@@ -124,7 +124,7 @@ func TestSiteHTTPStepDryRunRendersForAContactWithoutCalling(t *testing.T) {
 	assert.False(t, failed.Body.Set)
 }
 
-func TestSiteHTTPStepRefusedAtSaveIsUnprocessable(t *testing.T) {
+func TestSiteHTTPStepRefusedAtSaveIsABadRequest(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{

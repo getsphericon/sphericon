@@ -52,7 +52,7 @@ func TestOwnerDeletesWorkspaceByTypingItsName(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
-func TestDeleteWithWrongNameIsUnprocessable(t *testing.T) {
+func TestDeleteWithWrongNameIsABadRequest(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 

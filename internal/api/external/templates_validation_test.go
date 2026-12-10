@@ -10,7 +10,7 @@ import (
 )
 
 // Mapping only: the blank-name rule itself is tested at the templates module.
-func TestExternalTemplatesMapABlankNameTo422(t *testing.T) {
+func TestExternalTemplatesMapABlankNameTo400(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 
@@ -18,7 +18,7 @@ func TestExternalTemplatesMapABlankNameTo422(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
-func TestExternalTemplatesUpdateMapsABlankNameTo422(t *testing.T) {
+func TestExternalTemplatesUpdateMapsABlankNameTo400(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 	tmpl := variablesTemplate(env.DB)

@@ -2,7 +2,7 @@
 // updated, read, listed and deleted. It owns the URL rule, the signing secret
 // (generated server-side, stored sealed, returned decrypted) and the Enterprise
 // rule that selecting audit.entry needs a license (ADR 0022). The site and external
-// handlers only map DTOs and the sentinels below to a 422. The endpoint is an audited
+// handlers only map DTOs and the sentinels below to a 400. The endpoint is an audited
 // entity, so the scoped client records its changes (a regenerated secret included); the
 // one thing the module records itself is a test delivery, which writes no row.
 //
@@ -40,10 +40,10 @@ import (
 
 // Domain errors. Callers match with errors.Is.
 var (
-	// ErrInvalidURL: the URL is not an absolute http(s) URL (a 422 on `url`).
+	// ErrInvalidURL: the URL is not an absolute http(s) URL (a 400 on `url`).
 	ErrInvalidURL = validation.RefuseField(fieldname.URL, "webhooks: url must be an absolute http or https URL", i18n.ErrorsWebhookUrlInvalid)
 	// ErrAuditNeedsLicense: audit.entry was selected without an Enterprise license
-	// (a 422 on `eventTypes`).
+	// (a 400 on `eventTypes`).
 	ErrAuditNeedsLicense = validation.RefuseField(fieldname.EventTypes, "webhooks: audit.entry needs an Enterprise license", i18n.ErrorsWebhookAuditNeedsLicense)
 	// ErrNotFound: no such endpoint in this Workspace.
 	ErrNotFound = validation.NotFound("webhooks: webhook not found", i18n.ErrorsWebhookNotFound)

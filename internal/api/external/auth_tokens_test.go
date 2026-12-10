@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/samber/lo"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -202,7 +201,7 @@ func TestExternalAuthTokensCreateCannotGrantAScopeTheCallerLacks(t *testing.T) {
 	assert.Empty(t, minted, "a refused mint creates no token")
 }
 
-func TestExternalAuthTokensCreateRefusesABlankNameWith422(t *testing.T) {
+func TestExternalAuthTokensCreateRefusesABlankNameWith400(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := env.ExternalAnchor(t).AuthTokensCreate(t.Context(), &externalapi.CreateApiTokenInput{
 		Name:   "   ",

@@ -3,7 +3,7 @@
 // verified moments a check stores. /site and /api are thin adapters over it.
 //
 // Handlers hand in a *ent.Scoped and domain-typed input (not their DTOs) and get back
-// the row or a domain refusal: ErrInvalidDomain (a 422), ErrAlreadyExists (a
+// the row or a domain refusal: ErrInvalidDomain (a 400), ErrAlreadyExists (a
 // 409), or ErrNotFound for an unknown id. The DKIM private key never leaves the module:
 // callers see the public record only, through Records.
 //

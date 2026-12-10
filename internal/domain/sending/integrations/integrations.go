@@ -6,7 +6,7 @@
 // internal/usecase/integrationdeletion, which checks its Live use first (ADR 0102).
 //
 // Handlers hand in a *ent.Scoped and domain-typed input (not their DTOs) and get back
-// the View or a domain error: a validation refusal (a 422), ErrDefaultConflict (a 409), or
+// the View or a domain error: a validation refusal (a 400), ErrDefaultConflict (a 409), or
 // ErrNotFound for an unknown id.
 package integrations
 

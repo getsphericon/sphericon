@@ -19,7 +19,7 @@ import (
 // nothing of HTTP; this is where they meet a status. A module's sentinel refusal
 // (validation.RefusalError) carries its kind, which decides the status (not found 404, refused 400,
 // conflict 409, denied 403, unauthorized 401, an invalid reference 400, incomplete 428, a capability
-// the License does not include 402, an unprocessable request 422), and the code it was marked with,
+// the License does not include 402, an Idempotency-Key kept for another request 422), and the code it was marked with,
 // which the problem carries as it is (refusalBody).
 
 // refusal is the status and the problem err is answered with, or false when err is not one of the
