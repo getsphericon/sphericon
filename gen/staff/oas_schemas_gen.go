@@ -2114,9 +2114,10 @@ func (s *StaffLoginOutcome) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/StaffLoginResult
 type StaffLoginResult struct {
 	Outcome StaffLoginOutcome `json:"outcome"`
-	// The signed challenge for the second step: bound to the Staff member, valid for 5 minutes, working
-	// for one successful second step.
+	// The signed challenge for one successful second step, bound to the Staff member.
 	Challenge string `json:"challenge"`
+	// How long the second-step challenge is valid, in seconds.
+	ChallengeLifetimeSeconds int32 `json:"challengeLifetimeSeconds"`
 	// Present when the outcome is `enrolment`.
 	Enrolment OptStaffEnrolment `json:"enrolment"`
 }
@@ -2129,6 +2130,11 @@ func (s *StaffLoginResult) GetOutcome() StaffLoginOutcome {
 // GetChallenge returns the value of Challenge.
 func (s *StaffLoginResult) GetChallenge() string {
 	return s.Challenge
+}
+
+// GetChallengeLifetimeSeconds returns the value of ChallengeLifetimeSeconds.
+func (s *StaffLoginResult) GetChallengeLifetimeSeconds() int32 {
+	return s.ChallengeLifetimeSeconds
 }
 
 // GetEnrolment returns the value of Enrolment.
@@ -2144,6 +2150,11 @@ func (s *StaffLoginResult) SetOutcome(val StaffLoginOutcome) {
 // SetChallenge sets the value of Challenge.
 func (s *StaffLoginResult) SetChallenge(val string) {
 	s.Challenge = val
+}
+
+// SetChallengeLifetimeSeconds sets the value of ChallengeLifetimeSeconds.
+func (s *StaffLoginResult) SetChallengeLifetimeSeconds(val int32) {
+	s.ChallengeLifetimeSeconds = val
 }
 
 // SetEnrolment sets the value of Enrolment.

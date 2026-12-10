@@ -1360,14 +1360,19 @@
       },
       "StaffLoginResult": {
         "type": "object",
-        "required": ["outcome", "challenge"],
+        "required": ["outcome", "challenge", "challengeLifetimeSeconds"],
         "properties": {
           "outcome": {
             "$ref": "#/components/schemas/StaffLoginOutcome"
           },
           "challenge": {
             "type": "string",
-            "description": "The signed challenge for the second step: bound to the Staff member, valid for 5\nminutes, working for one successful second step."
+            "description": "The signed challenge for one successful second step, bound to the Staff member."
+          },
+          "challengeLifetimeSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How long the second-step challenge is valid, in seconds."
           },
           "enrolment": {
             "allOf": [

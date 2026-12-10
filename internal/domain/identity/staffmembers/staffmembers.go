@@ -34,8 +34,8 @@ import (
 // Issuer names the instance in the authenticator app.
 const Issuer = "Sphericon staff"
 
-// challengeTTL is how long the password step's challenge stays valid.
-const challengeTTL = 5 * time.Minute
+// ChallengeLifetime is how long the password step's challenge stays valid.
+const ChallengeLifetime = 5 * time.Minute
 
 // minSecretLength is the shortest SPHERICON_STAFF_JWT_SECRET accepted.
 // A secret-strength floor for SPHERICON_STAFF_JWT_SECRET; no client sees it.

@@ -1,12 +1,14 @@
-import { Anchor, Button, Code, Group, QRCode, Stack, Text } from '@mantine/core'
+import { Alert, Anchor, Button, Group, Loader, QRCode, Stack, Text } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
+import { CopyField } from '../components/CopyField.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
+import { submitForm } from '../forms/submitForm.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffAuthLoginMutation,
@@ -25,6 +27,7 @@ import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
 // authenticator app when the Staff member has no TOTP yet (first login).
 interface CodeStep {
   challenge: string
+  expiresAt: number
   enrolment: StaffEnrolment | undefined
 }
 
@@ -39,6 +42,8 @@ export function ConsoleLoginPage() {
     onSubmit: ({ value }) => logIn(value),
   })
   const [step, setStep] = useState<CodeStep | null>(null)
+  const [expired, setExpired] = useState(false)
+  const firstDigit = useRef<HTMLInputElement>(null)
   const codeForm = useAppForm({
     defaultValues: { code: '' },
     onSubmit: ({ value }) => verify(value.code),
@@ -58,7 +63,13 @@ export function ConsoleLoginPage() {
   const loginMutation = useMutation({
     ...staffAuthLoginMutation(),
     onSuccess: (result: StaffLoginResult) => {
-      setStep({ challenge: result.challenge, enrolment: result.enrolment })
+      form.setFieldValue('password', '')
+      setExpired(false)
+      setStep({
+        challenge: result.challenge,
+        enrolment: result.enrolment,
+        expiresAt: performance.now() + result.challengeLifetimeSeconds * 1000,
+      })
     },
     onError: (error) => {
       form.setFieldValue('password', '')
@@ -75,12 +86,33 @@ export function ConsoleLoginPage() {
     },
   })
 
+  useEffect(() => {
+    if (step && !secondStepMutation.isPending) {
+      firstDigit.current?.focus()
+    }
+  }, [step, secondStepMutation.isPending])
+
+  useEffect(() => {
+    if (!step || secondStepMutation.isPending) {
+      return undefined
+    }
+    const timer = setTimeout(
+      () => {
+        setStep(null)
+        setExpired(true)
+        codeForm.reset()
+      },
+      Math.max(0, step.expiresAt - performance.now()),
+    )
+    return () => clearTimeout(timer)
+  }, [step, codeForm, secondStepMutation.isPending])
+
   // Each form's submit and its mutation name each other: a function declaration is hoisted.
   function logIn(body: StaffLoginInput) {
     loginMutation.mutate({ body })
   }
   function verify(code: string) {
-    if (step) {
+    if (step && !secondStepMutation.isPending && /^\d{6}$/.test(code)) {
       secondStepMutation.mutate({ body: { challenge: step.challenge, code } })
     }
   }
@@ -88,11 +120,12 @@ export function ConsoleLoginPage() {
   const startOver = () => {
     setStep(null)
     codeForm.reset()
-    form.setFieldValue('password', '')
   }
 
   if (step) {
     const { enrolment } = step
+    // Reset PinInput after a refusal so a second whole-code paste fires onComplete again.
+    const codeInputKey = secondStepMutation.isError ? secondStepMutation.submittedAt : 0
     return (
       <CenteredLayout maw={400}>
         <PageHeader
@@ -111,10 +144,7 @@ export function ConsoleLoginPage() {
         {enrolment ? (
           <Stack align="center" gap="xs">
             <QRCode value={enrolment.uri} aria-label={t(($) => $.console.login.qrAlt)} />
-            <Text size="sm" c="dimmed">
-              {t(($) => $.console.login.secretLabel)}
-            </Text>
-            <Code>{enrolment.secret}</Code>
+            <CopyField label={t(($) => $.console.login.secretLabel)} value={enrolment.secret} />
           </Stack>
         ) : null}
 
@@ -123,8 +153,10 @@ export function ConsoleLoginPage() {
             <codeForm.AppField name="code">
               {(field) => (
                 <field.OneTimeCodeField
+                  key={codeInputKey}
                   label={t(($) => $.console.login.codeLabel)}
-                  data-autofocus
+                  onComplete={() => void submitForm(codeForm)}
+                  inputRef={firstDigit}
                 />
               )}
             </codeForm.AppField>
@@ -132,11 +164,12 @@ export function ConsoleLoginPage() {
               <Anchor component="button" type="button" size="sm" onClick={startOver}>
                 {t(($) => $.console.login.startOver)}
               </Anchor>
-              <Button type="submit" loading={secondStepMutation.isPending}>
-                {enrolment
-                  ? t(($) => $.console.login.confirmButton)
-                  : t(($) => $.console.login.verifyButton)}
-              </Button>
+              {secondStepMutation.isPending && (
+                <Group component="output" gap="xs">
+                  <Loader size="xs" />
+                  <Text size="sm">{t(($) => $.console.login.verifying)}</Text>
+                </Group>
+              )}
             </Group>
           </Stack>
         </SaveForm>
@@ -147,6 +180,11 @@ export function ConsoleLoginPage() {
   return (
     <CenteredLayout maw={400}>
       <PageHeader title={t(($) => $.console.login.title)} />
+      {expired && (
+        <Alert role="alert" color="yellow">
+          {t(($) => $.console.login.expired)}
+        </Alert>
+      )}
 
       <SaveForm form={form} pending={loginMutation.isPending}>
         <Stack>

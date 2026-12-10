@@ -234,6 +234,7 @@ export const zStaffLoginOutcome = z.enum(['challenge', 'enrolment']);
 export const zStaffLoginResult = z.object({
   outcome: zStaffLoginOutcome,
   challenge: z.string(),
+  challengeLifetimeSeconds: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   enrolment: zStaffEnrolment.exactOptional()
 });
 
