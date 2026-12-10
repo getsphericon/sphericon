@@ -3775,7 +3775,7 @@
     "errorMessage": "We couldn't verify your email. The link may have expired.",
     "errorTitle": "Verification failed",
     "mismatch": "Passwords do not match",
-    "otherBrowserBody": "This link was not opened in the browser you signed up in, so choose a password to finish. It replaces the one you entered on the sign-up form.",
+    "otherBrowserBody": "We couldn't confirm that this is the browser used to sign up. Set a new password to verify your email. This prevents someone who signed up with your email from using the password they entered.",
     "passwordLabel": "Password",
     "retry": "Try again",
     "signIn": "Sign in",
