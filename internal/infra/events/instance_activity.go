@@ -146,18 +146,14 @@ func IsInstanceActivity(action string) bool { return strings.HasPrefix(action, a
 // PurgeActivityContactJobsIn removes ordinary Event jobs and Webhook deliveries that refer to
 // the Contact owned by the activity projection. Only the User deletion hook calls it.
 func PurgeActivityContactJobsIn(ctx context.Context, s *ent.Scoped, id int64) error {
-	driver, ok := s.TxDriver()
-	if !ok {
-		return ErrNotInBusTx
-	}
-	tx, ok := driver.(*txDriver)
-	if !ok || tx.pub == nil {
-		return ErrNotInBusTx
-	}
-	if err := tx.pub.PurgeEventJobs(ctx, s.WorkspaceID(), id, nil); err != nil {
+	p, err := transactionPublisher(s)
+	if err != nil {
 		return err
 	}
-	return tx.pub.PurgeWebhookJobs(ctx, s.WorkspaceID(), id, nil)
+	if err := p.PurgeEventJobs(ctx, s.WorkspaceID(), id, nil); err != nil {
+		return err
+	}
+	return p.PurgeWebhookJobs(ctx, s.WorkspaceID(), id, nil)
 }
 
 // EraseActivityIdentityIn clears identifying snapshots in every destination of the deleted Users,
