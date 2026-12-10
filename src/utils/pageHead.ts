@@ -20,6 +20,7 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/confirm': i18n.t(($) => $.confirmSubscription.title),
   '/confirm-email-change': i18n.t(($) => $.pageTitles.confirmEmail),
   '/console': i18n.t(($) => $.console.home.title),
+  '/console/account': i18n.t(($) => $.console.account.title),
   '/console/instance': i18n.t(($) => $.console.instance.title),
   '/console/login': i18n.t(($) => $.console.login.title),
   '/console/signup-items': i18n.t(($) => $.console.signupItems.title),

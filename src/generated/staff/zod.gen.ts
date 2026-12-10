@@ -170,6 +170,12 @@ export const zStaffActivityWorkspaceList = z.object({
   items: z.array(zStaffActivityWorkspace)
 });
 
+export const zStaffChangePasswordInput = z.strictObject({
+  currentPassword: z.string(),
+  newPassword: z.string(),
+  code: z.string()
+});
+
 /**
  * The default Send cap (ADR 0067): copied onto every Workspace created from now on. Changing it
  * leaves the Send caps of existing Workspaces as they are.
@@ -200,6 +206,11 @@ export const zStaffDefaultSendCapInput = z.strictObject({
 export const zStaffEnrolment = z.object({
   secret: z.string(),
   uri: z.string()
+});
+
+export const zStaffAuthenticatorReplacement = z.object({
+  challenge: z.string(),
+  enrolment: zStaffEnrolment
 });
 
 /**
@@ -259,6 +270,13 @@ export const zStaffLoginResult = z.object({
   challenge: z.string(),
   challengeLifetimeSeconds: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   enrolment: zStaffEnrolment.exactOptional()
+});
+
+export const zStaffReplaceAuthenticatorInput = z.strictObject({
+  challenge: z.string(),
+  currentPassword: z.string(),
+  code: z.string(),
+  newCode: z.string()
 });
 
 /**
@@ -512,6 +530,25 @@ export const zStaffInstancePreviewTelemetryReportResponse = zJsonObject;
  * The request has succeeded.
  */
 export const zStaffMeGetResponse = zStaffResource;
+
+export const zStaffMeReplaceAuthenticatorBody = zStaffReplaceAuthenticatorInput;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffMeReplaceAuthenticatorResponse = z.void();
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffMeStartAuthenticatorReplacementResponse = zStaffAuthenticatorReplacement;
+
+export const zStaffMeChangePasswordBody = zStaffChangePasswordInput;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffMeChangePasswordResponse = z.void();
 
 /**
  * The request has succeeded.

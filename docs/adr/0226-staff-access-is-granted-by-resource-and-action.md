@@ -45,6 +45,9 @@ first Staff member and provides recovery when nobody can sign in.
   that period has passed.
 - Password and TOTP recovery use the CLI and end all sessions for the same Staff member, preserving
   their grants and audit attribution. TOTP reset requires reenrollment at the next sign-in.
+- A signed-in Staff member can change their own password or replace their authenticator with the
+  current password and a fresh TOTP. The replacement takes effect after a code from the new
+  authenticator is verified. Both changes end all sessions and require no Staff permission.
 - Record invitations, account disabling, and grant changes in the
   [Instance audit log](0070-instance-level-staff-changes-go-to-the-instance-audit-log.md)
   in the same transaction as the change. Record who acted, the target, and the access changed.

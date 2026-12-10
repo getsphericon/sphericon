@@ -106,10 +106,70 @@ namespace StaffAuth {
     | Problem;
 }
 
+model StaffChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+
+  /** A fresh code from the current authenticator app */
+  code: string;
+}
+
+model StaffAuthenticatorReplacement {
+  /** A short-lived challenge for this Staff member and this replacement key */
+  challenge: string;
+
+  enrolment: StaffEnrolment;
+}
+
+model StaffReplaceAuthenticatorInput {
+  challenge: string;
+  currentPassword: string;
+
+  /** A fresh code from the current authenticator app */
+  code: string;
+
+  /** A code from the replacement authenticator app */
+  newCode: string;
+}
+
+model StaffSignedOut {
+  @statusCode statusCode: 204;
+
+  /** The expired Staff member session cookie */
+  @header("Set-Cookie") setCookie: string;
+}
+
 @tag("StaffMember")
+@route("/me")
 namespace StaffMe {
   /** The authenticated Staff member */
   @get
-  @route("/me")
   op get(): StaffResource | Problem;
+
+  /** Change the current Staff member's password and end all their sessions. */
+  @post
+  @route("/password")
+  @rateLimited("login")
+  op changePassword(@body body: StaffChangePasswordInput):
+    | StaffSignedOut
+    | Problem;
+
+  /** Generate a replacement key. The existing authenticator stays active until confirmation. */
+  @post
+  @route("/authenticator/replacement")
+  @rateLimited("login")
+  op startAuthenticatorReplacement():
+    | {
+        @body body: StaffAuthenticatorReplacement;
+        @header("Cache-Control") cacheControl: string;
+      }
+    | Problem;
+
+  /** Confirm both authenticators, replace the existing key and end all sessions. */
+  @post
+  @route("/authenticator")
+  @rateLimited("login")
+  op replaceAuthenticator(@body body: StaffReplaceAuthenticatorInput):
+    | StaffSignedOut
+    | Problem;
 }

@@ -41,6 +41,7 @@ import { Route as WorkspacesWorkspaceIdRouteRouteImport } from './routes/workspa
 import { Route as WorkspacesNewRouteImport } from './routes/workspaces/new.tsx'
 import { Route as ConsoleAuthedIndexRouteImport } from './routes/console/_authed/index.tsx'
 import { Route as ConsoleAuthedEnterpriseRouteRouteImport } from './routes/console/_authed/_enterprise/route.tsx'
+import { Route as ConsoleAuthedAccountRouteImport } from './routes/console/_authed/account.tsx'
 import { Route as ConsoleAuthedInstanceRouteImport } from './routes/console/_authed/instance.tsx'
 import { Route as WorkspacesWorkspaceIdIndexRouteImport } from './routes/workspaces/$workspaceId/index.tsx'
 import { Route as WorkspacesWorkspaceIdActivityRouteImport } from './routes/workspaces/$workspaceId/activity.tsx'
@@ -333,6 +334,13 @@ const ConsoleAuthedEnterpriseRouteRoute =
     id: '/_enterprise',
     getParentRoute: () => ConsoleAuthedRouteRoute,
   } as any)
+const ConsoleAuthedAccountRoute = ConsoleAuthedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => ConsoleAuthedRouteRoute,
+} as any).lazy(() =>
+  import('./routes/console/_authed/account.lazy.tsx').then((d) => d.Route),
+)
 const ConsoleAuthedInstanceRoute = ConsoleAuthedInstanceRouteImport.update({
   id: '/instance',
   path: '/instance',
@@ -1093,6 +1101,7 @@ export interface FileRoutesByFullPath {
   '/sign-up/': typeof SignUpIndexRoute
   '/workspaces/$workspaceId/analytics': typeof WorkspacesWorkspaceIdAnalyticsRouteRouteWithChildren
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
+  '/console/account': typeof ConsoleAuthedAccountRoute
   '/console/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
@@ -1194,6 +1203,7 @@ export interface FileRoutesByTo {
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account': typeof AccountIndexRoute
   '/sign-up': typeof SignUpIndexRoute
+  '/console/account': typeof ConsoleAuthedAccountRoute
   '/console/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
@@ -1301,6 +1311,7 @@ export interface FileRoutesById {
   '/console/_authed/_enterprise': typeof ConsoleAuthedEnterpriseRouteRouteWithChildren
   '/workspaces/$workspaceId/analytics': typeof WorkspacesWorkspaceIdAnalyticsRouteRouteWithChildren
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
+  '/console/_authed/account': typeof ConsoleAuthedAccountRoute
   '/console/_authed/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
@@ -1409,6 +1420,7 @@ export interface FileRouteTypes {
     | '/sign-up/'
     | '/workspaces/$workspaceId/analytics'
     | '/workspaces/$workspaceId/settings'
+    | '/console/account'
     | '/console/instance'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/attention'
@@ -1510,6 +1522,7 @@ export interface FileRouteTypes {
     | '/workspaces/new'
     | '/account'
     | '/sign-up'
+    | '/console/account'
     | '/console/instance'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/attention'
@@ -1616,6 +1629,7 @@ export interface FileRouteTypes {
     | '/console/_authed/_enterprise'
     | '/workspaces/$workspaceId/analytics'
     | '/workspaces/$workspaceId/settings'
+    | '/console/_authed/account'
     | '/console/_authed/instance'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/attention'
@@ -1942,6 +1956,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/console'
       preLoaderRoute: typeof ConsoleAuthedEnterpriseRouteRouteImport
+      parentRoute: typeof ConsoleAuthedRouteRoute
+    }
+    '/console/_authed/account': {
+      id: '/console/_authed/account'
+      path: '/account'
+      fullPath: '/console/account'
+      preLoaderRoute: typeof ConsoleAuthedAccountRouteImport
       parentRoute: typeof ConsoleAuthedRouteRoute
     }
     '/console/_authed/instance': {
@@ -2499,6 +2520,7 @@ const ConsoleAuthedEnterpriseRouteRouteWithChildren =
 
 interface ConsoleAuthedRouteRouteChildren {
   ConsoleAuthedEnterpriseRouteRoute: typeof ConsoleAuthedEnterpriseRouteRouteWithChildren
+  ConsoleAuthedAccountRoute: typeof ConsoleAuthedAccountRoute
   ConsoleAuthedInstanceRoute: typeof ConsoleAuthedInstanceRoute
   ConsoleAuthedIndexRoute: typeof ConsoleAuthedIndexRoute
   ConsoleAuthedSignupItemsItemIdRoute: typeof ConsoleAuthedSignupItemsItemIdRoute
@@ -2508,6 +2530,7 @@ interface ConsoleAuthedRouteRouteChildren {
 const ConsoleAuthedRouteRouteChildren: ConsoleAuthedRouteRouteChildren = {
   ConsoleAuthedEnterpriseRouteRoute:
     ConsoleAuthedEnterpriseRouteRouteWithChildren,
+  ConsoleAuthedAccountRoute: ConsoleAuthedAccountRoute,
   ConsoleAuthedInstanceRoute: ConsoleAuthedInstanceRoute,
   ConsoleAuthedIndexRoute: ConsoleAuthedIndexRoute,
   ConsoleAuthedSignupItemsItemIdRoute: ConsoleAuthedSignupItemsItemIdRoute,

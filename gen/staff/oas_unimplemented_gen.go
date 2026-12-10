@@ -141,12 +141,39 @@ func (UnimplementedHandler) StaffInstanceSetTelemetry(ctx context.Context, req *
 	return r, ht.ErrNotImplemented
 }
 
+// StaffMeChangePassword implements StaffMe_changePassword operation.
+//
+// Change the current Staff member's password and end all their sessions.
+//
+// POST /me/password
+func (UnimplementedHandler) StaffMeChangePassword(ctx context.Context, req *StaffChangePasswordInput) (r *StaffMeChangePasswordNoContent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffMeGet implements StaffMe_get operation.
 //
 // The authenticated Staff member.
 //
 // GET /me
 func (UnimplementedHandler) StaffMeGet(ctx context.Context) (r *StaffResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffMeReplaceAuthenticator implements StaffMe_replaceAuthenticator operation.
+//
+// Confirm both authenticators, replace the existing key and end all sessions.
+//
+// POST /me/authenticator
+func (UnimplementedHandler) StaffMeReplaceAuthenticator(ctx context.Context, req *StaffReplaceAuthenticatorInput) (r *StaffMeReplaceAuthenticatorNoContent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffMeStartAuthenticatorReplacement implements StaffMe_startAuthenticatorReplacement operation.
+//
+// Generate a replacement key. The existing authenticator stays active until confirmation.
+//
+// POST /me/authenticator/replacement
+func (UnimplementedHandler) StaffMeStartAuthenticatorReplacement(ctx context.Context) (r *StaffAuthenticatorReplacementHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -4,6 +4,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 )
 
@@ -24,6 +25,8 @@ import (
 // goverter:extend boolPtrIn
 // goverter:extend titlePtrIn
 type Inputs interface {
+	ChangePassword(source *staffapi.StaffChangePasswordInput) staffmembers.ChangePasswordInput
+	ReplaceAuthenticator(source *staffapi.StaffReplaceAuthenticatorInput) staffmembers.ReplaceAuthenticatorInput
 	AuditEntries(source staffapi.StaffInstanceListAuditEntriesParams) instanceauditentries.EntriesInput
 	SignupItemCreate(source *staffapi.StaffSignupItemInput) signupitems.Input
 	// The item is the path's, which the handler sets.

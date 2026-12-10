@@ -97,12 +97,30 @@ type Handler interface {
 	//
 	// PUT /instance/telemetry
 	StaffInstanceSetTelemetry(ctx context.Context, req *StaffInstanceTelemetryInput) (*StaffInstanceState, error)
+	// StaffMeChangePassword implements StaffMe_changePassword operation.
+	//
+	// Change the current Staff member's password and end all their sessions.
+	//
+	// POST /me/password
+	StaffMeChangePassword(ctx context.Context, req *StaffChangePasswordInput) (*StaffMeChangePasswordNoContent, error)
 	// StaffMeGet implements StaffMe_get operation.
 	//
 	// The authenticated Staff member.
 	//
 	// GET /me
 	StaffMeGet(ctx context.Context) (*StaffResource, error)
+	// StaffMeReplaceAuthenticator implements StaffMe_replaceAuthenticator operation.
+	//
+	// Confirm both authenticators, replace the existing key and end all sessions.
+	//
+	// POST /me/authenticator
+	StaffMeReplaceAuthenticator(ctx context.Context, req *StaffReplaceAuthenticatorInput) (*StaffMeReplaceAuthenticatorNoContent, error)
+	// StaffMeStartAuthenticatorReplacement implements StaffMe_startAuthenticatorReplacement operation.
+	//
+	// Generate a replacement key. The existing authenticator stays active until confirmation.
+	//
+	// POST /me/authenticator/replacement
+	StaffMeStartAuthenticatorReplacement(ctx context.Context) (*StaffAuthenticatorReplacementHeaders, error)
 	// StaffSignupItemsCreate implements StaffSignupItems_create operation.
 	//
 	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a

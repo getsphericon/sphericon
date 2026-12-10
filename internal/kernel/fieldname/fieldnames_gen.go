@@ -177,6 +177,7 @@ const (
 	Message                            = "message"
 	Monday                             = "monday"
 	Name                               = "name"
+	NewCode                            = "newCode"
 	NewEmail                           = "newEmail"
 	NewPassword                        = "newPassword"
 	Not                                = "not"

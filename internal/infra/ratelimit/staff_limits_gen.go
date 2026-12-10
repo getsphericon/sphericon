@@ -7,6 +7,9 @@ import "github.com/getsphericon/sphericon/internal/kernel/paths"
 // staffLimits are the operations of /staff the contract marks `@rateLimited`: the ServeMux
 // pattern of each, under its surface's prefix, and the policy it is limited under.
 var staffLimits = map[string]RouteLimit{
-	"POST " + paths.Staff + "/auth/login":         RouteLimitLogin,
-	"POST " + paths.Staff + "/auth/second-factor": RouteLimitLogin,
+	"POST " + paths.Staff + "/auth/login":                   RouteLimitLogin,
+	"POST " + paths.Staff + "/auth/second-factor":           RouteLimitLogin,
+	"POST " + paths.Staff + "/me/authenticator":             RouteLimitLogin,
+	"POST " + paths.Staff + "/me/authenticator/replacement": RouteLimitLogin,
+	"POST " + paths.Staff + "/me/password":                  RouteLimitLogin,
 }

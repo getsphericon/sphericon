@@ -57,6 +57,8 @@ const (
 	// own purpose, and a signer on the Staff member secret, keep it from ever verifying
 	// as a User's challenge: Staff member and User ids share no space.
 	PurposeStaffLoginChallenge Purpose = "staff_login_challenge"
+	// PurposeStaffAuthenticatorReplacement binds a pending key to a Staff member's session epoch.
+	PurposeStaffAuthenticatorReplacement Purpose = "staff_authenticator_replacement"
 	// PurposePendingSignup is the signed reference of a Sign-in provider's sign-up held for the
 	// Sign-up items (ADR 0062). Its id is the pending sign-up's, not a User's, and it is keyed to
 	// the provider's subject: once the pending sign-up is gone the reference names nothing.

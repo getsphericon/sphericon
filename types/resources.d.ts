@@ -1215,6 +1215,22 @@ export default interface Resources {
       }
     },
     "console": {
+      "account": {
+        "authenticator": "Two-step verification",
+        "authenticatorActive": "Authenticator app active",
+        "authenticatorChanged": "Authenticator replaced. Sign in with your new app.",
+        "authenticatorError": "Could not replace the authenticator",
+        "currentCode": "Current authenticator code",
+        "freshCode": "If you just signed in, wait for the next code.",
+        "newCode": "New authenticator code",
+        "passwordChanged": "Password changed. Sign in with your new password.",
+        "replaceAuthenticator": "Replace authenticator",
+        "replacementDescription": "Your current app stays active until you confirm the replacement. Keep it open so you can enter a code from each app.",
+        "sessionNotice": "Saving signs you out on all devices.",
+        "startReplacement": "Generate setup key",
+        "startReplacementError": "Could not generate a setup key",
+        "title": "Account settings"
+      },
       "home": {
         "title": "Staff console"
       },

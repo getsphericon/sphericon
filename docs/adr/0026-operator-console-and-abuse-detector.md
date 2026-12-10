@@ -44,7 +44,10 @@ The Staff member, its console and the detector ship under a single license featu
   correct password or code, a started session resets the counter (the password step does not),
   and the per-IP login cap covers both `/staff` login steps. `sphericon staff reset-totp
   <email>` clears the TOTP and ends the Staff member's sessions; the Staff member re-enrols at next
-  login. No endpoint resets a second factor.
+  login. Signed-in Staff members can change their own password or replace their authenticator in
+  their account settings. Both changes require the current password and a fresh code. A replacement
+  also requires a code from the new authenticator before it replaces the current key. Both changes
+  end every session for that Staff member.
 - A fourth API surface, `/staff/*`: its own TypeSpec spec, ogen server and handler package.
   The console is a lazily loaded route subtree in the same SPA; without the license the surface
   answers 404.

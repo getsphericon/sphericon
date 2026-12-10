@@ -5,7 +5,6 @@ import {
   Group,
   Loader,
   Paper,
-  QRCode,
   Stack,
   Text,
   ThemeIcon,
@@ -18,7 +17,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
-import { CopyField } from '../components/CopyField.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { submitForm } from '../forms/submitForm.ts'
@@ -35,6 +33,7 @@ import type {
 import { useApiErrorMessage } from '../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../hooks/useNotify.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
+import { AuthenticatorSetup } from './AuthenticatorSetup.tsx'
 
 // What the password step granted: a code to enter, plus the secret to add to an
 // authenticator app when the Staff member has no TOTP yet (first login).
@@ -161,10 +160,7 @@ export function ConsoleLoginPage() {
 
             {enrolment && (
               <Stack gap="md">
-                <Group justify="center">
-                  <QRCode value={enrolment.uri} aria-label={t(($) => $.console.login.qrAlt)} />
-                </Group>
-                <CopyField label={t(($) => $.console.login.secretLabel)} value={enrolment.secret} />
+                <AuthenticatorSetup enrolment={enrolment} />
                 <Divider />
               </Stack>
             )}

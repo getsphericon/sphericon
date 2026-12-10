@@ -5,8 +5,8 @@ import * as z from 'zod';
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { StaffAuthLoginData, StaffAuthLoginErrors, StaffAuthLoginResponses, StaffAuthLogoutData, StaffAuthLogoutErrors, StaffAuthLogoutResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorErrors, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeErrors, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationData, StaffInstanceClearActivityDestinationErrors, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapErrors, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetStateData, StaffInstanceGetStateErrors, StaffInstanceGetStateResponses, StaffInstanceListActivityWorkspacesData, StaffInstanceListActivityWorkspacesErrors, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesErrors, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportErrors, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationErrors, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapErrors, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryErrors, StaffInstanceSetTelemetryResponses, StaffMeGetData, StaffMeGetErrors, StaffMeGetResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateErrors, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteData, StaffSignupItemsDeleteErrors, StaffSignupItemsDeleteResponses, StaffSignupItemsGetData, StaffSignupItemsGetErrors, StaffSignupItemsGetResponses, StaffSignupItemsListData, StaffSignupItemsListErrors, StaffSignupItemsListResponses, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsErrors, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishErrors, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderErrors, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftErrors, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateErrors, StaffSignupItemsUpdateResponses } from './types.gen.ts';
-import { zStaffAuthLoginBody, zStaffAuthSecondFactorBody, zStaffInstanceListActivityWorkspacesQuery, zStaffInstanceListAuditEntriesQuery, zStaffInstanceSetActivityDestinationBody, zStaffInstanceSetDefaultSendCapBody, zStaffInstanceSetTelemetryBody, zStaffSignupItemsCreateBody, zStaffSignupItemsDeletePath, zStaffSignupItemsGetPath, zStaffSignupItemsListVersionsPath, zStaffSignupItemsPublishBody, zStaffSignupItemsPublishPath, zStaffSignupItemsReorderBody, zStaffSignupItemsSaveDraftBody, zStaffSignupItemsSaveDraftPath, zStaffSignupItemsUpdateBody, zStaffSignupItemsUpdatePath } from './zod.gen.ts';
+import type { StaffAuthLoginData, StaffAuthLoginErrors, StaffAuthLoginResponses, StaffAuthLogoutData, StaffAuthLogoutErrors, StaffAuthLogoutResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorErrors, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeErrors, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationData, StaffInstanceClearActivityDestinationErrors, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapErrors, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetStateData, StaffInstanceGetStateErrors, StaffInstanceGetStateResponses, StaffInstanceListActivityWorkspacesData, StaffInstanceListActivityWorkspacesErrors, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesErrors, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportErrors, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationErrors, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapErrors, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryErrors, StaffInstanceSetTelemetryResponses, StaffMeChangePasswordData, StaffMeChangePasswordErrors, StaffMeChangePasswordResponses, StaffMeGetData, StaffMeGetErrors, StaffMeGetResponses, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorErrors, StaffMeReplaceAuthenticatorResponses, StaffMeStartAuthenticatorReplacementData, StaffMeStartAuthenticatorReplacementErrors, StaffMeStartAuthenticatorReplacementResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateErrors, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteData, StaffSignupItemsDeleteErrors, StaffSignupItemsDeleteResponses, StaffSignupItemsGetData, StaffSignupItemsGetErrors, StaffSignupItemsGetResponses, StaffSignupItemsListData, StaffSignupItemsListErrors, StaffSignupItemsListResponses, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsErrors, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishErrors, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderErrors, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftErrors, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateErrors, StaffSignupItemsUpdateResponses } from './types.gen.ts';
+import { zStaffAuthLoginBody, zStaffAuthSecondFactorBody, zStaffInstanceListActivityWorkspacesQuery, zStaffInstanceListAuditEntriesQuery, zStaffInstanceSetActivityDestinationBody, zStaffInstanceSetDefaultSendCapBody, zStaffInstanceSetTelemetryBody, zStaffMeChangePasswordBody, zStaffMeReplaceAuthenticatorBody, zStaffSignupItemsCreateBody, zStaffSignupItemsDeletePath, zStaffSignupItemsGetPath, zStaffSignupItemsListVersionsPath, zStaffSignupItemsPublishBody, zStaffSignupItemsPublishPath, zStaffSignupItemsReorderBody, zStaffSignupItemsSaveDraftBody, zStaffSignupItemsSaveDraftPath, zStaffSignupItemsUpdateBody, zStaffSignupItemsUpdatePath } from './zod.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -295,6 +295,68 @@ export const staffMeGet = <ThrowOnError extends boolean = false>(options?: Optio
     }],
   url: '/me',
   ...options
+});
+
+/**
+ * Confirm both authenticators, replace the existing key and end all sessions.
+ */
+export const staffMeReplaceAuthenticator = <ThrowOnError extends boolean = false>(options: Options<StaffMeReplaceAuthenticatorData, ThrowOnError>): RequestResult<StaffMeReplaceAuthenticatorResponses, StaffMeReplaceAuthenticatorErrors, ThrowOnError> => (options.client ?? client).post<StaffMeReplaceAuthenticatorResponses, StaffMeReplaceAuthenticatorErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zStaffMeReplaceAuthenticatorBody,
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/me/authenticator',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Generate a replacement key. The existing authenticator stays active until confirmation.
+ */
+export const staffMeStartAuthenticatorReplacement = <ThrowOnError extends boolean = false>(options?: Options<StaffMeStartAuthenticatorReplacementData, ThrowOnError>): RequestResult<StaffMeStartAuthenticatorReplacementResponses, StaffMeStartAuthenticatorReplacementErrors, ThrowOnError> => (options?.client ?? client).post<StaffMeStartAuthenticatorReplacementResponses, StaffMeStartAuthenticatorReplacementErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/me/authenticator/replacement',
+  ...options
+});
+
+/**
+ * Change the current Staff member's password and end all their sessions.
+ */
+export const staffMeChangePassword = <ThrowOnError extends boolean = false>(options: Options<StaffMeChangePasswordData, ThrowOnError>): RequestResult<StaffMeChangePasswordResponses, StaffMeChangePasswordErrors, ThrowOnError> => (options.client ?? client).post<StaffMeChangePasswordResponses, StaffMeChangePasswordErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zStaffMeChangePasswordBody,
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/me/password',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
 });
 
 /**

@@ -4,8 +4,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.ts';
-import { type Options, staffAuthLogin, staffAuthLogout, staffAuthSecondFactor, staffInstanceAcknowledgeNotice, staffInstanceClearActivityDestination, staffInstanceClearDefaultSendCap, staffInstanceGetState, staffInstanceListActivityWorkspaces, staffInstanceListAuditEntries, staffInstancePreviewTelemetryReport, staffInstanceSetActivityDestination, staffInstanceSetDefaultSendCap, staffInstanceSetTelemetry, staffMeGet, staffSignupItemsCreate, staffSignupItemsDelete, staffSignupItemsGet, staffSignupItemsList, staffSignupItemsListVersions, staffSignupItemsPublish, staffSignupItemsReorder, staffSignupItemsSaveDraft, staffSignupItemsUpdate } from '../sdk.gen.ts';
-import type { StaffAuthLoginData, StaffAuthLoginError, StaffAuthLoginResponse, StaffAuthLogoutData, StaffAuthLogoutError, StaffAuthLogoutResponse, StaffAuthSecondFactorData, StaffAuthSecondFactorError, StaffAuthSecondFactorResponse, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeError, StaffInstanceAcknowledgeNoticeResponse, StaffInstanceClearActivityDestinationData, StaffInstanceClearActivityDestinationError, StaffInstanceClearActivityDestinationResponse, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapError, StaffInstanceClearDefaultSendCapResponse, StaffInstanceGetStateData, StaffInstanceGetStateError, StaffInstanceGetStateResponse, StaffInstanceListActivityWorkspacesData, StaffInstanceListActivityWorkspacesError, StaffInstanceListActivityWorkspacesResponse, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesError, StaffInstanceListAuditEntriesResponse, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportError, StaffInstancePreviewTelemetryReportResponse, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationError, StaffInstanceSetActivityDestinationResponse, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapError, StaffInstanceSetDefaultSendCapResponse, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryError, StaffInstanceSetTelemetryResponse, StaffMeGetData, StaffMeGetError, StaffMeGetResponse, StaffSignupItemsCreateData, StaffSignupItemsCreateError, StaffSignupItemsCreateResponse, StaffSignupItemsDeleteData, StaffSignupItemsDeleteError, StaffSignupItemsDeleteResponse, StaffSignupItemsGetData, StaffSignupItemsGetError, StaffSignupItemsGetResponse, StaffSignupItemsListData, StaffSignupItemsListError, StaffSignupItemsListResponse, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsError, StaffSignupItemsListVersionsResponse, StaffSignupItemsPublishData, StaffSignupItemsPublishError, StaffSignupItemsPublishResponse, StaffSignupItemsReorderData, StaffSignupItemsReorderError, StaffSignupItemsReorderResponse, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftError, StaffSignupItemsSaveDraftResponse, StaffSignupItemsUpdateData, StaffSignupItemsUpdateError, StaffSignupItemsUpdateResponse } from '../types.gen.ts';
+import { type Options, staffAuthLogin, staffAuthLogout, staffAuthSecondFactor, staffInstanceAcknowledgeNotice, staffInstanceClearActivityDestination, staffInstanceClearDefaultSendCap, staffInstanceGetState, staffInstanceListActivityWorkspaces, staffInstanceListAuditEntries, staffInstancePreviewTelemetryReport, staffInstanceSetActivityDestination, staffInstanceSetDefaultSendCap, staffInstanceSetTelemetry, staffMeChangePassword, staffMeGet, staffMeReplaceAuthenticator, staffMeStartAuthenticatorReplacement, staffSignupItemsCreate, staffSignupItemsDelete, staffSignupItemsGet, staffSignupItemsList, staffSignupItemsListVersions, staffSignupItemsPublish, staffSignupItemsReorder, staffSignupItemsSaveDraft, staffSignupItemsUpdate } from '../sdk.gen.ts';
+import type { StaffAuthLoginData, StaffAuthLoginError, StaffAuthLoginResponse, StaffAuthLogoutData, StaffAuthLogoutError, StaffAuthLogoutResponse, StaffAuthSecondFactorData, StaffAuthSecondFactorError, StaffAuthSecondFactorResponse, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeError, StaffInstanceAcknowledgeNoticeResponse, StaffInstanceClearActivityDestinationData, StaffInstanceClearActivityDestinationError, StaffInstanceClearActivityDestinationResponse, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapError, StaffInstanceClearDefaultSendCapResponse, StaffInstanceGetStateData, StaffInstanceGetStateError, StaffInstanceGetStateResponse, StaffInstanceListActivityWorkspacesData, StaffInstanceListActivityWorkspacesError, StaffInstanceListActivityWorkspacesResponse, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesError, StaffInstanceListAuditEntriesResponse, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportError, StaffInstancePreviewTelemetryReportResponse, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationError, StaffInstanceSetActivityDestinationResponse, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapError, StaffInstanceSetDefaultSendCapResponse, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryError, StaffInstanceSetTelemetryResponse, StaffMeChangePasswordData, StaffMeChangePasswordError, StaffMeChangePasswordResponse, StaffMeGetData, StaffMeGetError, StaffMeGetResponse, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorError, StaffMeReplaceAuthenticatorResponse, StaffMeStartAuthenticatorReplacementData, StaffMeStartAuthenticatorReplacementError, StaffMeStartAuthenticatorReplacementResponse, StaffSignupItemsCreateData, StaffSignupItemsCreateError, StaffSignupItemsCreateResponse, StaffSignupItemsDeleteData, StaffSignupItemsDeleteError, StaffSignupItemsDeleteResponse, StaffSignupItemsGetData, StaffSignupItemsGetError, StaffSignupItemsGetResponse, StaffSignupItemsListData, StaffSignupItemsListError, StaffSignupItemsListResponse, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsError, StaffSignupItemsListVersionsResponse, StaffSignupItemsPublishData, StaffSignupItemsPublishError, StaffSignupItemsPublishResponse, StaffSignupItemsReorderData, StaffSignupItemsReorderError, StaffSignupItemsReorderResponse, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftError, StaffSignupItemsSaveDraftResponse, StaffSignupItemsUpdateData, StaffSignupItemsUpdateError, StaffSignupItemsUpdateResponse } from '../types.gen.ts';
 
 export type MutationKey<TOptions extends Partial<Options>> = [
   Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -411,6 +411,66 @@ export const staffMeGetOptions = (options?: Options<StaffMeGetData>) => queryOpt
   },
   queryKey: staffMeGetQueryKey(options)
 });
+
+export const staffMeReplaceAuthenticatorMutationKey = (options?: Partial<Options<StaffMeReplaceAuthenticatorData>>) => createMutationKey('staffMeReplaceAuthenticator', options, ['StaffMember']);
+
+/**
+ * Confirm both authenticators, replace the existing key and end all sessions.
+ */
+export const staffMeReplaceAuthenticatorMutation = (options?: Partial<Options<StaffMeReplaceAuthenticatorData>>): UseMutationOptions<StaffMeReplaceAuthenticatorResponse, StaffMeReplaceAuthenticatorError, Options<StaffMeReplaceAuthenticatorData>> => {
+  const mutationOptions: UseMutationOptions<StaffMeReplaceAuthenticatorResponse, StaffMeReplaceAuthenticatorError, Options<StaffMeReplaceAuthenticatorData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffMeReplaceAuthenticator({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffMeReplaceAuthenticatorMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffMeStartAuthenticatorReplacementMutationKey = (options?: Partial<Options<StaffMeStartAuthenticatorReplacementData>>) => createMutationKey('staffMeStartAuthenticatorReplacement', options, ['StaffMember']);
+
+/**
+ * Generate a replacement key. The existing authenticator stays active until confirmation.
+ */
+export const staffMeStartAuthenticatorReplacementMutation = (options?: Partial<Options<StaffMeStartAuthenticatorReplacementData>>): UseMutationOptions<StaffMeStartAuthenticatorReplacementResponse, StaffMeStartAuthenticatorReplacementError, Options<StaffMeStartAuthenticatorReplacementData>> => {
+  const mutationOptions: UseMutationOptions<StaffMeStartAuthenticatorReplacementResponse, StaffMeStartAuthenticatorReplacementError, Options<StaffMeStartAuthenticatorReplacementData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffMeStartAuthenticatorReplacement({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffMeStartAuthenticatorReplacementMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffMeChangePasswordMutationKey = (options?: Partial<Options<StaffMeChangePasswordData>>) => createMutationKey('staffMeChangePassword', options, ['StaffMember']);
+
+/**
+ * Change the current Staff member's password and end all their sessions.
+ */
+export const staffMeChangePasswordMutation = (options?: Partial<Options<StaffMeChangePasswordData>>): UseMutationOptions<StaffMeChangePasswordResponse, StaffMeChangePasswordError, Options<StaffMeChangePasswordData>> => {
+  const mutationOptions: UseMutationOptions<StaffMeChangePasswordResponse, StaffMeChangePasswordError, Options<StaffMeChangePasswordData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffMeChangePassword({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffMeChangePasswordMutationKey(options)
+  };
+  return mutationOptions;
+};
 
 export const staffSignupItemsListQueryKey = (options?: Options<StaffSignupItemsListData>) => createQueryKey('staffSignupItemsList', options, false, ['StaffMember Signup Items']);
 

@@ -277,6 +277,23 @@ export type StaffActivityWorkspaceList = {
   items: Array<StaffActivityWorkspace>;
 };
 
+export type StaffAuthenticatorReplacement = {
+  /**
+   * A short-lived challenge for this Staff member and this replacement key
+   */
+  challenge: string;
+  enrolment: StaffEnrolment;
+};
+
+export type StaffChangePasswordInput = {
+  currentPassword: string;
+  newPassword: string;
+  /**
+   * A fresh code from the current authenticator app
+   */
+  code: string;
+};
+
 /**
  * The default Send cap (ADR 0067): copied onto every Workspace created from now on. Changing it
  * leaves the Send caps of existing Workspaces as they are.
@@ -519,6 +536,19 @@ export type StaffLoginResult = {
    * Present when the outcome is `enrolment`
    */
   enrolment?: StaffEnrolment;
+};
+
+export type StaffReplaceAuthenticatorInput = {
+  challenge: string;
+  currentPassword: string;
+  /**
+   * A fresh code from the current authenticator app
+   */
+  code: string;
+  /**
+   * A code from the replacement authenticator app
+   */
+  newCode: string;
 };
 
 /**
@@ -1124,6 +1154,96 @@ export type StaffMeGetResponses = {
 };
 
 export type StaffMeGetResponse = StaffMeGetResponses[keyof StaffMeGetResponses];
+
+export type StaffMeReplaceAuthenticatorData = {
+  body: StaffReplaceAuthenticatorInput;
+  path?: never;
+  query?: never;
+  url: '/me/authenticator';
+};
+
+export type StaffMeReplaceAuthenticatorErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffMeReplaceAuthenticatorError = StaffMeReplaceAuthenticatorErrors[keyof StaffMeReplaceAuthenticatorErrors];
+
+export type StaffMeReplaceAuthenticatorResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type StaffMeReplaceAuthenticatorResponse = StaffMeReplaceAuthenticatorResponses[keyof StaffMeReplaceAuthenticatorResponses];
+
+export type StaffMeStartAuthenticatorReplacementData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/me/authenticator/replacement';
+};
+
+export type StaffMeStartAuthenticatorReplacementErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffMeStartAuthenticatorReplacementError = StaffMeStartAuthenticatorReplacementErrors[keyof StaffMeStartAuthenticatorReplacementErrors];
+
+export type StaffMeStartAuthenticatorReplacementResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffAuthenticatorReplacement;
+};
+
+export type StaffMeStartAuthenticatorReplacementResponse = StaffMeStartAuthenticatorReplacementResponses[keyof StaffMeStartAuthenticatorReplacementResponses];
+
+export type StaffMeChangePasswordData = {
+  body: StaffChangePasswordInput;
+  path?: never;
+  query?: never;
+  url: '/me/password';
+};
+
+export type StaffMeChangePasswordErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffMeChangePasswordError = StaffMeChangePasswordErrors[keyof StaffMeChangePasswordErrors];
+
+export type StaffMeChangePasswordResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type StaffMeChangePasswordResponse = StaffMeChangePasswordResponses[keyof StaffMeChangePasswordResponses];
 
 export type StaffSignupItemsListData = {
   body?: never;

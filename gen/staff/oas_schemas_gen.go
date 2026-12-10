@@ -1707,6 +1707,97 @@ func (s *StaffAuthLogoutNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
+// Ref: #/components/schemas/StaffAuthenticatorReplacement
+type StaffAuthenticatorReplacement struct {
+	// A short-lived challenge for this Staff member and this replacement key.
+	Challenge string         `json:"challenge"`
+	Enrolment StaffEnrolment `json:"enrolment"`
+}
+
+// GetChallenge returns the value of Challenge.
+func (s *StaffAuthenticatorReplacement) GetChallenge() string {
+	return s.Challenge
+}
+
+// GetEnrolment returns the value of Enrolment.
+func (s *StaffAuthenticatorReplacement) GetEnrolment() StaffEnrolment {
+	return s.Enrolment
+}
+
+// SetChallenge sets the value of Challenge.
+func (s *StaffAuthenticatorReplacement) SetChallenge(val string) {
+	s.Challenge = val
+}
+
+// SetEnrolment sets the value of Enrolment.
+func (s *StaffAuthenticatorReplacement) SetEnrolment(val StaffEnrolment) {
+	s.Enrolment = val
+}
+
+// StaffAuthenticatorReplacementHeaders wraps StaffAuthenticatorReplacement with response headers.
+type StaffAuthenticatorReplacementHeaders struct {
+	CacheControl string
+	Response     StaffAuthenticatorReplacement
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *StaffAuthenticatorReplacementHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetResponse returns the value of Response.
+func (s *StaffAuthenticatorReplacementHeaders) GetResponse() StaffAuthenticatorReplacement {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *StaffAuthenticatorReplacementHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetResponse sets the value of Response.
+func (s *StaffAuthenticatorReplacementHeaders) SetResponse(val StaffAuthenticatorReplacement) {
+	s.Response = val
+}
+
+// Ref: #/components/schemas/StaffChangePasswordInput
+type StaffChangePasswordInput struct {
+	CurrentPassword string `json:"currentPassword"`
+	NewPassword     string `json:"newPassword"`
+	// A fresh code from the current authenticator app.
+	Code string `json:"code"`
+}
+
+// GetCurrentPassword returns the value of CurrentPassword.
+func (s *StaffChangePasswordInput) GetCurrentPassword() string {
+	return s.CurrentPassword
+}
+
+// GetNewPassword returns the value of NewPassword.
+func (s *StaffChangePasswordInput) GetNewPassword() string {
+	return s.NewPassword
+}
+
+// GetCode returns the value of Code.
+func (s *StaffChangePasswordInput) GetCode() string {
+	return s.Code
+}
+
+// SetCurrentPassword sets the value of CurrentPassword.
+func (s *StaffChangePasswordInput) SetCurrentPassword(val string) {
+	s.CurrentPassword = val
+}
+
+// SetNewPassword sets the value of NewPassword.
+func (s *StaffChangePasswordInput) SetNewPassword(val string) {
+	s.NewPassword = val
+}
+
+// SetCode sets the value of Code.
+func (s *StaffChangePasswordInput) SetCode(val string) {
+	s.Code = val
+}
+
 // The default Send cap (ADR 0067): copied onto every Workspace created from now on. Changing it leaves
 // the Send caps of existing Workspaces as they are.
 // Ref: #/components/schemas/StaffDefaultSendCap
@@ -2309,6 +2400,86 @@ func (s *StaffLoginResult) SetChallengeLifetimeSeconds(val int32) {
 // SetEnrolment sets the value of Enrolment.
 func (s *StaffLoginResult) SetEnrolment(val OptStaffEnrolment) {
 	s.Enrolment = val
+}
+
+// StaffMeChangePasswordNoContent is response for StaffMeChangePassword operation.
+type StaffMeChangePasswordNoContent struct {
+	SetCookie string
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *StaffMeChangePasswordNoContent) GetSetCookie() string {
+	return s.SetCookie
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *StaffMeChangePasswordNoContent) SetSetCookie(val string) {
+	s.SetCookie = val
+}
+
+// StaffMeReplaceAuthenticatorNoContent is response for StaffMeReplaceAuthenticator operation.
+type StaffMeReplaceAuthenticatorNoContent struct {
+	SetCookie string
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *StaffMeReplaceAuthenticatorNoContent) GetSetCookie() string {
+	return s.SetCookie
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *StaffMeReplaceAuthenticatorNoContent) SetSetCookie(val string) {
+	s.SetCookie = val
+}
+
+// Ref: #/components/schemas/StaffReplaceAuthenticatorInput
+type StaffReplaceAuthenticatorInput struct {
+	Challenge       string `json:"challenge"`
+	CurrentPassword string `json:"currentPassword"`
+	// A fresh code from the current authenticator app.
+	Code string `json:"code"`
+	// A code from the replacement authenticator app.
+	NewCode string `json:"newCode"`
+}
+
+// GetChallenge returns the value of Challenge.
+func (s *StaffReplaceAuthenticatorInput) GetChallenge() string {
+	return s.Challenge
+}
+
+// GetCurrentPassword returns the value of CurrentPassword.
+func (s *StaffReplaceAuthenticatorInput) GetCurrentPassword() string {
+	return s.CurrentPassword
+}
+
+// GetCode returns the value of Code.
+func (s *StaffReplaceAuthenticatorInput) GetCode() string {
+	return s.Code
+}
+
+// GetNewCode returns the value of NewCode.
+func (s *StaffReplaceAuthenticatorInput) GetNewCode() string {
+	return s.NewCode
+}
+
+// SetChallenge sets the value of Challenge.
+func (s *StaffReplaceAuthenticatorInput) SetChallenge(val string) {
+	s.Challenge = val
+}
+
+// SetCurrentPassword sets the value of CurrentPassword.
+func (s *StaffReplaceAuthenticatorInput) SetCurrentPassword(val string) {
+	s.CurrentPassword = val
+}
+
+// SetCode sets the value of Code.
+func (s *StaffReplaceAuthenticatorInput) SetCode(val string) {
+	s.Code = val
+}
+
+// SetNewCode sets the value of NewCode.
+func (s *StaffReplaceAuthenticatorInput) SetNewCode(val string) {
+	s.NewCode = val
 }
 
 // The authenticated platform Staff member (shown to customers only as "Sphericon staff").

@@ -8,6 +8,7 @@ import (
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
 	staff "github.com/getsphericon/sphericon/gen/staff"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	instanceauditentries "github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 )
 
@@ -19,6 +20,25 @@ func (c *InputsImpl) AuditEntries(source staff.StaffInstanceListAuditEntriesPara
 	instanceauditentriesEntriesInput.Limit = limitIn(source.Limit)
 	instanceauditentriesEntriesInput.Action = stringIn(source.Action)
 	return instanceauditentriesEntriesInput
+}
+func (c *InputsImpl) ChangePassword(source *staff.StaffChangePasswordInput) staffmembers.ChangePasswordInput {
+	var staffmembersChangePasswordInput staffmembers.ChangePasswordInput
+	if source != nil {
+		staffmembersChangePasswordInput.CurrentPassword = (*source).CurrentPassword
+		staffmembersChangePasswordInput.NewPassword = (*source).NewPassword
+		staffmembersChangePasswordInput.Code = (*source).Code
+	}
+	return staffmembersChangePasswordInput
+}
+func (c *InputsImpl) ReplaceAuthenticator(source *staff.StaffReplaceAuthenticatorInput) staffmembers.ReplaceAuthenticatorInput {
+	var staffmembersReplaceAuthenticatorInput staffmembers.ReplaceAuthenticatorInput
+	if source != nil {
+		staffmembersReplaceAuthenticatorInput.Challenge = (*source).Challenge
+		staffmembersReplaceAuthenticatorInput.CurrentPassword = (*source).CurrentPassword
+		staffmembersReplaceAuthenticatorInput.Code = (*source).Code
+		staffmembersReplaceAuthenticatorInput.NewCode = (*source).NewCode
+	}
+	return staffmembersReplaceAuthenticatorInput
 }
 func (c *InputsImpl) SignupItemCreate(source *staff.StaffSignupItemInput) signupitems.Input {
 	var signupitemsInput signupitems.Input

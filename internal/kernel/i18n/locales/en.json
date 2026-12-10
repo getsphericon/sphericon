@@ -94,6 +94,8 @@
   "errors.email_domain_no_mail": "the domain of this email address does not accept mail",
   "errors.invalid_credentials": "invalid email or password",
   "errors.login_challenge_invalid": "the sign-in step expired, sign in again",
+  "errors.staff_credentials_changed": "Your Staff credentials or verification code changed. Use a fresh code and try again.",
+  "errors.staff_replacement_expired": "This setup key has expired. Close this dialog and start again.",
   "errors.oauth_grant_invalid": "invalid grant",
   "errors.oauth_scope_exceeds_grant": "the requested scope exceeds the original grant",
   "errors.workspace_not_found": "workspace not found",

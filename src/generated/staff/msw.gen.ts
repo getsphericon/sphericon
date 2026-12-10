@@ -3,7 +3,7 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ClientOptions, StaffAuthLoginData, StaffAuthLoginResponses, StaffAuthLogoutResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetStateResponses, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryResponses, StaffMeGetResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteResponses, StaffSignupItemsGetResponses, StaffSignupItemsListResponses, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateResponses } from './types.gen.ts';
+import type { ClientOptions, StaffAuthLoginData, StaffAuthLoginResponses, StaffAuthLogoutResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetStateResponses, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryResponses, StaffMeChangePasswordData, StaffMeChangePasswordResponses, StaffMeGetResponses, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorResponses, StaffMeStartAuthenticatorReplacementResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteResponses, StaffSignupItemsGetResponses, StaffSignupItemsListResponses, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateResponses } from './types.gen.ts';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
   baseUrl?: ClientOptions['baseUrl'];
@@ -388,6 +388,87 @@ export function handleStaffMeGet(response?: HandleStaffMeGetResponse | HttpRespo
   }, options);
 }
 
+export type HandleStaffMeReplaceAuthenticatorResponse = {
+  body: StaffMeReplaceAuthenticatorResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `POST /me/authenticator` operation.
+ */
+export function handleStaffMeReplaceAuthenticator(response?: HandleStaffMeReplaceAuthenticatorResponse | HttpResponseResolver<never, StaffMeReplaceAuthenticatorData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffMeReplaceAuthenticatorData['body']>(`${options?.baseUrl ?? '*'}/me/authenticator`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffMeStartAuthenticatorReplacementResponse = {
+  body: StaffMeStartAuthenticatorReplacementResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `POST /me/authenticator/replacement` operation.
+ */
+export function handleStaffMeStartAuthenticatorReplacement(response?: HandleStaffMeStartAuthenticatorReplacementResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, never>(`${options?.baseUrl ?? '*'}/me/authenticator/replacement`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffMeChangePasswordResponse = {
+  body: StaffMeChangePasswordResponses[204];
+  status?: 204;
+};
+
+/**
+ * Handler for the `POST /me/password` operation.
+ */
+export function handleStaffMeChangePassword(response?: HandleStaffMeChangePasswordResponse | HttpResponseResolver<never, StaffMeChangePasswordData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.post<never, StaffMeChangePasswordData['body']>(`${options?.baseUrl ?? '*'}/me/password`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return new HttpResponse(body, { status: response?.status ?? 204 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
 export type HandleStaffSignupItemsListResponse = {
   body: StaffSignupItemsListResponses[200];
   status?: 200;
@@ -713,6 +794,18 @@ export type MswHandlerFactories = {
    */
   staffMeGet: typeof handleStaffMeGet;
   /**
+   * Handler for the `POST /me/authenticator` operation.
+   */
+  staffMeReplaceAuthenticator: typeof handleStaffMeReplaceAuthenticator;
+  /**
+   * Handler for the `POST /me/authenticator/replacement` operation.
+   */
+  staffMeStartAuthenticatorReplacement: typeof handleStaffMeStartAuthenticatorReplacement;
+  /**
+   * Handler for the `POST /me/password` operation.
+   */
+  staffMeChangePassword: typeof handleStaffMeChangePassword;
+  /**
    * Handler for the `GET /signup-items` operation.
    */
   staffSignupItemsList: typeof handleStaffSignupItemsList;
@@ -779,6 +872,9 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     staffInstanceSetTelemetry: wrap(handleStaffInstanceSetTelemetry),
     staffInstancePreviewTelemetryReport: wrap(handleStaffInstancePreviewTelemetryReport),
     staffMeGet: wrap(handleStaffMeGet),
+    staffMeReplaceAuthenticator: wrap(handleStaffMeReplaceAuthenticator),
+    staffMeStartAuthenticatorReplacement: wrap(handleStaffMeStartAuthenticatorReplacement),
+    staffMeChangePassword: wrap(handleStaffMeChangePassword),
     staffSignupItemsList: wrap(handleStaffSignupItemsList),
     staffSignupItemsCreate: wrap(handleStaffSignupItemsCreate),
     staffSignupItemsReorder: wrap(handleStaffSignupItemsReorder),
@@ -801,6 +897,7 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     return [
       invoke(pick.staffInstanceAcknowledgeNotice, overrides.staffInstanceAcknowledgeNotice),
       invoke(pick.staffInstancePreviewTelemetryReport, overrides.staffInstancePreviewTelemetryReport),
+      invoke(pick.staffMeStartAuthenticatorReplacement, overrides.staffMeStartAuthenticatorReplacement),
       invoke(pick.staffSignupItemsSaveDraft, overrides.staffSignupItemsSaveDraft),
       invoke(pick.staffSignupItemsListVersions, overrides.staffSignupItemsListVersions),
       invoke(pick.staffSignupItemsPublish, overrides.staffSignupItemsPublish),
@@ -814,6 +911,8 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
       invoke(pick.staffInstanceClearDefaultSendCap, overrides.staffInstanceClearDefaultSendCap),
       invoke(pick.staffInstanceSetDefaultSendCap, overrides.staffInstanceSetDefaultSendCap),
       invoke(pick.staffInstanceSetTelemetry, overrides.staffInstanceSetTelemetry),
+      invoke(pick.staffMeReplaceAuthenticator, overrides.staffMeReplaceAuthenticator),
+      invoke(pick.staffMeChangePassword, overrides.staffMeChangePassword),
       invoke(pick.staffSignupItemsReorder, overrides.staffSignupItemsReorder),
       invoke(pick.staffSignupItemsDelete, overrides.staffSignupItemsDelete),
       invoke(pick.staffSignupItemsGet, overrides.staffSignupItemsGet),

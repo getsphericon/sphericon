@@ -438,8 +438,10 @@ var (
 	ErrorsSignupItemsStale                                = ID{key: "errors.signup_items_stale"}
 	ErrorsSignupSurveyNotDue                              = ID{key: "errors.signup_survey_not_due"}
 	ErrorsSignupSurveyResponseNotFound                    = ID{key: "errors.signup_survey_response_not_found"}
+	ErrorsStaffCredentialsChanged                         = ID{key: "errors.staff_credentials_changed"}
 	ErrorsStaffNotFound                                   = ID{key: "errors.staff_not_found"}
 	ErrorsStaffNotLicensed                                = ID{key: "errors.staff_not_licensed"}
+	ErrorsStaffReplacementExpired                         = ID{key: "errors.staff_replacement_expired"}
 	ErrorsStaffSignInOff                                  = ID{key: "errors.staff_sign_in_off"}
 	ErrorsSubjectIdExists                                 = ID{key: "errors.subject_id_exists"}
 	ErrorsSuppressionNotFound                             = ID{key: "errors.suppression_not_found"}

@@ -128,6 +128,34 @@ func (h *Handlers) StaffMeGet(ctx context.Context) (*staffapi.StaffResource, err
 	return &res, nil
 }
 
+func (h *Handlers) StaffMeChangePassword(ctx context.Context, req *staffapi.StaffChangePasswordInput) (*staffapi.StaffMeChangePasswordNoContent, error) {
+	if err := h.module.ChangePassword(ctx, auth.StaffMember(ctx), inputs.ChangePassword(req)); err != nil {
+		return nil, err
+	}
+	return &staffapi.StaffMeChangePasswordNoContent{SetCookie: h.sessions.Cleared().String()}, nil
+}
+
+func (h *Handlers) StaffMeStartAuthenticatorReplacement(ctx context.Context) (*staffapi.StaffAuthenticatorReplacementHeaders, error) {
+	key, challenge, err := h.module.StartAuthenticatorReplacement(auth.StaffMember(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return &staffapi.StaffAuthenticatorReplacementHeaders{
+		CacheControl: "no-store",
+		Response: staffapi.StaffAuthenticatorReplacement{
+			Challenge: challenge,
+			Enrolment: staffapi.StaffEnrolment{Secret: key.Secret, URI: key.URI},
+		},
+	}, nil
+}
+
+func (h *Handlers) StaffMeReplaceAuthenticator(ctx context.Context, req *staffapi.StaffReplaceAuthenticatorInput) (*staffapi.StaffMeReplaceAuthenticatorNoContent, error) {
+	if err := h.module.ReplaceAuthenticator(ctx, auth.StaffMember(ctx), inputs.ReplaceAuthenticator(req)); err != nil {
+		return nil, err
+	}
+	return &staffapi.StaffMeReplaceAuthenticatorNoContent{SetCookie: h.sessions.Cleared().String()}, nil
+}
+
 // SecurityHandler implements staffapi.SecurityHandler: the Staff member cookie.
 type SecurityHandler struct{ sessions *staffmembers.Sessions }
 

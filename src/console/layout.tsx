@@ -1,15 +1,23 @@
 import { Avatar, Group, Menu, NavLink, Stack, Text, UnstyledButton } from '@mantine/core'
-import { IconChevronDown, IconHome, IconLogout, IconStack2, IconServer } from '@tabler/icons-react'
+import {
+  IconChevronDown,
+  IconHome,
+  IconLogout,
+  IconSettings,
+  IconStack2,
+  IconServer,
+} from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouteContext } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { NavLinkLink } from '../components/RouterLink.tsx'
+import { MenuItemLink, NavLinkLink } from '../components/RouterLink.tsx'
 import { STAFF_JOBS_URL } from '../generated/serverPages.ts'
 import { staffAuthLogoutMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { DashboardShell } from '../layouts/DashboardShell.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
+import { Route as consoleAccountRoute } from '../routes/console/_authed/account.tsx'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
 import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx'
@@ -56,7 +64,6 @@ function ConsoleNavbar() {
   )
 }
 
-// The header menu: who is signed in, and logout (clears the Staff member cookie).
 function StaffMenu() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -87,6 +94,9 @@ function StaffMenu() {
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
+        <MenuItemLink to={consoleAccountRoute.to} leftSection={<IconSettings size={16} />}>
+          {t(($) => $.console.account.title)}
+        </MenuItemLink>
         <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => logoutMutation.mutate({})}>
           {t(($) => $.console.menu.logout)}
         </Menu.Item>
