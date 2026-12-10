@@ -37,7 +37,7 @@ import {
   staffSignupItemsSaveDraftMutation,
   staffSignupItemsUpdateMutation,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
-import { SignupItemKind } from '../generated/staff/types.gen.ts'
+import { SignupItemKind, StaffPermission } from '../generated/staff/types.gen.ts'
 import type { StaffSignupItemResource } from '../generated/staff/types.gen.ts'
 import { zSignupItemTitle, zStaffLegalDocumentPublishInput } from '../generated/staff/zod.gen.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
@@ -47,6 +47,7 @@ import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign
 import { Route as legalDocumentRoute } from '../routes/legal.$key.tsx'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import { formatDateTime } from './format.ts'
+import { useStaffAccess } from './useStaffAccess.ts'
 
 // The update of the title alone: the update leaves out what it does not change.
 const titleSchema = z.object({ title: zSignupItemTitle })
@@ -332,6 +333,7 @@ function ConsoleSignupItem() {
   const { itemId } = consoleSignupItemRoute.useParams()
   const item = useSuspenseQuery(staffSignupItemsGetOptions({ path: { id: itemId } })).data
   const deleted = item.discardedAt !== undefined
+  const canEdit = useStaffAccess()(StaffPermission.SIGNUP_ITEMS_WRITE) && !deleted
   // An item is said by its own kind ("Notice"), as a Broadcast is by its Channel.
   const kind = pageKind(
     resourceIcons.signupItem,
@@ -341,7 +343,7 @@ function ConsoleSignupItem() {
   return (
     <Stack>
       <PageHeader title={item.title} kind={kind}>
-        {deleted ? null : (
+        {canEdit && (
           <ResourceActionsMenu label={t(($) => $.console.signupItem.actions)}>
             <DeleteItem item={item} />
           </ResourceActionsMenu>
@@ -366,8 +368,8 @@ function ConsoleSignupItem() {
           })}
         </Alert>
       ) : null}
-      {deleted ? null : <TitleForm item={item} />}
-      {!deleted && item.kind === SignupItemKind.OPTIONAL_CONSENT ? (
+      {canEdit && <TitleForm item={item} />}
+      {canEdit && item.kind === SignupItemKind.OPTIONAL_CONSENT ? (
         <MailingsSwitch item={item} />
       ) : null}
       <Card withBorder>
@@ -393,7 +395,7 @@ function ConsoleSignupItem() {
         <Card withBorder>
           <Stack>
             <Title order={4}>{t(($) => $.console.signupItem.draftTitle)}</Title>
-            <DraftEditor item={item} />
+            {canEdit ? <DraftEditor item={item} /> : <LegalMarkdown markdown={item.draft} />}
           </Stack>
         </Card>
       )}

@@ -9,6 +9,7 @@ import {
 } from './generated/site/msw.gen.ts'
 import { zIntegrationChannel } from './generated/site/zod.gen.ts'
 import { handleStaffMeGet } from './generated/staff/msw.gen.ts'
+import { StaffPermission } from './generated/staff/types.gen.ts'
 import { handleStaffWorkspacesList } from './generated/staffee/msw.gen.ts'
 import { createAppRouter } from './router.ts'
 import { Route as consoleWorkspacesRoute } from './routes/console/_authed/_enterprise/workspaces.index.tsx'
@@ -127,7 +128,10 @@ test('the console leads to the login on an Instance without the Staff sign-in, w
   expect(router.state.location.pathname).toBe(consoleLoginRoute.fullPath)
 })
 
-const signedInStaff = () => handleStaffMeGet({ body: { id: testId(1), email: 'ops@example.com' } })
+const signedInStaff = () =>
+  handleStaffMeGet({
+    body: { id: testId(1), email: 'ops@example.com', permissions: Object.values(StaffPermission) },
+  })
 
 test('the console opens for a signed-in staff member without the license', async () => {
   const router = newRouter()
@@ -165,6 +169,22 @@ test('the console opens an Enterprise section the server serves', async () => {
   await router.navigate({ to: consoleWorkspacesRoute.to })
 
   expect(router.state.location.pathname).toBe(consoleWorkspacesRoute.to)
+})
+
+test('a licensed Staff member without Workspace viewing permission can open the console home', async () => {
+  const router = newRouter()
+  worker.use(
+    handleStaffMeGet({
+      body: { id: testId(1), email: 'ops@example.com', permissions: [] },
+    }),
+    handleStaffWorkspacesList(() => problem(403, { detail: 'permission required' })),
+  )
+
+  await router.navigate({ to: consoleHomeRoute.to })
+  expect(router.state.location.pathname).toBe('/console')
+
+  await router.navigate({ to: consoleWorkspacesRoute.to })
+  expect(router.state.location.pathname).toBe('/console')
 })
 
 test('a console that serves the Enterprise sections opens on the Workspaces, as before the core home', async () => {

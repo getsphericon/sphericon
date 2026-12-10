@@ -92,6 +92,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
+	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
@@ -1119,7 +1120,7 @@ func init() {
 	// hold.MessageValidator is a validator for the "message" field. It is called by the builders before save.
 	hold.MessageValidator = holdDescMessage.Validators[0].(func(string) error)
 	// holdDescSetBy is the schema descriptor for set_by field.
-	holdDescSetBy := holdFields[7].Descriptor()
+	holdDescSetBy := holdFields[8].Descriptor()
 	// hold.SetByValidator is a validator for the "set_by" field. It is called by the builders before save.
 	hold.SetByValidator = holdDescSetBy.Validators[0].(func(string) error)
 	identitysecretMixin := schema.IdentitySecret{}.Mixin()
@@ -2149,6 +2150,29 @@ func init() {
 	signupsurveyresponseDescHeardFromOtherText := signupsurveyresponseFields[9].Descriptor()
 	// signupsurveyresponse.HeardFromOtherTextValidator is a validator for the "heard_from_other_text" field. It is called by the builders before save.
 	signupsurveyresponse.HeardFromOtherTextValidator = signupsurveyresponseDescHeardFromOtherText.Validators[0].(func(string) error)
+	staffinvitationMixin := schema.StaffInvitation{}.Mixin()
+	staffinvitationMixinFields0 := staffinvitationMixin[0].Fields()
+	_ = staffinvitationMixinFields0
+	staffinvitationFields := schema.StaffInvitation{}.Fields()
+	_ = staffinvitationFields
+	// staffinvitationDescCreatedAt is the schema descriptor for created_at field.
+	staffinvitationDescCreatedAt := staffinvitationMixinFields0[0].Descriptor()
+	// staffinvitation.DefaultCreatedAt holds the default value on creation for the created_at field.
+	staffinvitation.DefaultCreatedAt = staffinvitationDescCreatedAt.Default.(func() time.Time)
+	// staffinvitationDescUpdatedAt is the schema descriptor for updated_at field.
+	staffinvitationDescUpdatedAt := staffinvitationMixinFields0[1].Descriptor()
+	// staffinvitation.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	staffinvitation.DefaultUpdatedAt = staffinvitationDescUpdatedAt.Default.(func() time.Time)
+	// staffinvitation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	staffinvitation.UpdateDefaultUpdatedAt = staffinvitationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// staffinvitationDescEmail is the schema descriptor for email field.
+	staffinvitationDescEmail := staffinvitationFields[1].Descriptor()
+	// staffinvitation.EmailValidator is a validator for the "email" field. It is called by the builders before save.
+	staffinvitation.EmailValidator = staffinvitationDescEmail.Validators[0].(func(string) error)
+	// staffinvitationDescTokenHash is the schema descriptor for token_hash field.
+	staffinvitationDescTokenHash := staffinvitationFields[3].Descriptor()
+	// staffinvitation.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
+	staffinvitation.TokenHashValidator = staffinvitationDescTokenHash.Validators[0].(func(string) error)
 	staffmemberMixin := schema.StaffMember{}.Mixin()
 	staffmemberMixinFields0 := staffmemberMixin[0].Fields()
 	_ = staffmemberMixinFields0
@@ -2169,15 +2193,15 @@ func init() {
 	// staffmember.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	staffmember.EmailValidator = staffmemberDescEmail.Validators[0].(func(string) error)
 	// staffmemberDescPasswordHash is the schema descriptor for password_hash field.
-	staffmemberDescPasswordHash := staffmemberFields[2].Descriptor()
+	staffmemberDescPasswordHash := staffmemberFields[4].Descriptor()
 	// staffmember.PasswordHashValidator is a validator for the "password_hash" field. It is called by the builders before save.
 	staffmember.PasswordHashValidator = staffmemberDescPasswordHash.Validators[0].(func(string) error)
 	// staffmemberDescTotpLastStep is the schema descriptor for totp_last_step field.
-	staffmemberDescTotpLastStep := staffmemberFields[5].Descriptor()
+	staffmemberDescTotpLastStep := staffmemberFields[7].Descriptor()
 	// staffmember.DefaultTotpLastStep holds the default value on creation for the totp_last_step field.
 	staffmember.DefaultTotpLastStep = staffmemberDescTotpLastStep.Default.(int64)
 	// staffmemberDescSessionEpoch is the schema descriptor for session_epoch field.
-	staffmemberDescSessionEpoch := staffmemberFields[6].Descriptor()
+	staffmemberDescSessionEpoch := staffmemberFields[8].Descriptor()
 	// staffmember.DefaultSessionEpoch holds the default value on creation for the session_epoch field.
 	staffmember.DefaultSessionEpoch = staffmemberDescSessionEpoch.Default.(int64)
 	starttokenMixin := schema.StartToken{}.Mixin()

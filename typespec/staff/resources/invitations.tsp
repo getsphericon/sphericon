@@ -1,0 +1,129 @@
+using TypeSpec.Http;
+
+namespace Sphericon;
+
+/** Delivery state for the current invitation link. */
+enum StaffInvitationDeliveryStatus {
+  copy,
+  queued,
+  sent,
+  failed,
+}
+
+/** A pending Staff invitation, including invitations that expired before activation. */
+model StaffInvitationResource {
+  id: EntityId;
+  email: EmailAddress;
+  permissions: StaffPermission[];
+  expiresAt: Timestamp;
+  deliveryStatus: StaffInvitationDeliveryStatus;
+}
+
+model StaffInvitationList {
+  items: StaffInvitationResource[];
+}
+
+/** An email address and the initial Staff permissions to grant after activation. */
+model StaffInvitationInput {
+  email: EmailAddress;
+  permissions: StaffPermission[];
+}
+
+/** How the invitation link reaches its intended recipient. */
+enum StaffInvitationDelivery {
+  copy,
+  email,
+}
+
+model StaffInvitationIssued {
+  invitation: StaffInvitationResource;
+  delivery: StaffInvitationDelivery;
+
+  /** Available only in this response when Staff must deliver the link directly. */
+  activationUrl?: string;
+}
+
+model StaffInvitationLinkInput {
+  token: string;
+}
+
+model StaffInvitationRecipient {
+  email: EmailAddress;
+}
+
+model StaffActivationStartInput {
+  token: string;
+  password: string;
+}
+
+model StaffActivationStartResult {
+  challenge: string;
+  enrolment: StaffEnrolment;
+}
+
+model StaffActivationConfirmInput {
+  challenge: string;
+  code: string;
+}
+
+@route("/invitations")
+@tag("Staff Invitations")
+namespace StaffInvitations {
+  /** List pending invitations without their activation links. */
+  @get
+  op list(): StaffInvitationList | Problem;
+
+  /** Invite a Staff member. An active invitation for this address must be reissued or canceled. */
+  @post
+  op create(@body body: StaffInvitationInput):
+    | {
+        @statusCode statusCode: 201;
+        @body body: StaffInvitationIssued;
+      }
+    | Problem;
+
+  /** Invalidate an invitation and any activation in progress. */
+  @delete
+  @route("/{id}")
+  op cancel(@path id: EntityId): NoContentResponse | Problem;
+
+  /** Replace an unconsumed invitation's link, keeping the address and initial permissions. */
+  @post
+  @route("/{id}/reissue")
+  op reissue(@path id: EntityId): StaffInvitationIssued | Problem;
+}
+
+@route("/auth/activation")
+@tag("StaffMember Auth")
+namespace StaffActivation {
+  /** Identify the fixed recipient of a valid invitation link. */
+  @post
+  @route("/inspect")
+  @useAuth(NoAuth)
+  @rateLimited("login")
+  op inspect(@body body: StaffInvitationLinkInput):
+    | StaffInvitationRecipient
+    | Problem;
+
+  /** Choose a password and receive the authenticator key to confirm. */
+  @post
+  @route("/start")
+  @useAuth(NoAuth)
+  @rateLimited("login")
+  op start(@body body: StaffActivationStartInput):
+    | StaffActivationStartResult
+    | Problem;
+
+  /** Confirm a current authenticator code and start a Staff session. */
+  @post
+  @route("/confirm")
+  @useAuth(NoAuth)
+  @rateLimited("login")
+  op confirm(@body body: StaffActivationConfirmInput):
+    | {
+        @statusCode statusCode: 200;
+        @header("Set-Cookie") setCookie: string;
+        @body body: StaffResource;
+      }
+    | Problem;
+}

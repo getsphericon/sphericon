@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
+	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
@@ -138,6 +139,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
+	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
 
@@ -237,6 +239,7 @@ const (
 	TypeServiceCredential             = "ServiceCredential"
 	TypeSignupItem                    = "SignupItem"
 	TypeSignupSurveyResponse          = "SignupSurveyResponse"
+	TypeStaffInvitation               = "StaffInvitation"
 	TypeStaffMember                   = "StaffMember"
 	TypeStartToken                    = "StartToken"
 	TypeSuppression                   = "Suppression"
@@ -48599,24 +48602,26 @@ func (m *HeldOrderEventMutation) ResetEdge(name string) error {
 // HoldMutation represents an operation that mutates the Hold nodes in the graph.
 type HoldMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *int64
-	created_at       *time.Time
-	updated_at       *time.Time
-	key              *string
-	reason_code      *string
-	message          *string
-	action_url       *string
-	reactivated_at   *time.Time
-	expires_at       *time.Time
-	set_by           *string
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	done             bool
-	oldValue         func(context.Context) (*Hold, error)
-	predicates       []predicate.Hold
+	op                 Op
+	typ                string
+	id                 *int64
+	created_at         *time.Time
+	updated_at         *time.Time
+	key                *string
+	reason_code        *string
+	message            *string
+	action_url         *string
+	reactivated_at     *time.Time
+	expires_at         *time.Time
+	staff_member_id    *int64
+	addstaff_member_id *int64
+	set_by             *string
+	clearedFields      map[string]struct{}
+	workspace          *int64
+	clearedworkspace   bool
+	done               bool
+	oldValue           func(context.Context) (*Hold, error)
+	predicates         []predicate.Hold
 }
 
 var _ ent.Mutation = (*HoldMutation)(nil)
@@ -49073,6 +49078,76 @@ func (m *HoldMutation) ResetExpiresAt() {
 	m.expires_at = nil
 }
 
+// SetStaffMemberID sets the "staff_member_id" field.
+func (m *HoldMutation) SetStaffMemberID(i int64) {
+	m.staff_member_id = &i
+	m.addstaff_member_id = nil
+}
+
+// StaffMemberID returns the value of the "staff_member_id" field in the mutation.
+func (m *HoldMutation) StaffMemberID() (r int64, exists bool) {
+	v := m.staff_member_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStaffMemberID returns the old "staff_member_id" field's value of the Hold entity.
+// If the Hold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HoldMutation) OldStaffMemberID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStaffMemberID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStaffMemberID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStaffMemberID: %w", err)
+	}
+	return oldValue.StaffMemberID, nil
+}
+
+// AddStaffMemberID adds i to the "staff_member_id" field.
+func (m *HoldMutation) AddStaffMemberID(i int64) {
+	if m.addstaff_member_id != nil {
+		*m.addstaff_member_id += i
+	} else {
+		m.addstaff_member_id = &i
+	}
+}
+
+// AddedStaffMemberID returns the value that was added to the "staff_member_id" field in this mutation.
+func (m *HoldMutation) AddedStaffMemberID() (r int64, exists bool) {
+	v := m.addstaff_member_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearStaffMemberID clears the value of the "staff_member_id" field.
+func (m *HoldMutation) ClearStaffMemberID() {
+	m.staff_member_id = nil
+	m.addstaff_member_id = nil
+	m.clearedFields[hold.FieldStaffMemberID] = struct{}{}
+}
+
+// StaffMemberIDCleared returns if the "staff_member_id" field was cleared in this mutation.
+func (m *HoldMutation) StaffMemberIDCleared() bool {
+	_, ok := m.clearedFields[hold.FieldStaffMemberID]
+	return ok
+}
+
+// ResetStaffMemberID resets all changes to the "staff_member_id" field.
+func (m *HoldMutation) ResetStaffMemberID() {
+	m.staff_member_id = nil
+	m.addstaff_member_id = nil
+	delete(m.clearedFields, hold.FieldStaffMemberID)
+}
+
 // SetSetBy sets the "set_by" field.
 func (m *HoldMutation) SetSetBy(s string) {
 	m.set_by = &s
@@ -49170,7 +49245,7 @@ func (m *HoldMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *HoldMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, hold.FieldCreatedAt)
 	}
@@ -49197,6 +49272,9 @@ func (m *HoldMutation) Fields() []string {
 	}
 	if m.expires_at != nil {
 		fields = append(fields, hold.FieldExpiresAt)
+	}
+	if m.staff_member_id != nil {
+		fields = append(fields, hold.FieldStaffMemberID)
 	}
 	if m.set_by != nil {
 		fields = append(fields, hold.FieldSetBy)
@@ -49227,6 +49305,8 @@ func (m *HoldMutation) Field(name string) (ent.Value, bool) {
 		return m.ReactivatedAt()
 	case hold.FieldExpiresAt:
 		return m.ExpiresAt()
+	case hold.FieldStaffMemberID:
+		return m.StaffMemberID()
 	case hold.FieldSetBy:
 		return m.SetBy()
 	}
@@ -49256,6 +49336,8 @@ func (m *HoldMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldReactivatedAt(ctx)
 	case hold.FieldExpiresAt:
 		return m.OldExpiresAt(ctx)
+	case hold.FieldStaffMemberID:
+		return m.OldStaffMemberID(ctx)
 	case hold.FieldSetBy:
 		return m.OldSetBy(ctx)
 	}
@@ -49330,6 +49412,13 @@ func (m *HoldMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetExpiresAt(v)
 		return nil
+	case hold.FieldStaffMemberID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStaffMemberID(v)
+		return nil
 	case hold.FieldSetBy:
 		v, ok := value.(string)
 		if !ok {
@@ -49345,6 +49434,9 @@ func (m *HoldMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *HoldMutation) AddedFields() []string {
 	var fields []string
+	if m.addstaff_member_id != nil {
+		fields = append(fields, hold.FieldStaffMemberID)
+	}
 	return fields
 }
 
@@ -49353,6 +49445,8 @@ func (m *HoldMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *HoldMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case hold.FieldStaffMemberID:
+		return m.AddedStaffMemberID()
 	}
 	return nil, false
 }
@@ -49362,6 +49456,13 @@ func (m *HoldMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *HoldMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case hold.FieldStaffMemberID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStaffMemberID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Hold numeric field %s", name)
 }
@@ -49375,6 +49476,9 @@ func (m *HoldMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(hold.FieldReactivatedAt) {
 		fields = append(fields, hold.FieldReactivatedAt)
+	}
+	if m.FieldCleared(hold.FieldStaffMemberID) {
+		fields = append(fields, hold.FieldStaffMemberID)
 	}
 	return fields
 }
@@ -49395,6 +49499,9 @@ func (m *HoldMutation) ClearField(name string) error {
 		return nil
 	case hold.FieldReactivatedAt:
 		m.ClearReactivatedAt()
+		return nil
+	case hold.FieldStaffMemberID:
+		m.ClearStaffMemberID()
 		return nil
 	}
 	return fmt.Errorf("unknown Hold nullable field %s", name)
@@ -49430,6 +49537,9 @@ func (m *HoldMutation) ResetField(name string) error {
 		return nil
 	case hold.FieldExpiresAt:
 		m.ResetExpiresAt()
+		return nil
+	case hold.FieldStaffMemberID:
+		m.ResetStaffMemberID()
 		return nil
 	case hold.FieldSetBy:
 		m.ResetSetBy()
@@ -93104,6 +93214,1046 @@ func (m *SignupSurveyResponseMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown SignupSurveyResponse edge %s", name)
 }
 
+// StaffInvitationMutation represents an operation that mutates the StaffInvitation nodes in the graph.
+type StaffInvitationMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *int64
+	created_at               *time.Time
+	updated_at               *time.Time
+	email                    *string
+	permissions              *[]staffpermission.Permission
+	appendpermissions        []staffpermission.Permission
+	token_hash               *string
+	activation_url_encrypted *string
+	delivery_status          *staffinvitation.DeliveryStatus
+	expires_at               *time.Time
+	challenge_hash           *string
+	password_hash            *string
+	totp_secret_encrypted    *string
+	challenge_expires_at     *time.Time
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*StaffInvitation, error)
+	predicates               []predicate.StaffInvitation
+}
+
+var _ ent.Mutation = (*StaffInvitationMutation)(nil)
+
+// staffinvitationOption allows management of the mutation configuration using functional options.
+type staffinvitationOption func(*StaffInvitationMutation)
+
+// newStaffInvitationMutation creates new mutation for the StaffInvitation entity.
+func newStaffInvitationMutation(c config, op Op, opts ...staffinvitationOption) *StaffInvitationMutation {
+	m := &StaffInvitationMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeStaffInvitation,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withStaffInvitationID sets the ID field of the mutation.
+func withStaffInvitationID(id int64) staffinvitationOption {
+	return func(m *StaffInvitationMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *StaffInvitation
+		)
+		m.oldValue = func(ctx context.Context) (*StaffInvitation, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().StaffInvitation.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withStaffInvitation sets the old StaffInvitation of the mutation.
+func withStaffInvitation(node *StaffInvitation) staffinvitationOption {
+	return func(m *StaffInvitationMutation) {
+		m.oldValue = func(context.Context) (*StaffInvitation, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m StaffInvitationMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m StaffInvitationMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of StaffInvitation entities.
+func (m *StaffInvitationMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *StaffInvitationMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *StaffInvitationMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().StaffInvitation.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *StaffInvitationMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *StaffInvitationMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *StaffInvitationMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *StaffInvitationMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *StaffInvitationMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *StaffInvitationMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetEmail sets the "email" field.
+func (m *StaffInvitationMutation) SetEmail(s string) {
+	m.email = &s
+}
+
+// Email returns the value of the "email" field in the mutation.
+func (m *StaffInvitationMutation) Email() (r string, exists bool) {
+	v := m.email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmail returns the old "email" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmail: %w", err)
+	}
+	return oldValue.Email, nil
+}
+
+// ResetEmail resets all changes to the "email" field.
+func (m *StaffInvitationMutation) ResetEmail() {
+	m.email = nil
+}
+
+// SetPermissions sets the "permissions" field.
+func (m *StaffInvitationMutation) SetPermissions(s []staffpermission.Permission) {
+	m.permissions = &s
+	m.appendpermissions = nil
+}
+
+// Permissions returns the value of the "permissions" field in the mutation.
+func (m *StaffInvitationMutation) Permissions() (r []staffpermission.Permission, exists bool) {
+	v := m.permissions
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPermissions returns the old "permissions" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldPermissions(ctx context.Context) (v []staffpermission.Permission, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPermissions is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPermissions requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPermissions: %w", err)
+	}
+	return oldValue.Permissions, nil
+}
+
+// AppendPermissions adds s to the "permissions" field.
+func (m *StaffInvitationMutation) AppendPermissions(s []staffpermission.Permission) {
+	m.appendpermissions = append(m.appendpermissions, s...)
+}
+
+// AppendedPermissions returns the list of values that were appended to the "permissions" field in this mutation.
+func (m *StaffInvitationMutation) AppendedPermissions() ([]staffpermission.Permission, bool) {
+	if len(m.appendpermissions) == 0 {
+		return nil, false
+	}
+	return m.appendpermissions, true
+}
+
+// ResetPermissions resets all changes to the "permissions" field.
+func (m *StaffInvitationMutation) ResetPermissions() {
+	m.permissions = nil
+	m.appendpermissions = nil
+}
+
+// SetTokenHash sets the "token_hash" field.
+func (m *StaffInvitationMutation) SetTokenHash(s string) {
+	m.token_hash = &s
+}
+
+// TokenHash returns the value of the "token_hash" field in the mutation.
+func (m *StaffInvitationMutation) TokenHash() (r string, exists bool) {
+	v := m.token_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenHash returns the old "token_hash" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldTokenHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenHash: %w", err)
+	}
+	return oldValue.TokenHash, nil
+}
+
+// ResetTokenHash resets all changes to the "token_hash" field.
+func (m *StaffInvitationMutation) ResetTokenHash() {
+	m.token_hash = nil
+}
+
+// SetActivationURLEncrypted sets the "activation_url_encrypted" field.
+func (m *StaffInvitationMutation) SetActivationURLEncrypted(s string) {
+	m.activation_url_encrypted = &s
+}
+
+// ActivationURLEncrypted returns the value of the "activation_url_encrypted" field in the mutation.
+func (m *StaffInvitationMutation) ActivationURLEncrypted() (r string, exists bool) {
+	v := m.activation_url_encrypted
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivationURLEncrypted returns the old "activation_url_encrypted" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldActivationURLEncrypted(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivationURLEncrypted is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivationURLEncrypted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivationURLEncrypted: %w", err)
+	}
+	return oldValue.ActivationURLEncrypted, nil
+}
+
+// ClearActivationURLEncrypted clears the value of the "activation_url_encrypted" field.
+func (m *StaffInvitationMutation) ClearActivationURLEncrypted() {
+	m.activation_url_encrypted = nil
+	m.clearedFields[staffinvitation.FieldActivationURLEncrypted] = struct{}{}
+}
+
+// ActivationURLEncryptedCleared returns if the "activation_url_encrypted" field was cleared in this mutation.
+func (m *StaffInvitationMutation) ActivationURLEncryptedCleared() bool {
+	_, ok := m.clearedFields[staffinvitation.FieldActivationURLEncrypted]
+	return ok
+}
+
+// ResetActivationURLEncrypted resets all changes to the "activation_url_encrypted" field.
+func (m *StaffInvitationMutation) ResetActivationURLEncrypted() {
+	m.activation_url_encrypted = nil
+	delete(m.clearedFields, staffinvitation.FieldActivationURLEncrypted)
+}
+
+// SetDeliveryStatus sets the "delivery_status" field.
+func (m *StaffInvitationMutation) SetDeliveryStatus(ss staffinvitation.DeliveryStatus) {
+	m.delivery_status = &ss
+}
+
+// DeliveryStatus returns the value of the "delivery_status" field in the mutation.
+func (m *StaffInvitationMutation) DeliveryStatus() (r staffinvitation.DeliveryStatus, exists bool) {
+	v := m.delivery_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeliveryStatus returns the old "delivery_status" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldDeliveryStatus(ctx context.Context) (v staffinvitation.DeliveryStatus, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeliveryStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeliveryStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeliveryStatus: %w", err)
+	}
+	return oldValue.DeliveryStatus, nil
+}
+
+// ResetDeliveryStatus resets all changes to the "delivery_status" field.
+func (m *StaffInvitationMutation) ResetDeliveryStatus() {
+	m.delivery_status = nil
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *StaffInvitationMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *StaffInvitationMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *StaffInvitationMutation) ResetExpiresAt() {
+	m.expires_at = nil
+}
+
+// SetChallengeHash sets the "challenge_hash" field.
+func (m *StaffInvitationMutation) SetChallengeHash(s string) {
+	m.challenge_hash = &s
+}
+
+// ChallengeHash returns the value of the "challenge_hash" field in the mutation.
+func (m *StaffInvitationMutation) ChallengeHash() (r string, exists bool) {
+	v := m.challenge_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldChallengeHash returns the old "challenge_hash" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldChallengeHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldChallengeHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldChallengeHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChallengeHash: %w", err)
+	}
+	return oldValue.ChallengeHash, nil
+}
+
+// ClearChallengeHash clears the value of the "challenge_hash" field.
+func (m *StaffInvitationMutation) ClearChallengeHash() {
+	m.challenge_hash = nil
+	m.clearedFields[staffinvitation.FieldChallengeHash] = struct{}{}
+}
+
+// ChallengeHashCleared returns if the "challenge_hash" field was cleared in this mutation.
+func (m *StaffInvitationMutation) ChallengeHashCleared() bool {
+	_, ok := m.clearedFields[staffinvitation.FieldChallengeHash]
+	return ok
+}
+
+// ResetChallengeHash resets all changes to the "challenge_hash" field.
+func (m *StaffInvitationMutation) ResetChallengeHash() {
+	m.challenge_hash = nil
+	delete(m.clearedFields, staffinvitation.FieldChallengeHash)
+}
+
+// SetPasswordHash sets the "password_hash" field.
+func (m *StaffInvitationMutation) SetPasswordHash(s string) {
+	m.password_hash = &s
+}
+
+// PasswordHash returns the value of the "password_hash" field in the mutation.
+func (m *StaffInvitationMutation) PasswordHash() (r string, exists bool) {
+	v := m.password_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPasswordHash returns the old "password_hash" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldPasswordHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPasswordHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPasswordHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPasswordHash: %w", err)
+	}
+	return oldValue.PasswordHash, nil
+}
+
+// ClearPasswordHash clears the value of the "password_hash" field.
+func (m *StaffInvitationMutation) ClearPasswordHash() {
+	m.password_hash = nil
+	m.clearedFields[staffinvitation.FieldPasswordHash] = struct{}{}
+}
+
+// PasswordHashCleared returns if the "password_hash" field was cleared in this mutation.
+func (m *StaffInvitationMutation) PasswordHashCleared() bool {
+	_, ok := m.clearedFields[staffinvitation.FieldPasswordHash]
+	return ok
+}
+
+// ResetPasswordHash resets all changes to the "password_hash" field.
+func (m *StaffInvitationMutation) ResetPasswordHash() {
+	m.password_hash = nil
+	delete(m.clearedFields, staffinvitation.FieldPasswordHash)
+}
+
+// SetTotpSecretEncrypted sets the "totp_secret_encrypted" field.
+func (m *StaffInvitationMutation) SetTotpSecretEncrypted(s string) {
+	m.totp_secret_encrypted = &s
+}
+
+// TotpSecretEncrypted returns the value of the "totp_secret_encrypted" field in the mutation.
+func (m *StaffInvitationMutation) TotpSecretEncrypted() (r string, exists bool) {
+	v := m.totp_secret_encrypted
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotpSecretEncrypted returns the old "totp_secret_encrypted" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldTotpSecretEncrypted(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotpSecretEncrypted is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotpSecretEncrypted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotpSecretEncrypted: %w", err)
+	}
+	return oldValue.TotpSecretEncrypted, nil
+}
+
+// ClearTotpSecretEncrypted clears the value of the "totp_secret_encrypted" field.
+func (m *StaffInvitationMutation) ClearTotpSecretEncrypted() {
+	m.totp_secret_encrypted = nil
+	m.clearedFields[staffinvitation.FieldTotpSecretEncrypted] = struct{}{}
+}
+
+// TotpSecretEncryptedCleared returns if the "totp_secret_encrypted" field was cleared in this mutation.
+func (m *StaffInvitationMutation) TotpSecretEncryptedCleared() bool {
+	_, ok := m.clearedFields[staffinvitation.FieldTotpSecretEncrypted]
+	return ok
+}
+
+// ResetTotpSecretEncrypted resets all changes to the "totp_secret_encrypted" field.
+func (m *StaffInvitationMutation) ResetTotpSecretEncrypted() {
+	m.totp_secret_encrypted = nil
+	delete(m.clearedFields, staffinvitation.FieldTotpSecretEncrypted)
+}
+
+// SetChallengeExpiresAt sets the "challenge_expires_at" field.
+func (m *StaffInvitationMutation) SetChallengeExpiresAt(t time.Time) {
+	m.challenge_expires_at = &t
+}
+
+// ChallengeExpiresAt returns the value of the "challenge_expires_at" field in the mutation.
+func (m *StaffInvitationMutation) ChallengeExpiresAt() (r time.Time, exists bool) {
+	v := m.challenge_expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldChallengeExpiresAt returns the old "challenge_expires_at" field's value of the StaffInvitation entity.
+// If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffInvitationMutation) OldChallengeExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldChallengeExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldChallengeExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChallengeExpiresAt: %w", err)
+	}
+	return oldValue.ChallengeExpiresAt, nil
+}
+
+// ClearChallengeExpiresAt clears the value of the "challenge_expires_at" field.
+func (m *StaffInvitationMutation) ClearChallengeExpiresAt() {
+	m.challenge_expires_at = nil
+	m.clearedFields[staffinvitation.FieldChallengeExpiresAt] = struct{}{}
+}
+
+// ChallengeExpiresAtCleared returns if the "challenge_expires_at" field was cleared in this mutation.
+func (m *StaffInvitationMutation) ChallengeExpiresAtCleared() bool {
+	_, ok := m.clearedFields[staffinvitation.FieldChallengeExpiresAt]
+	return ok
+}
+
+// ResetChallengeExpiresAt resets all changes to the "challenge_expires_at" field.
+func (m *StaffInvitationMutation) ResetChallengeExpiresAt() {
+	m.challenge_expires_at = nil
+	delete(m.clearedFields, staffinvitation.FieldChallengeExpiresAt)
+}
+
+// Where appends a list predicates to the StaffInvitationMutation builder.
+func (m *StaffInvitationMutation) Where(ps ...predicate.StaffInvitation) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the StaffInvitationMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *StaffInvitationMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.StaffInvitation, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *StaffInvitationMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *StaffInvitationMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (StaffInvitation).
+func (m *StaffInvitationMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *StaffInvitationMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, staffinvitation.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, staffinvitation.FieldUpdatedAt)
+	}
+	if m.email != nil {
+		fields = append(fields, staffinvitation.FieldEmail)
+	}
+	if m.permissions != nil {
+		fields = append(fields, staffinvitation.FieldPermissions)
+	}
+	if m.token_hash != nil {
+		fields = append(fields, staffinvitation.FieldTokenHash)
+	}
+	if m.activation_url_encrypted != nil {
+		fields = append(fields, staffinvitation.FieldActivationURLEncrypted)
+	}
+	if m.delivery_status != nil {
+		fields = append(fields, staffinvitation.FieldDeliveryStatus)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, staffinvitation.FieldExpiresAt)
+	}
+	if m.challenge_hash != nil {
+		fields = append(fields, staffinvitation.FieldChallengeHash)
+	}
+	if m.password_hash != nil {
+		fields = append(fields, staffinvitation.FieldPasswordHash)
+	}
+	if m.totp_secret_encrypted != nil {
+		fields = append(fields, staffinvitation.FieldTotpSecretEncrypted)
+	}
+	if m.challenge_expires_at != nil {
+		fields = append(fields, staffinvitation.FieldChallengeExpiresAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *StaffInvitationMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case staffinvitation.FieldCreatedAt:
+		return m.CreatedAt()
+	case staffinvitation.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case staffinvitation.FieldEmail:
+		return m.Email()
+	case staffinvitation.FieldPermissions:
+		return m.Permissions()
+	case staffinvitation.FieldTokenHash:
+		return m.TokenHash()
+	case staffinvitation.FieldActivationURLEncrypted:
+		return m.ActivationURLEncrypted()
+	case staffinvitation.FieldDeliveryStatus:
+		return m.DeliveryStatus()
+	case staffinvitation.FieldExpiresAt:
+		return m.ExpiresAt()
+	case staffinvitation.FieldChallengeHash:
+		return m.ChallengeHash()
+	case staffinvitation.FieldPasswordHash:
+		return m.PasswordHash()
+	case staffinvitation.FieldTotpSecretEncrypted:
+		return m.TotpSecretEncrypted()
+	case staffinvitation.FieldChallengeExpiresAt:
+		return m.ChallengeExpiresAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *StaffInvitationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case staffinvitation.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case staffinvitation.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case staffinvitation.FieldEmail:
+		return m.OldEmail(ctx)
+	case staffinvitation.FieldPermissions:
+		return m.OldPermissions(ctx)
+	case staffinvitation.FieldTokenHash:
+		return m.OldTokenHash(ctx)
+	case staffinvitation.FieldActivationURLEncrypted:
+		return m.OldActivationURLEncrypted(ctx)
+	case staffinvitation.FieldDeliveryStatus:
+		return m.OldDeliveryStatus(ctx)
+	case staffinvitation.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case staffinvitation.FieldChallengeHash:
+		return m.OldChallengeHash(ctx)
+	case staffinvitation.FieldPasswordHash:
+		return m.OldPasswordHash(ctx)
+	case staffinvitation.FieldTotpSecretEncrypted:
+		return m.OldTotpSecretEncrypted(ctx)
+	case staffinvitation.FieldChallengeExpiresAt:
+		return m.OldChallengeExpiresAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown StaffInvitation field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StaffInvitationMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case staffinvitation.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case staffinvitation.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case staffinvitation.FieldEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmail(v)
+		return nil
+	case staffinvitation.FieldPermissions:
+		v, ok := value.([]staffpermission.Permission)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPermissions(v)
+		return nil
+	case staffinvitation.FieldTokenHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenHash(v)
+		return nil
+	case staffinvitation.FieldActivationURLEncrypted:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivationURLEncrypted(v)
+		return nil
+	case staffinvitation.FieldDeliveryStatus:
+		v, ok := value.(staffinvitation.DeliveryStatus)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeliveryStatus(v)
+		return nil
+	case staffinvitation.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case staffinvitation.FieldChallengeHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChallengeHash(v)
+		return nil
+	case staffinvitation.FieldPasswordHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPasswordHash(v)
+		return nil
+	case staffinvitation.FieldTotpSecretEncrypted:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotpSecretEncrypted(v)
+		return nil
+	case staffinvitation.FieldChallengeExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChallengeExpiresAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StaffInvitation field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *StaffInvitationMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *StaffInvitationMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StaffInvitationMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown StaffInvitation numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *StaffInvitationMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(staffinvitation.FieldActivationURLEncrypted) {
+		fields = append(fields, staffinvitation.FieldActivationURLEncrypted)
+	}
+	if m.FieldCleared(staffinvitation.FieldChallengeHash) {
+		fields = append(fields, staffinvitation.FieldChallengeHash)
+	}
+	if m.FieldCleared(staffinvitation.FieldPasswordHash) {
+		fields = append(fields, staffinvitation.FieldPasswordHash)
+	}
+	if m.FieldCleared(staffinvitation.FieldTotpSecretEncrypted) {
+		fields = append(fields, staffinvitation.FieldTotpSecretEncrypted)
+	}
+	if m.FieldCleared(staffinvitation.FieldChallengeExpiresAt) {
+		fields = append(fields, staffinvitation.FieldChallengeExpiresAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *StaffInvitationMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *StaffInvitationMutation) ClearField(name string) error {
+	switch name {
+	case staffinvitation.FieldActivationURLEncrypted:
+		m.ClearActivationURLEncrypted()
+		return nil
+	case staffinvitation.FieldChallengeHash:
+		m.ClearChallengeHash()
+		return nil
+	case staffinvitation.FieldPasswordHash:
+		m.ClearPasswordHash()
+		return nil
+	case staffinvitation.FieldTotpSecretEncrypted:
+		m.ClearTotpSecretEncrypted()
+		return nil
+	case staffinvitation.FieldChallengeExpiresAt:
+		m.ClearChallengeExpiresAt()
+		return nil
+	}
+	return fmt.Errorf("unknown StaffInvitation nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *StaffInvitationMutation) ResetField(name string) error {
+	switch name {
+	case staffinvitation.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case staffinvitation.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case staffinvitation.FieldEmail:
+		m.ResetEmail()
+		return nil
+	case staffinvitation.FieldPermissions:
+		m.ResetPermissions()
+		return nil
+	case staffinvitation.FieldTokenHash:
+		m.ResetTokenHash()
+		return nil
+	case staffinvitation.FieldActivationURLEncrypted:
+		m.ResetActivationURLEncrypted()
+		return nil
+	case staffinvitation.FieldDeliveryStatus:
+		m.ResetDeliveryStatus()
+		return nil
+	case staffinvitation.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case staffinvitation.FieldChallengeHash:
+		m.ResetChallengeHash()
+		return nil
+	case staffinvitation.FieldPasswordHash:
+		m.ResetPasswordHash()
+		return nil
+	case staffinvitation.FieldTotpSecretEncrypted:
+		m.ResetTotpSecretEncrypted()
+		return nil
+	case staffinvitation.FieldChallengeExpiresAt:
+		m.ResetChallengeExpiresAt()
+		return nil
+	}
+	return fmt.Errorf("unknown StaffInvitation field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *StaffInvitationMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *StaffInvitationMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *StaffInvitationMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *StaffInvitationMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *StaffInvitationMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *StaffInvitationMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *StaffInvitationMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown StaffInvitation unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *StaffInvitationMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown StaffInvitation edge %s", name)
+}
+
 // StaffMemberMutation represents an operation that mutates the StaffMember nodes in the graph.
 type StaffMemberMutation struct {
 	config
@@ -93113,6 +94263,9 @@ type StaffMemberMutation struct {
 	created_at            *time.Time
 	updated_at            *time.Time
 	email                 *string
+	permissions           *[]staffpermission.Permission
+	appendpermissions     []staffpermission.Permission
+	disabled_at           *time.Time
 	password_hash         *string
 	totp_secret_encrypted *string
 	totp_confirmed_at     *time.Time
@@ -93336,6 +94489,120 @@ func (m *StaffMemberMutation) OldEmail(ctx context.Context) (v string, err error
 // ResetEmail resets all changes to the "email" field.
 func (m *StaffMemberMutation) ResetEmail() {
 	m.email = nil
+}
+
+// SetPermissions sets the "permissions" field.
+func (m *StaffMemberMutation) SetPermissions(s []staffpermission.Permission) {
+	m.permissions = &s
+	m.appendpermissions = nil
+}
+
+// Permissions returns the value of the "permissions" field in the mutation.
+func (m *StaffMemberMutation) Permissions() (r []staffpermission.Permission, exists bool) {
+	v := m.permissions
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPermissions returns the old "permissions" field's value of the StaffMember entity.
+// If the StaffMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffMemberMutation) OldPermissions(ctx context.Context) (v []staffpermission.Permission, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPermissions is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPermissions requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPermissions: %w", err)
+	}
+	return oldValue.Permissions, nil
+}
+
+// AppendPermissions adds s to the "permissions" field.
+func (m *StaffMemberMutation) AppendPermissions(s []staffpermission.Permission) {
+	m.appendpermissions = append(m.appendpermissions, s...)
+}
+
+// AppendedPermissions returns the list of values that were appended to the "permissions" field in this mutation.
+func (m *StaffMemberMutation) AppendedPermissions() ([]staffpermission.Permission, bool) {
+	if len(m.appendpermissions) == 0 {
+		return nil, false
+	}
+	return m.appendpermissions, true
+}
+
+// ClearPermissions clears the value of the "permissions" field.
+func (m *StaffMemberMutation) ClearPermissions() {
+	m.permissions = nil
+	m.appendpermissions = nil
+	m.clearedFields[staffmember.FieldPermissions] = struct{}{}
+}
+
+// PermissionsCleared returns if the "permissions" field was cleared in this mutation.
+func (m *StaffMemberMutation) PermissionsCleared() bool {
+	_, ok := m.clearedFields[staffmember.FieldPermissions]
+	return ok
+}
+
+// ResetPermissions resets all changes to the "permissions" field.
+func (m *StaffMemberMutation) ResetPermissions() {
+	m.permissions = nil
+	m.appendpermissions = nil
+	delete(m.clearedFields, staffmember.FieldPermissions)
+}
+
+// SetDisabledAt sets the "disabled_at" field.
+func (m *StaffMemberMutation) SetDisabledAt(t time.Time) {
+	m.disabled_at = &t
+}
+
+// DisabledAt returns the value of the "disabled_at" field in the mutation.
+func (m *StaffMemberMutation) DisabledAt() (r time.Time, exists bool) {
+	v := m.disabled_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDisabledAt returns the old "disabled_at" field's value of the StaffMember entity.
+// If the StaffMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StaffMemberMutation) OldDisabledAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDisabledAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDisabledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisabledAt: %w", err)
+	}
+	return oldValue.DisabledAt, nil
+}
+
+// ClearDisabledAt clears the value of the "disabled_at" field.
+func (m *StaffMemberMutation) ClearDisabledAt() {
+	m.disabled_at = nil
+	m.clearedFields[staffmember.FieldDisabledAt] = struct{}{}
+}
+
+// DisabledAtCleared returns if the "disabled_at" field was cleared in this mutation.
+func (m *StaffMemberMutation) DisabledAtCleared() bool {
+	_, ok := m.clearedFields[staffmember.FieldDisabledAt]
+	return ok
+}
+
+// ResetDisabledAt resets all changes to the "disabled_at" field.
+func (m *StaffMemberMutation) ResetDisabledAt() {
+	m.disabled_at = nil
+	delete(m.clearedFields, staffmember.FieldDisabledAt)
 }
 
 // SetPasswordHash sets the "password_hash" field.
@@ -93618,7 +94885,7 @@ func (m *StaffMemberMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *StaffMemberMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, staffmember.FieldCreatedAt)
 	}
@@ -93627,6 +94894,12 @@ func (m *StaffMemberMutation) Fields() []string {
 	}
 	if m.email != nil {
 		fields = append(fields, staffmember.FieldEmail)
+	}
+	if m.permissions != nil {
+		fields = append(fields, staffmember.FieldPermissions)
+	}
+	if m.disabled_at != nil {
+		fields = append(fields, staffmember.FieldDisabledAt)
 	}
 	if m.password_hash != nil {
 		fields = append(fields, staffmember.FieldPasswordHash)
@@ -93657,6 +94930,10 @@ func (m *StaffMemberMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case staffmember.FieldEmail:
 		return m.Email()
+	case staffmember.FieldPermissions:
+		return m.Permissions()
+	case staffmember.FieldDisabledAt:
+		return m.DisabledAt()
 	case staffmember.FieldPasswordHash:
 		return m.PasswordHash()
 	case staffmember.FieldTotpSecretEncrypted:
@@ -93682,6 +94959,10 @@ func (m *StaffMemberMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldUpdatedAt(ctx)
 	case staffmember.FieldEmail:
 		return m.OldEmail(ctx)
+	case staffmember.FieldPermissions:
+		return m.OldPermissions(ctx)
+	case staffmember.FieldDisabledAt:
+		return m.OldDisabledAt(ctx)
 	case staffmember.FieldPasswordHash:
 		return m.OldPasswordHash(ctx)
 	case staffmember.FieldTotpSecretEncrypted:
@@ -93721,6 +95002,20 @@ func (m *StaffMemberMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEmail(v)
+		return nil
+	case staffmember.FieldPermissions:
+		v, ok := value.([]staffpermission.Permission)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPermissions(v)
+		return nil
+	case staffmember.FieldDisabledAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisabledAt(v)
 		return nil
 	case staffmember.FieldPasswordHash:
 		v, ok := value.(string)
@@ -93814,6 +95109,12 @@ func (m *StaffMemberMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *StaffMemberMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(staffmember.FieldPermissions) {
+		fields = append(fields, staffmember.FieldPermissions)
+	}
+	if m.FieldCleared(staffmember.FieldDisabledAt) {
+		fields = append(fields, staffmember.FieldDisabledAt)
+	}
 	if m.FieldCleared(staffmember.FieldTotpSecretEncrypted) {
 		fields = append(fields, staffmember.FieldTotpSecretEncrypted)
 	}
@@ -93834,6 +95135,12 @@ func (m *StaffMemberMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *StaffMemberMutation) ClearField(name string) error {
 	switch name {
+	case staffmember.FieldPermissions:
+		m.ClearPermissions()
+		return nil
+	case staffmember.FieldDisabledAt:
+		m.ClearDisabledAt()
+		return nil
 	case staffmember.FieldTotpSecretEncrypted:
 		m.ClearTotpSecretEncrypted()
 		return nil
@@ -93856,6 +95163,12 @@ func (m *StaffMemberMutation) ResetField(name string) error {
 		return nil
 	case staffmember.FieldEmail:
 		m.ResetEmail()
+		return nil
+	case staffmember.FieldPermissions:
+		m.ResetPermissions()
+		return nil
+	case staffmember.FieldDisabledAt:
+		m.ResetDisabledAt()
 		return nil
 	case staffmember.FieldPasswordHash:
 		m.ResetPasswordHash()

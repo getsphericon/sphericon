@@ -8,6 +8,24 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// StaffActivationConfirm implements StaffActivation_confirm operation.
+	//
+	// Confirm a current authenticator code and start a Staff session.
+	//
+	// POST /auth/activation/confirm
+	StaffActivationConfirm(ctx context.Context, req *StaffActivationConfirmInput) (*StaffResourceHeaders, error)
+	// StaffActivationInspect implements StaffActivation_inspect operation.
+	//
+	// Identify the fixed recipient of a valid invitation link.
+	//
+	// POST /auth/activation/inspect
+	StaffActivationInspect(ctx context.Context, req *StaffInvitationLinkInput) (*StaffInvitationRecipient, error)
+	// StaffActivationStart implements StaffActivation_start operation.
+	//
+	// Choose a password and receive the authenticator key to confirm.
+	//
+	// POST /auth/activation/start
+	StaffActivationStart(ctx context.Context, req *StaffActivationStartInput) (*StaffActivationStartResult, error)
 	// StaffAuthLogin implements StaffAuth_login operation.
 	//
 	// Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
@@ -22,6 +40,13 @@ type Handler interface {
 	//
 	// POST /auth/logout
 	StaffAuthLogout(ctx context.Context) (*StaffAuthLogoutNoContent, error)
+	// StaffAuthReconfirmTOTP implements StaffAuth_reconfirmTOTP operation.
+	//
+	// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
+	// keeps the session's original expiry. Invalid and replayed codes are refused.
+	//
+	// POST /auth/reconfirm-totp
+	StaffAuthReconfirmTOTP(ctx context.Context, req *StaffReconfirmTOTPInput) (*StaffAuthReconfirmTOTPNoContent, error)
 	// StaffAuthSecondFactor implements StaffAuth_secondFactor operation.
 	//
 	// The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
@@ -36,10 +61,11 @@ type Handler interface {
 	// acknowledgement stands, and a repeat changes nothing.
 	//
 	// POST /instance/notice/acknowledge
-	StaffInstanceAcknowledgeNotice(ctx context.Context) (*StaffInstanceState, error)
+	StaffInstanceAcknowledgeNotice(ctx context.Context) error
 	// StaffInstanceClearActivityDestination implements StaffInstance_clearActivityDestination operation.
 	//
-	// Stop recording Instance activity Events. Events already recorded stay in their Workspace.
+	// Stop recording Instance activity Events. Events already recorded stay in their Workspace. A recent
+	// TOTP confirmation is required.
 	//
 	// DELETE /instance/activity-destination
 	StaffInstanceClearActivityDestination(ctx context.Context) error
@@ -51,12 +77,24 @@ type Handler interface {
 	//
 	// DELETE /instance/default-send-cap
 	StaffInstanceClearDefaultSendCap(ctx context.Context) (*StaffDefaultSendCapChange, error)
+	// StaffInstanceGetActivityDestination implements StaffInstance_getActivityDestination operation.
+	//
+	// Read the Workspace receiving Instance activity Events.
+	//
+	// GET /instance/activity-destination
+	StaffInstanceGetActivityDestination(ctx context.Context) (*StaffActivityDestination, error)
 	// StaffInstanceGetState implements StaffInstance_getState operation.
 	//
 	// The Instance's own settings and state.
 	//
 	// GET /instance
 	StaffInstanceGetState(ctx context.Context) (*StaffInstanceState, error)
+	// StaffInstanceGetWriteOptions implements StaffInstance_getWriteOptions operation.
+	//
+	// Which write controls the deployment supports.
+	//
+	// GET /instance/write-options
+	StaffInstanceGetWriteOptions(ctx context.Context) (*StaffInstanceWriteOptions, error)
 	// StaffInstanceListActivityWorkspaces implements StaffInstance_listActivityWorkspaces operation.
 	//
 	// Find live Workspaces by name or identifier for the Instance activity setting.
@@ -79,7 +117,8 @@ type Handler interface {
 	StaffInstancePreviewTelemetryReport(ctx context.Context) (JsonObject, error)
 	// StaffInstanceSetActivityDestination implements StaffInstance_setActivityDestination operation.
 	//
-	// Record new Instance activity Events in the selected live Workspace.
+	// Record new Instance activity Events in the selected live Workspace. A recent TOTP confirmation is
+	// required.
 	//
 	// PUT /instance/activity-destination
 	StaffInstanceSetActivityDestination(ctx context.Context, req *StaffActivityDestinationInput) error
@@ -96,7 +135,65 @@ type Handler interface {
 	// Switch the Telemetry report on or off. Answers 409 while the environment decides.
 	//
 	// PUT /instance/telemetry
-	StaffInstanceSetTelemetry(ctx context.Context, req *StaffInstanceTelemetryInput) (*StaffInstanceState, error)
+	StaffInstanceSetTelemetry(ctx context.Context, req *StaffInstanceTelemetryInput) error
+	// StaffInvitationsCancel implements StaffInvitations_cancel operation.
+	//
+	// Invalidate an invitation and any activation in progress.
+	//
+	// DELETE /invitations/{id}
+	StaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams) error
+	// StaffInvitationsCreate implements StaffInvitations_create operation.
+	//
+	// Invite a Staff member. An active invitation for this address must be reissued or canceled.
+	//
+	// POST /invitations
+	StaffInvitationsCreate(ctx context.Context, req *StaffInvitationInput) (*StaffInvitationIssued, error)
+	// StaffInvitationsList implements StaffInvitations_list operation.
+	//
+	// List pending invitations without their activation links.
+	//
+	// GET /invitations
+	StaffInvitationsList(ctx context.Context) (*StaffInvitationList, error)
+	// StaffInvitationsReissue implements StaffInvitations_reissue operation.
+	//
+	// Replace an unconsumed invitation's link, keeping the address and initial permissions.
+	//
+	// POST /invitations/{id}/reissue
+	StaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams) (*StaffInvitationIssued, error)
+	// StaffJobsCancel implements StaffJobs_cancel operation.
+	//
+	// POST /job-queue/jobs/{id}/cancel
+	StaffJobsCancel(ctx context.Context, params StaffJobsCancelParams) error
+	// StaffJobsDelete implements StaffJobs_delete operation.
+	//
+	// DELETE /job-queue/jobs/{id}
+	StaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams) error
+	// StaffJobsGet implements StaffJobs_get operation.
+	//
+	// GET /job-queue/jobs/{id}
+	StaffJobsGet(ctx context.Context, params StaffJobsGetParams) (*StaffJob, error)
+	// StaffJobsList implements StaffJobs_list operation.
+	//
+	// List jobs in the Instance queue, newest first.
+	//
+	// GET /job-queue/jobs
+	StaffJobsList(ctx context.Context, params StaffJobsListParams) (*StaffJobList, error)
+	// StaffJobsListQueues implements StaffJobs_listQueues operation.
+	//
+	// GET /job-queue/queues
+	StaffJobsListQueues(ctx context.Context) (*StaffJobQueueList, error)
+	// StaffJobsPauseQueue implements StaffJobs_pauseQueue operation.
+	//
+	// PUT /job-queue/queues/{name}/pause
+	StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error
+	// StaffJobsResumeQueue implements StaffJobs_resumeQueue operation.
+	//
+	// PUT /job-queue/queues/{name}/resume
+	StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error
+	// StaffJobsRetry implements StaffJobs_retry operation.
+	//
+	// POST /job-queue/jobs/{id}/retry
+	StaffJobsRetry(ctx context.Context, params StaffJobsRetryParams) error
 	// StaffMeChangePassword implements StaffMe_changePassword operation.
 	//
 	// Change the current Staff member's password and end all their sessions.
@@ -108,7 +205,7 @@ type Handler interface {
 	// The authenticated Staff member.
 	//
 	// GET /me
-	StaffMeGet(ctx context.Context) (*StaffResource, error)
+	StaffMeGet(ctx context.Context) (*StaffMeResource, error)
 	// StaffMeReplaceAuthenticator implements StaffMe_replaceAuthenticator operation.
 	//
 	// Confirm both authenticators, replace the existing key and end all sessions.
@@ -121,6 +218,30 @@ type Handler interface {
 	//
 	// POST /me/authenticator/replacement
 	StaffMeStartAuthenticatorReplacement(ctx context.Context) (*StaffAuthenticatorReplacementHeaders, error)
+	// StaffMembersDisable implements StaffMembers_disable operation.
+	//
+	// Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.
+	//
+	// POST /members/{id}/disable
+	StaffMembersDisable(ctx context.Context, params StaffMembersDisableParams) error
+	// StaffMembersGrant implements StaffMembers_grant operation.
+	//
+	// Grant a permission the actor currently holds. Requires a recent TOTP confirmation.
+	//
+	// PUT /members/{id}/grants/{permission}
+	StaffMembersGrant(ctx context.Context, params StaffMembersGrantParams) error
+	// StaffMembersList implements StaffMembers_list operation.
+	//
+	// List Staff accounts and their grants, including disabled accounts.
+	//
+	// GET /members
+	StaffMembersList(ctx context.Context) (*StaffMemberList, error)
+	// StaffMembersRevoke implements StaffMembers_revoke operation.
+	//
+	// Revoke a permission. Existing sessions lose it on their next request.
+	//
+	// DELETE /members/{id}/grants/{permission}
+	StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) error
 	// StaffSignupItemsCreate implements StaffSignupItems_create operation.
 	//
 	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a

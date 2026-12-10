@@ -25,10 +25,10 @@ func TestReportStaffCreatedShowsTheOneTimePasswordOnce(t *testing.T) {
 }
 
 func TestReportStaffCreatedExplainsARefusal(t *testing.T) {
-	duplicate := commandline.ReportStaffCreated(&bytes.Buffer{}, newStaffEmail, "", fmt.Errorf("create: %w", staffmembers.ErrDuplicate))
+	alreadyBootstrapped := commandline.ReportStaffCreated(&bytes.Buffer{}, newStaffEmail, "", fmt.Errorf("create: %w", staffmembers.ErrAlreadyBootstrapped))
 	off := commandline.ReportStaffCreated(&bytes.Buffer{}, newStaffEmail, "", staffmembers.ErrSignInOff)
 
-	require.ErrorContains(t, duplicate, "already exists; nothing changed")
+	require.ErrorContains(t, alreadyBootstrapped, "staff access is already bootstrapped")
 	require.ErrorContains(t, off, "set SPHERICON_STAFF_JWT_SECRET")
 }
 

@@ -4705,6 +4705,14 @@ const (
 	SpentPasskeyChallengeOldID = 1
 	// SpentPasskeyChallengeYoungID is from fixtures/passkey_challenges.
 	SpentPasskeyChallengeYoungID = 2
+	// StaffActivityDestinationEmail is from fixtures/staff_members.
+	StaffActivityDestinationEmail = "olga@initech.test"
+	// StaffActivityDestinationID is from fixtures/staff_members.
+	StaffActivityDestinationID = 23851
+	// StaffActivityDestinationPassword is from fixtures/staff_members.
+	StaffActivityDestinationPassword = "password"
+	// StaffActivityDestinationTotpSecret is from fixtures/staff_members.
+	StaffActivityDestinationTotpSecret = "KRSXG5CTMVRXEZLU"
 	// StaffAlsoCustomerEmail is from fixtures/staff_members.
 	StaffAlsoCustomerEmail = "info@getsphericon.com"
 	// StaffAlsoCustomerID is from fixtures/staff_members.
@@ -4727,6 +4735,38 @@ const (
 	StaffFreshID = 2
 	// StaffFreshPassword is from fixtures/staff_members.
 	StaffFreshPassword = "password"
+	// StaffInstanceSettingsEmail is from fixtures/staff_members.
+	StaffInstanceSettingsEmail = "staff-instance-settings@sphericon.test"
+	// StaffInstanceSettingsID is from fixtures/staff_members.
+	StaffInstanceSettingsID = 23852
+	// StaffInstanceSettingsPassword is from fixtures/staff_members.
+	StaffInstanceSettingsPassword = "password"
+	// StaffInstanceSettingsTotpSecret is from fixtures/staff_members.
+	StaffInstanceSettingsTotpSecret = "KRSXG5CTMVRXEZLU"
+	// StaffJobsReaderEmail is from fixtures/staff_members.
+	StaffJobsReaderEmail = "staff-jobs-reader@sphericon.test"
+	// StaffJobsReaderID is from fixtures/staff_members.
+	StaffJobsReaderID = 23831
+	// StaffJobsReaderPassword is from fixtures/staff_members.
+	StaffJobsReaderPassword = "password"
+	// StaffJobsReaderTotpSecret is from fixtures/staff_members.
+	StaffJobsReaderTotpSecret = "KRSXG5CTMVRXEZLU"
+	// StaffJobsRetrierEmail is from fixtures/staff_members.
+	StaffJobsRetrierEmail = "staff-jobs-retrier@sphericon.test"
+	// StaffJobsRetrierID is from fixtures/staff_members.
+	StaffJobsRetrierID = 23832
+	// StaffJobsRetrierPassword is from fixtures/staff_members.
+	StaffJobsRetrierPassword = "password"
+	// StaffJobsRetrierTotpSecret is from fixtures/staff_members.
+	StaffJobsRetrierTotpSecret = "KRSXG5CTMVRXEZLU"
+	// StaffWorkspaceOversightEmail is from fixtures/staff_members.
+	StaffWorkspaceOversightEmail = "staff-workspace-oversight@sphericon.test"
+	// StaffWorkspaceOversightID is from fixtures/staff_members.
+	StaffWorkspaceOversightID = 23853
+	// StaffWorkspaceOversightPassword is from fixtures/staff_members.
+	StaffWorkspaceOversightPassword = "password"
+	// StaffWorkspaceOversightTotpSecret is from fixtures/staff_members.
+	StaffWorkspaceOversightTotpSecret = "KRSXG5CTMVRXEZLU"
 	// StaleLoginAttemptEmail is from fixtures/auth_attempts.
 	StaleLoginAttemptEmail = "stale@attempts.test"
 	// StaleLoginAttemptID is from fixtures/auth_attempts.

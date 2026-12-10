@@ -100,6 +100,11 @@ func ExpiresAt(v time.Time) predicate.Hold {
 	return predicate.Hold(sql.FieldEQ(FieldExpiresAt, v))
 }
 
+// StaffMemberID applies equality check predicate on the "staff_member_id" field. It's identical to StaffMemberIDEQ.
+func StaffMemberID(v int64) predicate.Hold {
+	return predicate.Hold(sql.FieldEQ(FieldStaffMemberID, v))
+}
+
 // SetBy applies equality check predicate on the "set_by" field. It's identical to SetByEQ.
 func SetBy(v string) predicate.Hold {
 	return predicate.Hold(sql.FieldEQ(FieldSetBy, v))
@@ -563,6 +568,56 @@ func ExpiresAtLT(v time.Time) predicate.Hold {
 // ExpiresAtLTE applies the LTE predicate on the "expires_at" field.
 func ExpiresAtLTE(v time.Time) predicate.Hold {
 	return predicate.Hold(sql.FieldLTE(FieldExpiresAt, v))
+}
+
+// StaffMemberIDEQ applies the EQ predicate on the "staff_member_id" field.
+func StaffMemberIDEQ(v int64) predicate.Hold {
+	return predicate.Hold(sql.FieldEQ(FieldStaffMemberID, v))
+}
+
+// StaffMemberIDNEQ applies the NEQ predicate on the "staff_member_id" field.
+func StaffMemberIDNEQ(v int64) predicate.Hold {
+	return predicate.Hold(sql.FieldNEQ(FieldStaffMemberID, v))
+}
+
+// StaffMemberIDIn applies the In predicate on the "staff_member_id" field.
+func StaffMemberIDIn(vs ...int64) predicate.Hold {
+	return predicate.Hold(sql.FieldIn(FieldStaffMemberID, vs...))
+}
+
+// StaffMemberIDNotIn applies the NotIn predicate on the "staff_member_id" field.
+func StaffMemberIDNotIn(vs ...int64) predicate.Hold {
+	return predicate.Hold(sql.FieldNotIn(FieldStaffMemberID, vs...))
+}
+
+// StaffMemberIDGT applies the GT predicate on the "staff_member_id" field.
+func StaffMemberIDGT(v int64) predicate.Hold {
+	return predicate.Hold(sql.FieldGT(FieldStaffMemberID, v))
+}
+
+// StaffMemberIDGTE applies the GTE predicate on the "staff_member_id" field.
+func StaffMemberIDGTE(v int64) predicate.Hold {
+	return predicate.Hold(sql.FieldGTE(FieldStaffMemberID, v))
+}
+
+// StaffMemberIDLT applies the LT predicate on the "staff_member_id" field.
+func StaffMemberIDLT(v int64) predicate.Hold {
+	return predicate.Hold(sql.FieldLT(FieldStaffMemberID, v))
+}
+
+// StaffMemberIDLTE applies the LTE predicate on the "staff_member_id" field.
+func StaffMemberIDLTE(v int64) predicate.Hold {
+	return predicate.Hold(sql.FieldLTE(FieldStaffMemberID, v))
+}
+
+// StaffMemberIDIsNil applies the IsNil predicate on the "staff_member_id" field.
+func StaffMemberIDIsNil() predicate.Hold {
+	return predicate.Hold(sql.FieldIsNull(FieldStaffMemberID))
+}
+
+// StaffMemberIDNotNil applies the NotNil predicate on the "staff_member_id" field.
+func StaffMemberIDNotNil() predicate.Hold {
+	return predicate.Hold(sql.FieldNotNull(FieldStaffMemberID))
 }
 
 // SetByEQ applies the EQ predicate on the "set_by" field.

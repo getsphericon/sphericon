@@ -271,7 +271,7 @@ func TestDispatchSendsAuditEntriesOnlyToEndpointsThatSelectThem(t *testing.T) {
 // A Notice is sent through the System sender as it was queued.
 func TestSendNoticeWorker(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, jobs.NewSendNoticeWorker(env.SystemMail, nil).Work(t.Context(),
+	require.NoError(t, jobs.NewSendNoticeWorker(env.SystemMail, nil, nil).Work(t.Context(),
 		job(jobs.SendNoticeArgs{EventID: "01NOTICE", To: "w@example.com", Subject: "Welcome", Text: "Hello Wendy"})))
 	msgs := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(msgs)
@@ -280,7 +280,7 @@ func TestSendNoticeWorker(t *testing.T) {
 	assert.Equal(t, "w@example.com", msgs[0].To)
 	assert.Equal(t, "Hello Wendy", msgs[0].Text)
 
-	err := jobs.NewSendNoticeWorker(nil, nil).Work(t.Context(), job(jobs.SendNoticeArgs{To: "w@example.com"}))
+	err := jobs.NewSendNoticeWorker(nil, nil, nil).Work(t.Context(), job(jobs.SendNoticeArgs{To: "w@example.com"}))
 	require.Error(t, err, "no system sender configured")
 }
 

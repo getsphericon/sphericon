@@ -1,11 +1,14 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
+import { handleStaffMeGet } from '../generated/staff/msw.gen.ts'
+import { StaffPermission } from '../generated/staff/types.gen.ts'
 import {
   handleStaffWorkspaceAuditList,
   handleStaffWorkspacesClearSendCap,
   handleStaffWorkspacesExempt,
   handleStaffWorkspacesGet,
+  handleStaffWorkspacesList,
   handleStaffWorkspacesSetSendCap,
   handleStaffWorkspacesSuspend,
   handleStaffWorkspacesUnexempt,
@@ -15,10 +18,10 @@ import type { StaffWorkspaceDetailResource } from '../generated/staffee/types.ge
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { testId } from '../test/payloads.ts'
+import { page, testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
-import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleWorkspacePage } from './workspace.tsx'
@@ -70,6 +73,53 @@ const BELOW_FLOOR = {
   complaintCoverage: { numerator: 7, denominator: 7, rate: 1 },
   bounceRate: { numerator: 1, denominator: 8, rate: null },
 }
+
+beforeEach(() => {
+  worker.use(
+    handleStaffMeGet({
+      body: {
+        id: testId(1),
+        email: 'ops@example.com',
+        permissions: Object.values(StaffPermission),
+      },
+    }),
+  )
+})
+
+test('a Workspace viewer sees oversight metadata without privileged controls', async () => {
+  worker.use(
+    handleStaffMeGet({
+      body: {
+        id: testId(1),
+        email: 'ops@example.com',
+        permissions: [StaffPermission.WORKSPACES_READ],
+      },
+    }),
+    handleStaffWorkspacesList({ body: page([]) }),
+    handleStaffWorkspacesGet({
+      body: { ...HOOLI, sendCap: { perDay: null, sentLast24h: 3 } },
+    }),
+  )
+
+  const { screen } = await renderApp(MOUNT.initialPath)
+
+  await expect.element(screen.getByRole('heading', { name: 'Hooli' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('tab', { name: 'Audit log' })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('abuse report')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Lift suspension' }))
+    .not.toBeInTheDocument()
+
+  await screen.getByRole('tab', { name: 'Sending' }).click()
+  await expect.element(screen.getByText('Sent in the last 24 hours: 3')).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Set Send cap' })).not.toBeInTheDocument()
+
+  await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
+  await expect
+    .element(screen.getByRole('button', { name: 'Exempt from detector' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Set hold' })).not.toBeInTheDocument()
+})
 
 test('lists the audit log with a staff member shown as Sphericon staff, and loads more', async () => {
   // The answer to each cursor: the first page asks with an empty one.
@@ -398,7 +448,7 @@ test('suspending needs a reason, and sends it only after the confirm button', as
     handleStaffWorkspacesGet({ body: { ...HOOLI, suspension: null } }),
     handleStaffWorkspacesSuspend(async ({ request, params }) => {
       suspended.push({ id: params.workspaceId, body: await request.json() })
-      return HttpResponse.json({ changed: true, workspace: HOOLI })
+      return HttpResponse.json({ changed: true })
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -423,7 +473,7 @@ test('lifting a suspension asks for confirmation first', async () => {
     handleStaffWorkspacesGet({ body: HOOLI }),
     handleStaffWorkspacesUnsuspend(({ params }) => {
       lifted.push(params.workspaceId)
-      return HttpResponse.json({ changed: true, workspace: { ...HOOLI, suspension: null } })
+      return HttpResponse.json({ changed: true })
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -443,7 +493,7 @@ test('lifting a suspension asks for confirmation first', async () => {
 test('a no-op says nothing changed', async () => {
   worker.use(
     handleStaffWorkspacesGet({ body: HOOLI }),
-    handleStaffWorkspacesUnsuspend({ body: { changed: false, workspace: HOOLI } }),
+    handleStaffWorkspacesUnsuspend({ body: { changed: false } }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
@@ -461,7 +511,7 @@ test('shows that a workspace has no Send cap and sets one', async () => {
     handleStaffWorkspacesGet({ body: { ...HOOLI, sendCap: { perDay: null, sentLast24h: 3 } } }),
     handleStaffWorkspacesSetSendCap(async ({ request, params }) => {
       set.push({ id: params.workspaceId, body: await request.json() })
-      return HttpResponse.json({ changed: true, sendCap: { perDay: 5000, sentLast24h: 3 } })
+      return HttpResponse.json({ changed: true })
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -485,9 +535,7 @@ test('a Send cap outside the bounds is refused before anything is sent', async (
   const set: unknown[] = []
   worker.use(
     handleStaffWorkspacesGet({ body: { ...HOOLI, sendCap: { perDay: null, sentLast24h: 3 } } }),
-    handleStaffWorkspacesSetSendCap(
-      recording(set, { changed: true, sendCap: { perDay: 1, sentLast24h: 3 } }),
-    ),
+    handleStaffWorkspacesSetSendCap(recording(set, { changed: true })),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Sending' }).click()
@@ -513,7 +561,7 @@ test('shows a workspace Send cap and removes it only after the confirm button', 
     handleStaffWorkspacesGet({ body: { ...HOOLI, sendCap: { perDay: 5000, sentLast24h: 1200 } } }),
     handleStaffWorkspacesClearSendCap(({ params }) => {
       cleared.push(params.workspaceId)
-      return HttpResponse.json({ changed: true, sendCap: { perDay: null, sentLast24h: 1200 } })
+      return HttpResponse.json({ changed: true })
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -545,7 +593,7 @@ test('an instance without Send caps shows no Send cap', async () => {
   await expect.element(screen.getByRole('button', { name: 'Set Send cap' })).not.toBeInTheDocument()
 })
 
-test('lists the active holds with key, reason code, message, since, expiry and setter', async () => {
+test('lists active hold details and offers actions for the current Staff member’s hold', async () => {
   worker.use(
     handleStaffWorkspacesGet({
       body: {
@@ -553,15 +601,18 @@ test('lists the active holds with key, reason code, message, since, expiry and s
         holds: [
           {
             actionUrl: null,
+            id: testId(1),
             key: 'k1',
             reasonCode: 'review',
             message: 'Sending is paused for now.',
             createdAt: '2026-03-01T00:00:00Z',
             expiresAt: '2026-03-08T00:00:00Z',
-            setBy: 'service-a',
+            setBy: 'ops@example.com',
+            setByCurrentStaff: true,
           },
           {
             actionUrl: null,
+            id: testId(2),
             key: 'k2',
             reasonCode: 'quota_reached',
             message: 'Quota reached.',
@@ -580,8 +631,17 @@ test('lists the active holds with key, reason code, message, since, expiry and s
   await expect.element(screen.getByText('k1', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('review', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Sending is paused for now.')).toBeInTheDocument()
-  await expect.element(screen.getByText('service-a', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('ops@example.com', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('quota_reached', { exact: true })).toBeInTheDocument()
+
+  const ownHold = screen.getByRole('row', { name: /k1/ })
+  const serviceHold = screen.getByRole('row', { name: /k2/ })
+  await expect
+    .element(serviceHold.getByRole('button', { name: 'More actions' }))
+    .not.toBeInTheDocument()
+  await ownHold.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Renew hold' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('menuitem', { name: 'Clear hold' })).toBeInTheDocument()
 })
 
 test('a workspace without holds says so', async () => {
@@ -626,7 +686,7 @@ test('exempting asks for confirmation first, then calls the API', async () => {
     handleStaffWorkspacesGet({ body: HOOLI }),
     handleStaffWorkspacesExempt(({ params }) => {
       exempted.push(params.workspaceId)
-      return HttpResponse.json({ changed: true, workspace: { ...HOOLI, exempt: true } })
+      return HttpResponse.json({ changed: true })
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -662,7 +722,7 @@ test('an exempt workspace offers to police it again', async () => {
     }),
     handleStaffWorkspacesUnexempt(({ params }) => {
       policed.push(params.workspaceId)
-      return HttpResponse.json({ changed: true, workspace: HOOLI })
+      return HttpResponse.json({ changed: true })
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)

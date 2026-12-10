@@ -15,6 +15,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Email_verification_required,
         #pragma warning restore CS1591
+        [EnumMember(Value = "staff_totp_reconfirmation_required")]
+        #pragma warning disable CS1591
+        Staff_totp_reconfirmation_required,
+        #pragma warning restore CS1591
         [EnumMember(Value = "permission_required")]
         #pragma warning disable CS1591
         Permission_required,

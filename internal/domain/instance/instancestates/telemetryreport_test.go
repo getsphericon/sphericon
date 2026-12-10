@@ -105,7 +105,7 @@ func newRig(t *testing.T, version string, edit func(*config.Config), observe ...
 	require.NoError(t, err)
 	mod := instancestates.New(env.DB, instancestates.EnvironmentOf(cfg, version, time.Time{}), clk.Now,
 		nil, nil, nil, host, client, slog.Default())
-	_, err = mod.AcknowledgeNotice(t.Context())
+	err = mod.AcknowledgeNotice(t.Context())
 	require.NoError(t, err)
 	return &rig{mod: mod, recv: recv, clock: clk, db: env.DB, host: host}
 }
@@ -235,7 +235,7 @@ func TestSenderStaysSilent(t *testing.T) {
 		"do not track beats environment on": {"1.4.2", func(c *config.Config) { c.Telemetry = &yes; c.DoNotTrack = true }, noPrep},
 		"switched off in the app": {"1.4.2", nil, func(t *testing.T, r *rig) {
 			t.Helper()
-			_, err := r.mod.SetTelemetry(t.Context(), false)
+			err := r.mod.SetTelemetry(t.Context(), false)
 			require.NoError(t, err)
 		}},
 		"development environment": {"1.4.2", func(c *config.Config) { c.IsDev = true }, noPrep},

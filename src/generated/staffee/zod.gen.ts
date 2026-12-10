@@ -200,6 +200,7 @@ export const zName = z.string().max(100);
 export const zProblemCode = z.enum([
   'second_factor_required',
   'email_verification_required',
+  'staff_totp_reconfirmation_required',
   'permission_required',
   'migrations_pending',
   'revision_changed',
@@ -360,15 +361,6 @@ export const zStaffSendCap = z.object({
 });
 
 /**
- * The outcome of setting or clearing a Send cap: the Send cap as it now stands, and whether
- * anything changed (setting the same value, or clearing a Workspace with none, changes nothing)
- */
-export const zStaffSendCapChange = z.object({
-  changed: z.boolean(),
-  sendCap: zStaffSendCap
-});
-
-/**
  * The Send cap a Staff member sets on a Workspace
  */
 export const zStaffSendCapInput = z.strictObject({
@@ -457,6 +449,13 @@ export const zStaffSuspensionActor = z.object({
 });
 
 /**
+ * Whether a Workspace oversight action changed the Workspace's standing
+ */
+export const zStaffWorkspaceChange = z.object({
+  changed: z.boolean()
+});
+
+/**
  * Which Workspaces the list surfaces for review
  */
 export const zStaffWorkspaceReview = z.enum([
@@ -468,6 +467,16 @@ export const zStaffWorkspaceReview = z.enum([
 export const zTimeZoneName = z.string();
 
 export const zTimestamp = z.iso.datetime();
+
+/**
+ * Setting or renewing a hold
+ */
+export const zHoldInput = z.strictObject({
+  reasonCode: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/),
+  message: z.string().min(1).max(1000),
+  actionUrl: z.string().max(2048).regex(/^https:\/\//).nullable().exactOptional(),
+  expiresAt: zTimestamp
+});
 
 /**
  * A Workspace's standing with the abuse detector (ADR 0026)
@@ -505,15 +514,17 @@ export const zStaffAuditEntryList = z.object({
 });
 
 /**
- * An active Staff hold on a Workspace, as the console shows it (read only)
+ * An active Staff hold on a Workspace, as the console shows it
  */
 export const zStaffHold = z.object({
+  id: zEntityId,
   key: z.string(),
   reasonCode: z.string(),
   message: z.string(),
   createdAt: zTimestamp,
   expiresAt: zTimestamp,
   setBy: z.string(),
+  setByCurrentStaff: z.boolean().exactOptional(),
   actionUrl: z.string().nullable()
 });
 
@@ -573,16 +584,6 @@ export const zStaffWorkspaceResource = z.object({
   suspension: zStaffSuspension.nullable(),
   exempt: z.boolean(),
   warned: z.boolean()
-});
-
-/**
- * The outcome of a suspend, unsuspend, exempt or un-exempt: the Workspace as it now stands,
- * and whether anything changed (suspending a suspended Workspace and unsuspending an active
- * one change nothing, nor does exempting an exempt one).
- */
-export const zStaffWorkspaceChange = z.object({
-  changed: z.boolean(),
-  workspace: zStaffWorkspaceResource
 });
 
 /**
@@ -713,6 +714,28 @@ export const zStaffWorkspacesExemptPath = z.object({
  */
 export const zStaffWorkspacesExemptResponse = zStaffWorkspaceChange;
 
+export const zStaffWorkspacesClearHoldPath = z.object({
+  workspaceId: zEntityId,
+  key: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffWorkspacesClearHoldResponse = zStaffWorkspaceChange;
+
+export const zStaffWorkspacesSetHoldBody = zHoldInput;
+
+export const zStaffWorkspacesSetHoldPath = z.object({
+  workspaceId: zEntityId,
+  key: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffWorkspacesSetHoldResponse = zStaffWorkspaceChange;
+
 export const zStaffWorkspacesClearSendCapPath = z.object({
   workspaceId: zEntityId
 });
@@ -720,7 +743,7 @@ export const zStaffWorkspacesClearSendCapPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zStaffWorkspacesClearSendCapResponse = zStaffSendCapChange;
+export const zStaffWorkspacesClearSendCapResponse = zStaffWorkspaceChange;
 
 export const zStaffWorkspacesSetSendCapBody = zStaffSendCapInput;
 
@@ -731,7 +754,7 @@ export const zStaffWorkspacesSetSendCapPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zStaffWorkspacesSetSendCapResponse = zStaffSendCapChange;
+export const zStaffWorkspacesSetSendCapResponse = zStaffWorkspaceChange;
 
 export const zStaffWorkspacesSuspendBody = zStaffSuspendInput;
 

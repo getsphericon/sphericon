@@ -15,6 +15,9 @@ enum ProblemCode {
    * link sent to the address is followed */
   emailVerificationRequired: "email_verification_required",
 
+  /** A Staff operation requires a TOTP confirmation within the previous five minutes. */
+  staffTOTPReconfirmationRequired: "staff_totp_reconfirmation_required",
+
   /** The caller's Role in the Workspace lacks the Permission the operation needs
    * (ADR 0061); another Role in the Workspace may perform it */
   permissionRequired: "permission_required",

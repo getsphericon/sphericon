@@ -308,6 +308,108 @@
         "tags": ["StaffMember Workspaces"]
       }
     },
+    "/workspaces/{workspaceId}/holds/{key}": {
+      "put": {
+        "operationId": "StaffWorkspaces_setHold",
+        "description": "Set or renew a hold under a Workspace key owned by the signed-in Staff member.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffWorkspaceChange"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Workspaces"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "StaffWorkspaces_clearHold",
+        "description": "Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffWorkspaceChange"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Workspaces"]
+      }
+    },
     "/workspaces/{workspaceId}/send-cap": {
       "put": {
         "operationId": "StaffWorkspaces_setSendCap",
@@ -328,7 +430,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StaffSendCapChange"
+                  "$ref": "#/components/schemas/StaffWorkspaceChange"
                 }
               }
             }
@@ -375,7 +477,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StaffSendCapChange"
+                  "$ref": "#/components/schemas/StaffWorkspaceChange"
                 }
               }
             }
@@ -786,6 +888,42 @@
         "format": "int64",
         "description": "A primary key, written as a decimal string so JavaScript never rounds it. The format\nmakes the Go servers parse it into an int64: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can\ntell a malformed id from a valid one without trying it: a key is positive and written\nwithout leading zeros, and eighteen digits is the most it reaches, so every id the schema\nadmits fits an int64."
       },
+      "HoldInput": {
+        "type": "object",
+        "required": ["reasonCode", "message", "expiresAt"],
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9_]+$",
+            "description": "A machine code for the reason: lowercase letters, digits and underscores"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "The message shown to the Workspace Owner, as given"
+          },
+          "actionUrl": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2048,
+            "pattern": "^https://",
+            "description": "Where the Workspace's Owners and Admins can resolve the hold, shown as a link next to the message:\nan absolute https URL. Omit it to give none; setting the hold again without it removes a stored one."
+          },
+          "expiresAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "Required; in the future and no further than the configured maximum from now"
+          }
+        },
+        "description": "Setting or renewing a hold",
+        "additionalProperties": false
+      },
       "ImageUrl": {
         "type": "string",
         "maxLength": 2048,
@@ -820,6 +958,7 @@
         "enum": [
           "second_factor_required",
           "email_verification_required",
+          "staff_totp_reconfirmation_required",
           "permission_required",
           "migrations_pending",
           "revision_changed",
@@ -1281,6 +1420,7 @@
       "StaffHold": {
         "type": "object",
         "required": [
+          "id",
           "key",
           "reasonCode",
           "message",
@@ -1290,9 +1430,17 @@
           "actionUrl"
         ],
         "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "Unique identifier"
+          },
           "key": {
             "type": "string",
-            "description": "Unique per Workspace, chosen by the setter"
+            "description": "Unique per setter and Workspace"
           },
           "reasonCode": {
             "type": "string",
@@ -1320,7 +1468,11 @@
           },
           "setBy": {
             "type": "string",
-            "description": "Who set it: the name of its Service credential"
+            "description": "Display label of the Staff member or Service credential that set the hold"
+          },
+          "setByCurrentStaff": {
+            "type": "boolean",
+            "description": "True when this hold belongs to the signed-in Staff member"
           },
           "actionUrl": {
             "type": "string",
@@ -1328,7 +1480,7 @@
             "description": "Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given"
           }
         },
-        "description": "An active Staff hold on a Workspace, as the console shows it (read only)"
+        "description": "An active Staff hold on a Workspace, as the console shows it"
       },
       "StaffRate": {
         "type": "object",
@@ -1374,19 +1526,6 @@
           }
         },
         "description": "A Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across\nall its Integrations, set by a Staff member and never by the Workspace"
-      },
-      "StaffSendCapChange": {
-        "type": "object",
-        "required": ["changed", "sendCap"],
-        "properties": {
-          "changed": {
-            "type": "boolean"
-          },
-          "sendCap": {
-            "$ref": "#/components/schemas/StaffSendCap"
-          }
-        },
-        "description": "The outcome of setting or clearing a Send cap: the Send cap as it now stands, and whether\nanything changed (setting the same value, or clearing a Workspace with none, changes nothing)"
       },
       "StaffSendCapInput": {
         "type": "object",
@@ -1695,16 +1834,13 @@
       },
       "StaffWorkspaceChange": {
         "type": "object",
-        "required": ["changed", "workspace"],
+        "required": ["changed"],
         "properties": {
           "changed": {
             "type": "boolean"
-          },
-          "workspace": {
-            "$ref": "#/components/schemas/StaffWorkspaceResource"
           }
         },
-        "description": "The outcome of a suspend, unsuspend, exempt or un-exempt: the Workspace as it now stands,\nand whether anything changed (suspending a suspended Workspace and unsuspending an active\none change nothing, nor does exempting an exempt one)."
+        "description": "Whether a Workspace oversight action changed the Workspace's standing"
       },
       "StaffWorkspaceDetailResource": {
         "type": "object",

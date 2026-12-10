@@ -4,8 +4,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.ts';
-import { type Options, staffSignupSurveyCounts, staffSignupSurveyGet, staffWorkspaceAuditList, staffWorkspacesClearSendCap, staffWorkspacesExempt, staffWorkspacesGet, staffWorkspacesList, staffWorkspacesSetSendCap, staffWorkspacesSuspend, staffWorkspacesUnexempt, staffWorkspacesUnsuspend } from '../sdk.gen.ts';
-import type { StaffSignupSurveyCountsData, StaffSignupSurveyCountsError, StaffSignupSurveyCountsResponse, StaffSignupSurveyGetData, StaffSignupSurveyGetError, StaffSignupSurveyGetResponse, StaffWorkspaceAuditListData, StaffWorkspaceAuditListError, StaffWorkspaceAuditListResponse, StaffWorkspacesClearSendCapData, StaffWorkspacesClearSendCapError, StaffWorkspacesClearSendCapResponse, StaffWorkspacesExemptData, StaffWorkspacesExemptError, StaffWorkspacesExemptResponse, StaffWorkspacesGetData, StaffWorkspacesGetError, StaffWorkspacesGetResponse, StaffWorkspacesListData, StaffWorkspacesListError, StaffWorkspacesListResponse, StaffWorkspacesSetSendCapData, StaffWorkspacesSetSendCapError, StaffWorkspacesSetSendCapResponse, StaffWorkspacesSuspendData, StaffWorkspacesSuspendError, StaffWorkspacesSuspendResponse, StaffWorkspacesUnexemptData, StaffWorkspacesUnexemptError, StaffWorkspacesUnexemptResponse, StaffWorkspacesUnsuspendData, StaffWorkspacesUnsuspendError, StaffWorkspacesUnsuspendResponse } from '../types.gen.ts';
+import { type Options, staffSignupSurveyCounts, staffSignupSurveyGet, staffWorkspaceAuditList, staffWorkspacesClearHold, staffWorkspacesClearSendCap, staffWorkspacesExempt, staffWorkspacesGet, staffWorkspacesList, staffWorkspacesSetHold, staffWorkspacesSetSendCap, staffWorkspacesSuspend, staffWorkspacesUnexempt, staffWorkspacesUnsuspend } from '../sdk.gen.ts';
+import type { StaffSignupSurveyCountsData, StaffSignupSurveyCountsError, StaffSignupSurveyCountsResponse, StaffSignupSurveyGetData, StaffSignupSurveyGetError, StaffSignupSurveyGetResponse, StaffWorkspaceAuditListData, StaffWorkspaceAuditListError, StaffWorkspaceAuditListResponse, StaffWorkspacesClearHoldData, StaffWorkspacesClearHoldError, StaffWorkspacesClearHoldResponse, StaffWorkspacesClearSendCapData, StaffWorkspacesClearSendCapError, StaffWorkspacesClearSendCapResponse, StaffWorkspacesExemptData, StaffWorkspacesExemptError, StaffWorkspacesExemptResponse, StaffWorkspacesGetData, StaffWorkspacesGetError, StaffWorkspacesGetResponse, StaffWorkspacesListData, StaffWorkspacesListError, StaffWorkspacesListResponse, StaffWorkspacesSetHoldData, StaffWorkspacesSetHoldError, StaffWorkspacesSetHoldResponse, StaffWorkspacesSetSendCapData, StaffWorkspacesSetSendCapError, StaffWorkspacesSetSendCapResponse, StaffWorkspacesSuspendData, StaffWorkspacesSuspendError, StaffWorkspacesSuspendResponse, StaffWorkspacesUnexemptData, StaffWorkspacesUnexemptError, StaffWorkspacesUnexemptResponse, StaffWorkspacesUnsuspendData, StaffWorkspacesUnsuspendError, StaffWorkspacesUnsuspendResponse } from '../types.gen.ts';
 
 export type QueryKey<TOptions extends Options> = [
   Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -266,6 +266,46 @@ export const staffWorkspacesExemptMutation = (options?: Partial<Options<StaffWor
       return data;
     },
     mutationKey: staffWorkspacesExemptMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffWorkspacesClearHoldMutationKey = (options?: Partial<Options<StaffWorkspacesClearHoldData>>) => createMutationKey('staffWorkspacesClearHold', options, ['StaffMember Workspaces']);
+
+/**
+ * Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
+ */
+export const staffWorkspacesClearHoldMutation = (options?: Partial<Options<StaffWorkspacesClearHoldData>>): UseMutationOptions<StaffWorkspacesClearHoldResponse, StaffWorkspacesClearHoldError, Options<StaffWorkspacesClearHoldData>> => {
+  const mutationOptions: UseMutationOptions<StaffWorkspacesClearHoldResponse, StaffWorkspacesClearHoldError, Options<StaffWorkspacesClearHoldData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffWorkspacesClearHold({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffWorkspacesClearHoldMutationKey(options)
+  };
+  return mutationOptions;
+};
+
+export const staffWorkspacesSetHoldMutationKey = (options?: Partial<Options<StaffWorkspacesSetHoldData>>) => createMutationKey('staffWorkspacesSetHold', options, ['StaffMember Workspaces']);
+
+/**
+ * Set or renew a hold under a Workspace key owned by the signed-in Staff member.
+ */
+export const staffWorkspacesSetHoldMutation = (options?: Partial<Options<StaffWorkspacesSetHoldData>>): UseMutationOptions<StaffWorkspacesSetHoldResponse, StaffWorkspacesSetHoldError, Options<StaffWorkspacesSetHoldData>> => {
+  const mutationOptions: UseMutationOptions<StaffWorkspacesSetHoldResponse, StaffWorkspacesSetHoldError, Options<StaffWorkspacesSetHoldData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await staffWorkspacesSetHold({
+        ...options,
+        ...fnOptions,
+        throwOnError: true
+      });
+      return data;
+    },
+    mutationKey: staffWorkspacesSetHoldMutationKey(options)
   };
   return mutationOptions;
 };

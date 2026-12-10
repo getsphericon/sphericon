@@ -55,6 +55,13 @@ const (
 	InstanceAuditActionInstanceSignupItemDelete          InstanceAuditAction = "instance.signup_item_delete"
 	InstanceAuditActionInstanceSignupItemsReorder        InstanceAuditAction = "instance.signup_items_reorder"
 	InstanceAuditActionInstanceLegalDocumentPublish      InstanceAuditAction = "instance.legal_document_publish"
+	InstanceAuditActionInstanceStaffInvitationCreate     InstanceAuditAction = "instance.staff_invitation_create"
+	InstanceAuditActionInstanceStaffInvitationReissue    InstanceAuditAction = "instance.staff_invitation_reissue"
+	InstanceAuditActionInstanceStaffInvitationCancel     InstanceAuditAction = "instance.staff_invitation_cancel"
+	InstanceAuditActionInstanceStaffInvitationActivate   InstanceAuditAction = "instance.staff_invitation_activate"
+	InstanceAuditActionInstanceStaffGrantGrant           InstanceAuditAction = "instance.staff_grant_grant"
+	InstanceAuditActionInstanceStaffGrantRevoke          InstanceAuditAction = "instance.staff_grant_revoke"
+	InstanceAuditActionInstanceStaffMemberDisable        InstanceAuditAction = "instance.staff_member_disable"
 )
 
 // AllValues returns all InstanceAuditAction values.
@@ -67,6 +74,13 @@ func (InstanceAuditAction) AllValues() []InstanceAuditAction {
 		InstanceAuditActionInstanceSignupItemDelete,
 		InstanceAuditActionInstanceSignupItemsReorder,
 		InstanceAuditActionInstanceLegalDocumentPublish,
+		InstanceAuditActionInstanceStaffInvitationCreate,
+		InstanceAuditActionInstanceStaffInvitationReissue,
+		InstanceAuditActionInstanceStaffInvitationCancel,
+		InstanceAuditActionInstanceStaffInvitationActivate,
+		InstanceAuditActionInstanceStaffGrantGrant,
+		InstanceAuditActionInstanceStaffGrantRevoke,
+		InstanceAuditActionInstanceStaffMemberDisable,
 	}
 }
 
@@ -86,6 +100,20 @@ func (s InstanceAuditAction) MarshalText() ([]byte, error) {
 	case InstanceAuditActionInstanceSignupItemsReorder:
 		return []byte(s), nil
 	case InstanceAuditActionInstanceLegalDocumentPublish:
+		return []byte(s), nil
+	case InstanceAuditActionInstanceStaffInvitationCreate:
+		return []byte(s), nil
+	case InstanceAuditActionInstanceStaffInvitationReissue:
+		return []byte(s), nil
+	case InstanceAuditActionInstanceStaffInvitationCancel:
+		return []byte(s), nil
+	case InstanceAuditActionInstanceStaffInvitationActivate:
+		return []byte(s), nil
+	case InstanceAuditActionInstanceStaffGrantGrant:
+		return []byte(s), nil
+	case InstanceAuditActionInstanceStaffGrantRevoke:
+		return []byte(s), nil
+	case InstanceAuditActionInstanceStaffMemberDisable:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -115,6 +143,27 @@ func (s *InstanceAuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case InstanceAuditActionInstanceLegalDocumentPublish:
 		*s = InstanceAuditActionInstanceLegalDocumentPublish
+		return nil
+	case InstanceAuditActionInstanceStaffInvitationCreate:
+		*s = InstanceAuditActionInstanceStaffInvitationCreate
+		return nil
+	case InstanceAuditActionInstanceStaffInvitationReissue:
+		*s = InstanceAuditActionInstanceStaffInvitationReissue
+		return nil
+	case InstanceAuditActionInstanceStaffInvitationCancel:
+		*s = InstanceAuditActionInstanceStaffInvitationCancel
+		return nil
+	case InstanceAuditActionInstanceStaffInvitationActivate:
+		*s = InstanceAuditActionInstanceStaffInvitationActivate
+		return nil
+	case InstanceAuditActionInstanceStaffGrantGrant:
+		*s = InstanceAuditActionInstanceStaffGrantGrant
+		return nil
+	case InstanceAuditActionInstanceStaffGrantRevoke:
+		*s = InstanceAuditActionInstanceStaffGrantRevoke
+		return nil
+	case InstanceAuditActionInstanceStaffMemberDisable:
+		*s = InstanceAuditActionInstanceStaffMemberDisable
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -267,6 +316,72 @@ func NewNilStringFromPtr(v *string) NilString {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilString) Ptr() *string {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilTimestamp returns new NilTimestamp with value set to v.
+func NewNilTimestamp(v Timestamp) NilTimestamp {
+	return NilTimestamp{
+		Value: v,
+	}
+}
+
+// NilTimestamp is nullable Timestamp.
+type NilTimestamp struct {
+	Value Timestamp
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilTimestamp) SetTo(v Timestamp) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilTimestamp) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilTimestamp) SetToNull() {
+	o.Null = true
+	var v Timestamp
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilTimestamp) Get() (v Timestamp, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilTimestamp) Or(d Timestamp) Timestamp {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilTimestampFromPtr returns new NilTimestamp with value set to *v.
+//
+// A nil v is null.
+func NewNilTimestampFromPtr(v *Timestamp) NilTimestamp {
+	if v == nil {
+		return NilTimestamp{
+			Null: true,
+		}
+	}
+	return NewNilTimestamp(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilTimestamp) Ptr() *Timestamp {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -1189,14 +1304,15 @@ func (o OptTimestamp) Ptr() *Timestamp {
 type ProblemCode string
 
 const (
-	ProblemCodeSecondFactorRequired      ProblemCode = "second_factor_required"
-	ProblemCodeEmailVerificationRequired ProblemCode = "email_verification_required"
-	ProblemCodePermissionRequired        ProblemCode = "permission_required"
-	ProblemCodeMigrationsPending         ProblemCode = "migrations_pending"
-	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
-	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
-	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
-	ProblemCodeImageStorageNotConfigured ProblemCode = "image_storage_not_configured"
+	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
+	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
+	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
+	ProblemCodePermissionRequired              ProblemCode = "permission_required"
+	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
+	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
+	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
+	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 )
 
 // AllValues returns all ProblemCode values.
@@ -1204,6 +1320,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 	return []ProblemCode{
 		ProblemCodeSecondFactorRequired,
 		ProblemCodeEmailVerificationRequired,
+		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
@@ -1219,6 +1336,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeSecondFactorRequired:
 		return []byte(s), nil
 	case ProblemCodeEmailVerificationRequired:
+		return []byte(s), nil
+	case ProblemCodeStaffTotpReconfirmationRequired:
 		return []byte(s), nil
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
@@ -1245,6 +1364,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeEmailVerificationRequired:
 		*s = ProblemCodeEmailVerificationRequired
+		return nil
+	case ProblemCodeStaffTotpReconfirmationRequired:
+		*s = ProblemCodeStaffTotpReconfirmationRequired
 		return nil
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
@@ -1633,6 +1755,101 @@ func (s *SoleOwnedWorkspace) SetName(val string) {
 	s.Name = val
 }
 
+// Ref: #/components/schemas/StaffActivationConfirmInput
+type StaffActivationConfirmInput struct {
+	Challenge string `json:"challenge"`
+	Code      string `json:"code"`
+}
+
+// GetChallenge returns the value of Challenge.
+func (s *StaffActivationConfirmInput) GetChallenge() string {
+	return s.Challenge
+}
+
+// GetCode returns the value of Code.
+func (s *StaffActivationConfirmInput) GetCode() string {
+	return s.Code
+}
+
+// SetChallenge sets the value of Challenge.
+func (s *StaffActivationConfirmInput) SetChallenge(val string) {
+	s.Challenge = val
+}
+
+// SetCode sets the value of Code.
+func (s *StaffActivationConfirmInput) SetCode(val string) {
+	s.Code = val
+}
+
+// Ref: #/components/schemas/StaffActivationStartInput
+type StaffActivationStartInput struct {
+	Token    string `json:"token"`
+	Password string `json:"password"`
+}
+
+// GetToken returns the value of Token.
+func (s *StaffActivationStartInput) GetToken() string {
+	return s.Token
+}
+
+// GetPassword returns the value of Password.
+func (s *StaffActivationStartInput) GetPassword() string {
+	return s.Password
+}
+
+// SetToken sets the value of Token.
+func (s *StaffActivationStartInput) SetToken(val string) {
+	s.Token = val
+}
+
+// SetPassword sets the value of Password.
+func (s *StaffActivationStartInput) SetPassword(val string) {
+	s.Password = val
+}
+
+// Ref: #/components/schemas/StaffActivationStartResult
+type StaffActivationStartResult struct {
+	Challenge string         `json:"challenge"`
+	Enrolment StaffEnrolment `json:"enrolment"`
+}
+
+// GetChallenge returns the value of Challenge.
+func (s *StaffActivationStartResult) GetChallenge() string {
+	return s.Challenge
+}
+
+// GetEnrolment returns the value of Enrolment.
+func (s *StaffActivationStartResult) GetEnrolment() StaffEnrolment {
+	return s.Enrolment
+}
+
+// SetChallenge sets the value of Challenge.
+func (s *StaffActivationStartResult) SetChallenge(val string) {
+	s.Challenge = val
+}
+
+// SetEnrolment sets the value of Enrolment.
+func (s *StaffActivationStartResult) SetEnrolment(val StaffEnrolment) {
+	s.Enrolment = val
+}
+
+// The current Instance activity destination.
+// Ref: #/components/schemas/StaffActivityDestination
+type StaffActivityDestination struct {
+	// The Workspace receiving Instance activity Events, absent while collection is off.
+	Workspace OptStaffActivityWorkspace `json:"workspace"`
+}
+
+// GetWorkspace returns the value of Workspace.
+func (s *StaffActivityDestination) GetWorkspace() OptStaffActivityWorkspace {
+	return s.Workspace
+}
+
+// SetWorkspace sets the value of Workspace.
+func (s *StaffActivityDestination) SetWorkspace(val OptStaffActivityWorkspace) {
+	s.Workspace = val
+}
+
 // A Staff member's choice of Workspace.
 // Ref: #/components/schemas/StaffActivityDestinationInput
 type StaffActivityDestinationInput struct {
@@ -1704,6 +1921,21 @@ func (s *StaffAuthLogoutNoContent) GetSetCookie() string {
 
 // SetSetCookie sets the value of SetCookie.
 func (s *StaffAuthLogoutNoContent) SetSetCookie(val string) {
+	s.SetCookie = val
+}
+
+// StaffAuthReconfirmTOTPNoContent is response for StaffAuthReconfirmTOTP operation.
+type StaffAuthReconfirmTOTPNoContent struct {
+	SetCookie string
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *StaffAuthReconfirmTOTPNoContent) GetSetCookie() string {
+	return s.SetCookie
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *StaffAuthReconfirmTOTPNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
@@ -1890,6 +2122,9 @@ func (s *StaffEnrolment) SetURI(val string) {
 	s.URI = val
 }
 
+// StaffInstanceAcknowledgeNoticeNoContent is response for StaffInstanceAcknowledgeNotice operation.
+type StaffInstanceAcknowledgeNoticeNoContent struct{}
+
 // A page of the Instance audit log, newest first.
 // Ref: #/components/schemas/StaffInstanceAuditEntryList
 type StaffInstanceAuditEntryList struct {
@@ -1991,6 +2226,9 @@ type StaffInstanceClearActivityDestinationNoContent struct{}
 // StaffInstanceSetActivityDestinationNoContent is response for StaffInstanceSetActivityDestination operation.
 type StaffInstanceSetActivityDestinationNoContent struct{}
 
+// StaffInstanceSetTelemetryNoContent is response for StaffInstanceSetTelemetry operation.
+type StaffInstanceSetTelemetryNoContent struct{}
+
 // The Instance's own settings and state, which belong to no Workspace (ADR 0063): what a Staff member
 // sees and decides about the Instance itself.
 // Ref: #/components/schemas/StaffInstanceState
@@ -2011,8 +2249,6 @@ type StaffInstanceState struct {
 	TelemetrySchemaUrl string `json:"telemetrySchemaUrl"`
 	// The Send cap every new Workspace starts with; absent on an Instance that has no Send caps.
 	DefaultSendCap OptStaffDefaultSendCap `json:"defaultSendCap"`
-	// The Workspace receiving Instance activity Events, absent while collection is off.
-	ActivityWorkspace OptStaffActivityWorkspace `json:"activityWorkspace"`
 }
 
 // GetTelemetry returns the value of Telemetry.
@@ -2045,11 +2281,6 @@ func (s *StaffInstanceState) GetDefaultSendCap() OptStaffDefaultSendCap {
 	return s.DefaultSendCap
 }
 
-// GetActivityWorkspace returns the value of ActivityWorkspace.
-func (s *StaffInstanceState) GetActivityWorkspace() OptStaffActivityWorkspace {
-	return s.ActivityWorkspace
-}
-
 // SetTelemetry sets the value of Telemetry.
 func (s *StaffInstanceState) SetTelemetry(val StaffInstanceTelemetry) {
 	s.Telemetry = val
@@ -2078,11 +2309,6 @@ func (s *StaffInstanceState) SetTelemetrySchemaUrl(val string) {
 // SetDefaultSendCap sets the value of DefaultSendCap.
 func (s *StaffInstanceState) SetDefaultSendCap(val OptStaffDefaultSendCap) {
 	s.DefaultSendCap = val
-}
-
-// SetActivityWorkspace sets the value of ActivityWorkspace.
-func (s *StaffInstanceState) SetActivityWorkspace(val OptStaffActivityWorkspace) {
-	s.ActivityWorkspace = val
 }
 
 // The Telemetry report setting as it applies right now (ADR 0032).
@@ -2185,6 +2411,568 @@ func (s *StaffInstanceTelemetryLock) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+// Which Instance settings a Staff member may write in this deployment.
+// Ref: #/components/schemas/StaffInstanceWriteOptions
+type StaffInstanceWriteOptions struct {
+	TelemetryEditable       bool `json:"telemetryEditable"`
+	NoticeAvailable         bool `json:"noticeAvailable"`
+	DefaultSendCapAvailable bool `json:"defaultSendCapAvailable"`
+}
+
+// GetTelemetryEditable returns the value of TelemetryEditable.
+func (s *StaffInstanceWriteOptions) GetTelemetryEditable() bool {
+	return s.TelemetryEditable
+}
+
+// GetNoticeAvailable returns the value of NoticeAvailable.
+func (s *StaffInstanceWriteOptions) GetNoticeAvailable() bool {
+	return s.NoticeAvailable
+}
+
+// GetDefaultSendCapAvailable returns the value of DefaultSendCapAvailable.
+func (s *StaffInstanceWriteOptions) GetDefaultSendCapAvailable() bool {
+	return s.DefaultSendCapAvailable
+}
+
+// SetTelemetryEditable sets the value of TelemetryEditable.
+func (s *StaffInstanceWriteOptions) SetTelemetryEditable(val bool) {
+	s.TelemetryEditable = val
+}
+
+// SetNoticeAvailable sets the value of NoticeAvailable.
+func (s *StaffInstanceWriteOptions) SetNoticeAvailable(val bool) {
+	s.NoticeAvailable = val
+}
+
+// SetDefaultSendCapAvailable sets the value of DefaultSendCapAvailable.
+func (s *StaffInstanceWriteOptions) SetDefaultSendCapAvailable(val bool) {
+	s.DefaultSendCapAvailable = val
+}
+
+// How the invitation link reaches its intended recipient.
+// Ref: #/components/schemas/StaffInvitationDelivery
+type StaffInvitationDelivery string
+
+const (
+	StaffInvitationDeliveryCopy  StaffInvitationDelivery = "copy"
+	StaffInvitationDeliveryEmail StaffInvitationDelivery = "email"
+)
+
+// AllValues returns all StaffInvitationDelivery values.
+func (StaffInvitationDelivery) AllValues() []StaffInvitationDelivery {
+	return []StaffInvitationDelivery{
+		StaffInvitationDeliveryCopy,
+		StaffInvitationDeliveryEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StaffInvitationDelivery) MarshalText() ([]byte, error) {
+	switch s {
+	case StaffInvitationDeliveryCopy:
+		return []byte(s), nil
+	case StaffInvitationDeliveryEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StaffInvitationDelivery) UnmarshalText(data []byte) error {
+	switch StaffInvitationDelivery(data) {
+	case StaffInvitationDeliveryCopy:
+		*s = StaffInvitationDeliveryCopy
+		return nil
+	case StaffInvitationDeliveryEmail:
+		*s = StaffInvitationDeliveryEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Delivery state for the current invitation link.
+// Ref: #/components/schemas/StaffInvitationDeliveryStatus
+type StaffInvitationDeliveryStatus string
+
+const (
+	StaffInvitationDeliveryStatusCopy   StaffInvitationDeliveryStatus = "copy"
+	StaffInvitationDeliveryStatusQueued StaffInvitationDeliveryStatus = "queued"
+	StaffInvitationDeliveryStatusSent   StaffInvitationDeliveryStatus = "sent"
+	StaffInvitationDeliveryStatusFailed StaffInvitationDeliveryStatus = "failed"
+)
+
+// AllValues returns all StaffInvitationDeliveryStatus values.
+func (StaffInvitationDeliveryStatus) AllValues() []StaffInvitationDeliveryStatus {
+	return []StaffInvitationDeliveryStatus{
+		StaffInvitationDeliveryStatusCopy,
+		StaffInvitationDeliveryStatusQueued,
+		StaffInvitationDeliveryStatusSent,
+		StaffInvitationDeliveryStatusFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StaffInvitationDeliveryStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case StaffInvitationDeliveryStatusCopy:
+		return []byte(s), nil
+	case StaffInvitationDeliveryStatusQueued:
+		return []byte(s), nil
+	case StaffInvitationDeliveryStatusSent:
+		return []byte(s), nil
+	case StaffInvitationDeliveryStatusFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StaffInvitationDeliveryStatus) UnmarshalText(data []byte) error {
+	switch StaffInvitationDeliveryStatus(data) {
+	case StaffInvitationDeliveryStatusCopy:
+		*s = StaffInvitationDeliveryStatusCopy
+		return nil
+	case StaffInvitationDeliveryStatusQueued:
+		*s = StaffInvitationDeliveryStatusQueued
+		return nil
+	case StaffInvitationDeliveryStatusSent:
+		*s = StaffInvitationDeliveryStatusSent
+		return nil
+	case StaffInvitationDeliveryStatusFailed:
+		*s = StaffInvitationDeliveryStatusFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An email address and the initial Staff permissions to grant after activation.
+// Ref: #/components/schemas/StaffInvitationInput
+type StaffInvitationInput struct {
+	Email       EmailAddress      `json:"email"`
+	Permissions []StaffPermission `json:"permissions"`
+}
+
+// GetEmail returns the value of Email.
+func (s *StaffInvitationInput) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *StaffInvitationInput) GetPermissions() []StaffPermission {
+	return s.Permissions
+}
+
+// SetEmail sets the value of Email.
+func (s *StaffInvitationInput) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *StaffInvitationInput) SetPermissions(val []StaffPermission) {
+	s.Permissions = val
+}
+
+// Ref: #/components/schemas/StaffInvitationIssued
+type StaffInvitationIssued struct {
+	Invitation StaffInvitationResource `json:"invitation"`
+	Delivery   StaffInvitationDelivery `json:"delivery"`
+	// Available only in this response when Staff must deliver the link directly.
+	ActivationUrl OptString `json:"activationUrl"`
+}
+
+// GetInvitation returns the value of Invitation.
+func (s *StaffInvitationIssued) GetInvitation() StaffInvitationResource {
+	return s.Invitation
+}
+
+// GetDelivery returns the value of Delivery.
+func (s *StaffInvitationIssued) GetDelivery() StaffInvitationDelivery {
+	return s.Delivery
+}
+
+// GetActivationUrl returns the value of ActivationUrl.
+func (s *StaffInvitationIssued) GetActivationUrl() OptString {
+	return s.ActivationUrl
+}
+
+// SetInvitation sets the value of Invitation.
+func (s *StaffInvitationIssued) SetInvitation(val StaffInvitationResource) {
+	s.Invitation = val
+}
+
+// SetDelivery sets the value of Delivery.
+func (s *StaffInvitationIssued) SetDelivery(val StaffInvitationDelivery) {
+	s.Delivery = val
+}
+
+// SetActivationUrl sets the value of ActivationUrl.
+func (s *StaffInvitationIssued) SetActivationUrl(val OptString) {
+	s.ActivationUrl = val
+}
+
+// Ref: #/components/schemas/StaffInvitationLinkInput
+type StaffInvitationLinkInput struct {
+	Token string `json:"token"`
+}
+
+// GetToken returns the value of Token.
+func (s *StaffInvitationLinkInput) GetToken() string {
+	return s.Token
+}
+
+// SetToken sets the value of Token.
+func (s *StaffInvitationLinkInput) SetToken(val string) {
+	s.Token = val
+}
+
+// Ref: #/components/schemas/StaffInvitationList
+type StaffInvitationList struct {
+	Items []StaffInvitationResource `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *StaffInvitationList) GetItems() []StaffInvitationResource {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *StaffInvitationList) SetItems(val []StaffInvitationResource) {
+	s.Items = val
+}
+
+// Ref: #/components/schemas/StaffInvitationRecipient
+type StaffInvitationRecipient struct {
+	Email EmailAddress `json:"email"`
+}
+
+// GetEmail returns the value of Email.
+func (s *StaffInvitationRecipient) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// SetEmail sets the value of Email.
+func (s *StaffInvitationRecipient) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// A pending Staff invitation, including invitations that expired before activation.
+// Ref: #/components/schemas/StaffInvitationResource
+type StaffInvitationResource struct {
+	ID             EntityId                      `json:"id"`
+	Email          EmailAddress                  `json:"email"`
+	Permissions    []StaffPermission             `json:"permissions"`
+	ExpiresAt      Timestamp                     `json:"expiresAt"`
+	DeliveryStatus StaffInvitationDeliveryStatus `json:"deliveryStatus"`
+}
+
+// GetID returns the value of ID.
+func (s *StaffInvitationResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetEmail returns the value of Email.
+func (s *StaffInvitationResource) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *StaffInvitationResource) GetPermissions() []StaffPermission {
+	return s.Permissions
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *StaffInvitationResource) GetExpiresAt() Timestamp {
+	return s.ExpiresAt
+}
+
+// GetDeliveryStatus returns the value of DeliveryStatus.
+func (s *StaffInvitationResource) GetDeliveryStatus() StaffInvitationDeliveryStatus {
+	return s.DeliveryStatus
+}
+
+// SetID sets the value of ID.
+func (s *StaffInvitationResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *StaffInvitationResource) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *StaffInvitationResource) SetPermissions(val []StaffPermission) {
+	s.Permissions = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *StaffInvitationResource) SetExpiresAt(val Timestamp) {
+	s.ExpiresAt = val
+}
+
+// SetDeliveryStatus sets the value of DeliveryStatus.
+func (s *StaffInvitationResource) SetDeliveryStatus(val StaffInvitationDeliveryStatus) {
+	s.DeliveryStatus = val
+}
+
+// StaffInvitationsCancelNoContent is response for StaffInvitationsCancel operation.
+type StaffInvitationsCancelNoContent struct{}
+
+// A job in the Instance queue, without its payload or diagnostics.
+// Ref: #/components/schemas/StaffJob
+type StaffJob struct {
+	ID          EntityId      `json:"id"`
+	Kind        string        `json:"kind"`
+	Queue       string        `json:"queue"`
+	State       StaffJobState `json:"state"`
+	Attempt     int32         `json:"attempt"`
+	MaxAttempts int32         `json:"maxAttempts"`
+	ScheduledAt Timestamp     `json:"scheduledAt"`
+}
+
+// GetID returns the value of ID.
+func (s *StaffJob) GetID() EntityId {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *StaffJob) GetKind() string {
+	return s.Kind
+}
+
+// GetQueue returns the value of Queue.
+func (s *StaffJob) GetQueue() string {
+	return s.Queue
+}
+
+// GetState returns the value of State.
+func (s *StaffJob) GetState() StaffJobState {
+	return s.State
+}
+
+// GetAttempt returns the value of Attempt.
+func (s *StaffJob) GetAttempt() int32 {
+	return s.Attempt
+}
+
+// GetMaxAttempts returns the value of MaxAttempts.
+func (s *StaffJob) GetMaxAttempts() int32 {
+	return s.MaxAttempts
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *StaffJob) GetScheduledAt() Timestamp {
+	return s.ScheduledAt
+}
+
+// SetID sets the value of ID.
+func (s *StaffJob) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *StaffJob) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetQueue sets the value of Queue.
+func (s *StaffJob) SetQueue(val string) {
+	s.Queue = val
+}
+
+// SetState sets the value of State.
+func (s *StaffJob) SetState(val StaffJobState) {
+	s.State = val
+}
+
+// SetAttempt sets the value of Attempt.
+func (s *StaffJob) SetAttempt(val int32) {
+	s.Attempt = val
+}
+
+// SetMaxAttempts sets the value of MaxAttempts.
+func (s *StaffJob) SetMaxAttempts(val int32) {
+	s.MaxAttempts = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *StaffJob) SetScheduledAt(val Timestamp) {
+	s.ScheduledAt = val
+}
+
+// A page of a list read by cursor that ends: `nextCursor` is null on the last page.
+// Ref: #/components/schemas/StaffJobList
+type StaffJobList struct {
+	Items []StaffJob `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *StaffJobList) GetItems() []StaffJob {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *StaffJobList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *StaffJobList) SetItems(val []StaffJob) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *StaffJobList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// Ref: #/components/schemas/StaffJobQueue
+type StaffJobQueue struct {
+	Name     string       `json:"name"`
+	PausedAt NilTimestamp `json:"pausedAt"`
+}
+
+// GetName returns the value of Name.
+func (s *StaffJobQueue) GetName() string {
+	return s.Name
+}
+
+// GetPausedAt returns the value of PausedAt.
+func (s *StaffJobQueue) GetPausedAt() NilTimestamp {
+	return s.PausedAt
+}
+
+// SetName sets the value of Name.
+func (s *StaffJobQueue) SetName(val string) {
+	s.Name = val
+}
+
+// SetPausedAt sets the value of PausedAt.
+func (s *StaffJobQueue) SetPausedAt(val NilTimestamp) {
+	s.PausedAt = val
+}
+
+// Ref: #/components/schemas/StaffJobQueueList
+type StaffJobQueueList struct {
+	Items []StaffJobQueue `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *StaffJobQueueList) GetItems() []StaffJobQueue {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *StaffJobQueueList) SetItems(val []StaffJobQueue) {
+	s.Items = val
+}
+
+// The current River job state.
+// Ref: #/components/schemas/StaffJobState
+type StaffJobState string
+
+const (
+	StaffJobStateAvailable StaffJobState = "available"
+	StaffJobStateCancelled StaffJobState = "cancelled"
+	StaffJobStateCompleted StaffJobState = "completed"
+	StaffJobStateDiscarded StaffJobState = "discarded"
+	StaffJobStatePending   StaffJobState = "pending"
+	StaffJobStateRetryable StaffJobState = "retryable"
+	StaffJobStateRunning   StaffJobState = "running"
+	StaffJobStateScheduled StaffJobState = "scheduled"
+)
+
+// AllValues returns all StaffJobState values.
+func (StaffJobState) AllValues() []StaffJobState {
+	return []StaffJobState{
+		StaffJobStateAvailable,
+		StaffJobStateCancelled,
+		StaffJobStateCompleted,
+		StaffJobStateDiscarded,
+		StaffJobStatePending,
+		StaffJobStateRetryable,
+		StaffJobStateRunning,
+		StaffJobStateScheduled,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StaffJobState) MarshalText() ([]byte, error) {
+	switch s {
+	case StaffJobStateAvailable:
+		return []byte(s), nil
+	case StaffJobStateCancelled:
+		return []byte(s), nil
+	case StaffJobStateCompleted:
+		return []byte(s), nil
+	case StaffJobStateDiscarded:
+		return []byte(s), nil
+	case StaffJobStatePending:
+		return []byte(s), nil
+	case StaffJobStateRetryable:
+		return []byte(s), nil
+	case StaffJobStateRunning:
+		return []byte(s), nil
+	case StaffJobStateScheduled:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StaffJobState) UnmarshalText(data []byte) error {
+	switch StaffJobState(data) {
+	case StaffJobStateAvailable:
+		*s = StaffJobStateAvailable
+		return nil
+	case StaffJobStateCancelled:
+		*s = StaffJobStateCancelled
+		return nil
+	case StaffJobStateCompleted:
+		*s = StaffJobStateCompleted
+		return nil
+	case StaffJobStateDiscarded:
+		*s = StaffJobStateDiscarded
+		return nil
+	case StaffJobStatePending:
+		*s = StaffJobStatePending
+		return nil
+	case StaffJobStateRetryable:
+		*s = StaffJobStateRetryable
+		return nil
+	case StaffJobStateRunning:
+		*s = StaffJobStateRunning
+		return nil
+	case StaffJobStateScheduled:
+		*s = StaffJobStateScheduled
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// StaffJobsCancelNoContent is response for StaffJobsCancel operation.
+type StaffJobsCancelNoContent struct{}
+
+// StaffJobsDeleteNoContent is response for StaffJobsDelete operation.
+type StaffJobsDeleteNoContent struct{}
+
+// StaffJobsPauseQueueNoContent is response for StaffJobsPauseQueue operation.
+type StaffJobsPauseQueueNoContent struct{}
+
+// StaffJobsResumeQueueNoContent is response for StaffJobsResumeQueue operation.
+type StaffJobsResumeQueueNoContent struct{}
+
+// StaffJobsRetryNoContent is response for StaffJobsRetry operation.
+type StaffJobsRetryNoContent struct{}
 
 // Save the draft of an item's Legal document.
 // Ref: #/components/schemas/StaffLegalDocumentDraftInput
@@ -2430,6 +3218,360 @@ func (s *StaffMeReplaceAuthenticatorNoContent) GetSetCookie() string {
 // SetSetCookie sets the value of SetCookie.
 func (s *StaffMeReplaceAuthenticatorNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
+}
+
+// Merged schema.
+// Ref: #/components/schemas/StaffMeResource
+type StaffMeResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Login email.
+	Email       EmailAddress      `json:"email"`
+	Permissions []StaffPermission `json:"permissions"`
+	// The last TOTP confirmation of this session, when available.
+	TotpConfirmedAt OptTimestamp `json:"totpConfirmedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *StaffMeResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetEmail returns the value of Email.
+func (s *StaffMeResource) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *StaffMeResource) GetPermissions() []StaffPermission {
+	return s.Permissions
+}
+
+// GetTotpConfirmedAt returns the value of TotpConfirmedAt.
+func (s *StaffMeResource) GetTotpConfirmedAt() OptTimestamp {
+	return s.TotpConfirmedAt
+}
+
+// SetID sets the value of ID.
+func (s *StaffMeResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *StaffMeResource) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *StaffMeResource) SetPermissions(val []StaffPermission) {
+	s.Permissions = val
+}
+
+// SetTotpConfirmedAt sets the value of TotpConfirmedAt.
+func (s *StaffMeResource) SetTotpConfirmedAt(val OptTimestamp) {
+	s.TotpConfirmedAt = val
+}
+
+// Ref: #/components/schemas/StaffMemberList
+type StaffMemberList struct {
+	Items []StaffMemberResource `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *StaffMemberList) GetItems() []StaffMemberResource {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *StaffMemberList) SetItems(val []StaffMemberResource) {
+	s.Items = val
+}
+
+// Merged schema.
+// Ref: #/components/schemas/StaffMemberResource
+type StaffMemberResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Login email.
+	Email       EmailAddress      `json:"email"`
+	Permissions []StaffPermission `json:"permissions"`
+	DisabledAt  OptTimestamp      `json:"disabledAt"`
+}
+
+// GetID returns the value of ID.
+func (s *StaffMemberResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetEmail returns the value of Email.
+func (s *StaffMemberResource) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *StaffMemberResource) GetPermissions() []StaffPermission {
+	return s.Permissions
+}
+
+// GetDisabledAt returns the value of DisabledAt.
+func (s *StaffMemberResource) GetDisabledAt() OptTimestamp {
+	return s.DisabledAt
+}
+
+// SetID sets the value of ID.
+func (s *StaffMemberResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *StaffMemberResource) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *StaffMemberResource) SetPermissions(val []StaffPermission) {
+	s.Permissions = val
+}
+
+// SetDisabledAt sets the value of DisabledAt.
+func (s *StaffMemberResource) SetDisabledAt(val OptTimestamp) {
+	s.DisabledAt = val
+}
+
+// StaffMembersDisableNoContent is response for StaffMembersDisable operation.
+type StaffMembersDisableNoContent struct{}
+
+// StaffMembersGrantNoContent is response for StaffMembersGrant operation.
+type StaffMembersGrantNoContent struct{}
+
+// StaffMembersRevokeNoContent is response for StaffMembersRevoke operation.
+type StaffMembersRevokeNoContent struct{}
+
+// An action granted directly to a Staff member on an Instance resource.
+// Ref: #/components/schemas/StaffPermission
+type StaffPermission string
+
+const (
+	StaffPermissionInstanceSettingsRead             StaffPermission = "instance_settings.read"
+	StaffPermissionInstanceSettingsWrite            StaffPermission = "instance_settings.write"
+	StaffPermissionSignupItemsRead                  StaffPermission = "signup_items.read"
+	StaffPermissionSignupItemsWrite                 StaffPermission = "signup_items.write"
+	StaffPermissionInstanceAuditLogRead             StaffPermission = "instance_audit_log.read"
+	StaffPermissionInstanceActivityDestinationWrite StaffPermission = "instance_activity_destination.write"
+	StaffPermissionSignupSurveyRead                 StaffPermission = "signup_survey.read"
+	StaffPermissionJobsRead                         StaffPermission = "jobs.read"
+	StaffPermissionJobsRetry                        StaffPermission = "jobs.retry"
+	StaffPermissionJobsCancel                       StaffPermission = "jobs.cancel"
+	StaffPermissionJobsDelete                       StaffPermission = "jobs.delete"
+	StaffPermissionQueuesWrite                      StaffPermission = "queues.write"
+	StaffPermissionWorkspacesRead                   StaffPermission = "workspaces.read"
+	StaffPermissionWorkspaceSendingSuspend          StaffPermission = "workspace_sending.suspend"
+	StaffPermissionWorkspaceSendingResume           StaffPermission = "workspace_sending.resume"
+	StaffPermissionWorkspaceHoldsWrite              StaffPermission = "workspace_holds.write"
+	StaffPermissionWorkspaceSendCapsWrite           StaffPermission = "workspace_send_caps.write"
+	StaffPermissionWorkspaceAbuseWrite              StaffPermission = "workspace_abuse.write"
+	StaffPermissionWorkspaceAuditLogRead            StaffPermission = "workspace_audit_log.read"
+	StaffPermissionStaffInvitationsRead             StaffPermission = "staff_invitations.read"
+	StaffPermissionStaffInvitationsCreate           StaffPermission = "staff_invitations.create"
+	StaffPermissionStaffInvitationsCancel           StaffPermission = "staff_invitations.cancel"
+	StaffPermissionStaffMembersRead                 StaffPermission = "staff_members.read"
+	StaffPermissionStaffMembersDisable              StaffPermission = "staff_members.disable"
+	StaffPermissionStaffGrantsGrant                 StaffPermission = "staff_grants.grant"
+	StaffPermissionStaffGrantsRevoke                StaffPermission = "staff_grants.revoke"
+)
+
+// AllValues returns all StaffPermission values.
+func (StaffPermission) AllValues() []StaffPermission {
+	return []StaffPermission{
+		StaffPermissionInstanceSettingsRead,
+		StaffPermissionInstanceSettingsWrite,
+		StaffPermissionSignupItemsRead,
+		StaffPermissionSignupItemsWrite,
+		StaffPermissionInstanceAuditLogRead,
+		StaffPermissionInstanceActivityDestinationWrite,
+		StaffPermissionSignupSurveyRead,
+		StaffPermissionJobsRead,
+		StaffPermissionJobsRetry,
+		StaffPermissionJobsCancel,
+		StaffPermissionJobsDelete,
+		StaffPermissionQueuesWrite,
+		StaffPermissionWorkspacesRead,
+		StaffPermissionWorkspaceSendingSuspend,
+		StaffPermissionWorkspaceSendingResume,
+		StaffPermissionWorkspaceHoldsWrite,
+		StaffPermissionWorkspaceSendCapsWrite,
+		StaffPermissionWorkspaceAbuseWrite,
+		StaffPermissionWorkspaceAuditLogRead,
+		StaffPermissionStaffInvitationsRead,
+		StaffPermissionStaffInvitationsCreate,
+		StaffPermissionStaffInvitationsCancel,
+		StaffPermissionStaffMembersRead,
+		StaffPermissionStaffMembersDisable,
+		StaffPermissionStaffGrantsGrant,
+		StaffPermissionStaffGrantsRevoke,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StaffPermission) MarshalText() ([]byte, error) {
+	switch s {
+	case StaffPermissionInstanceSettingsRead:
+		return []byte(s), nil
+	case StaffPermissionInstanceSettingsWrite:
+		return []byte(s), nil
+	case StaffPermissionSignupItemsRead:
+		return []byte(s), nil
+	case StaffPermissionSignupItemsWrite:
+		return []byte(s), nil
+	case StaffPermissionInstanceAuditLogRead:
+		return []byte(s), nil
+	case StaffPermissionInstanceActivityDestinationWrite:
+		return []byte(s), nil
+	case StaffPermissionSignupSurveyRead:
+		return []byte(s), nil
+	case StaffPermissionJobsRead:
+		return []byte(s), nil
+	case StaffPermissionJobsRetry:
+		return []byte(s), nil
+	case StaffPermissionJobsCancel:
+		return []byte(s), nil
+	case StaffPermissionJobsDelete:
+		return []byte(s), nil
+	case StaffPermissionQueuesWrite:
+		return []byte(s), nil
+	case StaffPermissionWorkspacesRead:
+		return []byte(s), nil
+	case StaffPermissionWorkspaceSendingSuspend:
+		return []byte(s), nil
+	case StaffPermissionWorkspaceSendingResume:
+		return []byte(s), nil
+	case StaffPermissionWorkspaceHoldsWrite:
+		return []byte(s), nil
+	case StaffPermissionWorkspaceSendCapsWrite:
+		return []byte(s), nil
+	case StaffPermissionWorkspaceAbuseWrite:
+		return []byte(s), nil
+	case StaffPermissionWorkspaceAuditLogRead:
+		return []byte(s), nil
+	case StaffPermissionStaffInvitationsRead:
+		return []byte(s), nil
+	case StaffPermissionStaffInvitationsCreate:
+		return []byte(s), nil
+	case StaffPermissionStaffInvitationsCancel:
+		return []byte(s), nil
+	case StaffPermissionStaffMembersRead:
+		return []byte(s), nil
+	case StaffPermissionStaffMembersDisable:
+		return []byte(s), nil
+	case StaffPermissionStaffGrantsGrant:
+		return []byte(s), nil
+	case StaffPermissionStaffGrantsRevoke:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StaffPermission) UnmarshalText(data []byte) error {
+	switch StaffPermission(data) {
+	case StaffPermissionInstanceSettingsRead:
+		*s = StaffPermissionInstanceSettingsRead
+		return nil
+	case StaffPermissionInstanceSettingsWrite:
+		*s = StaffPermissionInstanceSettingsWrite
+		return nil
+	case StaffPermissionSignupItemsRead:
+		*s = StaffPermissionSignupItemsRead
+		return nil
+	case StaffPermissionSignupItemsWrite:
+		*s = StaffPermissionSignupItemsWrite
+		return nil
+	case StaffPermissionInstanceAuditLogRead:
+		*s = StaffPermissionInstanceAuditLogRead
+		return nil
+	case StaffPermissionInstanceActivityDestinationWrite:
+		*s = StaffPermissionInstanceActivityDestinationWrite
+		return nil
+	case StaffPermissionSignupSurveyRead:
+		*s = StaffPermissionSignupSurveyRead
+		return nil
+	case StaffPermissionJobsRead:
+		*s = StaffPermissionJobsRead
+		return nil
+	case StaffPermissionJobsRetry:
+		*s = StaffPermissionJobsRetry
+		return nil
+	case StaffPermissionJobsCancel:
+		*s = StaffPermissionJobsCancel
+		return nil
+	case StaffPermissionJobsDelete:
+		*s = StaffPermissionJobsDelete
+		return nil
+	case StaffPermissionQueuesWrite:
+		*s = StaffPermissionQueuesWrite
+		return nil
+	case StaffPermissionWorkspacesRead:
+		*s = StaffPermissionWorkspacesRead
+		return nil
+	case StaffPermissionWorkspaceSendingSuspend:
+		*s = StaffPermissionWorkspaceSendingSuspend
+		return nil
+	case StaffPermissionWorkspaceSendingResume:
+		*s = StaffPermissionWorkspaceSendingResume
+		return nil
+	case StaffPermissionWorkspaceHoldsWrite:
+		*s = StaffPermissionWorkspaceHoldsWrite
+		return nil
+	case StaffPermissionWorkspaceSendCapsWrite:
+		*s = StaffPermissionWorkspaceSendCapsWrite
+		return nil
+	case StaffPermissionWorkspaceAbuseWrite:
+		*s = StaffPermissionWorkspaceAbuseWrite
+		return nil
+	case StaffPermissionWorkspaceAuditLogRead:
+		*s = StaffPermissionWorkspaceAuditLogRead
+		return nil
+	case StaffPermissionStaffInvitationsRead:
+		*s = StaffPermissionStaffInvitationsRead
+		return nil
+	case StaffPermissionStaffInvitationsCreate:
+		*s = StaffPermissionStaffInvitationsCreate
+		return nil
+	case StaffPermissionStaffInvitationsCancel:
+		*s = StaffPermissionStaffInvitationsCancel
+		return nil
+	case StaffPermissionStaffMembersRead:
+		*s = StaffPermissionStaffMembersRead
+		return nil
+	case StaffPermissionStaffMembersDisable:
+		*s = StaffPermissionStaffMembersDisable
+		return nil
+	case StaffPermissionStaffGrantsGrant:
+		*s = StaffPermissionStaffGrantsGrant
+		return nil
+	case StaffPermissionStaffGrantsRevoke:
+		*s = StaffPermissionStaffGrantsRevoke
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A current TOTP code from the Staff member's authenticator app.
+// Ref: #/components/schemas/StaffReconfirmTOTPInput
+type StaffReconfirmTOTPInput struct {
+	Code string `json:"code"`
+}
+
+// GetCode returns the value of Code.
+func (s *StaffReconfirmTOTPInput) GetCode() string {
+	return s.Code
+}
+
+// SetCode sets the value of Code.
+func (s *StaffReconfirmTOTPInput) SetCode(val string) {
+	s.Code = val
 }
 
 // Ref: #/components/schemas/StaffReplaceAuthenticatorInput

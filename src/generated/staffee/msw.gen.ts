@@ -3,7 +3,7 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ClientOptions, StaffSignupSurveyCountsResponses, StaffSignupSurveyGetResponses, StaffWorkspaceAuditListResponses, StaffWorkspacesClearSendCapResponses, StaffWorkspacesExemptResponses, StaffWorkspacesGetResponses, StaffWorkspacesListResponses, StaffWorkspacesSetSendCapData, StaffWorkspacesSetSendCapResponses, StaffWorkspacesSuspendData, StaffWorkspacesSuspendResponses, StaffWorkspacesUnexemptResponses, StaffWorkspacesUnsuspendResponses } from './types.gen.ts';
+import type { ClientOptions, StaffSignupSurveyCountsResponses, StaffSignupSurveyGetResponses, StaffWorkspaceAuditListResponses, StaffWorkspacesClearHoldResponses, StaffWorkspacesClearSendCapResponses, StaffWorkspacesExemptResponses, StaffWorkspacesGetResponses, StaffWorkspacesListResponses, StaffWorkspacesSetHoldData, StaffWorkspacesSetHoldResponses, StaffWorkspacesSetSendCapData, StaffWorkspacesSetSendCapResponses, StaffWorkspacesSuspendData, StaffWorkspacesSuspendResponses, StaffWorkspacesUnexemptResponses, StaffWorkspacesUnsuspendResponses } from './types.gen.ts';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
   baseUrl?: ClientOptions['baseUrl'];
@@ -171,6 +171,72 @@ export function handleStaffWorkspacesExempt(response?: HandleStaffWorkspacesExem
   return http.post<{
     workspaceId: string;
   }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/exempt`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffWorkspacesClearHoldResponse = {
+  body: StaffWorkspacesClearHoldResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `DELETE /workspaces/{workspaceId}/holds/{key}` operation.
+ */
+export function handleStaffWorkspacesClearHold(response?: HandleStaffWorkspacesClearHoldResponse | HttpResponseResolver<{
+  workspaceId: string;
+  key: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.delete<{
+    workspaceId: string;
+    key: string;
+  }, never>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/holds/:key`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffWorkspacesSetHoldResponse = {
+  body: StaffWorkspacesSetHoldResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `PUT /workspaces/{workspaceId}/holds/{key}` operation.
+ */
+export function handleStaffWorkspacesSetHold(response?: HandleStaffWorkspacesSetHoldResponse | HttpResponseResolver<{
+  workspaceId: string;
+  key: string;
+}, StaffWorkspacesSetHoldData['body']>, options?: RequestHandlerOptions): HttpHandler {
+  return http.put<{
+    workspaceId: string;
+    key: string;
+  }, StaffWorkspacesSetHoldData['body']>(`${options?.baseUrl ?? '*'}/workspaces/:workspaceId/holds/:key`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -369,6 +435,14 @@ export type MswHandlerFactories = {
    */
   staffWorkspacesExempt: typeof handleStaffWorkspacesExempt;
   /**
+   * Handler for the `DELETE /workspaces/{workspaceId}/holds/{key}` operation.
+   */
+  staffWorkspacesClearHold: typeof handleStaffWorkspacesClearHold;
+  /**
+   * Handler for the `PUT /workspaces/{workspaceId}/holds/{key}` operation.
+   */
+  staffWorkspacesSetHold: typeof handleStaffWorkspacesSetHold;
+  /**
    * Handler for the `DELETE /workspaces/{workspaceId}/send-cap` operation.
    */
   staffWorkspacesClearSendCap: typeof handleStaffWorkspacesClearSendCap;
@@ -411,6 +485,8 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     staffWorkspacesGet: wrap(handleStaffWorkspacesGet),
     staffWorkspaceAuditList: wrap(handleStaffWorkspaceAuditList),
     staffWorkspacesExempt: wrap(handleStaffWorkspacesExempt),
+    staffWorkspacesClearHold: wrap(handleStaffWorkspacesClearHold),
+    staffWorkspacesSetHold: wrap(handleStaffWorkspacesSetHold),
     staffWorkspacesClearSendCap: wrap(handleStaffWorkspacesClearSendCap),
     staffWorkspacesSetSendCap: wrap(handleStaffWorkspacesSetSendCap),
     staffWorkspacesSuspend: wrap(handleStaffWorkspacesSuspend),
@@ -427,6 +503,8 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     }
     const overrides = options.pick ?? {};
     return [
+      invoke(pick.staffWorkspacesClearHold, overrides.staffWorkspacesClearHold),
+      invoke(pick.staffWorkspacesSetHold, overrides.staffWorkspacesSetHold),
       invoke(pick.staffSignupSurveyGet, overrides.staffSignupSurveyGet),
       invoke(pick.staffWorkspaceAuditList, overrides.staffWorkspaceAuditList),
       invoke(pick.staffWorkspacesExempt, overrides.staffWorkspacesExempt),

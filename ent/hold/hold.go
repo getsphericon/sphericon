@@ -32,6 +32,8 @@ const (
 	FieldReactivatedAt = "reactivated_at"
 	// FieldExpiresAt holds the string denoting the expires_at field in the database.
 	FieldExpiresAt = "expires_at"
+	// FieldStaffMemberID holds the string denoting the staff_member_id field in the database.
+	FieldStaffMemberID = "staff_member_id"
 	// FieldSetBy holds the string denoting the set_by field in the database.
 	FieldSetBy = "set_by"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -59,6 +61,7 @@ var Columns = []string{
 	FieldActionURL,
 	FieldReactivatedAt,
 	FieldExpiresAt,
+	FieldStaffMemberID,
 	FieldSetBy,
 }
 
@@ -140,6 +143,11 @@ func ByReactivatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByExpiresAt orders the results by the expires_at field.
 func ByExpiresAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExpiresAt, opts...).ToFunc()
+}
+
+// ByStaffMemberID orders the results by the staff_member_id field.
+func ByStaffMemberID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStaffMemberID, opts...).ToFunc()
 }
 
 // BySetBy orders the results by the set_by field.

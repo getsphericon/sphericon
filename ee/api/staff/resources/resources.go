@@ -75,6 +75,7 @@ type StaffConverter interface {
 	// goverter:ignore SentLast24h
 	SendCapToResource(source *ent.Workspace) staffeeapi.StaffSendCap
 
+	// goverter:ignore SetByCurrentStaff
 	HoldToResource(source *ent.Hold) staffeeapi.StaffHold
 	// goverter:useEmptyOnNil:slice
 	HoldsToResources(source []*ent.Hold) []staffeeapi.StaffHold

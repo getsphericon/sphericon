@@ -48,13 +48,19 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/audit-entries
 	StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams) (*StaffAuditEntryList, error)
+	// StaffWorkspacesClearHold invokes StaffWorkspaces_clearHold operation.
+	//
+	// Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
+	//
+	// DELETE /workspaces/{workspaceId}/holds/{key}
+	StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesClearSendCap invokes StaffWorkspaces_clearSendCap operation.
 	//
 	// Remove a Workspace's Send cap, so it is limited by its Provider limits only. Audited. Idempotent.
 	// Not found on an Instance that has no Send caps.
 	//
 	// DELETE /workspaces/{workspaceId}/send-cap
-	StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (*StaffSendCapChange, error)
+	StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesExempt invokes StaffWorkspaces_exempt operation.
 	//
 	// Exempt a Workspace from the abuse detector (ADR 0026): it is neither warned nor frozen
@@ -75,6 +81,12 @@ type Invoker interface {
 	//
 	// GET /workspaces
 	StaffWorkspacesList(ctx context.Context, params StaffWorkspacesListParams) (*StaffWorkspacesListOK, error)
+	// StaffWorkspacesSetHold invokes StaffWorkspaces_setHold operation.
+	//
+	// Set or renew a hold under a Workspace key owned by the signed-in Staff member.
+	//
+	// PUT /workspaces/{workspaceId}/holds/{key}
+	StaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesSetSendCap invokes StaffWorkspaces_setSendCap operation.
 	//
 	// Set a Workspace's Send cap (ADR 0067) as the signed-in Staff member: its sends beyond it in a
@@ -82,7 +94,7 @@ type Invoker interface {
 	// no Send caps.
 	//
 	// PUT /workspaces/{workspaceId}/send-cap
-	StaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (*StaffSendCapChange, error)
+	StaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesSuspend invokes StaffWorkspaces_suspend operation.
 	//
 	// Suspend a Workspace's outbound sending (ADR 0007) with a required reason, as the signed-in Staff
@@ -584,18 +596,171 @@ func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWo
 	return result, nil
 }
 
+// StaffWorkspacesClearHold invokes StaffWorkspaces_clearHold operation.
+//
+// Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
+//
+// DELETE /workspaces/{workspaceId}/holds/{key}
+func (c *Client) StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (*StaffWorkspaceChange, error) {
+	res, err := c.sendStaffWorkspacesClearHold(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (res *StaffWorkspaceChange, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffWorkspaces_clearHold"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{key}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffWorkspacesClearHoldOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/holds/"
+	{
+		// Encode "key" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "key",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Key))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesClearHoldOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffWorkspacesClearHoldResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // StaffWorkspacesClearSendCap invokes StaffWorkspaces_clearSendCap operation.
 //
 // Remove a Workspace's Send cap, so it is limited by its Provider limits only. Audited. Idempotent.
 // Not found on an Instance that has no Send caps.
 //
 // DELETE /workspaces/{workspaceId}/send-cap
-func (c *Client) StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (*StaffSendCapChange, error) {
+func (c *Client) StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (*StaffWorkspaceChange, error) {
 	res, err := c.sendStaffWorkspacesClearSendCap(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (res *StaffSendCapChange, err error) {
+func (c *Client) sendStaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (res *StaffWorkspaceChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_clearSendCap"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -1185,6 +1350,162 @@ func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorksp
 	return result, nil
 }
 
+// StaffWorkspacesSetHold invokes StaffWorkspaces_setHold operation.
+//
+// Set or renew a hold under a Workspace key owned by the signed-in Staff member.
+//
+// PUT /workspaces/{workspaceId}/holds/{key}
+func (c *Client) StaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams) (*StaffWorkspaceChange, error) {
+	res, err := c.sendStaffWorkspacesSetHold(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams) (res *StaffWorkspaceChange, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffWorkspaces_setHold"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{key}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffWorkspacesSetHoldOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/holds/"
+	{
+		// Encode "key" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "key",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Key))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeStaffWorkspacesSetHoldRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesSetHoldOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffWorkspacesSetHoldResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // StaffWorkspacesSetSendCap invokes StaffWorkspaces_setSendCap operation.
 //
 // Set a Workspace's Send cap (ADR 0067) as the signed-in Staff member: its sends beyond it in a
@@ -1192,12 +1513,12 @@ func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorksp
 // no Send caps.
 //
 // PUT /workspaces/{workspaceId}/send-cap
-func (c *Client) StaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (*StaffSendCapChange, error) {
+func (c *Client) StaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (*StaffWorkspaceChange, error) {
 	res, err := c.sendStaffWorkspacesSetSendCap(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (res *StaffSendCapChange, err error) {
+func (c *Client) sendStaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (res *StaffWorkspaceChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_setSendCap"),
 		semconv.HTTPRequestMethodKey.String("PUT"),

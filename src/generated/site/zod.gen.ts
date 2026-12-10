@@ -2124,6 +2124,7 @@ export const zEmailBroadcastContentInput = z.strictObject({
 export const zProblemCode = z.enum([
   'second_factor_required',
   'email_verification_required',
+  'staff_totp_reconfirmation_required',
   'permission_required',
   'migrations_pending',
   'revision_changed',
@@ -7185,6 +7186,7 @@ export const zSiteUserResource = z.object({
  * message, and lifts by itself at its expiry.
  */
 export const zSiteWorkspaceHold = z.object({
+  id: zEntityId,
   key: z.string(),
   reasonCode: z.string(),
   message: z.string(),

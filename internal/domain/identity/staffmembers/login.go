@@ -11,12 +11,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/totp"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // loginKind is the Kind under which a Staff member's failed logins are counted: its own,
 // so a User of the same address never shares a counter.
 const loginKind = throttle.KindStaffLogin
+
+var errLoginSuperseded = validation.Unauthorized("staff: login superseded", i18n.ErrorsInvalidCredentials)
 
 // staffStore is the Staff member's side of the login module's seam.
 type staffStore struct{ m *Module }
@@ -24,7 +28,7 @@ type staffStore struct{ m *Module }
 // Lookup finds a Staff member by email, whatever its case. A second factor always follows a
 // right password: the TOTP is mandatory, enrolled at the first sign-in.
 func (s staffStore) Lookup(ctx context.Context, address string) (login.Account[*ent.StaffMember], bool, error) {
-	op, err := s.m.ent.StaffMember.Query().Where(entstaffmember.Email(emailcase.Of(address))).Only(ctx)
+	op, err := s.m.ent.StaffMember.Query().Where(entstaffmember.Email(emailcase.Of(address)), entstaffmember.DisabledAtIsNil()).Only(ctx)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.StaffMember]{}, false, nil
 	}
@@ -64,25 +68,17 @@ func (m *Module) CheckPassword(ctx context.Context, email, password string) (Pas
 	if err != nil || res.Outcome != login.SecondFactor {
 		return PasswordStep{Result: res}, err
 	}
-	key, err := m.enrolment(ctx, res.Principal)
+	key, err := m.enrolment(res.Principal)
 	if err != nil {
 		return PasswordStep{}, err
 	}
 	return PasswordStep{Result: res, Enrolment: key}, nil
 }
 
-// Complete is the second login step, run by the login module. The session carries the epoch
-// proved by the code check, including the increment when that step confirms an enrolment.
+// Complete is the second login step. Its principal carries the session epoch at the moment the
+// code was accepted.
 func (m *Module) Complete(ctx context.Context, challenge, code string) (login.SecondResult[*ent.StaffMember], error) {
-	res, err := m.login.SecondFactor(ctx, challenge, code)
-	if err != nil {
-		return res, err
-	}
-	// Reloading here could issue a valid session for credentials changed after the proof.
-	if !Enrolled(res.Principal) {
-		res.Principal.SessionEpoch++
-	}
-	return res, nil
+	return m.login.SecondFactor(ctx, challenge, code)
 }
 
 // Enrolled reports whether the Staff member has a confirmed TOTP.
@@ -90,77 +86,63 @@ func Enrolled(op *ent.StaffMember) bool {
 	return op.TotpConfirmedAt != nil && op.TotpSecretEncrypted != ""
 }
 
-// enrolment is the pending TOTP key of a Staff member that has no confirmed one, nil
-// for one that has. It is minted once and shown unchanged by every password step until
-// confirmed, so a repeated password login can neither swap it nor invalidate the one
-// being enrolled.
-func (m *Module) enrolment(ctx context.Context, op *ent.StaffMember) (*totp.Key, error) {
+// enrolment reports the pending key bound to the challenge, using the same Staff member
+// snapshot that mintChallenge signed.
+func (m *Module) enrolment(op *ent.StaffMember) (*totp.Key, error) {
 	if Enrolled(op) {
 		return nil, nil
 	}
-	// The password step's challenge stored the pending key (mintChallenge): read it back rather
-	// than mint one more from op, which predates it.
-	stored, err := m.ent.StaffMember.Get(ctx, op.ID)
+	raw, err := m.cipher.Decrypt(op.TotpSecretEncrypted)
 	if err != nil {
 		return nil, err
 	}
-	key, _, err := m.pendingEnrolment(ctx, stored)
-	return key, err
+	return totp.FromSecret(Issuer, op.Email, string(raw))
 }
 
 // mintChallenge is the login module's Challenge: a Staff member without a confirmed
 // TOTP gets a pending secret first (the one already pending when there is one), so there
 // is never a path from the password alone to a session.
 func (m *Module) mintChallenge(ctx context.Context, op *ent.StaffMember) (string, error) {
-	if !Enrolled(op) {
-		var err error
-		if _, op, err = m.pendingEnrolment(ctx, op); err != nil {
+	if !Enrolled(op) && op.TotpSecretEncrypted == "" {
+		if err := m.prepareEnrolment(ctx, op); err != nil {
 			return "", err
 		}
 	}
 	return m.challenges.Mint(authtoken.PurposeStaffLoginChallenge, op.ID, binding(op), ChallengeLifetime, nil)
 }
 
-// pendingEnrolment is the Staff member's unconfirmed TOTP key, minted on first use. The
-// write is conditional on no secret being stored, so two password steps racing on a
-// fresh Staff member agree on the winner's secret; the Staff member is returned as stored.
-func (m *Module) pendingEnrolment(ctx context.Context, op *ent.StaffMember) (*totp.Key, *ent.StaffMember, error) {
-	if Enrolled(op) {
-		return nil, op, nil
-	}
-	if op.TotpSecretEncrypted == "" {
-		key, err := totp.New(Issuer, op.Email)
-		if err != nil {
-			return nil, nil, err
-		}
-		sealed, err := m.cipher.Encrypt([]byte(key.Secret))
-		if err != nil {
-			return nil, nil, err
-		}
-		n, err := m.ent.StaffMember.Update().
-			Where(entstaffmember.ID(op.ID), entstaffmember.TotpSecretEncryptedIsNil()).
-			SetTotpSecretEncrypted(sealed).
-			SetTotpLastStep(0).
-			Save(ctx)
-		if err != nil {
-			return nil, nil, err
-		}
-		if op, err = m.ent.StaffMember.Get(ctx, op.ID); err != nil {
-			return nil, nil, err
-		}
-		if Enrolled(op) {
-			return nil, op, nil
-		}
-		if n == 1 {
-			return key, op, nil
-		}
-	}
-	raw, err := m.cipher.Decrypt(op.TotpSecretEncrypted)
+// prepareEnrolment supplies one pending key to concurrent password steps for the same
+// session epoch. A concurrent credential reset ends the authority of the password check.
+func (m *Module) prepareEnrolment(ctx context.Context, op *ent.StaffMember) error {
+	key, err := totp.New(Issuer, op.Email)
 	if err != nil {
-		return nil, nil, err
+		return err
 	}
-	key, err := totp.FromSecret(Issuer, op.Email, string(raw))
-	return key, op, err
+	sealed, err := m.cipher.Encrypt([]byte(key.Secret))
+	if err != nil {
+		return err
+	}
+	n, err := m.ent.StaffMember.Update().
+		Where(entstaffmember.ID(op.ID), entstaffmember.SessionEpoch(op.SessionEpoch), entstaffmember.TotpSecretEncryptedIsNil(), entstaffmember.DisabledAtIsNil()).
+		SetTotpSecretEncrypted(sealed).
+		SetTotpLastStep(0).
+		Save(ctx)
+	if err != nil {
+		return err
+	}
+	if n == 1 {
+		op.TotpSecretEncrypted = sealed
+		return nil
+	}
+	stored, err := m.ent.StaffMember.Get(ctx, op.ID)
+	if err != nil {
+		return err
+	}
+	if stored.DisabledAt != nil || stored.SessionEpoch != op.SessionEpoch {
+		return errLoginSuperseded
+	}
+	op.TotpSecretEncrypted = stored.TotpSecretEncrypted
+	return nil
 }
 
 // binding is the value a login challenge is keyed to: it changes on every accepted
@@ -179,7 +161,7 @@ func (m *Module) parseChallenge(ctx context.Context, challenge string) (login.Pe
 		loadErr error
 	)
 	_, _, err := m.challenges.Parse(challenge, authtoken.PurposeStaffLoginChallenge, func(id int64) (string, error) {
-		if op, loadErr = m.ent.StaffMember.Get(ctx, id); loadErr != nil {
+		if op, loadErr = m.ent.StaffMember.Query().Where(entstaffmember.ID(id), entstaffmember.DisabledAtIsNil()).Only(ctx); loadErr != nil {
 			return "", loadErr
 		}
 		held = binding(op)
@@ -209,7 +191,16 @@ func (m *Module) verifyCode(ctx context.Context, p login.Pending[*ent.StaffMembe
 		_ = tx.Rollback()
 		return verdict, err
 	}
-	return verdict, tx.Commit()
+	stored, err := tx.StaffMember.Get(ctx, p.Principal.ID)
+	if err != nil {
+		_ = tx.Rollback()
+		return 0, err
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	*p.Principal = *stored
+	return verdict, nil
 }
 
 func (m *Module) verify(ctx context.Context, tx *ent.Tx, id int64, held, code string) (login.Verdict, error) {
@@ -217,7 +208,7 @@ func (m *Module) verify(ctx context.Context, tx *ent.Tx, id int64, held, code st
 	if err != nil {
 		return 0, err
 	}
-	if op.TotpSecretEncrypted == "" || binding(op) != held {
+	if op.DisabledAt != nil || op.TotpSecretEncrypted == "" || binding(op) != held {
 		return login.ChallengeGone, nil
 	}
 	raw, err := m.cipher.Decrypt(op.TotpSecretEncrypted)

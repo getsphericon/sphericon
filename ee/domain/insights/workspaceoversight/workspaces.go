@@ -18,22 +18,6 @@ var (
 	ErrWorkspaceNotFound = validation.NotFound("staff: workspace not found", i18n.ErrorsWorkspaceNotFound)
 )
 
-// WorkspaceChange is a Staff member's change of a Workspace: the Workspace as it stands after it,
-// and whether anything changed (a repeated change leaves it as it was).
-type WorkspaceChange struct {
-	Workspace *ent.Workspace
-	Changed   bool
-}
-
-// changeOf is the WorkspaceChange of the Workspace id after a change: the row as it stands now.
-func (m *Module) changeOf(ctx context.Context, id int64, changed bool) (*WorkspaceChange, error) {
-	ws, err := m.ent.Workspace.Query().Where(entworkspace.ID(id)).WithStanding().Only(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return &WorkspaceChange{Workspace: ws, Changed: changed}, nil
-}
-
 // SuspendWorkspaceInput is who suspends a Workspace and why.
 type SuspendWorkspaceInput struct {
 	By     *ent.StaffMember
@@ -45,38 +29,28 @@ type SuspendWorkspaceInput struct {
 // system sender. It reports whether anything changed: an already-suspended
 // Workspace is left as it was and its owners are not told twice. A failed notice does
 // not undo the suspension; it is logged. A blank reason is suspension.ErrReasonRequired.
-func (m *Module) SuspendWorkspace(ctx context.Context, workspaceID int64, in SuspendWorkspaceInput) (*WorkspaceChange, error) {
+func (m *Module) SuspendWorkspace(ctx context.Context, workspaceID int64, in SuspendWorkspaceInput) (bool, error) {
 	if err := m.licensed(); err != nil {
-		return nil, err
+		return false, err
 	}
 	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-	id := w.ID
-	changed, err := m.suspend.Suspend(ctx, id, suspension.SuspendInput{By: suspension.StaffMember(in.By.ID), Reason: in.Reason})
-	if err != nil {
-		return nil, err
-	}
-	return m.changeOf(ctx, id, changed)
+	return m.suspend.Suspend(ctx, w.ID, suspension.SuspendInput{By: suspension.StaffMember(in.By.ID), Reason: in.Reason})
 }
 
 // UnsuspendWorkspace lifts the Workspace's suspension as the Staff member; held sends
 // resume on their own. It reports whether the Workspace was suspended.
-func (m *Module) UnsuspendWorkspace(ctx context.Context, workspaceID int64, by *ent.StaffMember) (*WorkspaceChange, error) {
+func (m *Module) UnsuspendWorkspace(ctx context.Context, workspaceID int64, by *ent.StaffMember) (bool, error) {
 	if err := m.licensed(); err != nil {
-		return nil, err
+		return false, err
 	}
 	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-	id := w.ID
-	changed, err := m.suspend.Unsuspend(ctx, id, suspension.StaffMember(by.ID))
-	if err != nil {
-		return nil, err
-	}
-	return m.changeOf(ctx, id, changed)
+	return m.suspend.Unsuspend(ctx, w.ID, suspension.StaffMember(by.ID))
 }
 
 // workspace loads a Workspace row by its id (workspaces.Module.ByIDIn), the only address the
@@ -211,18 +185,13 @@ type SetAbuseExemptInput struct {
 // as the Staff member in.By (ADR 0026), through the same core mechanism, audited. It reports whether
 // the flag changed. The Workspace stays listed with its rates and can still be suspended
 // by hand.
-func (m *Module) SetAbuseExempt(ctx context.Context, workspaceID int64, in SetAbuseExemptInput) (*WorkspaceChange, error) {
+func (m *Module) SetAbuseExempt(ctx context.Context, workspaceID int64, in SetAbuseExemptInput) (bool, error) {
 	if err := m.licensed(); err != nil {
-		return nil, err
+		return false, err
 	}
 	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-	id := w.ID
-	changed, err := m.suspend.SetAbuseExempt(ctx, id, suspension.SetAbuseExemptInput{By: suspension.StaffMember(in.By.ID), Exempt: in.Exempt})
-	if err != nil {
-		return nil, err
-	}
-	return m.changeOf(ctx, id, changed)
+	return m.suspend.SetAbuseExempt(ctx, w.ID, suspension.SetAbuseExemptInput{By: suspension.StaffMember(in.By.ID), Exempt: in.Exempt})
 }

@@ -1,4 +1,5 @@
 import "../../common/abuse.tsp";
+import "../../common/hold-input.tsp";
 
 using TypeSpec.Http;
 
@@ -129,9 +130,12 @@ model StaffDeliverability {
   domains: StaffDomainRates[];
 }
 
-/** An active Staff hold on a Workspace, as the console shows it (read only) */
+/** An active Staff hold on a Workspace, as the console shows it */
 model StaffHold {
-  /** Unique per Workspace, chosen by the setter */
+  /** Unique identifier */
+  id: EntityId;
+
+  /** Unique per setter and Workspace */
   key: string;
 
   /** Machine reason code */
@@ -146,8 +150,11 @@ model StaffHold {
   /** When the hold lapses unless renewed */
   expiresAt: Timestamp;
 
-  /** Who set it: the name of its Service credential */
+  /** Display label of the Staff member or Service credential that set the hold */
   setBy: string;
+
+  /** True when this hold belongs to the signed-in Staff member */
+  setByCurrentStaff?: boolean;
 
   /** Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given */
   actionUrl: string | null;
@@ -184,13 +191,6 @@ model StaffSendCapInput {
   perDay: MaxPerDay;
 }
 
-/** The outcome of setting or clearing a Send cap: the Send cap as it now stands, and whether
- * anything changed (setting the same value, or clearing a Workspace with none, changes nothing) */
-model StaffSendCapChange {
-  changed: boolean;
-  sendCap: StaffSendCap;
-}
-
 /** Which Workspaces the list surfaces for review */
 enum StaffWorkspaceReview {
   /** The owners were warned and are still in the warning tier */
@@ -220,12 +220,9 @@ model StaffSuspendInput {
   reason: string;
 }
 
-/** The outcome of a suspend, unsuspend, exempt or un-exempt: the Workspace as it now stands,
- * and whether anything changed (suspending a suspended Workspace and unsuspending an active
- * one change nothing, nor does exempting an exempt one). */
+/** Whether a Workspace oversight action changed the Workspace's standing */
 model StaffWorkspaceChange {
   changed: boolean;
-  workspace: StaffWorkspaceResource;
 }
 
 @tag("StaffMember Workspaces")
@@ -268,18 +265,34 @@ namespace StaffWorkspaces {
   @post
   op unexempt(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
+  /** Set or renew a hold under a Workspace key owned by the signed-in Staff member. */
+  @route("/{workspaceId}/holds/{key}")
+  @put
+  op setHold(
+    @path workspaceId: EntityId,
+    @path key: string,
+    @body body: HoldInput,
+  ): StaffWorkspaceChange | Problem;
+
+  /** Clear a hold owned by the signed-in Staff member. A missing hold changes nothing. */
+  @route("/{workspaceId}/holds/{key}")
+  @delete
+  op clearHold(@path workspaceId: EntityId, @path key: string):
+    | StaffWorkspaceChange
+    | Problem;
+
   /** Set a Workspace's Send cap (ADR 0067) as the signed-in Staff member: its sends beyond it in a
    * rolling 24 hours are deferred, not refused. Audited. Idempotent. Not found on an Instance that
    * has no Send caps. */
   @route("/{workspaceId}/send-cap")
   @put
   op setSendCap(@path workspaceId: EntityId, @body body: StaffSendCapInput):
-    | StaffSendCapChange
+    | StaffWorkspaceChange
     | Problem;
 
   /** Remove a Workspace's Send cap, so it is limited by its Provider limits only. Audited.
    * Idempotent. Not found on an Instance that has no Send caps. */
   @route("/{workspaceId}/send-cap")
   @delete
-  op clearSendCap(@path workspaceId: EntityId): StaffSendCapChange | Problem;
+  op clearSendCap(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 }

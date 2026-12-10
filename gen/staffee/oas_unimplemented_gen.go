@@ -41,13 +41,22 @@ func (UnimplementedHandler) StaffWorkspaceAuditList(ctx context.Context, params 
 	return r, ht.ErrNotImplemented
 }
 
+// StaffWorkspacesClearHold implements StaffWorkspaces_clearHold operation.
+//
+// Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
+//
+// DELETE /workspaces/{workspaceId}/holds/{key}
+func (UnimplementedHandler) StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (r *StaffWorkspaceChange, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffWorkspacesClearSendCap implements StaffWorkspaces_clearSendCap operation.
 //
 // Remove a Workspace's Send cap, so it is limited by its Provider limits only. Audited. Idempotent.
 // Not found on an Instance that has no Send caps.
 //
 // DELETE /workspaces/{workspaceId}/send-cap
-func (UnimplementedHandler) StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (r *StaffSendCapChange, _ error) {
+func (UnimplementedHandler) StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (r *StaffWorkspaceChange, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -80,6 +89,15 @@ func (UnimplementedHandler) StaffWorkspacesList(ctx context.Context, params Staf
 	return r, ht.ErrNotImplemented
 }
 
+// StaffWorkspacesSetHold implements StaffWorkspaces_setHold operation.
+//
+// Set or renew a hold under a Workspace key owned by the signed-in Staff member.
+//
+// PUT /workspaces/{workspaceId}/holds/{key}
+func (UnimplementedHandler) StaffWorkspacesSetHold(ctx context.Context, req *HoldInput, params StaffWorkspacesSetHoldParams) (r *StaffWorkspaceChange, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffWorkspacesSetSendCap implements StaffWorkspaces_setSendCap operation.
 //
 // Set a Workspace's Send cap (ADR 0067) as the signed-in Staff member: its sends beyond it in a
@@ -87,7 +105,7 @@ func (UnimplementedHandler) StaffWorkspacesList(ctx context.Context, params Staf
 // no Send caps.
 //
 // PUT /workspaces/{workspaceId}/send-cap
-func (UnimplementedHandler) StaffWorkspacesSetSendCap(ctx context.Context, req *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (r *StaffSendCapChange, _ error) {
+func (UnimplementedHandler) StaffWorkspacesSetSendCap(ctx context.Context, req *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (r *StaffWorkspaceChange, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

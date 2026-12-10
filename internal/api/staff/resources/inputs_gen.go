@@ -10,6 +10,8 @@ import (
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	instanceauditentries "github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
+	jobqueue "github.com/getsphericon/sphericon/internal/infra/jobqueue"
+	staffpermission "github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
 type InputsImpl struct{}
@@ -29,6 +31,13 @@ func (c *InputsImpl) ChangePassword(source *staff.StaffChangePasswordInput) staf
 		staffmembersChangePasswordInput.Code = (*source).Code
 	}
 	return staffmembersChangePasswordInput
+}
+func (c *InputsImpl) JobList(source staff.StaffJobsListParams) jobqueue.ListInput {
+	var jobqueueListInput jobqueue.ListInput
+	jobqueueListInput.Cursor = stringIn(source.Cursor)
+	jobqueueListInput.State = stringIn(source.State)
+	jobqueueListInput.Limit = limitIn(source.Limit)
+	return jobqueueListInput
 }
 func (c *InputsImpl) ReplaceAuthenticator(source *staff.StaffReplaceAuthenticatorInput) staffmembers.ReplaceAuthenticatorInput {
 	var staffmembersReplaceAuthenticatorInput staffmembers.ReplaceAuthenticatorInput
@@ -90,4 +99,85 @@ func (c *InputsImpl) SignupItemUpdate(source *staff.StaffSignupItemUpdate) signu
 		signupitemsUpdateInput.MailingsConsent = boolPtrIn((*source).MailingsConsent)
 	}
 	return signupitemsUpdateInput
+}
+func (c *InputsImpl) StaffActivationStart(source *staff.StaffActivationStartInput) staffmembers.ActivationInput {
+	var staffmembersActivationInput staffmembers.ActivationInput
+	if source != nil {
+		staffmembersActivationInput.Token = (*source).Token
+		staffmembersActivationInput.Password = (*source).Password
+	}
+	return staffmembersActivationInput
+}
+func (c *InputsImpl) StaffInvitationCreate(source *staff.StaffInvitationInput) staffmembers.InvitationInput {
+	var staffmembersInvitationInput staffmembers.InvitationInput
+	if source != nil {
+		staffmembersInvitationInput.Email = string((*source).Email)
+		if (*source).Permissions != nil {
+			staffmembersInvitationInput.Permissions = make([]staffpermission.Permission, len((*source).Permissions))
+			for i := 0; i < len((*source).Permissions); i++ {
+				staffmembersInvitationInput.Permissions[i] = c.StaffInvitationPermission((*source).Permissions[i])
+			}
+		}
+	}
+	return staffmembersInvitationInput
+}
+func (c *InputsImpl) StaffInvitationPermission(source staff.StaffPermission) staffpermission.Permission {
+	var staffpermissionPermission staffpermission.Permission
+	switch source {
+	case staff.StaffPermissionInstanceActivityDestinationWrite:
+		staffpermissionPermission = staffpermission.InstanceActivityDestinationWrite
+	case staff.StaffPermissionInstanceAuditLogRead:
+		staffpermissionPermission = staffpermission.InstanceAuditLogRead
+	case staff.StaffPermissionInstanceSettingsRead:
+		staffpermissionPermission = staffpermission.InstanceSettingsRead
+	case staff.StaffPermissionInstanceSettingsWrite:
+		staffpermissionPermission = staffpermission.InstanceSettingsWrite
+	case staff.StaffPermissionJobsCancel:
+		staffpermissionPermission = staffpermission.JobsCancel
+	case staff.StaffPermissionJobsDelete:
+		staffpermissionPermission = staffpermission.JobsDelete
+	case staff.StaffPermissionJobsRead:
+		staffpermissionPermission = staffpermission.JobsRead
+	case staff.StaffPermissionJobsRetry:
+		staffpermissionPermission = staffpermission.JobsRetry
+	case staff.StaffPermissionQueuesWrite:
+		staffpermissionPermission = staffpermission.QueuesWrite
+	case staff.StaffPermissionSignupItemsRead:
+		staffpermissionPermission = staffpermission.SignupItemsRead
+	case staff.StaffPermissionSignupItemsWrite:
+		staffpermissionPermission = staffpermission.SignupItemsWrite
+	case staff.StaffPermissionSignupSurveyRead:
+		staffpermissionPermission = staffpermission.SignupSurveyRead
+	case staff.StaffPermissionStaffGrantsGrant:
+		staffpermissionPermission = staffpermission.StaffGrantsGrant
+	case staff.StaffPermissionStaffGrantsRevoke:
+		staffpermissionPermission = staffpermission.StaffGrantsRevoke
+	case staff.StaffPermissionStaffInvitationsCancel:
+		staffpermissionPermission = staffpermission.StaffInvitationsCancel
+	case staff.StaffPermissionStaffInvitationsCreate:
+		staffpermissionPermission = staffpermission.StaffInvitationsCreate
+	case staff.StaffPermissionStaffInvitationsRead:
+		staffpermissionPermission = staffpermission.StaffInvitationsRead
+	case staff.StaffPermissionStaffMembersDisable:
+		staffpermissionPermission = staffpermission.StaffMembersDisable
+	case staff.StaffPermissionStaffMembersRead:
+		staffpermissionPermission = staffpermission.StaffMembersRead
+	case staff.StaffPermissionWorkspaceAbuseWrite:
+		staffpermissionPermission = staffpermission.WorkspaceAbuseWrite
+	case staff.StaffPermissionWorkspaceAuditLogRead:
+		staffpermissionPermission = staffpermission.WorkspaceAuditLogRead
+	case staff.StaffPermissionWorkspaceHoldsWrite:
+		staffpermissionPermission = staffpermission.WorkspaceHoldsWrite
+	case staff.StaffPermissionWorkspaceSendCapsWrite:
+		staffpermissionPermission = staffpermission.WorkspaceSendCapsWrite
+	case staff.StaffPermissionWorkspaceSendingResume:
+		staffpermissionPermission = staffpermission.WorkspaceSendingResume
+	case staff.StaffPermissionWorkspaceSendingSuspend:
+		staffpermissionPermission = staffpermission.WorkspaceSendingSuspend
+	case staff.StaffPermissionWorkspacesRead:
+		staffpermissionPermission = staffpermission.WorkspacesRead
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return staffpermissionPermission
 }

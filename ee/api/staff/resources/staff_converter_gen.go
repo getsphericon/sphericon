@@ -120,12 +120,14 @@ func (c *StaffConverterImpl) DomainRatesToResource(source abusedetector.DomainRa
 func (c *StaffConverterImpl) HoldToResource(source *ent.Hold) staffee.StaffHold {
 	var staffeeapiStaffHold staffee.StaffHold
 	if source != nil {
+		staffeeapiStaffHold.ID = staffee.EntityId((*source).ID)
 		staffeeapiStaffHold.Key = (*source).Key
 		staffeeapiStaffHold.ReasonCode = (*source).ReasonCode
 		staffeeapiStaffHold.Message = (*source).Message
 		staffeeapiStaffHold.CreatedAt = staffTimestamp((*source).CreatedAt)
 		staffeeapiStaffHold.ExpiresAt = staffTimestamp((*source).ExpiresAt)
 		staffeeapiStaffHold.SetBy = (*source).SetBy
+		// staffeeapiStaffHold.SetByCurrentStaff: ignore
 		staffeeapiStaffHold.ActionUrl = staffee.NewNilStringFromPtr((*source).ActionURL)
 	}
 	return staffeeapiStaffHold

@@ -2413,6 +2413,9 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetReactivatedAt(*src.ReactivatedAt)
 				}
 				b.SetExpiresAt(src.ExpiresAt)
+				if src.StaffMemberID != nil {
+					b.SetStaffMemberID(*src.StaffMemberID)
+				}
 				b.SetSetBy(src.SetBy)
 				created, err := b.Save(ctx)
 				if err != nil {

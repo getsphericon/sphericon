@@ -46642,6 +46642,24 @@ func (x *HoldScopedCreate) SetExpiresAt(v time.Time) *HoldScopedCreate {
 
 const RoleOf_HoldScopedCreate_SetExpiresAt = RoleStep
 
+// SetStaffMemberID sets the "staff_member_id" field.
+func (x *HoldScopedCreate) SetStaffMemberID(v int64) *HoldScopedCreate {
+	x.set = append(x.set, func(b *HoldCreate) { b.SetStaffMemberID(v) })
+	return x
+}
+
+const RoleOf_HoldScopedCreate_SetStaffMemberID = RoleStep
+
+// SetNillableStaffMemberID sets the "staff_member_id" field if the given value is not nil.
+func (x *HoldScopedCreate) SetNillableStaffMemberID(v *int64) *HoldScopedCreate {
+	if v != nil {
+		x.SetStaffMemberID(*v)
+	}
+	return x
+}
+
+const RoleOf_HoldScopedCreate_SetNillableStaffMemberID = RoleStep
+
 // SetSetBy sets the "set_by" field.
 func (x *HoldScopedCreate) SetSetBy(v string) *HoldScopedCreate {
 	x.set = append(x.set, func(b *HoldCreate) { b.SetSetBy(v) })

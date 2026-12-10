@@ -2,23 +2,39 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
+  handleStaffMeGet,
+  handleStaffAuthReconfirmTotp,
   handleStaffInstanceAcknowledgeNotice,
+  handleStaffInstanceClearActivityDestination,
   handleStaffInstanceClearDefaultSendCap,
+  handleStaffInstanceGetActivityDestination,
   handleStaffInstanceGetState,
+  handleStaffInstanceGetWriteOptions,
   handleStaffInstanceListActivityWorkspaces,
   handleStaffInstanceListAuditEntries,
   handleStaffInstanceSetActivityDestination,
   handleStaffInstanceSetDefaultSendCap,
   handleStaffInstanceSetTelemetry,
 } from '../generated/staff/msw.gen.ts'
-import { StaffInstanceTelemetryLock } from '../generated/staff/types.gen.ts'
-import type { StaffDefaultSendCapInput, StaffInstanceState } from '../generated/staff/types.gen.ts'
+import {
+  ProblemCode,
+  StaffInstanceTelemetryLock,
+  StaffPermission,
+} from '../generated/staff/types.gen.ts'
+import type {
+  StaffActivityDestination,
+  StaffActivityDestinationInput,
+  StaffDefaultSendCapInput,
+  StaffInstanceState,
+} from '../generated/staff/types.gen.ts'
+import { handleStaffWorkspacesList } from '../generated/staffee/msw.gen.ts'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
-import { answerOf } from '../test/answers.ts'
+import { answerOf, inTurn } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
+import { problem } from '../test/problem.ts'
 import { recording, requestTarget } from '../test/recording.ts'
-import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleInstancePage } from './instance.tsx'
@@ -34,15 +50,24 @@ const state = (over: Partial<StaffInstanceState> = {}): StaffInstanceState => ({
   ...over,
 })
 
-// The page reads the Instance audit log; a test about it installs its own.
+function staffWithPermissions(...permissions: StaffPermission[]) {
+  return handleStaffMeGet({
+    body: { id: testId(1), email: 'staff@sphericon.test', permissions },
+  })
+}
+
 beforeEach(() => {
-  worker.use(handleStaffInstanceListAuditEntries({ body: { nextCursor: null, items: [] } }))
+  worker.use(
+    staffWithPermissions(...Object.values(StaffPermission)),
+    handleStaffInstanceListAuditEntries({ body: { nextCursor: null, items: [] } }),
+    handleStaffInstanceGetActivityDestination({ body: {} }),
+  )
 })
 
 test('the activity destination suggests workspaces for the typed search', async () => {
   const acme = { name: 'Acme', id: testId(101) }
   const globex = { name: 'Globex', id: testId(102) }
-  let current = state({ activityWorkspace: acme })
+  let current: StaffActivityDestination = { workspace: acme }
   const searches: (string | null)[] = []
   const idResult = Promise.withResolvers<Response>()
   const results = new Map<string | null, Response | Promise<Response>>([
@@ -50,7 +75,8 @@ test('the activity destination suggests workspaces for the typed search', async 
     ['00102', idResult.promise],
   ])
   worker.use(
-    handleStaffInstanceGetState(() => HttpResponse.json(current)),
+    handleStaffInstanceGetState({ body: state() }),
+    handleStaffInstanceGetActivityDestination(() => HttpResponse.json(current)),
     handleStaffInstanceListActivityWorkspaces(async ({ request }) => {
       const search = new URL(request.url).searchParams.get('search')
       searches.push(search)
@@ -59,7 +85,7 @@ test('the activity destination suggests workspaces for the typed search', async 
     handleStaffInstanceSetActivityDestination(async ({ request }) => {
       const body = await request.json()
       expect(body).toEqual({ workspaceId: globex.id })
-      current = state({ activityWorkspace: globex })
+      current = { workspace: globex }
       return new HttpResponse(null, { status: 204 })
     }),
   )
@@ -93,7 +119,7 @@ test('a Staff member switches the report off', async () => {
     handleStaffInstanceSetTelemetry(async ({ request }) => {
       const { enabled } = await request.json()
       current = state({ telemetry: { enabled, locked: false } })
-      return HttpResponse.json(current)
+      return new HttpResponse(null, { status: 204 })
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
@@ -147,7 +173,7 @@ test('the notice shows until a Staff member acknowledges it', async () => {
     handleStaffInstanceGetState(() => HttpResponse.json(current)),
     handleStaffInstanceAcknowledgeNotice(() => {
       current = state({ noticeAcknowledged: true })
-      return HttpResponse.json(current)
+      return new HttpResponse(null, { status: 204 })
     }),
   )
   const { screen } = await renderWithRouter(<InstanceNotice />)
@@ -294,4 +320,143 @@ test('the Instance audit log says who changed which setting from what to what', 
   await expect.element(first.getByText('Changed the default Send cap')).toBeInTheDocument()
   await expect.element(latest.getByText('ops@example.com')).toBeInTheDocument()
   await expect.element(first.getByText('ops@example.com')).toBeInTheDocument()
+})
+
+test('a Staff member with just the destination grant opens its editor from the console', async () => {
+  worker.use(
+    staffWithPermissions(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE),
+    handleStaffWorkspacesList(() => problem(404)),
+  )
+  const { screen } = await renderApp('/console')
+
+  await screen.getByRole('button', { name: 'Toggle navigation' }).click()
+  await screen.getByRole('link', { name: 'Instance', exact: true }).click()
+  await expect.element(screen.getByText('Activity collection is off')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Destination workspace' }))
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('switch', { name: SWITCH })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Instance audit log' }))
+    .not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+const acme = { id: testId(21), name: 'Acme' }
+
+test('an Instance settings writer can make changes without reading settings', async () => {
+  const reads: string[] = []
+  const writes: boolean[] = []
+  worker.use(
+    staffWithPermissions(StaffPermission.INSTANCE_SETTINGS_WRITE),
+    handleStaffWorkspacesList(() => problem(404)),
+    handleStaffInstanceGetState(({ request }) => {
+      reads.push(request.url)
+      return problem(403)
+    }),
+    handleStaffInstanceGetWriteOptions({
+      body: { telemetryEditable: true, noticeAvailable: true, defaultSendCapAvailable: true },
+    }),
+    handleStaffInstanceSetTelemetry(async ({ request }) => {
+      const { enabled } = await request.json()
+      writes.push(enabled)
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const { screen } = await renderApp('/console')
+  await screen.getByRole('button', { name: 'Toggle navigation' }).click()
+  await screen.getByRole('link', { name: 'Instance', exact: true }).click()
+  await screen.getByRole('button', { name: 'Disable usage report' }).click()
+
+  await expect.poll(() => writes).toEqual([false])
+  await expect.element(screen.getByRole('button', { name: 'Set default' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Remove default' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Acknowledge usage report notice' }))
+    .toBeVisible()
+  expect(reads).toEqual([])
+})
+
+test('Instance settings permission leaves the destination editor unavailable', async () => {
+  worker.use(
+    staffWithPermissions(
+      StaffPermission.INSTANCE_SETTINGS_READ,
+      StaffPermission.INSTANCE_SETTINGS_WRITE,
+    ),
+    handleStaffInstanceGetState({ body: state() }),
+    handleStaffInstanceGetActivityDestination(inTurn<Response>()),
+  )
+  const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
+
+  await expect.element(screen.getByRole('switch', { name: SWITCH })).toBeEnabled()
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Destination workspace' }))
+    .not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+function reconfirmationRequired() {
+  return problem(403, { code: ProblemCode.STAFF_TOTP_RECONFIRMATION_REQUIRED })
+}
+
+test('Staff can save and clear the destination after confirming each stale session request', async () => {
+  let current: StaffActivityDestination = {}
+  const save = inTurn<(input: StaffActivityDestinationInput) => Response>(
+    () => reconfirmationRequired,
+    () => (input) => {
+      current = { workspace: answerOf(new Map([[acme.id, acme]]), input.workspaceId) }
+      return new HttpResponse(null, { status: 204 })
+    },
+  )
+  worker.use(
+    staffWithPermissions(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE),
+    handleStaffInstanceGetActivityDestination(() => HttpResponse.json(current)),
+    handleStaffInstanceListActivityWorkspaces({ body: { items: [acme] } }),
+    handleStaffInstanceSetActivityDestination(async ({ request }) => save()(await request.json())),
+    handleStaffInstanceClearActivityDestination(
+      inTurn(reconfirmationRequired, () => {
+        current = {}
+        return new HttpResponse(null, { status: 204 })
+      }),
+    ),
+    handleStaffAuthReconfirmTotp(() => new HttpResponse(null, { status: 204 })),
+  )
+  const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
+
+  await screen.getByRole('combobox', { name: 'Destination workspace' }).fill('Acme')
+  await screen.getByRole('option', { name: /Acme/ }).click()
+  await screen.getByRole('button', { name: 'Save destination' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Confirm your Staff session' })
+  await expect.element(dialog).toBeInTheDocument()
+  await expect.element(screen.getByText('Activity collection is off')).toBeInTheDocument()
+  await expectAccessible()
+  await dialog.getByLabelText(/^Authentication code/).fill('123456')
+  await dialog.getByRole('button', { name: 'Confirm code' }).click()
+  await expect.element(screen.getByText(/Recording in Acme/)).toBeInTheDocument()
+
+  await screen.getByRole('button', { name: 'Stop collecting' }).click()
+  await dialog.getByLabelText(/^Authentication code/).fill('654321')
+  await dialog.getByRole('button', { name: 'Confirm code' }).click()
+  await expect.element(screen.getByText('Activity collection is off')).toBeInTheDocument()
+  await expect.element(dialog).not.toBeInTheDocument()
+})
+
+test('a permission refusal does not prompt for Staff session confirmation', async () => {
+  worker.use(
+    staffWithPermissions(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE),
+    handleStaffInstanceGetActivityDestination({ body: { workspace: acme } }),
+    handleStaffInstanceClearActivityDestination(() =>
+      problem(403, {
+        code: ProblemCode.PERMISSION_REQUIRED,
+        detail: 'Your Staff permissions have changed.',
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
+
+  await screen.getByRole('button', { name: 'Stop collecting' }).click()
+
+  await expect.element(screen.getByText('Your Staff permissions have changed.')).toBeInTheDocument()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/Recording in Acme/)).toBeInTheDocument()
 })

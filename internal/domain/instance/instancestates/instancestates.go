@@ -114,8 +114,6 @@ type State struct {
 	TelemetrySchemaURL string
 	// DefaultSendCap is the Send cap of new Workspaces; nil on an Instance that has no Send caps.
 	DefaultSendCap *DefaultSendCap
-	// ActivityWorkspace receives new Instance activity, if Staff selected a destination.
-	ActivityWorkspace *ent.Workspace
 }
 
 // DefaultSendCap is the Send cap every new Workspace starts with (ADR 0067), suspension's
@@ -224,12 +222,6 @@ func (m *Module) State(ctx context.Context) (State, error) {
 		LicenseExpiredAt:   m.env.LicenseExpiredAt,
 		TelemetrySchemaURL: m.env.SchemaURL,
 	}
-	if row.ActivityWorkspaceID != nil {
-		s.ActivityWorkspace, err = m.ent.Workspace.Get(ctx, *row.ActivityWorkspaceID)
-		if err != nil {
-			return State{}, err
-		}
-	}
 	if m.defaultSendCap == nil {
 		return s, nil
 	}
@@ -286,26 +278,39 @@ func (m *Module) AuditEntries(ctx context.Context, in instanceauditentries.Entri
 	return m.audit.Entries(ctx, in)
 }
 
+// WriteOptions describes the settings a deployment lets Staff change without reading stored state.
+type WriteOptions struct {
+	TelemetryEditable       bool
+	NoticeAvailable         bool
+	DefaultSendCapAvailable bool
+}
+
+// WriteOptions reports deployment capabilities for the Instance settings form.
+func (m *Module) WriteOptions() WriteOptions {
+	telemetry := Effective(m.env, true)
+	return WriteOptions{
+		TelemetryEditable:       !telemetry.Locked,
+		NoticeAvailable:         telemetry.Enabled,
+		DefaultSendCapAvailable: m.defaultSendCap.Available(),
+	}
+}
+
 // SetTelemetry stores the Staff member's choice; ErrTelemetryLocked when the environment decides.
-func (m *Module) SetTelemetry(ctx context.Context, enabled bool) (State, error) {
-	row, err := m.Ensure(ctx)
-	if err != nil {
-		return State{}, err
+func (m *Module) SetTelemetry(ctx context.Context, enabled bool) error {
+	if !m.WriteOptions().TelemetryEditable {
+		return ErrTelemetryLocked
 	}
-	if Effective(m.env, row.TelemetryEnabled).Locked {
-		return State{}, ErrTelemetryLocked
+	if _, err := m.Ensure(ctx); err != nil {
+		return err
 	}
-	if err := m.ent.InstanceState.UpdateOneID(stateID).SetTelemetryEnabled(enabled).Exec(ctx); err != nil {
-		return State{}, err
-	}
-	return m.State(ctx)
+	return m.ent.InstanceState.UpdateOneID(stateID).SetTelemetryEnabled(enabled).Exec(ctx)
 }
 
 // AcknowledgeNotice records that a Staff member saw the one-time notice; the first time stands.
 // No report is sent before it.
-func (m *Module) AcknowledgeNotice(ctx context.Context) (State, error) {
+func (m *Module) AcknowledgeNotice(ctx context.Context) error {
 	if _, err := m.Ensure(ctx); err != nil {
-		return State{}, err
+		return err
 	}
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := m.ent.InstanceState.Update().
@@ -315,10 +320,10 @@ func (m *Module) AcknowledgeNotice(ctx context.Context) (State, error) {
 		return n > 0, err
 	})
 	// Acknowledged before: the first moment stands.
-	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return State{}, err
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return nil
 	}
-	return m.State(ctx)
+	return err
 }
 
 // markReportSent stores when the last Telemetry report went out.

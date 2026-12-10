@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
+import { StaffPermission } from '../generated/staff/types.gen.ts'
 import {
   staffWorkspacesExemptMutation,
   staffWorkspacesSuspendMutation,
@@ -18,6 +19,7 @@ import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { zStaffSuspendInput } from '../generated/staffee/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { useChangeNotice } from './useChangeNotice.ts'
+import { useStaffAccess } from './useStaffAccess.ts'
 
 // The reason is sent as typed: the server trims it and refuses one left blank.
 function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
@@ -81,6 +83,12 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
 // are unaffected, so the copy says only that sending stops.
 function useSuspensionAction(workspaceId: string, suspended: boolean) {
   const { t } = useTranslation()
+  const can = useStaffAccess()
+  const allowed = can(
+    suspended
+      ? StaffPermission.WORKSPACE_SENDING_RESUME
+      : StaffPermission.WORKSPACE_SENDING_SUSPEND,
+  )
   const [opened, { open, close }] = useDisclosure(false)
   const notifyUnchanged = useChangeNotice(
     t(($) => $.console.workspace.unsuspend.done),
@@ -94,6 +102,7 @@ function useSuspensionAction(workspaceId: string, suspended: boolean) {
 
   if (suspended) {
     return {
+      allowed,
       label: t(($) => $.console.workspace.unsuspend.button),
       pending: unsuspend.isPending,
       onClick: () =>
@@ -111,6 +120,7 @@ function useSuspensionAction(workspaceId: string, suspended: boolean) {
   }
 
   return {
+    allowed,
     label: t(($) => $.console.workspace.suspend.button),
     pending: false,
     onClick: open,
@@ -129,10 +139,14 @@ export function SuspensionActions({
   workspaceId: string
   suspended: boolean
 }) {
-  const { label, pending, onClick, dialog } = useSuspensionAction(workspaceId, suspended)
+  const { allowed, label, pending, onClick, dialog } = useSuspensionAction(workspaceId, suspended)
+
+  if (!allowed) {
+    return null
+  }
 
   return (
-    <>
+    <Group mt="md">
       <Button
         {...(!suspended && { color: 'red' })}
         variant="light"
@@ -142,7 +156,7 @@ export function SuspensionActions({
         {label}
       </Button>
       {dialog}
-    </>
+    </Group>
   )
 }
 
@@ -150,6 +164,7 @@ export function SuspensionActions({
 // Workspace is neither warned nor frozen automatically but can still be suspended by hand.
 function useExemptionAction(workspaceId: string, exempt: boolean) {
   const { t } = useTranslation()
+  const can = useStaffAccess()
   const notifyUnchanged = useChangeNotice(
     exempt
       ? t(($) => $.console.workspace.abuse.unexemptDone)
@@ -172,6 +187,7 @@ function useExemptionAction(workspaceId: string, exempt: boolean) {
     : t(($) => $.console.workspace.abuse.exemptButton)
 
   return {
+    allowed: can(StaffPermission.WORKSPACE_ABUSE_WRITE),
     label,
     pending: mutation.isPending,
     onClick: () =>
@@ -192,12 +208,18 @@ function useExemptionAction(workspaceId: string, exempt: boolean) {
 }
 
 export function ExemptionAction({ workspaceId, exempt }: { workspaceId: string; exempt: boolean }) {
-  const { label, pending, onClick } = useExemptionAction(workspaceId, exempt)
+  const { allowed, label, pending, onClick } = useExemptionAction(workspaceId, exempt)
+
+  if (!allowed) {
+    return null
+  }
 
   return (
-    <Button variant="light" loading={pending} onClick={onClick}>
-      {label}
-    </Button>
+    <Group mt="md">
+      <Button variant="light" loading={pending} onClick={onClick}>
+        {label}
+      </Button>
+    </Group>
   )
 }
 
@@ -218,22 +240,26 @@ export function WorkspaceActionsMenu({
     <>
       <RowActionsMenu>
         {children}
-        <Menu.Item
-          leftSection={<SuspensionIcon size={16} />}
-          disabled={suspension.pending}
-          onClick={suspension.onClick}
-        >
-          {suspension.label}
-        </Menu.Item>
-        <Menu.Item
-          leftSection={<ExemptionIcon size={16} />}
-          disabled={exemption.pending}
-          onClick={exemption.onClick}
-        >
-          {exemption.label}
-        </Menu.Item>
+        {suspension.allowed && (
+          <Menu.Item
+            leftSection={<SuspensionIcon size={16} />}
+            disabled={suspension.pending}
+            onClick={suspension.onClick}
+          >
+            {suspension.label}
+          </Menu.Item>
+        )}
+        {exemption.allowed && (
+          <Menu.Item
+            leftSection={<ExemptionIcon size={16} />}
+            disabled={exemption.pending}
+            onClick={exemption.onClick}
+          >
+            {exemption.label}
+          </Menu.Item>
+        )}
       </RowActionsMenu>
-      {suspension.dialog}
+      {suspension.allowed && suspension.dialog}
     </>
   )
 }

@@ -267,6 +267,9 @@ type SignupItem func(*sql.Selector)
 // SignupSurveyResponse is the predicate function for signupsurveyresponse builders.
 type SignupSurveyResponse func(*sql.Selector)
 
+// StaffInvitation is the predicate function for staffinvitation builders.
+type StaffInvitation func(*sql.Selector)
+
 // StaffMember is the predicate function for staffmember builders.
 type StaffMember func(*sql.Selector)
 

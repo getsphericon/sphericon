@@ -22247,6 +22247,7 @@
         "enum": [
           "second_factor_required",
           "email_verification_required",
+          "staff_totp_reconfirmation_required",
           "permission_required",
           "migrations_pending",
           "revision_changed",
@@ -35902,8 +35903,16 @@
       },
       "SiteWorkspaceHold": {
         "type": "object",
-        "required": ["key", "reasonCode", "message", "since", "actionUrl"],
+        "required": ["id", "key", "reasonCode", "message", "since", "actionUrl"],
         "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "Unique identifier"
+          },
           "key": {
             "type": "string",
             "description": "The setter's key, unique per Workspace"

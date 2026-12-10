@@ -217,6 +217,29 @@ export type EmailAddress = string;
 export type EntityId = string;
 
 /**
+ * Setting or renewing a hold
+ */
+export type HoldInput = {
+  /**
+   * A machine code for the reason: lowercase letters, digits and underscores
+   */
+  reasonCode: string;
+  /**
+   * The message shown to the Workspace Owner, as given
+   */
+  message: string;
+  /**
+   * Where the Workspace's Owners and Admins can resolve the hold, shown as a link next to the message:
+   * an absolute https URL. Omit it to give none; setting the hold again without it removes a stored one.
+   */
+  actionUrl?: string | null;
+  /**
+   * Required; in the future and no further than the configured maximum from now
+   */
+  expiresAt: Timestamp;
+};
+
+/**
  * The https URL of an image
  */
 export type ImageUrl = string;
@@ -253,6 +276,7 @@ export type Name = string;
 export const ProblemCode = {
   SECOND_FACTOR_REQUIRED: 'second_factor_required',
   EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
+  STAFF_TOTP_RECONFIRMATION_REQUIRED: 'staff_totp_reconfirmation_required',
   PERMISSION_REQUIRED: 'permission_required',
   MIGRATIONS_PENDING: 'migrations_pending',
   REVISION_CHANGED: 'revision_changed',
@@ -637,11 +661,15 @@ export type StaffDomainRates = {
 };
 
 /**
- * An active Staff hold on a Workspace, as the console shows it (read only)
+ * An active Staff hold on a Workspace, as the console shows it
  */
 export type StaffHold = {
   /**
-   * Unique per Workspace, chosen by the setter
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * Unique per setter and Workspace
    */
   key: string;
   /**
@@ -661,9 +689,13 @@ export type StaffHold = {
    */
   expiresAt: Timestamp;
   /**
-   * Who set it: the name of its Service credential
+   * Display label of the Staff member or Service credential that set the hold
    */
   setBy: string;
+  /**
+   * True when this hold belongs to the signed-in Staff member
+   */
+  setByCurrentStaff?: boolean;
   /**
    * Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given
    */
@@ -704,15 +736,6 @@ export type StaffSendCap = {
    * Transactional included
    */
   sentLast24h: number;
-};
-
-/**
- * The outcome of setting or clearing a Send cap: the Send cap as it now stands, and whether
- * anything changed (setting the same value, or clearing a Workspace with none, changes nothing)
- */
-export type StaffSendCapChange = {
-  changed: boolean;
-  sendCap: StaffSendCap;
 };
 
 /**
@@ -888,13 +911,10 @@ export const StaffSuspensionActorKind = {
 export type StaffSuspensionActorKind = typeof StaffSuspensionActorKind[keyof typeof StaffSuspensionActorKind];
 
 /**
- * The outcome of a suspend, unsuspend, exempt or un-exempt: the Workspace as it now stands,
- * and whether anything changed (suspending a suspended Workspace and unsuspending an active
- * one change nothing, nor does exempting an exempt one).
+ * Whether a Workspace oversight action changed the Workspace's standing
  */
 export type StaffWorkspaceChange = {
   changed: boolean;
-  workspace: StaffWorkspaceResource;
 };
 
 /**
@@ -1299,6 +1319,72 @@ export type StaffWorkspacesExemptResponses = {
 
 export type StaffWorkspacesExemptResponse = StaffWorkspacesExemptResponses[keyof StaffWorkspacesExemptResponses];
 
+export type StaffWorkspacesClearHoldData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    key: string;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/holds/{key}';
+};
+
+export type StaffWorkspacesClearHoldErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffWorkspacesClearHoldError = StaffWorkspacesClearHoldErrors[keyof StaffWorkspacesClearHoldErrors];
+
+export type StaffWorkspacesClearHoldResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffWorkspaceChange;
+};
+
+export type StaffWorkspacesClearHoldResponse = StaffWorkspacesClearHoldResponses[keyof StaffWorkspacesClearHoldResponses];
+
+export type StaffWorkspacesSetHoldData = {
+  body: HoldInput;
+  path: {
+    workspaceId: EntityId;
+    key: string;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/holds/{key}';
+};
+
+export type StaffWorkspacesSetHoldErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffWorkspacesSetHoldError = StaffWorkspacesSetHoldErrors[keyof StaffWorkspacesSetHoldErrors];
+
+export type StaffWorkspacesSetHoldResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffWorkspaceChange;
+};
+
+export type StaffWorkspacesSetHoldResponse = StaffWorkspacesSetHoldResponses[keyof StaffWorkspacesSetHoldResponses];
+
 export type StaffWorkspacesClearSendCapData = {
   body?: never;
   path: {
@@ -1326,7 +1412,7 @@ export type StaffWorkspacesClearSendCapResponses = {
   /**
    * The request has succeeded.
    */
-  200: StaffSendCapChange;
+  200: StaffWorkspaceChange;
 };
 
 export type StaffWorkspacesClearSendCapResponse = StaffWorkspacesClearSendCapResponses[keyof StaffWorkspacesClearSendCapResponses];
@@ -1358,7 +1444,7 @@ export type StaffWorkspacesSetSendCapResponses = {
   /**
    * The request has succeeded.
    */
-  200: StaffSendCapChange;
+  200: StaffWorkspaceChange;
 };
 
 export type StaffWorkspacesSetSendCapResponse = StaffWorkspacesSetSendCapResponses[keyof StaffWorkspacesSetSendCapResponses];

@@ -49,9 +49,13 @@ model StaffInstanceState {
 
   /** The Send cap every new Workspace starts with; absent on an Instance that has no Send caps */
   defaultSendCap?: StaffDefaultSendCap;
+}
 
-  /** The Workspace receiving Instance activity Events, absent while collection is off */
-  activityWorkspace?: StaffActivityWorkspace;
+/** Which Instance settings a Staff member may write in this deployment. */
+model StaffInstanceWriteOptions {
+  telemetryEditable: boolean;
+  noticeAvailable: boolean;
+  defaultSendCapAvailable: boolean;
 }
 
 /** The default Send cap (ADR 0067): copied onto every Workspace created from now on. Changing it
@@ -78,6 +82,12 @@ model StaffDefaultSendCapChange {
 model StaffActivityWorkspace {
   id: EntityId;
   name: string;
+}
+
+/** The current Instance activity destination */
+model StaffActivityDestination {
+  /** The Workspace receiving Instance activity Events, absent while collection is off */
+  workspace?: StaffActivityWorkspace;
 }
 
 /** A Staff member's choice of Workspace */
@@ -112,6 +122,14 @@ enum InstanceAuditAction {
 
   /** Published a version of a Sign-up item's Legal document */
   legalDocumentPublish: "instance.legal_document_publish",
+
+  staffInvitationCreate: "instance.staff_invitation_create",
+  staffInvitationReissue: "instance.staff_invitation_reissue",
+  staffInvitationCancel: "instance.staff_invitation_cancel",
+  staffInvitationActivate: "instance.staff_invitation_activate",
+  staffGrantGrant: "instance.staff_grant_grant",
+  staffGrantRevoke: "instance.staff_grant_revoke",
+  staffMemberDisable: "instance.staff_member_disable",
 }
 
 /** One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the
@@ -151,18 +169,23 @@ namespace StaffInstance {
   @get
   op getState(): StaffInstanceState | Problem;
 
+  /** Which write controls the deployment supports. */
+  @get
+  @route("/write-options")
+  op getWriteOptions(): StaffInstanceWriteOptions | Problem;
+
   /** Switch the Telemetry report on or off. Answers 409 while the environment decides. */
   @put
   @route("/telemetry")
   op setTelemetry(@body body: StaffInstanceTelemetryInput):
-    | StaffInstanceState
+    | NoContentResponse
     | Problem;
 
   /** Acknowledge the one-time Telemetry report notice: the first report waits for it. The first
    * acknowledgement stands, and a repeat changes nothing. */
   @post
   @route("/notice/acknowledge")
-  op acknowledgeNotice(): StaffInstanceState | Problem;
+  op acknowledgeNotice(): NoContentResponse | Problem;
 
   /**
    * The Telemetry report exactly as the Instance would send it now (ADR 0032): the body the
@@ -196,14 +219,21 @@ namespace StaffInstance {
     | StaffActivityWorkspaceList
     | Problem;
 
-  /** Record new Instance activity Events in the selected live Workspace. */
+  /** Read the Workspace receiving Instance activity Events. */
+  @get
+  @route("/activity-destination")
+  op getActivityDestination(): StaffActivityDestination | Problem;
+
+  /** Record new Instance activity Events in the selected live Workspace. A recent TOTP
+   * confirmation is required. */
   @put
   @route("/activity-destination")
   op setActivityDestination(@body body: StaffActivityDestinationInput):
     | NoContentResponse
     | Problem;
 
-  /** Stop recording Instance activity Events. Events already recorded stay in their Workspace. */
+  /** Stop recording Instance activity Events. Events already recorded stay in their Workspace.
+   * A recent TOTP confirmation is required. */
   @delete
   @route("/activity-destination")
   op clearActivityDestination(): NoContentResponse | Problem;

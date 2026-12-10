@@ -6,6 +6,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
+	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
+	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
 // Inputs maps request bodies onto the modules' inputs: the input direction of the contract, so a
@@ -25,9 +27,15 @@ import (
 // goverter:extend boolPtrIn
 // goverter:extend titlePtrIn
 type Inputs interface {
+	StaffInvitationCreate(source *staffapi.StaffInvitationInput) staffmembers.InvitationInput
+	StaffActivationStart(source *staffapi.StaffActivationStartInput) staffmembers.ActivationInput
+	// goverter:enum:transform value
+	StaffInvitationPermission(source staffapi.StaffPermission) staffpermission.Permission
+
 	ChangePassword(source *staffapi.StaffChangePasswordInput) staffmembers.ChangePasswordInput
 	ReplaceAuthenticator(source *staffapi.StaffReplaceAuthenticatorInput) staffmembers.ReplaceAuthenticatorInput
 	AuditEntries(source staffapi.StaffInstanceListAuditEntriesParams) instanceauditentries.EntriesInput
+	JobList(source staffapi.StaffJobsListParams) jobqueue.ListInput
 	SignupItemCreate(source *staffapi.StaffSignupItemInput) signupitems.Input
 	// The item is the path's, which the handler sets.
 	// goverter:ignore ID

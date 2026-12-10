@@ -15,6 +15,7 @@ import (
 func TestStaffCanChangeTheirPasswordWithAFreshCode(t *testing.T) {
 	h := newHarness(t)
 	ctx := t.Context()
+	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffEnrolledID).SetPermissions(nil).ExecX(ctx)
 	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
 	actor := h.env.StaffWithToken(t, cookie.Value)
 	change := &staffapi.StaffChangePasswordInput{
@@ -42,6 +43,7 @@ func TestStaffCanChangeTheirPasswordWithAFreshCode(t *testing.T) {
 func TestStaffAuthenticatorIsReplacedOnlyAfterBothCodesAreProven(t *testing.T) {
 	h := newHarness(t)
 	ctx := t.Context()
+	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffEnrolledID).SetPermissions(nil).ExecX(ctx)
 	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
 	actor := h.env.StaffWithToken(t, cookie.Value)
 	start, err := actor.StaffMeStartAuthenticatorReplacement(ctx)

@@ -99,6 +99,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
+	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
@@ -266,6 +267,7 @@ func checkColumn(t, c string) error {
 			servicecredential.Table:             servicecredential.ValidColumn,
 			signupitem.Table:                    signupitem.ValidColumn,
 			signupsurveyresponse.Table:          signupsurveyresponse.ValidColumn,
+			staffinvitation.Table:               staffinvitation.ValidColumn,
 			staffmember.Table:                   staffmember.ValidColumn,
 			starttoken.Table:                    starttoken.ValidColumn,
 			suppression.Table:                   suppression.ValidColumn,

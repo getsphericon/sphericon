@@ -6,7 +6,7 @@ package schema
 // (internal/infra/devdb) adds it to these indexes of the ent schema.
 func NullsNotDistinctIndexes() []string {
 	return []string{
-		ActiveEnrollmentIndex, FrequencyCapIndex, SendingWindowIndex,
+		ActiveEnrollmentIndex, FrequencyCapIndex, SendingWindowIndex, HoldSetterKeyIndex,
 		// One opt-out, and one stamp, per Sending source: only an Automation's names one.
 		UnsubscribeSourceIndex, ConsentStampSourceIndex,
 		// One unapproved row per author of an object: a User's own has no token, a Workspace's API

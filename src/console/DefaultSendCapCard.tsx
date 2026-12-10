@@ -22,19 +22,29 @@ export function NoDefaultSendCapAlert() {
 // The default Send cap (ADR 0067): what every Workspace created from now on starts with. A Staff
 // member sets, changes or removes it; existing Workspaces keep their own. The page shows this card
 // only on an Instance that has Send caps.
-export function DefaultSendCapCard({ defaultSendCap }: { defaultSendCap: StaffDefaultSendCap }) {
+export function DefaultSendCapCard({
+  defaultSendCap,
+  readOnly,
+}: {
+  defaultSendCap?: StaffDefaultSendCap
+  readOnly: boolean
+}) {
   const { t } = useTranslation()
-  const perDay = defaultSendCap.perDay ?? null
+  const perDay = defaultSendCap?.perDay
+  let summary
+  if (perDay === null) {
+    summary = t(($) => $.console.instance.defaultSendCap.none)
+  } else if (perDay !== undefined) {
+    summary = t(($) => $.console.instance.defaultSendCap.value, { perDay })
+  }
 
   return (
     <SendCapCard
       perDay={perDay}
+      readOnly={readOnly}
       copy={{
         title: t(($) => $.console.instance.defaultSendCap.title),
-        summary:
-          perDay === null
-            ? t(($) => $.console.instance.defaultSendCap.none)
-            : t(($) => $.console.instance.defaultSendCap.value, { perDay }),
+        summary,
         description: t(($) => $.console.instance.defaultSendCap.description),
         set: t(($) => $.console.instance.defaultSendCap.set),
         change: t(($) => $.console.instance.defaultSendCap.change),

@@ -1,0 +1,236 @@
+package staffmembers
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"slices"
+	"time"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/staffinvitation"
+	entstaffmember "github.com/getsphericon/sphericon/ent/staffmember"
+	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+)
+
+const invitationTTL = 24 * time.Hour
+
+const (
+	ActionInvitationCreate   = "instance.staff_invitation_create"
+	ActionInvitationReissue  = "instance.staff_invitation_reissue"
+	ActionInvitationCancel   = "instance.staff_invitation_cancel"
+	ActionInvitationActivate = "instance.staff_invitation_activate"
+)
+
+var (
+	errInvitationNotFound = validation.NotFound("staff: invitation not found", i18n.ErrorsStaffInvitationNotFound)
+	ErrInvitationTaken    = validation.ConflictField(fieldname.Email, "staff: an invitation already exists", i18n.ErrorsStaffInvitationTaken)
+	errStaffEmailTaken    = validation.ConflictField(fieldname.Email, "staff: an account already exists", i18n.ErrorsStaffEmailTaken)
+	errInvitationInvalid  = validation.InvalidReference("staff: invalid or expired invitation", i18n.ErrorsStaffInvitationInvalid)
+)
+
+// constraints are the unique Staff access keys. The AccessLockKey serializes normalized
+// email changes and token rotation. A repeated secret hash indicates a random-token collision.
+var constraints = db.Declare(
+	db.Fault("staff_members_email_key", "bootstrap and invitation activation serialize account creation under the Staff access lock"),
+	db.Refusal("staff_invitations_email_key", ErrInvitationTaken),
+	db.Fault("staff_invitations_token_hash_key", "an invitation has a random, unique link"),
+	db.Fault("staff_invitations_challenge_hash_key", "an activation attempt has a random, unique challenge"),
+)
+
+// AuditEntry records a Staff access change in the same transaction as the change.
+type AuditEntry struct {
+	StaffMemberID int64
+	Action        string
+	Diff          map[string]any
+}
+
+type AuditRecorder func(ctx context.Context, tx *ent.Client, entry AuditEntry) error
+
+// InvitationDelivery schedules System sender delivery in the issuance transaction.
+type InvitationDelivery func(ctx context.Context, tx *ent.Client, invitation *ent.StaffInvitation) error
+
+// InvitationInput is the address and initial permissions fixed when issuing an invitation.
+type InvitationInput struct {
+	Email       string
+	Permissions []staffpermission.Permission
+}
+
+// IssuedInvitation returns a link only when delivery is left to Staff.
+type IssuedInvitation struct {
+	Invitation    *ent.StaffInvitation
+	ActivationURL *string
+}
+
+// ListInvitations returns pending invitations, newest first, including expired invitations
+// Staff may want to reissue.
+func (m *Module) ListInvitations(ctx context.Context) ([]*ent.StaffInvitation, error) {
+	return m.ent.StaffInvitation.Query().
+		Order(ent.Desc(staffinvitation.FieldUpdatedAt), ent.Desc(staffinvitation.FieldID)).
+		All(ctx)
+}
+
+// IssueInvitation reserves an address and assigns initial permissions that the actor holds.
+func (m *Module) IssueInvitation(ctx context.Context, session *AuthenticatedSession, in InvitationInput) (IssuedInvitation, error) {
+	email, err := validation.AccountEmail(fieldname.Email, in.Email)
+	if err != nil {
+		return IssuedInvitation{}, err
+	}
+	return m.issueInvitation(ctx, session, func(tx *ent.Client, actor *ent.StaffMember, token string) (*ent.StaffInvitation, string, error) {
+		if err := m.requireInvitationGrants(session, actor, in.Permissions); err != nil {
+			return nil, "", err
+		}
+		exists, err := tx.StaffMember.Query().Where(entstaffmember.Email(email)).Exist(ctx)
+		if err != nil {
+			return nil, "", err
+		}
+		if exists {
+			return nil, "", errStaffEmailTaken
+		}
+		now := m.now()
+		if _, err := tx.StaffInvitation.Delete().
+			Where(staffinvitation.Email(email), staffinvitation.ExpiresAtLTE(now)).
+			Exec(ctx); err != nil {
+			return nil, "", err
+		}
+		permissions := append([]staffpermission.Permission{}, slices.Compact(slices.Sorted(slices.Values(in.Permissions)))...)
+		var row *ent.StaffInvitation
+		err = constraints.Write(ctx, tx, func() error {
+			var err error
+			row, err = tx.StaffInvitation.Create().
+				SetEmail(email).
+				SetPermissions(permissions).
+				SetTokenHash(invitationTokenHash(token)).
+				SetExpiresAt(now.Add(invitationTTL)).
+				Save(ctx)
+			return err
+		})
+		return row, ActionInvitationCreate, err
+	})
+}
+
+// ReissueInvitation replaces the link and invalidates the earlier activation attempt.
+func (m *Module) ReissueInvitation(ctx context.Context, session *AuthenticatedSession, id int64) (IssuedInvitation, error) {
+	return m.issueInvitation(ctx, session, func(tx *ent.Client, actor *ent.StaffMember, token string) (*ent.StaffInvitation, string, error) {
+		// Delivery holds the row while it sends. Recheck recent TOTP after any wait for it.
+		row, err := tx.StaffInvitation.Query().Where(staffinvitation.ID(id)).ForUpdate().Only(ctx)
+		if err != nil {
+			return nil, "", db.NotFoundAs(err, errInvitationNotFound)
+		}
+		if err := m.requireInvitationGrants(session, actor, row.Permissions); err != nil {
+			return nil, "", err
+		}
+		row, err = moveInvitationDelivery(ctx, tx, row, rotateInvitation, func(update *ent.StaffInvitationUpdateOne) {
+			update.SetTokenHash(invitationTokenHash(token)).
+				SetExpiresAt(m.now().Add(invitationTTL)).
+				ClearActivationURLEncrypted().
+				ClearChallengeHash().
+				ClearChallengeExpiresAt().
+				ClearPasswordHash().
+				ClearTotpSecretEncrypted()
+		})
+		return row, ActionInvitationReissue, err
+	})
+}
+
+// CancelInvitation also removes the credentials of an activation in progress.
+func (m *Module) CancelInvitation(ctx context.Context, session *AuthenticatedSession, id int64) error {
+	return m.withAccessTx(ctx, func(tx *ent.Client) error {
+		actor, err := m.accessActor(ctx, tx, session, staffpermission.StaffInvitationsCancel)
+		if err != nil {
+			return err
+		}
+		row, err := tx.StaffInvitation.Get(ctx, id)
+		if err != nil {
+			return db.NotFoundAs(err, errInvitationNotFound)
+		}
+		if err := tx.StaffInvitation.DeleteOneID(id).Exec(ctx); err != nil {
+			return err
+		}
+		return m.recordInvitation(ctx, tx, actor.ID, row, ActionInvitationCancel)
+	})
+}
+
+func (m *Module) issueInvitation(ctx context.Context, session *AuthenticatedSession, write func(*ent.Client, *ent.StaffMember, string) (*ent.StaffInvitation, string, error)) (IssuedInvitation, error) {
+	token := rand.Text()
+	var result IssuedInvitation
+	err := m.withAccessTx(ctx, func(tx *ent.Client) error {
+		actor, err := m.accessActor(ctx, tx, session, staffpermission.StaffInvitationsCreate)
+		if err != nil {
+			return err
+		}
+		row, action, err := write(tx, actor, token)
+		if err != nil {
+			return err
+		}
+		if err := m.recordInvitation(ctx, tx, actor.ID, row, action); err != nil {
+			return err
+		}
+		result.Invitation = row
+		link := m.invitationURL(token)
+		if m.invitationDelivery == nil {
+			result.ActivationURL = &link
+			return nil
+		}
+		sealed, err := m.cipher.Encrypt([]byte(link))
+		if err != nil {
+			return err
+		}
+		row, err = moveInvitationDelivery(ctx, tx, row, queueInvitation, func(update *ent.StaffInvitationUpdateOne) {
+			update.SetActivationURLEncrypted(sealed)
+		})
+		if err != nil {
+			return err
+		}
+		result.Invitation = row
+		return m.invitationDelivery(ctx, tx, row)
+	})
+	if err != nil {
+		return IssuedInvitation{}, err
+	}
+	return result, nil
+}
+
+func (m *Module) requireInvitationGrants(session *AuthenticatedSession, actor *ent.StaffMember, permissions []staffpermission.Permission) error {
+	if len(permissions) == 0 {
+		return nil
+	}
+	if err := RequirePermission(actor, staffpermission.StaffGrantsGrant); err != nil {
+		return err
+	}
+	if err := session.RequireRecentTOTP(m.now()); err != nil {
+		return err
+	}
+	for _, permission := range permissions {
+		if err := RequirePermission(actor, permission); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (m *Module) recordInvitation(ctx context.Context, tx *ent.Client, actorID int64, row *ent.StaffInvitation, action string) error {
+	access := events.Became(row.Permissions)
+	switch action {
+	case ActionInvitationCancel:
+		access = events.Change(row.Permissions, nil)
+	case ActionInvitationReissue:
+		access = events.Change(row.Permissions, row.Permissions)
+	}
+	return m.recordAudit(ctx, tx, AuditEntry{StaffMemberID: actorID, Action: action, Diff: map[string]any{
+		staffinvitation.FieldID:          events.Became(row.ID),
+		staffinvitation.FieldEmail:       events.Became(row.Email),
+		staffinvitation.FieldPermissions: access,
+	}})
+}
+
+func invitationTokenHash(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}

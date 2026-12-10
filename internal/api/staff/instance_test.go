@@ -31,7 +31,7 @@ func instanceState(t *testing.T, c *staffapi.Client) *staffapi.StaffInstanceStat
 	return state
 }
 
-func setTelemetry(t *testing.T, c *staffapi.Client, enabled bool) (*staffapi.StaffInstanceState, error) {
+func setTelemetry(t *testing.T, c *staffapi.Client, enabled bool) error {
 	t.Helper()
 	return c.StaffInstanceSetTelemetry(t.Context(), &staffapi.StaffInstanceTelemetryInput{Enabled: enabled})
 }
@@ -56,16 +56,15 @@ func TestAStaffMemberSwitchesTheTelemetryReportOffAndOn(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 
-	off, err := setTelemetry(t, c, false)
+	err := setTelemetry(t, c, false)
 	require.NoError(t, err)
-	assert.False(t, off.Telemetry.Enabled)
 	row, err := h.env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
 	assert.False(t, row.TelemetryEnabled)
 	switchedOff := instanceState(t, c)
 	assert.False(t, switchedOff.Telemetry.Enabled)
 
-	_, err = setTelemetry(t, c, true)
+	err = setTelemetry(t, c, true)
 	require.NoError(t, err)
 	switchedOn := instanceState(t, c)
 	assert.True(t, switchedOn.Telemetry.Enabled)
@@ -75,13 +74,15 @@ func TestAcknowledgingTheNoticeKeepsTheFirstTime(t *testing.T) {
 	h := newHarness(t)
 	first := h.clock.Now()
 
-	state, err := h.console(t).StaffInstanceAcknowledgeNotice(t.Context())
+	c := h.console(t)
+	err := c.StaffInstanceAcknowledgeNotice(t.Context())
 	require.NoError(t, err)
+	state := instanceState(t, c)
 	assert.True(t, state.NoticeAcknowledged)
 
 	// Two days on, past the first session: a Staff member signs in again and acknowledges again.
 	h.clock.Advance(48 * time.Hour)
-	_, err = h.console(t).StaffInstanceAcknowledgeNotice(t.Context())
+	err = h.console(t).StaffInstanceAcknowledgeNotice(t.Context())
 	require.NoError(t, err)
 	row, err := h.env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
@@ -136,7 +137,7 @@ func TestALockedSettingIsRefusedAndShownLocked(t *testing.T) {
 	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSaaS))
 	c := h.console(t)
 
-	_, err := setTelemetry(t, c, true)
+	err := setTelemetry(t, c, true)
 
 	conflict := testhelper.StaffRefusal(t, err, http.StatusConflict, "expected a conflict")
 	assert.NotEmpty(t, conflict.Detail.Value)
@@ -224,7 +225,7 @@ func TestTheInstanceSectionNeedsASignedInStaffMember(t *testing.T) {
 
 	_, err := c.StaffInstanceGetState(t.Context())
 	requireProblem(t, err, 401)
-	_, err = c.StaffInstanceAcknowledgeNotice(t.Context())
+	err = c.StaffInstanceAcknowledgeNotice(t.Context())
 	requireProblem(t, err, 401)
 	row, err := testhelper.Module[*instancestates.Module](h.env).Ensure(t.Context())
 	require.NoError(t, err)

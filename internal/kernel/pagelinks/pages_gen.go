@@ -34,14 +34,34 @@ func ConsoleAccount() applink.Link {
 	return applink.NewEndpoint("/console/account").Link()
 }
 
+// ConsoleActivate is the link of the app's page /console/activate.
+func ConsoleActivate() applink.Link {
+	return applink.NewEndpoint("/console/activate").Link()
+}
+
 // ConsoleInstance is the link of the app's page /console/instance.
 func ConsoleInstance() applink.Link {
 	return applink.NewEndpoint("/console/instance").Link()
 }
 
+// ConsoleInvitations is the link of the app's page /console/invitations.
+func ConsoleInvitations() applink.Link {
+	return applink.NewEndpoint("/console/invitations").Link()
+}
+
+// ConsoleJobs is the link of the app's page /console/jobs.
+func ConsoleJobs() applink.Link {
+	return applink.NewEndpoint("/console/jobs").Link()
+}
+
 // ConsoleLogin is the link of the app's page /console/login.
 func ConsoleLogin() applink.Link {
 	return applink.NewEndpoint("/console/login").Link()
+}
+
+// ConsoleMembers is the link of the app's page /console/members.
+func ConsoleMembers() applink.Link {
+	return applink.NewEndpoint("/console/members").Link()
 }
 
 // ConsoleSignupItems is the link of the app's page /console/signup-items.

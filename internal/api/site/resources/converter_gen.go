@@ -2609,6 +2609,7 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) site.Hold
 func (c *ConverterImpl) HoldToResource(source *ent.Hold) site.SiteWorkspaceHold {
 	var siteapiSiteWorkspaceHold site.SiteWorkspaceHold
 	if source != nil {
+		siteapiSiteWorkspaceHold.ID = site.EntityId((*source).ID)
 		siteapiSiteWorkspaceHold.Key = (*source).Key
 		siteapiSiteWorkspaceHold.ReasonCode = (*source).ReasonCode
 		siteapiSiteWorkspaceHold.Message = (*source).Message

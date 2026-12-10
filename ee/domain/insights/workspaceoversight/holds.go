@@ -2,10 +2,13 @@ package workspaceoversight
 
 import (
 	"context"
+	"slices"
+	"strconv"
 
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // HoldInput is what a setter states about a hold.
@@ -56,12 +59,45 @@ func (m *Module) ClearHold(ctx context.Context, workspaceID int64, in ClearHoldI
 	if err != nil {
 		return HoldChange{}, err
 	}
-	return m.holds.Clear(ctx, s, in.Key)
+	return m.holds.Clear(ctx, s, holds.ClearInput{Key: in.Key})
 }
 
-// ActiveHolds lists the holds of a Workspace that are active now, by key.
-// ErrWorkspaceNotFound for an unknown Workspace.
-func (m *Module) ActiveHolds(ctx context.Context, workspaceID int64) ([]*ent.Hold, error) {
+// SetStaffHoldInput is a hold a Staff member sets or renews under their own key.
+type SetStaffHoldInput struct {
+	By   *ent.StaffMember
+	Key  string
+	Hold HoldInput
+}
+
+// SetStaffHold sets or renews the hold, with its Staff member as the Workspace Audit actor.
+func (m *Module) SetStaffHold(ctx context.Context, workspaceID int64, in SetStaffHoldInput) (bool, error) {
+	s, err := m.staffHoldScope(ctx, workspaceID, in.By.ID)
+	if err != nil {
+		return false, err
+	}
+	change, err := m.holds.Set(ctx, s, holds.SetInput{
+		Key: in.Key, SetBy: events.StaffLabel, StaffMemberID: &in.By.ID, Hold: in.Hold,
+	})
+	return change.Changed, err
+}
+
+// ClearStaffHoldInput identifies the acting Staff member and the hold's key.
+type ClearStaffHoldInput struct {
+	By  *ent.StaffMember
+	Key string
+}
+
+// ClearStaffHold clears a hold owned by the acting Staff member.
+func (m *Module) ClearStaffHold(ctx context.Context, workspaceID int64, in ClearStaffHoldInput) (bool, error) {
+	s, err := m.staffHoldScope(ctx, workspaceID, in.By.ID)
+	if err != nil {
+		return false, err
+	}
+	change, err := m.holds.Clear(ctx, s, holds.ClearInput{Key: in.Key, StaffMemberID: &in.By.ID})
+	return change.Changed, err
+}
+
+func (m *Module) staffHoldScope(ctx context.Context, workspaceID, staffID int64) (*ent.Scoped, error) {
 	if err := m.licensed(); err != nil {
 		return nil, err
 	}
@@ -69,7 +105,21 @@ func (m *Module) ActiveHolds(ctx context.Context, workspaceID int64) ([]*ent.Hol
 	if err != nil {
 		return nil, err
 	}
-	return m.holdsOf(ctx, s)
+	return m.bus.Act(s, events.Actor{Kind: events.ActorStaff, ID: strconv.FormatInt(staffID, 10)}), nil
+}
+
+// ActiveServiceHolds lists a Workspace’s active Service holds, by key.
+// ErrWorkspaceNotFound for an unknown Workspace.
+func (m *Module) ActiveServiceHolds(ctx context.Context, workspaceID int64) ([]*ent.Hold, error) {
+	if err := m.licensed(); err != nil {
+		return nil, err
+	}
+	s, err := m.scopeOver(ctx, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := m.holdsOf(ctx, s)
+	return slices.DeleteFunc(rows, func(row *ent.Hold) bool { return row.StaffMemberID != nil }), err
 }
 
 // holdsOf lists the holds of the Workspace of s that are active now, by key. The module's holds are

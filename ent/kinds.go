@@ -107,6 +107,7 @@ var Kinds = map[string]Kind{
 	"ServiceCredential":             {Table: "service_credentials", Kind: schema.Kind{}},
 	"SignupItem":                    {Table: "signup_items", Kind: schema.Kind{Discardable: true}},
 	"SignupSurveyResponse":          {Table: "signup_survey_responses", Kind: schema.Kind{}},
+	"StaffInvitation":               {Table: "staff_invitations", Kind: schema.Kind{}},
 	"StaffMember":                   {Table: "staff_members", Kind: schema.Kind{}},
 	"StartToken":                    {Table: "start_tokens", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Suppression":                   {Table: "suppressions", Kind: schema.Kind{WorkspaceOwned: true}},

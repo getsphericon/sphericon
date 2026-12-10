@@ -9,8 +9,8 @@ import (
 )
 
 // Hold is a Staff hold (ADR 0009): one reversible freeze of a Workspace's outbound
-// sending, set from outside through the service endpoints under a key its setter
-// chooses. Several coexist per Workspace; each lapses at its expiry, which the setter
+// sending, set through the licensed Staff surface or Service endpoints under a key
+// its setter chooses. Several coexist per Workspace; each lapses at its expiry, which the setter
 // must renew, and the send path ignores an expired row at once (a read compares
 // expires_at with the clock; nothing deletes it).
 type Hold struct {
@@ -31,7 +31,7 @@ func (Hold) Mixin() []ent.Mixin {
 func (Hold) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
-		// The setter's key, unique per Workspace.
+		// The setter's key, unique within the setter's Workspace namespace.
 		field.String("key").
 			NotEmpty().
 			Immutable(),
@@ -51,14 +51,23 @@ func (Hold) Fields() []ent.Field {
 			Annotations(Attribute("dates the start of the current Staff hold after a lapse")),
 		field.Time("expires_at").
 			Annotations(Attribute(reasonExpiry)),
-		// The name of the Service credential that last set it.
+		// The Staff member that owns the key. Service holds have no Staff owner and
+		// retain their shared key space across credentials.
+		field.Int64("staff_member_id").Optional().Nillable().Immutable().
+			Annotations(Sensitive{}, ScopedRef{
+				Unchecked: true,
+				Reason:    "snapshot of the authenticated Staff setter's id, kept without an edge so a Workspace-scoped Hold cannot resolve a Staff identity",
+			}),
+		// The display label of the setter that last set it.
 		field.String("set_by").
 			NotEmpty(),
 	}
 }
 
+const HoldSetterKeyIndex = "holds_workspace_key_setter"
+
 func (Hold) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("workspace_id", "key").Unique().StorageKey("holds_workspace_id_key"),
+		index.Fields("workspace_id", "key", "staff_member_id").Unique().StorageKey(HoldSetterKeyIndex),
 	}
 }

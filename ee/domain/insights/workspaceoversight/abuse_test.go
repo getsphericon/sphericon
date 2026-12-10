@@ -41,15 +41,17 @@ func TestAnStaffExemptsAndUnexemptsAWorkspaceAndBothAreAudited(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	exempted := h.setExempt(t, c, fixtures.AcmeID, true)
+	afterExemption := h.workspaceDetail(t, c, fixtures.AcmeID)
+	assert.True(t, afterExemption.Exempt)
 	again := h.setExempt(t, c, fixtures.AcmeID, true)
 	lifted := h.setExempt(t, c, fixtures.AcmeID, false)
 	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
 	assert.True(t, exempted.Changed)
-	assert.True(t, exempted.Workspace.Exempt)
 	assert.False(t, again.Changed, "idempotent")
 	assert.True(t, lifted.Changed)
-	assert.False(t, lifted.Workspace.Exempt)
+	afterRemoval := h.workspaceDetail(t, c, fixtures.AcmeID)
+	assert.False(t, afterRemoval.Exempt)
 	entries := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().
 		Where(auditentry.ActionIn(events.ActionWorkspaceAbuseExempt, events.ActionWorkspaceAbuseUnexempt)).AllX(t.Context())
 	actions := lo.Map(entries, func(e *ent.AuditEntry, _ int) string { return e.Action })

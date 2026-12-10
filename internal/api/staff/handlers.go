@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
@@ -38,12 +39,12 @@ type Surface struct {
 // NewSurface builds the surface over the Staff member module, the Sign-up items and the Instance
 // state with its Telemetry report, or nil while the Staff sign-in is off (no Staff member secret),
 // in which case nothing under /staff is served.
-func NewSurface(m *staffmembers.Module, items *signupitems.Module, inst *instancestates.Module) *Surface {
+func NewSurface(m *staffmembers.Module, items *signupitems.Module, inst *instancestates.Module, queue *jobqueue.Queue) *Surface {
 	if m.Sessions() == nil {
 		return nil
 	}
 	return &Surface{
-		handlers: &Handlers{module: m, sessions: m.Sessions(), items: items, instance: inst},
+		handlers: &Handlers{module: m, sessions: m.Sessions(), items: items, instance: inst, jobs: queue},
 		security: &SecurityHandler{sessions: m.Sessions()},
 	}
 }
@@ -62,6 +63,7 @@ type Handlers struct {
 	sessions *staffmembers.Sessions
 	items    *signupitems.Module
 	instance *instancestates.Module
+	jobs     *jobqueue.Queue
 }
 
 var _ staffapi.Handler = (*Handlers)(nil)
@@ -113,6 +115,15 @@ func (h *Handlers) StaffAuthSecondFactor(ctx context.Context, req *staffapi.Staf
 	return &staffapi.StaffResourceHeaders{SetCookie: cookie.String(), Response: mapper.StaffMemberToResource(res.Principal)}, nil
 }
 
+// StaffAuthReconfirmTOTP updates the confirmation of the calling session.
+func (h *Handlers) StaffAuthReconfirmTOTP(ctx context.Context, req *staffapi.StaffReconfirmTOTPInput) (*staffapi.StaffAuthReconfirmTOTPNoContent, error) {
+	cookie, err := h.module.ReconfirmTOTP(ctx, auth.StaffSession(ctx), req.Code)
+	if err != nil {
+		return nil, err
+	}
+	return &staffapi.StaffAuthReconfirmTOTPNoContent{SetCookie: cookie.String()}, nil
+}
+
 // StaffAuthLogout ends the Staff member's sessions server-side (the session epoch is
 // bumped, so a token copied elsewhere stops verifying too) and clears the cookie.
 func (h *Handlers) StaffAuthLogout(ctx context.Context) (*staffapi.StaffAuthLogoutNoContent, error) {
@@ -123,8 +134,10 @@ func (h *Handlers) StaffAuthLogout(ctx context.Context) (*staffapi.StaffAuthLogo
 }
 
 // StaffMeGet is the current Staff member.
-func (h *Handlers) StaffMeGet(ctx context.Context) (*staffapi.StaffResource, error) {
-	res := mapper.StaffMemberToResource(auth.StaffMember(ctx))
+func (h *Handlers) StaffMeGet(ctx context.Context) (*staffapi.StaffMeResource, error) {
+	session := auth.StaffSession(ctx)
+	res := mapper.StaffMemberToMeResource(session.Member)
+	res.TotpConfirmedAt = staffapi.NewOptTimestampFromPtr((*staffapi.Timestamp)(session.TOTPConfirmedAt()))
 	return &res, nil
 }
 
@@ -163,6 +176,17 @@ var _ staffapi.SecurityHandler = (*SecurityHandler)(nil)
 
 // HandleApiKeyAuth authenticates the Staff member cookie and puts the Staff member in the
 // context.
-func (h *SecurityHandler) HandleApiKeyAuth(ctx context.Context, _ staffapi.OperationName, t staffapi.ApiKeyAuth) (context.Context, error) {
-	return auth.AuthenticateStaff(ctx, h.sessions, t.APIKey)
+func (h *SecurityHandler) HandleApiKeyAuth(ctx context.Context, operation staffapi.OperationName, t staffapi.ApiKeyAuth) (context.Context, error) {
+	ctx, err := auth.AuthenticateStaff(ctx, h.sessions, t.APIKey)
+	if err != nil {
+		return ctx, err
+	}
+	switch operation {
+	case staffapi.StaffMeGetOperation, staffapi.StaffMeChangePasswordOperation,
+		staffapi.StaffMeStartAuthenticatorReplacementOperation, staffapi.StaffMeReplaceAuthenticatorOperation,
+		staffapi.StaffAuthLogoutOperation, staffapi.StaffAuthReconfirmTOTPOperation:
+		return ctx, nil
+	default:
+		return ctx, staffmembers.RequirePermission(auth.StaffMember(ctx), permissions[operation])
+	}
 }

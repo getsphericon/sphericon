@@ -8,8 +8,11 @@ import "../common/errors.tsp";
 import "../common/limits.tsp";
 import "../common/signup-items.tsp";
 import "./resources/auth.tsp";
+import "./resources/invitations.tsp";
+import "./resources/members.tsp";
 import "./resources/signup-items.tsp";
 import "./resources/instance.tsp";
+import "./resources/jobs.tsp";
 
 using TypeSpec.OpenAPI;
 using TypeSpec.Http;

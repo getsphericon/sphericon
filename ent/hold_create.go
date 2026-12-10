@@ -109,6 +109,20 @@ func (_c *HoldCreate) SetExpiresAt(v time.Time) *HoldCreate {
 	return _c
 }
 
+// SetStaffMemberID sets the "staff_member_id" field.
+func (_c *HoldCreate) SetStaffMemberID(v int64) *HoldCreate {
+	_c.mutation.SetStaffMemberID(v)
+	return _c
+}
+
+// SetNillableStaffMemberID sets the "staff_member_id" field if the given value is not nil.
+func (_c *HoldCreate) SetNillableStaffMemberID(v *int64) *HoldCreate {
+	if v != nil {
+		_c.SetStaffMemberID(*v)
+	}
+	return _c
+}
+
 // SetSetBy sets the "set_by" field.
 func (_c *HoldCreate) SetSetBy(v string) *HoldCreate {
 	_c.mutation.SetSetBy(v)
@@ -284,6 +298,10 @@ func (_c *HoldCreate) createSpec() (*Hold, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ExpiresAt(); ok {
 		_spec.SetField(hold.FieldExpiresAt, field.TypeTime, value)
 		_node.ExpiresAt = value
+	}
+	if value, ok := _c.mutation.StaffMemberID(); ok {
+		_spec.SetField(hold.FieldStaffMemberID, field.TypeInt64, value)
+		_node.StaffMemberID = &value
 	}
 	if value, ok := _c.mutation.SetBy(); ok {
 		_spec.SetField(hold.FieldSetBy, field.TypeString, value)
@@ -488,6 +506,9 @@ func (u *HoldUpsertOne) UpdateNewValues() *HoldUpsertOne {
 		}
 		if _, exists := u.create.mutation.Key(); exists {
 			s.SetIgnore(hold.FieldKey)
+		}
+		if _, exists := u.create.mutation.StaffMemberID(); exists {
+			s.SetIgnore(hold.FieldStaffMemberID)
 		}
 	}))
 	return u
@@ -833,6 +854,9 @@ func (u *HoldUpsertBulk) UpdateNewValues() *HoldUpsertBulk {
 			}
 			if _, exists := b.mutation.Key(); exists {
 				s.SetIgnore(hold.FieldKey)
+			}
+			if _, exists := b.mutation.StaffMemberID(); exists {
+				s.SetIgnore(hold.FieldStaffMemberID)
 			}
 		}
 	}))

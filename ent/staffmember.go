@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/staffmember"
+	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
 // StaffMember is the model entity for the StaffMember schema.
@@ -23,6 +25,10 @@ type StaffMember struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Email holds the value of the "email" field.
 	Email string `json:"email,omitempty"`
+	// Permissions holds the value of the "permissions" field.
+	Permissions []staffpermission.Permission `json:"permissions,omitempty"`
+	// DisabledAt holds the value of the "disabled_at" field.
+	DisabledAt *time.Time `json:"disabled_at,omitempty"`
 	// PasswordHash holds the value of the "password_hash" field.
 	PasswordHash string `json:"-"`
 	// TotpSecretEncrypted holds the value of the "totp_secret_encrypted" field.
@@ -41,11 +47,13 @@ func (*StaffMember) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case staffmember.FieldPermissions:
+			values[i] = new([]byte)
 		case staffmember.FieldID, staffmember.FieldTotpLastStep, staffmember.FieldSessionEpoch:
 			values[i] = new(sql.NullInt64)
 		case staffmember.FieldEmail, staffmember.FieldPasswordHash, staffmember.FieldTotpSecretEncrypted:
 			values[i] = new(sql.NullString)
-		case staffmember.FieldCreatedAt, staffmember.FieldUpdatedAt, staffmember.FieldTotpConfirmedAt:
+		case staffmember.FieldCreatedAt, staffmember.FieldUpdatedAt, staffmember.FieldDisabledAt, staffmember.FieldTotpConfirmedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -85,6 +93,21 @@ func (_m *StaffMember) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
 				_m.Email = value.String
+			}
+		case staffmember.FieldPermissions:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field permissions", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Permissions); err != nil {
+					return fmt.Errorf("unmarshal field permissions: %w", err)
+				}
+			}
+		case staffmember.FieldDisabledAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field disabled_at", values[i])
+			} else if value.Valid {
+				_m.DisabledAt = new(time.Time)
+				*_m.DisabledAt = value.Time
 			}
 		case staffmember.FieldPasswordHash:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -161,6 +184,14 @@ func (_m *StaffMember) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("email=")
 	builder.WriteString(_m.Email)
+	builder.WriteString(", ")
+	builder.WriteString("permissions=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Permissions))
+	builder.WriteString(", ")
+	if v := _m.DisabledAt; v != nil {
+		builder.WriteString("disabled_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("password_hash=<sensitive>")
 	builder.WriteString(", ")

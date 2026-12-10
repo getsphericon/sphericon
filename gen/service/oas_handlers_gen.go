@@ -244,7 +244,7 @@ func (s *Server) handleServiceHoldsClearRequest(args [2]string, argsEscaped bool
 
 // handleServiceHoldsListRequest handles ServiceHolds_list operation.
 //
-// The holds of a Workspace that are active now; a lapsed one is not listed.
+// The Service holds of a Workspace that are active now; a lapsed one is not listed.
 //
 // GET /workspaces/{workspaceId}/holds
 func (s *Server) handleServiceHoldsListRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

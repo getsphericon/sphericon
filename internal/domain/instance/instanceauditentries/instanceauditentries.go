@@ -12,10 +12,11 @@ package instanceauditentries
 import (
 	"context"
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/instanceauditentry"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -28,9 +29,18 @@ const ActionDefaultSendCapChange = "instance.default_send_cap_change"
 const ActionActivityDestinationChange = "instance.activity_destination_change"
 
 // Actions is every action the log records, which the Staff contract declares: its own, and those
-// a module below the Instance names and records through Log.RecordSignupItem handed to it (the
-// Sign-up items).
-var Actions = append([]string{ActionDefaultSendCapChange, ActionActivityDestinationChange}, signupitems.AuditActions...)
+// the Sign-up items and Staff access modules record through their injected recorders.
+var Actions = append([]string{
+	ActionDefaultSendCapChange,
+	ActionActivityDestinationChange,
+	staffmembers.ActionInvitationCreate,
+	staffmembers.ActionInvitationReissue,
+	staffmembers.ActionInvitationCancel,
+	staffmembers.ActionInvitationActivate,
+	staffmembers.ActionGrantGrant,
+	staffmembers.ActionGrantRevoke,
+	staffmembers.ActionMemberDisable,
+}, signupitems.AuditActions...)
 
 // Log is the Instance audit log, read over the raw client.
 type Log struct {
@@ -65,6 +75,11 @@ func (l *Log) Record(ctx context.Context, tx *ent.Client, in RecordInput) error 
 // RecordSignupItem is Record of a change of the Sign-up items (signupitems.AuditRecorder): that
 // module sits below the log and names the entry's fields with a type of its own.
 func (l *Log) RecordSignupItem(ctx context.Context, tx *ent.Client, entry signupitems.AuditEntry) error {
+	return l.Record(ctx, tx, RecordInput(entry))
+}
+
+// RecordStaffAccess is Record of a Staff access change.
+func (l *Log) RecordStaffAccess(ctx context.Context, tx *ent.Client, entry staffmembers.AuditEntry) error {
 	return l.Record(ctx, tx, RecordInput(entry))
 }
 

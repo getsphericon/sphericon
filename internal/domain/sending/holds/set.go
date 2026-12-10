@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	enthold "github.com/getsphericon/sphericon/ent/hold"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -18,7 +19,7 @@ import (
 
 // The unique constraint of the Holds (ADR 0106): no client can break it.
 var _ = db.Declare(
-	db.Fault("holds_workspace_id_key", "a hold is written with ON CONFLICT DO NOTHING, and a first set that finds one renews it"),
+	db.Fault("holds_workspace_key_setter", "a hold is written with ON CONFLICT DO NOTHING, and a first set that finds one renews it"),
 )
 
 // Input is what a setter states about a hold.
@@ -36,9 +37,10 @@ const DefaultMaxExpiry = 30 * 24 * time.Hour
 
 // SetInput is a hold a setter sets: its key, who sets it and what it states.
 type SetInput struct {
-	Key   string
-	SetBy string
-	Hold  Input
+	Key           string
+	SetBy         string
+	StaffMemberID *int64
+	Hold          Input
 }
 
 var (
@@ -110,13 +112,13 @@ func (h *Holds) Set(ctx context.Context, s *ent.Scoped, in SetInput) (Change, er
 	// A concurrent first set of the same key inserts nothing; the retry then finds the row
 	// and renews it.
 	for range 2 {
-		existing, err := s.Hold().Query().Where(enthold.Key(key)).Only(ctx)
+		existing, err := s.Hold().Query().Where(enthold.Key(key), ownedBy(in.StaffMemberID)).Only(ctx)
 		switch {
 		case ent.IsNotFound(err):
 			id, err := s.Hold().Create().
 				SetCreatedAt(start).SetKey(key).SetReasonCode(hold.ReasonCode).SetMessage(hold.Message).SetNillableActionURL(hold.ActionURL).
-				SetExpiresAt(hold.ExpiresAt).SetSetBy(setBy).
-				OnConflictColumns(enthold.FieldWorkspaceID, enthold.FieldKey).DoNothing().
+				SetExpiresAt(hold.ExpiresAt).SetSetBy(setBy).SetNillableStaffMemberID(in.StaffMemberID).
+				OnConflictColumns(enthold.FieldWorkspaceID, enthold.FieldKey, enthold.FieldStaffMemberID).DoNothing().
 				ID(ctx)
 			inserted, err := db.Inserted(err)
 			if err != nil {
@@ -134,7 +136,7 @@ func (h *Holds) Set(ctx context.Context, s *ent.Scoped, in SetInput) (Change, er
 			return Change{Hold: existing}, nil
 		}
 		// Recheck the expiry in the update: a concurrent setter may already have reactivated it.
-		update := s.Hold().UpdateOneID(existing.ID).Where(enthold.ExpiresAtEQ(existing.ExpiresAt)).
+		update := s.Hold().UpdateOneID(existing.ID).Where(enthold.ExpiresAtEQ(existing.ExpiresAt), ownedBy(in.StaffMemberID)).
 			SetReasonCode(hold.ReasonCode).SetMessage(hold.Message).
 			SetExpiresAt(hold.ExpiresAt).SetSetBy(setBy)
 		if !existing.ExpiresAt.After(now) {
@@ -154,20 +156,34 @@ func (h *Holds) Set(ctx context.Context, s *ent.Scoped, in SetInput) (Change, er
 	return Change{}, errors.New("holds: could not set the hold: it kept changing under us")
 }
 
-// Clear removes the hold under key. Clearing a missing hold succeeds and changes nothing.
-func (h *Holds) Clear(ctx context.Context, s *ent.Scoped, key string) (Change, error) {
-	existing, err := s.Hold().Query().Where(enthold.Key(key)).Only(ctx)
+// ClearInput identifies the hold's key and owner. A nil Staff member ID selects Service holds.
+type ClearInput struct {
+	Key           string
+	StaffMemberID *int64
+}
+
+// Clear removes a hold owned by the setter. Clearing a missing hold succeeds and changes nothing.
+func (h *Holds) Clear(ctx context.Context, s *ent.Scoped, in ClearInput) (Change, error) {
+	owner := ownedBy(in.StaffMemberID)
+	existing, err := s.Hold().Query().Where(enthold.Key(in.Key), owner).Only(ctx)
 	if ent.IsNotFound(err) {
 		return Change{}, nil
 	}
 	if err != nil {
 		return Change{}, err
 	}
-	err = s.Hold().DeleteOneID(existing.ID).Exec(ctx)
+	err = s.Hold().DeleteOneID(existing.ID).Where(owner).Exec(ctx)
 	if ent.IsNotFound(err) {
 		return Change{}, nil
 	}
 	return Change{Hold: existing, Changed: err == nil}, err
+}
+
+func ownedBy(staffMemberID *int64) predicate.Hold {
+	if staffMemberID == nil {
+		return enthold.StaffMemberIDIsNil()
+	}
+	return enthold.StaffMemberIDEQ(*staffMemberID)
 }
 
 // same reports whether the stored hold already says what in says. Timestamps are compared at

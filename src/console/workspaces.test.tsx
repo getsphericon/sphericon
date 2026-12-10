@@ -1,6 +1,9 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
+import { handleStaffMeGet } from '../generated/staff/msw.gen.ts'
+import { StaffPermission } from '../generated/staff/types.gen.ts'
 import {
   handleStaffWorkspacesList,
   handleStaffWorkspacesSuspend,
@@ -9,7 +12,7 @@ import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { page } from '../test/payloads.ts'
+import { page, testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
@@ -17,6 +20,18 @@ import { worker } from '../test/worker.ts'
 import { ConsoleWorkspacesPage } from './workspaces.tsx'
 
 const HOME = routeMount(consoleWorkspacesRoute)
+
+beforeEach(() => {
+  worker.use(
+    handleStaffMeGet({
+      body: {
+        id: testId(1),
+        email: 'ops@example.com',
+        permissions: [StaffPermission.WORKSPACES_READ],
+      },
+    }),
+  )
+})
 
 function workspace(over: Partial<StaffWorkspaceResource> = {}): StaffWorkspaceResource {
   return {
@@ -131,11 +146,18 @@ test('the row menu suspends the selected workspace after confirmation', async ()
   let record = selected
   const suspended: unknown[] = []
   worker.use(
+    handleStaffMeGet({
+      body: {
+        id: testId(1),
+        email: 'ops@example.com',
+        permissions: Object.values(StaffPermission),
+      },
+    }),
     handleStaffWorkspacesList(() => HttpResponse.json(page([workspace(), record]))),
     handleStaffWorkspacesSuspend(async ({ params, request }) => {
       suspended.push({ id: params.workspaceId, body: await request.json() })
       record = { ...selected, suspension }
-      return HttpResponse.json({ changed: true, workspace: record })
+      return HttpResponse.json({ changed: true })
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
@@ -160,6 +182,56 @@ test('the row menu suspends the selected workspace after confirmation', async ()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Lift suspension' }))
     .toBeInTheDocument()
+})
+
+test('the row menu offers only the actions granted for the current Workspace state', async () => {
+  worker.use(
+    handleStaffMeGet({
+      body: {
+        id: testId(1),
+        email: 'ops@example.com',
+        permissions: [StaffPermission.WORKSPACES_READ, StaffPermission.WORKSPACE_SENDING_SUSPEND],
+      },
+    }),
+    handleStaffWorkspacesList({
+      body: page([
+        workspace(),
+        workspace({
+          id: '5',
+          name: 'Hooli',
+          exempt: true,
+          suspension: {
+            at: '2026-02-01T00:00:00Z',
+            actor: { kind: 'staff', id: 'op-fixture' },
+            reason: 'abuse report',
+          },
+        }),
+      ]),
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
+  const acme = screen.getByRole('row', { name: /Acme/ })
+  const hooli = screen.getByRole('row', { name: /Hooli/ })
+
+  await acme.getByRole('button', { name: 'More actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Suspend sending' }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Exempt from detector' }))
+    .not.toBeInTheDocument()
+
+  await userEvent.keyboard('{Escape}')
+  await hooli.getByRole('button', { name: 'More actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'View' }))
+    .toHaveAttribute('href', routeMount(consoleWorkspaceRoute, { workspaceId: '5' }).initialPath)
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Lift suspension' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Police again' }))
+    .not.toBeInTheDocument()
 })
 
 test('a failed load shows the error', async () => {

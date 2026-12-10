@@ -1,0 +1,5 @@
+- id: 1
+  email: existing-staff@example.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

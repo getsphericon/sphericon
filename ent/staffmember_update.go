@@ -10,9 +10,11 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/staffmember"
+	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
 // StaffMemberUpdate is the builder for updating StaffMember entities.
@@ -46,6 +48,44 @@ func (_u *StaffMemberUpdate) SetNillableEmail(v *string) *StaffMemberUpdate {
 	if v != nil {
 		_u.SetEmail(*v)
 	}
+	return _u
+}
+
+// SetPermissions sets the "permissions" field.
+func (_u *StaffMemberUpdate) SetPermissions(v []staffpermission.Permission) *StaffMemberUpdate {
+	_u.mutation.SetPermissions(v)
+	return _u
+}
+
+// AppendPermissions appends value to the "permissions" field.
+func (_u *StaffMemberUpdate) AppendPermissions(v []staffpermission.Permission) *StaffMemberUpdate {
+	_u.mutation.AppendPermissions(v)
+	return _u
+}
+
+// ClearPermissions clears the value of the "permissions" field.
+func (_u *StaffMemberUpdate) ClearPermissions() *StaffMemberUpdate {
+	_u.mutation.ClearPermissions()
+	return _u
+}
+
+// SetDisabledAt sets the "disabled_at" field.
+func (_u *StaffMemberUpdate) SetDisabledAt(v time.Time) *StaffMemberUpdate {
+	_u.mutation.SetDisabledAt(v)
+	return _u
+}
+
+// SetNillableDisabledAt sets the "disabled_at" field if the given value is not nil.
+func (_u *StaffMemberUpdate) SetNillableDisabledAt(v *time.Time) *StaffMemberUpdate {
+	if v != nil {
+		_u.SetDisabledAt(*v)
+	}
+	return _u
+}
+
+// ClearDisabledAt clears the value of the "disabled_at" field.
+func (_u *StaffMemberUpdate) ClearDisabledAt() *StaffMemberUpdate {
+	_u.mutation.ClearDisabledAt()
 	return _u
 }
 
@@ -225,6 +265,23 @@ func (_u *StaffMemberUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(staffmember.FieldEmail, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Permissions(); ok {
+		_spec.SetField(staffmember.FieldPermissions, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedPermissions(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, staffmember.FieldPermissions, value)
+		})
+	}
+	if _u.mutation.PermissionsCleared() {
+		_spec.ClearField(staffmember.FieldPermissions, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.DisabledAt(); ok {
+		_spec.SetField(staffmember.FieldDisabledAt, field.TypeTime, value)
+	}
+	if _u.mutation.DisabledAtCleared() {
+		_spec.ClearField(staffmember.FieldDisabledAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.PasswordHash(); ok {
 		_spec.SetField(staffmember.FieldPasswordHash, field.TypeString, value)
 	}
@@ -291,6 +348,44 @@ func (_u *StaffMemberUpdateOne) SetNillableEmail(v *string) *StaffMemberUpdateOn
 	if v != nil {
 		_u.SetEmail(*v)
 	}
+	return _u
+}
+
+// SetPermissions sets the "permissions" field.
+func (_u *StaffMemberUpdateOne) SetPermissions(v []staffpermission.Permission) *StaffMemberUpdateOne {
+	_u.mutation.SetPermissions(v)
+	return _u
+}
+
+// AppendPermissions appends value to the "permissions" field.
+func (_u *StaffMemberUpdateOne) AppendPermissions(v []staffpermission.Permission) *StaffMemberUpdateOne {
+	_u.mutation.AppendPermissions(v)
+	return _u
+}
+
+// ClearPermissions clears the value of the "permissions" field.
+func (_u *StaffMemberUpdateOne) ClearPermissions() *StaffMemberUpdateOne {
+	_u.mutation.ClearPermissions()
+	return _u
+}
+
+// SetDisabledAt sets the "disabled_at" field.
+func (_u *StaffMemberUpdateOne) SetDisabledAt(v time.Time) *StaffMemberUpdateOne {
+	_u.mutation.SetDisabledAt(v)
+	return _u
+}
+
+// SetNillableDisabledAt sets the "disabled_at" field if the given value is not nil.
+func (_u *StaffMemberUpdateOne) SetNillableDisabledAt(v *time.Time) *StaffMemberUpdateOne {
+	if v != nil {
+		_u.SetDisabledAt(*v)
+	}
+	return _u
+}
+
+// ClearDisabledAt clears the value of the "disabled_at" field.
+func (_u *StaffMemberUpdateOne) ClearDisabledAt() *StaffMemberUpdateOne {
+	_u.mutation.ClearDisabledAt()
 	return _u
 }
 
@@ -499,6 +594,23 @@ func (_u *StaffMemberUpdateOne) sqlSave(ctx context.Context) (_node *StaffMember
 	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(staffmember.FieldEmail, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Permissions(); ok {
+		_spec.SetField(staffmember.FieldPermissions, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedPermissions(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, staffmember.FieldPermissions, value)
+		})
+	}
+	if _u.mutation.PermissionsCleared() {
+		_spec.ClearField(staffmember.FieldPermissions, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.DisabledAt(); ok {
+		_spec.SetField(staffmember.FieldDisabledAt, field.TypeTime, value)
+	}
+	if _u.mutation.DisabledAtCleared() {
+		_spec.ClearField(staffmember.FieldDisabledAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.PasswordHash(); ok {
 		_spec.SetField(staffmember.FieldPasswordHash, field.TypeString, value)

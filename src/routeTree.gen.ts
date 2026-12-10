@@ -29,6 +29,7 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email.tsx'
 import { Route as AccountIndexRouteImport } from './routes/account/index.tsx'
 import { Route as AccountSecurityRouteImport } from './routes/account/security.tsx'
 import { Route as ConsoleAuthedRouteRouteImport } from './routes/console/_authed/route.tsx'
+import { Route as ConsoleActivateRouteImport } from './routes/console/activate.tsx'
 import { Route as ConsoleLoginRouteImport } from './routes/console/login.tsx'
 import { Route as ForgotPasswordCheckEmailRouteImport } from './routes/forgot-password_/check-email.tsx'
 import { Route as InvitationsTokenRouteImport } from './routes/invitations/$token.tsx'
@@ -43,6 +44,9 @@ import { Route as ConsoleAuthedIndexRouteImport } from './routes/console/_authed
 import { Route as ConsoleAuthedEnterpriseRouteRouteImport } from './routes/console/_authed/_enterprise/route.tsx'
 import { Route as ConsoleAuthedAccountRouteImport } from './routes/console/_authed/account.tsx'
 import { Route as ConsoleAuthedInstanceRouteImport } from './routes/console/_authed/instance.tsx'
+import { Route as ConsoleAuthedInvitationsRouteImport } from './routes/console/_authed/invitations.tsx'
+import { Route as ConsoleAuthedJobsRouteImport } from './routes/console/_authed/jobs.tsx'
+import { Route as ConsoleAuthedMembersRouteImport } from './routes/console/_authed/members.tsx'
 import { Route as WorkspacesWorkspaceIdIndexRouteImport } from './routes/workspaces/$workspaceId/index.tsx'
 import { Route as WorkspacesWorkspaceIdActivityRouteImport } from './routes/workspaces/$workspaceId/activity.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsRouteRouteImport } from './routes/workspaces/$workspaceId/analytics/route.tsx'
@@ -246,6 +250,13 @@ const ConsoleAuthedRouteRoute = ConsoleAuthedRouteRouteImport.update({
 } as any).lazy(() =>
   import('./routes/console/_authed/route.lazy.tsx').then((d) => d.Route),
 )
+const ConsoleActivateRoute = ConsoleActivateRouteImport.update({
+  id: '/activate',
+  path: '/activate',
+  getParentRoute: () => ConsoleRouteRoute,
+} as any).lazy(() =>
+  import('./routes/console/activate.lazy.tsx').then((d) => d.Route),
+)
 const ConsoleLoginRoute = ConsoleLoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -333,7 +344,11 @@ const ConsoleAuthedEnterpriseRouteRoute =
   ConsoleAuthedEnterpriseRouteRouteImport.update({
     id: '/_enterprise',
     getParentRoute: () => ConsoleAuthedRouteRoute,
-  } as any)
+  } as any).lazy(() =>
+    import('./routes/console/_authed/_enterprise/route.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const ConsoleAuthedAccountRoute = ConsoleAuthedAccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -347,6 +362,30 @@ const ConsoleAuthedInstanceRoute = ConsoleAuthedInstanceRouteImport.update({
   getParentRoute: () => ConsoleAuthedRouteRoute,
 } as any).lazy(() =>
   import('./routes/console/_authed/instance.lazy.tsx').then((d) => d.Route),
+)
+const ConsoleAuthedInvitationsRoute =
+  ConsoleAuthedInvitationsRouteImport.update({
+    id: '/invitations',
+    path: '/invitations',
+    getParentRoute: () => ConsoleAuthedRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/console/_authed/invitations.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const ConsoleAuthedJobsRoute = ConsoleAuthedJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => ConsoleAuthedRouteRoute,
+} as any).lazy(() =>
+  import('./routes/console/_authed/jobs.lazy.tsx').then((d) => d.Route),
+)
+const ConsoleAuthedMembersRoute = ConsoleAuthedMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => ConsoleAuthedRouteRoute,
+} as any).lazy(() =>
+  import('./routes/console/_authed/members.lazy.tsx').then((d) => d.Route),
 )
 const WorkspacesWorkspaceIdIndexRoute =
   WorkspacesWorkspaceIdIndexRouteImport.update({
@@ -1089,6 +1128,7 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
+  '/console/activate': typeof ConsoleActivateRoute
   '/console/login': typeof ConsoleLoginRoute
   '/forgot-password/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
@@ -1103,6 +1143,9 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
   '/console/account': typeof ConsoleAuthedAccountRoute
   '/console/instance': typeof ConsoleAuthedInstanceRoute
+  '/console/invitations': typeof ConsoleAuthedInvitationsRoute
+  '/console/jobs': typeof ConsoleAuthedJobsRoute
+  '/console/members': typeof ConsoleAuthedMembersRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
@@ -1193,6 +1236,7 @@ export interface FileRoutesByTo {
   '/unsubscribed': typeof UnsubscribedRoute
   '/verify-email': typeof VerifyEmailRoute
   '/account/security': typeof AccountSecurityRoute
+  '/console/activate': typeof ConsoleActivateRoute
   '/console/login': typeof ConsoleLoginRoute
   '/forgot-password/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
@@ -1205,6 +1249,9 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpIndexRoute
   '/console/account': typeof ConsoleAuthedAccountRoute
   '/console/instance': typeof ConsoleAuthedInstanceRoute
+  '/console/invitations': typeof ConsoleAuthedInvitationsRoute
+  '/console/jobs': typeof ConsoleAuthedJobsRoute
+  '/console/members': typeof ConsoleAuthedMembersRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
@@ -1298,6 +1345,7 @@ export interface FileRoutesById {
   '/console/_authed': typeof ConsoleAuthedRouteRouteWithChildren
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
+  '/console/activate': typeof ConsoleActivateRoute
   '/console/login': typeof ConsoleLoginRoute
   '/forgot-password_/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
@@ -1313,6 +1361,9 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
   '/console/_authed/account': typeof ConsoleAuthedAccountRoute
   '/console/_authed/instance': typeof ConsoleAuthedInstanceRoute
+  '/console/_authed/invitations': typeof ConsoleAuthedInvitationsRoute
+  '/console/_authed/jobs': typeof ConsoleAuthedJobsRoute
+  '/console/_authed/members': typeof ConsoleAuthedMembersRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
@@ -1408,6 +1459,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/workspaces/$workspaceId'
     | '/account/security'
+    | '/console/activate'
     | '/console/login'
     | '/forgot-password/check-email'
     | '/invitations/$token'
@@ -1422,6 +1474,9 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings'
     | '/console/account'
     | '/console/instance'
+    | '/console/invitations'
+    | '/console/jobs'
+    | '/console/members'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/attention'
     | '/workspaces/$workspaceId/brand-kit'
@@ -1512,6 +1567,7 @@ export interface FileRouteTypes {
     | '/unsubscribed'
     | '/verify-email'
     | '/account/security'
+    | '/console/activate'
     | '/console/login'
     | '/forgot-password/check-email'
     | '/invitations/$token'
@@ -1524,6 +1580,9 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/console/account'
     | '/console/instance'
+    | '/console/invitations'
+    | '/console/jobs'
+    | '/console/members'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/attention'
     | '/workspaces/$workspaceId/brand-kit'
@@ -1616,6 +1675,7 @@ export interface FileRouteTypes {
     | '/console/_authed'
     | '/workspaces/$workspaceId'
     | '/account/security'
+    | '/console/activate'
     | '/console/login'
     | '/forgot-password_/check-email'
     | '/invitations/$token'
@@ -1631,6 +1691,9 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings'
     | '/console/_authed/account'
     | '/console/_authed/instance'
+    | '/console/_authed/invitations'
+    | '/console/_authed/jobs'
+    | '/console/_authed/members'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/attention'
     | '/workspaces/$workspaceId/brand-kit'
@@ -1874,6 +1937,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleAuthedRouteRouteImport
       parentRoute: typeof ConsoleRouteRoute
     }
+    '/console/activate': {
+      id: '/console/activate'
+      path: '/activate'
+      fullPath: '/console/activate'
+      preLoaderRoute: typeof ConsoleActivateRouteImport
+      parentRoute: typeof ConsoleRouteRoute
+    }
     '/console/login': {
       id: '/console/login'
       path: '/login'
@@ -1970,6 +2040,27 @@ declare module '@tanstack/react-router' {
       path: '/instance'
       fullPath: '/console/instance'
       preLoaderRoute: typeof ConsoleAuthedInstanceRouteImport
+      parentRoute: typeof ConsoleAuthedRouteRoute
+    }
+    '/console/_authed/invitations': {
+      id: '/console/_authed/invitations'
+      path: '/invitations'
+      fullPath: '/console/invitations'
+      preLoaderRoute: typeof ConsoleAuthedInvitationsRouteImport
+      parentRoute: typeof ConsoleAuthedRouteRoute
+    }
+    '/console/_authed/jobs': {
+      id: '/console/_authed/jobs'
+      path: '/jobs'
+      fullPath: '/console/jobs'
+      preLoaderRoute: typeof ConsoleAuthedJobsRouteImport
+      parentRoute: typeof ConsoleAuthedRouteRoute
+    }
+    '/console/_authed/members': {
+      id: '/console/_authed/members'
+      path: '/members'
+      fullPath: '/console/members'
+      preLoaderRoute: typeof ConsoleAuthedMembersRouteImport
       parentRoute: typeof ConsoleAuthedRouteRoute
     }
     '/workspaces/$workspaceId/': {
@@ -2522,6 +2613,9 @@ interface ConsoleAuthedRouteRouteChildren {
   ConsoleAuthedEnterpriseRouteRoute: typeof ConsoleAuthedEnterpriseRouteRouteWithChildren
   ConsoleAuthedAccountRoute: typeof ConsoleAuthedAccountRoute
   ConsoleAuthedInstanceRoute: typeof ConsoleAuthedInstanceRoute
+  ConsoleAuthedInvitationsRoute: typeof ConsoleAuthedInvitationsRoute
+  ConsoleAuthedJobsRoute: typeof ConsoleAuthedJobsRoute
+  ConsoleAuthedMembersRoute: typeof ConsoleAuthedMembersRoute
   ConsoleAuthedIndexRoute: typeof ConsoleAuthedIndexRoute
   ConsoleAuthedSignupItemsItemIdRoute: typeof ConsoleAuthedSignupItemsItemIdRoute
   ConsoleAuthedSignupItemsIndexRoute: typeof ConsoleAuthedSignupItemsIndexRoute
@@ -2532,6 +2626,9 @@ const ConsoleAuthedRouteRouteChildren: ConsoleAuthedRouteRouteChildren = {
     ConsoleAuthedEnterpriseRouteRouteWithChildren,
   ConsoleAuthedAccountRoute: ConsoleAuthedAccountRoute,
   ConsoleAuthedInstanceRoute: ConsoleAuthedInstanceRoute,
+  ConsoleAuthedInvitationsRoute: ConsoleAuthedInvitationsRoute,
+  ConsoleAuthedJobsRoute: ConsoleAuthedJobsRoute,
+  ConsoleAuthedMembersRoute: ConsoleAuthedMembersRoute,
   ConsoleAuthedIndexRoute: ConsoleAuthedIndexRoute,
   ConsoleAuthedSignupItemsItemIdRoute: ConsoleAuthedSignupItemsItemIdRoute,
   ConsoleAuthedSignupItemsIndexRoute: ConsoleAuthedSignupItemsIndexRoute,
@@ -2542,11 +2639,13 @@ const ConsoleAuthedRouteRouteWithChildren =
 
 interface ConsoleRouteRouteChildren {
   ConsoleAuthedRouteRoute: typeof ConsoleAuthedRouteRouteWithChildren
+  ConsoleActivateRoute: typeof ConsoleActivateRoute
   ConsoleLoginRoute: typeof ConsoleLoginRoute
 }
 
 const ConsoleRouteRouteChildren: ConsoleRouteRouteChildren = {
   ConsoleAuthedRouteRoute: ConsoleAuthedRouteRouteWithChildren,
+  ConsoleActivateRoute: ConsoleActivateRoute,
   ConsoleLoginRoute: ConsoleLoginRoute,
 }
 

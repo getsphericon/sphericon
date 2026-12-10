@@ -8,6 +8,9 @@ namespace Sphericon;
  * members see it. It is not a suspension: it is set from outside, carries its own
  * message, and lifts by itself at its expiry. */
 model SiteWorkspaceHold {
+  /** Unique identifier */
+  id: EntityId;
+
   /** The setter's key, unique per Workspace */
   key: string;
 

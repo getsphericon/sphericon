@@ -35,7 +35,14 @@ export const zInstanceAuditAction = z.enum([
   'instance.signup_item_change',
   'instance.signup_item_delete',
   'instance.signup_items_reorder',
-  'instance.legal_document_publish'
+  'instance.legal_document_publish',
+  'instance.staff_invitation_create',
+  'instance.staff_invitation_reissue',
+  'instance.staff_invitation_cancel',
+  'instance.staff_invitation_activate',
+  'instance.staff_grant_grant',
+  'instance.staff_grant_revoke',
+  'instance.staff_member_disable'
 ]);
 
 /**
@@ -78,6 +85,7 @@ export const zName = z.string().max(100);
 export const zProblemCode = z.enum([
   'second_factor_required',
   'email_verification_required',
+  'staff_totp_reconfirmation_required',
   'permission_required',
   'migrations_pending',
   'revision_changed',
@@ -148,6 +156,16 @@ export const zSoleOwnedWorkspace = z.object({
   name: z.string()
 });
 
+export const zStaffActivationConfirmInput = z.strictObject({
+  challenge: z.string(),
+  code: z.string()
+});
+
+export const zStaffActivationStartInput = z.strictObject({
+  token: z.string(),
+  password: z.string()
+});
+
 /**
  * A Staff member's choice of Workspace
  */
@@ -161,6 +179,13 @@ export const zStaffActivityDestinationInput = z.strictObject({
 export const zStaffActivityWorkspace = z.object({
   id: zEntityId,
   name: z.string()
+});
+
+/**
+ * The current Instance activity destination
+ */
+export const zStaffActivityDestination = z.object({
+  workspace: zStaffActivityWorkspace.exactOptional()
 });
 
 /**
@@ -208,6 +233,11 @@ export const zStaffEnrolment = z.object({
   uri: z.string()
 });
 
+export const zStaffActivationStartResult = z.object({
+  challenge: z.string(),
+  enrolment: zStaffEnrolment
+});
+
 export const zStaffAuthenticatorReplacement = z.object({
   challenge: z.string(),
   enrolment: zStaffEnrolment
@@ -233,6 +263,52 @@ export const zStaffInstanceTelemetry = z.object({
   locked: z.boolean(),
   lockedBy: zStaffInstanceTelemetryLock.exactOptional()
 });
+
+/**
+ * Which Instance settings a Staff member may write in this deployment.
+ */
+export const zStaffInstanceWriteOptions = z.object({
+  telemetryEditable: z.boolean(),
+  noticeAvailable: z.boolean(),
+  defaultSendCapAvailable: z.boolean()
+});
+
+/**
+ * How the invitation link reaches its intended recipient.
+ */
+export const zStaffInvitationDelivery = z.enum(['copy', 'email']);
+
+/**
+ * Delivery state for the current invitation link.
+ */
+export const zStaffInvitationDeliveryStatus = z.enum([
+  'copy',
+  'queued',
+  'sent',
+  'failed'
+]);
+
+export const zStaffInvitationLinkInput = z.strictObject({
+  token: z.string()
+});
+
+export const zStaffInvitationRecipient = z.object({
+  email: zEmailAddress
+});
+
+/**
+ * The current River job state.
+ */
+export const zStaffJobState = z.enum([
+  'available',
+  'cancelled',
+  'completed',
+  'discarded',
+  'pending',
+  'retryable',
+  'running',
+  'scheduled'
+]);
 
 /**
  * Save the draft of an item's Legal document
@@ -270,6 +346,53 @@ export const zStaffLoginResult = z.object({
   challenge: z.string(),
   challengeLifetimeSeconds: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   enrolment: zStaffEnrolment.exactOptional()
+});
+
+/**
+ * An action granted directly to a Staff member on an Instance resource.
+ */
+export const zStaffPermission = z.enum([
+  'instance_settings.read',
+  'instance_settings.write',
+  'signup_items.read',
+  'signup_items.write',
+  'instance_audit_log.read',
+  'instance_activity_destination.write',
+  'signup_survey.read',
+  'jobs.read',
+  'jobs.retry',
+  'jobs.cancel',
+  'jobs.delete',
+  'queues.write',
+  'workspaces.read',
+  'workspace_sending.suspend',
+  'workspace_sending.resume',
+  'workspace_holds.write',
+  'workspace_send_caps.write',
+  'workspace_abuse.write',
+  'workspace_audit_log.read',
+  'staff_invitations.read',
+  'staff_invitations.create',
+  'staff_invitations.cancel',
+  'staff_members.read',
+  'staff_members.disable',
+  'staff_grants.grant',
+  'staff_grants.revoke'
+]);
+
+/**
+ * An email address and the initial Staff permissions to grant after activation.
+ */
+export const zStaffInvitationInput = z.strictObject({
+  email: zEmailAddress,
+  permissions: z.array(zStaffPermission)
+});
+
+/**
+ * A current TOTP code from the Staff member's authenticator app.
+ */
+export const zStaffReconfirmTotpInput = z.strictObject({
+  code: z.string()
 });
 
 export const zStaffReplaceAuthenticatorInput = z.strictObject({
@@ -355,8 +478,58 @@ export const zStaffInstanceState = z.object({
   latestRelease: z.string().exactOptional(),
   licenseExpiredAt: zTimestamp.exactOptional(),
   telemetrySchemaUrl: z.string(),
-  defaultSendCap: zStaffDefaultSendCap.exactOptional(),
-  activityWorkspace: zStaffActivityWorkspace.exactOptional()
+  defaultSendCap: zStaffDefaultSendCap.exactOptional()
+});
+
+/**
+ * A pending Staff invitation, including invitations that expired before activation.
+ */
+export const zStaffInvitationResource = z.object({
+  id: zEntityId,
+  email: zEmailAddress,
+  permissions: z.array(zStaffPermission),
+  expiresAt: zTimestamp,
+  deliveryStatus: zStaffInvitationDeliveryStatus
+});
+
+export const zStaffInvitationIssued = z.object({
+  invitation: zStaffInvitationResource,
+  delivery: zStaffInvitationDelivery,
+  activationUrl: z.string().exactOptional()
+});
+
+export const zStaffInvitationList = z.object({
+  items: z.array(zStaffInvitationResource)
+});
+
+/**
+ * A job in the Instance queue, without its payload or diagnostics.
+ */
+export const zStaffJob = z.object({
+  id: zEntityId,
+  kind: z.string(),
+  queue: z.string(),
+  state: zStaffJobState,
+  attempt: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  maxAttempts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  scheduledAt: zTimestamp
+});
+
+/**
+ * A page of a list read by cursor that ends: `nextCursor` is null on the last page
+ */
+export const zStaffJobList = z.object({
+  items: z.array(zStaffJob),
+  nextCursor: z.string().nullable()
+});
+
+export const zStaffJobQueue = z.object({
+  name: z.string(),
+  pausedAt: zTimestamp.nullable()
+});
+
+export const zStaffJobQueueList = z.object({
+  items: z.array(zStaffJobQueue)
 });
 
 /**
@@ -373,6 +546,26 @@ export const zStaffLegalDocumentVersion = z.object({
  */
 export const zStaffLegalDocumentVersionList = z.object({
   items: z.array(zStaffLegalDocumentVersion)
+});
+
+/**
+ * The signed-in Staff member and their current grants.
+ */
+export const zStaffMeResource = zStaffResource.and(z.object({
+  permissions: z.array(zStaffPermission),
+  totpConfirmedAt: zTimestamp.exactOptional()
+}));
+
+/**
+ * A Staff account with its current grants and recorded disable time, if disabled.
+ */
+export const zStaffMemberResource = zStaffResource.and(z.object({
+  permissions: z.array(zStaffPermission),
+  disabledAt: zTimestamp.exactOptional()
+}));
+
+export const zStaffMemberList = z.object({
+  items: z.array(zStaffMemberResource)
 });
 
 /**
@@ -441,6 +634,27 @@ export const zProblemDetails = z.object({
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional()
 });
 
+export const zStaffActivationConfirmBody = zStaffActivationConfirmInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffActivationConfirmResponse = zStaffResource;
+
+export const zStaffActivationInspectBody = zStaffInvitationLinkInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffActivationInspectResponse = zStaffInvitationRecipient;
+
+export const zStaffActivationStartBody = zStaffActivationStartInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffActivationStartResponse = zStaffActivationStartResult;
+
 export const zStaffAuthLoginBody = zStaffLoginInput;
 
 /**
@@ -452,6 +666,13 @@ export const zStaffAuthLoginResponse = zStaffLoginResult;
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zStaffAuthLogoutResponse = z.void();
+
+export const zStaffAuthReconfirmTotpBody = zStaffReconfirmTotpInput;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffAuthReconfirmTotpResponse = z.void();
 
 export const zStaffAuthSecondFactorBody = zStaffSecondFactorInput;
 
@@ -469,6 +690,11 @@ export const zStaffInstanceGetStateResponse = zStaffInstanceState;
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zStaffInstanceClearActivityDestinationResponse = z.void();
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffInstanceGetActivityDestinationResponse = zStaffActivityDestination;
 
 export const zStaffInstanceSetActivityDestinationBody = zStaffActivityDestinationInput;
 
@@ -510,16 +736,16 @@ export const zStaffInstanceSetDefaultSendCapBody = zStaffDefaultSendCapInput;
 export const zStaffInstanceSetDefaultSendCapResponse = zStaffDefaultSendCapChange;
 
 /**
- * The request has succeeded.
+ * There is no content to send for this request, but the headers may be useful.
  */
-export const zStaffInstanceAcknowledgeNoticeResponse = zStaffInstanceState;
+export const zStaffInstanceAcknowledgeNoticeResponse = z.void();
 
 export const zStaffInstanceSetTelemetryBody = zStaffInstanceTelemetryInput;
 
 /**
- * The request has succeeded.
+ * There is no content to send for this request, but the headers may be useful.
  */
-export const zStaffInstanceSetTelemetryResponse = zStaffInstanceState;
+export const zStaffInstanceSetTelemetryResponse = z.void();
 
 /**
  * The request has succeeded.
@@ -529,7 +755,112 @@ export const zStaffInstancePreviewTelemetryReportResponse = zJsonObject;
 /**
  * The request has succeeded.
  */
-export const zStaffMeGetResponse = zStaffResource;
+export const zStaffInstanceGetWriteOptionsResponse = zStaffInstanceWriteOptions;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffInvitationsListResponse = zStaffInvitationList;
+
+export const zStaffInvitationsCreateBody = zStaffInvitationInput;
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zStaffInvitationsCreateResponse = zStaffInvitationIssued;
+
+export const zStaffInvitationsCancelPath = z.object({
+  id: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffInvitationsCancelResponse = z.void();
+
+export const zStaffInvitationsReissuePath = z.object({
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffInvitationsReissueResponse = zStaffInvitationIssued;
+
+export const zStaffJobsListQuery = z.object({
+  cursor: z.string().exactOptional(),
+  limit: z.int().gte(1).lte(100).optional().default(25),
+  state: z.string().exactOptional()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffJobsListResponse = zStaffJobList;
+
+export const zStaffJobsDeletePath = z.object({
+  id: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffJobsDeleteResponse = z.void();
+
+export const zStaffJobsGetPath = z.object({
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffJobsGetResponse = zStaffJob;
+
+export const zStaffJobsCancelPath = z.object({
+  id: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffJobsCancelResponse = z.void();
+
+export const zStaffJobsRetryPath = z.object({
+  id: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffJobsRetryResponse = z.void();
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffJobsListQueuesResponse = zStaffJobQueueList;
+
+export const zStaffJobsPauseQueuePath = z.object({
+  name: z.string()
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffJobsPauseQueueResponse = z.void();
+
+export const zStaffJobsResumeQueuePath = z.object({
+  name: z.string()
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffJobsResumeQueueResponse = z.void();
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffMeGetResponse = zStaffMeResource;
 
 export const zStaffMeReplaceAuthenticatorBody = zStaffReplaceAuthenticatorInput;
 
@@ -549,6 +880,40 @@ export const zStaffMeChangePasswordBody = zStaffChangePasswordInput;
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zStaffMeChangePasswordResponse = z.void();
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffMembersListResponse = zStaffMemberList;
+
+export const zStaffMembersDisablePath = z.object({
+  id: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffMembersDisableResponse = z.void();
+
+export const zStaffMembersRevokePath = z.object({
+  id: zEntityId,
+  permission: zStaffPermission
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffMembersRevokeResponse = z.void();
+
+export const zStaffMembersGrantPath = z.object({
+  id: zEntityId,
+  permission: zStaffPermission
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffMembersGrantResponse = z.void();
 
 /**
  * The request has succeeded.

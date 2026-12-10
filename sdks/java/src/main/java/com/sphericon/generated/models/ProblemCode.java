@@ -10,6 +10,7 @@ import java.util.Objects;
 public enum ProblemCode implements ValuedEnum {
     Second_factor_required("second_factor_required"),
     Email_verification_required("email_verification_required"),
+    Staff_totp_reconfirmation_required("staff_totp_reconfirmation_required"),
     Permission_required("permission_required"),
     Migrations_pending("migrations_pending"),
     Revision_changed("revision_changed"),
@@ -28,6 +29,7 @@ public enum ProblemCode implements ValuedEnum {
         switch(searchValue) {
             case "second_factor_required": return Second_factor_required;
             case "email_verification_required": return Email_verification_required;
+            case "staff_totp_reconfirmation_required": return Staff_totp_reconfirmation_required;
             case "permission_required": return Permission_required;
             case "migrations_pending": return Migrations_pending;
             case "revision_changed": return Revision_changed;
