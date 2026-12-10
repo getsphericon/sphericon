@@ -18,7 +18,10 @@ test('every call names the API version the SDK was generated against in Spherico
   await authMeGet()
 
   const versions = Object.values(ApiVersion)
-  expect(seen).toHaveLength(1)
-  expect(seen[0]?.headers.get('Sphericon-Version')).toBe(versions[versions.length - 1])
-  expect(seen[0]?.headers.get('Authorization')).toBe('Bearer secret')
+  expect(
+    seen.map((request) => ({
+      version: request.headers.get('Sphericon-Version'),
+      authorization: request.headers.get('Authorization'),
+    })),
+  ).toEqual([{ version: versions[versions.length - 1], authorization: 'Bearer secret' }])
 })
